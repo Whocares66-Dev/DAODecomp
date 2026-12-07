@@ -591,8 +591,8 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     {
         if (!owner->GetWorldBoundingSphere(&c, &r))
         {
-            float *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
-            ((Math::Vector4f *)&c.x)->NormalizedW(src);
+            void *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
+            ((Math::Vector4f *)&c.x)->NormalizedW((float *)src);
         }
     }
     else

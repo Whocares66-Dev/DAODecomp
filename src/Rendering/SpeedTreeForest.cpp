@@ -3464,7 +3464,7 @@ void SpeedTreeForest::UpdateLightProbe()
         else
         {
             Math::Matrix4x4f zero;
-            zero = *Math::Matrix4x4f::GetZero();
+            zero = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetZero());
             SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
         }
 
@@ -5082,7 +5082,7 @@ GraphicsStructures::SpeedTreeWorld::~SpeedTreeWorld()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00536570
-Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(float *position)
+Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(void *position)
 {
     void *mem = ::operator new(0x30);
     WindProxy *proxy = mem ? ::new (mem, inPlace) WindProxy(this, position) : 0;

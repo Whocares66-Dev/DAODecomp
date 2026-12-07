@@ -1088,7 +1088,7 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, int *vec4)
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
     : arr(0)
 {
     const int *v = vec4;

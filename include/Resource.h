@@ -89,8 +89,8 @@ class Resource
                                                unsigned int c); // 0x004E6550
     static WStringMap<ResourceProcessor *> s_processors;
     static ResourceProcessor *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
-    static void RegisterProcessor(const ECBase::ECString *extension,
-                                  ResourceProcessor *processor); // 0x004E6FC0 (cdecl)
+    static void RegisterProcessor(const void *extension,
+                                  void *processor); // 0x004E6FC0 (cdecl)
 
     ECBase::ECString name;            // +0x00
     ECResMan::ResourceSource *source; // +0x1C

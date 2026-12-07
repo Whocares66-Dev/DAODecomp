@@ -140,7 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-char *__cdecl GetCurrentPartition();
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -996,7 +996,7 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    EC::ChunkManager *owner = layout;
+    void *owner = layout;
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);

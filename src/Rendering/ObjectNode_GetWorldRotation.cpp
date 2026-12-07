@@ -739,7 +739,7 @@ void GraphicsStructures::ObjectNode::SetRoom(IRoomLayout *room)
 }
 
 // FUNCTION: 0x0055E950
-void GraphicsStructures::ObjectNode::UpdateBindPose(Math::Matrix4x4f *parentMatrix)
+void GraphicsStructures::ObjectNode::UpdateBindPose(void *parentMatrix)
 {
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
@@ -881,7 +881,7 @@ GraphicsStructures::ObjectNode::ObjectNode(Object *owner, ObjectNodeBlueprint *b
       instanceCount(1), physicsActor(0), dirty(0), boundSphere(0), roomId(-1), drawBatch(0), parent(0),
       blueprint(blueprint), baked(0)
 {
-    const Math::Matrix4x4f &id = *Math::Matrix4x4f::GetIdentity();
+    const Math::Matrix4x4f &id = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     worldMatrix.row[0] = id.row[0];
     worldMatrix.row[1] = id.row[1];
     worldMatrix.row[2] = id.row[2];

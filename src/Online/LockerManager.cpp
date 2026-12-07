@@ -1528,7 +1528,7 @@ bool LockerManager::Connect()
     FUN_0041E250()->vf54()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);
-    wchar_t *pv;
+    void *pv;
     if (wname4.capacity() >= 8)
     {
         pv = *(void **)((char *)&wname4 + 4);
@@ -1537,7 +1537,7 @@ bool LockerManager::Connect()
     {
         pv = (char *)&wname4 + 4;
     }
-    ATL::CW2AEX<128> conv(pv);
+    ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
     DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
     transfer.currentFile = -1;

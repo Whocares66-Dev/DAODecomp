@@ -13,7 +13,7 @@ class ListReader
     ListReader()
     {
     }
-    ListReader(unsigned int listAddress, char * imageAddress, unsigned int imageSize, unsigned int elementType)
+    ListReader(unsigned int listAddress, unsigned int imageAddress, unsigned int imageSize, unsigned int elementType)
         : listAddress(listAddress), imageAddress(imageAddress), imageSize(imageSize), elementType(elementType)
     {
     }
@@ -30,7 +30,7 @@ class ListReader
         void *base;
     };
     union {
-        char * imageAddress;
+        unsigned int imageAddress;
         int fieldBase;
     };
     unsigned int imageSize;

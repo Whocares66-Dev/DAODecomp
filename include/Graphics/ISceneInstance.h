@@ -127,7 +127,7 @@ class ISceneInstance
     int pad2c[2];
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
-    EC::ChunkManager *layout;
+    void *layout;
     IRoomLayout *focusObject;
     int pad6c;
     PlayerPosition playerPosition;

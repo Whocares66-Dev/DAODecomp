@@ -227,7 +227,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-char *__cdecl GetCurrentPartition();
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 

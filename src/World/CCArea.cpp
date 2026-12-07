@@ -6410,7 +6410,7 @@ int CCArea::Load()
     else
     {
         const Math::Vector4f &lo = SceneLayout(scene)->v50;
-        IAreaLayout *layout = scene->layout;
+        IAreaLayout *layout = static_cast<IAreaLayout *>(scene->layout);
         float bottom = lo.y;
         minimapBottom.Set(bottom);
         float left = lo.x;

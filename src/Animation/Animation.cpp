@@ -83,7 +83,7 @@ extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 
 
 void InitializeLookAtThresholds();
 
-void __stdcall AddScaledVector3(float *dest, float *vec, float scale);
+void __stdcall AddScaledVector3(void *dest, void *vec, float scale);
 
 void DecodeRotation32(unsigned int, float *);
 
@@ -176,7 +176,7 @@ void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, f
 }
 
 // FUNCTION: 0x00810FE0
-void AnimationController::AddScaledVector4(void *dest, Math::Vector4f *vec, float scale)
+void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
 {
     float local_20[4];
     int local_10[4];
@@ -215,7 +215,7 @@ void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, f
 }
 
 // FUNCTION: 0x008110F0
-void __stdcall Animation::AddScaledVector3(float *dest, float *vec, float scale)
+void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
 {
     struct ScaledVector
     {
@@ -252,7 +252,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, f
 }
 
 // FUNCTION: 0x008111E0
-void AnimationController::ComposeAdditiveRotation(void *dest, Quaternion *quat, float weight)
+void AnimationController::ComposeAdditiveRotation(void *dest, void *quat, float weight)
 {
     Quaternion local_20;
     Quaternion local_10;

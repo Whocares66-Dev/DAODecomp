@@ -28,7 +28,7 @@ void SetEnabled(unsigned char enabled);        // 0x00451800
 bool IsEnabled();                              // 0x00451820
 void *GetNearPartition();                      // 0x00451830
 void *GetFarPartition();                       // 0x00451850
-char *GetCurrentPartition();                   // 0x00451870
+void *GetCurrentPartition();                   // 0x00451870
 unsigned int GetPartitionMask(int index);      // 0x004518A0
 void GetFrameStamp(int *out);                  // 0x004518C0
 void BlurPartition(int index);                 // 0x004518E0
