@@ -89,7 +89,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
                             GraphicsStructures::Object::GetPhysicsDescriptionNames
                           */
     void SetLod(float lod);
-    void WriteBillboardLod(float *vertices);
+    void WriteBillboardLod(void *vertices);
     void GetKindLod(int kind, int *level, float *alpha, int slot);
     bool IsActive();
     bool IsVisible();
@@ -106,7 +106,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetPosition(float *position);
     void SetOrientation(Quaternion *quaternion);
     void SetScale(float scale);
-    void BuildBillboardData(Math::VectorUA4f *out, unsigned short id);
+    void BuildBillboardData(void *out, unsigned short id);
     SpeedTreeInstance(SpeedTreeModel *model, int id);
     static unsigned int s_windCounter;
     CSpeedWind *ownedBuffer; // +0x4
