@@ -11,8 +11,6 @@
 #include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/TitleParametersImpl.h"
-namespace Fesl { struct DomainPartition; }
-namespace Fesl { class TxnService; }
 
 class TransactorImpl;
 namespace Fesl
@@ -69,7 +67,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual void *GetService0();                             // slot 1, 0x0042F930
     virtual void *GetService8();                             // slot 2, 0x00866CA0
     virtual void *GetService5();                             // slot 3 (folded getter of +0x80)
-    virtual Fesl::TxnService *GetService10();                            // slot 4, 0x0086E100
+    virtual void *GetService10();                            // slot 4, 0x0086E100
     virtual void *GetService11();                            // slot 5, 0x0042F980
     virtual void *GetService4();                             // slot 6, 0x0042F950
     virtual void *GetService16();                            // slot 7, 0x00844F90
@@ -86,7 +84,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual void *GetManager5();                             // slot 18, 0x0042FA00
     virtual void *GetManager8();                             // slot 19, 0x0042FA10
     virtual void *GetManager2();                             // slot 20, 0x0086E0F0
-    virtual Fesl::DomainPartition * vf54();                             // slot 21, 0x0041E2B0
+    virtual unsigned int vf54();                             // slot 21, 0x0041E2B0
     virtual Fesl::TitleParametersImpl *GetTitleParameters(); // slot 22, 0x0042F920
     virtual void RemoveRegistrations(int value);             // slot 23, 0x00430B70
     virtual void *GetService1();                             // slot 24 (folded getter of +0x70)
