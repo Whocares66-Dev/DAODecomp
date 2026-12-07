@@ -185,7 +185,7 @@ class GraphicsDriver
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name);                // 0x118 (0x0053A870, one body with slot 72)
     virtual void SetTexture(TextureInternal *texture, int stage); // 0x11C (0x0053A850)
-    virtual void vfunction72(void *texture,
+    virtual void vfunction72(TextureInternal *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
     virtual void SetShaderParameterBool(Shader *shader, D3DDriver::ShaderParameter *parameter,
