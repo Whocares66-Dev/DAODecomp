@@ -696,7 +696,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag
         Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
         if (!model->IsInScene(scene))
         {
-            scene->PlaceModelObject(model, ownerChunk, (char *)this + currentDetail * 0x140);
+            scene->PlaceModelObject(model, ownerChunk, &records[currentDetail]);
         }
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)

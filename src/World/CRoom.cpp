@@ -197,7 +197,7 @@ void CRoom::SetFadeEnabled(bool lit)
 
 // From src/World/0x005D2120_EC_ModelPlacementArray_Data.cpp
 // FUNCTION: 0x005D2120
-inline __declspec(noinline) void *EC::ModelPlacementArray::Data()
+inline __declspec(noinline) EC::ModelPlacement *EC::ModelPlacementArray::Data()
 {
     if (count == 0)
     {
@@ -340,13 +340,13 @@ void CRoom::TakeInObjects(EC::ChunkManager *layout)
 {
     EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
     unsigned int count = mpa->count;
-    char *placement = static_cast<char *>(mpa->Data());
+    EC::ModelPlacement *placement = mpa->Data();
     Graphics::IBaseObject **scene = GetSceneObjectsBegin();
     int placed = 0;
     unsigned int i = 0;
     if (i < count)
     {
-        char *volatile savedPlacement = placement;
+        EC::ModelPlacement *volatile savedPlacement = placement;
         do
         {
             if (TakeObject(this, i, scene))
@@ -356,7 +356,7 @@ void CRoom::TakeInObjects(EC::ChunkManager *layout)
                 layout->scene->PlaceModelObject(scene[i], this, placement);
             }
             ++i;
-            placement += sizeof(EC::ModelPlacement);
+            ++placement;
             savedPlacement = placement;
         } while (i < count);
     }
@@ -403,7 +403,7 @@ void CRoom::QueueObjectTasks()
     loadState = 0;
     ResetPendingObjects();
     EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
-    EC::ModelPlacement *data = static_cast<EC::ModelPlacement *>(placements->Data());
+    EC::ModelPlacement *data = placements->Data();
     unsigned int n = placements->count;
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
     vec->ReserveIfAboveSize(n);
@@ -570,12 +570,12 @@ void CRoom::Load(int index, void *layout, bool background)
             int count = (int)ResetPendingObjects();
             for (int i = 0; i < count; ++i)
             {
-                void *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
+                EC::ModelPlacement *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
                 GraphicsStructures::GraphicsStructuresManager *gsm =
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
                 {
-                    modelHandles[i] = gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>((char *)placement + 0xb0));
+                    modelHandles[i] = gsm->CreateObject(&placement->objectParams);
                 }
             }
             modelHandles = 0;
@@ -705,7 +705,7 @@ inline int CRoom::GetModelPlacementCount()
 void CRoom::CountModelUses(void *counts)
 {
     EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
-    EC::ModelPlacement *data = static_cast<EC::ModelPlacement *>(placements->Data());
+    EC::ModelPlacement *data = placements->Data();
     if (placements->count > 0)
     {
         EC::ModelPlacement *placement = data;
@@ -899,7 +899,7 @@ bool CRoom::LoadRml(const ResRef &filename, void *owner)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::StructReader item = placements.GetStructElement(i);
-            ReadModelPlacement(&item, static_cast<EC::ModelPlacement *>(modelPlacements.GetAt(i)));
+            ReadModelPlacement(&item, modelPlacements.GetAt(i));
         }
     }
     ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
