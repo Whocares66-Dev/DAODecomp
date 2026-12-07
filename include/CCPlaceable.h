@@ -113,7 +113,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
-    virtual void *FindItemByTag(void *tag);      // 0x0074CFA0
+    virtual CCItem *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
     virtual ItemLocation *GetItemLocation();     // 0x007510D0
     virtual void OnItemAdded(CCItem *item);        // 0x0074BE00

@@ -1126,9 +1126,9 @@ void CCPlaceable::UpdateTurn(float dt)
 }
 
 // FUNCTION: 0x0074CFA0
-void *CCPlaceable::FindItemByTag(void *tag)
+CCItem *CCPlaceable::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x0074CFC0

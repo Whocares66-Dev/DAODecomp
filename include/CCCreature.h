@@ -294,9 +294,9 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);
     // ItemPossessor's slots (table at +0x440, CCCreature::vftable_at_440
     // 0x00B10334)
-    virtual void *FindItemByTag(void *tag);                // slot 1, 0x006A2E60
-    virtual ItemMove TakeItemsByTag(void *tag, int count); // slot 2, 0x006B3410
-    virtual int CountItemsByTag(void *tag);                // slot 3, 0x006A2EA0
+    virtual CCItem *FindItemByTag(ECBase::ECString *tag);                // slot 1, 0x006A2E60
+    virtual ItemMove TakeItemsByTag(ECBase::ECString *tag, int count); // slot 2, 0x006B3410
+    virtual int CountItemsByTag(ECBase::ECString *tag);                // slot 3, 0x006A2EA0
     virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
     virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
     virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
