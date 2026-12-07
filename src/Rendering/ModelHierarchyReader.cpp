@@ -211,7 +211,7 @@ static __forceinline unsigned int ReadEntryDword(Gff4::StructReader *reader, uns
                                                  const unsigned int &fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadDword(field, const_cast<unsigned int *>(&fallback));
 }
 
@@ -219,7 +219,7 @@ static __forceinline unsigned char ReadEntryByte(Gff4::StructReader *reader, uns
                                                  const unsigned char &fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
 }
 
@@ -515,14 +515,14 @@ ECBase::ECString Gff4::ListReader::GetElement(unsigned int index)
 }
 
 // FUNCTION: 0x0058C9D0
-void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue)
+void *Gff4::StructReader::ReadMatrix4(void *out, Field *field, void *defaultValue)
 {
     if (field != 0)
     {
         Gff4::ImageView local;
         ImageHeader *header = GetQword_0x0(&local)->data;
         unsigned char *base = (unsigned char *)header + header->dataBase;
-        int offset = ((Field *)field)->offset + (int)dataPtr - (int)base;
+        int offset = field->offset + (int)dataPtr - (int)base;
         ReadMatrix4At(out, base, offset);
         return out;
     }
@@ -625,14 +625,14 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 }
 
 // FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue)
+void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
 {
     Gff4::ImageView local;
     if (field != 0)
     {
         ImageHeader *header = GetQword_0x0(&local)->data;
         unsigned char *base = (unsigned char *)header + header->dataBase;
-        ReadVector4At(out, base, (int)((int)dataPtr + *(int *)((int)field + 8) - (int)base));
+        ReadVector4At(out, base, (int)((int)dataPtr + field->offset - (int)base));
         return out;
     }
     *(unsigned int *)out = *(unsigned int *)defaultValue;
@@ -660,7 +660,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 {
     Gff4::StructReader *r = reader;
     float def = 1.0f;
-    void *field;
+    Gff4::Field *field;
     {
         Gff4::TemplateView view;
         field = r->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHScale);
@@ -721,13 +721,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
         float f[4];
     } vec;
     Math::Float4 buf;
-    void *f1 = self->GetTemplateView(&vec.view)->FindFieldById(0x1798);
+    Gff4::Field *f1 = self->GetTemplateView(&vec.view)->FindFieldById(0x1798);
     element->percentLifeElapsed = self->ReadFloat(f1, &def0);
     *(float *)&reader = 0.0f;
-    void *f2 = self->GetTemplateView(&vec.view)->FindFieldById(0x1799);
+    Gff4::Field *f2 = self->GetTemplateView(&vec.view)->FindFieldById(0x1799);
     element->scaleX = self->ReadFloat(f2, (float *)&reader);
     *(float *)&reader = 0.0f;
-    void *f3 = self->GetTemplateView(&vec.view)->FindFieldById(0x179a);
+    Gff4::Field *f3 = self->GetTemplateView(&vec.view)->FindFieldById(0x179a);
     element->scaleY = self->ReadFloat(f3, (float *)&reader);
     vec.f[0] = 0.0f;
     vec.f[1] = 0.0f;
@@ -977,9 +977,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     value = 0;
     // one 16-byte buffer serves as the node's template view and then as each element's reader
     Gff4::StructReader elementReader;
-    unsigned int *field = reinterpret_cast<unsigned int *>(
-        reader->GetTemplateView(reinterpret_cast<Gff4::TemplateView *>(&elementReader))
-            ->FindFieldById(Gff4::FieldId::MMHNodeAgeMapCount));
+    Gff4::Field *field = reader->GetTemplateView(reinterpret_cast<Gff4::TemplateView *>(&elementReader))
+                             ->FindFieldById(Gff4::FieldId::MMHNodeAgeMapCount);
     unsigned int keyCount = reader->ReadDword(field, &value);
     ages->resize(keyCount);
 
@@ -1027,10 +1026,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     return true;
 }
 
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *list, Field *field)
 {
-    Field *field = static_cast<Field *>(valueRef);
-    ListPointer *list = static_cast<ListPointer *>(out);
     if (field)
     {
         unsigned int offset = ReadUInt32At(dataPtr, field->offset);
@@ -1040,12 +1037,12 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
             ImageHeader *header = GetQword_0x0(&buf)->data;
             list->data = reinterpret_cast<char *>(header) + header->dataBase;
             list->offset = offset;
-            return out;
+            return list;
         }
     }
     list->data = 0;
     list->offset = (unsigned int)-1;
-    return out;
+    return list;
 }
 
 static __forceinline Gff4::Field *FindClothField_58ECE0(Gff4::StructReader &reader, unsigned int id)
@@ -1154,14 +1151,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
 // without a call.
 // Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
 // (out of line at 0x004E4300 and 0x00A485A0).
-inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
+inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(Field *field, unsigned int *value)
 {
     if (field)
     {
         Gff4::ImageView buf;
         ImageHeader *header = GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(header) + header->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }
@@ -1170,7 +1167,7 @@ static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader 
                                                              const unsigned int &fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadDword(field, const_cast<unsigned int *>(&fallback));
 }
 
@@ -1178,7 +1175,7 @@ static __forceinline unsigned char ReadAttachmentByte_58F3E0(Gff4::StructReader 
                                                              const unsigned char &fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
     return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
 }
 
@@ -1228,8 +1225,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
 static __forceinline unsigned int ReadExportDword_58F690(Gff4::StructReader *reader, unsigned int id,
                                                          const unsigned int &zero)
 {
-    void *field = reader->GetTemplateView().FindFieldById(id);
-    return reader->ReadDword(static_cast<unsigned int *>(field), const_cast<unsigned int *>(&zero));
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadDword(field, const_cast<unsigned int *>(&zero));
 }
 
 // FUNCTION: 0x0058F690
@@ -1340,17 +1337,17 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     node->name2 = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
     {
         float def = 0;
-        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailSegmentLength);
+        Gff4::Field *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailSegmentLength);
         node->length = reader->ReadFloat(f, &def);
     }
     {
         float def = 0;
-        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailDuration);
+        Gff4::Field *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailDuration);
         node->duration = reader->ReadFloat(f, &def);
     }
     {
         unsigned char b = 0;
-        void *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
+        Gff4::Field *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
         node->flag170 = reader->ReadByte(f, &b) != 0;
     }
     ObjectNodeBlueprint *child = 0;
@@ -1542,7 +1539,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
     return node;
 }
 
-static __forceinline void *FindField_5902D0(Gff4::StructReader *reader, unsigned id)
+static __forceinline Gff4::Field *FindField_5902D0(Gff4::StructReader *reader, unsigned id)
 {
     return reader->GetTemplateView().FindFieldById(id);
 }
@@ -1567,7 +1564,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     Scratch &scratch = *reinterpret_cast<Scratch *>(&emitterBlueprint);
     ObjectNodeEmitterBlueprint *__restrict node = emitterBlueprint;
     {
-        void *field;
+        Gff4::Field *field;
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsWidth);
         node->splat.width = reader->ReadFloat(field, &scratch.f);
@@ -1576,10 +1573,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         node->splat.height = reader->ReadFloat(field, &scratch.f);
         scratch.d = 0;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesWidth);
-        node->splat.gridColumns = reader->ReadDword((unsigned *)field, &scratch.d);
+        node->splat.gridColumns = reader->ReadDword(field, &scratch.d);
         scratch.d = 0;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesHeight);
-        node->splat.gridRows = reader->ReadDword((unsigned *)field, &scratch.d);
+        node->splat.gridRows = reader->ReadDword(field, &scratch.d);
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsOrientationRange);
         node->splat.rotationRange = reader->ReadFloat(field, &scratch.f);
@@ -1606,7 +1603,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         ((unsigned *)&node->splat.colourMultiplier.x)[3] = v[3];
     }
     {
-        void *field;
+        Gff4::Field *field;
         scratch.b = 0;
         field = FindField_5902D0(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
         node->splat.flip.flag0 = reader->ReadByte(field, &scratch.b);
@@ -1995,7 +1992,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     {
         unsigned char def = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeCrustHookID);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeCrustHookID);
         node->hookId = reader->ReadByte(field, &def);
     }
     ObjectNodeBlueprint *child = 0;
@@ -2089,7 +2086,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     return node;
 }
 
-static __forceinline void *ClothFieldById_5918A0(Gff4::StructReader *reader, unsigned id)
+static __forceinline Gff4::Field *ClothFieldById_5918A0(Gff4::StructReader *reader, unsigned id)
 {
     Gff4::TemplateView view;
     return reader->GetTemplateView(&view)->FindFieldById(id);
@@ -2158,14 +2155,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     b = 0;
 
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow);
         node->b184 = reader->ReadByte(field, &b) != 0;
     }
     {
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothThickness);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothThickness);
         zero = reader->ReadFloat(field, &zero);
         cloth->thickness = zero;
     }
@@ -2173,7 +2170,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDensity);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDensity);
         zero = reader->ReadFloat(field, &zero);
         cloth->density = zero;
     }
@@ -2181,7 +2178,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothBendingStiffness);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothBendingStiffness);
         zero = reader->ReadFloat(field, &zero);
         cloth->bendingStiffness = zero;
     }
@@ -2189,7 +2186,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothStretchingStiffness);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothStretchingStiffness);
         zero = reader->ReadFloat(field, &zero);
         cloth->stretchingStiffness = zero;
     }
@@ -2197,7 +2194,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDampingCoefficient);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothDampingCoefficient);
         zero = reader->ReadFloat(field, &zero);
         cloth->dampingCoefficient = zero;
     }
@@ -2205,7 +2202,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFriction);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFriction);
         zero = reader->ReadFloat(field, &zero);
         cloth->friction = zero;
     }
@@ -2213,7 +2210,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothPressure);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothPressure);
         zero = reader->ReadFloat(field, &zero);
         cloth->pressure = zero;
     }
@@ -2221,7 +2218,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothTearFactor);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothTearFactor);
         zero = reader->ReadFloat(field, &zero);
         cloth->tearFactor = zero;
     }
@@ -2229,7 +2226,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCollisionResponseCoefficient);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCollisionResponseCoefficient);
         zero = reader->ReadFloat(field, &zero);
         cloth->collisionResponseCoefficient = zero;
     }
@@ -2237,7 +2234,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentResponseCoefficient);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentResponseCoefficient);
         zero = reader->ReadFloat(field, &zero);
         cloth->attachmentResponseCoefficient = zero;
     }
@@ -2245,14 +2242,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentTearFactor);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothAttachmentTearFactor);
         zero = reader->ReadFloat(field, &zero);
         cloth->attachmentTearFactor = zero;
     }
     {
         unsigned zero = 0;
         const_cast<int &>(cloth->solverIterations) = reader->ReadDword(
-            static_cast<unsigned *>(ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSolverIterations)), &zero);
+            ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSolverIterations), &zero);
     }
     {
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
@@ -2265,7 +2262,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothWakeUpCounter);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothWakeUpCounter);
         zero = reader->ReadFloat(field, &zero);
         cloth->wakeUpCounter = zero;
     }
@@ -2273,135 +2270,135 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         FloatDefault_5918A0 storage;
         float &zero = storage.value;
         zero = 0.0f;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSleepLinearVelocity);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothSleepLinearVelocity);
         zero = reader->ReadFloat(field, &zero);
         cloth->sleepLinearVelocity = zero;
     }
     int &clothFlags = const_cast<int &>(cloth->flags);
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagPressure);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagPressure);
         SetClothFlag(clothFlags, 0x1, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagStatic);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagStatic);
         SetClothFlag(clothFlags, 0x2, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDisableCollision);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDisableCollision);
         SetClothFlag(clothFlags, 0x4, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagSelfcollision);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagSelfcollision);
         SetClothFlag(clothFlags, 0x8, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagVisualization);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagVisualization);
         SetClothFlag(clothFlags, 0x10, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagGravity);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagGravity);
         SetClothFlag(clothFlags, 0x20, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBending);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBending);
         SetClothFlag(clothFlags, 0x40, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBendingOrtho);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagBendingOrtho);
         SetClothFlag(clothFlags, 0x80, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDamping);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagDamping);
         SetClothFlag(clothFlags, 0x100, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagCollisionTwoway);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagCollisionTwoway);
         SetClothFlag(clothFlags, 0x200, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTriangleCollision);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTriangleCollision);
         SetClothFlag(clothFlags, 0x800, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTearable);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagTearable);
         SetClothFlag(clothFlags, 0x1000, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagHardware);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagHardware);
         SetClothFlag(clothFlags, 0x2000, reader->ReadByte(field, &zeroByte) != 0);
     }
     {
         zeroByte = 0;
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagComdamping);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothFlagComdamping);
         SetClothFlag(clothFlags, 0x4000, reader->ReadByte(field, &zeroByte) != 0);
     }
     unsigned flags = 0;
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskAll);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskAll);
         flags = reader->ReadByte(field, &zeroByte) ? ~0u : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNone);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNone);
         reader->ReadByte(field, &zeroByte);
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskItems);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskItems);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x1 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskCreatures);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskCreatures);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x2 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskPlaceables);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskPlaceables);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x4 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTriggers);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTriggers);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x8 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x20 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x1000000 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWalkable);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWalkable);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x2000000 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWater);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskWater);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x100 : 0;
     }
     zeroByte = 0;
     {
-        void *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall);
+        Gff4::Field *field = ClothFieldById_5918A0(reader, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall);
         flags |= reader->ReadByte(field, &zeroByte) ? 0x10000 : 0;
     }
     if (flags)
@@ -2411,11 +2408,11 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         // the cooked mesh blob: MakeListReader writes the list's data and its offset; the blob is
         // its byte count followed by the bytes
-        int list[2];
-        reader->MakeListReader(list, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCookedDataStream));
+        Gff4::StructReader::ListPointer list;
+        reader->MakeListReader(&list, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCookedDataStream));
         Physics::MemoryStream *stream = cloth->clothMeshStream;
-        stream->storeBuffer(list[0] + list[1] + 4,
-                            list[0] && list[1] != -1 ? *reinterpret_cast<const int *>(list[0] + list[1]) : 0);
+        stream->storeBuffer(reinterpret_cast<int>(list.data) + list.offset + 4,
+                            list.data && list.offset != -1u ? *reinterpret_cast<const int *>(list.data + list.offset) : 0);
     }
     ObjectNodeBlueprint *child = 0;
     ChildListPtr list;
@@ -3068,53 +3065,53 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     {
         float def = 0.0f;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightRadius);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightRadius);
         node->radius = reader->ReadFloat(field, &def);
     }
     {
         float def = 0.0f;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityVariation);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityVariation);
         node->flicker[0] = reader->ReadFloat(field, &def);
     }
     {
         float def = 0.0f;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriod);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriod);
         node->flicker[1] = reader->ReadFloat(field, &def);
     }
     {
         float def = 0.0f;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriodDelta);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIntensityPeriodDelta);
         node->flicker[2] = reader->ReadFloat(field, &def);
     }
     {
         unsigned char b = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIsStatic);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightIsStatic);
         node->isStatic = reader->ReadByte(field, &b) != 0;
     }
     {
         unsigned char b = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
         node->useVariationTint = reader->ReadByte(field, &b) != 0;
     }
     {
         unsigned d = (unsigned)-2;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHID);
-        node->mmhId = reader->ReadDword(static_cast<unsigned *>(field), &d);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHID);
+        node->mmhId = reader->ReadDword(field, &d);
     }
     {
         unsigned char b = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightCanBeOccluded);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightCanBeOccluded);
         const_cast<bool &>(node->canBeOccluded) = reader->ReadByte(field, &b) != 0;
     }
     {
         unsigned char b = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightVersion);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightVersion);
         // the byte as read: Instantiate and ObjectNodePointLight test it against 0 and 1
         reinterpret_cast<unsigned char &>(const_cast<bool &>(node->version)) = reader->ReadByte(field, &b);
     }
     {
         unsigned char b = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightAffectDomain);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeLightAffectDomain);
         switch (reader->ReadByte(field, &b))
         {
         case 0:
@@ -3396,13 +3393,13 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
     if (reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSoundMaterial))
     {
         unsigned char zero = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSoundMaterial);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSoundMaterial);
         node->soundMaterial = reader->ReadByte(field, &zero);
     }
     {
         unsigned def = 0;
-        void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoneIndex);
-        node->boneIndex = reader->ReadDword(static_cast<unsigned *>(field), &def);
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoneIndex);
+        node->boneIndex = reader->ReadDword(field, &def);
     }
     ObjectNodeBlueprint *child = 0;
     ChildListPtr list;
