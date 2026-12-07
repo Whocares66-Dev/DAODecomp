@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00616F50..0x006191A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "CCCombatData.h"
 #include "CCParty.h"
 #include "CClientOptions.h"
@@ -36,6 +35,7 @@ static const float s_humanRadius = 0.7f;
 static const float s_humanHeight = 1.75f;
 static const float s_defaultShowDistance = 60.0f;
 
+#include "Math/MathEpsilon.h"
 #include "Math/Vector3f.h"
 
 const int g_modelLodOrder[4][4] = {

@@ -1,4 +1,6 @@
 #include "PCH/DataPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "Messages/Message.h"
