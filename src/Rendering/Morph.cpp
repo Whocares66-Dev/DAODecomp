@@ -334,14 +334,9 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
     return r;
 }
 
-template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value);
 
-template <> inline __declspec(noinline) TargetMap::~StringMap();
 
-template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value);
 
-template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo);
 
 // Vector components accumulate by node name and then by material parameter name.
 typedef ECBase::ECDynArray<Math::VectorUA4f> ParameterArray;
@@ -400,7 +395,6 @@ inline ParameterMap::StringMap(ParameterArray value)
 
 typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 
-template <> MorphNodes::mapped_type &MorphNodes::operator[](const ECBase::ECString &);
 
 template <class M>
 static __forceinline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)
@@ -854,11 +848,7 @@ StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(Grap
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-// FUNCTION: 0x0056B110
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x0056B110 Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList
 
 // From src/Resources/0x0056B160_Gff4_FlatFile_AppendArray.cpp
 // FUNCTION: 0x0056B160

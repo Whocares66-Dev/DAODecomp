@@ -71,10 +71,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
 
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CommMessageFactoryMap;
-template <> void CommMessageFactoryMap::_Myvec::_Xlen();
-template <> void CommMessageFactoryMap::_Mylist::_Incsize(CommMessageFactoryMap::_Mylist::size_type);
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <>

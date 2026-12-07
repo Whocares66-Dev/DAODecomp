@@ -101,14 +101,8 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
     return 6;
 }
 
-template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetKind();
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UnregisterPhysics(
-    void *physicsWorld);
 
-template <>
-unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetParticleCount();
 
 // folded with 0x00550300 in the exe
 template <>
@@ -117,65 +111,20 @@ unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::Physics
     return particles.size;
 }
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Update(
-    bool presimulate, float presimulateTime);
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Update(bool presimulate,
-                                                                                             float presimulateTime);
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(
-    void *position, void *direction, void *updateContext, bool directionGiven);
 
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Clear();
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateParticles(
-    void *updateContext, float dt);
 
-template <>
-GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::ObjectNodeEmitterSprite(
-    Object *owner, ObjectNodeBlueprint *blueprint);
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle(
-    void *position, void *direction, void *updateContext, bool directionGiven);
 
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Clear();
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UpdateParticles(
-    void *updateContext, float dt);
 
-template <>
-GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::ObjectNodeEmitterSprite(
-    Object *owner, ObjectNodeBlueprint *blueprint);
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::RemoveParticleSwapLast(
-    unsigned int index, Array<PhysicsSpriteParticle> *array);
 
-template <>
-GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSprite();
 
-template <> GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSprite();
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UnregisterPhysics(
-    void *physicsWorld);
 
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex();
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex();
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex();
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex();
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement();
-template <> void std::vector<Graphics::MaterialPass *>::_Tidy() throw();
 
 // FUNCTION: 0x00550040
 template <>

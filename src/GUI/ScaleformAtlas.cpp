@@ -12,7 +12,6 @@ template <> __forceinline AtlasEntryTraits::_Hmap_traits(const key_compare &) : 
 {
 }
 
-template <> StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value);
 
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0

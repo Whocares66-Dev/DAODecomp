@@ -29,8 +29,6 @@ extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
 extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
-template <> ECBase::ECDynArray<Graphics::IRenderableNode *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<Graphics::IRenderableNode *>::~ECDynArray();
 
 namespace
 {
@@ -1025,7 +1023,6 @@ CProjectile::CProjectile()
     CreateAnimBase(1);
 }
 
-#pragma inline_depth(1)
 
 // From src/Game/0x007E8600_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8600
@@ -1047,7 +1044,6 @@ CProjectile::~CProjectile()
     ReleaseModelAndEffects();
 }
 
-#pragma inline_depth()
 
 // From src/Game/0x007E8700_CProjectile_Start.cpp
 // FUNCTION: 0x007E8700

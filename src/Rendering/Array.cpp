@@ -89,11 +89,8 @@ template <> void Array<Vector3>::SetSize(unsigned int n)
     size = n;
 }
 
-template <> void Array<Splat>::SetSize(unsigned int n);
 
-template <> Array<Splat>::Array(unsigned int n);
 
-template <> void Array<Vector3f>::SetSize(unsigned int n);
 
 } // namespace GraphicsStructures
 template <> void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
@@ -155,12 +152,9 @@ template <> GraphicsStructures::Array<Math::Vector4f>::~Array()
     }
 }
 
-template <>
-GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other);
 
 namespace GraphicsStructures
 {
-template <> void Array<Splat>::SetCapacity(unsigned int n);
 
 } // namespace GraphicsStructures
 // FUNCTION: 0x0053FD60

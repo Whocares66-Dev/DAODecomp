@@ -118,6 +118,14 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
 #include "World.h"
 #include "GameModeRequest.h"
 
+unsigned int OpenConsoleMessage::GetType::s_guard;
+unsigned int PauseMessage::GetType::s_guard;
+unsigned int RawInputMessage::GetType::s_guard;
+unsigned int SetGameModeMessage::GetType::s_guard;
+unsigned int ShutDownToStartMenuMessage::GetType::s_guard;
+unsigned int UnpauseMessage::GetType::s_guard;
+unsigned int UserTogglePauseMessage::GetType::s_guard;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
@@ -179,7 +187,7 @@ void GameModeRequest::FreeData()
 // Keep the COMDAT out of line so callers use the executable's register
 // convention.
 // FUNCTION: 0x0063FF40
-inline __declspec(noinline) Messages::ClassInfo *GameModeController::StaticClassInfo()
+inline Messages::ClassInfo *GameModeController::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }

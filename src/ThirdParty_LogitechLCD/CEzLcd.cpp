@@ -7,8 +7,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 void __cdecl operator delete(void *);
 
-extern "C" void _ReadWriteBarrier();
-
 typedef unsigned long DWORD;
 
 __declspec(dllimport) DWORD __stdcall GetTickCount();
@@ -243,7 +241,6 @@ void *FUN_00897740(const int *first, const int *last, int *end)
 // FUNCTION: 0x00897770
 CEzLcd::~CEzLcd()
 {
-    _ReadWriteBarrier();
     std::vector<CEzLcdPage *>::iterator it = pages.begin();
     while (it != pages.end())
     {
@@ -340,7 +337,6 @@ CEzLcd::CEzLcd()
 int CEzLcd::AddNewPage()
 {
     CEzLcdPage *p = new CEzLcdPage(this, unk4, unk8);
-    _ReadWriteBarrier();
     CEzLcdPage *entry = p;
     p->Initialize();
     p->SetExpiration(-1);

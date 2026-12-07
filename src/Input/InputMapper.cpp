@@ -16,20 +16,17 @@ InputMapper *g_inputMapper;
 // Out-of-line instances used by the executable.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
+template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 
-template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
 
-template __declspec(noinline) InputMapper::MappingList &InputMapper::MappingList::operator=(
+template InputMapper::MappingList &InputMapper::MappingList::operator=(
     const InputMapper::MappingList &);
 
-template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
+template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
 namespace Messages
 {
@@ -78,7 +75,7 @@ template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int coun
 
 // Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
 // so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
 {
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
@@ -181,7 +178,6 @@ static __forceinline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<Inp
 void InputMapper::SetMappingValue(unsigned index, const void *inputWord)
 {
     const InputWord &key = *static_cast<const InputWord *>(inputWord);
-    _ReadWriteBarrier();
     Entry &entry = FindMappingEntry(texts, index);
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
     // MergeEvent receives a copy of the entry state by address.

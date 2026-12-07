@@ -272,11 +272,7 @@ struct InventoryMessage
 
 Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
-Messages::ClassInfo Messages::GameMessage::s_classInfo = {-1, 0};
-
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
-
-unsigned int Messages::GameMessage::GetType::s_guard;
 
 unsigned int SetFullScreenGUIMessage::GetType::s_guard;
 
@@ -373,6 +369,19 @@ unsigned int GUI::ForceInventoryRefreshMessage::GetType::s_guard;
 #include "SmartData/Attribute.h"
 #include "Ability.h"
 #include "CCObject.h"
+
+unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
+unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
+unsigned int DisplayContextMenuMessage::GetType::s_guard;
+unsigned int DisplayLastFullScreenGUIMessage::GetType::s_guard;
+unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
+unsigned int HideContextMenuMessage::GetType::s_guard;
+unsigned int HideGUIScreenMessage::GetType::s_guard;
+unsigned int PopGUIScreenMessage::GetType::s_guard;
+unsigned int SelectNextCharacterMessage::GetType::s_guard;
+unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
+unsigned int ToggleFullScreenGUIMessage::GetType::s_guard;
+unsigned int ToggleMainInterfaceMessage::GetType::s_guard;
 
 class CCParty;
 

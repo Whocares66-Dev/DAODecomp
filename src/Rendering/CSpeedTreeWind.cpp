@@ -983,7 +983,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             SetResponseAndLimit(input.settings.d, input.settings.c);
             input.settings.c = 0.0f;
             (volatile float &)input.settings.c = Gff4::ReadFloatId(reader, 0x5608, &input.settings.c, view);
-            SetMaxBendAngle((volatile float &)input.settings.c);
+            SetMaxBendAngle((float &)input.settings.c);
             input.settings.c = 0.0f;
             input.settings.d = Gff4::ReadFloatId(reader, 0x5609, &input.settings.c, view);
             input.settings.c = 0.0f;
@@ -1020,7 +1020,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             clothParameters.values[1] = input.settings.c;
             input.settings.c = 0.0f;
             (volatile float &)input.settings.c = Gff4::ReadFloatId(reader, 0x5611, &input.settings.c, view);
-            clothParameters.values[2] = (volatile float &)input.settings.c;
+            clothParameters.values[2] = (float &)input.settings.c;
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5613, &input.settings.c, view);

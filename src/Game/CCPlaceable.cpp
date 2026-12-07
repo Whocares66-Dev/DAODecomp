@@ -12,19 +12,6 @@ struct AnimationRequest;
 struct Command;
 
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> SmartData::Attribute<bool>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<float>::Attribute(const Attribute &) throw();
-template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
-template <> SmartData::Attribute<TlkString>::Attribute(const Attribute &);
-template <> bool std::vector<void *>::empty() const;
-template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
-template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int &);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECDynArray &);
-template <> ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray();
-template <> ECBase::ECDynArray<AnimationRequest *>::~ECDynArray();
-template <> Core::ListQueue<Command *>::~ListQueue();
-template <> std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::~_Tree();
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -187,10 +174,6 @@ template <> std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int
 #include "MapWithDescriptor.h"
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
-template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
-template <>
-inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::CreateMemberIterator();
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
@@ -630,10 +613,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
@@ -672,9 +651,6 @@ template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>:
 
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
 // constructor) does not throw: no unwinding state is kept around it.
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const Attribute &) throw();
 
 // The copy constructor copies only x, y and z of its Vector4f members (never w),
 // each in member order: done in place in the following member's initializer.
@@ -762,7 +738,6 @@ bool CCPlaceable::CanGlow()
     return CCObject::CanGlow() ? true : false;
 }
 
-#pragma inline_depth(0)
 
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
@@ -793,7 +768,6 @@ void CCPlaceable::SetGlow(int param_1)
     }
 }
 
-#pragma inline_depth()
 
 // FUNCTION: 0x0074BD70
 void CCPlaceable::SetIsBodyBag(int flag)

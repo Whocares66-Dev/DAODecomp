@@ -89,7 +89,6 @@ static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
 
-template <> ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other);
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
 {

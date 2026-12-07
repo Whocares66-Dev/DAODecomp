@@ -550,7 +550,6 @@ template <> __declspec(noinline) void *ECBase::ECDynArray<Graphics::IAnimatableN
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
 
 // From src/Rendering/0x004F8DF0_Graphics_ProvideVector4Parameter.cpp
 // FUNCTION: 0x004F8DF0

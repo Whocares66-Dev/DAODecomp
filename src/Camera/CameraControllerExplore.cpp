@@ -9,11 +9,8 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// CameraControllerExplore constant in .rdata (0x00B1D934; 1e-6f at 0x00B1D930 is already in non-COMDAT .rdata).
-// External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
+// Follows Math::EPSILON (0x00B1D930) in non-COMDAT .rdata. External linkage keeps the constant as in DAOrigins.exe.
 extern const float kCameraExplorePi = 3.1415927f; // 0x00B1D934
-
-extern const float g_cameraFarClipDistance;
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
@@ -427,9 +424,9 @@ void CameraControllerExplore::UpdatePitch(float dt)
     if (tacticalBlocked)
         target = s_tacticalPitchDegrees;
     float delta = fabsf(target - closePitchDegrees);
-    float seconds = s_closePitchEaseSeconds > 1e-6f ? s_closePitchEaseSeconds : 1e-6f;
+    float seconds = s_closePitchEaseSeconds > Math::EPSILON ? s_closePitchEaseSeconds : Math::EPSILON;
     float speed = delta / seconds;
-    if (delta < 1e-6f)
+    if (delta < Math::EPSILON)
     {
         closePitchDegrees = target;
     }
@@ -839,7 +836,7 @@ void CameraControllerExplore::SyncZoomToScene()
 void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *party)
 {
     float offsetSquared = (panOffset.x * panOffset.x + panOffset.y * panOffset.y) + panOffset.z * panOffset.z;
-    if (offsetSquared < 1e-6f)
+    if (offsetSquared < Math::EPSILON)
     {
         pullSpeed = 0.0f;
         return;
@@ -918,9 +915,9 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
         float f4 = x - s_tacticalHeightKeepFraction * x > 0.0f ? x - s_tacticalHeightKeepFraction * x : 0.0f;
         float m = GreaterHeight(sum, maxh - f4);
         float diff = fabsf(m - partyHeight);
-        float secs = GreaterHeight(s_tacticalHeightEaseSeconds, 1e-6f);
+        float secs = GreaterHeight(s_tacticalHeightEaseSeconds, Math::EPSILON);
         float rate = diff / secs;
-        if (diff < 1e-6f)
+        if (diff < Math::EPSILON)
         {
             partyHeight = m;
             return;
@@ -949,7 +946,7 @@ static __forceinline bool InputIsDown(int key)
 inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
+    if (lenSq <= Math::EPSILON)
     {
         Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
@@ -991,7 +988,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     float z = 0.0f;
     float lengthSquared = diff.x * diff.x + diff.y * diff.y + z * z;
     float len = sqrtf(lengthSquared);
-    if (len > 0.000001f)
+    if (len > Math::EPSILON)
     {
         *(__m128 *)&dir = *(__m128 *)Vector3::Normalized((Vector3 *)&p, (Vector3 *)&diff);
     }

@@ -217,7 +217,7 @@ template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::res
     resize(_Newsize, value_type());
 }
 
-template <> __forceinline std::vector<RegistrySlots>::vector(const allocator_type &_Al) : _Mybase(_Al)
+template <> std::vector<RegistrySlots>::vector(const allocator_type &_Al) : _Mybase(_Al)
 {
     _WriteBarrier();
     _Myfirst = 0;

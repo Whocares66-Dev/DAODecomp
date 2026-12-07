@@ -14,7 +14,6 @@ Vector3 g_partyPickerMouseOverTint;
 #include "SmartData/Attribute.h"
 
 template <> void std::vector<unsigned int>::resize(size_type);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 #include "VisualEffectParams.h"
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
@@ -26,8 +25,6 @@ template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 #include "CCParty.h"
 #include "GdaTables.h"
 #include "CCWayPoint.h"
-template <> ECBase::ECDynArray<CCWayPoint *>::ECDynArray(unsigned int);
-template <> void ECBase::ECDynArray<CCWayPoint *>::Clear(bool);
 #include "CCModule.h"
 #include "CRules.h"
 #include "CCArea.h"
@@ -1216,7 +1213,7 @@ ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
 }
 
 // FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
-template __declspec(noinline) void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
+template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
     const PartyPickerEntryLess &);
 
 // FUNCTION: 0x0076AE60
