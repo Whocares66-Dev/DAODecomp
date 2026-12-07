@@ -12,11 +12,6 @@
 // them conflicts with the queue program's matched string and array
 // declarations.
 
-namespace std
-{
-
-}
-
 __forceinline int Renderer::SubmissionGroup::SizeOf() const
 {
     return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
