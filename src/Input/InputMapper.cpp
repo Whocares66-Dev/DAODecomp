@@ -9,6 +9,7 @@
 #include "RawInputMessage.h"
 #include "InputModes.h"
 #include "dao_vc8_intrin.h"
+#include "MessageFactories.h"
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
@@ -25,10 +26,8 @@ template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::M
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 
-
 namespace Messages
 {
-Message *__cdecl FromBindingText(const ECBase::ECString &text);
 
 }
 

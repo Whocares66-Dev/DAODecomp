@@ -14,6 +14,7 @@
 #include "Quaternion.h"
 #include "Math/SineFade.h"
 #include "Math/Math.h"
+#include "Math_IsWithinTolerance.h"
 
 inline void Multiply(float &out, const float &a, float b)
 {

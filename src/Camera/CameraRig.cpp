@@ -15,6 +15,7 @@
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"
+#include "Math/Math.h"
 namespace ECBase
 {
 template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
@@ -30,7 +31,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 namespace Math
 {
-float __cdecl SineEaseLookup(float t);
 
 }
 

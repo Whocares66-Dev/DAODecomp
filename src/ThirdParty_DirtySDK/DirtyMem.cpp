@@ -1,6 +1,7 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/Net.h"
 #include <windows.h>
+#include "DirtyMem.h"
 
 namespace DirtySDK
 {

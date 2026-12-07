@@ -55,9 +55,7 @@
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *arg);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
 } // namespace SaveSchema
 

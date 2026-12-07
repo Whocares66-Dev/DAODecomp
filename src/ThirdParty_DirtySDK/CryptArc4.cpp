@@ -3,10 +3,10 @@
 #include <string.h>
 #include <stddef.h>
 #include "DirtySDK/Crypt.h"
+#include "DirtyLibWin.h"
 
 namespace DirtySDK
 {
-unsigned int NetTick();
 }
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);

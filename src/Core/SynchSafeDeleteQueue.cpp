@@ -1,4 +1,5 @@
 #include "PCH/CorePCH.h"
+#include "EngineServices.h"
 
 void __cdecl operator delete(void *) throw();
 #include "Multithreading/SynchSafeDeleteQueue.h"
@@ -9,7 +10,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace Clock
 {
-unsigned __int64 __cdecl Microseconds();
 }
 
 namespace

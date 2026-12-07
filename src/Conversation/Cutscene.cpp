@@ -8,6 +8,10 @@
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include "CameraRig.h"
+#include "ECMemory/ECMemory.h"
+#include "FreeFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Graphics/ISceneInstance.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -249,7 +253,6 @@ template <class T> int __fastcall VectorIndexOf(std::vector<T> *records, void *,
 
 namespace Graphics
 {
-void SetFogOverride(const void *fog_or_null);
 
 }
 
@@ -288,7 +291,6 @@ static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &va
 
 namespace ECResMan
 {
-ResMan *Manager();
 
 }
 
@@ -331,15 +333,11 @@ const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 
 namespace ECMemory
 {
-void __cdecl Free(void *p);
 
 }
 
 typedef std::vector<float *> NoiseVector;
 
-void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
-                                     bool correlated, float roughness, float rampIn, float rampOut, float **table,
-                                     unsigned int *count);
 
 static __forceinline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
 {
@@ -988,9 +986,6 @@ void EC::Cutscene::Actor::SetMappedObject(unsigned int objectId)
     modelNotOwned = true;
 }
 
-void ProfileLoadTag(int);
-
-bool IsLogSuppressed();
 
 // From src/Conversation/0x007CD160_EC_Cutscene_Actor_ForceModelLevel.cpp
 // FUNCTION: 0x007CD160

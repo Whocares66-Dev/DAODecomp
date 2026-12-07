@@ -6,6 +6,7 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "MapLocation.h"
 
 // External COMDAT owned by AIMaster.cpp.
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
@@ -186,8 +187,6 @@ enum FieldTypeCode
 namespace Gff4
 {
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
@@ -1320,9 +1319,7 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 
 namespace Gff4
 {
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 
 } // namespace Gff4
 
@@ -1422,7 +1419,6 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
 
 namespace SpellRimSlots
 {
-void ReleaseAll();
 
 }
 

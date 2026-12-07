@@ -37,6 +37,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
+#include "GraphicsStructures/ObjectNodeLight.h"
 class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"
@@ -140,7 +141,6 @@ inline bool IsExpired(const Splat &splat)
 
 namespace Math
 {
-float FastSqrtNoRefine(float);
 
 }
 

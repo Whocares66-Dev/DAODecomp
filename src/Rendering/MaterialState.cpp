@@ -57,6 +57,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#include "Renderer/ShadowMaps.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -74,7 +75,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -103,9 +103,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 FrameBufferResource *__cdecl GetPreallocatedResource(int index);
@@ -126,7 +124,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 extern unsigned int g_graphicsThreadId;

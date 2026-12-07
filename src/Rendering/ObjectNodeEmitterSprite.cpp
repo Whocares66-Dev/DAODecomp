@@ -107,28 +107,12 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
 }
 
 
-
-
 // folded with 0x00550300 in the exe
 template <>
 unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount()
 {
     return particles.size;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // FUNCTION: 0x00550040

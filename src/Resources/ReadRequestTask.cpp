@@ -30,11 +30,7 @@ extern const unsigned char DAT_00AF0460;
 
 namespace ECMemory
 {
-void __cdecl PushPoolId(unsigned int id);
 
-void __cdecl PopPoolId(unsigned int id) throw();
-
-unsigned int __cdecl GetCurrentPoolId();
 
 inline PoolScope::~PoolScope()
 {

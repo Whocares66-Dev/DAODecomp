@@ -26,10 +26,10 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+#include "Renderer/ShadowMaps.h"
 
 namespace Graphics
 {
-unsigned long long ParseMaterialCategories(const wchar_t *text);
 
 }
 
@@ -54,7 +54,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 extern char s_shaderBuffer[0x90];
 
@@ -76,9 +75,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 

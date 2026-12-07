@@ -4,8 +4,9 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "FxSDK.h"
+#include "OC3Ent/Face/FxName.h"
 
-bool FUN_00A08D30(OC3Ent::Face::FxString &lhs, OC3Ent::Face::FxString &rhs);
 
 namespace OC3Ent
 {
@@ -16,13 +17,6 @@ template <class T> static void FxConstruct(T *where)
     new (where) T(0u);
 }
 
-unsigned int FUN_00A09F70();
-
-unsigned int FUN_00A09F80();
-
-FxString FUN_00A09F90();
-
-FxString FUN_00A09FC0();
 
 FxArray<FxArchive *> *g_fxArchiveRegistry;
 
@@ -45,7 +39,6 @@ template <> void FxArray<FxArchive *>::Reserve(unsigned length)
 
 void FUN_00A0FDB0(bool);
 
-FxClass *FUN_00A0DBC0(const FxName &name);
 
 static inline const char *ArchiveNameCString(FxString &text)
 {

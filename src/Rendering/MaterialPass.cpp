@@ -21,6 +21,7 @@
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
+#include "Graphics_ProvideMatrixParameter.h"
 namespace Graphics { class Batch; }
 namespace Renderer { class FrameBufferResource; }
 
@@ -73,8 +74,6 @@ namespace Graphics
 {
 class MaterialParameterBlock;
 
-bool __cdecl ProvideShaderParameter(MaterialParam *param, Renderer::RenderContext *renderContext,
-                                    MaterialParameterBlock *block);
 
 } // namespace Graphics
 extern unsigned int g_materialApplyGeneration;

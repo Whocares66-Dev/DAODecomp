@@ -3,6 +3,7 @@
 
 #include "PCH/AppPCH.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "Eclipse.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

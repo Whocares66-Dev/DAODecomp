@@ -5,6 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "GraphicsStructures/Morph.h"
 #include "CAppearance.h"
+#include "Math_FloatsToHalfFloats.h"
 
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
@@ -125,7 +126,6 @@ static inline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name
 
 namespace Math
 {
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 
 }
 

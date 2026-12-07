@@ -9,6 +9,7 @@
 #include <string.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"
+#include "GeometryQueries.h"
 
 static inline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -75,7 +76,6 @@ static inline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 

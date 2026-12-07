@@ -37,7 +37,6 @@ extern const unsigned int DAT_00AF0458;
 
 namespace ECResMan
 {
-bool __cdecl IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 
 static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
 {

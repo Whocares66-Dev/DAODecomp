@@ -5,6 +5,8 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUIPaperdollScene.h"
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
 template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
@@ -30,7 +32,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 namespace Online
 {
-void __cdecl UploadCharacterInfo(bool silent);
 
 }
 
@@ -82,7 +83,6 @@ Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
 
 }
 

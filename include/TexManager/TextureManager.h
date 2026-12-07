@@ -116,3 +116,9 @@ typedef char TextureManager_off_texturePool[offsetof(TextureManager, texturePool
 typedef char TextureManager_off_pendingLoads[offsetof(TextureManager, pendingLoads) == 0xA4 ? 1 : -1];
 typedef char TextureManager_off_mutexB0[offsetof(TextureManager, mutexB0) == 0xB0 ? 1 : -1];
 } // namespace TexManager
+
+// Free functions defined in TextureManager.cpp, declared here once for all users.
+namespace TexManager
+{
+void EnableAsyncLoading();
+} // namespace TexManager

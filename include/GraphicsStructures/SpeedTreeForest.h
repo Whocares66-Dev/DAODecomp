@@ -137,3 +137,16 @@ typedef char
 typedef char SpeedTreeForest_off_billboardMaterial[offsetof(SpeedTreeForest, billboardMaterial) == 0x5F0 ? 1 : -1];
 typedef char SpeedTreeForest_size[sizeof(SpeedTreeForest) == 0x600 ? 1 : -1];
 } // namespace GraphicsStructures
+
+// Free functions defined in SpeedTreeForest.cpp, declared here once for all users.
+void * __stdcall FMODMemoryAllocCallback(unsigned int, unsigned int);
+
+namespace SpeedTree
+{
+void SetLightDirection(const float *);
+} // namespace SpeedTree
+
+namespace SpeedTree
+{
+void SetAllocator();
+} // namespace SpeedTree

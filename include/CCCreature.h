@@ -1066,3 +1066,19 @@ typedef char CCCreature_modelOnScreen_at_0xCFC[offsetof(CCCreature, modelOnScree
 typedef char CCCreature_timeSinceFullUpdate_at_0xD00[offsetof(CCCreature, timeSinceFullUpdate) == 0xD00 ? 1 : -1];
 typedef char CCCreature_mapIconPosition_at_0xD10[offsetof(CCCreature, mapIconPosition) == 0xD10 ? 1 : -1];
 typedef char CCCreature_size_0xD20[sizeof(CCCreature) == 0xD20 ? 1 : -1];
+
+// Free functions defined in CCCreature.cpp, declared here once for all users.
+namespace Gff4
+{
+class RootedFile;
+} // namespace Gff4
+
+namespace SaveSchema
+{
+unsigned int MakeCRL1Template(void *);
+} // namespace SaveSchema
+
+namespace SaveSchema
+{
+unsigned int MakeCRE1Template(::Gff4::RootedFile *);
+} // namespace SaveSchema

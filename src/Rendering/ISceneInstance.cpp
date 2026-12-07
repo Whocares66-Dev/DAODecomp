@@ -15,6 +15,8 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Renderer/ShadowMaps.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -40,7 +42,6 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 
 namespace Graphics
 {
-unsigned __int64 ParseMaterialCategories(const wchar_t *);
 
 }
 
@@ -140,7 +141,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -171,9 +171,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
@@ -225,7 +223,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 

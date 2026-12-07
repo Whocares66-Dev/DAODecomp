@@ -46,7 +46,6 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 extern unsigned int __security_cookie;

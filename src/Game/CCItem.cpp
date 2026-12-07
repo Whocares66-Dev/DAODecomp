@@ -40,6 +40,7 @@
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "CCObject.h"
 #define NOMINMAX
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -97,11 +98,7 @@ template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CC
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
-
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 

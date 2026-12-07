@@ -15,7 +15,6 @@ unsigned __int64 g_FileReadMicroseconds;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 } // namespace Clock
 unsigned __int64 g_FileWriteBytes;

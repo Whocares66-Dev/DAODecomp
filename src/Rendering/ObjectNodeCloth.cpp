@@ -47,13 +47,13 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#include "ECMemory/ECMemory.h"
 namespace Math { class Matrix4x4f; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-void __cdecl Free(void *memory);
 
 }
 

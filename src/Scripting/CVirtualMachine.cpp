@@ -23,6 +23,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
+#include "EngineServices.h"
+#include "GUI/GUIPaperdoll.h"
 
 void operator delete(void *p) throw();
 
@@ -184,7 +186,6 @@ class CVirtualMachineStack;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 }
 
@@ -2920,7 +2921,6 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
-void ProfileLoadTag(int);
 
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70

@@ -21,6 +21,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "EngineServices.h"
 
 class CVirtualMachineScript;
 
@@ -34,7 +35,6 @@ class DeletableObject
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 }
 

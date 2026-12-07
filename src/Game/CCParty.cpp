@@ -6,6 +6,7 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
+#include "CCCreature.h"
 
 class CCCreature;
 
@@ -178,11 +179,9 @@ extern const bool DAT_00AF1111;
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRL1Template(void *registry);
 
 }
 
-int __fastcall ControlledCreatureId(CCParty *party);
 
 struct FocusMessageScope
 {

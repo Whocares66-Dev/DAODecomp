@@ -6,6 +6,8 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
+#include "FeslCore.h"
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -36,7 +38,6 @@ extern const float kLockerManagerZero = 0.0f;         // 0x00AEBE70
 #include "Gff4/FlatFile.h"
 #include "ECFileAccess/FileAccess.h"
 
-void OnlineDebugOutput(int, const char *);
 
 #include <string.h>
 #include "IGUISystem.h"
@@ -49,11 +50,6 @@ namespace DirtySDK
 {
 struct LockerApiRef;
 
-void FUN_00A1DD60(LockerApiRef *p, int id);
-
-void FUN_00A1D850(LockerApiRef *ref);
-
-int FUN_00A1DF70(LockerApiRef *ref);
 
 } // namespace DirtySDK
 extern LockerManager *g_lockerManager;
@@ -176,7 +172,6 @@ class IB
     virtual void vf2C(Fesl::TxnPacket *d);
 };
 
-ServiceHubImpl *FUN_0041E250();
 
 // FUNCTION: 0x004911E0
 LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
@@ -1441,7 +1436,6 @@ class VObj
 
 #define AS(p) ((VObj *)(p))
 
-Fesl::ConnectionManagerImpl *FUN_0041E260();
 
 namespace DirtySDK
 {
@@ -1450,9 +1444,6 @@ struct LockerFile;
 LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
                            void *userdata);
 
-void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second);
-
-void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
 
 } // namespace DirtySDK
 // FUNCTION: 0x00496F90

@@ -5,6 +5,9 @@
 #define Core FrameBufferCore
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
+#include "ECMemory/ECMemory.h"
+#include "GraphicsStructures.h"
+#include "Renderer/ShadowMaps.h"
 
 template <> inline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
@@ -49,11 +52,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
-void __cdecl PushPoolId(unsigned int id);
-
-void __cdecl PopPoolId(unsigned int id) throw();
 
 } // namespace ECMemory
 
@@ -89,7 +88,6 @@ void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int seg
 
 void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
 
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -155,7 +153,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -179,9 +176,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
@@ -197,7 +192,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 

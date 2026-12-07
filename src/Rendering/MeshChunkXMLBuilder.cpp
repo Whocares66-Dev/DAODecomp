@@ -7,6 +7,7 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Math_FloatsToHalfFloats.h"
 
 static inline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
@@ -220,7 +221,6 @@ std::pair<Gff4::FlatFile::RefMap::_Mybase::iterator, bool> Gff4::FlatFile::RefMa
 
 namespace Math
 {
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 
 }
 
@@ -290,7 +290,6 @@ namespace GraphicsStructures
 {
 VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *elements, unsigned int count);
 
-float *__cdecl ConvertFloat16ToFloat32(float *out, unsigned short *in, unsigned int count);
 
 } // namespace GraphicsStructures
 

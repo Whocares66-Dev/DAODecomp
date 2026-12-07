@@ -4,6 +4,7 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
+#include "FeslCore.h"
 
 template <> inline void eastl::basic_string<char, eastl::allocator>::DoFree(value_type *p, size_type n)
 {
@@ -126,7 +127,6 @@ Fesl::StateHandler::~StateHandler()
 
 Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 
-__int64 FUN_00420D40();
 
 using namespace Fesl;
 
@@ -140,7 +140,7 @@ Fesl::AriesConnection *FUN_00426D60(int size); // 0x00426D60
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
 
-Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub); // 0x00443550
+ // 0x00443550
 
 void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
@@ -177,7 +177,6 @@ struct ErrorStateActivation
     char e;
 };
 
-int FUN_0041E7E0(int, int, int);
 
 struct AccountErrorField
 {
@@ -2396,7 +2395,6 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
     }
 }
 
-ServiceHubImpl *FUN_0041E250();
 
 // FUNCTION: 0x004341F0
 void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
@@ -2769,7 +2767,6 @@ static __forceinline void NotifyLoginSuccess(Fesl::ListenerList *l, void *notice
     --l->dispatchDepth;
 }
 
-Fesl::CriticalSection *FUN_0041E850();
 
 // FUNCTION: 0x00434B90
 void Fesl::ConnectionState15::vf0C()
@@ -2826,7 +2823,6 @@ static void NotifyAccountCreated(Fesl::ConnectionStateMachine *owner, int accoun
 
 extern const char *g_localeCodes[];
 
-void *FUN_0041E210(size_t);
 
 void __fastcall FUN_004359F0(Fesl::CountryStore *, const Fesl::CountryRecord *, const Fesl::CountryRecord *);
 

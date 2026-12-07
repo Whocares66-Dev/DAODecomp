@@ -8,6 +8,9 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
+#include "AI.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Math_IsWithinTolerance.h"
 class ItemRepository;
 struct AnimationRequest;
 struct Command;
@@ -215,11 +218,7 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
-
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -489,13 +488,11 @@ static __forceinline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -511,7 +508,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -523,7 +519,6 @@ template void list<unsigned int>::pop_front();
 
 } // namespace std
 
-bool IsLogSuppressed();
 
 namespace std
 {

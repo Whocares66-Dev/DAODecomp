@@ -17,3 +17,9 @@ float __cdecl SphereVolume(float radius);                       // 0x00A2C4F0
 float __cdecl BoxVolume(float *extents);                        // 0x00A2C510
 float __cdecl CapsuleVolume(float length, float radius);        // 0x00A2C530
 } // namespace Math
+
+// Free functions defined in Math.cpp, declared here once for all users.
+namespace Math
+{
+float SineEaseLookup(float);
+} // namespace Math

@@ -14,6 +14,7 @@
 #include "Quaternion.h"
 #include "Math/SineFade.h"
 #include "Math/Math.h"
+#include "Math_SphereVolume.h"
 
 inline void Multiply(float &out, const float &a, float b)
 {

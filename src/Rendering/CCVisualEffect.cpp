@@ -13,6 +13,7 @@
 #include "CRules.h"
 #include "SoundEventInstance.h"
 #include "VisualEffectCache.h"
+#include "GUI/GUIPaperdoll.h"
 
 extern CRules *g_rules;
 
@@ -23,7 +24,6 @@ VisualEffectCache g_visualEffectCache;
 #include "FixedArray.h"
 #include "Graphics/IBaseObject.h"
 #include "ECBase/ECDynArray.h"
-bool IsLogSuppressed();
 
 ECBase::ECString g_emptyWString;
 

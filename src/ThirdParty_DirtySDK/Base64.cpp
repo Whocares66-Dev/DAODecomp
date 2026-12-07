@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <time.h>
+#include "DirtyMem.h"
 
 namespace DirtySDK
 {
@@ -18,7 +19,6 @@ extern const int g_daysInMonthTable[2][12];
 
 namespace DirtySDK
 {
-int DirtyMemGroupQuery();
 
 // FUNCTION: 0x00445D20
 void Base64Encode(unsigned int length, const unsigned char *input, char *output)

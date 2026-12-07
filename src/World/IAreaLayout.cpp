@@ -69,13 +69,11 @@ extern int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
-void __cdecl SetAllocator();
 
 }
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 

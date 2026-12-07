@@ -22,6 +22,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Settings.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 
 extern FMOD::System *g_fmodSystem;
 
@@ -3948,7 +3950,6 @@ void EclipsePrivate::CContentRenderer::Update(float)
 {
 }
 
-void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);
 
 void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
 
@@ -3975,7 +3976,6 @@ class ReverbChannelGroup;
 EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int,
                                                                      EclipsePrivate::ReverbChannelGroup *, bool);
 
-bool IsLogSuppressed();
 
 #define LOG(line, message)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \

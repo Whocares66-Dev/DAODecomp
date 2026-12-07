@@ -56,8 +56,6 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -93,7 +91,6 @@ template <class Node> static inline AttrList::const_iterator First(Node *head, c
 }
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
-
 
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.

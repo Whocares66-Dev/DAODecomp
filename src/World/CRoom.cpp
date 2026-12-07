@@ -43,6 +43,7 @@
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
 #include <math.h>
+#include "GUI/GUIPaperdoll.h"
 
 bool CRoom::EnsurePoolId(int index)
 {
@@ -395,7 +396,6 @@ void CRoom::DeleteObjectTasks()
     objectTasks.Clear(false);
 }
 
-void ProfileLoadTag(int);
 
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()

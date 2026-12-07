@@ -5,8 +5,8 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxSoundObject.h"
+#include "gfx/GFxAction.h"
 
-void EmptyNativeConstructor(const GASFnCall &fn);
 
 extern const GASNameFunction g_gasImeFunctionTable[];
 

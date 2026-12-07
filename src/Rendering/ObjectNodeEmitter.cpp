@@ -55,6 +55,9 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "ClampedUnitFloat.h"
 #include "Rect.h"
+#include "GraphicsStructures.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
@@ -100,14 +103,11 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void __cdecl SetEnabled(unsigned char enabled);
 
-void SetDetailLevel(int level);
 
 } // namespace ShadowMaps
 
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 
@@ -329,7 +329,6 @@ namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
 } // namespace GraphicsStructures
 

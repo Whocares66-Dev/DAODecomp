@@ -33,6 +33,7 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
+#include "ECMemory/ECMemory.h"
 namespace Math { class AABB; }
 namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
@@ -57,7 +58,6 @@ using namespace Graphics;
 
 namespace ECMemory
 {
-void __cdecl Free(void *memory);
 
 } // namespace ECMemory
 

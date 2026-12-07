@@ -3,6 +3,7 @@
 
 #include "PCH/CorePCH.h"
 #include <math.h>
+#include "Math_HomogeneousLength.h"
 
 namespace Math
 {

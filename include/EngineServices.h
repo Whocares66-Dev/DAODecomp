@@ -55,3 +55,9 @@ typedef char EngineServices_off_aliases[offsetof(EngineServices, aliases) == 0x1
 typedef char EngineServices_off_names[offsetof(EngineServices, names) == 0x1C ? 1 : -1];
 typedef char EngineServices_off_mutex[offsetof(EngineServices, mutex) == 0xE0 ? 1 : -1];
 typedef char EngineServices_off_unkE4[offsetof(EngineServices, unkE4) == 0xE4 ? 1 : -1];
+
+// Free functions defined in EngineServices.cpp, declared here once for all users.
+namespace Clock
+{
+unsigned long long Microseconds();
+} // namespace Clock

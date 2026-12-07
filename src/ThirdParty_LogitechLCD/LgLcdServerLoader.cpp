@@ -3,6 +3,7 @@
 #include "lgLcdBitmapHeader.h"
 #include "lgLcdDeviceDescExW.h"
 #include "lgLcdOpenContext.h"
+#include "LgLcdServerLoader.h"
 
 struct lgLcdConnectContextExW;
 

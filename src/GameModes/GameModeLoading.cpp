@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-bool IsLogSuppressed();
 
 #include <new>
 #include "MapWithDescriptor.h"
@@ -103,6 +102,7 @@ bool IsLogSuppressed();
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
+#include "GUIPaperdollScene.h"
 class GameModeData;
 
 namespace
@@ -926,7 +926,6 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 namespace Online
 {
-void __cdecl UploadCharacterInfo(bool silent);
 
 }
 
