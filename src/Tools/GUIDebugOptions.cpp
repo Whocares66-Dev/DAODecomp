@@ -44,16 +44,6 @@ bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
     return true;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, TestMessage,
-                                                        &GUI::GUIDebugOptions::HandleMessage>
-    TestHandler;
-
-template <> inline TestHandler::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUIDebugOptions::*cb)(const TestMessage &) = &GUI::GUIDebugOptions::HandleMessage;
-    SetHandlerFn(cb);
-}
-
 // FUNCTION: 0x0072A2C0
 void *TestMessage::Create()
 {
@@ -189,24 +179,12 @@ void GUI::GUIDebugOptions::OnShow()
     }
 }
 
-// FUNCTION: 0x0072A970
-void GUI::GUIDebugOptions::RegisterHandler_TestMessage()
-{
-    TestHandler *handler = new TestHandler;
-    if ((TestMessage::GetType::s_guard & 1) == 0)
-    {
-        TestMessage::GetType::s_guard |= 1;
-        TestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &TestMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x0072A9F0
+// FUNCTION: 0x0072A970 MessageRegistry::RegisterHandler<GUI::GUIDebugOptions,TestMessage,{GUI::GUIDebugOptions::HandleMessage,0}>
+
 void GUI::GUIDebugOptions::RegisterMessageHandlers()
 {
-    GUI::GUIDebugOptions *self = (GUI::GUIDebugOptions *)MessageRegistry::Get();
-    self->RegisterHandler_TestMessage();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIDebugOptions, TestMessage, &GUI::GUIDebugOptions::HandleMessage>();
 }
 
 // FUNCTION: 0x0072AA00
