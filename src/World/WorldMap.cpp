@@ -510,10 +510,8 @@ bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
 
 // From src/World/0x007006F0_WorldMap_RaiseBeginTravelEvent.cpp
 // FUNCTION: 0x007006F0
-void WorldMap::RaiseBeginTravelEvent(void *fromLocation, void *toLocation)
+void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
 {
-    MapLocation *from = (MapLocation *)fromLocation;
-    MapLocation *to = (MapLocation *)toLocation;
     CCModule *mod = g_clientExoApp->GetModule();
     unsigned int pv2 = mod->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
@@ -662,8 +660,8 @@ bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
 // FUNCTION: 0x00700CA0
 void WorldMap::BeginTravelFromAreaTransition(void *param_1, unsigned int param_2)
 {
-    void *fromLocation;
-    void *toLocation;
+    MapLocation *fromLocation;
+    MapLocation *toLocation;
     if (primaryMap.Get() != 0)
     {
         MapLocation loc(0xffffffff);
