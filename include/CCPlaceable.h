@@ -144,9 +144,9 @@ class CCPlaceable : public CCObject, public ItemPossessor
     bool HandleMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
     void PlayOpenContainerSound();                             // 0x0074C2B0
     void RefreshActionLabels(bool enabled);                    // 0x0074C760
-    void CacheBodyBagAppearanceType(void *creature);           // 0x0074CB30
-    void GetBodyBagModelName(void *out, void *creature);       // 0x0074CB80
-    float GetBodyBagPersonalSpace(void *creature);             // 0x0074CC30
+    void CacheBodyBagAppearanceType(CCCreature *creature);           // 0x0074CB30
+    void GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature);       // 0x0074CB80
+    float GetBodyBagPersonalSpace(CCCreature *creature);             // 0x0074CC30
     int GetPatchUseSpot(const Math::Vector4f *target, Math::Vector4f *out, float radius, Math::Vector4f *first,
                         Math::Vector4f *second, float *distanceSquared); // 0x0074DFB0
     float GetModelTopHeight();                                           // 0x0074CC80
@@ -178,7 +178,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
     int LoadModel(void *param_1, void *param_2);             // 0x00752600
-    void InitBodyBagFromCreature(void *creature);            // 0x007526F0
+    void InitBodyBagFromCreature(CCCreature *creature);            // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)
     SmartData::Attribute<bool> isPlaceable;          // +0x444 "IsPlaceable" (InitFields 0x0074EB02)

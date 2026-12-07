@@ -1014,11 +1014,10 @@ void CCPlaceable::UpdateInteractionMarker(bool force, bool highlightHeld)
 }
 
 // FUNCTION: 0x0074CB30
-void CCPlaceable::CacheBodyBagAppearanceType(void *creature_)
+void CCPlaceable::CacheBodyBagAppearanceType(CCCreature *creature)
 {
     if (bodyBagAppearanceType == 0)
     {
-        CCCreature *creature = (CCCreature *)creature_;
         if (creature == 0)
             creature = g_clientExoApp->GetCreatureById(lootableObjectId);
         if (creature != 0)
@@ -1029,12 +1028,12 @@ void CCPlaceable::CacheBodyBagAppearanceType(void *creature_)
 }
 
 // FUNCTION: 0x0074CB80
-void CCPlaceable::GetBodyBagModelName(void *out, void *creature)
+void CCPlaceable::GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature)
 {
     CacheBodyBagAppearanceType(creature);
     C2DASource *table = g_rules->gdaStore->FindTable(2);
     table->GetStringByRowId(bodyBagAppearanceType, 0xce39bfcd, out);
-    ECBase::ECString *s = (ECBase::ECString *)out;
+    ECBase::ECString *s = out;
     if (((int *)out)[5] == 0)
     {
         *s = ECBase::ECString("PLC_BonePile_01_0");
@@ -1042,7 +1041,7 @@ void CCPlaceable::GetBodyBagModelName(void *out, void *creature)
 }
 
 // FUNCTION: 0x0074CC30
-float CCPlaceable::GetBodyBagPersonalSpace(void *creature)
+float CCPlaceable::GetBodyBagPersonalSpace(CCCreature *creature)
 {
     CacheBodyBagAppearanceType(creature);
     C2DASource *table = g_rules->gdaStore->FindTable(2);
@@ -3191,7 +3190,7 @@ int CCPlaceable::LoadModel(void *param_1, void *param_2)
 }
 
 // FUNCTION: 0x007526F0
-void CCPlaceable::InitBodyBagFromCreature(void *creature)
+void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
 {
     int body = isBodyBag;
     if (body != 0)
@@ -3204,10 +3203,10 @@ void CCPlaceable::InitBodyBagFromCreature(void *creature)
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
             LoadModel(&name, 0);
-            CCArea *area = ((CCObject *)creature)->GetArea();
+            CCArea *area = creature->GetArea();
             void *scene = area->scene;
             AddToScene(scene);
-            GetAnimation()->SetOrientation(((CCObject *)creature)->GetAnimation()->GetOrientation(&q));
+            GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(&q));
             CCArea *a = GetArea();
             if (a != 0)
             {
