@@ -161,6 +161,13 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 } // namespace DateTimeLocalization
+template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
+{
+}
+
+template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
+{
+}
 
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 

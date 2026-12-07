@@ -8085,7 +8085,7 @@ ServiceRegNodePool::fixed_node_pool(const ServiceRegNodePool &x)
 }
 
 // FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
-template <> void eastl::string::DeallocateSelf()
+template <> inline __declspec(noinline) void eastl::string::DeallocateSelf()
 {
     if ((mpCapacity - mpBegin) > 1)
     {
