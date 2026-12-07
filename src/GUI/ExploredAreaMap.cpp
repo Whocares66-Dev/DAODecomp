@@ -329,7 +329,7 @@ extern CClientExoApp *g_clientExoApp;
 // FUNCTION: 0x007C9C40
 GUI::GUIMap *GetFullMapScene(void)
 {
-    return g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP);
+    return static_cast<GUI::GUIMap *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP));
 }
 
 // From src/GUI/0x00A27970_SoftwareResample.cpp
