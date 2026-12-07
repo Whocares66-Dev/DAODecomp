@@ -813,7 +813,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         {
             if ((short)wp == 10 || (short)wp == VK_RETURN)
             {
-                static_cast<InputModes *>(InputModes::Get())->Pop(L"Console");
+                InputModes::Get()->Pop(L"Console");
                 EclipseGame::Get()->consoleActive = false;
             }
         }

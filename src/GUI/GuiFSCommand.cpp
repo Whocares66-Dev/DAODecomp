@@ -386,21 +386,21 @@ void GuiFSCommand::SetTimeScale(GuiMovie *movie, const char *text)
 void GuiFSCommand::CreateContext(int unused, const char *text)
 {
     ECBase::ECString name(text);
-    static_cast<InputModes *>(InputModes::Get())->DefineGroup(name);
+    InputModes::Get()->DefineGroup(name);
 }
 
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char *text)
 {
     ECBase::ECString name(text);
-    static_cast<InputModes *>(InputModes::Get())->Push(&name);
+    InputModes::Get()->Push(&name);
 }
 
 // FUNCTION: 0x0051C090
 void GuiFSCommand::DeactivateContext(int unused, const char *name)
 {
     ECBase::ECString local(name);
-    static_cast<InputModes *>(InputModes::Get())->Pop(local);
+    InputModes::Get()->Pop(local);
 }
 
 // FUNCTION: 0x0051C120
@@ -409,7 +409,7 @@ void GuiFSCommand::BlockGameStatesByDefault(int unused, const char *text)
     ECBase::ECString local(text);
     // Group's argument is pushed before Get is called: the call's arguments come
     // before its object.
-    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedInputs = 1;
+    InputModes::Get()->Group(local).barUnlistedInputs = 1;
 }
 
 // FUNCTION: 0x0051C1B0
@@ -419,7 +419,7 @@ void GuiFSCommand::EnableGameMessage(int unused, const char *text)
     unsigned sp = full.find(L' ', 0);
     ECBase::ECString a = full.CheckedSubstring(0, sp);
     ECBase::ECString b = full.CheckedSubstring(sp + 1, -1);
-    static_cast<InputModes *>(InputModes::Get())->Group(a).Allow(b);
+    InputModes::Get()->Group(a).Allow(b);
 }
 
 // FUNCTION: 0x0051C2A0
@@ -429,14 +429,14 @@ void GuiFSCommand::BlockGameMessage(int unused, const char *text)
     unsigned pos = full.find(L' ', 0);
     ECBase::ECString first = full.CheckedSubstring(0, pos);
     ECBase::ECString second = full.CheckedSubstring(pos + 1, 0xffffffff);
-    static_cast<InputModes *>(InputModes::Get())->Group(first).Bar(second);
+    InputModes::Get()->Group(first).Bar(second);
 }
 
 // FUNCTION: 0x0051C390
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char *text)
 {
     ECBase::ECString local(text);
-    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedText = true;
+    InputModes::Get()->Group(local).barUnlistedText = true;
 }
 
 // FUNCTION: 0x0051C420
@@ -1175,13 +1175,13 @@ void GuiFSCommand::PopContext(int unused, const char *text)
             char flag[4];
             *(int *)flag = 1;
             ECBase::ECString &top = g_guiContextStack.Back();
-            ((InputModes *)InputModes::Get())->Activate((int *)flag, top);
+            InputModes::Get()->Activate((int *)flag, top);
         }
         else
         {
             char flag[4];
             *(int *)flag = 1;
-            ((InputModes *)InputModes::Get())->Deactivate((int *)flag, name);
+            InputModes::Get()->Deactivate((int *)flag, name);
         }
     }
 }
@@ -1250,7 +1250,7 @@ void GuiFSCommand::PushContext(int unused, const char *text)
     }
     char flag[4];
     *(int *)flag = 1;
-    ((InputModes *)InputModes::Get())->Activate((int *)flag, name);
+    InputModes::Get()->Activate((int *)flag, name);
 }
 
 // FUNCTION: 0x005206A0
@@ -1596,7 +1596,7 @@ void GuiFSCommand::EnableGameState(int unused, const char *text)
     ECBase::ECString group = name.CheckedSubstring(0, idx);
     ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
     unsigned int id = Input::InputNameTable::Get()->GetId(action);
-    ((InputModes *)InputModes::Get())->Group(group).AllowInput(id);
+    InputModes::Get()->Group(group).AllowInput(id);
 }
 
 // FUNCTION: 0x00521940
@@ -1607,7 +1607,7 @@ void GuiFSCommand::BlockGameState(int unused, const char *text)
     ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
     ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
     unsigned input = Input::InputNameTable::Get()->GetId(local48);
-    ((InputModes *)InputModes::Get())->Group(local2c).BarInput(input);
+    InputModes::Get()->Group(local2c).BarInput(input);
 }
 
 // FUNCTION: 0x00521A40

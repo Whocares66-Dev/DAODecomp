@@ -200,7 +200,7 @@ bool Input::IsDown(int *key)
 int Input::IntValue(int *param_1)
 {
     int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
+    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
         return 0;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -218,7 +218,7 @@ int Input::IntValue(int *param_1)
 float Input::FloatValue(int *param_1)
 {
     int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
+    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
         return 0.0f;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -236,7 +236,7 @@ float Input::FloatValue(int *param_1)
 int *Input::AxisPair(int *out, int *key)
 {
     int *k = key;
-    if (((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)k))
+    if (InputModes::Get()->AllowsInput((unsigned int *)k))
     {
         BindingList *lst = &map[*k];
         unsigned int idx = static_cast<unsigned int &>(lst->front());

@@ -44,7 +44,7 @@ void Input::AllowModes(const ECBase::ECString &text, const ECBase::ECString *nam
 {
     for (unsigned int i = count; i > 0; --i)
     {
-        static_cast<InputModes *>(InputModes::Get())->Group(*names).Allow(text);
+        InputModes::Get()->Group(*names).Allow(text);
         ++names;
     }
 }
@@ -54,7 +54,7 @@ void __cdecl Input::AllowInputModes(const unsigned int &input, const ECBase::ECS
 {
     for (unsigned int i = count; i > 0; --i)
     {
-        ((InputModes *)InputModes::Get())->Group(*names).AllowInput(input);
+        InputModes::Get()->Group(*names).AllowInput(input);
         ++names;
     }
 }
