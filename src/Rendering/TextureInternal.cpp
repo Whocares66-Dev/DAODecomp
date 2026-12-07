@@ -192,7 +192,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
     lockRect[3] = self->GetHeight();
     lockRect[2] = self->GetWidth();
     self->LockLevel(lvl, lockRect, &lr, 0);
-    char *bits = static_cast<char *>(lr.bits);
+    void *bits = lr.bits;
     if (bits == 0)
     {
         self->UnlockLevel(lvl);
@@ -203,7 +203,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
     ECBase::ECString text;
     for (int y = rect[1]; y <= rect[3]; ++y)
     {
-        char *src = bits + lr.pitch * y + rect[0] * pixel;
+        char *src = (char *)bits + lr.pitch * y + rect[0] * pixel;
         char *dest = dst + (y - rect[1]) * count;
         memcpy(dest, src, count);
     }
