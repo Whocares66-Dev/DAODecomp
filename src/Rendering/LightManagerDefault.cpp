@@ -6,6 +6,7 @@
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "IRoomLayout.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
@@ -62,19 +63,6 @@ static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 
 extern int g_graphicsDetailLevel;
-
-namespace Renderer
-{
-class FocusObject
-{
-  public:
-    int pad0[0x10];
-    float x, y, z, w;
-    int pad1[7];
-    unsigned char flag;
-};
-
-} // namespace Renderer
 
 struct SunVec4
 {
@@ -533,15 +521,15 @@ void Renderer::LightManagerDefault::PrepareFrame()
         }
         if (lay->type == 2)
         {
-            FocusObject *f = (FocusObject *)s->focusObject;
-            if (f != 0 && f->flag != 0)
+            IRoomLayout *f = s->focusObject;
+            if (f != 0 && f->dynShadowEnabled != 0)
             {
                 Math::Vector4f pos;
                 Math::Vector4f focus;
-                focus.x = f->x;
-                focus.y = f->y;
-                focus.z = f->z;
-                focus.w = f->w;
+                focus.x = f->dynShadowDirection.x;
+                focus.y = f->dynShadowDirection.y;
+                focus.z = f->dynShadowDirection.z;
+                focus.w = f->dynShadowDirection.w;
                 pos.x = 0.0;
                 pos.y = 0.0;
                 pos.z = 0.0;

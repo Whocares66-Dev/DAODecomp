@@ -555,7 +555,7 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 // FUNCTION: 0x00537F70
 void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
 {
-    focusObject = (void *)object;
+    focusObject = (IRoomLayout *)object;
 }
 
 // FUNCTION: 0x00537F80
