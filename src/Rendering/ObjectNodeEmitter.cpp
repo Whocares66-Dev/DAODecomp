@@ -85,7 +85,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace GraphicsStructures
 {
-__forceinline bool IsExpired(const Splat &splat)
+inline bool IsExpired(const Splat &splat)
 {
     if (splat.age < 0.0f)
         return true;
@@ -121,7 +121,7 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
 }
@@ -221,7 +221,7 @@ bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
 
 namespace
 {
-__forceinline Vector3f Scaled(const Vector3f &axis, float factor)
+inline Vector3f Scaled(const Vector3f &axis, float factor)
 {
     return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
 }
@@ -230,7 +230,7 @@ __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
 // columnOrigin and the scaled column step, as in the original frame). The
 // volatile store keeps z, and with it y, in a float temporary until x has been
 // written, which is the order the original stores them in.
-__forceinline Vector3f RayPoint(const Vector3f &p, double dz)
+inline Vector3f RayPoint(const Vector3f &p, double dz)
 {
     float y = p.y;
     float z;
@@ -239,7 +239,7 @@ __forceinline Vector3f RayPoint(const Vector3f &p, double dz)
     return Vector3f(p.x, y, z);
 }
 
-__forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
+inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 {
     dst.x = src.x;
     dst.y = src.y;

@@ -46,13 +46,13 @@ typedef ECBase::ECDynArray<Math::VectorUA4f> Vector4Array;
 } // namespace
 
 template <>
-__forceinline MaterialInstance::ParameterAccessByValue<Math::VectorUA4f>::ParameterAccessByValue(const void *src)
+inline MaterialInstance::ParameterAccessByValue<Math::VectorUA4f>::ParameterAccessByValue(const void *src)
     : value(src)
 {
 }
 
 template <>
-__forceinline MaterialInstance::ParameterAccessByValue<Vector4Array>::ParameterAccessByValue(const void *src)
+inline MaterialInstance::ParameterAccessByValue<Vector4Array>::ParameterAccessByValue(const void *src)
     : value(*static_cast<const Vector4Array *>(src))
 {
 }
@@ -63,7 +63,7 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_ty
 
 namespace Graphics
 {
-__forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
+inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 {
     MaterialObjectInstance *n = p->inst44;
     if (!n)
@@ -1546,7 +1546,7 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
 }
 
 // folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
-__declspec(noinline) Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::
+Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::
     GetMaterialObject()
 {
     return &materialObject;

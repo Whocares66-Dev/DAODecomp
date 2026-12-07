@@ -922,7 +922,7 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 }
 
 } // namespace GraphicsStructures
-__forceinline Resources::~Resources()
+inline Resources::~Resources()
 {
     Release();
 }

@@ -112,7 +112,7 @@ template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLin
 // FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
 
 // FUNCTION: 0x00584920
-template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)
+template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)
 {
     return (index + 1) & 0xff;
 }
@@ -320,7 +320,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
     }
 }
 
-static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
+static unsigned PackLinkedColor(const Math::Float4 &color)
 {
     unsigned alpha = DAO_FloatToInt(color.w);
     unsigned red = DAO_FloatToInt(color.x);
@@ -329,37 +329,37 @@ static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static __forceinline Math::Vector4f &AsColorVec4(Math::Float4 &v)
+static Math::Vector4f &AsColorVec4(Math::Float4 &v)
 {
     return reinterpret_cast<Math::Vector4f &>(v);
 }
 
-static __forceinline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
+static Math::PointUA4f &AsColorPoint(Math::Float4 &v)
 {
     return reinterpret_cast<Math::PointUA4f &>(v);
 }
 
-static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
+static void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
 {
     memcpy(&dst, &src, sizeof(dst));
 }
 
-static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
+static const Math::PointUA4f &AsPointUA4f(const float *p)
 {
     return *reinterpret_cast<const Math::PointUA4f *>(p);
 }
 
-static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
+static Vector3 &AsVector3(Math::Vector4f &v)
 {
     return reinterpret_cast<Vector3 &>(v);
 }
 
-static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
+static __m128 ScaleAxis(const __m128 &axis, float scale)
 {
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
 
-static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
+static Math::Float4 MakeTexCoord(float u, float v, float w, float a)
 {
     Math::Float4 t;
     t.x = u;

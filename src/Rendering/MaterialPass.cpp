@@ -1179,7 +1179,7 @@ static __forceinline int DeviceShaderHandle(void *shader)
     return reinterpret_cast<int>(shader);
 }
 
-static __forceinline bool IsShaderValid(Graphics::MaterialShader *shader)
+static bool IsShaderValid(Graphics::MaterialShader *shader)
 {
     return reinterpret_cast<Renderer::FrameBufferResource *>(shader)->IsValid();
 }
