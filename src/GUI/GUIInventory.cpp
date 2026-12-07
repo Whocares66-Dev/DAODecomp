@@ -133,38 +133,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, PartyBackpackChangedMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    PartyBackpackChangedHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, PartyPlotItemsChangedMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    PartyPlotItemsChangedHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, ContainerChangedMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    ContainerChangedHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SelectedGUICharacterChangedMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    SelectedGUICharacterChangedHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetItemListFilterMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    SetItemListFilterHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, GUI::ForceInventoryRefreshMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    ForceInventoryRefreshHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, ClearNewlyAcquiredFlagMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    ClearNewlyAcquiredFlagHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetBackpackSortMessage,
-                                                        &GUI::GUIInventory::HandleMessage>
-    SetBackpackSortHandler;
-
 inline void *GUI::ForceInventoryRefreshMessage::GetType()
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
@@ -611,7 +579,17 @@ void GUI::GUIInventory::Close()
 }
 
 // FUNCTION: 0x00731920
-bool GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage &)
+bool GUI::GUIInventory::HandleMessage(const ForceInventoryRefreshMessage &)
+{
+    if (backpackView.Get() != 0)
+    {
+        (*backpackView.GetValueAddress())->Refresh(0);
+        backpackView.NotifyObservers();
+    }
+    return true;
+}
+
+bool GUI::GUIInventory::HandleMessage(const PartyBackpackChangedMessage &)
 {
     if (backpackView.Get() != 0)
     {
@@ -622,7 +600,7 @@ bool GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage(const ForceIn
 }
 
 // FUNCTION: 0x00731960
-bool GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage(const PartyPlotItemsChangedMessage &)
+bool GUI::GUIInventory::HandleMessage(const PartyPlotItemsChangedMessage &)
 {
     if (plotItems.Get() != 0)
     {
@@ -633,7 +611,7 @@ bool GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage(const PartyPl
 }
 
 // FUNCTION: 0x007319A0
-bool GUI::GUIInventory::HandleMessage_ContainerChangedMessage(const ContainerChangedMessage &)
+bool GUI::GUIInventory::HandleMessage(const ContainerChangedMessage &)
 {
     if (containerView.Get() != 0)
     {
@@ -644,7 +622,7 @@ bool GUI::GUIInventory::HandleMessage_ContainerChangedMessage(const ContainerCha
 }
 
 // FUNCTION: 0x007319E0
-bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const SelectedGUICharacterChangedMessage &)
+bool GUI::GUIInventory::HandleMessage(const SelectedGUICharacterChangedMessage &)
 {
     ItemViewAttribute *view = &backpackView;
     if (view->Get() != 0)
@@ -675,7 +653,7 @@ bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const S
 }
 
 // FUNCTION: 0x00731B10
-bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemListFilterMessage &message)
+bool GUI::GUIInventory::HandleMessage(const SetItemListFilterMessage &message)
 {
     if (backpackView.Get() != 0)
     {
@@ -688,7 +666,7 @@ bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemList
 }
 
 // FUNCTION: 0x00731B70
-bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearNewlyAcquiredFlagMessage &message)
+bool GUI::GUIInventory::HandleMessage(const ClearNewlyAcquiredFlagMessage &message)
 {
     CCItem *item = g_clientExoApp->GetItemById(message.itemId);
     if (item != 0)
@@ -724,7 +702,7 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
 }
 
 // FUNCTION: 0x00731D60
-bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSortMessage &message)
+bool GUI::GUIInventory::HandleMessage(const SetBackpackSortMessage &message)
 {
     if (backpackView.Get() != 0)
     {
@@ -741,165 +719,41 @@ bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSo
 
 // The backpack handler calls the forced-refresh body: both refresh the backpack
 // view (one function in the exe).
-template <> inline PartyBackpackChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
-}
-
-template <> inline PartyPlotItemsChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
-}
-
-template <> inline ContainerChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ContainerChangedMessage);
-}
-
-template <> inline SelectedGUICharacterChangedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage);
-}
-
-template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetItemListFilterMessage);
-}
-
-template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
-}
-
-template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
-}
-
-template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetBackpackSortMessage);
-}
-
-// FUNCTION: 0x00731DB0
-void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
-{
-    PartyBackpackChangedHandler *h = new PartyBackpackChangedHandler;
-    if ((PartyBackpackChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        PartyBackpackChangedMessage::GetType::s_guard |= 1;
-        PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00731E30
-void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
-{
-    PartyPlotItemsChangedHandler *h = new PartyPlotItemsChangedHandler;
-    if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        PartyPlotItemsChangedMessage::GetType::s_guard |= 1;
-        PartyPlotItemsChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &PartyPlotItemsChangedMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00731EB0
-void GUI::GUIInventory::RegisterHandler_ContainerChangedMessage()
-{
-    ContainerChangedHandler *h = new ContainerChangedHandler;
-    if ((ContainerChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        ContainerChangedMessage::GetType::s_guard |= 1;
-        ContainerChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &ContainerChangedMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00731F30
-void GUI::GUIInventory::RegisterHandler_SelectedGUICharacterChangedMessage()
-{
-    SelectedGUICharacterChangedHandler *h = new SelectedGUICharacterChangedHandler;
-    if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectedGUICharacterChangedMessage::GetType::s_guard |= 1;
-        SelectedGUICharacterChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &SelectedGUICharacterChangedMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00731FB0
-void GUI::GUIInventory::RegisterHandler_SetItemListFilterMessage()
-{
-    SetItemListFilterHandler *h = new SetItemListFilterHandler;
-    if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
-    {
-        SetItemListFilterMessage::GetType::s_guard |= 1;
-        SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00732030
-void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
-{
-    ForceInventoryRefreshHandler *h = new ForceInventoryRefreshHandler;
-    ((ForceInventoryRefreshMessage *)0)->ForceInventoryRefreshMessage::GetType();
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(GUIInventory::StaticClassInfo(), &ForceInventoryRefreshMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007320B0
-void GUI::GUIInventory::RegisterHandler_ClearNewlyAcquiredFlagMessage()
-{
-    ClearNewlyAcquiredFlagHandler *h = new ClearNewlyAcquiredFlagHandler;
-    if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
-    {
-        ClearNewlyAcquiredFlagMessage::GetType::s_guard |= 1;
-        ClearNewlyAcquiredFlagMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &ClearNewlyAcquiredFlagMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00732130
-void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
-{
-    SetBackpackSortHandler *h = new SetBackpackSortHandler;
-    if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
-    {
-        SetBackpackSortMessage::GetType::s_guard |= 1;
-        SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007321D0
+// FUNCTION: 0x00731DB0 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyBackpackChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00731E30 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyPlotItemsChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00731EB0 MessageRegistry::RegisterHandler<GUI::GUIInventory,ContainerChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00731F30 MessageRegistry::RegisterHandler<GUI::GUIInventory,SelectedGUICharacterChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00731FB0 MessageRegistry::RegisterHandler<GUI::GUIInventory,SetItemListFilterMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00732030 MessageRegistry::RegisterHandler<GUI::GUIInventory,GUI::ForceInventoryRefreshMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x007320B0 MessageRegistry::RegisterHandler<GUI::GUIInventory,ClearNewlyAcquiredFlagMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x00732130 MessageRegistry::RegisterHandler<GUI::GUIInventory,SetBackpackSortMessage,{GUI::GUIInventory::HandleMessage,0}>
+
 void GUI::GUIInventory::RegisterMessageHandlers()
 {
-    GUIInventory *self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_PartyBackpackChangedMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_PartyPlotItemsChangedMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_ContainerChangedMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_SelectedGUICharacterChangedMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_SetItemListFilterMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_ForceInventoryRefreshMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_ClearNewlyAcquiredFlagMessage();
-    self = (GUIInventory *)MessageRegistry::Get();
-    self->RegisterHandler_SetBackpackSortMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, PartyBackpackChangedMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, PartyPlotItemsChangedMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, ContainerChangedMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, SelectedGUICharacterChangedMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, SetItemListFilterMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, GUI::ForceInventoryRefreshMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, ClearNewlyAcquiredFlagMessage, &GUI::GUIInventory::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIInventory, SetBackpackSortMessage, &GUI::GUIInventory::HandleMessage>();
 }
 
 // The base declaration returns int. The executable returns without setting a
