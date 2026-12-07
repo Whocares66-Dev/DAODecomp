@@ -1669,9 +1669,6 @@ bool CCPlaceable::Covers(float *point)
     return false;
 }
 
-extern const double DAT_00B1BD60; // 2.5, used for the comparison
-
-
 using Math::Vector4f;
 
 static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
@@ -1773,7 +1770,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
             {
                 float clamp = static_cast<float>(major * 3.0 * 0.25);
                 static const float s_maxExtra = 2.5f;
-                if (clamp > DAT_00B1BD60)
+                if (2.5 < clamp)
                     extra = s_maxExtra;
                 else
                     extra = clamp;
