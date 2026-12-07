@@ -2085,7 +2085,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         templateRef
             .CopyLowered(
-                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef("")));
+                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, ResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, (void *)param5);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))

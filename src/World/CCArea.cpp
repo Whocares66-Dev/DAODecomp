@@ -1549,7 +1549,7 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {
-    ECBase::ECString name(CResRef(ref68).ToCString());
+    ECBase::ECString name(ResRef(ref68).ToCString());
     ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
     ((CGameObject *)this)->vf64();
     return 1;
@@ -1718,7 +1718,7 @@ void CCArea::GetDebugString(void *outString)
 {
     ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
     CGameObject::GetDebugString(text);
-    *text = (*text + L" ResRef:") + ECBase::ECString(CResRef(ref68).ToCString());
+    *text = (*text + L" ResRef:") + ECBase::ECString(ResRef(ref68).ToCString());
 }
 
 // FUNCTION: 0x0067AFD0
@@ -3832,11 +3832,11 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     }
 
     ECBase::ECString script;
-    gff->ReadFieldCResRef(are_gff, "OnHeartbeat", &success, CResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnUserDefined", &success, CResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnEnter", &success, CResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnExit", &success, CResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "ScriptResRefID", &success, CResRef("")).ToString(&script);
+    gff->ReadFieldCResRef(are_gff, "OnHeartbeat", &success, ResRef("")).ToString(&script);
+    gff->ReadFieldCResRef(are_gff, "OnUserDefined", &success, ResRef("")).ToString(&script);
+    gff->ReadFieldCResRef(are_gff, "OnEnter", &success, ResRef("")).ToString(&script);
+    gff->ReadFieldCResRef(are_gff, "OnExit", &success, ResRef("")).ToString(&script);
+    gff->ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
 
     eventScriptName = script;
     CopyLocString(areaName, gff->ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
@@ -3873,7 +3873,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
 
-            ResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
+            ResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, ResRef(""));
             resource.ToString(&entry.resource);
             entry.resource.append(L".stg");
             entry.tag = gff->ReadFieldCExoString(&element, "Tag", &success, L"");
@@ -5470,7 +5470,7 @@ void CCArea::CreatePoolCreatures()
         {
             ECBase::ECString name(cursor.first->first);
             ECBase::ECString stem = name.Left(name.size() - 4);
-            CResRef resource(name);
+            ResRef resource(name);
             for (unsigned i = 0; i < ids->size(); ++i)
             {
                 if ((*ids)[i] == ~0u)
@@ -6034,7 +6034,7 @@ static __forceinline SaveGame *CurrentSave()
 // FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
 
 // FUNCTION: 0x00688CB0
-CCArea::CCArea(CResRef resref, int unused, unsigned id)
+CCArea::CCArea(ResRef resref, int unused, unsigned id)
     : CGameObject(4, id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(),
       reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
       minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),

@@ -825,7 +825,7 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
 }
 
 // FUNCTION: 0x00A37130
-ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
+ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const ResRef &defaultValue)
 {
     unsigned int *structRef = static_cast<unsigned int *>(structRef_);
     if (structRef == 0 || label == 0)

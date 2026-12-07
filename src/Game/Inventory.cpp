@@ -257,7 +257,7 @@ CCItem *Inventory::CraftRecipe(int recipe)
                 {
                     int loaded;
                     {
-                        CResRef ref(name);
+                        ResRef ref(name);
                         loaded = item->LoadTemplate(&ref, false, 0);
                     }
                     if (!loaded)

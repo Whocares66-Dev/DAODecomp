@@ -25,7 +25,7 @@ class CExteriorChunk : public IRoomLayout
                    const ECBase::ECString &name); // 0x005CF790
     virtual ~CExteriorChunk();                    // slot 0, 0x005CE1E0 (deleting 0x005CEA60)
     virtual bool IsLoaded();                      // slot 1, 0x005CE380 (loadState == 1)
-    virtual bool LoadRml(const CResRef &first,
+    virtual bool LoadRml(const ResRef &first,
                          void *second);               // slot 3, 0x00821560 (Stub::ReturnTrue_8)
     virtual void *GetSceneObject(unsigned int index); // slot 4, 0x005CE3D0 (ret 4)
     virtual void Load(int index, void *layout,
@@ -45,7 +45,7 @@ class CExteriorChunk : public IRoomLayout
     virtual bool IsLoadPending();              // slot 29, 0x005CD2D0
     virtual void CountModelUses(void *counts); // slot 30, 0x005CF5A0 (ret 4)
     bool LoadTiles(ChunkManager *layout);      // 0x005CF4D0 (ret 4)
-    bool LoadTileLevel(int level, const CResRef &resource,
+    bool LoadTileLevel(int level, const ResRef &resource,
                        ChunkManager *layout); // 0x005CF030
     void LoadRml(ChunkManager *parent);       // 0x005CEA80
     void ReadRmlHeader(Gff4::StructReader *reader,

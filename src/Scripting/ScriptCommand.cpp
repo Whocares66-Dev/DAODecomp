@@ -14470,7 +14470,7 @@ int ScriptCommand::SETTAG(int, int)
 // Creates an object of the template at a script location. Inline in
 // CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
 // position is filled in between the pushes.
-static inline void *CreateObjectAt(CCArea *area, int type, const CResRef &templateRef, const CScriptLocation *location)
+static inline void *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef, const CScriptLocation *location)
 {
     Math::Vector4f pos;
     pos.x = location->position.x;
@@ -19305,7 +19305,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            if (CCItem::CreateItemsFromTemplate(&static_cast<const CResRef &>(resName), &tag, args[0], &bc))
+            if (CCItem::CreateItemsFromTemplate(&static_cast<const ResRef &>(resName), &tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {

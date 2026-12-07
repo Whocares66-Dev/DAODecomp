@@ -832,7 +832,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void 
 }
 
 // FUNCTION: 0x005D3750
-bool CRoom::LoadRml(const CResRef &filename, void *owner)
+bool CRoom::LoadRml(const ResRef &filename, void *owner)
 {
     EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
     if (rmlLoaded)

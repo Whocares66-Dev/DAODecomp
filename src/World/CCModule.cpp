@@ -1115,12 +1115,12 @@ int CCModule::LoadModuleIFO()
     }
 
     AsCResRef(startMovie)
-        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
+        ->CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
     tag = modTag.ToIdentifier();
     AsCResRef(arrival.areaResRef)
-        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
-    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
+        ->CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef("")));
+    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, ResRef(""));
     entryArea.ToString(&arrival.areaTag);
 
     arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
@@ -1152,9 +1152,9 @@ int CCModule::LoadModuleIFO()
     }
 
     variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
-    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
+    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, ResRef(""));
     entryScript.ToString(&eventScriptName);
-    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
+    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, ResRef(""));
     entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
@@ -1162,7 +1162,7 @@ int CCModule::LoadModuleIFO()
     for (int k = 0; k < (int)GetListCount(&list); ++k)
     {
         GetListElement((unsigned *)&eventStruct, &list.handle, k);
-        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, CResRef("")).ToString(&script);
+        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
         CVirtualMachine *vm = g_pVirtualMachine;
         ScriptCache *scriptCache = vm->scriptCache;
         scriptCache->Preload(&script);
@@ -1542,7 +1542,7 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(&CResRef("CAMPAIGN")), hasCampaignCif(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
@@ -1680,14 +1680,14 @@ void CCModule::ReadCifAreaLists()
             continue;
         Gff4::StructReader root;
         image.GetRootStructReader(&root);
-        CResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
+        ResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
         if (eventScript.IsNotEmpty())
         {
             ECBase::ECString name;
             eventScript.ToString(&name);
             extraEventScriptNames.push_back(name);
         }
-        CResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
+        ResRef clientScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
         if (clientScript.IsNotEmpty())
         {
             ECBase::ECString name;
@@ -1813,9 +1813,9 @@ void CCModule::LoadCampaignCif()
     ReadScriptVariablesFromCifs();
     variableTable.ReadFromListField17000(&root, 1, false);
 
-    CResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
+    ResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
     eventName.ToString(&eventScriptName);
-    CResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
+    ResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
     clientEventName.ToString(&clientEventScriptName);
     if (idInfo)
     {

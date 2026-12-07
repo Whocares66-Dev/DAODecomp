@@ -289,7 +289,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCr
 // FUNCTION: 0x0069D910
 CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int arg3)
 {
-    CResRef tmpl(L"default_player");
+    ResRef tmpl(L"default_player");
     CCCreature *hero = 0;
     if (record->block != 0)
     {

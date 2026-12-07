@@ -3544,10 +3544,10 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     int activeValue = gff->ReadFieldINT(handle, "Active", &success, 0);
     if (success)
         active = activeValue != 0;
-    ResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
+    ResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, ResRef(""));
     if (success)
         temp.ToString(&wsA);
-    ResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
+    ResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, ResRef(""));
     if (success && event.GetLength())
     {
         ECBase::ECString s;

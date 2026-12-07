@@ -24,7 +24,7 @@ class CRoom : public IRoomLayout
     virtual ~CRoom();        // override slot 0, 0x005D32F0 (body); deleting destructor
                              // at 0x005D3410
     virtual bool IsLoaded(); // override slot 1, 0x004137C0
-    virtual bool LoadRml(const CResRef &filename, void *owner); // override slot 3, 0x005D3750
+    virtual bool LoadRml(const ResRef &filename, void *owner); // override slot 3, 0x005D3750
     virtual void Load(int index, void *layout,
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,

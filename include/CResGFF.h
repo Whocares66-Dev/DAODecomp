@@ -106,7 +106,7 @@ class CResGFF
     ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
     ResRef ReadFieldCResRef(void *structRef, char *label, int *success,
-                            const CResRef &defaultValue); // 0x00A37130
+                            const ResRef &defaultValue); // 0x00A37130
     unsigned int ReadFieldDWORD(void *structRef, char *label, int *success,
                                 unsigned int defaultValue); // 0x00A36FE0
     float ReadFieldFLOAT(unsigned int *structHandle, char *label, int *success,

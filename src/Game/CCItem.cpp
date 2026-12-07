@@ -200,12 +200,12 @@ template <class U> __forceinline bool ReadByte(Gff4::BlockRef *source, unsigned 
     return storage.flag;
 }
 
-__forceinline CResRef MakeResRef(const ECBase::ECString *name)
+__forceinline ResRef MakeResRef(const ECBase::ECString *name)
 {
-    return CResRef(*name);
+    return ResRef(*name);
 }
 
-__forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
+__forceinline CCItem *CreateItemFromTemplate(const ResRef &rr, const ECBase::ECString &empty)
 {
     return CCItem::CreateFromTemplate(&rr, (void *)&empty);
 }
@@ -506,7 +506,7 @@ struct LoadItemLists
 } // namespace
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
-void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
+void __cdecl ItemTemplate::ReadDisplay(const ResRef &resourceName, ECString *name, ECString *icon,
                                        ECString *description, int *abilityId)
 {
     ECString *p3 = icon;
@@ -591,11 +591,11 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
+    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, ResRef(""));
     if (success == 0)
     {
         res1
-            .CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, CResRef("")));
+            .CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef("")));
         if (success == 0)
             goto fields;
     }

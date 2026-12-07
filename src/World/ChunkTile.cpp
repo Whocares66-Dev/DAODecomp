@@ -1513,7 +1513,7 @@ static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned i
 }
 
 // FUNCTION: 0x005CF030
-bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, ChunkManager *layout)
+bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkManager *layout)
 {
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
@@ -1710,7 +1710,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 
 // Folded with Stub::ReturnTrue_8 at 0x00821560.
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
+bool EC::CExteriorChunk::LoadRml(const ResRef &, void *)
 {
     return true;
 }

@@ -632,7 +632,7 @@ template bool std::vector<void *>::empty() const; // the exe calls it out of lin
 
 static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
 {
-    CResRef ref(name);
+    ResRef ref(name);
     return item->LoadTemplate(&ref, true, 0);
 }
 
