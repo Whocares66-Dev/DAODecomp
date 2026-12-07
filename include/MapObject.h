@@ -40,12 +40,12 @@ class MapObject : public CGameObject, public SmartData::SmartObject
     void LoadFromSave(Gff4::BlockRef *save);                // 0x007C7DD0
     void LoadFromResource(Resources *resource);             // 0x007C8E40
     void CopyPinsFrom(MapObject *other);                    // 0x007C9440
-    MapLocation *FindPinByString(void *areaTag);            // 0x007C5E30
+    MapLocation *FindPinByString(ECBase::ECString *areaTag);            // 0x007C5E30
     MapLocation *FindPinByTag(const ECBase::ECString &tag); // 0x007C6110
     bool FindPinIndexByTag(const ECBase::ECString &tag,
                            unsigned *outIndex);                    // 0x007C5F40
-    bool GetTrail(unsigned int index, void *outTrail);             // 0x007C76C0
-    MapObject(void *arg);                                          // 0x007C89F0
+    bool GetTrail(unsigned int index, MapTrail *outTrail);             // 0x007C76C0
+    MapObject(ECBase::ECString *arg);                                          // 0x007C89F0
     MapLocation *PinAt(unsigned int index);                        // 0x007C5EE0
     void RegisterObjects();                                        // 0x007C63C0
     void ResolveRouteConnections();                                // 0x007C5FF0
@@ -53,7 +53,7 @@ class MapObject : public CGameObject, public SmartData::SmartObject
     bool SetPlayerLocationByArea(const ECBase::ECString &areaTag); // 0x007C5D60
     unsigned char SetPlayerLocationByPinId(int pinId);             // 0x007C68E0
     void BuildTravelPath(unsigned int destIndex, bool buildPath,
-                         void *startPin); // 0x007C7720
+                         MapLocation *startPin); // 0x007C7720
 
     SmartData::Attribute<int> type;                      // +0x70
     SmartData::Attribute<ECBase::ECString> resourceName; // +0x80

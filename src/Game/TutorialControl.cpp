@@ -19,6 +19,7 @@
 #include "Messages/MessageReceiver.h"
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
+class LocString;
 
 unsigned int ConsumeTutorialMessage::GetType::s_guard;
 
@@ -213,9 +214,9 @@ static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &f
 }
 
 // FUNCTION: 0x00693390
-Tutorial::Tutorial(void *title, void *text, void *codexResRef)
-    : attr58(*static_cast<const LocString *>(title)), attr8c(*static_cast<const LocString *>(text)),
-      attrC0(*static_cast<const ECBase::ECString *>(codexResRef))
+Tutorial::Tutorial(LocString *title, LocString *text, ECBase::ECString *codexResRef)
+    : attr58(*title), attr8c(*text),
+      attrC0(*codexResRef)
 {
     AddNamedMember(L"Title", &attr58);
     AddNamedMember(L"Text", &attr8c);

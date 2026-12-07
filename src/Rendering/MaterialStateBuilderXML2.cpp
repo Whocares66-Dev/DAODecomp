@@ -9,6 +9,7 @@
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
+namespace XMLParser2 { class IXMLParser; }
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *,
@@ -159,11 +160,11 @@ inline void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
 // From
 // src/Rendering/0x0050ED30_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
 // FUNCTION: 0x0050ED30
-Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(void *parser, void *device)
+Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
     : synch(0), lists(0), deviceHandle(device), s24(), s40(), s5c(), s78(), s94()
 {
     unkB0 = -1;
-    XMLParser2::IXMLParser *src = (XMLParser2::IXMLParser *)parser;
+    XMLParser2::IXMLParser *src = parser;
     xmlParser = (void *)src->GetExpatParser();
     unkB8 = 0;
     XML_ParserReset(xmlParser, 0);

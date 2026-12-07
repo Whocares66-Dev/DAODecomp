@@ -238,7 +238,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
         {
             return;
         }
-        worldWindSampler = static_cast<Graphics::IWindProxy *>(factory->CreateWindProxy(position));
+        worldWindSampler = factory->CreateWindProxy(position);
     }
     worldWindSampler->SetPosition(position);
     Graphics::IWindInstance *state = worldWindSampler->GetWindInstance();

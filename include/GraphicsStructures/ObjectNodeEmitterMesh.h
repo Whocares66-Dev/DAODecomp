@@ -32,7 +32,7 @@ template <class T> class ObjectNodeEmitterMesh : public ObjectNodeEmitter
     virtual void Render(Renderer::RenderContext *context);                 // 0x00583640
     virtual void UpdateBonePalette();                   // 0x005BDCF0 (folded no op)
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);  // 0x00583960
-    virtual void SpawnParticle(void *position, void *direction, void *updateContext,
+    virtual void SpawnParticle(float *position, float *direction, void *updateContext,
                                bool directionGiven); // 0x00583DC0
 
     Array<T> particles;                     // +0x500

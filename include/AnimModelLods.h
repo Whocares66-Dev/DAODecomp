@@ -21,23 +21,23 @@ class AnimModelLods
     void DeleteAllLodSlots();                                                    // 0x00A67920
     int GetOwnerLodLevel();                                                      // 0x00A67AB0
     bool HasAnyLodSlot();                                                        // 0x00A67A90
-    bool LoadCrustModel(int a, int b, int c, int d, int e,
-                        void *crustTarget); // 0x00A68D50
+    bool LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, int c, int d, int e,
+                        Graphics::IBaseObject *crustTarget); // 0x00A68D50
     // 0x00A68B30: the second argument is a name (AnimBaseWield::LoadWeapon
     // 0x00A67359 pushes the address of an L"weapon" ECString temporary; LoadModel
     // hands it on to IGraphicsInternal::CreateModelNode as an ECString)
-    bool LoadModel(void *modelNames, const ECBase::ECString &role, int a, int b, int c, int d);
+    bool LoadModel(ECBase::ECString *modelNames, const ECBase::ECString &role, int a, int b, int c, int d);
     // 0x00A68C60: the second argument is a name, like LoadModel's
     // (AnimBase::LoadModels 0x00A5D012 pushes the address of its ECString local
     // filled by FormatModelKey)
-    bool LoadModels(void *modelNames, const ECBase::ECString &name, int b, int c, int d, int async, void *readyModel);
+    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d, int async, Graphics::IBaseObject *readyModel);
     int ModelFileForLevel(ECBase::ECString *name, unsigned int level,
                           ECBase::ECString *out);          // 0x00A67BE0
     void ReleaseCurrentLod();                              // 0x00A67960
     void ReleaseCurrentLodsInMask(unsigned int levelMask); // 0x00A67A20
     void ReleasePendingLod(unsigned int level);            // 0x00A679C0
     void RequestLodLikeCurrent(int lod, int reason);       // 0x00A68640
-    void RequestLodModel(int level, int role, int a, int b, int c,
+    void RequestLodModel(int level, int role, ECBase::ECString * a, int b, int c,
                          int d);              // 0x00A68430
     void ReloadModel(bool band);              // 0x00A68DB0
     void ReleaseCurrentModel(bool recycle);   // 0x00A67D80

@@ -29,6 +29,7 @@
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/Renderer.h"
+namespace Graphics { class MaterialSemantic; }
 
 #undef FindResource
 
@@ -117,8 +118,8 @@ namespace Renderer
 extern float g_effectDeltaTime;
 extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 
-void *__cdecl GetPreallocatedResource(int index);
-void *__cdecl GetSharedTarget(void *name);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name);
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
 void AddClearedResource(void *effect);
 void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
@@ -169,7 +170,7 @@ static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
         return r;
     case 1: {
         register int index = ((FBBackbufferResource *)r)->sizeClass;
-        return (FrameBufferResource *)GetPreallocatedResource(index);
+        return GetPreallocatedResource(index);
     }
     default:
         return 0;
@@ -306,7 +307,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter
 
 // From src/Rendering/0x0045D230_Renderer_FrameBufferFilter_FindSemantic.cpp
 // FUNCTION: 0x0045D230
-void *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
+Graphics::MaterialSemantic *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
 {
     bool e4 = enabled;
     if (e4 && ownsMaterial)
@@ -426,13 +427,13 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // From
 // src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
-Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void *resource, void *filter, wchar_t *param)
+Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(char *resource, void *filter, wchar_t *param)
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        this->srcBase = (char *)resource;
+        this->srcBase = resource;
         ::Renderer::FrameBufferFilter *f = (::Renderer::FrameBufferFilter *)filter;
         this->dest = f->GetVector4Parameter(&name);
         if (this->dest == 0)
@@ -531,7 +532,7 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
-::Renderer::FBIRunSemantic::FBIRunSemantic(void *filter, void *semantic, void *target) : FrameBufferInstruction(11)
+::Renderer::FBIRunSemantic::FBIRunSemantic(void *filter, Graphics::MaterialSemantic *semantic, void *target) : FrameBufferInstruction(11)
 {
     if (semantic != 0 && filter != 0)
     {
@@ -560,12 +561,12 @@ void ::Renderer::FBIRunSemantic::Execute()
 // From
 // src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
 // FUNCTION: 0x0045D8C0
-Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void *target, void *path) : FrameBufferInstruction(13)
+Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(char *target, ECBase::ECString *path) : FrameBufferInstruction(13)
 {
     if (target != 0)
     {
         this->target = (int)target;
-        this->name = *(ECBase::ECString *)path;
+        this->name = *path;
         this->enabled = 1;
     }
 }
@@ -1050,7 +1051,7 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
     if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s)))
     {
         Multithreading::SynchSafePointer<Graphics::Texture> *shared =
-            static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(GetSharedTarget(&s));
+            GetSharedTarget(&s);
         Graphics::TextureInternal *a = shared->Get()->GetNativeTexture();
         width = a->GetWidth();
         height = a->GetHeight();
@@ -1391,7 +1392,7 @@ void Renderer::FBIDumpRenderTarget::Execute()
 {
     if (this->enabled != 0)
     {
-        ::Renderer::DumpDevice *dev = *(::Renderer::DumpDevice **)((char *)this->target + 0x54);
+        ::Renderer::DumpDevice *dev = *(::Renderer::DumpDevice **)(this->target + 0x54);
         ::Renderer::DumpQuad q;
         q.a = 0;
         q.b = 0;
@@ -2154,7 +2155,7 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter,
     wchar_t *token = wcstok(0, L" \t");
     if (token == 0 || _wcsicmp(token, L"preferred") == 0)
     {
-        void *target = filter->FindSemantic(0);
+        Graphics::MaterialSemantic *target = filter->FindSemantic(0);
         if (target == 0)
         {
             return false;
@@ -2172,7 +2173,7 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter,
         {
             return false;
         }
-        void *target = filter->FindSemantic(name);
+        Graphics::MaterialSemantic *target = filter->FindSemantic(name);
         if (target == 0)
         {
             return false;
@@ -2499,7 +2500,7 @@ bool Renderer::FBRenderTargetResource::Create()
                 reinterpret_cast<Graphics::Texture *>(textureHandle.Get())->GetNativeTexture();
             if (o != 0)
             {
-                renderTarget = static_cast<Graphics::RenderTarget *>(o->GetNativeTexture());
+                renderTarget = o->GetNativeTexture();
             }
         }
         if (renderTarget != 0)

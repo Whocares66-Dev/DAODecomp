@@ -4,9 +4,10 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/Field.h"
+namespace ECBase { class ECString; }
 
-static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
-                                  const Gff4::FileHeader *image, unsigned int size, unsigned int type)
+static __forceinline void SetList(Gff4::ListReader &list, unsigned int * firstOffset, unsigned int * secondOffset,
+                                  const Gff4::FileHeader *image, unsigned int size, char * type)
 {
     list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
     list.imageAddress = reinterpret_cast<unsigned int>(image);
@@ -42,7 +43,7 @@ bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsign
 }
 
 // Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
-bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -52,12 +53,12 @@ bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, v
     return false;
 }
 
-bool G2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool G2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
     {
-        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
+        return GetFloatByIndices(rowIndex, columnIndex, out);
     }
     return false;
 }
@@ -183,11 +184,11 @@ bool G2DA::Reset()
 
 // From src/Resources/0x004ED000_G2DA_GetStringByRowId.cpp
 // FUNCTION: 0x004ED000
-bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, void *out)
+bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *out)
 {
     if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
     {
-        return ((C2DASource *)this)->GetStringByIndices(rowId, (int)columnHash, (ECBase::ECString *)out);
+        return ((C2DASource *)this)->GetStringByIndices(rowId, (int)columnHash, out);
     }
     return false;
 }
@@ -348,7 +349,7 @@ bool G2DA::Load()
 
 // From src/Resources/0x004ED4E0_G2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004ED4E0
-bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
+bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *out)
 {
     unsigned int listOffset;
     unsigned int fieldOffset;
@@ -371,7 +372,7 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
                 static_cast<unsigned short>(field->typeWord));
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *static_cast<ECBase::ECString *>(out) = row.ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
+    *out = row.ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
     return true;
 }
 
@@ -480,7 +481,7 @@ bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
 
 // From src/Resources/0x004ED8A0_G2DA_GetRowStruct.cpp
 // FUNCTION: 0x004ED8A0
-bool G2DA::GetRowStruct(int rowIndex, void *out)
+bool G2DA::GetRowStruct(int rowIndex, Gff4::StructReader *out)
 {
     Gff4::ListReader lr;
     Gff4::StructReader sr;
@@ -506,7 +507,7 @@ bool G2DA::GetRowStruct(int rowIndex, void *out)
     count = ListCount(lr);
     if (count > rowIndex)
     {
-        *(Gff4::StructReader *)out = lr.GetStructElement(rowIndex);
+        *out = lr.GetStructElement(rowIndex);
         return true;
     }
     return false;

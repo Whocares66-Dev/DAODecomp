@@ -386,7 +386,7 @@ Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::
 
 // From src/AI/0x00A4A690_Pathfinding_MapAbstraction_MapAbstraction.cpp
 // FUNCTION: 0x00A4A690
-Pathfinding::MapAbstraction::MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int n,
+Pathfinding::MapAbstraction::MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int * n,
                                             const unsigned char *m, unsigned int mn)
     : blockSize(bs), grid(g)
 {

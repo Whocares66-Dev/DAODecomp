@@ -26,6 +26,10 @@
 #include "Renderer/VertexStreamList.h"
 #include "Renderer/Renderer.h"
 #include "GraphicsStructures/Morph.h"
+namespace Graphics { class MaterialSemantic; }
+namespace Graphics { class ICamera; }
+namespace Graphics { class RenderStream; }
+class SceneNode;
 
 #undef FindResource
 
@@ -49,7 +53,7 @@ struct ValueBlock
     int base; // +0x18
 };
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -58,7 +62,7 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
@@ -71,8 +75,8 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void AddClearedResource(void *effect);
-void __cdecl LoadFBEffectFileByName(void *fileName);
-void *ResolveCamera(void *node);
+void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
+Graphics::ICamera *ResolveCamera(SceneNode *node);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)
@@ -86,7 +90,7 @@ ECBase::ECDynArray<Renderer::FBEffectRequest *> *Renderer::s_pendingFBEffectRequ
 int Renderer::FrameBufferEffects::s_mainHeight;
 int Renderer::FrameBufferEffects::s_mainWidth;
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
-void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
+Graphics::RenderStream *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 float Renderer::g_effectDeltaTime;
 unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
@@ -140,7 +144,7 @@ static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
 }
 
 // The reader's four words as the original's inline setter wrote them.
-__forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
+__forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, char * type)
 {
     list.base = ptr;
     list.fieldBase = (int)image;
@@ -243,9 +247,9 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 } // namespace Renderer
 
 // FUNCTION: 0x00455AC0
-void *__cdecl Renderer::GetPreallocatedResource(int index)
+Renderer::FrameBufferResource *__cdecl Renderer::GetPreallocatedResource(int index)
 {
-    void *r = 0;
+    Renderer::FrameBufferResource *r = 0;
     if (index > 0 && (unsigned)index <= 1)
         r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
     return r;
@@ -439,11 +443,11 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 } // namespace Renderer
 
 // FUNCTION: 0x00456040
-void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
+void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, Graphics::MaterialSemantic *semanticP)
 {
     static Graphics::Batch *s_overrideQuad;
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
-    Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
+    Graphics::MaterialSemantic *semantic = semanticP;
     if (filter != 0)
     {
         if (semantic != 0)
@@ -494,7 +498,7 @@ void *GetColorCurveTextureRef(void)
 } // namespace Renderer
 
 // FUNCTION: 0x00456140
-const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
+const wchar_t *Gff4::ReadStringPtrAt(unsigned int *base, int offset)
 {
     int v;
     memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
@@ -808,7 +812,7 @@ void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
         Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
         if (s != 0)
         {
-            void *node = s->GetCamera();
+            SceneNode *node = s->GetCamera();
             ::Renderer::ICameraInternal *cam = (::Renderer::ICameraInternal *)::Renderer::ResolveCamera(node);
             if (cam != 0)
             {
@@ -894,9 +898,9 @@ struct FrameBufferEffectLayerLess
 // FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
 
 // FUNCTION: 0x00457150
-int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
+int __cdecl Renderer::FBEclipseResource::IsRegistered(ECBase::ECString *key)
 {
-    return s_sharedTargets.map.find(*static_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
+    return s_sharedTargets.map.find(*key) != s_sharedTargets.map.end();
 }
 
 // FUNCTION: 0x00457250
@@ -930,10 +934,10 @@ void ::Renderer::FrameBufferEffects::Sort()
 }
 
 // FUNCTION: 0x00457330
-unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void *name, bool enabled)
+unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(ECBase::ECString *name, bool enabled)
 {
     ECBase::ECDynArray< ::Renderer::FrameBufferEffect *> local(0);
-    unsigned int count = LoadFrameBufferEffects(*static_cast<const ECBase::ECString *>(name), &local);
+    unsigned int count = LoadFrameBufferEffects(*name, &local);
     if (count != 0)
     {
         bool en = enabled;
@@ -1174,9 +1178,9 @@ void Renderer::CreateFullScreenQuad()
 }
 
 // FUNCTION: 0x00457DF0
-Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
+Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *gffStruct)
 {
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(gffStruct);
+    Gff4::StructReader *reader = gffStruct;
     FrameBufferEffect *effect = 0;
     unsigned int index = 0;
     unsigned int noString;
@@ -1276,11 +1280,11 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
 }
 
 // FUNCTION: 0x00458190
-void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
+void __cdecl Renderer::LoadFBEffectFileByName(ECBase::ECString *fileName)
 {
-    bool isDefault = ((ECBase::ECString *)fileName)->operator==(g_emptyString);
+    bool isDefault = fileName->operator==(g_emptyString);
     ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
-                                    : *(const ECBase::ECString *)fileName);
+                                    : *fileName);
     QueueFBEffectRequest(0, copy, copy);
     ProcessFBEffectRequests();
 }
@@ -1329,7 +1333,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                             reader.image, reader.imageSize, *(unsigned short *)&g->typeWord);
                     if (list.base != 0)
                     {
-                        unsigned int count = *(unsigned int *)list.base;
+                        unsigned int count = *list.base;
                         unsigned int i = 0;
                         if (count > 0)
                         {
@@ -1430,7 +1434,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     if (s_fullScreenQuadVertexBuffer != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-        drv->DestroyStream((Graphics::RenderStream *)s_fullScreenQuadVertexBuffer);
+        drv->DestroyStream(s_fullScreenQuadVertexBuffer);
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();
@@ -1470,10 +1474,10 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
 namespace Renderer
 {
 // FUNCTION: 0x00458990
-void FrameBufferEffects::SetAreaColorCurve(void *name)
+void FrameBufferEffects::SetAreaColorCurve(ECBase::ECString *name)
 {
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_areaColorCurveTexture)
-        .operator=(TexManager::TextureManager::Get()->Load(*static_cast<const ECBase::ECString *>(name), 1, 0));
+        .operator=(TexManager::TextureManager::Get()->Load(*name, 1, 0));
 }
 
 // FUNCTION: 0x00458A10
@@ -1486,11 +1490,11 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
 // FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<int> >::~WStringMap<Multithreading::SynchSafePointer<int> >
 
 // FUNCTION: 0x00458B10
-void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
+void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects)
 {
     if (s_started == 0)
     {
-        s_driver = (Graphics::GraphicsDriver *)device;
+        s_driver = device;
         g_renderTargetMutex.Lock(-1);
         s_boundTargets.Resize(5);
         Graphics::RenderTarget **slot = s_boundTargets.count <= 0 ? &FixedArray<Graphics::RenderTarget *>::s_default
@@ -1542,8 +1546,8 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 }
 
 // FUNCTION: 0x00458E80
-void *__cdecl GetSharedTarget(void *name)
+Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name)
 {
-    return &s_sharedTargets.map[*static_cast<const ECBase::ECString *>(name)];
+    return &s_sharedTargets.map[*name];
 }
 } // namespace Renderer

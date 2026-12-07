@@ -13,6 +13,7 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
+class TintBlock;
 
 extern CRules *g_rules;
 
@@ -540,7 +541,7 @@ AnimBaseWield::~AnimBaseWield()
 }
 
 // FUNCTION: 0x00A672F0
-bool AnimBaseWield::LoadWeapon(void *name, int slot, void *a, void *b, void *c)
+bool AnimBaseWield::LoadWeapon(ECBase::ECString *name, int slot, void *a, void *b, void *c)
 {
     bool loaded;
     unsigned char idx = (unsigned char)(slot - 3);
@@ -592,7 +593,7 @@ bool AnimBaseWield::LoadWeapon(void *name, int slot, void *a, void *b, void *c)
 }
 
 // FUNCTION: 0x00A67510
-bool AnimBaseWield::ApplyWeaponTint(void *tint, unsigned char slot)
+bool AnimBaseWield::ApplyWeaponTint(TintBlock *tint, unsigned char slot)
 {
     if ((unsigned char)(slot - 3) <= 1)
     {

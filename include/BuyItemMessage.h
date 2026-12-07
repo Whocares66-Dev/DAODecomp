@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class BuyItemMessage : public Messages::Message
 {
   public:
@@ -10,7 +11,7 @@ class BuyItemMessage : public Messages::Message
         count = 0;
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

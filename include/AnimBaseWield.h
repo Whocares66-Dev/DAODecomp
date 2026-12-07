@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AnimBase.h"
+namespace ECBase { class ECString; }
+class TintBlock;
 
 namespace Graphics
 {
@@ -19,9 +21,9 @@ class AnimBaseWield : public AnimBase
                             unsigned int weaponItem); // 0x00A66B70
     bool DetachWeapon(int slot);                      // 0x00A66E70
     void UnloadWeapons();                             // 0x00A66ED0
-    bool LoadWeapon(void *name, int slot, void *a, void *b,
+    bool LoadWeapon(ECBase::ECString *name, int slot, void *a, void *b,
                     void *c); // 0x00A672F0
-    bool ApplyWeaponTint(void *tint,
+    bool ApplyWeaponTint(TintBlock *tint,
                          unsigned char slot); // 0x00A67510 (ret 8; the slot a byte: sub bl,3 on [esp+..],
                                               // DAOAddressLibrary ghidra_fixes signature)
     bool SetWeaponHeraldryMap(unsigned char slot,

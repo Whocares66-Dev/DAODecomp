@@ -7,7 +7,7 @@ class ModelPlacement;
 class ModelPlacementArray
 {
   public:
-    void *GetAt(int index);               // 0x005380D0
+    EC::ModelPlacement *GetAt(int index);               // 0x005380D0
     ~ModelPlacementArray();               // 0x005CE1B0
     void SetCapacity(unsigned int count); // 0x005CEF40
     ModelPlacementArray(int count);       // 0x005CF760

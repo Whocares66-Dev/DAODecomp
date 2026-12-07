@@ -173,9 +173,9 @@ static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMappe
 }
 
 // FUNCTION: 0x0087D5A0
-void InputMapper::SetMappingValue(unsigned index, const void *inputWord)
+void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
 {
-    const InputWord &key = *static_cast<const InputWord *>(inputWord);
+    const InputWord &key = *inputWord;
     Entry &entry = FindMappingEntry(texts, index);
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
     // MergeEvent receives a copy of the entry state by address.

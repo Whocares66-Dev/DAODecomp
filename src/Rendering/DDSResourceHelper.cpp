@@ -25,6 +25,7 @@
 #include <new>
 #include <string.h>
 #include <windows.h>
+namespace Graphics { class TextureInternal; }
 
 #pragma intrinsic(_ReadBarrier)
 namespace TexManager
@@ -75,7 +76,7 @@ Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, cons
 Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
                                                              Graphics::GraphicsDriver *, const DDSFormat *, int);
 
-void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
 static __forceinline unsigned MaxU(unsigned a, unsigned b)
@@ -124,9 +125,9 @@ static __forceinline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDri
 }
 
 // FUNCTION: 0x0084AE70
-bool __cdecl TexManager::DDS::IsDXT1(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT1(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x31545844)
         return true;
     return false;
@@ -259,7 +260,7 @@ static const unsigned int s_formatInfo[50] = {
     4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};
 
 // FUNCTION: 0x0084B0E0
-unsigned int *__cdecl DDS::GetFormatInfo(const void *pixelFormat)
+unsigned int *__cdecl DDS::GetFormatInfo(const unsigned char *pixelFormat)
 {
     if (IsDXT1(pixelFormat))
     {
@@ -399,8 +400,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     if (width != 0 && height != 0)
     {
         TextureManager *mgr = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(static_cast<Graphics::TextureInternal *>(
-            mgr->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, arg5)));
+        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(mgr->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, arg5));
         if (tex != 0)
         {
             for (unsigned int level = 0; level < mips; level++)
@@ -412,7 +412,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
                 rc.bottom = height;
                 rc.right = width;
                 tex->LockLevel(level, &rc, &lr, 0);
-                char *dst = (char *)lr.bits;
+                char *dst = lr.bits;
                 if (fi->id == 4)
                 {
                     int j = 0;
@@ -594,7 +594,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
 }
 
 // FUNCTION: 0x0084B7C0
-void *__cdecl TexManager::CreateUncompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
+Graphics::TextureInternal *__cdecl TexManager::CreateUncompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
                                                            Graphics::GraphicsDriver *device,
                                                            const DDSFormat *formatInfo, int pool)
 {
@@ -689,8 +689,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
     if (W != 0 && H != 0)
     {
         TextureManager *tm2 = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(static_cast<Graphics::TextureInternal *>(
-            tm2->GetTexturePool()->AcquireTexture(W, H, mips, fi->format, keepSmallMips)));
+        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(tm2->GetTexturePool()->AcquireTexture(W, H, mips, fi->format, keepSmallMips));
         if (tex != 0)
         {
             unsigned int k = 0;
@@ -707,7 +706,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                     tex->LockLevel(k, &rc, &lr, 0);
                     unsigned int across = (fi->blockDim - rc.left + rc.right - 1) / fi->blockDim;
                     unsigned int rowBytes = across * fi->dstBpp;
-                    char *bits = (char *)lr.bits;
+                    char *bits = lr.bits;
                     const char *rowSrc = pSrc;
                     for (unsigned int r = 0; r < (fi->blockDim - rc.top + rc.bottom - 1) / fi->blockDim; ++r)
                     {
@@ -737,7 +736,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
 }
 
 // FUNCTION: 0x0084BB30
-void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *header, const void *data,
+Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *header, const void *data,
                                                        Graphics::GraphicsDriver *device, const DDSFormat *format,
                                                        int pool)
 {
@@ -904,7 +903,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
 } // namespace TexManager
 
 // FUNCTION: 0x0084BF60
-void *__cdecl TexManager::CreateCompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
+Graphics::TextureInternal *__cdecl TexManager::CreateCompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
                                                          Graphics::GraphicsDriver *device, const DDSFormat *formatInfo,
                                                          int pool)
 {
@@ -921,7 +920,7 @@ void *__cdecl TexManager::CreateCompressedTextureFromDDS(const DDSFileHeader *dd
 }
 
 // FUNCTION: 0x0084BFA0
-void *TexManager::MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *device, int pool)
+Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *device, int pool)
 {
     if (header->magic == 0x20534444 && header->size == 0x7c && (header->flags & 0x1000) != 0 &&
         (header->flags & 1) != 0)

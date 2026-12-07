@@ -358,7 +358,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
-        char *src = static_cast<char *>(buf->GetShadowCopy()) + a1;
+        char *src = buf->GetShadowCopy() + a1;
         void *dst = buf->Lock(a1, a2, a3);
         memcpy(dst, src, a2);
         buf->Unlock();

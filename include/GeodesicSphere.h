@@ -5,6 +5,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <stddef.h>
+#include <vector>
 
 class GeodesicSphere
 {
@@ -12,7 +13,7 @@ class GeodesicSphere
     unsigned int AddUniqueVertex(Vector3 *point); // 0x00A3CA10
     Vector3f *GetRandomVertex();                  // 0x00A3C9E0
     void SubdivideTriangle(int i0, int i1, int i2,
-                           void *outIndices); // 0x00A3CAF0
+                           std::vector<int> *outIndices); // 0x00A3CAF0
     GeodesicSphere(int levels);               // 0x00A3CD60
     ~GeodesicSphere();                        // 0x0053E370 (folded with
                                               // GraphicsStructures::Array<?>::~Array)

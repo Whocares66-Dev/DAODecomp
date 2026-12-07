@@ -11,6 +11,8 @@
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
 #include "VC8VectorAccess.h"
+namespace ECBase { class ECString; }
+namespace GraphicsStructures { class ExportValue; }
 #pragma intrinsic(_ReadBarrier)
 using namespace Animation;
 
@@ -55,23 +57,23 @@ static __forceinline ModelAnimation *AsModelAnimation(int *p)
     return reinterpret_cast<ModelAnimation *>(p);
 }
 
-static __forceinline GraphicsStructures::Object *ModelObject(int model)
+static __forceinline GraphicsStructures::Object *ModelObject(GraphicsStructures::Object * model)
 {
-    return reinterpret_cast<GraphicsStructures::Object *>(model);
+    return model;
 }
 
 template <>
 Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
 
 // FUNCTION: 0x00813630
-float ModelAnimationTree::GetWeightByName(const void *name)
+float ModelAnimationTree::GetWeightByName(const wchar_t *name)
 {
     int index = FindNode(name);
     return GetWeight(index);
 }
 
 // FUNCTION: 0x00813650
-bool ModelAnimationTree::HasNode(const void *nameKey)
+bool ModelAnimationTree::HasNode(const wchar_t *nameKey)
 {
     return FindNode(nameKey) != -1;
 }
@@ -93,19 +95,19 @@ void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
 }
 
 // FUNCTION: 0x00813710
-int ModelAnimationTree::GetTreeName()
+wchar_t * ModelAnimationTree::GetTreeName()
 {
-    return reinterpret_cast<int>(treeDefinition.Get()->treeName);
+    return treeDefinition.Get()->treeName;
 }
 
 // FUNCTION: 0x00813720
-int ModelAnimationTree::FindNode(const void *nameKey)
+int ModelAnimationTree::FindNode(const wchar_t *nameKey)
 {
-    return treeDefinition.Get()->FindEntryIndex(static_cast<const wchar_t *>(nameKey));
+    return treeDefinition.Get()->FindEntryIndex(nameKey);
 }
 
 // FUNCTION: 0x00813740
-bool ModelAnimationTree::SetWeight(void *node, float target, float blend)
+bool ModelAnimationTree::SetWeight(wchar_t *node, float target, float blend)
 {
     int idx = FindNode(node);
     WeightTween *tw = 0;
@@ -126,7 +128,7 @@ bool ModelAnimationTree::SetWeight(void *node, float target, float blend)
 }
 
 // FUNCTION: 0x008137E0
-bool ModelAnimationTree::SetWeightEased(void *name, float target, float blend)
+bool ModelAnimationTree::SetWeightEased(wchar_t *name, float target, float blend)
 {
     int idx = FindNode(name);
     WeightTween *tw = 0;
@@ -147,7 +149,7 @@ bool ModelAnimationTree::SetWeightEased(void *name, float target, float blend)
 }
 
 // FUNCTION: 0x00813860
-bool ModelAnimationTree::SetWeightCurve(void *node, void *curve, bool fadeIn)
+bool ModelAnimationTree::SetWeightCurve(wchar_t *node, float *curve, bool fadeIn)
 {
     int idx = FindNode(node);
     Entry *e = idx == -1 ? 0
@@ -161,7 +163,7 @@ bool ModelAnimationTree::SetWeightCurve(void *node, void *curve, bool fadeIn)
 }
 
 // FUNCTION: 0x008138D0
-bool ModelAnimationTree::SetNotifyTime(void *name, float seconds)
+bool ModelAnimationTree::SetNotifyTime(wchar_t *name, float seconds)
 {
     bool ok = false;
     int index = FindNode(name);
@@ -209,7 +211,7 @@ unsigned char ModelAnimationTree::IsActive(int index)
 }
 
 // FUNCTION: 0x00813A00
-bool ModelAnimationTree::StopNode(void *name)
+bool ModelAnimationTree::StopNode(wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)
@@ -238,7 +240,7 @@ bool ModelAnimationTree::StopNode(void *name)
 }
 
 // FUNCTION: 0x00813A80
-bool ModelAnimationTree::SetSpeed(void *name, float speed)
+bool ModelAnimationTree::SetSpeed(wchar_t *name, float speed)
 {
     int idx = FindNode(name);
     if (idx != -1)
@@ -263,7 +265,7 @@ bool ModelAnimationTree::SetSpeed(void *name, float speed)
 }
 
 // FUNCTION: 0x00813B00
-bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
+bool ModelAnimationTree::Seek(wchar_t *name, float seconds, bool fireEvents)
 {
     int idx = FindNode(name);
     AnimationTree::Node *records = treeDefinition.Get()->nodes;
@@ -296,7 +298,7 @@ bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
 }
 
 // FUNCTION: 0x00813C10
-float ModelAnimationTree::GetTime(void *name)
+float ModelAnimationTree::GetTime(wchar_t *name)
 {
     float result = 0.0f;
     int idx = FindNode(name);
@@ -317,7 +319,7 @@ float ModelAnimationTree::GetTime(void *name)
 }
 
 // FUNCTION: 0x00813CA0
-bool ModelAnimationTree::IsLooping(void *name, bool *looping)
+bool ModelAnimationTree::IsLooping(wchar_t *name, bool *looping)
 {
     bool found = false;
     int node = FindNode(name);
@@ -332,15 +334,15 @@ bool ModelAnimationTree::IsLooping(void *name, bool *looping)
 }
 
 // FUNCTION: 0x00813CF0
-unsigned char ModelAnimationTree::GetNodesWithClips(void *outVector)
+unsigned char ModelAnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int> *outVector)
 {
-    return treeDefinition.Get()->GetNodesWithClips(*static_cast<ECBase::ECDynArray<unsigned int> *>(outVector));
+    return treeDefinition.Get()->GetNodesWithClips(*outVector);
 }
 
 // FUNCTION: 0x00813D10
-bool ModelAnimationTree::GetClipNames(void *out)
+bool ModelAnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *out)
 {
-    return treeDefinition.Get()->GetClipNames(static_cast<ECBase::ECDynArray<unsigned int> *>(out));
+    return treeDefinition.Get()->GetClipNames(out);
 }
 
 // FUNCTION: 0x00813D30
@@ -350,16 +352,16 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 }
 
 // FUNCTION: 0x00813D50
-bool ModelAnimationTree::BindClip(void *clipHandle, void *nodes, void *out)
+bool ModelAnimationTree::BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes, void *out)
 {
     AsModelAnimation(static_cast<Entry *>(clipHandle)->Get())
-        ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
+        ->BindTracks(*nodes,
                      static_cast<TrackCursor *>(out));
     return true;
 }
 
 // FUNCTION: 0x00813D70
-bool ModelAnimationTree::PlayNode(void *node, float speed, float startTime)
+bool ModelAnimationTree::PlayNode(wchar_t *node, float speed, float startTime)
 {
     int idx = FindNode(node);
     if (idx != -1)
@@ -397,7 +399,7 @@ bool ModelAnimationTree::PlayNode(void *node, float speed, float startTime)
 }
 
 // FUNCTION: 0x00813E60
-float ModelAnimationTree::GetClipLength(void *node)
+float ModelAnimationTree::GetClipLength(wchar_t *node)
 {
     float result = -1.0f;
     int idx = FindNode(node);
@@ -432,7 +434,7 @@ static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *e
 }
 
 // FUNCTION: 0x00813EE0
-bool ModelAnimationTree::IsAdditive(void *node, unsigned char *out)
+bool ModelAnimationTree::IsAdditive(wchar_t *node, unsigned char *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -459,7 +461,7 @@ static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry *e
 }
 
 // FUNCTION: 0x00813F70
-bool ModelAnimationTree::IsOverride(void *node, unsigned char *out)
+bool ModelAnimationTree::IsOverride(wchar_t *node, unsigned char *out)
 {
     bool result = false;
     int index = FindNode(node);
@@ -487,7 +489,7 @@ int ModelAnimationTree::CountClips()
 }
 
 // FUNCTION: 0x00814080
-void *ModelAnimationTree::GetEntry(void *name)
+void *ModelAnimationTree::GetEntry(wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)
@@ -629,9 +631,9 @@ ModelAnimationTree::~ModelAnimationTree()
 }
 
 // FUNCTION: 0x00814710
-void ModelAnimationTree::DumpDebug(void *outLines)
+void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines)
 {
-    void *dc = outLines;
+    ECBase::ECDynArray<ECBase::ECString> *dc = outLines;
     ECBase::ECString line;
     ECBase::ECString nodes(L"     Nodes: | ");
     ECBase::ECString fmt;
@@ -664,7 +666,7 @@ head:
             if (state.w > 0.0f)
             {
                 hasNodes = true;
-                const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
+                const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
                 nodes.append(name);
                 ECBase::ECString::Format(&fmt, L" %.4f | ", (double)state.w);
                 nodes.append(fmt);
@@ -684,7 +686,7 @@ head:
                 }
                 if (e->GetClipLength() > -1.0f)
                 {
-                    const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
+                    const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
                     line.append(name);
                     line.append(L"");
                     unsigned short ph = e->GetPlayhead();
@@ -692,7 +694,7 @@ head:
                     ECBase::ECString::Format(&fmt, L"   \tPos: %.2f   \tWt: %.4f", (double)pos, (double)state.w);
                     line.append(fmt);
                 }
-                ((ECBase::ECDynArray<ECBase::ECString> *)dc)->push_back(line);
+                dc->push_back(line);
             }
         }
         i = i + 1;
@@ -702,7 +704,7 @@ head:
 done:
     if (hasNodes)
     {
-        ((ECBase::ECDynArray<ECBase::ECString> *)dc)->InsertAt(nodes, 0);
+        dc->InsertAt(nodes, 0);
     }
 }
 

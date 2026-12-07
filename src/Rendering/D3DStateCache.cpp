@@ -3,6 +3,11 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 #include <stddef.h>
+struct IDirect3DPixelShader9;
+struct IDirect3DVertexShader9;
+struct IDirect3DBaseTexture9;
+struct IDirect3DVertexDeclaration9;
+struct IDirect3DIndexBuffer9;
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -117,10 +122,10 @@ void D3DDriver::D3DStateCache::SetVertexShaderConstantB(unsigned int start_regis
 // From
 // src/Rendering/0x0086E690_D3DDriver_D3DStateCache_SetVertexShaderConstantF.cpp
 // FUNCTION: 0x0086E690
-void D3DDriver::D3DStateCache::SetVertexShaderConstantF(unsigned int start_register, const void *data,
+void D3DDriver::D3DStateCache::SetVertexShaderConstantF(unsigned int start_register, const float *data,
                                                         unsigned int count, int unused)
 {
-    const float *d = (const float *)data;
+    const float *d = data;
     unsigned int c = count;
     IDirect3DDevice9 *dev = device;
     dev->SetVertexShaderConstantF(start_register, d, c);
@@ -169,11 +174,11 @@ D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stat
 
 // From src/Rendering/0x0086E9E0_D3DDriver_D3DStateCache_SetVertexShader.cpp
 // FUNCTION: 0x0086E9E0
-void D3DDriver::D3DStateCache::SetVertexShader(void *vertex_shader, bool force)
+void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force)
 {
     if (force || second.shader != vertex_shader)
     {
-        second.shader = (IDirect3DVertexShader9 *)vertex_shader;
+        second.shader = vertex_shader;
         if (!force && first.shader == vertex_shader)
         {
             stamps.vs = 0;
@@ -194,11 +199,11 @@ void D3DDriver::D3DStateCache::SetVertexShader(void *vertex_shader, bool force)
 
 // From src/Rendering/0x0086EA70_D3DDriver_D3DStateCache_SetPixelShader.cpp
 // FUNCTION: 0x0086EA70
-void D3DDriver::D3DStateCache::SetPixelShader(void *pixel_shader, bool force)
+void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shader, bool force)
 {
     if (force || second.pixel != pixel_shader)
     {
-        second.pixel = (IDirect3DPixelShader9 *)pixel_shader;
+        second.pixel = pixel_shader;
         if (!force && first.pixel == pixel_shader)
         {
             stamps.ps = 0;
@@ -245,11 +250,11 @@ void D3DDriver::D3DStateCache::SetRenderState(int state, int value, bool force)
 
 // From src/Rendering/0x0086EB90_D3DDriver_D3DStateCache_SetTexture.cpp
 // FUNCTION: 0x0086EB90
-void D3DDriver::D3DStateCache::SetTexture(int stage, void *texture, bool force)
+void D3DDriver::D3DStateCache::SetTexture(int stage, IDirect3DBaseTexture9 *texture, bool force)
 {
     if (force || second.tex[stage] != texture)
     {
-        second.tex[stage] = (IDirect3DBaseTexture9 *)texture;
+        second.tex[stage] = texture;
         if (!force && first.tex[stage] == texture)
         {
             stamps.tex[stage] = 0;
@@ -323,11 +328,11 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, int type, int value,
 // From
 // src/Rendering/0x0086ED90_D3DDriver_D3DStateCache_SetVertexDeclaration.cpp
 // FUNCTION: 0x0086ED90
-void D3DDriver::D3DStateCache::SetVertexDeclaration(void *declaration, bool force)
+void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 *declaration, bool force)
 {
     if (force || second.decl != declaration)
     {
-        second.decl = (IDirect3DVertexDeclaration9 *)declaration;
+        second.decl = declaration;
         if (!force && first.decl == declaration)
         {
             stamps.decl = 0;
@@ -413,11 +418,11 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
 
 // From src/Rendering/0x0086EFA0_D3DDriver_D3DStateCache_SetIndices.cpp
 // FUNCTION: 0x0086EFA0
-void D3DDriver::D3DStateCache::SetIndices(void *index_buffer, bool force)
+void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, bool force)
 {
     if (force || second.indices != index_buffer)
     {
-        second.indices = (IDirect3DIndexBuffer9 *)index_buffer;
+        second.indices = index_buffer;
         if (!force && first.indices == index_buffer)
         {
             stamps.serial = 0;
@@ -607,7 +612,7 @@ void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(unsigned int primiti
 }
 
 // FUNCTION: 0x0086F550
-void D3DDriver::D3DStateCache::Reset(void *param)
+void D3DDriver::D3DStateCache::Reset(Graphics::GraphicsDriver *param)
 {
     float zero = 0.0f, one = 1.0f, sixtyfour = 64.0f;
     SetVertexShader(0, true);
@@ -750,7 +755,7 @@ void D3DDriver::D3DStateCache::Reset(void *param)
         SetSamplerState(i, 7, 0, true);
         SetSamplerState(i, 8, 0, true);
         SetSamplerState(i, 9, 0, true);
-        SetSamplerState(i, 10, static_cast<Graphics::GraphicsDriver *>(param)->GetMaxAnisotropy(), true);
+        SetSamplerState(i, 10, param->GetMaxAnisotropy(), true);
         SetSamplerState(i, 11, 0, true);
         SetSamplerState(i, 12, 0, true);
         SetSamplerState(i, 13, 0, true);

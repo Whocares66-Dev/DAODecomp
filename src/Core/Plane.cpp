@@ -134,9 +134,9 @@ void Plane::SetFromPointNormal(const Vector3 *point, const Vector3 *src)
 
 // From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp
 // FUNCTION: 0x004D44A0
-void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normalise)
+void Math::Plane::SetFromNormalDistance(const float *normal, float d, bool normalise)
 {
-    const float *src = (const float *)normal;
+    const float *src = normal;
     Math::Vector4f n4;
     n4.x = src[0];
     n4.y = src[1];

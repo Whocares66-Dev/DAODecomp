@@ -11,7 +11,7 @@ namespace Renderer
 class ObjectNodeLightReference : public General::SafePointerList<ObjectNodeLightReference>
 {
   public:
-    ObjectNodeLightReference(int p);
+    ObjectNodeLightReference(GraphicsStructures::ObjectNodeLight * p);
     virtual ~ObjectNodeLightReference();
     GraphicsStructures::ObjectNodeLight *node; // +0x18, the light (LightState::Fill 0x0046B260)
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class InvokeCallbackMessage : public Messages::GameMessage
@@ -10,7 +11,7 @@ class InvokeCallbackMessage : public Messages::GameMessage
     InvokeCallbackMessage(const InvokeCallbackMessage &other);
     InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
                           const ECBase::ECString &argument);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

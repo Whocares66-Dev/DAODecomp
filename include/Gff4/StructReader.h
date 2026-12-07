@@ -30,42 +30,42 @@ struct ListPtr;
 class ImageView;
 struct FileHeader;
 
-__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
-unsigned int ReadDwordAt(void *base, unsigned int offset);
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
-unsigned char ReadByte(void *base, int fieldOffset);
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
-float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset);
-void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset);
-void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
+unsigned int ReadDwordAt(char *base, unsigned int offset);
+ECBase::ECString __cdecl ReadWString(unsigned int *base, int fieldOffset);
+__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
+unsigned char ReadByte(unsigned char *base, int fieldOffset);
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
+float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
+float *__cdecl ReadFloatVector4At(float *out, char *data, int offset);
+float *__cdecl ReadMatrix4At(float *out, unsigned char *base, int offset);
+void *__cdecl ReadVector4At(unsigned int *out, unsigned char *base, int offset);
 
 class StructReader
 {
   public:
     FileHeader *image;
     unsigned int imageSize;
-    unsigned int typeIndex;
+    char * typeIndex;
     char *dataPtr;
 
     StructReader()
     {
     }
-    StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
+    StructReader(int base, int size, char * data) : image((FileHeader *)base), imageSize(size), dataPtr(data)
     {
     }
-    StructReader(int base, int size, int type, int data)
-        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
+    StructReader(char * base, int size, char * type, char * data)
+        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr(data)
     {
     }
-    StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
-    StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
+    StructReader(void *base, unsigned int size, char * type, char *data); // 0x004D50E0
+    StructReader(unsigned int size, char * type, char * base, char * data)
     {
         imageSize = size;
         typeIndex = type;
         image = (FileHeader *)base;
-        dataPtr = (char *)data;
+        dataPtr = data;
         if (data > base + size || data <= base)
         {
             image = 0;
@@ -118,16 +118,16 @@ class StructReader
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
-    Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
-    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
+    Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue);                    // 0x0057E790
+    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, void *defaultValue); // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
                                      const Math::Vector4f &fallback);              // 0x00587F20
     Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId, const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
-    void *ReadVector4(void *out, Field *field, void *defaultValue);
-    __declspec(noalias) void *ReadVector4ById(void *out, unsigned int id, void *defaultValue); // 0x0058D060
+    void *ReadVector4(unsigned int *out, Field *field, void *defaultValue);
+    __declspec(noalias) void *ReadVector4ById(unsigned int *out, unsigned int id, void *defaultValue); // 0x0058D060
     LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);

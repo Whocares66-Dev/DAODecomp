@@ -212,7 +212,7 @@ AnimModelLod::Entry::Entry(const ECBase::ECString &name) : name(name), resources
 
 // From src/Animation/0x00A6DA00_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DA00
-AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, int d)
+AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, ECBase::ECString * d)
     : ECBase::ECDynArray<void *>(1), taskFinishedEvent(1, 1)
 {
     flags = 0;
@@ -233,15 +233,15 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, in
     }
     *slot = entry;
     constructTask = new GraphicsStructures::ConstructObjectTask(
-        (void *)&taskFinishedEvent, (void *)&name, (void *)d, (int)GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
-        (void *)b, (void *)c, (int)&g_emptyString, (int)&g_emptyString);
+        &taskFinishedEvent, &name, (void *)d, (int)GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
+        (void *)b, (void *)c, &g_emptyString, &g_emptyString);
 }
 
 // From src/Animation/0x00A6DB20_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DB20
 AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
                            Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph, bool p4, int p5, int p6,
-                           int p7, int p8)
+                           int p7, ECBase::ECString * p8)
     : ECBase::ECDynArray<void *>(0), taskFinishedEvent(1, 1)
 {
     flags = 0;
@@ -255,13 +255,13 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     if (morph.target == 0)
     {
         constructTask =
-            new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *(const ECBase::ECString *)p8,
+            new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *p8,
                                                              GetMaxInt(), ECMemory::GetCurrentPoolId(), p5, p6, p7);
     }
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, morph, (unsigned char)p4, *(const ECBase::ECString *)p8, GetMaxInt(),
+            &taskFinishedEvent, models, morph, (unsigned char)p4, *p8, GetMaxInt(),
             ECMemory::GetCurrentPoolId(), p5, p6, p7);
     }
 }

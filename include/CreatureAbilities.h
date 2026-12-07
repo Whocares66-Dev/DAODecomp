@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include "AbilityGUIInfo.h"
 #include "AbilityInstance.h"
+class CooldownEntry;
 class AbilityGUIInfo;
 class AbilityInstance;
 class CCCreature;
@@ -30,7 +31,7 @@ class CreatureAbilities
 {
   public:
     void AddInstancesToStats(unsigned int abilityType,
-                             void *creature); // 0x0062A8A0
+                             CCCreature *creature); // 0x0062A8A0
     bool CanUseItem(int abilityId, CCCreature *creature,
                     ECBase::ECString *tag); // 0x0062AA80
     void ClearQuickslot(unsigned int slot); // 0x0062C0F0
@@ -41,7 +42,7 @@ class CreatureAbilities
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *GetInstanceList(
         unsigned int abilityType);               // 0x00629F90
     ECBase::ECString GetModuleListWithCurrent(); // 0x0062A3B0
-    bool HasItemAbilitySource(int abilityId, void *itemTag,
+    bool HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag,
                               int itemId);                          // 0x0062AA20
     bool HasQuickslotFor(int abilityId, ECBase::ECString *itemTag); // 0x0062ACA0
     int NextFreeQuickslot(int from);                                // 0x0062AD80
@@ -49,7 +50,7 @@ class CreatureAbilities
     void RefreshReadyFlags(QueuedAbilityList *list);                // 0x0062E7D0
     void RemoveAbility(int abilityId, int type, void *tag);         // 0x0062CF60
     void RemoveInstancesFromStats(unsigned int abilityType,
-                                  void *creature); // 0x0062A980
+                                  CCCreature *creature); // 0x0062A980
     void RemoveQuickslotsFor(int abilityId,
                              ECBase::ECString *itemTag); // 0x0062BFA0
     void SaveQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062B1E0
@@ -61,7 +62,7 @@ class CreatureAbilities
     ECBase::ECString GetModuleOverrideListWithCurrent(); // 0x0062A560
     void LoadQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId,
-                             void *cooldown); // 0x0062D760
+                             CooldownEntry *cooldown); // 0x0062D760
 
     SmartData::Attribute<bool> quickbarLocked; // +0x0 structs.csv
     typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> QuickslotAttribute;

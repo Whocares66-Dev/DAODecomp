@@ -12,6 +12,6 @@ class AreaObjectsIterator : public TargetIterator
     virtual ~AreaObjectsIterator();
     virtual unsigned char IsCandidate(CCObject *object);
     virtual void CollectCandidates(void *outObjects);
-    static bool __cdecl LessByScreenX(void *a, void *b);
+    static bool __cdecl LessByScreenX(CCObject *a, CCObject *b);
     CandidateFilter filter;
 };

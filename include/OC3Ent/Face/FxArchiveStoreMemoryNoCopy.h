@@ -59,7 +59,7 @@ class FxArchiveStoreMemoryNoCopy : public FxArchiveStore
     }
     unsigned int size;
     unsigned int allocatedSize;
-    void *buffer;
+    char *buffer;
     unsigned int cursor;
 };
 } // namespace Face

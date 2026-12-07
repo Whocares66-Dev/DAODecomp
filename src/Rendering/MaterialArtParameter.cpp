@@ -18,6 +18,8 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "ECBase/ECString.h"
 #include "WideStringStream.h"
+namespace ECBase { template <class T> class ECDynArray; }
+namespace Math { class VectorUA4f; }
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
 // FUNCTION: 0x0050F070
@@ -71,9 +73,9 @@ unsigned short Graphics::MaterialArtTexture::GetStage()
 }
 
 // FUNCTION: 0x0050F130
-int Graphics::MaterialArtTexture::HasSameStage(void *other)
+int Graphics::MaterialArtTexture::HasSameStage(Graphics::MaterialArtTexture *other)
 {
-    if (this->stage != 0xffff && this->stage == ((Graphics::MaterialArtTexture *)other)->stage)
+    if (this->stage != 0xffff && this->stage == other->stage)
     {
         return 1;
     }
@@ -295,13 +297,13 @@ void Graphics::MaterialArtParameter::SetStage(unsigned short)
 }
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-void *Graphics::MaterialArtFloat::GetValuePointer()
+float *Graphics::MaterialArtFloat::GetValuePointer()
 {
     return &value;
 }
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
-void *Graphics::MaterialArtMatrix4x4f::GetValuePointer()
+float *Graphics::MaterialArtMatrix4x4f::GetValuePointer()
 {
     return &matrix;
 }
@@ -371,7 +373,7 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(ECBase::ECString *text)
 // parameters' unit (0x0050F070..); the library names this address for the
 // vector parameter's slot 9.
 // FUNCTION: 0x00920030
-void *Graphics::MaterialArtVector4f::GetValuePointer()
+ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialArtVector4f::GetValuePointer()
 {
     return &values;
 }

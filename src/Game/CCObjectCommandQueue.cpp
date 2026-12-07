@@ -422,11 +422,11 @@ void CCObject::LinkSubAction(SubAction *subAction, int front)
 
 // From src/Game/0x0073D000_CCObject_QueueNewCommand.cpp
 // FUNCTION: 0x0073D000
-int CCObject::QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7)
+int CCObject::QueueNewCommand(int type, CDataArrays * a2, int a3, int a4, int a5, int a6, unsigned char a7)
 {
     Command *cmd = g_clientExoApp->aiMaster->commandHandler->NewCommand();
     cmd->SetType(type);
-    cmd->data = reinterpret_cast<CDataArrays *>(a2);
+    cmd->data = a2;
     cmd->isStatic = a4;
     cmd->signalComplete = a7;
     cmd->playerIssued = a5;
@@ -436,36 +436,36 @@ int CCObject::QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, 
 
 // From src/Game/0x0073D060_CCObject_QueuePlayerCommand.cpp
 // FUNCTION: 0x0073D060
-void CCObject::QueuePlayerCommand(int a, int b, int c)
+void CCObject::QueuePlayerCommand(int a, CDataArrays * b, int c)
 {
     QueueNewCommand(a, b, c, 0, 1, -1, 1);
 }
 
 // From src/Game/0x0073D080_CCObject_QueueJumpToLocation.cpp
 // FUNCTION: 0x0073D080
-int CCObject::QueueJumpToLocation(void *position, int area, int flag, int a4, int a5)
+int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int a4, int a5)
 {
     CDataArrays *p = new CDataArrays();
-    p->SetVector(0, (Math::Vector4f *)position);
+    p->SetVector(0, position);
     p->SetVector(1, &orientation);
     p->SetFlag(0, flag);
     p->SetObject(0, area);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION, (int)p, a4, a5, 0, -1, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION, p, a4, a5, 0, -1, 1);
     return 1;
 }
 
 // From src/Game/0x0073D150_CCObject_QueuePlayAnimation.cpp
 // FUNCTION: 0x0073D150
-int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
+int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int a2, int a3, int a4)
 {
     CDataArrays *p = new CDataArrays();
-    CommandParameterBlock *params = (CommandParameterBlock *)block;
+    CommandParameterBlock *params = block;
     p->SetInteger(0, params->animationId);
     p->SetInteger(7, params->playFlag);
     p->SetInteger(1, params->animationType);
     p->SetFloat(3, params->speed);
     p->SetString(0, &params->name);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)p, a2, a3, 0, a4, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, p, a2, a3, 0, a4, 1);
     return 1;
 }
 

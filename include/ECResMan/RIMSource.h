@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "ECResMan/ErfSource.h"
 #include "Multithreading/Task.h"
+namespace ECBase { class ECString; }
 
 namespace ECResMan
 {
@@ -11,9 +12,9 @@ class RIMSource : public ErfSource, public Multithreading::Task
 {
   public:
     virtual ~RIMSource(); // slot 0, 0x004CCEE0 (scalar deleting)
-    virtual bool RequestRead(Resource *resource, unsigned int a, unsigned int b,
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
                              bool wait);             // slot 1, 0x004CC1B0
-    virtual bool Add(void *name, unsigned int size); // slot 4
+    virtual bool Add(ECBase::ECString *name, unsigned int size); // slot 4
     virtual bool Decrypt(void *bytes,
                          unsigned int size); // slot 6, 0x00821560 (folded Stub::ReturnTrue_8)
     virtual void Close();                    // slot 7, 0x004CCB00
@@ -22,8 +23,8 @@ class RIMSource : public ErfSource, public Multithreading::Task
     virtual bool vf28(int);                  // new slot 10
     virtual int Execute(float dt);           // Task slot 2, 0x004CE970
 
-    RIMSource(void *path, int prio, unsigned char flg);                                                   // 0x004CE270
-    static void *__stdcall Create(void *path, int priority, int unused, int unused2, unsigned char flag); // 0x004CE370
+    RIMSource(ECBase::ECString *path, int prio, unsigned char flg);                                                   // 0x004CE270
+    static void *__stdcall Create(ECBase::ECString *path, int priority, int unused, int unused2, unsigned char flag); // 0x004CE370
     unsigned int LoadDirectory();                                                                         // 0x004CC0A0
     bool AttachBlock();                                                                                   // 0x004CE8E0
     void EndRun();                                                                                        // 0x004CC800
@@ -35,14 +36,14 @@ class RIMSource : public ErfSource, public Multithreading::Task
     bool ReadBlock();                                                                                     // 0x004CE5B0
     void SetLoadPhase(int phase);                                                                         // 0x004CC680
     void SetManagerState(int status);                                                                     // 0x004CC710
-    bool StartLoad(bool noPendingUser, void *continuationTask,
+    bool StartLoad(bool noPendingUser, Multithreading::Task *continuationTask,
                    void *continuationStatus); // 0x004CC5A0
     bool TryBeginRun(unsigned int *status);   // 0x004CC830
 
     static float s_infinity; // 0x00C2BF00, Pump 0x004CC7A0
 
     void *ptrE8;                 // +0xE8
-    void *ptrEC;                 // +0xEC
+    unsigned char *ptrEC;                 // +0xEC
     ECBase::ECString *wstrArr;   // +0xF0: delete[] in ~RIMSource 0x004CC9A0 and Execute
                                  // 0x004CE970; AttachBlock 0x004CE8E0 walks it as keys
     Multithreading::Task *objF4; // +0xF4

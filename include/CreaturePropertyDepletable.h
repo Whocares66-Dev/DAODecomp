@@ -1,15 +1,18 @@
 #pragma once
 #include "CreaturePropertyAttribute.h"
+namespace Gff4 { class BlockRef; }
+class CreatureProperty;
+namespace Gff4 { class Template; }
 class CreatureProperties;
 
 class CreaturePropertyDepletable : public CreaturePropertyAttribute
 {
   public:
-    CreaturePropertyDepletable(void *, void *);
+    CreaturePropertyDepletable(CreaturePropertyAttribute *, CreatureProperties *);
     CreaturePropertyDepletable(const CreaturePropertyDepletable &, void *);
-    CreaturePropertyDepletable(void *, int);
+    CreaturePropertyDepletable(CreatureProperties *, int);
     virtual int vf00();
-    virtual void *Clone(void *);
+    virtual CreatureProperty *Clone(CreatureProperties *);
     virtual void SetBase(float);
     virtual void AddModifier(float);
     virtual void SetModifier(float);
@@ -21,11 +24,11 @@ class CreaturePropertyDepletable : public CreaturePropertyAttribute
     virtual void SetRegenerationParameter(int, int);
     virtual int GetSaveStructType();
     virtual bool IsModified();
-    virtual void WriteToSave(void *);
-    virtual void ReadFromSave(void *);
+    virtual void WriteToSave(Gff4::BlockRef *);
+    virtual void ReadFromSave(Gff4::BlockRef *);
     virtual void ClearModified();
     static int s_saveTemplate;
-    static void DefineSaveStruct(void *, void *);
+    static void DefineSaveStruct(Gff4::Template *, void *);
     float current, currentAsCleared;
     int regenerationPropertyNonCombat, regenerationPropertyNonCombatAsCleared;
     int regenerationPropertyCombat, regenerationPropertyCombatAsCleared;

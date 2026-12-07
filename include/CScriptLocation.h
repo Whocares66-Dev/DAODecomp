@@ -26,5 +26,5 @@ class CScriptLocation
     CScriptLocation();
     ~CScriptLocation(); // 0x005BDCF0 (Stub::NoOp)
     unsigned int ReadFromGff(CResGFF *gff, unsigned int *structId);
-    unsigned int WriteToGff(CResGFF *gff, void *gffStruct);
+    unsigned int WriteToGff(CResGFF *gff, unsigned int *gffStruct);
 };

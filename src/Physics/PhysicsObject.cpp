@@ -38,13 +38,14 @@ template __declspec(noinline) void std::vector<Physics::PhysicsActor *>::push_ba
 template __declspec(noinline) void std::vector<Physics::PhysicsCloth *>::push_back(Physics::PhysicsCloth *const &);
 
 #include "CClientExoApp.h"
+namespace Physics { struct MeshFootprint; }
 
 extern CClientExoApp *g_clientExoApp;
 
 namespace Physics
 {
 __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsObject *self,
-                                              RigidBodyPrototype *prototype, int param2, bool flag)
+                                              RigidBodyPrototype *prototype, ECBase::ECString * param2, bool flag)
 {
     PhysicsActor *const actor = (PhysicsActor *)actorHandle;
     int type;
@@ -70,7 +71,7 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
 
     void *ppu;
     if (self->owner != 0)
-        ppu = self->owner->FindSimulatableNodeByName(reinterpret_cast<const ECBase::ECString *>(param2));
+        ppu = self->owner->FindSimulatableNodeByName(param2);
     else
         ppu = 0;
 
@@ -316,7 +317,7 @@ void Physics::PhysicsObject::CreateTriggerShapes(float radius)
 
 // From src/Physics/0x008391A0_Physics_PhysicsObject_FindShapeByName.cpp
 // FUNCTION: 0x008391A0
-Physics::ShapeRef Physics::PhysicsObject::FindShapeByName(void *name)
+Physics::ShapeRef Physics::PhysicsObject::FindShapeByName(ECBase::ECString *name)
 {
     ShapeRef result;
     unsigned count = actors.size();
@@ -350,7 +351,7 @@ void Physics::PhysicsObject::GetMemoryFootprint(int *bytes, int *other)
 
 // From src/Physics/0x008392B0_Physics_PhysicsObject_FindActorByName.cpp
 // FUNCTION: 0x008392B0
-void *Physics::PhysicsObject::FindActorByName(const ECBase::ECString &name)
+Physics::PhysicsActor *Physics::PhysicsObject::FindActorByName(const ECBase::ECString &name)
 {
     for (unsigned int i = 0; i < actors.InlineSize(); ++i)
     {
@@ -709,12 +710,12 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 
     PhysicsActor *const actor = new PhysicsActor((int)self, (int)self->scene);
 
-    return FinishCreateActor((unsigned int)actor, self, prototype, (int)&name, flag);
+    return FinishCreateActor((unsigned int)actor, self, prototype, &name, flag);
 }
 
 // From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
 // FUNCTION: 0x00839F10
-Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName, void *meshData)
+Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
 {
     void *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);

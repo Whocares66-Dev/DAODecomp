@@ -66,7 +66,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual void *LockIndexBuffer(unsigned int flags);         // 0x005B2090
     virtual void UnlockVertexBuffer();                         // 0x005B20D0
     virtual void UnlockIndexBuffer();                          // 0x005B2100
-    virtual void SetTransform(void *sphere);                   // 0x005B2130
+    virtual void SetTransform(Math::Sphere *sphere);                   // 0x005B2130
     virtual void SetMaskTexture(const ECBase::ECString *name,
                                 Multithreading::SynchSafePointer<Graphics::Texture> texture); // 0x005B2690
     // The interface's overrides (the table at +0x180; "this" there is the

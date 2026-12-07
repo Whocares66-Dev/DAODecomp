@@ -50,12 +50,12 @@ void *ResRef::Set(const char *name, unsigned char length)
 
 // From src/Resources/0x00A29EE0_ResRef_ToString.cpp
 // FUNCTION: 0x00A29EE0
-void ResRef::ToString(void *outString)
+void ResRef::ToString(ECBase::ECString *outString)
 {
     char buf[0x21];
     *(ResRefBlock32 *)buf = *(ResRefBlock32 *)name;
     buf[0x20] = 0;
-    ((ECBase::ECString *)outString)->Assign(buf);
+    outString->Assign(buf);
 }
 
 // From src/Resources/0x00A29F30_ResRef_GetBuffer.cpp

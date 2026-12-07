@@ -8,6 +8,7 @@
 #include "EC/ModelPlacementArray.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+class IAreaLayout;
 
 namespace Gff4
 {
@@ -26,9 +27,9 @@ class CExteriorChunk : public IRoomLayout
     virtual ~CExteriorChunk();                    // slot 0, 0x005CE1E0 (deleting 0x005CEA60)
     virtual bool IsLoaded();                      // slot 1, 0x005CE380 (loadState == 1)
     virtual bool LoadRml(const CResRef &first,
-                         void *second);               // slot 3, 0x00821560 (Stub::ReturnTrue_8)
+                         EC::ChunkManager *second);               // slot 3, 0x00821560 (Stub::ReturnTrue_8)
     virtual Graphics::IBaseObject *GetSceneObject(unsigned int index); // slot 4, 0x005CE3D0 (ret 4)
-    virtual void Load(int index, void *layout,
+    virtual void Load(int index, IAreaLayout *layout,
                       bool background); // slot 6, 0x0048D0A0 (Stub::NoOp_12)
     virtual void SetState(int state, ChunkManager *layout,
                           int unused);           // slot 7, 0x0048D0A0 (Stub::NoOp_12)

@@ -112,7 +112,7 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     void FUN_00425060(Fesl::PendingTransaction *transaction);             // 0x00425060
     void FUN_00429F00(Fesl::PendingTransaction *transaction, int status); // 0x00429F00
     // 0x0042E390: times out (-104) every pending transaction whose callback receiver is owner.
-    void CancelByOwner(const void *owner);
+    void CancelByOwner(const char *owner);
     int FUN_00424F10(const Fesl::TxnPacket &other);                           // 0x00424F10
     void FUN_004250D0();                                                      // 0x004250D0
     int FUN_00429C00(Fesl::TxnPacket *input);                                 // 0x00429C00

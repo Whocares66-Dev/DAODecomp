@@ -99,7 +99,7 @@ void *UpdatePaperDollFromSeededCharacterMessage::Create()
 
 // From src/Messaging/0x007FBCF0_LoadSeededCharactersMessage_GetType.cpp
 // FUNCTION: 0x007FBCF0
-void *LoadSeededCharactersMessage::GetType() const
+Messages::ClassInfo *LoadSeededCharactersMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -141,7 +141,7 @@ unsigned int UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard;
 // From
 // src/Messaging/0x007FBE40_UpdatePaperDollFromSeededCharacterMessage_GetType.cpp
 // FUNCTION: 0x007FBE40
-void *UpdatePaperDollFromSeededCharacterMessage::GetType() const
+Messages::ClassInfo *UpdatePaperDollFromSeededCharacterMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -192,7 +192,7 @@ unsigned int CharGenStartMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FBF70_CharGenStartMessage_GetType.cpp
 // FUNCTION: 0x007FBF70
-void *CharGenStartMessage::GetType() const
+Messages::ClassInfo *CharGenStartMessage::GetType() const
 {
     if ((CharGenStartMessage::GetType::s_guard & 1) == 0)
     {
@@ -269,7 +269,7 @@ unsigned int CharGenEndMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp
 // FUNCTION: 0x007FC080
-void *CharGenEndMessage::GetType() const
+Messages::ClassInfo *CharGenEndMessage::GetType() const
 {
     if ((CharGenEndMessage::GetType::s_guard & 1) == 0)
     {
@@ -360,7 +360,7 @@ unsigned int CharGenAssignAttributeMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FC1D0_CharGenAssignAttributeMessage_GetType.cpp
 // FUNCTION: 0x007FC1D0
-void *CharGenAssignAttributeMessage::GetType() const
+Messages::ClassInfo *CharGenAssignAttributeMessage::GetType() const
 {
     if ((CharGenAssignAttributeMessage::GetType::s_guard & 1) == 0)
     {
@@ -438,7 +438,7 @@ unsigned int CharGenAssignAbilityMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
 // FUNCTION: 0x007FC2E0
-void *CharGenAssignAbilityMessage::GetType() const
+Messages::ClassInfo *CharGenAssignAbilityMessage::GetType() const
 {
     if ((CharGenAssignAbilityMessage::GetType::s_guard & 1) == 0)
     {
@@ -517,7 +517,7 @@ unsigned int ResetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FC430_ResetMessage_GetType.cpp
 // FUNCTION: 0x007FC430
-void *ResetMessage::GetType() const
+Messages::ClassInfo *ResetMessage::GetType() const
 {
     if ((ResetMessage::GetType::s_guard & 1) == 0)
     {

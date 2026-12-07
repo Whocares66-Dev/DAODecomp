@@ -1,12 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class SkipDialogMessage : public Messages::GameMessage
 {
   public:
     SkipDialogMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

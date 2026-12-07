@@ -102,6 +102,7 @@ bool IsLogSuppressed();
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
+class GameModeData;
 
 namespace
 {
@@ -242,7 +243,7 @@ namespace EC
 {
 namespace Cutscene
 {
-char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *outAreaTag,
+char __cdecl ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::ECString *outAreaTag,
                                        Math::Vector4f *outLodPosition);
 
 }
@@ -389,36 +390,36 @@ GameModeLoadingState::GameModeLoadingState() : begun(0)
 // From
 // src/GameModes/0x006C5510_GameModeLoadingData_GameModeLoadingData_load.cpp
 // FUNCTION: 0x006C5510
-GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, void *name)
+GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, ECBase::ECString *name)
 {
     InitDefaults();
     kind4 = kind;
     flag8 = flag;
-    moduleName = *(ECBase::ECString *)name;
+    moduleName = *name;
 }
 
 // From
 // src/GameModes/0x006C5640_GameModeLoadingData_GameModeLoadingData_transition.cpp
 // FUNCTION: 0x006C5640
-GameModeLoadingData::GameModeLoadingData(int kind, void *request)
+GameModeLoadingData::GameModeLoadingData(int kind, ArrivalPoint *request)
 {
     InitDefaults();
     kind4 = kind;
-    arrivalPoint = *static_cast<ArrivalPoint *>(request);
+    arrivalPoint = *request;
 }
 
 // From
 // src/GameModes/0x006C56F0_GameModeLoadingData_GameModeLoadingData_save.cpp
 // FUNCTION: 0x006C56F0
-GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, void *name, void *desc)
+GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, ECBase::ECString *name, ECBase::ECString *desc)
     : moduleName(), arrivalPoint(), copyToPath(), saveName()
 {
     InitDefaults();
     kind4 = kind;
     saveSlot = a;
     saveKind = b;
-    copyToPath = *(ECBase::ECString *)name;
-    saveName = *(ECBase::ECString *)desc;
+    copyToPath = *name;
+    saveName = *desc;
 }
 
 // Preserve the original destructor's omitted derived vftable store.  The
@@ -443,7 +444,7 @@ void GameModeLoadingState::SetSaveStep(int value)
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C57C0
-GameModeLoading::GameModeLoading(int a, void *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
+GameModeLoading::GameModeLoading(int a, CameraRig *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
 {
     guardArg = a;
     interruptible = false;
@@ -624,7 +625,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 {
                     area->UnloadRooms();
                 }
-                CCArea *arrival = (CCArea *)module->areaList->FindArea(&arrivalPoint.areaTag);
+                CCArea *arrival = module->areaList->FindArea(&arrivalPoint.areaTag);
                 if (arrival == 0)
                 {
                     arrival = (CCArea *)module->areaList->GetAreaByIndex(0);
@@ -1121,9 +1122,9 @@ SmartData::SmartObject *GameModeLoading::Clone()
 }
 
 // FUNCTION: 0x006C6D90
-bool GameModeLoading::AcceptData(void *data)
+bool GameModeLoading::AcceptData(GameModeData *data)
 {
-    GameModeData *src = static_cast<GameModeData *>(data);
+    GameModeData *src = data;
     GameModeLoadingData *r = (GameModeLoadingData *)src->vf14();
     if (r == 0)
     {
@@ -1258,7 +1259,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
             {
                 CCObject *object = player->GetControlledCreature()->GetCreature();
                 CSAreaList *list = g_clientExoApp->GetModule()->areaList;
-                CCArea *found = reinterpret_cast<CCArea *>(list->FindArea(&ap->areaTag));
+                CCArea *found = list->FindArea(&ap->areaTag);
                 if (found)
                 {
                     unsigned int current = object->areaId;
@@ -1340,7 +1341,7 @@ void GameModeLoading::PlaceParty()
         return;
     CCParty *party = player->party;
     CSAreaList *list = g_clientExoApp->GetModule()->areaList;
-    CCArea *area = reinterpret_cast<CCArea *>(list->FindArea(&arrivalPoint.areaTag));
+    CCArea *area = list->FindArea(&arrivalPoint.areaTag);
     ECBase::ECDynArray<unsigned> &ids = *party->poolMembers.GetValueAddress();
     Pathfinding::Vector4f &arrivalPos = arrivalPoint.position;
     Pathfinding::Vector4f &arrivalDir = arrivalPoint.facing;
@@ -1414,7 +1415,7 @@ inline EC::ITimer *GetGameClock(EclipseGame *g)
 
 inline bool SetCurrentTreeStr(ModuleResourceManager *m, const ECBase::ECString &s)
 {
-    return m->SetCurrentTree((void *)&s);
+    return m->SetCurrentTree(&s);
 }
 
 inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
@@ -2314,7 +2315,7 @@ void GameModeLoading::AreaLoadSteps()
         if (CutsceneLength(*EclipseGame::Get()) > 0)
         {
             GameModeCutsceneData *d =
-                static_cast<GameModeCutsceneData *>(GameModeCutsceneData::Create(&EclipseGame::Get()->str144));
+                GameModeCutsceneData::Create(&EclipseGame::Get()->str144);
             if (d)
             {
                 const EclipseGame &game = *EclipseGame::Get();

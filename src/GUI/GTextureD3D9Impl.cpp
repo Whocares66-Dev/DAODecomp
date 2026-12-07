@@ -13,9 +13,11 @@
 #include <string.h>
 #include "Renderer/ScaleformRenderer.h"
 #include "TexManager/TextureManager.h"
+class GRenderer;
+namespace Multithreading { template <class T> class SynchSafePointer; }
 
 
-void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
+void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel);
 
 namespace Renderer
@@ -28,7 +30,7 @@ namespace
 {
 inline void RemoveTextureNode(GRendererNode *node)
 {
-    reinterpret_cast<GRendererNode *>(node->pPrev)->pNext = node->pNext;
+    node->pPrev->pNext = node->pNext;
     node->pNext->pPrev = node->pPrev;
     node->pPrev = 0;
     node->pNext = 0;
@@ -40,7 +42,7 @@ inline void RemoveTextureNode(GRendererNode *node)
 int Renderer::GTextureD3D9Impl::GetFormat()
 {
     if (d3dTexture != 0)
-        return static_cast<Graphics::TextureInternal *>(d3dTexture)->vf2C();
+        return d3dTexture->vf2C();
     return -1;
 }
 
@@ -52,22 +54,22 @@ void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, in
 
 // FUNCTION: 0x00A27970
 
-void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
+void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel)
 {
     switch (bytesPerPixel)
     {
     case 1:
-        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 3);
+        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
+                      src, srcWidth, srcHeight, srcPitch, 3);
         return;
     case 3:
-        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 2);
+        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
+                      src, srcWidth, srcHeight, srcPitch, 2);
         return;
     case 4:
-        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 1);
+        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
+                      src, srcWidth, srcHeight, srcPitch, 1);
         return;
     }
 }
@@ -96,7 +98,7 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
 }
 
 // FUNCTION: 0x00A27B60
-Renderer::GTextureD3D9Impl::GTextureD3D9Impl(void *renderer)
+Renderer::GTextureD3D9Impl::GTextureD3D9Impl(GRenderer *renderer)
     : GTextureImplNode(&static_cast<ScaleformRenderer *>(renderer)->textures), uvLeft(0.0f), uvTop(0.0f), uvRight(1.0f),
       uvBottom(1.0f)
 {
@@ -142,7 +144,7 @@ void Renderer::GTextureD3D9Impl::RemoveFromRenderer()
 }
 
 // FUNCTION: 0x00A27CB0
-bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, int newWidth, int newHeight)
+bool Renderer::GTextureD3D9Impl::InitTextureFromResource(Multithreading::SynchSafePointer<void> *textureHandle, int newWidth, int newHeight)
 {
     if (d3dTexture != 0)
     {
@@ -151,7 +153,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, in
         width = 0;
     }
     Multithreading::SynchSafePointer<void> &handle =
-        *static_cast<Multithreading::SynchSafePointer<void> *>(textureHandle);
+        *textureHandle;
     if (handle.target != 0)
     {
         width = newWidth;
@@ -399,7 +401,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
             if (targetWidth == 0 || targetHeight == 0)
             {
                 width = texture->GetWidth();
-                height = static_cast<Graphics::TextureInternal *>(d3dTexture)->GetHeight();
+                height = d3dTexture->GetHeight();
             }
             CallOnChange(0);
             return true;
@@ -418,5 +420,5 @@ Renderer::GTextureD3D9Impl::~GTextureD3D9Impl()
 
 GRenderer *Renderer::GTextureD3D9Impl::GetRenderer() const
 {
-    return static_cast<GRenderer *>(renderer);
+    return renderer;
 }

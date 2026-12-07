@@ -237,7 +237,7 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
                 int mt = mapNoteType;
                 if (mt != 0)
                 {
-                    void *address = icon.GetValueAddress();
+                    ECBase::ECString *address = icon.GetValueAddress();
                     g_rules->GetString(0x6a, mt, 0xbcddb871, address);
                     icon.NotifyObservers();
                 }
@@ -260,7 +260,7 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
                 mapNoteType = t;
                 if (t != 0)
                 {
-                    void *address = icon.GetValueAddress();
+                    ECBase::ECString *address = icon.GetValueAddress();
                     g_rules->GetString(0x6a, t, 0xbcddb871, address);
                     icon.NotifyObservers();
                 }

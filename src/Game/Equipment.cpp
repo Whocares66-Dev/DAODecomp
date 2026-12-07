@@ -12,6 +12,7 @@
 #include "ItemMove.h"
 #include "EquipmentItemIteratorImpl.h"
 #include "DirtyFlaggableInline.h"
+namespace Gff4 { class RootedFile; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -388,8 +389,8 @@ void EquipmentItemIteratorImpl::Previous()
 // FUNCTION: 0x00797660
 void Equipment::RemoveItem(CCItem *item)
 {
-    void *it = item;
-    ItemLocationKey key = FindItemLocationOrInvalid((CCItem *)(it));
+    CCItem *it = item;
+    ItemLocationKey key = FindItemLocationOrInvalid((it));
     if (key.slot != 0xff)
     {
         unsigned int active = activeWeaponSet.Get();
@@ -397,10 +398,10 @@ void Equipment::RemoveItem(CCItem *item)
         unsigned int idx = key.set;
         if (idx == active)
         {
-            slots.Remove((CCItem *)(it), -1);
+            slots.Remove((it), -1);
             return;
         }
-        weaponSets.GetOrDefault(idx)->Remove((CCItem *)(it), -1);
+        weaponSets.GetOrDefault(idx)->Remove((it), -1);
     }
 }
 
@@ -710,11 +711,11 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 }
 
 // FUNCTION: 0x007982C0
-void Equipment::SaveSchema(void *builder, int itemListField)
+void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile * itemListField)
 {
-    Gff4::Template *t = static_cast<Gff4::Template *>(builder);
+    Gff4::Template *t = builder;
     t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
-    ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
+    ItemLocation::AddItemListToSchema(t, itemListField, 0x3f5b);
 }
 
 // FUNCTION: 0x00798410

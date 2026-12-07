@@ -77,7 +77,7 @@ void PathFollower::Reset()
 // FUNCTION: 0x00A47620
 
 
-void *Pathfinding::Path::GetWaypoint(int index)
+float *Pathfinding::Path::GetWaypoint(int index)
 {
     if (index >= 0)
     {

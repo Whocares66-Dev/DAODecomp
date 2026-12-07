@@ -630,7 +630,7 @@ GraphicsStructures::AgeMapKey::AgeMapKey() : color(0.0f, 0.0f, 0.0f, 0.0f)
 // FUNCTION: 0x00540010
 GraphicsStructures::EmitterRenderData::~EmitterRenderData()
 {
-    Graphics::GetSubmitDriver()->DestroyBatch((Graphics::Batch *)unk4);
+    Graphics::GetSubmitDriver()->DestroyBatch(unk4);
     if (first)
         delete first;
     if (second)
@@ -897,7 +897,7 @@ gridDone:
     }
 
     unsigned slot;
-    float *vertex = static_cast<float *>(splatObject->vertexPool->AllocateSlot(&slot));
+    float *vertex = splatObject->vertexPool->AllocateSlot(&slot);
 
     if (vertex)
     {
@@ -1088,10 +1088,10 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, void *vec4)
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h, unsigned int d, int *vec4)
     : arr(0)
 {
-    const int *v = (const int *)vec4;
+    const int *v = vec4;
     colourMultiplier[0] = v[0];
     colourMultiplier[1] = v[1];
     colourMultiplier[2] = v[2];
@@ -1156,10 +1156,10 @@ GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNo
 }
 
 // FUNCTION: 0x005420F0
-bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(void *actor, bool spawnOnSurface,
+bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(Physics::PhysicsActor *actor, bool spawnOnSurface,
                                                                 bool useNormalForVelocity)
 {
-    Physics::PhysicsActor *physActor = static_cast<Physics::PhysicsActor *>(actor);
+    Physics::PhysicsActor *physActor = actor;
     bool bound = false;
     if (physActor != 0)
     {

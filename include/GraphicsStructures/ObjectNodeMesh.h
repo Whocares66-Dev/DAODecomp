@@ -13,6 +13,9 @@ class MemoryFootprintTally;
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include "Multithreading/SynchSafePointer.h"
+namespace Math { class AABB; }
+namespace Math { class Matrix4x4f; }
+namespace GraphicsStructures { class ObjectNodeBlueprint; }
 namespace Math
 {
 class VectorUA4f;
@@ -30,9 +33,9 @@ class VertexElement;
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh
 {
   public:
-    ObjectNodeMesh(void *owner, void *blueprint);              // 0x0055B860
+    ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint);              // 0x0055B860
     virtual ~ObjectNodeMesh();                                 // 0x0055B280
-    virtual void UpdateWorldTransform(void *, void *, void *); // 0x0055A450
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *); // 0x0055A450
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();             // 0x0055AD80
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // 0x0055A900
@@ -42,8 +45,8 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual void UnlockVertexBuffer();                                                            // 0x0055A3B0
     virtual void UnlockIndexBuffer();                                                             // 0x0055A400
     virtual bool SetVertexPositions(ECBase::ECDynArray<float> *positions);                        // 0x0055ABD0
-    virtual bool SetColor(void *);                                                                // 0x00559E10
-    virtual void ReplaceMesh(void *name);                                                         // 0x0055BC10
+    virtual bool SetColor(Math::VectorUA4f *);                                                                // 0x00559E10
+    virtual void ReplaceMesh(ECBase::ECString *name);                                                         // 0x0055BC10
     virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration); // 0x0055B680
     virtual Graphics::IRenderableNode *vf2C() // folded get this plus 0x180 or null 0x0055B420
     {
@@ -80,11 +83,11 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual Math::Sphere *GetBoundingSphere();                            // 0x00559EA0
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *); // 0x0055A6D0
     virtual unsigned char GetMeshChunkFlag_0x1D0();               // slot 33, 0x0055A370
-    virtual void GetBounds(void *sphere, void *aabb);             // slot 34, 0x0055A390
+    virtual void GetBounds(Math::Sphere *sphere, Math::AABB *aabb);             // slot 34, 0x0055A390
     virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
-    static void *Construct(void *where, void *owner,
-                           void *blueprint); // 0x0057CB20
+    static GraphicsStructures::ObjectNodeMesh *Construct(void *where, void *owner,
+                           GraphicsStructures::ObjectNodeBlueprint *blueprint); // 0x0057CB20
     VertexElement *MergeVertexDeclarations(VertexElement *declA,
                                            VertexElement *declB); // 0x0055A7C0
     void CreateMaterialInstance(const ECBase::ECString *name); // 0x0055A050
@@ -92,7 +95,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
                                                                // Object::SetTextureVariant 0x005459E0 calls it
                                                                // per mesh node)
 
-    void OverrideTextures(void *textures);                               // 0x00559D60 (forwards to the material
+    void OverrideTextures(wchar_t *textures);                               // 0x00559D60 (forwards to the material
                                                                          // instance at +0x150)
     void SetLightmapOffsetAndScale(const Math::VectorUA4f *offsetScale); // 0x00559D70 (forwards to the
                                                                          // material instance at +0x150)
@@ -112,7 +115,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
                                                   // 0x0055B180; zeroed in ctor 0x0055B860)
     void *ptr1B8;                                 // +0x1B8 (visited in CollectResourceFootprint 0x0055A900;
                                                   // zeroed in ctor)
-    void *lightState1BC;                          // +0x1BC (released through
+    Renderer::LightState *lightState1BC;                          // +0x1BC (released through
                                                   // GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<Mesh> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)
     unsigned char byte1C8;                        // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)

@@ -1,9 +1,10 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
+namespace Math { class Vector4f; }
 
 namespace GameModes
 {
-float __cdecl DistanceToFocus2D(void *position);
+float __cdecl DistanceToFocus2D(Math::Vector4f *position);
 }
 
 __declspec(align(16)) struct AlignedVec4
@@ -113,9 +114,9 @@ void MovementPath::ClearWaypoints()
 
 // From src/AI/0x00A62620_MovementPath_GetWaypoint.cpp
 // FUNCTION: 0x00A62620
-void *MovementPath::GetWaypoint(void *out, int index)
+Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
-    void *src = path->GetWaypoint(index);
+    float *src = path->GetWaypoint(index);
     ((Vector3 *)out)->CopyXYZ(src);
     return out;
 }
@@ -162,7 +163,7 @@ void MovementPath::SetRadius(float r, int areaId)
     unsigned int size = world->GetStampRecordSize(areaId, (float)(t + 1.0));
     if ((int)size > (int)(unsigned int)parameters->stampRecordSize)
     {
-        void *p = parameters->stampRecord;
+        unsigned char *p = parameters->stampRecord;
         if (p != 0)
         {
             ::operator delete(p);
@@ -352,7 +353,7 @@ void MovementPath::HoldAtWaypoint()
     if (p->waypoints.RawFirst() != 0 && (p->waypoints.RawLast() - p->waypoints.RawFirst()) > 0)
     {
         int index = p->nextIndex;
-        void *src = p->GetWaypoint(index);
+        float *src = p->GetWaypoint(index);
         AlignedVec4 local;
         ((::Vector3 *)&local)->CopyXYZ(src);
         *(__m128 *)&heldWaypoint = *(__m128 *)&local;
@@ -385,7 +386,7 @@ void MovementPath::FinishDirectPath()
 
 // From src/AI/0x00A62C90_MovementPath_LookAheadApproach.cpp
 // FUNCTION: 0x00A62C90
-bool MovementPath::LookAheadApproach(void *start, void *target, float budget)
+bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
 {
     if (holdState != 2)
     {

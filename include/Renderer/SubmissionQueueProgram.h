@@ -6,6 +6,7 @@
 
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionGroup.h"
+namespace Graphics { class IRenderableNode; }
 namespace Renderer
 {
 class SubmissionQueueProgram : public SubmissionQueue
@@ -31,7 +32,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     virtual void Clear();
     void BumpVersion();
     void SetActiveList(unsigned);
-    void RemoveObject(void *);
+    void RemoveObject(Graphics::IRenderableNode *);
     void DeleteGroups(bool);
     void Classify(void *);
     SubmissionGroup *AddGroup();
@@ -41,7 +42,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     void MakeDefault();
     bool LoadXml(const ECBase::ECString &);
     void UpdateFilteredPasses();
-    bool Load(void *, bool);
+    bool Load(ECBase::ECString *, bool);
 };
 } // namespace Renderer
 

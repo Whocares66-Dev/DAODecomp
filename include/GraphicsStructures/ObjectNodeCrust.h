@@ -5,6 +5,7 @@
 #include <Graphics/IAnimatableNode.h>
 #include <Physics/ISimulatableNode.h>
 #include <Graphics/IMemoryFootprint.h>
+namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures
 {
 class Dependency;
@@ -14,7 +15,7 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
     ObjectNodeCrust(Object *owner, ObjectNodeBlueprint *blueprint);
     virtual ~ObjectNodeCrust();
     virtual ECBase::ECString *GetName();
-    virtual void UpdateWorldTransform(void *, void *, void *);
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);
     virtual void ClearAttachDependency();
     virtual void DeleteAttachDependency();
     virtual int GetKind() const;

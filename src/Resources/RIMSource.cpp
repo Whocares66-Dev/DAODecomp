@@ -59,6 +59,7 @@ typedef char RIMResourceSourceOffset_mutex[offsetof(RIMResourceSourceLayout, mut
 
 #include "ResourceArray.h"
 #include "Renderer/SOSemanticOverride.h"
+namespace Multithreading { class Task; }
 
 // FUNCTION: 0x004CC0A0
 unsigned int ECResMan::RIMSource::LoadDirectory()
@@ -86,7 +87,7 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
 }
 
 // FUNCTION: 0x004CC1B0
-bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, unsigned int b, bool wait)
+bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait)
 {
     bool result = false;
     if (Lock(false))
@@ -153,7 +154,7 @@ bool ECResMan::RIMSource::Inflate()
     }
     else
     {
-        void *dest;
+        unsigned char *dest;
         if ((word10C & 0x10) == 0)
         {
             dest = ::operator new(size);
@@ -216,7 +217,7 @@ ResourceArray::Entry *ResourceArray::CopyBackward(Entry *first, Entry *last, Ent
 }
 
 // FUNCTION: 0x004CC5A0
-bool ECResMan::RIMSource::StartLoad(bool noPendingUser, void *continuationTask, void *continuationStatus)
+bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask, void *continuationStatus)
 {
     AddReference();
     flag10E = 1;
@@ -226,7 +227,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, void *continuationTask, 
         int n = queuePriority;
         queuePriority = n + 1;
     }
-    objF4 = (Multithreading::Task *)continuationTask;
+    objF4 = continuationTask;
     this->continuationStatus = continuationStatus;
     if (statusTask == 0)
     {
@@ -297,8 +298,8 @@ void ECResMan::RIMSource::EndRun()
     ResourceSource::RemoveReference();
     if (GetLoadPhase() == 3)
     {
-        void *p = &name;
-        Manager()->ReleaseSource(*(ECBase::ECString *)p);
+        ECBase::ECString *p = &name;
+        Manager()->ReleaseSource(*p);
     }
 }
 
@@ -429,7 +430,7 @@ bool ECResMan::RIMSource::FinishLoad()
             if (Manager()->IsRimRegistered(&local) == 1)
             {
                 int d = word118;
-                void *a = objF4;
+                Multithreading::Task *a = objF4;
                 void *b = continuationStatus;
                 objF4 = 0;
                 continuationStatus = 0;
@@ -540,9 +541,9 @@ int Renderer::SOSemanticOverride::Get()
 #pragma inline_depth(0)
 
 // FUNCTION: 0x004CE270
-ECResMan::RIMSource::RIMSource(void *path, int prio, unsigned char flg) : ErfSource(), Multithreading::Task(3)
+ECResMan::RIMSource::RIMSource(ECBase::ECString *path, int prio, unsigned char flg) : ErfSource(), Multithreading::Task(3)
 {
-    name = *(const ECBase::ECString *)path;
+    name = *path;
     word114 = -1;
     word118 = -1;
     ResourceSource::priority = prio;
@@ -568,7 +569,7 @@ ECResMan::RIMSource::RIMSource(void *path, int prio, unsigned char flg) : ErfSou
 #pragma inline_depth()
 
 // FUNCTION: 0x004CE370
-void *__stdcall ECResMan::RIMSource::Create(void *path, int priority, int unused, int unused2, unsigned char flag)
+void *__stdcall ECResMan::RIMSource::Create(ECBase::ECString *path, int priority, int unused, int unused2, unsigned char flag)
 {
     return new RIMSource(path, priority, flag);
 }
@@ -862,7 +863,7 @@ bool ECResMan::RIMSource::vf28(int)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool ECResMan::RIMSource::Add(void *, unsigned int)
+bool ECResMan::RIMSource::Add(ECBase::ECString *, unsigned int)
 {
     return 0;
 }

@@ -34,7 +34,7 @@ class MeshXMLBuilder : public GraphicsStructures::XMLBuilder
     void SetName(const wchar_t *n);        // 0x0057F610
     void SetVersion(int value);            // 0x0057F620 (folded)
     void WriteIndexFormat();               // 0x005815E0
-    void WriteVertexAndIndexData(int a1, int a2, int a3, int a4,
+    void WriteVertexAndIndexData(char * a1, char * a2, int a3, int a4,
                                  bool flag); // 0x00580B30
 
     ECBase::ECString name;                        // +0x8

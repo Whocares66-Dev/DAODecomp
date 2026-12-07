@@ -19,6 +19,7 @@ class MemoryFootprintTally;
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+namespace Graphics { class GraphicsDriver; }
 
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
@@ -41,14 +42,14 @@ class Texture;
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint
 {
   public:
-    MaterialObject(void *resourceContext);                           // 0x00502220
+    MaterialObject(Graphics::GraphicsDriver *resourceContext);                           // 0x00502220
     virtual ~MaterialObject();                                       // 0x00502430
     virtual void GetMemoryFootprint(int *, int *);                   // 0x004FF470
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);                   // 0x004FEFD0
     Multithreading::SynchSafePointer<Material> *GetMaterialHandle(); // 0x004F9390
     void Load();                                                     // 0x00502CD0
     void ClearParameters();                                          // 0x00501A50
-    int GetResourceContext();                                        // 0x004FE900
+    Graphics::GraphicsDriver * GetResourceContext();                                        // 0x004FE900
     void SetName(const ECBase::ECString &name);                      // 0x0057F630 (folded string assign into +0x1C)
     const ECBase::ECString &GetName();                               // 0x004FE8F0
     ECBase::ECDynArray<MaterialTextureDeclaration> *GetDeclaredTextures(); // 0x004FE910
@@ -62,7 +63,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
     float *FindFloatParameter(const ECBase::ECString *name);     // 0x004FF250
-    void *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
+    Math::VectorUA4f *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
     bool HasVector4Parameter(const ECBase::ECString *name);      // 0x004FF370
     bool HasVector4ArrayParameter(const ECBase::ECString *name); // 0x004FF3B0
     bool HasFloatParameter(const ECBase::ECString *name);        // 0x004FF3F0
@@ -93,7 +94,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     unsigned int field14;                                                          // +0x14
     int field18;                                                                   // +0x18 (-1)
     ECBase::ECString name1C, name38, name54;                                       // +0x1C, +0x38, +0x54
-    unsigned int materialId;                                                       // +0x70
+    Graphics::GraphicsDriver * materialId;                                                       // +0x70
     unsigned int semantic;                                                         // +0x74
     TextureParameterMap textureDefaults;                                           // +0x78
     Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults; // +0x90

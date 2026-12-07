@@ -1,9 +1,10 @@
 #pragma once
+class INetLayer;
 
 struct NetHolder
 {
     int pad[0x32];
-    void *sub;
+    INetLayer *sub;
 };
 
 #include "Multithreading/Task.h"

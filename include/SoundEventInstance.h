@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
+namespace EclipsePrivate { struct ParamInfo; }
 
 namespace EclipsePrivate
 {
@@ -56,12 +57,12 @@ class SoundEventInstance
     bool GetLengthMs(unsigned long long *a, bool b);                   // 0x005B6650
     bool Pause();                                                      // 0x005B6670
     bool Resume();                                                     // 0x005B6690
-    bool SetParameter(void *name, float value, bool arg);              // 0x005B66B0
-    int GetParameterIndex(void *name);                                 // 0x005B66E0
+    bool SetParameter(ECBase::ECString *name, float value, bool arg);              // 0x005B66B0
+    ECBase::ECString * GetParameterIndex(ECBase::ECString *name);                                 // 0x005B66E0
     bool GetProperty(ECBase::ECString *name, void *out);               // 0x005B6700
-    bool GetParameterInfoByIndex(int index, void *info);               // 0x005B6720
+    bool GetParameterInfoByIndex(ECBase::ECString * index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
     unsigned char SetParameterByIndex(int index, const void *info);    // 0x005B6740
-    bool GetGroupName(void *out);                                      // 0x005B6760
+    bool GetGroupName(ECBase::ECString *out);                                      // 0x005B6760
     void Set3DVelocity(const Math::Vector4f *velocity);                // 0x005B6780
     void Set3DPosition(const Math::Vector4f *position);                // 0x005B67D0
     void Set3DOrientation(const Math::Vector4f *forward);              // 0x005B67F0
@@ -76,7 +77,7 @@ class SoundEventInstance
     void SetOcclusion(float direct, float reverb);                  // 0x005B6A10
     void *GetEvent();                                               // 0x005B6A40
     bool GetEventProperties(void *out, bool fromEvent);             // 0x005B6A60
-    bool SetEventProperties(void *block);                           // 0x005B6AB0
+    bool SetEventProperties(EventProperties *block);                           // 0x005B6AB0
     bool ApplyMaxDistanceScale();                                   // 0x005B6AF0
     bool GetCategoryName(ECBase::ECString &outName);                // 0x005B6B30
     void SmoothOcclusion(float dt);                                 // 0x005B6EB0
@@ -107,7 +108,7 @@ class SoundEventInstance
     int maxPlaybacks;                                     // +0x14
     int is3D;                                             // +0x18
     int headRelative;                                     // +0x1C
-    int timeParamIndex;                                   // +0x20
+    ECBase::ECString * timeParamIndex;                                   // +0x20
     float occlusionDirectWanted;                          // +0x24
     float occlusionReverbWanted;                          // +0x28
     float occlusionDirectApplied;                         // +0x2C

@@ -29,9 +29,9 @@ class File;
 class Block
 {
   public:
-    Block(File *file, unsigned int typeWord, void *data, unsigned int size,
+    Block(File *file, unsigned int typeWord, char *data, unsigned int size,
           unsigned int count); // 0x004D9450
-    Block(File *file, TypeWord typeWord, void *data, unsigned int size,
+    Block(File *file, TypeWord typeWord, char *data, unsigned int size,
           unsigned int count);                                      // 0x004D9450
     void Clear();                                                   // 0x004DC430
     bool RemoveChild(unsigned int offset, Block **child);           // 0x004DC210
@@ -70,33 +70,33 @@ class Block
                                   TypeWord typeWord); // 0x00479AB0
     void *ReadVector3Checked(void *out, unsigned int offset,
                              TypeWord typeWord); // 0x005FEA20
-    static void *__cdecl GetBlockData(void *file,
+    static wchar_t *__cdecl GetBlockData(void *file,
                                       unsigned int offset); // 0x0062A060
-    void *GetBlockDataChecked(unsigned int offset,
+    wchar_t *GetBlockDataChecked(unsigned int offset,
                               TypeWord typeWord); // 0x0062A180
     void SetLocalisedString(unsigned int fieldId,
-                            void *localisedString);            // 0x006303C0
+                            LocString *localisedString);            // 0x006303C0
     float ReadFloatAt(unsigned int offset, TypeWord typeWord); // 0x00630AE0
     unsigned long long ReadUInt64Checked(unsigned int offset,
                                          TypeWord typeWord); // 0x00643980
-    static void *__cdecl ReadQuaternion(void *out, void *file,
+    static float *__cdecl ReadQuaternion(float *out, Gff4::Block *file,
                                         int offset);                          // 0x006969D0
     Quaternion ReadQuaternionChecked(unsigned int offset, TypeWord typeWord); // 0x00697AA0
     unsigned short ReadUInt16Checked(unsigned int offset,
                                      TypeWord typeWord); // 0x006EB700
 
-    static unsigned char __cdecl ReadByte(void *file,
+    static unsigned char __cdecl ReadByte(Gff4::Block *file,
                                           unsigned int offset); // 0x0062A1A0
-    static unsigned long long __cdecl ReadUInt64(void *file,
+    static unsigned long long __cdecl ReadUInt64(Gff4::Block *file,
                                                  int offset); // 0x00643400
-    static float *__cdecl ReadFloatVector4At(float *out, void *structPtr,
+    static float *__cdecl ReadFloatVector4At(float *out, Gff4::Block *structPtr,
                                              unsigned int offset); // 0x006954A0
-    static unsigned short __cdecl ReadUInt16(void *file,
+    static unsigned short __cdecl ReadUInt16(Gff4::Block *file,
                                              int offset); // 0x006A4D50
 
     File *file;            // +0x00
     unsigned int typeWord; // +0x04
-    void *data;            // +0x08
+    char *data;            // +0x08
     unsigned int size;     // +0x0C
     void *buffer;          // +0x10
     void *children;        // +0x14

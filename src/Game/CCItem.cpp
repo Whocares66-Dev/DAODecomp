@@ -39,6 +39,7 @@
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+namespace Gff4 { class StructReader; }
 #define NOMINMAX
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -96,11 +97,11 @@ template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CC
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
-void __cdecl AddObjectNameField(void *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -205,7 +206,7 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 
 __forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
+    return CCItem::CreateFromTemplate((void *)&rr, &empty);
 }
 
 using ECBase::ECString;
@@ -614,14 +615,14 @@ fields:
 }
 
 // FUNCTION: 0x007539B0
-int CCItem::LoadModel(void *modelName, int unused)
+int CCItem::LoadModel(ECBase::ECString *modelName, int unused)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
     Graphics::IBaseObject *cur = anim->modelLods->currentModel;
     if (cur != 0)
     {
-        if (((ECBase::ECString *)cur->GetModelName())->operator==(*(const ECBase::ECString *)modelName))
+        if (cur->GetModelName()->operator==(*modelName))
         {
             return 1;
         }
@@ -935,13 +936,13 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 }
 
 // FUNCTION: 0x007545F0
-unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
+unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, int b)
 {
     if (!CCObject::LoadPlacementFromStruct(gff4Struct, b))
     {
         return 0;
     }
-    Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
+    Gff4::StructReader *reader = gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
     Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
@@ -1145,13 +1146,13 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(void *resref, bool flag, ECBase::ECString *tagInfo)
+int CCItem::LoadTemplate(ResRef *resref, bool flag, ECBase::ECString *tagInfo)
 {
     ECBase::ECString *tag = tagInfo;
     if (tag != 0 && tag->size() != 0)
         SetTag(tag);
     ECBase::ECString name;
-    static_cast<ResRef *>(resref)->ToString(&name);
+    resref->ToString(&name);
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
     {
         name.append(L".");
@@ -1804,12 +1805,12 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
+CCItem *CCItem::CreateFromTemplate(ResRef *resref, ECBase::ECString *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
     {
-        if (static_cast<ECBase::ECString *>(tagStruct)->size() != 0)
+        if (tagStruct->size() != 0)
         {
             int attr;
             CCModule *module = g_clientExoApp->GetModule();
@@ -1817,7 +1818,7 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(static_cast<ECBase::ECString *>(tagStruct));
+            obj->SetTag(tagStruct);
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
@@ -1872,10 +1873,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
 }
 
 // FUNCTION: 0x00758180
-void CCItem::QueueOnHitEvents(unsigned int param_1, unsigned int param_2)
+void CCItem::QueueOnHitEvents(unsigned int * param_1, unsigned int param_2)
 {
     ECBase::ECDynArray<CScriptEvent *> local(0);
-    BuildOnHitEvents(&local, (unsigned int *)param_1, param_2);
+    BuildOnHitEvents(&local, param_1, param_2);
     for (unsigned int i = 0; i < local.InlineSize(); ++i)
     {
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, local[i]);
@@ -2150,9 +2151,9 @@ int CCItem::CopyFrom(CCItem *src, int flag)
 }
 
 // FUNCTION: 0x00758FD0
-void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId, int power)
+void CCItem::ApplyPropertyVfx(CCItem *itemArg, int index, unsigned int propertyId, int power)
 {
-    CCItem *item = (CCItem *)itemArg;
+    CCItem *item = itemArg;
     if (item->wearerId != 0xffffffff)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
@@ -2281,7 +2282,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(ResRef *resref, ECBase::ECString *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {

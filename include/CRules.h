@@ -29,7 +29,7 @@ class CRules
     void PurgeUnused();
     void Load();
     void Reload(); // 0x00A2CE70
-    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, void *c);
+    bool GetString(unsigned int tableId, unsigned int a, unsigned int b, ECBase::ECString *c);
     bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float *out);
     bool GetInt(unsigned int table, unsigned int row, unsigned int column, int *out);
     bool GetBool(int table, unsigned int row, unsigned int column, unsigned char *out);

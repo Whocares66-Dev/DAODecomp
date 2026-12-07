@@ -20,7 +20,7 @@ class ExpatParser
     void StartElement(const wchar_t *name, const wchar_t **attrs); // 0x00851AB0
     static void __cdecl StartElementHandler(void *userData, const wchar_t *name,
                                             const wchar_t **attrs); // 0x00851CC0
-    static void __cdecl EndElementHandler(void *userData,
+    static void __cdecl EndElementHandler(XMLParser3000::ExpatParser *userData,
                                           const wchar_t *name); // 0x008519F0
     static void __cdecl CharacterDataHandler(void *userData, const wchar_t *s,
                                              int len); // 0x008519D0

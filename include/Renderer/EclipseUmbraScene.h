@@ -56,7 +56,7 @@ class EclipseUmbraScene
     virtual void SetMeshObjectsUmbraProperty0(bool value); // slot 1, 0x004671F0
 
     void ResolveVisibilityAndDraw(ICameraInternal *view); // 0x00467050
-    void ResolveVisibilityAndDraw(void *view)
+    void ResolveVisibilityAndDraw(Graphics::ICamera *view)
     {
         ResolveVisibilityAndDraw(static_cast<ICameraInternal *>(view));
     }

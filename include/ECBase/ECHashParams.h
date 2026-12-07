@@ -2,7 +2,7 @@
 #include <hash_map>
 #include <wchar.h>
 
-unsigned int __cdecl Crc32Wide(const void *data, int length);
+unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
 
 namespace ECBase
 {

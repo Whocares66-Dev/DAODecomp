@@ -49,6 +49,7 @@ static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 #include "WideStringStream.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/FBIRunSemantic.h"
+namespace Umbra { class Cell; }
 
 namespace Renderer
 {
@@ -302,9 +303,9 @@ bool Renderer::ShadowMaps::Partition::HasCasters() const
 }
 
 // FUNCTION: 0x004517E0
-void Renderer::ShadowMaps::Partition::SetCell(void *cell)
+void Renderer::ShadowMaps::Partition::SetCell(Umbra::Cell *cell)
 {
-    umbraCamera->setCell(static_cast<Umbra::Cell *>(cell));
+    umbraCamera->setCell(cell);
 }
 
 // FUNCTION: 0x004517F0
@@ -356,7 +357,7 @@ void *GetFarPartition()
 }
 
 // FUNCTION: 0x00451870
-void *GetCurrentPartition()
+char *GetCurrentPartition()
 {
     if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
     {
@@ -520,9 +521,9 @@ void Renderer::ShadowMaps::Partition::Reset()
 {
     sliceStart = 0.0f;
     sliceEnd = 1.0f;
-    projection = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    projectionView = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    textureMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    projection = *Math::Matrix4x4f::GetIdentity();
+    projectionView = *Math::Matrix4x4f::GetIdentity();
+    textureMatrix = *Math::Matrix4x4f::GetIdentity();
     shadowTarget = 0;
     clearFilter = 0;
     previousBoundsValid = false;
@@ -622,7 +623,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
                                                      float zNear, float zFar)
 {
-    *reinterpret_cast<Matrix4x4f *>(out) = *static_cast<const Matrix4x4f *>(GetIdentity());
+    *reinterpret_cast<Matrix4x4f *>(out) = *GetIdentity();
     out[0] = (float)(2.0 / (right - left));
     out[5] = (float)(2.0 / (bottom - top));
     out[10] = (float)(1.0 / (zFar - zNear));
@@ -784,7 +785,7 @@ void SetLightDirection(float *direction)
 void ResetMatrices()
 {
     Math::Matrix4x4f temp;
-    const Math::Matrix4x4f *identity = static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    const Math::Matrix4x4f *identity = Math::Matrix4x4f::GetIdentity();
     temp.row[0] = identity->row[0];
     temp.row[1] = identity->row[1];
     temp.row[2] = identity->row[2];
@@ -1326,7 +1327,7 @@ Renderer::ShadowMaps::Partition::Partition()
 }
 
 // FUNCTION: 0x00453E20
-bool Renderer::ShadowMaps::Partition::SetCellAndCamera(void *settings, void *cell)
+bool Renderer::ShadowMaps::Partition::SetCellAndCamera(void *settings, Umbra::Cell *cell)
 {
     SetCell(cell);
     invisibleCasters.Clear(false);
@@ -1356,7 +1357,7 @@ void CollectCasters(ECBase::ECDynArray<Graphics::IRenderableNode *> *out)
 }
 
 // FUNCTION: 0x00453F20
-void UpdatePartitionCells(void *cell)
+void UpdatePartitionCells(Umbra::Cell *cell)
 {
     static int s_freezePartitionCells;
     if (cell != 0 && s_freezePartitionCells == 0 && s_partitionCount == 2)
@@ -1684,7 +1685,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
     {
     case 0x30: {
         const Umbra::Commander::Instance *inst = getInstance();
-        UserPointer *up = static_cast<UserPointer *>(inst->getUserPointer());
+        UserPointer *up = inst->getUserPointer();
         if (up->object != 0)
         {
             unsigned flags = up->object->GetFlags();

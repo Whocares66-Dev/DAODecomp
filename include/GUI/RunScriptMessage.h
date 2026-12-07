@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class RunScriptMessage : public GUIMessage
@@ -9,7 +10,7 @@ class RunScriptMessage : public GUIMessage
   public:
     RunScriptMessage();
     RunScriptMessage(const RunScriptMessage &other);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

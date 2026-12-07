@@ -14,18 +14,19 @@ class CNetLayerSessionListEntry;
 #include "CNetLayerWindow.h"
 #include "CNetLayerPlayerInfo.h"
 #include "Core/ListQueue.h"
+struct hostent;
 class CNetLayer : public INetLayer
 {
   public:
     virtual ~CNetLayer();                // 0x00A35760 (slot 0: scalar deleting destructor
                                          // 0x00A358D0)
-    virtual int Initialize(void *owner); // 0x00A32E90
+    virtual int Initialize(CClientExoApp *owner); // 0x00A32E90
     virtual CClientExoApp *GetOwner();   // 0x00A222A0
     virtual int Shutdown();              // 0x00A34950
     virtual int OpenUdpSockets(int kind, int arg2, int arg3,
                                int port);                                // 0x00A338B0
     virtual int CloseUdpSockets(int kind);                               // 0x00A338C0
-    virtual int StartSession(void *name, unsigned int maxPlayers);       // 0x00A33910
+    virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers);       // 0x00A33910
     virtual int HasPlayerPassword();                                     // 0x00A33980
     virtual void *GetPlayerPassword();                                   // 0x00A34C00
     virtual int SetPlayerPassword(const ECBase::ECString &password);     // 0x00A33A00
@@ -33,19 +34,19 @@ class CNetLayer : public INetLayer
     virtual int SetGameMasterPassword(const ECBase::ECString &password); // 0x00A33A30
     virtual int EndSession();                                            // 0x00A33A60
     virtual int HasUsedConnection();                                     // 0x00A345A0
-    virtual void *GetPlayerInfo(unsigned int index);                     // 0x00A35640
-    virtual void *GetConnectionAddressString(int connectionId);          // 0x00A34200
+    virtual CNetLayerPlayerInfo *GetPlayerInfo(unsigned int index);                     // 0x00A35640
+    virtual ECBase::ECString *GetConnectionAddressString(int connectionId);          // 0x00A34200
     virtual int RemovePlayer(int playerId, int a2, int a3, int a4);      // 0x00A34250
     virtual unsigned int GetStartMenuReturnArgument();                   // 0x00A356A0
     virtual void SetStartMenuReturnArgument(unsigned int value);         // 0x00A356B0
     virtual int AllocateHostConnection();                                // 0x00A347F0
-    virtual int BeginResolveHost(void *host, int seconds);               // 0x00A342B0
-    virtual int PollResolveHost(void *outAddress);                       // 0x00A343A0
+    virtual int BeginResolveHost(ECBase::ECString *host, int seconds);               // 0x00A342B0
+    virtual int PollResolveHost(unsigned int *outAddress);                       // 0x00A343A0
     virtual int EndResolveHost();                                        // 0x00A34430
-    virtual int StartSessionListing(int pageSize, int kind, void *hostAddress, unsigned short hostPort, int value,
-                                    unsigned short countA, void *listA, unsigned short countB, void *listB,
+    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
+                                    unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB,
                                     unsigned short countC,
-                                    void *listC);          // 0x00A35100
+                                    ECBase::ECString *listC);          // 0x00A35100
     virtual int KeepHostEndpointAlive();                   // 0x00A33AB0
     virtual int RegisterListedHostEndpoints(int listKind); // 0x00A352D0
     virtual int HasSessionListEntries();                   // 0x00A35660
@@ -70,7 +71,7 @@ class CNetLayer : public INetLayer
     virtual int GetSessionEntryPort(unsigned int index);                    // 0x00A33EE0
     virtual int FindOrAddEndpoint(int kind, void *address, int flags,
                                   unsigned int port);      // 0x00A33E00
-    virtual void *GetSessionListEntry(unsigned int index); // 0x00A33F00
+    virtual CNetLayerSessionListEntry *GetSessionListEntry(unsigned int index); // 0x00A33F00
     virtual int CancelJoin();                              // 0x00A34080
     virtual int GetJoinStatus();                           // 0x00A340D0
     virtual int IsConnectedToHost();                       // 0x00A35680
@@ -79,7 +80,7 @@ class CNetLayer : public INetLayer
     virtual int DisconnectFromHost();                      // 0x00A34190
     virtual int IsHostAddressLocal();                      // 0x00A341E0
     virtual void ProcessDatagrams(unsigned int flush);     // 0x00A34810
-    virtual int SendMessage(int targetId, void *data, unsigned int size,
+    virtual int SendMessage(int targetId, unsigned char *data, unsigned int size,
                             unsigned int flags);                                                   // 0x00A34CC0
     virtual int SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port); // 0x00A34BE0
     virtual int Update(unsigned int mask);                                                         // 0x00A34470
@@ -100,11 +101,11 @@ class CNetLayer : public INetLayer
     virtual int GetPlayerEndpointId(int playerIndex,
                                     int *outEndpointId); // 0x00A337B0
     virtual unsigned int HasQueuedOutgoing();            // 0x00A35740
-    virtual int ConnectTcpSocket(int socketIndex, void *host,
+    virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host,
                                  int port); // 0x00A34750
-    virtual int ReceiveTcpSocket(void *socketIndex, void *buffer,
-                                 void *length); // 0x00A34760
-    virtual int SendTcpSocket(int socketIndex, void *data,
+    virtual int ReceiveTcpSocket(int *socketIndex, void *buffer,
+                                 int *length); // 0x00A34760
+    virtual int SendTcpSocket(int socketIndex, char *data,
                               int length);                         // 0x00A34770
     virtual int CloseTcpSocket(int socketIndex);                   // 0x00A34780
     virtual int FormatSessionEntryString(int index, void *buffer); // 0x00A350B0
@@ -114,7 +115,7 @@ class CNetLayer : public INetLayer
     virtual int CloseUdpSocketsIfInitialized(int kind); // 0x00A347B0
     virtual int ReceiveDatagram(int kind, int socket, int unused,
                                 int consume);                // 0x00A330A0
-    virtual void SetResolvedHost(void *hostent);             // 0x00A330C0
+    virtual void SetResolvedHost(hostent *hostent);             // 0x00A330C0
     CNetLayer();                                             // 0x00A35520
     int AllocateConnection(int idA, int idB, int *outIndex); // 0x00A337F0
     int DecodeAndDeliverFrame(int sender, void *frame,
@@ -134,8 +135,8 @@ class CNetLayer : public INetLayer
     int SendToEndpoint(int endpointId, void *data, unsigned int length, int kind,
                        int port);                               // 0x00A34730
     int VerifyFrameChecksum(void *packet, unsigned int length); // 0x00A346D0
-    static void *CreateInstance();                              // 0x00A35860
-    unsigned int ComputeCrc32(void *data, unsigned int length); // 0x00A34650
+    static CNetLayer *CreateInstance();                              // 0x00A35860
+    unsigned int ComputeCrc32(unsigned char *data, unsigned int length); // 0x00A34650
     void BuildCrc32Table();                                     // 0x00A34610
     void StampFrameChecksum(void *packet, unsigned int length); // 0x00A346A0
     CClientExoApp *owner;                                       // +0x4
@@ -188,11 +189,11 @@ class CNetLayer : public INetLayer
     Core::ListQueue<void *> unk43210;    // +0x43210: 0x00A355DD
     int startMenuReturnArgument;         // +0x43220
     unsigned short favoriteHostCount;    // +0x43224
-    void *favoriteHosts;                 // +0x43228
+    ECBase::ECString *favoriteHosts;                 // +0x43228
     unsigned short historyHostCount;     // +0x4322C
-    void *historyHosts;                  // +0x43230
+    ECBase::ECString *historyHosts;                  // +0x43230
     unsigned short buddyHostCount;       // +0x43234
-    void *buddyHosts;                    // +0x43238
+    ECBase::ECString *buddyHosts;                    // +0x43238
     unsigned int highestWindowIndex;     // +0x4323C
     unsigned short field43240;           // +0x43240
     int field43244;                      // +0x43244

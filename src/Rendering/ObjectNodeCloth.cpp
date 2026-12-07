@@ -47,6 +47,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+namespace Math { class Matrix4x4f; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -87,7 +88,7 @@ template <> inline __declspec(noinline) void std::vector<RangePair>::resize(size
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
-    const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
+    const Physics::MeshFootprint *mesh = cloth->meshData;
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
@@ -105,7 +106,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
     if (physicsCloth != 0)
     {
         Graphics::Batch *batch = GetDrawBatch();
-        batch->SetElementCount(*static_cast<Physics::MeshFootprint *>(physicsCloth->meshData)->numIndicesPtr);
+        batch->SetElementCount(*physicsCloth->meshData->numIndicesPtr);
     }
 }
 
@@ -263,7 +264,7 @@ int ObjectNodeMesh::GetVertexCount()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005637B0
-void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *matrix, void *c)
+void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *matrix, Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, matrix, c);
     if (!physicsCloth)
@@ -277,7 +278,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
             return;
         }
     }
-    Math::Matrix4x4f *world = static_cast<Math::Matrix4x4f *>(matrix);
+    Math::Matrix4x4f *world = matrix;
     if (memcmp(world, &simulationWorldMatrix, 64) != 0)
     {
         Math::Matrix4x4f copy;
@@ -515,13 +516,13 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
 {
     if (HasParentData(physicsCloth))
     {
-        Physics::MeshFootprint *mesh = static_cast<Physics::MeshFootprint *>(physicsCloth->meshData);
+        Physics::MeshFootprint *mesh = physicsCloth->meshData;
         unsigned int numVertices = *mesh->numVerticesPtr;
-        char *dst = static_cast<char *>(workingVertices);
-        const unsigned int *parentPtr = static_cast<const unsigned int *>(mesh->parentIndicesBegin) + restVertexCount;
+        char *dst = workingVertices;
+        const unsigned int *parentPtr = mesh->parentIndicesBegin + restVertexCount;
         for (unsigned int v = 0; v < numVertices; ++v)
         {
-            char *src = static_cast<char *>(workingVertices) + (*parentPtr) * vertexStride;
+            char *src = workingVertices + (*parentPtr) * vertexStride;
             unsigned int rangeCount = uvRanges.size();
             for (unsigned int i = 0; i < rangeCount; ++i)
             {
@@ -775,7 +776,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
 
     Physics::MeshFootprint *meshData = new Physics::MeshFootprint;
     meshData->verticesPosBegin = workingVertices;
-    meshData->verticesNormalBegin = (normalOffset == -1) ? 0 : (static_cast<char *>(workingVertices) + normalOffset);
+    meshData->verticesNormalBegin = (normalOffset == -1) ? 0 : (workingVertices + normalOffset);
     meshData->verticesPosByteStride = vertexStride;
     meshData->verticesNormalByteStride = normalOffset == -1 ? 0 : vertexStride;
     meshData->maxVertices = maxVertices;
@@ -811,8 +812,8 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
     CollectVertexRanges(GetVertexElements(*restMesh), 0, &srcRanges);
     unsigned int srcStride = GetVertexStride(GetVertexElements(*restMesh));
 
-    char *dst = static_cast<char *>(workingVertices);
-    const char *src = static_cast<const char *>(restMesh->indexData);
+    char *dst = workingVertices;
+    const char *src = restMesh->indexData;
     unsigned int copyCount = restMesh->vertexCount;
     for (unsigned int v = 0; v < copyCount; ++v)
     {

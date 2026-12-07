@@ -59,7 +59,7 @@ class GUILogin : public GUI::GUIScene
     void SetEmail(ECBase::ECString email);         // 0x00619340 (ret 0x1C: one by-value ECString; the email goes
                                                    // to s110's Set (Attribute<ECString> slot 21, const
                                                    // ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
-    void SetTOSText(void *text);                   // 0x0061B760
+    void SetTOSText(char *text);                   // 0x0061B760
     void ShowErrorResult(int result, int a, const wchar_t *b); // 0x0061E590
     bool StoreAccountCreationDetails();                        // 0x0061B590
 

@@ -9,6 +9,7 @@
 #include "SoundEventInstance.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "Quaternion.h"
+namespace ECBase { class ECString; }
 
 namespace
 {
@@ -166,7 +167,7 @@ typedef std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> PoseEntri
 template PoseEntries::iterator PoseEntries::erase(PoseEntries::iterator, PoseEntries::iterator);
 
 // FUNCTION: 0x0084EA30
-bool FacialAnimation::FacialAnimationPlayer::BindBone(void *name, void *node, int level)
+bool FacialAnimation::FacialAnimationPlayer::BindBone(ECBase::ECString *name, void *node, int level)
 {
     unsigned int index = blueprint->GetBoneIndex(name);
     if (index == -1)
@@ -754,10 +755,10 @@ found:
 }
 
 // FUNCTION: 0x00850BB0
-bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(void *animArg, void *groupArg, double time, int level)
+bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *animArg, ECBase::ECString *groupArg, double time, int level)
 {
-    const ECBase::ECString &anim = *static_cast<const ECBase::ECString *>(animArg);
-    const ECBase::ECString &group = *static_cast<const ECBase::ECString *>(groupArg);
+    const ECBase::ECString &anim = *animArg;
+    const ECBase::ECString &group = *groupArg;
     StopAnimation(true, true);
     if (anim.empty() || group.empty())
         return false;

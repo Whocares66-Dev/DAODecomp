@@ -57,7 +57,7 @@ class NameRegistry
     int pad0;
     union {
         Slot *slots;
-        void *p4;
+        Slot *p4;
     };
     int pad8[2];
     Block *blocks;
@@ -94,7 +94,7 @@ class NameRegistry
     void *p1480;
     int pad1484[2];
     NameRegistryString w14;
-    void *p14a8;
+    Slot *p14a8;
     void *p14ac;
     int pad14b0[(0x14e8 - 0x14b0) / 4];
     NameRegistryString w15;

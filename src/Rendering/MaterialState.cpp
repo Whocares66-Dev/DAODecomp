@@ -57,6 +57,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+namespace Renderer { class FrameBufferResource; }
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -73,7 +74,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -93,7 +94,7 @@ namespace SpeedTree
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize);
 
-void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
 extern unsigned char g_depthPassColorWrite;
@@ -107,7 +108,7 @@ void *__cdecl GetNearPartition();
 void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 

@@ -154,13 +154,13 @@ bool CGameEffect::IsSync()
 }
 
 // FUNCTION: 0x00A65490
-void CGameEffect::WriteToSave(void *resGff, unsigned int parentStruct, void *blockRef)
+void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, void *blockRef)
 {
     Gff4::BlockRef *this_00 = (Gff4::BlockRef *)blockRef;
     Gff4::BlockRef a;
     Gff4::BlockRef b;
 
-    void *ps = (void *)parentStruct;
+    unsigned int *ps = (void *)parentStruct;
 
     if ((*(int *)blockRef != 0)
             ? (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, true)
@@ -199,20 +199,20 @@ void CGameEffect::WriteToSave(void *resGff, unsigned int parentStruct, void *blo
     }
     else
     {
-        ((CResGFF *)resGff)->WriteFieldDWORD(ps, id, "Id");
-        ((CResGFF *)resGff)->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
-        ((CResGFF *)resGff)->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
-        ((CResGFF *)resGff)->WriteFieldDWORD(ps, duration, "Duration");
-        ((CResGFF *)resGff)->WriteFieldDWORD(ps, elapsed, "Time");
-        ((CResGFF *)resGff)->WriteFieldDWORD(ps, creatorId, "CreatorId");
-        ((CResGFF *)resGff)->WriteFieldDWORD(ps, abilityId, "AbilityId");
+        resGff->WriteFieldDWORD(ps, id, "Id");
+        resGff->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
+        resGff->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
+        resGff->WriteFieldDWORD(ps, duration, "Duration");
+        resGff->WriteFieldDWORD(ps, elapsed, "Time");
+        resGff->WriteFieldDWORD(ps, creatorId, "CreatorId");
+        resGff->WriteFieldDWORD(ps, abilityId, "AbilityId");
     }
     ((CDataArrays *)this)->WriteToSave(resGff, parentStruct, &a);
     engineParams.WriteToSave(resGff, parentStruct, &b);
 }
 
 // FUNCTION: 0x00A656F0
-void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4::BlockRef *blockRef)
+void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int * parentStruct, Gff4::BlockRef *blockRef)
 {
     Gff4::BlockRef *block = blockRef;
     Gff4::BlockRef v1;
@@ -269,8 +269,8 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4:
         v2.blockOffset = 0;
         v2.offset = 0;
         this->id = resGff->ReadFieldDWORD((void *)parentStruct, "Id", (int *)&blockRef, 0);
-        this->effectType = resGff->ReadFieldWORD((unsigned int *)parentStruct, "Type", (int *)&blockRef, 0);
-        this->durationType = resGff->ReadFieldBYTE((unsigned int *)parentStruct, "DurationType", (int *)&blockRef, 0);
+        this->effectType = resGff->ReadFieldWORD(parentStruct, "Type", (int *)&blockRef, 0);
+        this->durationType = resGff->ReadFieldBYTE(parentStruct, "DurationType", (int *)&blockRef, 0);
         this->duration = resGff->ReadFieldDWORD((void *)parentStruct, "Duration", (int *)&blockRef, 0);
         this->elapsed = resGff->ReadFieldDWORD((void *)parentStruct, "Time", (int *)&blockRef, 0);
         this->SetCreator(resGff->ReadFieldDWORD((void *)parentStruct, "CreatorId", (int *)&blockRef, 0));

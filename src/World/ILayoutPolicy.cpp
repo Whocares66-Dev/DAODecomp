@@ -89,10 +89,10 @@ void CCameraFixedPolicy::AddThreshold(int value, float distance)
 
 // From src/World/0x005CBA70_ILayoutPolicy_Create.cpp
 // FUNCTION: 0x005CBA70
-void *__cdecl ILayoutPolicy::Create(int kind, ...)
+ILayoutPolicy *__cdecl ILayoutPolicy::Create(int kind, ...)
 {
     CCameraFixedPolicy *camera = NULL;
-    void *result = NULL;
+    ILayoutPolicy *result = NULL;
     va_list ap;
     va_start(ap, kind);
     switch (kind)

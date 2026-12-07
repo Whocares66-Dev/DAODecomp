@@ -41,6 +41,7 @@ extern CRules *g_rules;
 #include "ECFileAccess/FileAccess.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+class LocString;
 
 unsigned int DeleteHeroMessage::GetType::s_guard;
 unsigned int DeleteSaveGameMessage::GetType::s_guard;
@@ -210,7 +211,7 @@ inline SaveLoadProxy::SaveEntry::~SaveEntry()
 // From
 // src/Save/0x006CB4F0_SaveLoadProxy_SaveEntry_SaveEntry_constSaveLoadProxy_SaveEntry.cpp
 // FUNCTION: 0x006CB430
-void *RefreshHeroesMessage::GetType() const
+Messages::ClassInfo *RefreshHeroesMessage::GetType() const
 {
     if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
     {
@@ -226,7 +227,7 @@ void *RefreshHeroesMessage::GetType() const
 }
 
 // FUNCTION: 0x006CB470
-void *RefreshHeroesForImportMessage::GetType() const
+Messages::ClassInfo *RefreshHeroesForImportMessage::GetType() const
 {
     if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
     {
@@ -242,7 +243,7 @@ void *RefreshHeroesForImportMessage::GetType() const
 }
 
 // FUNCTION: 0x006CB4B0
-void *SelectHeroMessage::GetType() const
+Messages::ClassInfo *SelectHeroMessage::GetType() const
 {
     if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
     {
@@ -355,9 +356,9 @@ void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
 
 // From src/Save/0x006CB910_SaveLoadProxy_CanOpenForRead.cpp
 // FUNCTION: 0x006CB910
-bool SaveLoadProxy::CanOpenForRead(void *path)
+bool SaveLoadProxy::CanOpenForRead(ECBase::ECString *path)
 {
-    ECFileAccess::FileAccess local(*static_cast<ECBase::ECString *>(path), DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess local(*path, DAT_00AF0444, DAT_00AF0458, 2);
     return local.handle != INVALID_HANDLE_VALUE;
 }
 
@@ -469,14 +470,14 @@ void SaveLoadProxy::ChooseHero()
 
 // From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
 // FUNCTION: 0x006CC040
-void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
+void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest)
 {
     unsigned int local_14;
     Gff4::TemplateView local_10;
     local_14 = 0;
     Gff4::Field *field = reader.GetTemplateView(&local_10)->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
     int seconds = reader.ReadDword(field, &local_14);
-    DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
+    DateTimeLocalization::FormatElapsedTime(seconds, dest);
 }
 
 // From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
@@ -487,23 +488,23 @@ void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 }
 
 // FUNCTION: 0x006CC130
-void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
+void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, L"");
+    *dest = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, L"");
 }
 
 // From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
 // FUNCTION: 0x006CC1D0
-void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest)
+void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, L"");
+    *dest = reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, L"");
 }
 
 // From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
 // FUNCTION: 0x006CC270
-void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
+void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *static_cast<ECBase::ECString *>(dest) =
+    *dest =
         reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
 }
 
@@ -544,11 +545,11 @@ template <class T> struct SaveArrayView
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
-void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
+void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, unsigned int *volatile outClassId)
 {
     Gff4::TemplateView buf;
     LocString *d;
-    d = LocString().CopyTo((LocString *)destLocString);
+    d = LocString().CopyTo(destLocString);
     destLocString = 0;
     Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
@@ -1659,7 +1660,7 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
     if (kind != ManualSave)
         saveName.Set(g_emptyString);
     ECBase::ECString *flag = saveName.GetValueAddress();
-    g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), (unsigned int)flag);
+    g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), flag);
     saveName.Set(g_emptyString);
     SetMode(0);
     done = true;

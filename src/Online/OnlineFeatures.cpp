@@ -159,7 +159,7 @@ void LockerApiAbort(LockerApiRef *p);
 
 namespace DateTimeLocalization
 {
-void __cdecl FormatDate(unsigned __int64 time, void *outString);
+void __cdecl FormatDate(unsigned __int64 time, ECBase::ECString *outString);
 
 } // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
@@ -240,15 +240,15 @@ enum FieldTypeCode
 
 namespace Data
 {
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 
 } // namespace Data
 
 namespace Gff4
 {
-ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
 
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 
@@ -274,13 +274,13 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg);
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
+unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefinePlayerStruct(void *builder);
+unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
 
@@ -401,6 +401,7 @@ static __forceinline Fesl::AchievementManager *GetProfileAchievementManager()
 }
 
 #include "ListWithDefault.h"
+namespace Fesl { class TextListInterface; }
 
 // Inline destructors emitted out of line for the constructors' unwinding.
 // FUNCTION: 0x00474050 Fesl::ConnectionListener::~ConnectionListener
@@ -435,11 +436,11 @@ Online::EntitlementInfo::~EntitlementInfo()
 
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
-ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
+ECBase::ECString __cdecl StringTable::GetStringAtOffset(StringTable *blob, int offset)
 {
     const wchar_t *s;
     if (offset != -1)
-        s = (const wchar_t *)((int)((StringTable *)blob)->data + 4 + offset);
+        s = (const wchar_t *)((int)blob->data + 4 + offset);
     else
         s = L"";
     return ECBase::ECString(s);
@@ -648,7 +649,7 @@ OnlineFeatures::Achievement::~Achievement()
 
 // From src/Messaging/0x004744B0_ReConnectMessage_GetType.cpp
 // FUNCTION: 0x004744B0
-void *ReConnectMessage::GetType() const
+Messages::ClassInfo *ReConnectMessage::GetType() const
 {
     if ((ReConnectMessage::GetType::s_guard & 1) == 0)
     {
@@ -901,9 +902,9 @@ void OnlineFeatures::OnAccountCreated(int a)
 }
 
 // FUNCTION: 0x004749F0
-void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
+void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextListInterface *a, void *b)
 {
-    Fesl::NameRequest request(static_cast<Fesl::TextListInterface *>(a)->GetAt(0), true, 0, 0);
+    Fesl::NameRequest request(a->GetAt(0), true, 0, 0);
     FUN_0041E260()->vf21(&request);
 }
 
@@ -1051,10 +1052,10 @@ typedef std::_Range_checked_iterator_tag CheckedTag;
 // FUNCTION: 0x00475360 std::_Allocate<OnlineFeatures::Achievement>
 
 // FUNCTION: 0x004753C0
-ECBase::ECString __cdecl Gff4::ReadChildString(void *block, unsigned int offset)
+ECBase::ECString __cdecl Gff4::ReadChildString(Gff4::Block *block, unsigned int offset)
 {
     const Gff4::Block *local = 0;
-    const Gff4::Block *b = (const Gff4::Block *)block;
+    const Gff4::Block *b = block;
     if (b->FindChild(offset, &local))
     {
         return StringTable::GetStringAtOffset(const_cast<Gff4::Block *>(local), 0);
@@ -1270,7 +1271,7 @@ void *ReConnectMessage::GetName()
 }
 
 // FUNCTION: 0x00475A60
-void OnlineFeatures::SaveTermsOfService(void *text)
+void OnlineFeatures::SaveTermsOfService(char *text)
 {
     ECBase::ECString full =
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"TOS.txt";
@@ -1280,7 +1281,7 @@ void OnlineFeatures::SaveTermsOfService(void *text)
     {
         if (file->handle != INVALID_HANDLE_VALUE)
         {
-            ECBase::ECString data((const char *)text);
+            ECBase::ECString data(text);
             file->Write(text, data.size(), 1);
         }
         delete file;
@@ -1695,9 +1696,9 @@ void OnlineFeatures::OnClientError(int code, int a, int b)
 }
 
 // FUNCTION: 0x00477EB0
-void OnlineFeatures::FormatFeslResultError(void *response, int)
+void OnlineFeatures::FormatFeslResultError(Fesl::TxnPacket *response, int)
 {
-    const Fesl::TxnPacket *result = static_cast<const Fesl::TxnPacket *>(response);
+    const Fesl::TxnPacket *result = response;
     if (result->HasError())
     {
         ECBase::ECString error = GetFeslErrorText(result->GetStatus(), 0, 0);
@@ -1751,7 +1752,7 @@ void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
 
 // From src/Resources/0x00478340_Gff4_BlockRef_SetUInt8.cpp
 // FUNCTION: 0x00478340
-void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
+void Gff4::BlockRef::SetUInt8(unsigned int fieldId, unsigned char *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1770,13 +1771,13 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 0)
             return;
-        block->WriteByte(GetFieldOffset(field) + blockOffset, (unsigned char *)value);
+        block->WriteByte(GetFieldOffset(field) + blockOffset, value);
     }
 }
 
 // From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
 // FUNCTION: 0x004783B0
-inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, unsigned int *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1789,14 +1790,14 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, value);
         }
     }
 }
 
 // From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
 // FUNCTION: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1815,7 +1816,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, (unsigned int *)value);
+            block->WriteUint32(GetFieldOffset(field) + blockOffset, value);
         }
     }
 }
@@ -1889,16 +1890,16 @@ void OnlineFeatures::Disconnect()
 }
 
 // FUNCTION: 0x00478AE0
-void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
+void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a)
 {
     char local_24[32];
     if (response != 0)
     {
-        if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
+        if (response->GetStatus() == FeslSuccess)
         {
             Fesl::TxnPacket *volatile local_28;
-            unsigned char cVar2 = static_cast<unsigned char>(static_cast<Fesl::TxnPacket *>(response)->GetString(
-                "version", local_24, (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
+            unsigned char cVar2 = static_cast<unsigned char>(response->GetString(
+                "version", local_24, (local_28 = response, 0x20)));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -2039,12 +2040,12 @@ void OnlineFeatures::LogError(int code, int arg1, int arg2)
 }
 
 // FUNCTION: 0x004790D0
-void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
+void OnlineFeatures::HandleContentInstallerComplete(ECBase::ECString *uid, int error)
 {
     if (error != 0)
     {
         ECBase::ECString msg;
-        ECBase::ECString *u = static_cast<ECBase::ECString *>(uid);
+        ECBase::ECString *u = uid;
         ECBase::ECString::Format(&msg,
                                  L"OnlineFeatures::HandleContentInstallerComplete()"
                                  L" Error! UID:[%ls] Error:[%d]",
@@ -2947,7 +2948,7 @@ class FeslServiceRoot
     virtual FeslServiceRoot *vf04();
     virtual __int64 vf08();
     virtual FeslServiceRoot *vf0C();
-    virtual void vf10(void *p, void *a, void *b, int c, int d, int e);
+    virtual void vf10(Fesl::TxnPacket *p, void *a, void *b, int c, int d, int e);
     virtual void vf14(char *buf, unsigned int n);
     virtual void vf18();
     virtual FeslServiceRoot *vf1C();
@@ -2974,7 +2975,7 @@ class FeslTosService
     virtual void vf10();
     virtual void vf14();
     virtual void vf18();
-    virtual void vf1c(void *a, const char *b);
+    virtual void vf1c(Fesl::TxnPacket *a, const char *b);
 };
 
 class FeslAchItem
@@ -3076,7 +3077,7 @@ class FeslCountryList
 {
   public:
     virtual int GetCount();
-    virtual void *GetEntry(int index);
+    virtual char *GetEntry(int index);
 };
 
 class FeslPersonaList
@@ -3250,7 +3251,7 @@ void OnlineFeatures::RequestTermsOfService()
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())
                     ->vf00()
-                    ->SendRequest(static_cast<Fesl::TxnPacket *>(p6D14),
+                    ->SendRequest(p6D14,
                                   reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                                   reinterpret_cast<TransactorImpl::DefinitionCallback>(
                                       &OnlineFeatures::OnTermsOfServiceDownloaded),
@@ -3563,12 +3564,12 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
             do
             {
                 const char *code;
-                void *entry = countries->GetEntry(i);
-                code = (const char *)((char *)entry + 0x80);
+                char *entry = countries->GetEntry(i);
+                code = (const char *)(entry + 0x80);
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
-                gui->AddCountryEntry(code, (const char *)entry, isSel);
+                gui->AddCountryEntry(code, entry, isSel);
                 i = i + 1;
             } while (i < count);
         }
@@ -3886,26 +3887,26 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         }
         update.stats = &stat;
         static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
-        if (((Fesl::TxnPacket *)p6D0C)->HasError() != 1 && ((Fesl::TxnPacket *)p6D0C)->GetStatus() == FeslSuccess)
+        if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
-                    static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                    p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                     reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::FormatFeslResultError), 0,
                     10000);
             return true;
         }
-        GetFeslErrorText((int)((Fesl::TxnPacket *)p6D0C)->GetStatus(), 0, 0);
+        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
 
 // From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
 // FUNCTION: 0x0047FA60
-void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
+void OnlineFeatures::OnStatisticReceived(Fesl::TxnPacket *result, void *userData)
 {
-    Fesl::TxnPacket *statResult = (Fesl::TxnPacket *)result;
+    Fesl::TxnPacket *statResult = result;
     if (!statResult->HasError())
     {
         ECBase::ECString error = GetFeslErrorText(statResult->GetStatus(), 0, 0);
@@ -4056,7 +4057,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
 }
 
 // FUNCTION: 0x00480FB0
-void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
+void OnlineFeatures::OnLoginFailed(int code, int arg1, wchar_t * arg2)
 {
     if (g_clientExoApp != 0)
     {
@@ -4066,7 +4067,7 @@ void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
+                login->ShowErrorResult(code, arg1, arg2);
             }
         }
     }
@@ -4290,17 +4291,17 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         args.one = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
         static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
-        if (((Fesl::TxnPacket *)p6D0C)->HasError() != 1 && ((Fesl::TxnPacket *)p6D0C)->GetStatus() == FeslSuccess)
+        if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
-                    static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                    p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                     reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::OnStatisticReceived), 0,
                     10000);
             return true;
         }
-        GetFeslErrorText((int)((Fesl::TxnPacket *)p6D0C)->GetStatus(), 0, 0);
+        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4516,13 +4517,13 @@ void OnlineFeatures::Shutdown()
             }
             if (gameRecordsEnabled != 0)
             {
-                Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6CE0;
+                Fesl::TxnPacket *b = p6CE0;
                 if (b != 0)
                 {
                     delete b;
                     p6CE0 = 0;
                 }
-                b = (Fesl::TxnPacket *)p6CE4;
+                b = p6CE4;
                 if (b != 0)
                 {
                     delete b;
@@ -4540,13 +4541,13 @@ void OnlineFeatures::Shutdown()
             }
             if (statsEnabled != 0)
             {
-                Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6D0C;
+                Fesl::TxnPacket *b = p6D0C;
                 if (b != 0)
                 {
                     delete b;
                     p6D0C = 0;
                 }
-                b = (Fesl::TxnPacket *)p6D10;
+                b = p6D10;
                 if (b != 0)
                 {
                     delete b;
@@ -4554,7 +4555,7 @@ void OnlineFeatures::Shutdown()
                 }
                 statsEnabled = 0;
             }
-            Fesl::TxnPacket *b14 = (Fesl::TxnPacket *)p6D14;
+            Fesl::TxnPacket *b14 = p6D14;
             if (b14 != 0)
             {
                 delete b14;
@@ -4634,11 +4635,11 @@ void OnlineFeatures::Shutdown()
 }
 
 // FUNCTION: 0x00486640
-void OnlineFeatures::QueueGameRecord(void *first, void *second, int *value)
+void OnlineFeatures::QueueGameRecord(char *first, char *second, int *value)
 {
     OnlineRec84 rec;
-    rec.first.Set(static_cast<const char *>(first));
-    rec.second.Set(static_cast<const char *>(second));
+    rec.first.Set(first);
+    rec.second.Set(second);
     rec.value = *value;
     vec6CE8.push_back(rec);
 }
@@ -4747,7 +4748,7 @@ static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
 }
 
 // FUNCTION: 0x00486930
-void OnlineFeatures::OnTermsOfServiceReceived(void *text)
+void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 {
     if (g_clientExoApp != 0)
     {
@@ -4773,7 +4774,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(void *text)
 }
 
 // FUNCTION: 0x004869D0
-void OnlineFeatures::OnAuthFailed(int a, int b, int c)
+void OnlineFeatures::OnAuthFailed(int a, int b, wchar_t * c)
 {
     loggingIn.Set(false);
     if (g_clientExoApp != 0)
@@ -4784,7 +4785,7 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(a, b, (const wchar_t *)c);
+                login->ShowErrorResult(a, b, c);
             }
         }
     }
@@ -5020,20 +5021,20 @@ class FeslLogoutTarget
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
 
 // FUNCTION: 0x004893B0
-void __cdecl ParseBoolFromWString(void *text, bool *out)
+void __cdecl ParseBoolFromWString(ECBase::ECString *text, bool *out)
 {
     std::wstringstream stream(std::ios_base::in | std::ios_base::out);
-    static_cast<ECBase::ECString *>(text)->WriteTo(stream);
+    text->WriteTo(stream);
     stream >> *out;
 }
 
 // From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x00489460
-void __cdecl FormatBoolToWString(bool *value, void *out)
+void __cdecl FormatBoolToWString(bool *value, ECBase::ECString *out)
 {
     std::wstringstream stream;
     stream << *value;
-    static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
+    out->Assign(stream.str().c_str());
 }
 
 // FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>
@@ -5174,7 +5175,7 @@ static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParamet
 
 static __forceinline Fesl::TxnService *SummaryService()
 {
-    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
+    return FUN_0041E250()->GetService10();
 }
 
 static __forceinline TransactorImpl *SummaryTransactor()
@@ -5208,7 +5209,7 @@ inline IniFile::~IniFile()
 }
 
 // FUNCTION: 0x0048AA40
-bool OnlineFeatures::Initialize(void *locale)
+bool OnlineFeatures::Initialize(char *locale)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"OnlineFeatures", this);
     RegisterClass();
@@ -5303,7 +5304,7 @@ bool OnlineFeatures::Initialize(void *locale)
     Framework(title)->SetOptions(settings);
     if (!p6EE8)
     {
-        Fesl::SessionSettings *config = new Fesl::SessionSettings(static_cast<const char *>(locale), 2, 0, 0);
+        Fesl::SessionSettings *config = new Fesl::SessionSettings(locale, 2, 0, 0);
         p6EE8 = config;
         if (config)
             config->enabled = true;
@@ -5507,11 +5508,11 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
 }
 
 // FUNCTION: 0x0048C040
-void OnlineFeatures::OnLoginSuccess(void *name)
+void OnlineFeatures::OnLoginSuccess(char *name)
 {
     if (name != 0)
     {
-        ECBase::ECString accountName(static_cast<const char *>(name));
+        ECBase::ECString accountName(name);
         SetCurrentAccountName(accountName);
     }
     SaveLogin();
@@ -6141,15 +6142,15 @@ void __fastcall DefineSaveprofileAchievementStructFields(void *context, Saveprof
 
 } // namespace Gff4
 // FUNCTION: 0x00487730
-void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
+void __cdecl OnlineFeatures::OnGameRecordCallback(Fesl::TxnPacket *response, OnlineFeatures *owner)
 {
-    OnlineFeatures *self = (OnlineFeatures *)owner;
+    OnlineFeatures *self = owner;
     if (response != 0)
     {
-        if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
+        if (!response->HasError())
         {
             Fesl::GameRecord obj;
-            obj.Read(static_cast<Fesl::TxnPacket *>(response));
+            obj.Read(response);
             GameRecordHalf first;
             GameRecordHalf second;
             memcpy(&first, obj.sessionId, sizeof(first));

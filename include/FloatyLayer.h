@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "Floaty.h"
+namespace ECBase { class ECString; }
 class CCObject;
 class StatsFloaty;
 class MessageFloaty;
@@ -24,14 +25,14 @@ class FloatyLayer
     static FloatyLayer *Get();                         // 0x00523880
     FloatyLayer();                                     // 0x0063E400
     unsigned int AddFloaty(CCObject *owner, int kind); // 0x0063E530
-    int AddMessageFloaty(void *object, void *text, int style, unsigned int colour,
+    int AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour,
                          float duration);                 // 0x0063FAF0
     float CalcDistanceScale(float distance);              // 0x0063BFA0
     static float __stdcall CalcNearScale(float distance); // 0x0063C020
-    unsigned int CountFloatiesOfKind(unsigned int objectId,
+    unsigned int CountFloatiesOfKind(CCObject * objectId,
                                      int type);                 // 0x0063C3F0
     Floaty *CreateFloaty(int kind);                             // 0x0063E4A0
-    void DisplayStatusMessage(void *text, unsigned int colour); // 0x0063C260
+    void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour); // 0x0063C260
     bool HasDescriptionFloaty(CCObject *owner);                 // 0x0063C320
     void ReleaseFloaty(void *floatyRef);                        // 0x0063CDE0
     void RemoveFloaty(unsigned int floatyId);                   // 0x0063DD00: the id by value (it passes

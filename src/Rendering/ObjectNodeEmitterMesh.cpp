@@ -292,8 +292,8 @@ unsigned ParticleRandomSeedMesh;
 } // namespace GraphicsStructures
 // FUNCTION: 0x00583DC0
 template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(void *position,
-                                                                                                void *direction,
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(float *position,
+                                                                                                float *direction,
                                                                                                 void *updateContext,
                                                                                                 bool directionGiven)
 {
@@ -330,7 +330,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position.x, static_cast<const float *>(position), static_cast<const float *>(direction),
+        Birth(&p->position.x, position, direction,
               directionGiven);
         p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->initialRollBase,
                     emitterBlueprint->initialRollRange, &worldRotation);
@@ -458,7 +458,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 shapes.GetRange(&it, &end);
                 for (; it != end; ++it)
                 {
-                    Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                    Physics::PhysicsActor *actor = it->actor;
                     if (actor == 0)
                         continue;
                     Physics::ShapeRef *shape = FirstShape(actor);

@@ -111,7 +111,7 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(void *updateCo
 }
 
 // FUNCTION: 0x00554280
-void GraphicsStructures::PhysicsSpriteParticle::OnContact(void *contactPoint, void *contactNormal)
+void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, float *contactNormal)
 {
     touchedWorld = 1;
     Math::Float4 *puVar2 = (Math::Float4 *)&axisB;
@@ -126,7 +126,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(void *contactPoint, vo
     temps.c.x = puVar1->y * puVar2->z - puVar1->z * puVar2->y;
     temps.c.y = ((volatile Math::Float4 *)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;
     temps.c.z = ((volatile Math::Float4 *)puVar2)->y * puVar1->x - ((volatile Math::Float4 *)puVar1)->y * puVar2->x;
-    float *pn = (float *)((Vector3 *)&temps.m)->CopyXYZ(contactNormal);
+    float *pn = ((Vector3 *)&temps.m)->CopyXYZ(contactNormal);
     __declspec(align(16)) Math::Float4 nrm;
     nrm.x = -pn[0];
     nrm.y = -pn[1];

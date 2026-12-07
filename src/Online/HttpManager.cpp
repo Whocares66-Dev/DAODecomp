@@ -325,9 +325,9 @@ void HttpManager::QueueRequest(Online::HttpRequest *request)
 
 // From src/Online/0x00490D10_HttpManager_QueueResponse.cpp
 // FUNCTION: 0x00490D10
-void HttpManager::QueueResponse(void *body, int length)
+void HttpManager::QueueResponse(char *body, int length)
 {
-    ECBase::ECString text((const char *)body, length);
+    ECBase::ECString text(body, length);
     OnlineRec24 rec;
     rec.id = activeRequestType;
     rec.payload = text;

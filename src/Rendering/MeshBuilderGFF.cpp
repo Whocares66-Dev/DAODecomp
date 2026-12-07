@@ -15,6 +15,7 @@
 #include "Gff4/GenericRef.h"
 #include "Gff4/Field.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
+namespace ECBase { class ECString; }
 
 namespace GraphicsStructures
 {
@@ -108,10 +109,10 @@ extern __declspec(selectany) Gff4::StructReader::ListPointer *(Gff4::StructReade
 
 // From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x0057E790
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue)
 {
     Gff4::TemplateView buf;
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f *result = out;
     ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
     return result;
 }
@@ -288,7 +289,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
     if (mesh->indexByteSize > 0)
     {
         builder->mesh.Get()->deviceBuffer1 =
-            static_cast<Graphics::GraphicsDriver *>(builder->graphicsDriver)
+            builder->graphicsDriver
                 ->CreateIndexStream(indexList.data + indexList.offset + sizeof(unsigned int),
                                     (unsigned int)mesh->indexByteSize, 2, (unsigned int)mesh->indexFormat);
     }
@@ -297,7 +298,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
     if (mesh->vertexByteSize > 0)
     {
         builder->mesh.Get()->deviceBuffer0 =
-            static_cast<Graphics::GraphicsDriver *>(builder->graphicsDriver)
+            builder->graphicsDriver
                 ->CreateVertexStream(vertexList.data + vertexList.offset + sizeof(unsigned int),
                                      (unsigned int)mesh->vertexByteSize, 2, 1, vertexStreamFlag, false);
     }
@@ -308,16 +309,16 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
 // From
 // src/Rendering/0x0057F280_GraphicsStructures_MeshBuilderGFF_MeshBuilderGFF.cpp
 // FUNCTION: 0x0057F280
-GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(void *owner)
+GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(Graphics::GraphicsDriver *owner)
 {
     this->graphicsDriver = owner;
 }
 
 // From src/Rendering/0x0057F2A0_GraphicsStructures_MeshBuilderGFF_Load.cpp
 // FUNCTION: 0x0057F2A0
-bool GraphicsStructures::MeshBuilderGFF::Load(const void *resourceName)
+bool GraphicsStructures::MeshBuilderGFF::Load(const ECBase::ECString *resourceName)
 {
-    Resources res = Resources::Find(*(const ECBase::ECString *)resourceName, DAT_00AF046C);
+    Resources res = Resources::Find(*resourceName, DAT_00AF046C);
     bool result = false;
     if (res.resource)
     {

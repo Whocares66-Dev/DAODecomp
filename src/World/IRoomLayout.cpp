@@ -194,10 +194,10 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // FUNCTION: 0x00A28600
-bool __cdecl ECMemory::AllocateSubPools(int a, int b, void *idA, void *idB, void *extra)
+bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, void *extra)
 {
-    *(int *)idA = -1;
-    *(int *)idB = -1;
+    *idA = -1;
+    *idB = -1;
     return true;
 }
 
@@ -226,10 +226,10 @@ TreeInstance::~TreeInstance()
 TreeInstance TreeInstanceArray::s_default;
 
 // FUNCTION: 0x00A28650
-void IRoomLayout::SetBounds(const void *first, const void *second)
+void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *second)
 {
-    const Math::Vector4f *pa = (const Math::Vector4f *)first;
-    const Math::Vector4f *pb = (const Math::Vector4f *)second;
+    const Math::Vector4f *pa = first;
+    const Math::Vector4f *pb = second;
     struct Box
     {
         __declspec(align(16)) float lo[4];
@@ -385,7 +385,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
     Gff4::Field *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
     reader->ReadList(&list, field);
     n = 0;
-    if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
+    if (list.base != 0 && (n = *list.base) != 0 && treeInstances.count == 0)
     {
         TreeInstanceArray *arr = &treeInstances;
         arr->Resize(n);

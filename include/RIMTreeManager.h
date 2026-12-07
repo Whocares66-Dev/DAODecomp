@@ -23,7 +23,7 @@ class RIMTree
     bool Load();                                                                   // 0x00A588F0
     bool UpdateUnload();                                                           // 0x00A58B00
     bool HasNoChildren() const;                                                    // 0x00A58D40
-    RIMTree *FindNode(void *key);                                                  // 0x00A58E30
+    RIMTree *FindNode(ECBase::ECString *key);                                                  // 0x00A58E30
     void AppendChildren(ECBase::ECDynArray<RIMTree *> *outVector);                 // 0x00A58FC0
     void CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector);             // 0x00A595B0
     void ReadFromStruct(Gff4::StructReader *, RIMTree *,
@@ -42,11 +42,11 @@ class RIMTreeManager : public Messages::Observable
     RIMTreeManager();
     virtual ~RIMTreeManager();
     void Clear();
-    void SendRimLoaded(void *);
+    void SendRimLoaded(ECBase::ECString *);
     void SendRimUnloaded(const ECBase::ECString &);
     bool IsLoaded(unsigned);
     bool IsLoading(unsigned);
-    RIMTree *FindNode(void *);
+    RIMTree *FindNode(ECBase::ECString *);
     bool Update(float);
     bool Unload(RIMTree *);
     void RequestLoad(RIMTree *);

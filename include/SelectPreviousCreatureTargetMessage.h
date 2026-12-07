@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class SelectPreviousCreatureTargetMessage : public Messages::GameMessage
 {
@@ -7,7 +8,7 @@ class SelectPreviousCreatureTargetMessage : public Messages::GameMessage
     SelectPreviousCreatureTargetMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

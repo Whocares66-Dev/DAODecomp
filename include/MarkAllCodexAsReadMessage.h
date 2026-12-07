@@ -1,12 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class MarkAllCodexAsReadMessage : public Messages::GameMessage
 {
   public:
     MarkAllCodexAsReadMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
 

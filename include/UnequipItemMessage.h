@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class UnequipItemMessage : public Messages::GameMessage
 {
   public:
@@ -7,7 +8,7 @@ class UnequipItemMessage : public Messages::GameMessage
     {
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

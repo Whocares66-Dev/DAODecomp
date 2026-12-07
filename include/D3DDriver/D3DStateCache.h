@@ -2,6 +2,8 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "ECBase/ECDynArray.h"
+namespace Graphics { class GraphicsDriver; }
+struct IDirect3DVertexShader9;
 namespace D3DDriver
 {
 struct D3DStateChange
@@ -18,7 +20,7 @@ struct D3DStateChange
         int b;
         int state;
         int stage;
-        void *ptr;
+        IDirect3DVertexShader9 *ptr;
     };
     int c;
 };
@@ -103,27 +105,27 @@ class D3DStateCache
     ~D3DStateCache();
     void SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *caps);
     void SetVertexShaderConstantB(unsigned int start_register, const void *data, unsigned int count, int unused);
-    void SetVertexShaderConstantF(unsigned int start_register, const void *data, unsigned int count, int unused);
+    void SetVertexShaderConstantF(unsigned int start_register, const float *data, unsigned int count, int unused);
     void SetVertexShaderConstantI(unsigned int start_register, const void *data, unsigned int count, int unused);
     void SetPixelShaderConstantF(unsigned int start_register, const void *data, unsigned int count, int unused);
     void SetPixelShaderConstantI(unsigned int start_register, const void *data, unsigned int count, int unused);
     D3DStateCache();
-    void SetVertexShader(void *vertex_shader, bool force);
-    void SetPixelShader(void *pixel_shader, bool force);
+    void SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force);
+    void SetPixelShader(IDirect3DPixelShader9 *pixel_shader, bool force);
     void SetRenderState(int state, int value, bool force);
-    void SetTexture(int stage, void *texture, bool force);
+    void SetTexture(int stage, IDirect3DBaseTexture9 *texture, bool force);
     void SetTextureStageState(int stage, int type, int value, bool force);
     void SetSamplerState(int sampler, int type, int value, bool force);
-    void SetVertexDeclaration(void *declaration, bool force);
+    void SetVertexDeclaration(IDirect3DVertexDeclaration9 *declaration, bool force);
     void SetStreamSource(unsigned int stream, void *vertex_buffer, int offset, int stride, bool force);
     void SetStreamSourceFreq(int stream, int setting, bool force);
-    void SetIndices(void *index_buffer, bool force);
+    void SetIndices(IDirect3DIndexBuffer9 *index_buffer, bool force);
     void Flush(int unused);
     void UnbindTextures();
     void DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount);
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);
-    void Reset(void *);
+    void Reset(Graphics::GraphicsDriver *);
     __forceinline void ApplyRenderState(IDirect3DDevice9 *dev, int state)
     {
         IDirect3DDevice9_SetRenderState(dev, (D3DRENDERSTATETYPE)state, second.rs[state]);

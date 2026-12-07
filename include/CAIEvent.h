@@ -7,6 +7,7 @@
 #pragma pop_macro("vector")
 
 #include <string.h>
+namespace Gff4 { class Template; }
 
 namespace Gff4
 {
@@ -28,13 +29,13 @@ class CAIEvent
     static unsigned int s_saveTemplateBase;
     static unsigned int s_saveTemplateScript;
     void WriteBaseToSave(Gff4::BlockRef *saveStruct);
-    void WriteToSaveWithData(void *saveStruct);
-    void WriteToSave(void *saveStruct);
+    void WriteToSaveWithData(Gff4::BlockRef *saveStruct);
+    void WriteToSave(Gff4::BlockRef *saveStruct);
     int ReadBaseFromSave(Gff4::BlockRef *saveStruct);
     int ReadFromSaveWithData(Gff4::BlockRef *saveStruct);
     int ReadFromSave(Gff4::BlockRef *saveStruct);
-    static void DefineSaveStruct(void *templ, void *registry);
-    static void __cdecl DefineScriptEventSaveStruct(void *templ, void *registry);
+    static void DefineSaveStruct(Gff4::Template *templ, void *registry);
+    static void __cdecl DefineScriptEventSaveStruct(Gff4::Template *templ, void *registry);
     static void RegisterSaveStructs(Gff4::RootedFile *registry);
     int dueDay;          // +0x4
     int dueMilliseconds; // +0x8
@@ -44,7 +45,7 @@ class CAIEvent
     // +0x18: the payload, by kind: 1 and 0x1c a saved script situation, 10 and 24 a CScriptEvent,
     // others (animation event, effect, data arrays, a play id) are plain data
     union {
-        void *data;
+        CVirtualMachineScript *data;
         CVirtualMachineScript *situation;
         CScriptEvent *scriptEvent;
     };

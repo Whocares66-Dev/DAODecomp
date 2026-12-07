@@ -1,10 +1,11 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class CancelTOSMessage : public Messages::Message
 {
   public:
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

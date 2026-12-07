@@ -347,9 +347,9 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
+static __forceinline ResRef CopyResRef(const ResRef *p)
 {
-    return *static_cast<const ResRef *>(p);
+    return *p;
 }
 
 bool IsLogSuppressed();
@@ -582,7 +582,7 @@ Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int 
     return 0;
 }
 
-int CClientVirtualMachineCommands::ReceiveFromDebugger(void *, void *)
+int CClientVirtualMachineCommands::ReceiveFromDebugger(void *, int *)
 {
     return 0;
 }
@@ -616,7 +616,7 @@ int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
     ECBase::ECString result;
     if (g_VirtualMachine->StackPopString(&popped) == 0)
         return VMError::StackUnderflow;
-    Console::Console *console = static_cast<Console::Console *>(Console::Console::Get());
+    Console::Console *console = Console::Console::Get();
     result = console->ExecuteCommand(popped, false);
     if (g_VirtualMachine->StackPushString(&result) == 0)
         return VMError::StackOverflow;
@@ -1046,7 +1046,7 @@ static __forceinline EC::WorldTimer *GetWorldTimerOf(CClientExoApp *app)
 }
 
 // FUNCTION: 0x006D3B70
-int CClientVirtualMachineCommands::WaitFor(void *state, float seconds)
+int CClientVirtualMachineCommands::WaitFor(CVirtualMachineScript *state, float seconds)
 {
     int days = GetWorldTimerOf(g_clientExoApp)->SecondsToDays(seconds);
     int ms = GetWorldTimerOf(g_clientExoApp)->SecondsToDayMilliseconds(seconds);
@@ -1057,7 +1057,7 @@ int CClientVirtualMachineCommands::WaitFor(void *state, float seconds)
 
 // From src/Scripting/0x006D3BD0_CClientVirtualMachineCommands_WaitUntil.cpp
 // FUNCTION: 0x006D3BD0
-int CClientVirtualMachineCommands::WaitUntil(void *state, int delay)
+int CClientVirtualMachineCommands::WaitUntil(CVirtualMachineScript *state, int delay)
 {
     int ms = GetWaitUntilDelay();
     int timeout = GetWaitUntilTimeout();
@@ -1111,7 +1111,7 @@ void CClientVirtualMachineCommands::vf64()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::SendToDebugger(void *, int)
+void CClientVirtualMachineCommands::SendToDebugger(char *, int)
 {
 }
 
@@ -2863,7 +2863,7 @@ int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopInteger(&f) == 0)
         return VMError::StackUnderflow;
-    PartyTacticEntry *p = (PartyTacticEntry *)PartyTactics::EntryOf(obj, idx);
+    PartyTacticEntry *p = PartyTactics::EntryOf(obj, idx);
     if (p != 0)
     {
         p->enabled.Set(b != 0);
@@ -3066,11 +3066,11 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 
 // From src/Scripting/0x006D84B0_CClientVirtualMachineCommands_ReportMessage.cpp
 // FUNCTION: 0x006D84B0
-void CClientVirtualMachineCommands::ReportMessage(void *text)
+void CClientVirtualMachineCommands::ReportMessage(ECBase::ECString *text)
 {
-    if (((ECBase::ECString *)text)->size() != 0)
+    if (text->size() != 0)
     {
-        g_clientExoApp->clientAIMaster->AppendCommaText(*(ECBase::ECString *)text);
+        g_clientExoApp->clientAIMaster->AppendCommaText(*text);
     }
 }
 
@@ -3493,7 +3493,7 @@ int ClientScriptCommand::GETREMAININGCOOLDOWN(int commandId, int argumentCount)
     if (creature != 0)
     {
         CCCreatureStats *sb = creature->stats.Get();
-        remaining = sb->ForScript_GetRemainingCooldown(cooldownId, (unsigned int)&name);
+        remaining = sb->ForScript_GetRemainingCooldown(cooldownId, &name);
     }
     if (g_VirtualMachine->StackPushFloat(remaining) == 0)
         return VMError::StackOverflow;
@@ -3650,11 +3650,11 @@ int ClientScriptCommand::GETITEMVALUE(int commandId, int argumentCount)
 // From
 // src/Scripting/0x006D9900_CClientVirtualMachineCommands_LogScriptOutput.cpp
 // FUNCTION: 0x006D9900
-void CClientVirtualMachineCommands::LogScriptOutput(void *message, int logChannel)
+void CClientVirtualMachineCommands::LogScriptOutput(ECBase::ECString *message, int logChannel)
 {
     ECBase::ECString text;
     text = "Client Script Output \t";
-    text.append(*(const ECBase::ECString *)message);
+    text.append(*message);
     IsLogSuppressed();
     if (EngineServices::Get() != 0)
     {
@@ -3747,7 +3747,7 @@ int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)
 // From
 // src/Scripting/0x006D9E10_CClientVirtualMachineCommands_PopCreaturePropertyValue.cpp
 // FUNCTION: 0x006D9E10
-int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(void *out)
+int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(float *out)
 {
     unsigned int objectId;
     int level;
@@ -3769,22 +3769,22 @@ int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(void *out)
     {
     case 1: {
         CCCreatureStats *p = attr->Get();
-        *(float *)out = p->properties.GetTotal(level);
+        *out = p->properties.GetTotal(level);
         return 0;
     }
     case 2: {
         CCCreatureStats *p = attr->Get();
-        *(float *)out = p->properties.GetBase(level);
+        *out = p->properties.GetBase(level);
         return 0;
     }
     case 3: {
         CCCreatureStats *p = attr->Get();
-        *(float *)out = p->properties.GetCurrent(level);
+        *out = p->properties.GetCurrent(level);
         return 0;
     }
     case 4: {
         CCCreatureStats *p = attr->Get();
-        *(float *)out = p->properties.GetModifier(level);
+        *out = p->properties.GetModifier(level);
         return 0;
     }
     }

@@ -88,6 +88,8 @@ template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GameModeController.h"
+class CCObject;
+namespace Messages { class Observable; }
 
 unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
 unsigned int SelectCharacterMessage::GetType::s_guard;
@@ -111,7 +113,7 @@ extern const unsigned int DAT_00B0577C = 0U;
 
 namespace Data
 {
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 } // namespace Data
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -438,7 +440,7 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
 
 // From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
 // FUNCTION: 0x0062EAB0
-void *FocusCameraOnObject::GetType() const
+Messages::ClassInfo *FocusCameraOnObject::GetType() const
 {
     if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
     {
@@ -555,9 +557,9 @@ bool CCParty::HandleMessage(const ToggleRunWalkMessage &message)
 }
 
 // FUNCTION: 0x0062EC80
-void *CCParty::FindItemByTag(void *tag)
+char *CCParty::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory->FindByTag(*(const ECBase::ECString *)tag);
+    return inventory->FindByTag(*tag);
 }
 
 // FUNCTION: 0x0062EC90
@@ -602,7 +604,7 @@ LocString TlkString::ReadFromStruct(Gff4::Block *reader, unsigned int offset)
     const Gff4::Block *child = 0;
     if (constReader->FindChild(pos + 4, &child))
     {
-        const char *childData = static_cast<const char *>(child->data);
+        const char *childData = child->data;
         const wchar_t *text = reinterpret_cast<const wchar_t *>(childData + sizeof(id));
         result.SetText(text);
     }
@@ -633,7 +635,7 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
-void *HideAlertMessage::GetType() const
+Messages::ClassInfo *HideAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -662,7 +664,7 @@ void HideAlertMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
-void *HideUberAlertMessage::GetType() const
+Messages::ClassInfo *HideUberAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -713,9 +715,9 @@ void Gff4::Field::StoreFloat(int baseOffset, float *value)
 }
 
 // FUNCTION: 0x0062F0E0
-LocString __cdecl Data::StructAccessor::ReadFieldNameSet(void *accessor, int offset)
+LocString __cdecl Data::StructAccessor::ReadFieldNameSet(Gff4::Block *accessor, int offset)
 {
-    return TlkString::ReadFromStruct(static_cast<Gff4::Block *>(accessor), static_cast<unsigned int>(offset));
+    return TlkString::ReadFromStruct(accessor, static_cast<unsigned int>(offset));
 }
 
 // From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
@@ -767,7 +769,7 @@ void CCParty::SetControlled(unsigned int id)
     CCPlayer *player = g_clientExoApp->player;
     if (player != 0)
     {
-        void *creature = (void *)g_clientExoApp->GetObjectById(id);
+        CCObject *creature = g_clientExoApp->GetObjectById(id);
         player->SetControlled(creature);
         if (g_clientExoApp != 0)
         {
@@ -781,9 +783,9 @@ void CCParty::SetControlled(unsigned int id)
 }
 
 // FUNCTION: 0x0062F320
-void CCParty::LoadFromSave(void *savedParty)
+void CCParty::LoadFromSave(Gff4::BlockRef *savedParty)
 {
-    Gff4::BlockRef *saveRef = (Gff4::BlockRef *)savedParty;
+    Gff4::BlockRef *saveRef = savedParty;
     if (saveRef->block != 0)
     {
         Gff4::BlockRef plotRef = saveRef->GetStructField(0x4010);
@@ -895,10 +897,10 @@ LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
 namespace Data
 {
 // FUNCTION: 0x0062F7F0
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset)
+float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset)
 {
-    Gff4::Block *block = static_cast<Gff4::Block *>(buffer);
-    return *reinterpret_cast<float *>(static_cast<char *>(block->data) + offset);
+    Gff4::Block *block = buffer;
+    return *reinterpret_cast<float *>(block->data + offset);
 }
 } // namespace Data
 
@@ -1046,10 +1048,10 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                     CCCreature *c0 = app->GetCreatureById(*ids->At(0));
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
-                    void *tag = (char *)obj + 0xb8;
+                    ECBase::ECString *tag = (char *)obj + 0xb8;
                     if (st->HasAbilitySource((int)item, tag, a3))
                     {
-                        void *found = c0->FindAbilityItem((int)item, (ECBase::ECString *)tag, true);
+                        CCItem *found = c0->FindAbilityItem((int)item, tag, true);
                         if (found != 0)
                         {
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
@@ -1064,14 +1066,14 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                         }
                         else
                         {
-                            bool other = c0->FindAbilityItem((int)item, (ECBase::ECString *)tag, false) != 0;
+                            bool other = c0->FindAbilityItem((int)item, tag, false) != 0;
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
                                 CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
-                                    c->RemoveAbility((int)item, (ECBase::ECString *)tag, other);
+                                    c->RemoveAbility((int)item, tag, other);
                                 }
                             }
                             Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
@@ -1297,9 +1299,9 @@ void CCParty::SetBackpackSort(int sort)
 }
 
 // FUNCTION: 0x006303C0
-void Gff4::Block::SetLocalisedString(unsigned int fieldId, void *localisedString)
+void Gff4::Block::SetLocalisedString(unsigned int fieldId, LocString *localisedString)
 {
-    LocString *value = static_cast<LocString *>(localisedString);
+    LocString *value = localisedString;
     unsigned int stringId = value->stringId;
     WriteUint32(fieldId, &stringId);
     bool isLiteral;
@@ -1334,7 +1336,7 @@ PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(Loc
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
 
 // FUNCTION: 0x00630810
-void Gff4::BlockRef::SetTlkString(unsigned int fieldId, void *value)
+void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1432,8 +1434,8 @@ void CCParty::RegisterWithTokenManager()
     SmartData::TokenManager *tm;
     RegisterTokenObject(tm, L"Party", this);
     typedef void *(__thiscall * GetObservableFn)(void *);
-    void *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
-    Observe(static_cast<Messages::Observable *>(observable));
+    Messages::Observable *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
+    Observe(observable);
     vf64();
 }
 
@@ -2007,8 +2009,8 @@ bool CCParty::GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float *
     if (a != b)
     {
         unsigned int slot = GetFollowerSlot(a, b);
-        void *follower = g_clientExoApp->GetCreatureById(a);
-        void *leader = g_clientExoApp->GetCreatureById(b);
+        CCCreature *follower = g_clientExoApp->GetCreatureById(a);
+        CCCreature *leader = g_clientExoApp->GetCreatureById(b);
         WouldBeVec4 local;
         float *r = this->partyFollow->WouldBeLocation((float *)&local, follower, leader, slot, 0);
         *(__m128 *)out = *(__m128 *)r;
@@ -2409,7 +2411,7 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 {
     memcpy(static_cast<unsigned char *>(data) + offset, value, sizeof(*value));
 }
-inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, unsigned int *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2422,11 +2424,11 @@ inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, 
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+            block->WriteUint32(field->offset + blockOffset, value);
         }
     }
 }
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2445,7 +2447,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+            block->WriteUint32(field->offset + blockOffset, value);
         }
     }
 }
@@ -3304,9 +3306,9 @@ void CCParty::OnSelectionChanged()
 }
 
 // FUNCTION: 0x00637460
-bool CCParty::IsObjectInMemberRoom(void *obj)
+bool CCParty::IsObjectInMemberRoom(CCObject *obj)
 {
-    CCObject *o = (CCObject *)obj;
+    CCObject *o = obj;
     CCPlaceable *room = o->AsPlaceable();
     ECBase::ECDynArray<int> v(0);
     this->GatherMemberRooms(&v, false);

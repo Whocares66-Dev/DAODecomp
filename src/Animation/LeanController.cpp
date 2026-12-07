@@ -75,9 +75,9 @@ static __forceinline __m128 CrossDirection(const Math::Vector4f &direction, cons
 }
 
 // FUNCTION: 0x00A6DEE0
-float LeanController::Update(unsigned int dtMs, void *headingData)
+float LeanController::Update(unsigned int dtMs, Math::Vector4f *headingData)
 {
-    const Math::Vector4f *heading = static_cast<const Math::Vector4f *>(headingData);
+    const Math::Vector4f *heading = headingData;
     if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f)
     {
         direction.v = heading->v;

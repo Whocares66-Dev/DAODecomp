@@ -29,6 +29,7 @@
 #include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "TutorialControl.h"
+class Quaternion;
 
 unsigned int NextPageMessage::GetType::s_guard;
 unsigned int PrevPageMessage::GetType::s_guard;
@@ -100,9 +101,9 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x00694210
-GameMode::GameMode(int arg1, void *camera)
+GameMode::GameMode(int arg1, CameraRig *camera)
 {
-    cameraRig = (CameraRig *)camera;
+    cameraRig = camera;
     field_0x6C = 0.75f;
     field_0x60 = 0;
     positionBlendFlag = 0;
@@ -122,11 +123,11 @@ GameMode::~GameMode()
 
 // From src/GameModes/0x006942A0_GameMode_AcceptData.cpp
 // FUNCTION: 0x006942A0
-bool GameMode::AcceptData(void *data)
+bool GameMode::AcceptData(GameModeData *data)
 {
     if (data != 0)
     {
-        static_cast<GameModeData *>(data)->FreeContents();
+        data->FreeContents();
     }
     return true;
 }
@@ -402,7 +403,7 @@ void GameMode::vf6C()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GameMode::GetCameraPose(void *, void *)
+void GameMode::GetCameraPose(void *, Quaternion *)
 {
 }
 

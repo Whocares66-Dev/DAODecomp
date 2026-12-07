@@ -39,6 +39,7 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 #include "LoadPresetMessage.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/DataStream.h"
+#include <vector>
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
@@ -172,7 +173,7 @@ void FUN_00AD8660();
 
 // From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
-void *DirtyPresetMessage::GetType() const
+Messages::ClassInfo *DirtyPresetMessage::GetType() const
 {
     if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -214,7 +215,7 @@ unsigned int LoadPresetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC0C0_LoadPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC0C0
-void *LoadPresetMessage::GetType() const
+Messages::ClassInfo *LoadPresetMessage::GetType() const
 {
     if ((LoadPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -256,7 +257,7 @@ unsigned int SavePresetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC160_SavePresetMessage_GetType.cpp
 // FUNCTION: 0x007AC160
-void *SavePresetMessage::GetType() const
+Messages::ClassInfo *SavePresetMessage::GetType() const
 {
     if ((SavePresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -298,7 +299,7 @@ unsigned int SetBehaviourMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC200_SetBehaviourMessage_GetType.cpp
 // FUNCTION: 0x007AC200
-void *SetBehaviourMessage::GetType() const
+Messages::ClassInfo *SetBehaviourMessage::GetType() const
 {
     if ((SetBehaviourMessage::GetType::s_guard & 1) == 0)
     {
@@ -340,7 +341,7 @@ unsigned int RefreshTacticsDataMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC2A0_RefreshTacticsDataMessage_GetType.cpp
 // FUNCTION: 0x007AC2A0
-void *RefreshTacticsDataMessage::GetType() const
+Messages::ClassInfo *RefreshTacticsDataMessage::GetType() const
 {
     if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0)
     {
@@ -407,7 +408,7 @@ unsigned int ValidateActionMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC340_ValidateActionMessage_GetType.cpp
 // FUNCTION: 0x007AC340
-void *ValidateActionMessage::GetType() const
+Messages::ClassInfo *ValidateActionMessage::GetType() const
 {
     if ((ValidateActionMessage::GetType::s_guard & 1) == 0)
     {
@@ -898,7 +899,7 @@ void PartyTactics::WriteEntriesToSave(Gff4::BlockRef *saveBlock, ECBase::ECDynAr
 }
 
 // FUNCTION: 0x007ADA40
-void *PartyTactics::GetEntryAt(unsigned int index)
+PartyTacticEntry *PartyTactics::GetEntryAt(unsigned int index)
 {
     PartyTacticEntry *result = 0;
     if (index < tacticsList.GetValueAddress()->InlineSize())
@@ -971,9 +972,9 @@ void PartyTactics::SetPresetId(int presetId)
 }
 
 // FUNCTION: 0x007ADCF0
-void *PartyTactics::EntryOf(int id, int index)
+PartyTacticEntry *PartyTactics::EntryOf(int id, int index)
 {
-    void *result = 0;
+    PartyTacticEntry *result = 0;
     PartyTactics *self = Of(id);
     if (self != 0)
     {
@@ -983,9 +984,9 @@ void *PartyTactics::EntryOf(int id, int index)
 }
 
 // FUNCTION: 0x007ADD20
-void PartyTacticEntry::ReadFromSave(void *saveStruct)
+void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *block = saveStruct;
     if (block->block != 0)
     {
         saveStruct = 0;
@@ -1321,7 +1322,7 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
 }
 
 // FUNCTION: 0x007AED50
-bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int conditionBase, void *out)
+bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out)
 {
     bool result = false;
     CCCreature *creatureObj = g_clientExoApp->GetCreatureById(creature);
@@ -1341,7 +1342,7 @@ bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int 
             for (unsigned int idx = 1; idx <= 3; ++idx)
             {
                 ECBase::ECDynArray<unsigned int> *vec =
-                    static_cast<ECBase::ECDynArray<unsigned int> *>(stats->GetAbilityVector(idx));
+                    stats->GetAbilityVector(idx);
                 for (unsigned int k = 0; k < vec->size(); ++k)
                 {
                     unsigned int rowId = (*vec)[k];
@@ -1374,7 +1375,7 @@ bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int 
                             return true;
                         }
                         unsigned int tmp = rowId;
-                        ((std::vector<unsigned int> *)out)->push_back(tmp);
+                        out->push_back(tmp);
                     }
                 }
             }
@@ -1384,7 +1385,7 @@ bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int 
 }
 
 // FUNCTION: 0x007AEF50
-bool PartyTactics::ListModalAbilities(unsigned int creature, void *out)
+bool PartyTactics::ListModalAbilities(unsigned int creature, std::vector<unsigned int> *out)
 {
     bool result = false;
     unsigned int idx;
@@ -1397,7 +1398,7 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, void *out)
         {
             for (unsigned int slot = 1; slot <= 3; ++slot)
             {
-                ECBase::ECDynArray<unsigned int> *v = (ECBase::ECDynArray<unsigned int> *)stats->GetAbilityVector(slot);
+                ECBase::ECDynArray<unsigned int> *v = stats->GetAbilityVector(slot);
                 for (idx = 0; idx < v->size(); ++idx)
                 {
                     unsigned int rowId = (*v)[idx];
@@ -1413,7 +1414,7 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, void *out)
                             return true;
                         }
                         unsigned int copy = rowId;
-                        ((std::vector<unsigned int> *)out)->push_back(copy);
+                        out->push_back(copy);
                     }
                 }
             }
@@ -1463,13 +1464,13 @@ void PartyTactics::ResizeEntries(ECBase::ECDynArray<PartyTacticEntry *> *entries
 }
 
 // FUNCTION: 0x007AF420
-void PartyTactics::ReadEntriesFromSave(void *saveBlock, ECBase::ECDynArray<PartyTacticEntry *> *entryVector)
+void PartyTactics::ReadEntriesFromSave(Gff4::BlockRef *saveBlock, ECBase::ECDynArray<PartyTacticEntry *> *entryVector)
 {
     Gff4::BlockRef entry;
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
 
-    ((Gff4::BlockRef *)saveBlock)->GetStructListField(&list, 0x41b8);
+    saveBlock->GetStructListField(&list, 0x41b8);
     if (list.block != 0)
     {
         entry.block = 0;
@@ -1500,7 +1501,7 @@ void PartyTactics::AddPresetId(int presetId)
 }
 
 // FUNCTION: 0x007AF570
-bool PartyTactics::ListBaseConditions(int target, void *out)
+bool PartyTactics::ListBaseConditions(int target, std::vector<unsigned int> *out)
 {
     bool result = false;
     C2DASource *a = g_rules->gdaStore->FindTable(0x8b);
@@ -1530,7 +1531,7 @@ bool PartyTactics::ListBaseConditions(int target, void *out)
                     {
                         return true;
                     }
-                    ((std::vector<unsigned int> *)out)->push_back(rowId);
+                    out->push_back(rowId);
                 }
             }
         }
@@ -1693,7 +1694,7 @@ void PartyTactics::Load(Gff4::BlockRef *root)
 }
 
 // FUNCTION: 0x007AFE80
-bool PartyTactics::ListCommands(unsigned int creature, int target, int conditionBase, void *out)
+bool PartyTactics::ListCommands(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out)
 {
     bool local_1d = false;
     C2DASource *a = g_rules->gdaStore->FindTable(0x8d);
@@ -1752,7 +1753,7 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
                         {
                             return true;
                         }
-                        ((std::vector<unsigned int> *)out)->push_back(rowId);
+                        out->push_back(rowId);
                     }
                 }
             }

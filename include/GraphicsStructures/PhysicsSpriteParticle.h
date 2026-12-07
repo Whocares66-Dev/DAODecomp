@@ -32,7 +32,7 @@ class PhysicsSpriteParticle : public SpriteParticle
                             ObjectNodeEmitter *emitter); // 0x00554080
     void UpdateFromPhysics(void *updateContext, EmitterParameters *params,
                            float dt);                        // 0x00554220
-    void OnContact(void *contactPoint, void *contactNormal); // 0x00554280
+    void OnContact(float *contactPoint, float *contactNormal); // 0x00554280
 
     Physics::PhysicsParticleActor *actor; // +0x80
     Physics::PhysicsScene *physicsScene;  // +0x84

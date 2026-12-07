@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/MaterialBuilderTemp.h"
 #include "ECBase/ECString.h"
+namespace Graphics { class MaterialArtParameter; }
 
 namespace Graphics
 {
@@ -39,7 +40,7 @@ class MaterialEffectParamTemp : public MaterialBuilderTemp
     ECBase::ECString samplerName; // +0x98
     int param;                    // +0xB4, a shader parameter (float or vector resources)
     int paramKind;                // +0xB8, 0x13; stored into the parameter at +0x20
-    int art;                      // +0xBC, a MaterialArtEffectTexture* (texture resources)
+    Graphics::MaterialArtParameter * art;                      // +0xBC, a MaterialArtEffectTexture* (texture resources)
 };
 
 } // namespace Graphics

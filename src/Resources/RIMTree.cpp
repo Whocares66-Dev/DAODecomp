@@ -57,9 +57,9 @@ RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 
 // From src/Resources/0x00A583F0_RIMTreeManager_SendRimLoaded.cpp
 // FUNCTION: 0x00A583F0
-void RIMTreeManager::SendRimLoaded(void *rimName)
+void RIMTreeManager::SendRimLoaded(ECBase::ECString *rimName)
 {
-    RimLoadedMessage msg(*static_cast<const ECBase::ECString *>(rimName));
+    RimLoadedMessage msg(*rimName);
     NotifyObservers(&msg);
 }
 
@@ -238,13 +238,13 @@ template <> void WStringMap<RIMTree *>::ClearAndDeleteValues()
 }
 
 // FUNCTION: 0x00A58E30
-RIMTree *RIMTree::FindNode(void *key)
+RIMTree *RIMTree::FindNode(ECBase::ECString *key)
 {
     RIMTree *self = this;
-    if (name.EqualsNoCase(*static_cast<ECBase::ECString *>(key)) == true && HasNoChildren() == true)
+    if (name.EqualsNoCase(*key) == true && HasNoChildren() == true)
         return this;
     WStringMap<RIMTree *> &childMap = children;
-    RIMTree *c = childMap.GetOrDefault(*static_cast<const ECBase::ECString *>(key));
+    RIMTree *c = childMap.GetOrDefault(*key);
     if (c != 0 && c->HasNoChildren() == true)
         return c;
     WStringMap<RIMTree *>::Iterator scan;
@@ -256,7 +256,7 @@ RIMTree *RIMTree::FindNode(void *key)
         {
             RIMTree **value = scan.valid ? const_cast<RIMTree **>(&scan.it->second) : &self->children.defaultValue;
             RIMTree *child = *value;
-            void *k = key;
+            ECBase::ECString *k = key;
             RIMTree *r = child->FindNode(k);
             if (r)
                 return r;
@@ -276,7 +276,7 @@ template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
 
 // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30
-RIMTree *RIMTreeManager::FindNode(void *name)
+RIMTree *RIMTreeManager::FindNode(ECBase::ECString *name)
 {
     RIMTree *found = rootTree->FindNode(name);
     if (!found)
@@ -356,7 +356,7 @@ bool RIMTreeManager::Update(float seconds)
             {
                 if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName(
                         (*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j])) != 2)
-                    SendRimLoaded((void *)&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j]);
+                    SendRimLoaded(&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j]);
             }
             loadingTrees.RemoveValue(static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
             --i;

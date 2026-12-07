@@ -165,7 +165,7 @@ DWORD ECFileAccess::FileAccess::Read(void *buf, unsigned int size, unsigned int 
 
 // From src/Resources/0x004C8AF0_ECFileAccess_FileAccess_Write.cpp
 // FUNCTION: 0x004C8AF0
-unsigned int ECFileAccess::FileAccess::Write(void *buffer, unsigned int elementSize, unsigned int count)
+unsigned int ECFileAccess::FileAccess::Write(char *buffer, unsigned int elementSize, unsigned int count)
 {
     unsigned int result = 0;
     if (handle != INVALID_HANDLE_VALUE)

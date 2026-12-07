@@ -11,7 +11,7 @@ namespace XMLParser2
 class SimpleXMLBuilder : private SimpleXMLBuilderHelper, public XMLBuilderBase
 {
   public:
-    SimpleXMLBuilder(void *, bool, void *);
+    SimpleXMLBuilder(ECBase::ECString *, bool, void *);
     virtual ~SimpleXMLBuilder();
     virtual bool Parse();
     virtual void StartElement(unsigned short *name, unsigned short **attrs);

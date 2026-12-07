@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class CharGenEndMessage : public Messages::GameMessage
 {
   public:
@@ -16,7 +17,7 @@ class CharGenEndMessage : public Messages::GameMessage
         confirmed = other.confirmed;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

@@ -37,6 +37,7 @@
 #include "GraphicsStructures/ModelNodeRecord.h"
 #include "IntLimits.h"
 #include "Gff4/RootedFile.h"
+namespace GraphicsStructures { class ObjectNodeBlueprint; }
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -51,7 +52,7 @@ struct ChildListEntry
 
 struct ChildRef : Gff4::GenericRef
 {
-    __forceinline ChildRef(Block *b, unsigned size, int offset, unsigned type)
+    __forceinline ChildRef(Block *b, unsigned size, int offset, char * type)
     {
         block = b;
         a = offset;
@@ -107,14 +108,14 @@ extern const unsigned int DAT_00AF046C;
 
 namespace Gff4
 {
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
+ECBase::ECString __cdecl ReadWString(unsigned int *base, int fieldOffset);
 
 } // namespace Gff4
 typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -235,15 +236,14 @@ static __forceinline Graphics::IBaseObject *CreateParticleModel(GraphicsStructur
                                                                 ECBase::ECString &meshName,
                                                                 const ECBase::ECString &objectName)
 {
-    return static_cast<Graphics::IBaseObject *>(
-        mgr->CreateObjectDirect(&meshName, const_cast<ECBase::ECString *>(&objectName), GetMaxInt(),
-                                ECMemory::GetCurrentPoolId(), -1, -1, 0, &g_emptyString, &g_emptyString, 0));
+    return mgr->CreateObjectDirect(&meshName, const_cast<ECBase::ECString *>(&objectName), GetMaxInt(),
+                                ECMemory::GetCurrentPoolId(), -1, -1, 0, &g_emptyString, &g_emptyString, 0);
 }
 
 // FUNCTION: 0x0058C1A0
-bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(void *node)
+bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node)
 {
-    VisitNodeChildren(static_cast<ObjectNodeBlueprint *>(node));
+    VisitNodeChildren(node);
     static_cast<ObjectNodeEmitterBlueprint *>(node)->FinishLoading();
     return true;
 }
@@ -276,9 +276,9 @@ GraphicsStructures::ModelNodeRecord::ModelNodeRecord(const GraphicsStructures::M
 }
 
 // FUNCTION: 0x0058C320
-void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
+void *__cdecl ReadMatrix4x4(float *out, unsigned char *base, int offset)
 {
-    float *__restrict dst = static_cast<float *>(out);
+    float *__restrict dst = out;
     if (offset != -1)
     {
         __declspec(align(16)) float tmp[16];
@@ -344,13 +344,13 @@ namespace Gff4
 {
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, void *, RootedFile *file);
 
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
+unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefinePlayerStruct(void *builder);
+unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
 
@@ -372,7 +372,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 
 namespace Gff4
 {
-ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
 
 // Retain the original nontrivial value-copy calling convention.
 
@@ -384,15 +384,15 @@ namespace
 }
 unsigned int GetPrimitiveSize(unsigned int type);
 
-unsigned int ReadDwordAt(void *base, unsigned int offset);
+unsigned int ReadDwordAt(char *base, unsigned int offset);
 
-float ReadFloat(void *base, int fieldOffset);
+float ReadFloat(char *base, int fieldOffset);
 
-unsigned char ReadByte(void *base, int fieldOffset);
+unsigned char ReadByte(unsigned char *base, int fieldOffset);
 
-float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
+float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
 
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
 unsigned short ReadUInt16At(unsigned char *base, int offset);
 
@@ -400,7 +400,7 @@ unsigned short ReadUInt16At(unsigned char *base, int offset);
 
 namespace GraphicsStructures
 {
-void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
+void *__cdecl ReadMatrix4x4(float *out, unsigned char *base, int offset);
 
 } // namespace GraphicsStructures
 // out of line in the exe (0x0058E340)
@@ -415,16 +415,16 @@ inline __declspec(noinline) unsigned short ReadUInt16At(unsigned char *base, int
 }
 
 // FUNCTION: 0x0058C660
-void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
+float *__cdecl ReadMatrix4At(float *out, unsigned char *base, int offset)
 {
     GraphicsStructures::ReadMatrix4x4(out, base, offset);
     return out;
 }
 
 // FUNCTION: 0x0058C680
-void *CopyVector4At(void *out, unsigned char *base, int offset)
+void *CopyVector4At(unsigned int *out, unsigned char *base, int offset)
 {
-    unsigned int *dst = static_cast<unsigned int *>(out);
+    unsigned int *dst = out;
     const unsigned int *src = (const unsigned int *)(base + offset);
     dst[0] = src[0];
     dst[1] = src[1];
@@ -517,7 +517,7 @@ Math::Matrix4x4f *Gff4::StructReader::ReadMatrix4(Math::Matrix4x4f *out, Field *
 namespace Gff4
 {
 // FUNCTION: 0x0058CA80
-void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
+void *__cdecl ReadVector4At(unsigned int *out, unsigned char *base, int offset)
 {
     CopyVector4At(out, base, offset);
     return out;
@@ -604,7 +604,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 }
 
 // FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
+void *Gff4::StructReader::ReadVector4(unsigned int *out, Field *field, void *defaultValue)
 {
     Gff4::ImageView local;
     if (field != 0)
@@ -651,7 +651,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 }
 
 // FUNCTION: 0x0058D060
-void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
+void *Gff4::StructReader::ReadVector4ById(unsigned int *out, unsigned int fieldId, void *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -1751,7 +1751,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
 }
 
 // FUNCTION: 0x00590C80
-GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(unsigned int arg) : unk20(arg)
+GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(int * arg) : unk20(arg)
 {
 }
 
@@ -2089,7 +2089,7 @@ struct FloatDefault_5918A0
 // The list element as ReadClothBlueprint builds it: the fields in order.
 struct ClothChildRef_5918A0 : Gff4::GenericRef
 {
-    __forceinline ClothChildRef_5918A0(Block *b, unsigned int size, unsigned int offset, unsigned int type)
+    __forceinline ClothChildRef_5918A0(Block *b, unsigned int size, unsigned int offset, char * type)
     {
         block = b;
         imageSize = size;
@@ -3603,7 +3603,7 @@ static __forceinline float ReadFloat_595E90(Gff4::StructReader *reader, unsigned
 
 // The child list's (type, offset) table and the image holding it: the body of
 // StructReader::GetListPtrById (0x0058B770), inline here.
-static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4::TemplateView &view, void *result)
+static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4::TemplateView &view, Gff4::ListPtr *result)
 {
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHChildren);
     if (field)
@@ -3616,14 +3616,14 @@ static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4:
             unsigned size = reader->imageSize;
             const char *list = reinterpret_cast<const char *>(image) + image->dataOffset;
             list += offset;
-            Gff4::ListPtr *out = static_cast<Gff4::ListPtr *>(result);
+            Gff4::ListPtr *out = result;
             out->list = reinterpret_cast<const unsigned *>(list);
             out->block = reinterpret_cast<Block *>(image);
             out->imageSize = size;
             return;
         }
     }
-    Gff4::ListPtr *out = static_cast<Gff4::ListPtr *>(result);
+    Gff4::ListPtr *out = result;
     out->list = 0;
     out->block = 0;
     out->imageSize = 0;
@@ -3846,10 +3846,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void *image, unsig
 }
 
 // FUNCTION: 0x005968B0
-bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
+bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(ECBase::ECString *id)
 {
     bool result = false;
-    Resources resource = Resources::Find(*(ECBase::ECString *)id, DAT_00AF046C);
+    Resources resource = Resources::Find(*id, DAT_00AF046C);
     if (resource.resource != 0)
         result = ReadGff4(resource.Data(), resource.Size());
     return result;

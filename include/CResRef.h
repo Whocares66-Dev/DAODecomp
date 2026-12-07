@@ -55,7 +55,7 @@ class CResRef
     int IsNotEmpty() const;           // 0x00A29F60
     unsigned char GetLength() const;  // 0x00A29F70
     int IsNotEqualNoCase(char *name); // 0x00A29F90
-    int Equals(void *other);          // 0x00A29FE0
+    int Equals(CResRef *other);          // 0x00A29FE0
     // 0x00A2A090: ecx this, stack: the result then src, ret 8; lowers src's 0x20
     // name bytes into this (+0x21) and copies the 0x41 bytes of this to the
     // result, which it returns in eax: a CResRef returned by value.
@@ -76,13 +76,13 @@ class CResRef
     CResRef *FromWideCString(unsigned short *name); // 0x00A2A1E0
     // returns int: CCPlaceable::LoadFromAreaInstance 0x0074EFE0 tests eax after
     // the call (+0x102)
-    int IsNotEqual(void *other); // 0x00A2A200
+    int IsNotEqual(CResRef *other); // 0x00A2A200
     // 0x00A2A220: the same shape (result first, ret 8): reads the string's size
     // +0x14, capacity +0x18 and buffer +4, lowers up to 0x20 characters into
     // this, returns a copy of this by value.
     CResRef SetFromWString(const ECBase::ECString &name);
-    int EqualsWString(void *wstring);    // 0x00A2A2D0
-    int NotEqualsWString(void *wstring); // 0x00A2A3D0
+    int EqualsWString(ECBase::ECString *wstring);    // 0x00A2A2D0
+    int NotEqualsWString(ECBase::ECString *wstring); // 0x00A2A3D0
 };
 
 #pragma pack(pop)

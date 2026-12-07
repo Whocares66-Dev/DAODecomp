@@ -26,8 +26,8 @@ class SynchSafePointerListBase
     // the holder's address goes into the list as its id (0x004D7360; 0x004F45B0
     // is the const copy): the exe converts it into a temporary in the argument's
     // slot before the push
-    void AddHolder(const void *holder, bool weak);
-    void AddHolder(const void *holder, bool weak) const;
+    void AddHolder(const Multithreading::SynchSafePointer<void> *holder, bool weak);
+    void AddHolder(const Multithreading::SynchSafePointer<void> *holder, bool weak) const;
     unsigned int ReleaseStrong();
     unsigned int AcquireStrong();
     SynchSafePointerListBase();

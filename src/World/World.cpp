@@ -22,6 +22,7 @@
 #include <new>
 #include <xmmintrin.h>
 #include "ECBase/ECDynArray.h"
+#include <vector>
 
 namespace ECBase
 {
@@ -60,7 +61,7 @@ static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *)
 {
     pointX = 0.0f;
     pointY = 0.0f;
@@ -141,7 +142,7 @@ void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
 }
 
 // FUNCTION: 0x00648BD0
-void World::CollectRayHits(void *hits, const float *from, const float *to, unsigned int mask, bool flag)
+void World::CollectRayHits(std::vector<Math::CollisionOutputParameter> *hits, const float *from, const float *to, unsigned int mask, bool flag)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -151,7 +152,7 @@ void World::CollectRayHits(void *hits, const float *from, const float *to, unsig
 }
 
 // FUNCTION: 0x00648C00
-void World::OverlapSphere(void *hits, const float *center, float radius, unsigned int mask)
+void World::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -198,7 +199,7 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
 }
 
 // FUNCTION: 0x00648DA0
-bool World::IsRayClear(const void *from, const void *to, unsigned int mask, float radius)
+bool World::IsRayClear(const float *from, const float *to, unsigned int mask, float radius)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene == 0)
@@ -206,7 +207,7 @@ bool World::IsRayClear(const void *from, const void *to, unsigned int mask, floa
         return false;
     }
     Math::CollisionOutputParameter out((Math::CollisionOutputParameter::ZeroInitTag()));
-    bool hit = scene->RaycastClosestSegment(&out, static_cast<const float *>(from), static_cast<const float *>(to),
+    bool hit = scene->RaycastClosestSegment(&out, from, to,
                                             mask, false);
     return !hit;
 }
@@ -214,7 +215,7 @@ bool World::IsRayClear(const void *from, const void *to, unsigned int mask, floa
 // FUNCTION: 0x00648F90 ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve
 
 // FUNCTION: 0x00648FC0
-void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsigned int mask)
+void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to, unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
@@ -223,7 +224,7 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
         scene->RaycastAllSegment(&hits, from, to, mask, 0, false);
         if (!hits.empty())
         {
-            ECBase::ECDynArray<unsigned int> *result = static_cast<ECBase::ECDynArray<unsigned int> *>(ids);
+            ECBase::ECDynArray<unsigned int> *result = ids;
             for (unsigned int i = 0; i < hits.InlineSize(); ++i)
             {
                 unsigned int id = hits[i].objectId;
@@ -235,14 +236,14 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
 }
 
 // FUNCTION: 0x006490B0
-bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to, float radius, unsigned int mask,
+bool World::SweepCapsuleNearest(HitResult *out, const void *from, const float *to, float radius, unsigned int mask,
                                 int mode)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        if (scene->SweepCapsule(&hits, static_cast<const float *>(from), static_cast<const float *>(to), radius, mask,
+        if (scene->SweepCapsule(&hits, static_cast<const float *>(from), to, radius, mask,
                                 0))
         {
             const Math::Vector4f &origin = *static_cast<const Math::Vector4f *>(from);
@@ -310,9 +311,9 @@ bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to
 
 // From src/World/0x006493E0_World_OverlapSphereNearest.cpp
 // FUNCTION: 0x006493E0
-bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float radius, unsigned int mask)
+bool World::OverlapSphereNearest(HitResult *outPos, const Math::Vector4f *center, float radius, unsigned int mask)
 {
-    const Math::Vector4f *centre = (const Math::Vector4f *)center;
+    const Math::Vector4f *centre = center;
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene)
     {

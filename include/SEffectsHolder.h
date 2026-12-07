@@ -1,6 +1,7 @@
 #pragma once
 #include "EffectsHolder.h"
 #include "CGameEffect.h"
+namespace Math { class Vector4f; }
 
 class AnimBase;
 class VisualEffectParams;
@@ -22,13 +23,13 @@ class SEffectsHolder : public EffectsHolder
     virtual void MarkEffectsDirty();                 /* new slot 13, not yet matched, named after
                                                         CCCreature::MarkEffectsDirty */
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
-    virtual int CreateVisualForEffect(void *effect); /* new slot 15, not yet matched, named
+    virtual int CreateVisualForEffect(CGameEffect *effect); /* new slot 15, not yet matched, named
                                                         after CCArea::CreateVisualForEffect */
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
-                             int a4);                      // new slot 16, matched, 0x00689AA0
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, CGameEffect * a2, Math::Vector4f * a3,
+                             Math::Vector4f * a4);                      // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, int immediate);     /* new slot 17, not yet matched, named
                                                               after CCObject::RemoveVfx */
-    virtual void ApplyCameraShake(void *effect);           /* new slot 18, not yet matched, named after
+    virtual void ApplyCameraShake(CGameEffect *effect);           /* new slot 18, not yet matched, named after
                                                               CCObject::ApplyCameraShake */
     virtual void SetAnimationPaused(unsigned char paused); /* new slot 19, not yet matched, named after
                                                               CCObject::SetAnimationPaused */
@@ -51,7 +52,7 @@ CCObject::GetModelLodLevel */
     virtual void SEffectsHolder_OnSyncEffectApplied(
         CGameEffect *effect);                                      /* new slot 28, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectApplied */
-    virtual void SEffectsHolder_OnSyncEffectRemoved(void *effect); /* new slot 29, not yet matched, named after
+    virtual void SEffectsHolder_OnSyncEffectRemoved(CGameEffect *effect); /* new slot 29, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectRemoved */
     virtual void SEffectsHolder_OnDeath();                         /* new slot 30, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnDeath */

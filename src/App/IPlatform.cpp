@@ -9,6 +9,7 @@
 #include "ECMemory/PoolScope.h"
 #include "Eclipse/IPlatform.h"
 #include "ECBase/ECString.h"
+struct HWND__;
 
 Eclipse::IPlatform *g_platform;
 
@@ -67,9 +68,9 @@ void __cdecl operator delete[](void *memory) throw()
 
 // From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
-void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
+char *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
 {
-    void *p = ECMemory::Allocate(size, poolId);
+    char *p = ECMemory::Allocate(size, poolId);
     return p;
 }
 
@@ -120,7 +121,7 @@ Eclipse::IPlatform::~IPlatform()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *Eclipse::IPlatform::vf10()
+HWND__ *Eclipse::IPlatform::vf10()
 {
     return 0;
 }

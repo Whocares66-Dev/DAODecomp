@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/OrthogonalCamera.h"
+namespace Math { class Plane; }
 
 // From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25240
@@ -89,9 +90,9 @@ void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector
 
 // From src/Rendering/0x00A254D0_Renderer_OrthogonalCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A254D0
-void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
+void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
 {
-    Math::Plane *planes = (Math::Plane *)planesOut;
+    Math::Plane *planes = planesOut;
     struct Frame
     {
         Math::Vector4f n;

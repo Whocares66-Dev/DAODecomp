@@ -68,12 +68,12 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
     bool Poll(AnimModel **);
     void DestroyEntries(bool);
     ~AnimModelLod();
-    AnimModelLod(const ECBase::ECString &, int, int, int, int); // 0x00A6DA00
+    AnimModelLod(const ECBase::ECString &, int, int, int, ECBase::ECString *); // 0x00A6DA00
     // 0x00A6DB20: the morph by value (AnimModelLods::RequestLodModel 0x00A68430
     // copies GraphicsStructures::Object::GetMorphSafePointer's through
     // SynchSafePointer<Morph>'s copy constructor 0x0054EB00)
     AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<GraphicsStructures::Morph>,
-                 bool, int, int, int, int);
+                 bool, int, int, int, ECBase::ECString *);
     static void *s_defaultEntry;
     GraphicsStructures::ConstructTask *constructTask;
     Multithreading::Event taskFinishedEvent;

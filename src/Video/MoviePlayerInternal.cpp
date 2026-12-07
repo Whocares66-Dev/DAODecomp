@@ -311,7 +311,7 @@ void Renderer::MoviePlayerInternal::Stop()
 }
 
 // FUNCTION: 0x00468A90
-void *Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString &path, unsigned flags)
+BINK *Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString &path, unsigned flags)
 {
     ECBase::ECString &p = const_cast<ECBase::ECString &>(path);
     int slash = (int)p.rfind(L"\\") + 1;
@@ -333,7 +333,7 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     float result = -1.0f;
     Multithreading::ScopedLock lock(&mutex, true);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
-    BINK *bink = (BINK *)OpenBink(path, 0x400);
+    BINK *bink = OpenBink(path, 0x400);
     if (bink != 0)
     {
         result = (float)bink->frames / ((float)bink->frameRate / (float)bink->frameRateDiv);
@@ -355,8 +355,8 @@ template <> __forceinline PreloadedMapTraits::_Hmap_traits(const key_compare &) 
 }
 
 // FUNCTION: 0x00468D00
-Renderer::MoviePlayerInternal::MoviePlayerInternal(void *renderer)
-    : field4((Graphics::GraphicsDriver *)renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), field30(1.0f),
+Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *renderer)
+    : field4(renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), field30(1.0f),
       field34(1.0f), field38(0.0f), field3C(0.0f), field40(1.0f), cropToFill(false), playing(false), flag46(false),
       hidden(false), field48(0.0f), volume(0x8000), hasVolume(true), preloaded(0)
 {
@@ -372,11 +372,11 @@ inline void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled)
 }
 
 // FUNCTION: 0x00468E20
-bool Renderer::MoviePlayerInternal::Preload(void *name)
+bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*(const ECBase::ECString *)name);
-    void *bink;
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*name);
+    BINK *bink;
     void *handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
     if (handle == 0)
     {
@@ -478,7 +478,7 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     }
     else
     {
-        binkHandle = static_cast<BINK *>(OpenBink(path, 0x400));
+        binkHandle = OpenBink(path, 0x400);
     }
     if (!binkHandle)
     {

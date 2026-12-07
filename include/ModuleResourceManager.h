@@ -12,10 +12,10 @@ class ModuleResourceManager : public RIMTreeManager
     // no user-declared destructor: the compiler-generated one (0x005DB760, no vptr store) overrides slot 0, 0x005DB7D0
     void BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                              ECBase::ECString &patchTexturesFolder);                                   // 0x005FB800
-    bool GetAreaListName(void *outName);                                                               // 0x005FBBD0
-    bool IsPackageLoaded(void *name);                                                                  // 0x005FBC10
+    bool GetAreaListName(ECBase::ECString *outName);                                                               // 0x005FBBD0
+    bool IsPackageLoaded(ECBase::ECString *name);                                                                  // 0x005FBC10
     ModuleResourceManager();                                                                           // 0x005DB6E0
-    bool SetCurrentTree(void *name);                                                                   // 0x005FBAB0
+    bool SetCurrentTree(ECBase::ECString *name);                                                                   // 0x005FBAB0
     void SwitchTextureQuality(int oldQuality, int newQuality);                                         // 0x005FBD50
     void UnloadModuleResources();                                                                      // 0x005FC140
     void LoadModuleResources(ECBase::ECString moduleName, bool async, bool loadRules, bool loadAtlas); // 0x005FCE80

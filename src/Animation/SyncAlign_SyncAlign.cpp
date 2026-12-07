@@ -181,7 +181,7 @@ void SyncAlign::UpdateRecord()
     if (record != 0 && record->partner != 0)
     {
         record->partnerNode =
-            (Graphics::IAnimatableNode *)record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
+            record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
         record->ownRootNode = GraphicsObjectOf(owner)->FindRootNodeByName(AddressOf("root"));
     }
 }
@@ -318,7 +318,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
     Math::Vector4f *position = pos;
     Math::Vector4f *outPosition = outPos;
     record->partnerNode =
-        (Graphics::IAnimatableNode *)record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
+        record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
 
     __declspec(align(16)) Math::Vector4f work;
     __declspec(align(16)) Math::Vector4f nodeTransform;

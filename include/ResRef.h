@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string.h>
+namespace ECBase { class ECString; }
 
 class ResRef
 {
@@ -11,7 +12,7 @@ class ResRef
         Set(name, length);
     }
     void *Set(const char *name, unsigned char length);
-    void ToString(void *outString);
+    void ToString(ECBase::ECString *outString);
     char *GetBuffer();
     char *ToCString();
     char pad_0000[0x20]; // +0x0 unproven

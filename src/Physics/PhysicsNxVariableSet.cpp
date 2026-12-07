@@ -139,7 +139,7 @@ template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
                 Graphics::IAnimatable *animatable = owner->GetOwnerSimulatable()->GetAnimatable();
                 GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(animatable);
                 // IBaseObject slot 2 returns the model name at Object +0x14.
-                description = *static_cast<ECBase::ECString *>(object->slot02());
+                description = *object->slot02();
             }
         }
     }

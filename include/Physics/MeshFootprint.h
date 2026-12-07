@@ -18,7 +18,7 @@ struct MeshFootprint
     unsigned int indicesByteStride;
     unsigned int maxIndices;
     unsigned int *numIndicesPtr;
-    void *parentIndicesBegin;
+    unsigned int *parentIndicesBegin;
     unsigned int parentIndicesByteStride;
     unsigned int maxParentIndices;
     unsigned int *numParentIndicesPtr;

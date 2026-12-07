@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+class GameModeData;
 class GameModeController;
 class PopupData;
 class RefreshCreditEntriesMessage;
@@ -28,7 +29,7 @@ class GameModePregame : public GameMode
     virtual void RegisterClass();                  // override slot 2, 0x0064DB50
     virtual void RegisterMessageHandlers();        // override slot 3, 0x0064DB30
     virtual ~GameModePregame();                    // override slot 4, 0x0064D430
-    virtual bool AcceptData(void *data);           // override slot 5, 0x0064CA30
+    virtual bool AcceptData(GameModeData *data);           // override slot 5, 0x0064CA30
     virtual void Enter();                          // override slot 6, 0x0064CB50
     virtual void Leave(int arg);                   // override slot 7, 0x0064CF30
     virtual void Update(float dt);                 // override slot 8, 0x0064CD20

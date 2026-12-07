@@ -49,7 +49,7 @@ unsigned int CScriptLocation::ReadFromGff(CResGFF *res, unsigned int *structId)
 }
 
 // FUNCTION: 0x007ABE10
-unsigned int CScriptLocation::WriteToGff(CResGFF *g, void *gffStruct)
+unsigned int CScriptLocation::WriteToGff(CResGFF *g, unsigned int *gffStruct)
 {
     int s = g->WriteFieldDWORD(gffStruct, area, "Area") & 1;
     s &= g->WriteFieldFLOAT(gffStruct, orientation.x, "OrientationX");

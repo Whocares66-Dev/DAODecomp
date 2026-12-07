@@ -121,7 +121,7 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
 
 namespace FacialAnimation
 {
-void *__cdecl CreateFxActor();
+OC3Ent::Face::FxActor *__cdecl CreateFxActor();
 
 } // namespace FacialAnimation
 typedef FacialBlueprintMap::Map FacialAnimationBlueprintMap;
@@ -220,7 +220,7 @@ bool FacialAnimation::FacialAnimationManager::Initialize()
 namespace FacialAnimation
 {
 // FUNCTION: 0x0084C7F0
-void *__cdecl CreateFxActor(void)
+OC3Ent::Face::FxActor *__cdecl CreateFxActor(void)
 {
     return new OC3Ent::Face::FxActor();
 }
@@ -300,9 +300,9 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
 {
     if (buf.data == 0)
     {
-        void *p = OC3Ent::Face::FxAlloc(0x10);
-        void *old = buf.data;
-        buf.data = (char *)p;
+        char *p = OC3Ent::Face::FxAlloc(0x10);
+        unsigned char *old = buf.data;
+        buf.data = p;
         unsigned int oldSize = buf.size;
         buf.size = 0x10;
         *(volatile int *)&buf.length = 0;
@@ -540,10 +540,10 @@ inline void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *b
 // From
 // src/Animation/0x0084D6D0_FacialAnimation_FacialAnimationBlueprint_GetBoneIndex.cpp
 // FUNCTION: 0x0084D6D0
-inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
+inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECString *name)
 {
     StringMap<unsigned int, ECBase::ECString>::Cursor r =
-        boneIndices.Find(*static_cast<const ECBase::ECString *>(name));
+        boneIndices.Find(*name);
     if (!r.second)
     {
         return -1;
@@ -617,7 +617,7 @@ FacialAnimation::FacialAnimationBlueprint *FacialAnimation::FacialAnimationManag
     FacialAnimationBlueprint *blueprint = *blueprints.FindOrDefault(key);
     if (!blueprint && create)
     {
-        OC3Ent::Face::FxActor *actor = static_cast<OC3Ent::Face::FxActor *>(CreateFxActor());
+        OC3Ent::Face::FxActor *actor = CreateFxActor();
         if (!actor)
             return 0;
         {
@@ -670,7 +670,7 @@ FacialAnimation::FacialAnimationBlueprint *FacialAnimation::FacialAnimationManag
 // Loads an animation set from a resource's bytes, files it under the name and
 // mounts it on every blueprint's actor.
 // FUNCTION: 0x0084DBA0
-bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void *name, Resources *res)
+bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(ECBase::ECString *name, Resources *res)
 {
     if (!res->resource)
         return false;
@@ -683,7 +683,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void *name
         delete set;
         return false;
     }
-    if (!animSets.Insert(*static_cast<ECBase::ECString *>(name), entry))
+    if (!animSets.Insert(*name, entry))
     {
         delete set;
         return false;
@@ -910,11 +910,11 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
 }
 
 // FUNCTION: 0x0084E6C0
-inline bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
+inline bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
-    return UnloadAnimSetInternal(static_cast<ECBase::ECString *>(name));
+    return UnloadAnimSetInternal(name);
 }
 
 // the exe folds this empty body with Stub::NoOp (0x005BDCF0)

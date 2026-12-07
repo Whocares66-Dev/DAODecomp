@@ -25,7 +25,7 @@ class ChanterBoard : public SmartData::SmartObject
     // override slot 1 of the table at +28, 0x006F32B0 (not declared: secondary
     // table) virtual ~ChanterBoard();  // override slot 0 of the table at +32,
     // 0x006F32C0 (not declared: secondary table)
-    void AddEntry(void *plotRef, int visibleFlag, int acceptedFlag,
+    void AddEntry(ECBase::ECString *plotRef, int visibleFlag, int acceptedFlag,
                   bool accepted); // 0x006F3370
     ChanterBoard();               // 0x006F3070
 

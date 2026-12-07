@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class UpdatePaperDollFromSeededCharacterMessage : public Messages::Message
 {
@@ -14,7 +15,7 @@ class UpdatePaperDollFromSeededCharacterMessage : public Messages::Message
         characterIndex = other.characterIndex;
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

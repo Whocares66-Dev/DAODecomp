@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class TestSoundSetMessage : public Messages::Message
@@ -10,7 +11,7 @@ class TestSoundSetMessage : public Messages::Message
     {
         soundSetId = 0;
     }
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

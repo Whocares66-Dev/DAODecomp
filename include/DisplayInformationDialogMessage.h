@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include <new>
+namespace Messages { struct ClassInfo; }
 class DisplayInformationDialogMessage : public Messages::Message
 {
   public:
@@ -8,7 +9,7 @@ class DisplayInformationDialogMessage : public Messages::Message
     {
         dialogId = 0;
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

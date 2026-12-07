@@ -24,13 +24,13 @@ class SubmissionStage
   public:
     SubmissionStage();                                          // 0x00472280
     ~SubmissionStage();                                         // 0x00472410
-    bool AcceptsNode(void *item);                               // 0x00470920
+    bool AcceptsNode(Graphics::IRenderableNode *item);                               // 0x00470920
     void AddAffinityDirective(AffinityDirective *directive);    // 0x004723D0
     void AddOperation(unsigned int op);                         // 0x00472370
     void ClearQueue();                                          // 0x004720B0
     void DestroyContents();                                     // 0x00472320
     void MergeAffinityDirective(IAffinityDirective *directive); // 0x004720C0
-    bool RemoveNode(void *item);                                // 0x00471670
+    bool RemoveNode(Graphics::IRenderableNode *item);                                // 0x00471670
     void SetRenderMode(int mode);                               // folded setter of +0x70 (0x0089AFA0)
     void Submit(void *ctx);                                     // 0x00471CB0
     void SubmitBatched(RenderContext *ctx);                     // 0x00470EB0

@@ -1,10 +1,11 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class CharGenSelectBackgroundMessage : public Messages::GameMessage
 {
   public:
     CharGenSelectBackgroundMessage();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

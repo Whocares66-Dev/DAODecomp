@@ -76,7 +76,7 @@ extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 inline void PlayEvent(const ECBase::ECString &eventName)
 {
-    GUI::GUIManager::Get()->PlaySound((void *)&eventName);
+    GUI::GUIManager::Get()->PlaySound(&eventName);
 }
 
 typedef std::vector<ECBase::ECString> GuiStringVector;
@@ -162,7 +162,7 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 
 // From src/Messaging/0x0051B260_PushGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x0051B260
-void *PushGUIScreenMessage::GetType() const
+Messages::ClassInfo *PushGUIScreenMessage::GetType() const
 {
     if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -533,7 +533,7 @@ void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned co
 
 // From src/Messaging/0x0051C890_PlayMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C890
-void *PlayMovieMessage::GetType() const
+Messages::ClassInfo *PlayMovieMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -577,7 +577,7 @@ void PlayMovieMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C9E0
-void *StopMovieMessage::GetType() const
+Messages::ClassInfo *StopMovieMessage::GetType() const
 {
     if ((StopMovieMessage::GetType::s_guard & 1) == 0)
     {
@@ -1006,7 +1006,7 @@ void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsig
                 AddInRecord *record = g_addInsManager.Find(L"DAO_PRC_EP_1");
                 if (record != 0 && record->enabled)
                 {
-                    name = *static_cast<ECBase::ECString *>(record->GetLocalizedText());
+                    name = *record->GetLocalizedText();
                 }
             }
         }

@@ -19,7 +19,7 @@ class SODistanceSort : public ISubmissionOperation
     SODistanceSort(int farthest);
     virtual void Execute(void *nodes);
     virtual int Get();
-    static float __cdecl DistanceSquaredToEye(void *object);
+    static float __cdecl DistanceSquaredToEye(Graphics::IRenderableNode *object);
     static Vector3 s_eyePosition;
     void SortFarthestFirst(CameraDistanceGreater &pred);
     int farthest;

@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class SaveKeyFrameMessage : public Messages::GameMessage
 {
@@ -7,7 +8,7 @@ class SaveKeyFrameMessage : public Messages::GameMessage
     SaveKeyFrameMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

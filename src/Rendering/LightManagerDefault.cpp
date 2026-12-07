@@ -18,6 +18,7 @@
 #include "Renderer/RenderContext.h"
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
+namespace GraphicsStructures { class ObjectNodeLight; }
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -127,10 +128,10 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
 }
 
 // FUNCTION: 0x00461EB0
-bool __cdecl Renderer::LightList::LightBefore(const void *a, const void *b)
+bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNodeLight *a, const GraphicsStructures::ObjectNodeLight *b)
 {
-    const GraphicsStructures::ObjectNodeLight *pa = static_cast<const GraphicsStructures::ObjectNodeLight *>(a);
-    const GraphicsStructures::ObjectNodeLight *pb = static_cast<const GraphicsStructures::ObjectNodeLight *>(b);
+    const GraphicsStructures::ObjectNodeLight *pa = a;
+    const GraphicsStructures::ObjectNodeLight *pb = b;
     if (pa->priority == 1 && pb->priority == 0)
         return true;
     if (pa->priority != 0 || pb->priority != 1)
@@ -456,7 +457,7 @@ bool Renderer::LightManagerDefault::GetShadowDirection(float *out)
 
 // From src/Rendering/0x004622C0_Renderer_LightManagerDefault_LightSubsetOf.cpp
 // FUNCTION: 0x004622C0
-void *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRenderableNode *renderable)
+FixedArray<int> *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRenderableNode *renderable)
 {
     if (useLightSubsets)
     {
@@ -590,8 +591,8 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     {
         if (!owner->GetWorldBoundingSphere(&c, &r))
         {
-            void *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
-            ((Math::Vector4f *)&c.x)->NormalizedW((float *)src);
+            float *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
+            ((Math::Vector4f *)&c.x)->NormalizedW(src);
         }
     }
     else
@@ -688,7 +689,7 @@ void Renderer::LightList::RefreshBrightness()
 
 // From src/Rendering/0x00462800_Renderer_LightManagerDefault_BeginUpdate.cpp
 // FUNCTION: 0x00462800
-void Renderer::LightManagerDefault::BeginUpdate(void *unused1, void *unused2)
+void Renderer::LightManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused1, void *unused2)
 {
     GetSun(&sunDirection.x, &sunColorLevel.x, &sunColorFigures.x, (unsigned char *)&sunOccludable);
     levelDynamic.RefreshBrightness();
@@ -827,9 +828,9 @@ template <> inline General::SafePointerList<Renderer::ObjectNodeLightReference>:
 namespace Renderer
 {
 // FUNCTION: 0x00463280
-ObjectNodeLightReference::ObjectNodeLightReference(int p)
+ObjectNodeLightReference::ObjectNodeLightReference(GraphicsStructures::ObjectNodeLight * p)
 {
-    node = reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(p);
+    node = p;
 }
 
 // FUNCTION: 0x004632B0
@@ -858,8 +859,8 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 
 
 // FUNCTION: 0x00463E40
-void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
-                                    bool requireOwnerFlag, int room, int otherRoom, unsigned mask, void *subsetStorage)
+void Renderer::LightList::ChooseFor(Math::Vector4f *centre, float radius, void *groupStorage, bool layoutChanged,
+                                    bool requireOwnerFlag, int room, int otherRoom, unsigned mask, FixedArray<int> *subsetStorage)
 {
     LightGroup *group = static_cast<LightGroup *>(groupStorage);
     bool priorityReset = false;
@@ -872,7 +873,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
 
     LightRef *lights = references.Begin();
 
-    const FixedArray<int> *subset = static_cast<const FixedArray<int> *>(subsetStorage);
+    const FixedArray<int> *subset = subsetStorage;
     for (unsigned n = 0; n < count; ++n)
     {
         GraphicsStructures::ObjectNodeLight *light = lights[n].Get()->node;
@@ -890,7 +891,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
                 continue;
             }
         }
-        light->Score(static_cast<const Math::Vector4f *>(centre), radius, room, otherRoom);
+        light->Score(centre, radius, room, otherRoom);
     }
 
     unsigned chosenCount = 0;
@@ -1096,7 +1097,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **p
         int tmp1c;
         float radius;
         Math::Vector4f centre;
-        void *subset;
+        FixedArray<int> *subset;
         Graphics::IBaseObject *owner;
         bool layoutChanged = state->layoutStamp != layoutStamp;
         tmp18 = -1;
@@ -1174,7 +1175,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     state->frameStamp = frameStamp;
     bool changed = state->layoutStamp != layoutStamp;
     int flags = renderable->GetRoomId();
-    void *subset = LightSubsetOf(renderable);
+    FixedArray<int> *subset = LightSubsetOf(renderable);
     SetSunOf(state, subset, &p2->x, &p3->x, changed);
     Graphics::IBaseObject *owner = renderable->GetOwnerObject();
     *(float *)&p2 = 0.0f;
@@ -1282,7 +1283,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
     }
     if (!found)
     {
-        ObjectNodeLightReference *node = new ObjectNodeLightReference(reinterpret_cast<int>(light));
+        ObjectNodeLightReference *node = new ObjectNodeLightReference(light);
         LightPointer reference(node);
         references.push_back(reference);
     }

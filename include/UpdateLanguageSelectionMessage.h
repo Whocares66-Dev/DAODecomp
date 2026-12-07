@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class UpdateLanguageSelectionMessage : public Messages::Message
 {
   public:
@@ -11,7 +12,7 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     {
         languageIndex = other.languageIndex;
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

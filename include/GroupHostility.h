@@ -26,7 +26,7 @@ class GroupHostility
     int ForScript_SetGroupHostility(unsigned int a, unsigned int b,
                                     int c);           // 0x0064C060
     GroupHostility();                                 // 0x0064BDE0
-    int IsCreatureHostile(void *first, void *second); // 0x0064B900
+    int IsCreatureHostile(CCCreature *first, CCCreature *second); // 0x0064B900
     int IsCreatureHostileToGroup(unsigned int group,
                                  CCCreature *creature); // 0x0064B9E0
     void Load(const Gff4::BlockRef &saveReader);        // 0x0064C310

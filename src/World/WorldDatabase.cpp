@@ -17,6 +17,8 @@
 #include "FixedArray.h"
 #include "Core/Vector.h"
 #include "CCArea.h"
+class Resource;
+class CGameObject;
 
 namespace
 {
@@ -170,7 +172,7 @@ void Resources::Release()
     {
         if ((unsigned char)LockSource())
         {
-            void *r = resource;
+            Resource *r = resource;
             ECResMan::Manager()->ReleaseResource(r);
             UnlockSource();
             resource = 0;
@@ -340,9 +342,9 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
 
 // From src/World/0x004D5CD0_WorldDatabase_IdPool_Load.cpp
 // FUNCTION: 0x004D5CD0
-void WorldDatabase::IdPool::Load(void *saveStruct)
+void WorldDatabase::IdPool::Load(Gff4::BlockRef *saveStruct)
 {
-    unsigned int v = ((Gff4::BlockRef *)saveStruct)->GetRawDword(0x4076, &this->lastGiven);
+    unsigned int v = saveStruct->GetRawDword(0x4076, &this->lastGiven);
     if (v < this->last && v >= this->first)
     {
         this->lastGiven = v;
@@ -456,7 +458,7 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
 }
 
 // FUNCTION: 0x004D5EB0
-void *WorldDatabase::FindObject(unsigned int id, bool take)
+CGameObject *WorldDatabase::FindObject(unsigned int id, bool take)
 {
     if (id == 0xffffffff)
     {
@@ -541,7 +543,7 @@ WorldDatabase::WorldDatabase()
 
 // From src/World/0x004D6610_WorldDatabase_AddObjectWithId.cpp
 // FUNCTION: 0x004D6610
-int WorldDatabase::AddObjectWithId(void *proxy, int askedId)
+int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, int askedId)
 {
     int result = -1;
     if (proxy != 0)
@@ -572,8 +574,8 @@ int WorldDatabase::AddObjectWithId(void *proxy, int askedId)
         {
             id = TakeNextId(0);
         }
-        static_cast<EC::WDObject *>(proxy)->SetId(id);
-        insert(std::make_pair((unsigned int)id, (EC::WDObject *)proxy));
+        proxy->SetId(id);
+        insert(std::make_pair((unsigned int)id, proxy));
         result = id;
     }
     return result;

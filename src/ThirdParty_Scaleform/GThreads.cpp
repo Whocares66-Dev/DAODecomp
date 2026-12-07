@@ -471,15 +471,15 @@ bool GEvent::TryAcquireCancel()
 
 // Passes a change of the semaphore on to the increment's own handlers.
 // FUNCTION: 0x004176A0
-void GSemaphoreWaitableIncrement_SemaphoreHandler(void *pdata)
+void GSemaphoreWaitableIncrement_SemaphoreHandler(GSemaphoreWaitableIncrement *pdata)
 {
-    ((GSemaphoreWaitableIncrement *)pdata)->CallWaitHandlers();
+    pdata->CallWaitHandlers();
 }
 
 // FUNCTION: 0x00417BA0
-void GWaitable_SingleWaitHandler(void *pdata)
+void GWaitable_SingleWaitHandler(GWaitable_SingleWaitData *pdata)
 {
-    GWaitable_SingleWaitData *data = (GWaitable_SingleWaitData *)pdata;
+    GWaitable_SingleWaitData *data = pdata;
     if (data->pWaitable->IsSignaled())
         data->pEvent->PulseEvent();
 }
@@ -537,9 +537,9 @@ bool GWaitable::Acquire(UInt delay)
 
 // Pulses the event once every object can be acquired.
 // FUNCTION: 0x00417CE0
-void GAcquireInterface_MultipleWaitHandler(void *pdata)
+void GAcquireInterface_MultipleWaitHandler(GAcquireInterface_AcquireDesc *pdata)
 {
-    GAcquireInterface_AcquireDesc *desc = (GAcquireInterface_AcquireDesc *)pdata;
+    GAcquireInterface_AcquireDesc *desc = pdata;
     for (UInt i = 0; i < desc->WaitCount; i++)
     {
         if (!desc->pAcquireList[i]->CanAcquire())
@@ -593,9 +593,9 @@ bool GAcquireInterface::AcquireMultipleObjects(GWaitable **pwaitList, UInt waitC
 
 // Pulses the event once any one object can be acquired.
 // FUNCTION: 0x00417ED0
-void GAcquireInterface_OneOfMultipleWaitHandler(void *pdata)
+void GAcquireInterface_OneOfMultipleWaitHandler(GAcquireInterface_AcquireDesc *pdata)
 {
-    GAcquireInterface_AcquireDesc *desc = (GAcquireInterface_AcquireDesc *)pdata;
+    GAcquireInterface_AcquireDesc *desc = pdata;
     for (UInt i = 0; i < desc->WaitCount; i++)
     {
         if (desc->pWaitList[i]->GetAcquireInterface()->CanAcquire())

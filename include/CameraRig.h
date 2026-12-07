@@ -26,12 +26,12 @@ class CameraRig
     CameraRigBehaviour *FindBehaviour(int kind, int key); // 0x006C2A90
     CCObject *FindObject(unsigned int objectId);          // 0x006C2850
     void FlagControllerBlocked();                         // 0x006C2930
-    void *GetBehaviourCentre(float *out, void *record);   // 0x006C2950
-    bool GetCutsceneCameraView(void *outPosition, void *outOrientation,
+    void *GetBehaviourCentre(float *out, CameraRigBehaviour *record);   // 0x006C2950
+    bool GetCutsceneCameraView(void *outPosition, float *outOrientation,
                                float *outFov);                    // 0x006C2320
     float GetObjectFade(unsigned int objectId);                   // 0x006C2550
-    void *GetOrbitCentre(void *out);                              // 0x006C31A0
-    void *GetOrbitDirection(void *out);                           // 0x006C31F0
+    float *GetOrbitCentre(float *out);                              // 0x006C31A0
+    Math::Vector4f *GetOrbitDirection(Math::Vector4f *out);                           // 0x006C31F0
     float *GetOrbitPlace(float *out);                             // 0x006C3270
     float GetOrbitRadius(CameraRigBehaviour *orbitRecord);        // 0x006C2360
     Math::Vector4f *GetShakeOffset();                                    // 0x006C23E0
@@ -41,7 +41,7 @@ class CameraRig
     bool HasOrbit();                                              // 0x006C3260
     bool IsFadedObject(const unsigned int &id);                   // 0x006C37A0
     bool IsPositionBlending();                                    // 0x006C3240
-    bool IsSphereClear(void *position, bool wide);                // 0x006C28B0
+    bool IsSphereClear(Math::Vector4f *position, bool wide);                // 0x006C28B0
     bool IsTrailCountdownRunning();                               // 0x0069F650 (folded: trailCountdown >= 0)
     Vector3 OrbitCloseOffset(const CameraRigBehaviour *src);      // 0x006C29B0
     void *OrbitFarOffset(void *__restrict out);                   // 0x006C29D0
@@ -73,7 +73,7 @@ class CameraRig
     void Update(float dtSeconds);                                // 0x006C4C60
     bool UpdateCutsceneCamera(float dt, void *record);           // 0x006C27B0
     bool UpdateOrbit(float dt, CameraRigBehaviour *behaviour);   // 0x006C2C20
-    bool UpdateLookAt(float dt, void *record);                   // 0x006C3010
+    bool UpdateLookAt(float dt, CameraRigBehaviour *record);                   // 0x006C3010
     bool UpdatePositionBlend(float dt, CameraRigBehaviour *b);   // 0x006C2580
     void UpdatePullIn(float dt);                                 // 0x006C3710
     bool UpdateRotationBlend(float dt, CameraRigBehaviour *src); // 0x006C2680

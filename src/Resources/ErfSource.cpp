@@ -14,6 +14,7 @@ extern const unsigned int DAT_00AF0458;
 #include "OnlineFeatures.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
+namespace Multithreading { class Task; }
 
 extern const int DAT_00AF0464;
 
@@ -175,7 +176,7 @@ bool ECResMan::ErfSource::OpenFile()
 }
 
 // FUNCTION: 0x004D0930
-bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, unsigned int b, bool immediate)
+bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool immediate)
 {
     bool result = false;
     if (Lock(false))
@@ -183,16 +184,16 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, unsign
         if (resource != 0 && !closed && open && file != 0)
         {
             ReadRequestTask *waiter = (ReadRequestTask *)ReadRequestTask::CreateForFile(file, a, 1, b);
-            void *task = resource->GetReadRequest();
+            Multithreading::Task *task = resource->GetReadRequest();
             if (immediate)
             {
-                waiter->statusTask = (Multithreading::Task *)task;
+                waiter->statusTask = task;
                 waiter->Execute(0.0f);
             }
             else
             {
                 (Multithreading::ThreadManager::Get())
-                    ->QueueTask((Multithreading::Task *)waiter, (Multithreading::Task *)task);
+                    ->QueueTask((Multithreading::Task *)waiter, task);
             }
             result = true;
         }
@@ -502,14 +503,14 @@ bool ECResMan::ErfSource::LoadDirectory()
 }
 
 // FUNCTION: 0x004D1780
-bool ECResMan::ErfSource::Add(void *param_1, unsigned int size)
+bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
 {
     bool result = false;
     if (Lock(false))
     {
         if (!closed)
         {
-            ECBase::ECString *inputName = static_cast<ECBase::ECString *>(param_1);
+            ECBase::ECString *inputName = param_1;
             Resource *resource = Manager()->ReturnZero_16(inputName, &name, DAT_00AF0464, 0);
             if (resource != 0)
             {
@@ -553,8 +554,8 @@ bool ECResMan::ErfSource::Add(void *param_1, unsigned int size)
 }
 
 // FUNCTION: 0x004D19D0
-ECResMan::ErfSource::ErfSource(void *name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*(const ECBase::ECString *)name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0),
+ECResMan::ErfSource::ErfSource(ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
+    : ResourceSource(*name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0),
       key0(0), key1(0), resources(0)
 {
     if (OpenFile() == 1)
@@ -596,7 +597,7 @@ ECResMan::ErfSource::ErfSource(void *name, unsigned int arg2, unsigned int arg3)
 }
 
 // FUNCTION: 0x004D1B00
-void *__stdcall ECResMan::ErfSource::Create(void *a, void *b, void *c, void *d, void *e)
+void *__stdcall ECResMan::ErfSource::Create(ECBase::ECString *a, void *b, void *c, void *d, void *e)
 {
     return new ECResMan::ErfSource(a, (unsigned int)b, (unsigned int)e);
 }

@@ -55,6 +55,8 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "D3DDriver/D3DDisplaySettings.h"
+namespace Graphics { class IndexRenderStream; }
+namespace Graphics { class TextureInternal; }
 
 extern CClientOptions *g_ClientOptions;
 
@@ -454,7 +456,7 @@ void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_
 }
 
 // FUNCTION: 0x008688E0
-void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, int p5)
+void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, Graphics::IndexRenderStream * p5)
 {
     D3DBatch *batch = (D3DBatch *)batch_;
     if (batch->GetFlags() & 0x10)
@@ -480,10 +482,10 @@ void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2
 
 // FUNCTION: 0x008689E0
 void D3DDriver::D3DGraphicsDriver::DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8,
-                                                         int p9, int p10)
+                                                         int p9, Graphics::IndexRenderStream * p10)
 {
     D3DBatchIndex *batch = reinterpret_cast<D3DBatchIndex *>(p1);
-    batch->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7, p8, p9, reinterpret_cast<Graphics::IndexRenderStream *>(p10));
+    batch->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7, p8, p9, p10);
 }
 
 // FUNCTION: 0x00868A20
@@ -519,11 +521,11 @@ Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const v
 }
 
 // FUNCTION: 0x00868BD0
-Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromBytecode(void *bytecode)
+Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromBytecode(unsigned long *bytecode)
 {
     if (device != 0)
     {
-        return new D3DVertexShader(static_cast<const unsigned long *>(bytecode), device, this);
+        return new D3DVertexShader(bytecode, device, this);
     }
     return 0;
 }
@@ -566,28 +568,28 @@ void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 }
 
 // FUNCTION: 0x00868D50
-void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, float *data, int count)
 {
-    device->SetVertexShaderConstantF(startRegister, (const float *)data, count);
+    device->SetVertexShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868D80
-void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, void *data_, int count)
+void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, int *data_, int count)
 {
-    const int *data = (const int *)data_;
+    const int *data = data_;
     device->SetVertexShaderConstantI(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868DB0
-void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, float *data, int count)
 {
-    device->SetPixelShaderConstantF(startRegister, (const float *)data, count);
+    device->SetPixelShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868DE0
-void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsInt(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsInt(int startRegister, int *data, int count)
 {
-    device->SetPixelShaderConstantI(startRegister, (const int *)data, count);
+    device->SetPixelShaderConstantI(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868E10
@@ -682,7 +684,7 @@ void D3DDriver::D3DGraphicsDriver::SetSamplerStateUnchecked(int sampler, int sta
 
 // FUNCTION: 0x00868FB0
 Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, int height, int levels,
-                                                                   unsigned int usage, int formatIndex, int pool)
+                                                                   IDirect3DTexture9 * usage, int formatIndex, int pool)
 {
     unsigned inputUsage = usage;
     unsigned flags = ConvertUsage(inputUsage);
@@ -705,7 +707,7 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, in
     }
     unsigned elementSize = s_formatElementSize[formatIndex];
     D3DTexture2D *result =
-        new D3DTexture2D((IDirect3DTexture9 *)usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
+        new D3DTexture2D(usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
     result->SetFormat(formatIndex);
     return result;
 }
@@ -812,9 +814,9 @@ Graphics::TextureVolume *D3DDriver::D3DGraphicsDriver::CreateVolumeTexture(unsig
 }
 
 // FUNCTION: 0x008695D0
-void D3DDriver::D3DGraphicsDriver::DestroyTexture(void *texture_)
+void D3DDriver::D3DGraphicsDriver::DestroyTexture(Graphics::TextureInternal *texture_)
 {
-    Graphics::TextureInternal *texture = static_cast<Graphics::TextureInternal *>(texture_);
+    Graphics::TextureInternal *texture = texture_;
     if (texture)
     {
         if (texture->GetKind() == 1)
@@ -899,11 +901,11 @@ void D3DDriver::D3DGraphicsDriver::StretchRect(void *src, void *dst, const tagRE
 }
 
 // FUNCTION: 0x00869890
-void D3DDriver::D3DGraphicsDriver::SetTexture(void *texture, int stage)
+void D3DDriver::D3DGraphicsDriver::SetTexture(Graphics::TextureInternal *texture, int stage)
 {
     if (texture != 0)
     {
-        static_cast<Graphics::TextureInternal *>(texture)->BindToStage(stage);
+        texture->BindToStage(stage);
         return;
     }
     stateCache.SetTexture(stage, 0, false);
@@ -1806,17 +1808,17 @@ static __forceinline const float *VertexFloats(const unsigned char *base, unsign
 }
 
 // FUNCTION: 0x0086B610
-bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(int filename, int positions, int normals, int tangents,
-                                                     int binormals, int textures, int indices)
+bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(ECBase::ECString * filename, int positions, int normals, int tangents,
+                                                     int binormals, int textures, ECBase::ECDynArray<unsigned int> * indices)
 {
-    const ECBase::ECString &file = *reinterpret_cast<const ECBase::ECString *>(filename);
+    const ECBase::ECString &file = *filename;
     AttributeArray *positionValues = reinterpret_cast<AttributeArray *>(positions);
     AttributeArray *normalValues = reinterpret_cast<AttributeArray *>(normals);
     AttributeArray *tangentValues = reinterpret_cast<AttributeArray *>(tangents);
     AttributeArray *binormalValues = reinterpret_cast<AttributeArray *>(binormals);
     GraphicsStructures::Array<AttributeArray> *textureSets =
         reinterpret_cast<GraphicsStructures::Array<AttributeArray> *>(textures);
-    ECBase::ECDynArray<unsigned> *indexValues = reinterpret_cast<ECBase::ECDynArray<unsigned> *>(indices);
+    ECBase::ECDynArray<unsigned> *indexValues = indices;
     D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
     D3DINDEXBUFFER_DESC indexDesc;
     struct

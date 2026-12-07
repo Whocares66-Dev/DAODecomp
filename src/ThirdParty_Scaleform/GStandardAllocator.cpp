@@ -685,11 +685,11 @@ void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const 
 }
 
 // FUNCTION: 0x0041B480
-void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
+void GDebugAllocator::Free(char *a, int b, const char *c, int d, const char *e)
 {
     if (a)
     {
-        char *blk = (char *)a - 8;
+        char *blk = a - 8;
         AllocListLock.GetLock()->Lock();
         if (GFC_pAllocList)
             GFC_pAllocList->RemoveBlock((UByte *)blk, b);
@@ -701,11 +701,11 @@ void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
 }
 
 // FUNCTION: 0x0041B4E0
-void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const char *e)
+void GDebugAllocator::FreeAligned(char *a, int b, const char *c, int d, const char *e)
 {
     if (a)
     {
-        char *blk = (char *)a - 8;
+        char *blk = a - 8;
         AllocListLock.GetLock()->Lock();
         if (GFC_pAllocList)
             GFC_pAllocList->RemoveBlock((UByte *)blk, b);
@@ -776,9 +776,9 @@ void *GDebugAllocator::Alloc(UPInt size, int a, const char *b, int c, const char
 }
 
 // FUNCTION: 0x0041B670
-void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int c, const char *d)
+void *GDebugAllocator::Realloc(int *ptr, UPInt size, int a, const char *b, int c, const char *d)
 {
-    int *p = (int *)ptr;
+    int *p = ptr;
     if (!g_pGDebugSysAlloc)
         g_pGDebugSysAlloc = GMemory::GetAllocator();
     if (!p)

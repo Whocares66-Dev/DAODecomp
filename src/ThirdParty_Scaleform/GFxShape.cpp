@@ -3322,9 +3322,9 @@ void GFxShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayConte
 // === FROM GFxVirtualPathIterator.cpp ===
 
 // FUNCTION: 0x0094C4A0
-void GFxShapeCharacterDef::vf12_0094C4A0(int value, Float amount)
+void GFxShapeCharacterDef::vf12_0094C4A0(GCompoundShape * value, Float amount)
 {
-    shape.MakeCompoundShapeImpl(reinterpret_cast<GCompoundShape *>(value), amount);
+    shape.MakeCompoundShapeImpl(value, amount);
 }
 
 // FUNCTION: 0x0094C4C0

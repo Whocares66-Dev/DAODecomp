@@ -1270,7 +1270,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
 
 // From src/Online/0x004A78A0_DADM_AddMessageEntry.cpp
 // FUNCTION: 0x004A78A0
-DADM::MessageEntry *DADM::AddMessageEntry(int requestId, void *s1, void *s2, void *s3, int kind)
+DADM::MessageEntry *DADM::AddMessageEntry(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, int kind)
 {
     DADM::MessageEntry *entry;
     {
@@ -1278,9 +1278,9 @@ DADM::MessageEntry *DADM::AddMessageEntry(int requestId, void *s1, void *s2, voi
     }
     {
         entry->requestId = requestId;
-        entry->name4 = *(const ECBase::ECString *)s1;
-        entry->name20 = *(const ECBase::ECString *)s2;
-        entry->name3c = *(const ECBase::ECString *)s3;
+        entry->name4 = *s1;
+        entry->name20 = *s2;
+        entry->name3c = *s3;
         entry->state = kind;
         messages.push_back(entry);
     }
@@ -1371,12 +1371,12 @@ bool DADM::OpenHeartBeatSocket()
 
 // From src/Online/0x004A7AF0_DADM_RequestDownloadOf.cpp
 // FUNCTION: 0x004A7AF0
-void DADM::RequestDownloadOf(void *message)
+void DADM::RequestDownloadOf(int *message)
 {
     if (message)
     {
         SetBusy();
-        bool ok = QueueCommand10(*(int *)message, (int)this);
+        bool ok = QueueCommand10(*message, (int)this);
         if (!ok)
         {
             ClearBusy(0);
@@ -1634,7 +1634,7 @@ bool DADM::RequestFullStatus()
 
 // From src/Online/0x004A83F0_DADM_AddOfferRequest.cpp
 // FUNCTION: 0x004A83F0
-bool DADM::AddOfferRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
+bool DADM::AddOfferRequest(ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, void *s4, bool flag)
 {
     AddMessageEntry(-1, s1, s2, s3, flag ? 3 : 1);
     return QueueDownloadRequest(s1, s2, s3, s4, flag);

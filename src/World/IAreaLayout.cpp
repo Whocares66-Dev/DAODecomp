@@ -75,7 +75,7 @@ void __cdecl SetAllocator();
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, void *name, bool layoutChunk, int *size, int *gpuSize);
+void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 
@@ -90,9 +90,9 @@ static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString
                                                           const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
-    return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(
+    return manager->CreateObjectFromArgs(
         const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
-        &g_emptyString, &g_emptyString));
+        &g_emptyString, &g_emptyString);
 }
 
 extern int g_graphicsDetailLevel;
@@ -117,9 +117,11 @@ static __forceinline void Accumulate(float *dest, double value)
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
+class AtmosphereConstants;
+struct Vector3;
 
 // FUNCTION: 0x005CF920
-void *EC::ChunkManager::GetTreeController(int index)
+ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
 {
     if (index <= i84 && arr80 != 0)
     {
@@ -273,9 +275,9 @@ found:
 }
 
 // FUNCTION: 0x005CFB70
-void EC::ChunkManager::SetAtmosphere(void *src)
+void EC::ChunkManager::SetAtmosphere(AtmosphereConstants *src)
 {
-    liveAtmosphere.AtmosphereConstants::operator=(*static_cast<AtmosphereConstants *>(src));
+    liveAtmosphere.AtmosphereConstants::operator=(*src);
     liveAtmosphere.dirty = 1;
     reinterpret_cast<AtmosphereSky &>(liveAtmosphere).Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
 }
@@ -649,18 +651,18 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
 }
 
 // FUNCTION: 0x005D0C80
-void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
+Vector3 *EC::ChunkManager::GetRoomBoundsMin(Vector3 *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.minX);
+    outVec3->CopyXYZ(&rb.minX);
     return outVec3;
 }
 
 // FUNCTION: 0x005D0D40
-void *EC::ChunkManager::GetRoomBoundsMax(void *outVec3, int roomId)
+Vector3 *EC::ChunkManager::GetRoomBoundsMax(Vector3 *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.maxX);
+    outVec3->CopyXYZ(&rb.maxX);
     return outVec3;
 }
 
@@ -712,9 +714,9 @@ static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int 
 }
 
 // FUNCTION: 0x005D1290
-bool IAreaLayout::Load(void *name, int arg2)
+bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {
-    const ECBase::ECString &layout = *static_cast<const ECBase::ECString *>(name);
+    const ECBase::ECString &layout = *name;
     layoutName = layout;
     i70 = arg2;
     res420 = Resources::Find(layout + L".arl", DAT_00AF046C);
@@ -933,9 +935,9 @@ __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
 // FUNCTION: 0x005D1E00
-void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)
+IRoomLayout *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)
 {
-    void *room = 0;
+    IRoomLayout *room = 0;
     if (scene != 0)
     {
         Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);

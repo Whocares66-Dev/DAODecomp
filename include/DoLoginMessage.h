@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class DoLoginMessage : public Messages::Message
 {
@@ -12,7 +13,7 @@ class DoLoginMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;

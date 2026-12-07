@@ -124,6 +124,7 @@ Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+namespace Renderer { class FrameBufferResource; }
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -139,7 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -160,7 +161,7 @@ namespace SpeedTree
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize);
 
-void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
 
@@ -176,7 +177,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -397,6 +398,9 @@ enum SamplerStateValueId
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "GraphicsStructures/Morph.h"
+class IRoomLayout;
+class SceneNode;
+namespace EC { class ChunkManager; }
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(ICamera *camera, bool ownsCamera, unsigned char setOwnership)
@@ -489,8 +493,8 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    void *node = this->GetCamera();
-    void *camera = Renderer::ResolveCamera(node);
+    SceneNode *node = this->GetCamera();
+    Graphics::ICamera *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
@@ -559,9 +563,9 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 }
 
 // FUNCTION: 0x00537F70
-void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
+void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
 {
-    focusObject = (IRoomLayout *)object;
+    focusObject = object;
 }
 
 // FUNCTION: 0x00537F80
@@ -642,7 +646,7 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSiz
 
 // From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp
 // FUNCTION: 0x005380D0
-void *EC::ModelPlacementArray::GetAt(int index)
+EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
 {
     return (char *)base + index * 0x140;
 }
@@ -818,9 +822,9 @@ void Graphics::ISceneInstance::UpdatePhysics()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
 {
-    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
+    Math::CollisionOutputParameter *s = src;
     volatileWrittenFields = s->volatileWrittenFields;
     pointX = s->pointX;
     pointY = s->pointY;
@@ -993,13 +997,13 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    void *owner = layout;
+    EC::ChunkManager *owner = layout;
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
@@ -1016,7 +1020,7 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1099,7 +1103,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->dirty = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
@@ -1183,8 +1187,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    void *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? (char *)object + 4 : 0;
+    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
+    void *renderable = object ? object + 4 : 0;
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 
@@ -1425,9 +1429,9 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 }
 
 // FUNCTION: 0x0053A510
-void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, void *placement)
+void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, float *parent, void *placement)
 {
-    float *p = (float *)parent;
+    float *p = parent;
     float *q = (float *)placement;
     Math::Vector4f pos;
     pos.x = p[8];

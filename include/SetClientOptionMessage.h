@@ -1,12 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 
 class SetClientOptionMessage : public Messages::GameMessage
 {
   public:
     SetClientOptionMessage();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~SetClientOptionMessage();

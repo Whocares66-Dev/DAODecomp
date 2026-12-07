@@ -14,6 +14,8 @@
 #include "NoWinClassMacros.h"
 #include "PRCGUIShared.h"
 #include <stddef.h>
+namespace Fesl { class TxnPacket; }
+namespace Fesl { class TextListInterface; }
 
 class OfferManager;
 class ContentManager;
@@ -106,7 +108,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
     // Fesl::ConnectionListener overrides (primary vftable +0x0)
     virtual void vf00(int a, int b);
-    virtual void OnLoginSuccess(void *name); // 0x0048C040
+    virtual void OnLoginSuccess(char *name); // 0x0048C040
     virtual void vf08();
     virtual void OnAuthNotReady();              // 0x004748B0
     virtual void OnConnectionClosed();          // 0x00486830
@@ -114,21 +116,21 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf18(int error);
     virtual void OnConnectionLost(int code);                  // 0x004866D0
     virtual void OnTermsOfServiceError(int code);             // 0x00478D00
-    virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
+    virtual void OnLoginFailed(int code, int arg1, wchar_t * arg2); // 0x00480FB0
     virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
-    virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
+    virtual void OnAuthFailed(int a, int b, wchar_t * c);           // 0x004869D0
     virtual void OnLoginError(int code);                      // 0x00478DF0
     virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
     virtual void OnCountryListReceived(void *countryList); // 0x0047E560
-    virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
+    virtual void OnTermsOfServiceReceived(char *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
     virtual void vf4C(int account);
     virtual void vf50();
     virtual void vf54(int value);
     virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
-    virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
+    virtual void OnPersonaNameSuggested(Fesl::TextListInterface *a, void *b); // 0x004749F0
     virtual void vf60(int a, int b, int c);
     virtual void vf64(int a, int b, int c, int d);
     virtual ~OnlineFeatures(); // 0x0048CE60
@@ -179,17 +181,17 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     bool CanShowOnlineScreen(int scene);                    // 0x00474C20
     ECBase::ECString GetOnlineToken();                      // 0x00474CE0
     void ApplyAddInChanges(int unused);                     // 0x00474DD0
-    void SaveTermsOfService(void *text);                    // 0x00475A60
+    void SaveTermsOfService(char *text);                    // 0x00475A60
     ECBase::ECString GetFeslErrorText(int code, int count,
                                       void *entries);                 // 0x00475BF0
-    void FormatFeslResultError(void *result, int unused);             // 0x00477EB0
+    void FormatFeslResultError(Fesl::TxnPacket *result, int unused);             // 0x00477EB0
     void SetCurrentAccountName(const ECBase::ECString &name);         // 0x00477F10
     void Disconnect();                                                // 0x00478AA0
-    void OnTermsOfServiceDownloaded(void *response, int a);           // 0x00478AE0
+    void OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a);           // 0x00478AE0
     void SaveLogin();                                                 // 0x00478BB0
     void LoadSavedLogin();                                            // 0x00478C70
     void LogError(int code, int arg1, int arg2);                      // 0x00479010
-    void HandleContentInstallerComplete(void *uid, int error);        // 0x004790D0
+    void HandleContentInstallerComplete(ECBase::ECString *uid, int error);        // 0x004790D0
     static const char *GetLocaleLanguageCode();                       // 0x004791B0
     void BeginReconnect();                                            // 0x004794B0
     void ClearSavedLogin();                                           // 0x00479530
@@ -229,7 +231,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned int ImportLocalAchievementData(char *buf, int len); // 0x0047EE30
     void LoadProfileAddinList();                                 // 0x0047F160
     void LoadProfileOfferList();                                 // 0x0047F3B0
-    void OnStatisticReceived(void *result, void *userData);      // 0x0047FA60
+    void OnStatisticReceived(Fesl::TxnPacket *result, void *userData);      // 0x0047FA60
     void SendHardwareTelemetry();                                // 0x0047FF00
     unsigned char LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name,
                               unsigned char useDefault); // 0x00480440
@@ -241,10 +243,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
                                   int a2);                       // 0x00481030
     bool LoadProfile();                                          // 0x00481D30
     void Shutdown();                                             // 0x00486350
-    void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
+    void QueueGameRecord(char *first, char *second, int *value); // 0x00486640
     void InitializeOfflineAchievements();                        // 0x00486B80
-    static void __cdecl OnGameRecordCallback(void *response,
-                                             void *owner); // 0x00487730
+    static void __cdecl OnGameRecordCallback(Fesl::TxnPacket *response,
+                                             OnlineFeatures *owner); // 0x00487730
     ECBase::ECString GetResultText(int key);               // 0x004877D0
     bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
     void UnlockPendingErfSources();                        // 0x004885D0
@@ -255,7 +257,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
     bool LoadOrCreateProfile();                            // 0x0048A030
     bool SelectProfileForAccount();                        // 0x0048A770
-    bool Initialize(void *arg);                            // 0x0048AA40
+    bool Initialize(char *arg);                            // 0x0048AA40
     void Login();                                          // 0x0048B940
     void Logout();                                         // 0x0048BB70
     bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,
@@ -320,14 +322,14 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECString str6C74;                          // +0x6C74
     ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
     FeslText gameRecordBuffer;                         // +0x6CA0..+0x6CE0
-    void *p6CE0;                                       // +0x6CE0
-    void *p6CE4;                                       // +0x6CE4
+    Fesl::TxnPacket *p6CE0;                                       // +0x6CE0
+    Fesl::TxnPacket *p6CE4;                                       // +0x6CE4
     ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
     ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
     unsigned char statsEnabled;                        // +0x6D08
-    void *p6D0C;                                       // +0x6D0C
-    void *p6D10;                                       // +0x6D10
-    void *p6D14;                                       // +0x6D14
+    Fesl::TxnPacket *p6D0C;                                       // +0x6D0C
+    Fesl::TxnPacket *p6D10;                                       // +0x6D10
+    Fesl::TxnPacket *p6D14;                                       // +0x6D14
     LockerManager *lockerManager;                      // +0x6D18
     OfferManager *offerMgr;                            // +0x6D1C
     ContentManager *contentManager;                    // +0x6D20

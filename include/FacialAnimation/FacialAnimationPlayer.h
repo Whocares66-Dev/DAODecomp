@@ -126,7 +126,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     virtual ~FacialAnimationPlayer();
     virtual void GetMemoryFootprint(int *, int *);
     virtual bool SetAnimatable(void *, bool);
-    virtual bool BindBone(void *, void *, int);
+    virtual bool BindBone(ECBase::ECString *, void *, int);
     virtual bool SetPoseStore(void *);
     virtual bool UnbindBones();
     virtual bool PlayAnimation(ECBase::ECString *, ECBase::ECString *, SoundEventInstance *, int, bool); // 0x0084EEF0
@@ -134,7 +134,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     virtual bool CancelFadeOut();
     virtual bool IsPlaying();
     virtual float GetAnimDuration();
-    virtual bool SeekAnimation(void *animName, void *groupName, double time, int level);
+    virtual bool SeekAnimation(ECBase::ECString *animName, ECBase::ECString *groupName, double time, int level);
     virtual int *GetString_BC();
     OC3Ent::Face::FxActorInstance *actorInstance;
     FacialAnimationBlueprint *blueprint;

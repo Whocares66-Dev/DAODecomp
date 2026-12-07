@@ -369,7 +369,7 @@ unsigned short ReadUInt16At(unsigned char *base, int offset);
 
 namespace GraphicsStructures
 {
-void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
+void *__cdecl ReadMatrix4x4(float *out, unsigned char *base, int offset);
 
 }
 
@@ -378,7 +378,7 @@ namespace Gff4
 // FUNCTION: 0x005FE6A0
 inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
+    float *src = (float *)(static_cast<Block *>(file)->data + offset);
     float *dst = (float *)out;
     dst[0] = src[0];
     dst[1] = src[1];
@@ -752,7 +752,7 @@ void CCModule::ReleaseResources()
 
 // From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
 // FUNCTION: 0x005FF7A0
-void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defaultValue)
+Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label, float *defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -764,7 +764,7 @@ void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defau
         return out;
     }
     float *o = (float *)out;
-    float *d = (float *)defaultValue;
+    float *d = defaultValue;
     o[0] = d[0];
     o[1] = d[1];
     o[2] = d[2];
@@ -814,12 +814,12 @@ bool CCModule::ReadFromSave()
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+            arrival.position = *saveStruct.ReadVector3ById(
                 &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+            arrival.facing = *saveStruct.ReadVector3ById(
                 &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v);
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
@@ -856,11 +856,11 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void *listener, int eventId)
 {
-    void *pvVar1 = FindEventListener(eventId);
+    char *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>((char *)pvVar1 + 4)
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pvVar1 + 4)
             ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
@@ -1125,7 +1125,7 @@ int CCModule::LoadModuleIFO()
         ReadListener(this, new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
+    variableTable.ReadFromGff3((CResGFF *)this, &root, 1, false);
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
@@ -1174,13 +1174,13 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
 }
 
 // FUNCTION: 0x00602780
-void CCModule::PreloadCifResources(void *name)
+void CCModule::PreloadCifResources(ECBase::ECString *name)
 {
     ECBase::ECDynArray<ECBase::ECString> unused;
     if (EclipseGame::Get())
     {
         ECBase::ECDynArray<ECBase::ECString> names;
-        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*(ECBase::ECString *)name, 1, names);
+        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
         unsigned i = 0;
         while (i < names.size())
         {
@@ -1199,7 +1199,7 @@ void CCModule::PreloadCifResources(void *name)
             ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
-            manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
+            manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i)
             {
                 Resources r;
@@ -1226,8 +1226,8 @@ struct ReloadModelLocals
     int pad[3];
     Quaternion orientation;
     ECBase::ECDynArray<GraphicsStructures::Object *> ids;
-    void *key;
-    ReloadModelLocals(void *p) : ids((key = p, 0))
+    ECBase::ECString *key;
+    ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
     {
     }
     ~ReloadModelLocals()
@@ -1237,7 +1237,7 @@ struct ReloadModelLocals
 
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
-unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
+unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resource)
 {
     ReloadModelLocals ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
@@ -1270,14 +1270,13 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
         obj = reinterpret_cast<Graphics::IBaseObject *>(*entry);
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
-        name = *static_cast<const ECBase::ECString *>(obj->slot02());
+        name = *obj->slot02();
         if (scene)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = static_cast<Graphics::IBaseObject *>(
-            GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
-                                                                                       &g_emptyString, &g_emptyString));
+        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
+                                                                                       &g_emptyString, &g_emptyString);
         if (n)
         {
             n->SetPlace(&pos);
@@ -1339,7 +1338,7 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
         res.Release();
         res = Resources::FindNoWait(local2c, DAT_00AF0468);
     }
-    PreloadCifResources((void *)&name);
+    PreloadCifResources(&name);
 }
 
 // This call site passes the module in ECX. The shared implementation uses only
@@ -1569,7 +1568,7 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
+static __forceinline char * ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }
@@ -1956,7 +1955,7 @@ ItemPossessor *CGameObject::GetItemContainer()
     return 0;
 }
 
-unsigned char CGameObject::LoadPlacementFromStruct(void *, int)
+unsigned char CGameObject::LoadPlacementFromStruct(Gff4::StructReader *, int)
 {
     return true;
 }

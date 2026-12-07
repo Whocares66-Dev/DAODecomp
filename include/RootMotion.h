@@ -16,7 +16,7 @@ class RootMotion
   public:
     RootMotion();
     ~RootMotion();
-    void Start(void *, void *, void *, float);
+    void Start(AnimClip *, void *, void *, float);
     void Init(const Math::Vector4f *, const Vector3 *);
     void Reset();
     void SetYawScale(float);

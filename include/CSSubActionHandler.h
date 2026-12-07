@@ -9,6 +9,8 @@
 #include "CombatAnimPicker.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+struct EffectBuf;
+class AnimationPlacement;
 
 class CCObject;
 class CCCreature;
@@ -38,7 +40,7 @@ class CSSubActionHandler : public CSubActionController
     CSSubActionHandler();                                   // 0x007AB830
     virtual ~CSSubActionHandler();                          // slot 0, 0x007AB8B0 (body 0x007AAB60)
     virtual void Initialize();                              // slot 1, 0x007AB8D0
-    virtual int Execute(void *owner, SubAction *subAction); // slot 2, 0x007A7300
+    virtual int Execute(CCObject *owner, SubAction *subAction); // slot 2, 0x007A7300
 
     // sub-action type handlers
     int AimWait(SubAction *subAction, CCObject *owner); // 0x007A2410
@@ -100,13 +102,13 @@ class CSSubActionHandler : public CSubActionController
 
     // helpers
     static void __cdecl ApplyAnimationPlacement(CCCreature *creature, int ms,
-                                                void *placement); // 0x007A3370
+                                                EffectBuf *placement); // 0x007A3370
     bool ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction,
                            MovementController *controller);                                          // 0x007A50F0
     bool ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead); // 0x007A59C0
     bool ApproachTimedOut(CCCreature *creature, CDataArrays *data);                                  // 0x007A2210
     void ClampRangeFloats(CDataArrays *data);                                                        // 0x007A2270
-    int FilterMoveResult(void *creature, int result);                                                // 0x007A3190
+    int FilterMoveResult(CCCreature *creature, int result);                                                // 0x007A3190
     static int __cdecl GetInteractionAnimation(unsigned int param1, char param2, int param3, int param4,
                                                int param5); // 0x007A4BC0
     bool HasCreatureAndSubAction(CCCreature *creature,
@@ -114,13 +116,13 @@ class CSSubActionHandler : public CSubActionController
     bool HasData(CDataArrays *data, CCCreature *creature); // 0x007A2260
     static void __cdecl KeepWalkerOutOfConversation(CCCreature *__restrict creature,
                                                     float *param); // 0x007A3B90
-    bool MoveBlockedByHoldPosition(void *creature);                // 0x007A2AE0
+    bool MoveBlockedByHoldPosition(CCCreature *creature);                // 0x007A2AE0
     Vector3 *PlainApproachGoal(Vector3 *out, CCArea *area, CCCreature *creature, const Vector3 *place, float distance,
                                float minimum); // 0x007A31C0
-    int PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5, unsigned char p6,
+    int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
     static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
-                                      void *out); // 0x007A4D50
+                                      EffectBuf *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               void *clipRequest); // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
@@ -138,9 +140,9 @@ class CSSubActionHandler : public CSubActionController
     void StoreProgress(SubActionProgress *progress, SubAction *subAction,
                        int result); // 0x007A3130
     static void SyncEffectPlacement(CCObject *self, CGameEffect *effect,
-                                    void *out); // 0x007A6DA0 (__cdecl)
-    static void __cdecl ComputeClipPlacement(void *actor, void *clipRequest,
-                                             void *outPlacement); // 0x007A5A30
+                                    AnimationPlacement *out); // 0x007A6DA0 (__cdecl)
+    static void __cdecl ComputeClipPlacement(CCObject *actor, void *clipRequest,
+                                             AnimationPlacement *outPlacement); // 0x007A5A30
     int TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target,
                    bool flag); // 0x007A51F0
 

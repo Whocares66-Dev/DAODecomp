@@ -27,7 +27,7 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     }
     virtual void ReadAttributes(unsigned short **attrs);                  // 0x0050DDE0
     virtual Multithreading::SynchSafePointer<MaterialState> TakeResult(); // 0x0050EFB0
-    MaterialStateBuilderXML2(void *parser, void *device);                 // 0x0050ED30
+    MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, void *device);                 // 0x0050ED30
 
     Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
     ECBase::ECDynArray<ECBase::PoolString> lists;          // +0x0C

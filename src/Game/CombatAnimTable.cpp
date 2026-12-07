@@ -193,7 +193,7 @@ CombatAnimTable::~CombatAnimTable()
 }
 
 // FUNCTION: 0x00A3B240
-void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secondColumns, void *thirdColumns)
+void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstColumns, ECBase::ECDynArray<int> *secondColumns, ECBase::ECDynArray<int> *thirdColumns)
 {
     if (!g_rules)
         return;
@@ -202,9 +202,9 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
     if (!table)
         return;
 
-    ECBase::ECDynArray<int> *firstIds = static_cast<ECBase::ECDynArray<int> *>(firstColumns);
-    ECBase::ECDynArray<int> *secondIds = static_cast<ECBase::ECDynArray<int> *>(secondColumns);
-    ECBase::ECDynArray<int> *thirdIds = static_cast<ECBase::ECDynArray<int> *>(thirdColumns);
+    ECBase::ECDynArray<int> *firstIds = firstColumns;
+    ECBase::ECDynArray<int> *secondIds = secondColumns;
+    ECBase::ECDynArray<int> *thirdIds = thirdColumns;
 
     ComputeColumnWidths(firstIds, &firstWidths, &firstBits, table);
     ComputeColumnWidths(secondIds, &secondWidths, &secondBits, table);

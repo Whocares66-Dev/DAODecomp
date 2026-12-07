@@ -95,7 +95,7 @@ template <class T> static __forceinline T *CheckedData(ECBase::ECDynArray<T> &it
 static __forceinline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObjectInstance *material)
 {
     if (material->inst44)
-        return static_cast<Graphics::MaterialTechnique *>(material->inst44->ResolveShader());
+        return material->inst44->ResolveShader();
     if (material->semanticOverride.first)
         return material->semanticOverride.first->GetTechnique();
     return material->semantic->GetTechnique();
@@ -211,9 +211,9 @@ Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissio
 
 // From src/Rendering/0x0046F1E0_Renderer_SOSemanticOverride_ExecuteOnObject.cpp
 // FUNCTION: 0x0046F1E0
-void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
+void Renderer::SOSemanticOverride::ExecuteOnObject(Graphics::IRenderableNode *object)
 {
-    Graphics::MaterialObjectInstance *r = ((Graphics::IRenderableNode *)object)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *r = object->GetMaterialInstance();
     if (r != 0)
     {
         int slot = r->GetMaterialSerial();
@@ -264,9 +264,9 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
 // From
 // src/Rendering/0x0046F360_Renderer_SOMaterialObjectInstanceOverride_ExecuteOnObject.cpp
 // FUNCTION: 0x0046F360
-void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(void *object)
+void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(Graphics::IRenderableNode *object)
 {
-    Graphics::MaterialObjectInstance *inst = ((Graphics::IRenderableNode *)object)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *inst = object->GetMaterialInstance();
     if (this->enabled && inst != 0)
     {
         inst->SetInstanceOverride(this->instanceOverride, 1);
@@ -307,9 +307,9 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 // From
 // src/Rendering/0x0046F470_Renderer_SODistanceSort_DistanceSquaredToEye.cpp
 // FUNCTION: 0x0046F470
-float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(void *object)
+float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderableNode *object)
 {
-    Graphics::IRenderableNode *r = (Graphics::IRenderableNode *)object;
+    Graphics::IRenderableNode *r = object;
     float *t = r->GetWorldMatrix();
     __declspec(align(16)) Vector3 pos;
     pos.x = t[3];
@@ -416,9 +416,9 @@ Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation((voi
 // From
 // src/Rendering/0x0046F630_Renderer_SOSMResetInvisibles_ExecuteOnObject.cpp
 // FUNCTION: 0x0046F630
-void Renderer::SOSMResetInvisibles::ExecuteOnObject(void *object)
+void Renderer::SOSMResetInvisibles::ExecuteOnObject(Graphics::IRenderableNode *object)
 {
-    Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)object;
+    Graphics::IRenderableNode *node = object;
     unsigned oldFlags = node->flags;
     node->flags = oldFlags & 0xfffeffff;
     if (node->flags != oldFlags)
@@ -472,15 +472,15 @@ int Renderer::SSFBEffectsEnabled::vf08()
 }
 
 // FUNCTION: 0x0046F6D0
-void *Graphics::MaterialObjectInstance::ResolveShader()
+Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 {
     MaterialObjectInstance *p = this;
     while (AdvanceShaderInstance(p))
     {
     }
     if (p->semanticOverride.first)
-        return (void *)p->semanticOverride.first->GetTechnique();
-    return (void *)p->semantic->GetTechnique();
+        return p->semanticOverride.first->GetTechnique();
+    return p->semantic->GetTechnique();
 }
 
 // From
@@ -529,8 +529,8 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 {
     Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
     Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
-    void *pvVar1;
-    void *pvVar2;
+    Graphics::MaterialTechnique *pvVar1;
+    Graphics::MaterialTechnique *pvVar2;
     Graphics::MaterialSemantic *s;
     if (x->inst44 != 0)
     {
@@ -543,7 +543,7 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
         {
             s = x->semantic;
         }
-        pvVar1 = (void *)s->GetTechnique();
+        pvVar1 = s->GetTechnique();
     }
     if (y->inst44 != 0)
     {
@@ -556,7 +556,7 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
         {
             s = y->semantic;
         }
-        pvVar2 = (void *)s->GetTechnique();
+        pvVar2 = s->GetTechnique();
     }
     int d = (int)pvVar1 - (int)pvVar2;
     if (d == 0)
@@ -574,15 +574,15 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 }
 
 // FUNCTION: 0x00470920
-bool Renderer::SubmissionStage::AcceptsNode(void *item)
+bool Renderer::SubmissionStage::AcceptsNode(Graphics::IRenderableNode *item)
 {
-    if (static_cast<Graphics::IRenderableNode *>(item)->GetMaterialInstance())
+    if (item->GetMaterialInstance())
     {
         IAffinityDirective **first = CheckedData(items0);
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            if (first[i]->Matches(static_cast<Graphics::IRenderableNode *>(item)))
+            if (first[i]->Matches(item))
                 return true;
         }
     }
@@ -640,7 +640,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
         preOps[i]->Execute(list);
 
     {
-        void *material;
+        Graphics::MaterialSemantic *material;
         if (reinterpret_cast<SubmissionClass *>(this)->GetFirstObjectMaterial(&material))
         {
             for (unsigned int i = 0; i < objCount; ++i)
@@ -650,7 +650,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             Graphics::MaterialPass **passes = 0;
             if (material != 0)
             {
-                Graphics::MaterialTechnique *tech = static_cast<Graphics::MaterialSemantic *>(material)->GetTechnique();
+                Graphics::MaterialTechnique *tech = material->GetTechnique();
                 ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
                 Graphics::MaterialPass **p = CheckedData(*passList);
                 passes = p;
@@ -730,7 +730,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
                 material = node->GetMaterialInstance();
                 if (material->inst44)
                 {
-                    nextTechnique = static_cast<MaterialTechnique *>(material->inst44->ResolveShader());
+                    nextTechnique = material->inst44->ResolveShader();
                     goto checkBatch;
                 }
             }
@@ -881,9 +881,9 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
 }
 
 // FUNCTION: 0x00471670
-bool Renderer::SubmissionStage::RemoveNode(void *item)
+bool Renderer::SubmissionStage::RemoveNode(Graphics::IRenderableNode *item)
 {
-    Graphics::IRenderableNode *const &node = reinterpret_cast<Graphics::IRenderableNode *const &>(item);
+    Graphics::IRenderableNode *const &node = item;
     if (items10.VectorContains(node))
     {
         items10.RemoveValue(node);
@@ -1247,7 +1247,7 @@ void Renderer::ISubmissionOperation::Execute(void *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Renderer::ISubmissionOperation::ExecuteOnObject(void *)
+void Renderer::ISubmissionOperation::ExecuteOnObject(Graphics::IRenderableNode *)
 {
 }
 

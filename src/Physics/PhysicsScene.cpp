@@ -65,6 +65,8 @@
 #include "Gff4/StructReader.h"
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
+class NxMaterial;
+#include <vector>
 
 namespace Physics
 {
@@ -188,7 +190,7 @@ NxVec3 __cdecl ToNxVec3(const float *src);
 
 Vector3f __cdecl ToNxVec3(const NxVec3 &v);
 
-void *__cdecl ToNxQuat(void *out, void *in);
+NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 } // namespace Physics
 
@@ -662,11 +664,11 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
 }
 
 // FUNCTION: 0x00822070
-Physics::RaycastReportAll::RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude,
+Physics::RaycastReportAll::RaycastReportAll(std::vector<Math::CollisionOutputParameter> *hits, float distance, unsigned include, unsigned exclude,
                                             const NxRay *segmentRay, bool edgeAngle)
 {
     maxDistance = distance;
-    results = static_cast<std::vector<Math::CollisionOutputParameter> *>(hits);
+    results = hits;
     includeMask = include;
     excludeMask = exclude;
     hitOwner = 0;
@@ -1711,7 +1713,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
 }
 
 // FUNCTION: 0x00829B30
-void Physics::PhysicsScene::ReleaseMaterialAndPrototype(void *name)
+void Physics::PhysicsScene::ReleaseMaterialAndPrototype(NxMaterial *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -1722,11 +1724,11 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(void *name)
     name = scene->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    nxScene->releaseMaterial(*(NxMaterial *)name);
+    nxScene->releaseMaterial(*name);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
     names.erase(*key);
-    materials.RemoveValue((NxMaterial *&)name);
+    materials.RemoveValue(name);
     EraseAndDeleteMaterialRecord(&prototypesByIndex, &handle, handle);
 }
 
@@ -1823,10 +1825,10 @@ void Physics::PhysicsScene::ProcessQueuedControllerReleases()
         ::NxController *c = static_cast<PhysicsControllerBox *>(*cur)->GetNxBoxController();
         if (c != 0)
         {
-            void *p = c->getUserData();
+            ControllerHitReportBlock *p = c->getUserData();
             if (p != 0)
             {
-                delete static_cast<ControllerHitReportBlock *>(p);
+                delete p;
             }
             controllerManager->releaseController(*c);
         }
@@ -2178,16 +2180,16 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(ECBase::ECString *arg)
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(arg);
     return static_cast<void *>(found->GetPhysicsActor());
 }
 
 // FUNCTION: 0x0082B990
-bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
+bool Physics::PhysicsScene::LoadStaticPhysics(char *data, bool flag)
 {
-    char *cur = (char *)data;
+    char *cur = data;
     bool result = false;
     if (cur != 0)
     {
@@ -2735,7 +2737,7 @@ inline void Physics::PhysicsScene::Step()
 }
 
 // FUNCTION: 0x0082D800
-void Physics::PhysicsScene::ReleaseMaterial(void *name)
+void Physics::PhysicsScene::ReleaseMaterial(NxMaterial *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -2745,11 +2747,11 @@ void Physics::PhysicsScene::ReleaseMaterial(void *name)
     name = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    nxScene->releaseMaterial(*(NxMaterial *)name);
+    nxScene->releaseMaterial(*name);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
     m.erase(*key);
-    materials.RemoveValue((NxMaterial *&)name);
+    materials.RemoveValue(name);
     prototypesByIndex.erase(handle);
 }
 
@@ -2870,7 +2872,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
     {
         Multithreading::ScopedLock lock;
         NxRay ray;
-        __forceinline Locals(void *m) : lock(m, false)
+        __forceinline Locals(Multithreading::Mutex *m) : lock(m, false)
         {
         }
     };
@@ -2931,7 +2933,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
 }
 
 // FUNCTION: 0x0082E1C0
-bool Physics::PhysicsScene::RaycastClosestSegmentMasked(void *out, const float *start, const float *end, unsigned mask,
+bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const float *start, const float *end, unsigned mask,
                                                         unsigned filter, bool masked)
 {
     Multithreading::ScopedLock lock(&mutex, false);
@@ -2979,7 +2981,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(void *out, const float *
 }
 
 // FUNCTION: 0x0082E420
-void Physics::PhysicsScene::RaycastAllSegment(void *hits, const float *origin, const float *end, unsigned mask, int p5,
+void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *end, unsigned mask, int p5,
                                               bool p6)
 {
     const float *b = end;
@@ -3024,7 +3026,7 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         NxGroupsMask mask;
         Multithreading::ScopedLock lock;
         NxRay ray;
-        __forceinline Locals(void *mutex) : lock(mutex, false)
+        __forceinline Locals(Multithreading::Mutex *mutex) : lock(mutex, false)
         {
         }
     };
@@ -3072,7 +3074,7 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
 }
 
 // FUNCTION: 0x0082E830
-void Physics::PhysicsScene::RaycastAllRay(void *hits, const float *origin, const float *dir, unsigned mask, int p5)
+void Physics::PhysicsScene::RaycastAllRay(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *dir, unsigned mask, int p5)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -3091,14 +3093,14 @@ void Physics::PhysicsScene::RaycastAllRay(void *hits, const float *origin, const
 }
 
 // FUNCTION: 0x0082E980
-bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, float radius, unsigned mask,
-                                          void *filterArg)
+bool Physics::PhysicsScene::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, const float *center, float radius, unsigned mask,
+                                          std::vector<unsigned int> *filterArg)
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> *hits =
-        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr);
+        hitsPtr;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    PhysicsEntityReport<NxShape *> report(filterArg);
     NxSphere sphere(ToNxVec3(center), radius);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -3140,10 +3142,10 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
 
 // FUNCTION: 0x0082EC20
 bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Ptr, float radius, unsigned mask,
-                                           void *hitsPtr, void *filterArg)
+                                           ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, std::vector<unsigned int> *filterArg)
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> *hits =
-        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr);
+        hitsPtr;
     NxGroupsMask filter;
     int n;
     NxShape **begin;
@@ -3151,7 +3153,7 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
     int count = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    PhysicsEntityReport<NxShape *> report(filterArg);
     NxCapsule capsule(NxSegment(ToNxVec3(p0Ptr), ToNxVec3(p1Ptr)), radius);
     filter.bits0 = mask;
     filter.bits1 = 0;
@@ -3206,14 +3208,14 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
 }
 
 // FUNCTION: 0x0082F0D0
-bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const float *p1Ptr, float height, float width,
-                                       unsigned mask, void *filterArg)
+bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, const float *p0Ptr, const float *p1Ptr, float height, float width,
+                                       unsigned mask, std::vector<unsigned int> *filterArg)
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> *hits =
-        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr);
+        hitsPtr;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    PhysicsEntityReport<NxShape *> report(filterArg);
     const Math::Vector4f &p0 = AsVec4(p0Ptr);
     const Math::Vector4f &p1 = AsVec4(p1Ptr);
     struct __declspec(align(16)) DirVec : ::Vector3
@@ -3238,7 +3240,7 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*static_cast<NxQuat *>(ToNxQuat(&q, &orientation)));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
@@ -3278,12 +3280,12 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
 }
 
 // FUNCTION: 0x0082F600
-bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, const float *endPtr, float radius,
-                                         unsigned mask, void *filterArg)
+bool Physics::PhysicsScene::SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, const float *startPtr, const float *endPtr, float radius,
+                                         unsigned mask, std::vector<unsigned int> *filterArg)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    PhysicsEntityReport<NxSweepQueryHit> report(filterArg);
     const Math::Vector4f &start = AsVec4(startPtr);
     const Math::Vector4f &end = AsVec4(endPtr);
     NxCapsule capsule(NxSegment(ToNxVec3(&start.x), ToNxVec3(&SweepCapsuleTop(start, Math::Vector4f()).x)), radius);
@@ -3327,11 +3329,11 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
             e.writtenFields |= 16;
             e.roomId = GetActorRoomId(actor);
             e.soundMaterial = GetActorSoundMaterial(actor);
-            static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
+            hitsPtr->push_back(e);
         }
         ++begin;
     }
-    return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
+    return hitsPtr->InlineSize() > 0;
 }
 
 float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
@@ -3341,12 +3343,12 @@ int Physics::PhysicsScene::s_maxIterations = 1;
 bool Physics::PhysicsScene::s_accumulateTimeSteps;
 
 // FUNCTION: 0x0082FA20
-bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,
-                                     float width, unsigned mask, void *filterArg)
+bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hitsPtr, const float *startPtr, const float *endPtr, float height,
+                                     float width, unsigned mask, std::vector<unsigned int> *filterArg)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    PhysicsEntityReport<NxSweepQueryHit> report(filterArg);
     const Math::Vector4f &start = AsVec4(startPtr);
     const Math::Vector4f &end = AsVec4(endPtr);
     Math::Vector4f extents(width, width, height * 0.5f);
@@ -3364,7 +3366,7 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*static_cast<NxQuat *>(ToNxQuat(&q, &orientation)));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
@@ -3403,11 +3405,11 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
             e.writtenFields |= 16;
             e.roomId = GetActorRoomId(actor);
             e.soundMaterial = GetActorSoundMaterial(actor);
-            static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
+            hitsPtr->push_back(e);
         }
         ++begin;
     }
-    return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
+    return hitsPtr->InlineSize() > 0;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

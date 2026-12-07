@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include <xstring>
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class PrintToLogWindowMessage : public GUIMessage
@@ -9,7 +10,7 @@ class PrintToLogWindowMessage : public GUIMessage
   public:
     PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType, bool flag);
     PrintToLogWindowMessage(const PrintToLogWindowMessage &other);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~PrintToLogWindowMessage();

@@ -5,6 +5,7 @@
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include <stddef.h>
+namespace Graphics { class IndexRenderStream; }
 class VertexDeclaration;
 namespace D3DDriver
 {
@@ -30,13 +31,13 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
         minVertexIndex = index;
     } // override slot 10, 0x0089AFA0
     virtual int GetResourceContext(); // override slot 11, 0x004FE900
-    virtual void SetIndexStream(void *stream)
+    virtual void SetIndexStream(Graphics::IndexRenderStream *stream)
     {
-        indexStream = (Graphics::IndexRenderStream *)stream;
+        indexStream = stream;
     } // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
-                      unsigned a5); // override slot 15, 0x00870DE0 (a5: an index
+                      Graphics::IndexRenderStream * a5); // override slot 15, 0x00870DE0 (a5: an index
                                     // stream overriding +0x6C, or 0)
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // IMemoryFootprint slot 1 (table at +4), 0x00870F00

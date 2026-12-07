@@ -43,7 +43,7 @@ void M2DA::ClearCounts()
 
 // From src/Resources/0x004EBB70_C2DASource_GetStringByRowIndex.cpp
 // FUNCTION: 0x004EBB70
-bool C2DASource::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool C2DASource::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -55,12 +55,12 @@ bool C2DASource::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnH
 
 // From src/Resources/0x004EBBB0_C2DASource_GetFloatByRowIndex.cpp
 // FUNCTION: 0x004EBBB0
-bool C2DASource::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool C2DASource::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
     {
-        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
+        return GetFloatByIndices(rowIndex, columnIndex, out);
     }
     return false;
 }
@@ -92,7 +92,7 @@ bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 namespace Gff4
 {
 // FUNCTION: 0x004EBCA0
-ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
+ECBase::ECString __cdecl ReadStringAt(unsigned int *base, unsigned int offset)
 {
     const wchar_t *s;
     if (offset != 0xffffffff)
@@ -115,15 +115,15 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
 
 namespace Gff4
 {
-unsigned int ReadDwordAt(void *base, unsigned int offset);
+unsigned int ReadDwordAt(char *base, unsigned int offset);
 
 }
 
 // FUNCTION: 0x004EBCF0
-unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
+unsigned int Gff4::ReadDwordAt(char *base, unsigned int offset)
 {
     unsigned int v;
-    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
+    memcpy(&v, base + offset, sizeof(v));
     return v;
 }
 
@@ -131,7 +131,7 @@ namespace Gff4
 {
 // From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
 // FUNCTION: 0x004EBD00
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
+ECBase::ECString __cdecl ReadWString(unsigned int *base, int fieldOffset)
 {
     return ReadStringAt(base, *reinterpret_cast<unsigned int *>(static_cast<char *>(base) + fieldOffset));
 }
@@ -140,19 +140,19 @@ ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 namespace Gff4
 {
 // FUNCTION: 0x004EBD30
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset)
+__declspec(noinline) float ReadFloat(char *base, int fieldOffset)
 {
-    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
+    return *(float *)(base + fieldOffset);
 }
 
-unsigned char ReadByte(void *base, int fieldOffset);
+unsigned char ReadByte(unsigned char *base, int fieldOffset);
 
 } // namespace Gff4
 
 // FUNCTION: 0x004EBD40
-unsigned char Gff4::ReadByte(void *base, int fieldOffset)
+unsigned char Gff4::ReadByte(unsigned char *base, int fieldOffset)
 {
-    return static_cast<const unsigned char *>(base)[fieldOffset];
+    return base[fieldOffset];
 }
 
 // The out-of-line copy of C2DASource's inline destructor: the unwind funclets
@@ -162,7 +162,7 @@ unsigned char Gff4::ReadByte(void *base, int fieldOffset)
 
 // From src/Resources/0x004EBD80_M2DA_GetStringByRowId.cpp
 // FUNCTION: 0x004EBD80
-bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, void *outWString)
+bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *outWString)
 {
     if (FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
         return GetStringByIndices(rowId, columnHash, outWString);
@@ -330,13 +330,13 @@ int M2DA::FindRow(int rowId)
 
 // From src/Resources/0x004EC250_M2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004EC250
-bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void *outWString)
+bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *outWString)
 {
     if (!rowReaders.empty() && rowIndex < (int)rowReaders.size())
     {
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
-            *(ECBase::ECString *)outWString = (*rowReaders.At(rowIndex))
+            *outWString = (*rowReaders.At(rowIndex))
                                                   .ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
             return true;
         }
@@ -546,11 +546,11 @@ M2DA::~M2DA()
 
 // From src/Resources/0x004ECB60_M2DA_AddPart.cpp
 // FUNCTION: 0x004ECB60
-bool M2DA::AddPart(void *g2da, bool reserveRows)
+bool M2DA::AddPart(C2DASource *g2da, bool reserveRows)
 {
     if (g2da != 0)
     {
-        if (((C2DASource *)g2da)->Load())
+        if (g2da->Load())
         {
             if (reserveRows)
             {
@@ -565,9 +565,9 @@ bool M2DA::AddPart(void *g2da, bool reserveRows)
 
 // From src/Resources/0x004ECBB0_M2DA_AddPartFromResource.cpp
 // FUNCTION: 0x004ECBB0
-bool M2DA::AddPartFromResource(void *resource, bool reserveRows)
+bool M2DA::AddPartFromResource(ECBase::ECString *resource, bool reserveRows)
 {
-    ECBase::ECString *name = (ECBase::ECString *)resource;
+    ECBase::ECString *name = resource;
     unsigned int length = name->size();
     if (length != 0)
     {
@@ -660,7 +660,7 @@ bool M2DA::Load()
 }
 
 // Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
-bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -670,12 +670,12 @@ bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, v
     return false;
 }
 
-bool M2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+bool M2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
     {
-        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
+        return GetFloatByIndices(rowIndex, columnIndex, out);
     }
     return false;
 }

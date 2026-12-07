@@ -391,15 +391,15 @@ int GraphicsStructures::XMLToGff4Converter::ParseExportControllerType(ECBase::EC
 }
 
 // FUNCTION: 0x00596AA0
-int GraphicsStructures::XMLToGff4Converter::ParseEmitterType(void *name)
+int GraphicsStructures::XMLToGff4Converter::ParseEmitterType(ECBase::ECString *name)
 {
-    return ((ECBase::ECString *)name)->EqualsNoCase(L"Explosion") != 0;
+    return name->EqualsNoCase(L"Explosion") != 0;
 }
 
 // FUNCTION: 0x00596AC0
-unsigned char GraphicsStructures::XMLToGff4Converter::ParseFlipbookType(void *name)
+unsigned char GraphicsStructures::XMLToGff4Converter::ParseFlipbookType(ECBase::ECString *name)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     unsigned char r = 0;
     if (s->EqualsNoCase(L"ContactSheet"))
     {
@@ -413,9 +413,9 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ParseFlipbookType(void *na
 }
 
 // FUNCTION: 0x00596B00
-int GraphicsStructures::XMLToGff4Converter::ParseOrientationBehavior(void *name)
+int GraphicsStructures::XMLToGff4Converter::ParseOrientationBehavior(ECBase::ECString *name)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     if (s->EqualsNoCase(L"None"))
         return 0;
     if (s->EqualsNoCase(L"BillboardToEmitterZ"))
@@ -428,9 +428,9 @@ int GraphicsStructures::XMLToGff4Converter::ParseOrientationBehavior(void *name)
 }
 
 // FUNCTION: 0x00596B80
-int GraphicsStructures::XMLToGff4Converter::ParseParticleInheritance(void *name)
+int GraphicsStructures::XMLToGff4Converter::ParseParticleInheritance(ECBase::ECString *name)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     if (s->EqualsNoCase(L"None"))
         return 0;
     if (s->EqualsNoCase(L"InheritFromEmitter"))
@@ -517,9 +517,9 @@ int GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typ
 }
 
 // FUNCTION: 0x00596DF0
-int GraphicsStructures::XMLToGff4Converter::ParseClothAttachmentType(void *typeName)
+int GraphicsStructures::XMLToGff4Converter::ParseClothAttachmentType(ECBase::ECString *typeName)
 {
-    ECBase::ECString *s = (ECBase::ECString *)typeName;
+    ECBase::ECString *s = typeName;
     if (s->EqualsNoCase(L"CollidingShapes"))
     {
         return 1;
@@ -1066,13 +1066,13 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
 }
 
 // FUNCTION: 0x005996E0
-Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(void *vertexList, void *indexList,
+Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(std::vector<float> *vertexList, std::vector<unsigned int> *indexList,
                                                                                 bool convex, int heightFieldAxis,
                                                                                 float heightFieldExtent)
 {
     using namespace Physics;
-    std::vector<float> *vertices = static_cast<std::vector<float> *>(vertexList);
-    std::vector<unsigned> *indices = static_cast<std::vector<unsigned> *>(indexList);
+    std::vector<float> *vertices = vertexList;
+    std::vector<unsigned> *indices = indexList;
     MemoryStream *stream = new MemoryStream;
     if (!stream)
         return 0;
@@ -1917,7 +1917,7 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
 }
 
 // FUNCTION: 0x0059DD60
-void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLData(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     StreamData *stream = ReadXMLStreamData(node);
     if (stream != 0)
@@ -1925,7 +1925,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
         PopNodeType();
         if (GetCurrentNodeType() == 10)
         {
-            StoreSpawnVolumeData(stream, static_cast<Gff4::FlatRef *>(out));
+            StoreSpawnVolumeData(stream, out);
             delete stream;
         }
         else

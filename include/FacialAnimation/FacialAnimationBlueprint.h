@@ -22,7 +22,7 @@ class FacialAnimationBlueprint : public IFacialAnimationBlueprint
   public:
     virtual ~FacialAnimationBlueprint();               // 0x0084D720
     virtual void GetMemoryFootprint(int *, int *);     // 0x0084D660
-    virtual int GetBoneIndex(void *);                  // 0x0084D6D0
+    virtual int GetBoneIndex(ECBase::ECString *);                  // 0x0084D6D0
     virtual unsigned int vf0C();                       // 0x0041F060
     FacialAnimationBlueprint(OC3Ent::Face::FxActor *); // 0x0084D4F0
 

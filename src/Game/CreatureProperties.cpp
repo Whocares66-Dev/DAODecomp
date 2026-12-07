@@ -136,7 +136,7 @@ void CreatureProperty::SetModifier(float)
 
 // From src/Game/0x00795990_CreaturePropertyAttribute_Clone.cpp
 // FUNCTION: 0x00795990
-void *CreaturePropertyAttribute::Clone(void *owner)
+CreatureProperty *CreaturePropertyAttribute::Clone(CreatureProperties *owner)
 {
     return new CreaturePropertyAttribute(this, owner);
 }
@@ -177,7 +177,7 @@ int CreaturePropertyAttribute::GetSaveStructType()
 
 // From src/Game/0x00795A60_CreaturePropertyDerived_CreaturePropertyDerived.cpp
 // FUNCTION: 0x00795A60
-CreaturePropertyDerived::CreaturePropertyDerived(void *container, int engineLink)
+CreaturePropertyDerived::CreaturePropertyDerived(CreatureProperties *container, int engineLink)
     : CreatureProperty(), DerivedFunctionality(container, engineLink)
 {
 }
@@ -277,9 +277,9 @@ struct CreaturePropertySaveElem
 };
 
 // FUNCTION: 0x00795E30
-void CreatureProperties::Load(void *saveStructPtr, bool isHero)
+void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
 {
-    Gff4::BlockRef *saveStruct = static_cast<Gff4::BlockRef *>(saveStructPtr);
+    Gff4::BlockRef *saveStruct = saveStructPtr;
     unsigned int count;
     struct Locals
     {
@@ -389,14 +389,14 @@ void CreatureProperties::CloneDefaultProperties()
     ReserveIfAboveSize(s_defaultProperties.size());
     for (unsigned int i = 0; i < s_defaultProperties.size(); ++i)
     {
-        push_back(static_cast<CreatureProperty *>((*s_defaultProperties.GetOrDefault(i))->Clone(this)));
+        push_back((*s_defaultProperties.GetOrDefault(i))->Clone(this));
     }
 }
 
 // From src/Game/0x00796230_CreatureProperty_Create.cpp
 // FUNCTION: 0x00796230
 CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, ECBase::ECString *a2,
-                                           std::vector<CreatureProperty *> *a3, void *container, int engineLink)
+                                           std::vector<CreatureProperty *> *a3, CreatureProperties *container, int engineLink)
 {
     CreatureProperty *obj;
     ECBase::ECString upper = a1->ToUpperAscii();
@@ -571,10 +571,10 @@ CreatureProperties::CreatureProperties()
 }
 
 // FUNCTION: 0x00796B50
-void CreatureProperties::RegisterSaveStructs(void *templ, void *registry)
+void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
-    Gff4::Template *saveTemplate = static_cast<Gff4::Template *>(templ);
-    Gff4::RootedFile *file = static_cast<Gff4::RootedFile *>(registry);
+    Gff4::Template *saveTemplate = templ;
+    Gff4::RootedFile *file = registry;
     Gff4::Template simple(0x4c504d53);
     CreaturePropertySimple::DefineSaveStruct(&simple, file);
     CreaturePropertySimple::s_saveTemplate = file->AddTemplate(&simple);
@@ -699,9 +699,9 @@ void CreatureProperties::DeleteHeroicStatList()
 }
 
 // FUNCTION: 0x00797000
-void CreatureProperties::WriteToSave(void *saveStruct, bool isHero)
+void CreatureProperties::WriteToSave(Gff4::BlockRef *saveStruct, bool isHero)
 {
-    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *blk = saveStruct;
     Gff4::BlockRef local;
     blk->GetGenericListField(&local, Gff4::FieldId::SavegameStatList);
     WriteToSaveList(&local, this);

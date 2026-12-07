@@ -7,7 +7,7 @@
 class GRendererNode
 {
   public:
-    int pPrev;            // +0x0
+    GRendererNode * pPrev;            // +0x0
     GRendererNode *pNext; // +0x4
 
     GRendererNode()
@@ -17,8 +17,8 @@ class GRendererNode
     GRendererNode(GRendererNode *proot)
     {
         pNext = proot->pNext;
-        pPrev = reinterpret_cast<int>(proot);
-        proot->pNext->pPrev = reinterpret_cast<int>(this);
+        pPrev = proot;
+        proot->pNext->pPrev = this;
         proot->pNext = this;
     }
 };

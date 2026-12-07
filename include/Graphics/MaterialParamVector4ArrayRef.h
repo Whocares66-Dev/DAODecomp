@@ -2,6 +2,7 @@
 #include "Graphics/MaterialParamRef.h"
 #include "Graphics/MaterialParam.h"
 #include "Graphics/IMemoryFootprint.h"
+namespace ECBase { class ECString; }
 
 namespace Graphics
 {
@@ -12,9 +13,9 @@ class MaterialParamVector4ArrayRef : public Graphics::MaterialParamRef
     virtual int GetType();                                       /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned int size,
                           void *block); // override slot 8, matched, 0x00510090
-    MaterialParamVector4ArrayRef(const void *name) : MaterialParamRef(name)
+    MaterialParamVector4ArrayRef(const ECBase::ECString *name) : MaterialParamRef(name)
     {
     }
-    static void *Create(const void *name);
+    static void *Create(const ECBase::ECString *name);
 };
 } // namespace Graphics

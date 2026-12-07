@@ -109,10 +109,10 @@ void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
 }
 
 // FUNCTION: 0x004E2A10
-bool ECFileAccess::JPGFileAccess::ReadExifSoftwareTag(void *p, unsigned int a, unsigned int b)
+bool ECFileAccess::JPGFileAccess::ReadExifSoftwareTag(char *p, unsigned int a, unsigned int b)
 {
     isDragonAgeImage = 0;
-    if (memcmp(reinterpret_cast<char *>(p) + a, "Dragon Age: Origins", b) == 0)
+    if (memcmp(p + a, "Dragon Age: Origins", b) == 0)
         isDragonAgeImage = 1;
     return isDragonAgeImage;
 }
@@ -292,24 +292,24 @@ void ECFileAccess::JPGFileAccess::ParseScreenshotInfo(ECBase::ECString *text)
 }
 
 // FUNCTION: 0x004E34C0
-bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(void *p, unsigned int a, unsigned int b)
+bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(char *p, unsigned int a, unsigned int b)
 {
-    char *src = (char *)p + a;
+    char *src = p + a;
     if (strcmp(src, "UNICODE") != 0)
         return false;
     unsigned int offset = a + b;
-    unsigned short saved = *(unsigned short *)(reinterpret_cast<char *>(p) + offset);
-    *(unsigned short *)(reinterpret_cast<char *>(p) + offset) = 0;
+    unsigned short saved = *(unsigned short *)(p + offset);
+    *(unsigned short *)(p + offset) = 0;
     ECBase::ECString s((wchar_t *)(src + 8));
-    *(unsigned short *)(reinterpret_cast<char *>(p) + offset) = saved;
+    *(unsigned short *)(p + offset) = saved;
     ParseScreenshotInfo(&s);
     return true;
 }
 
 // FUNCTION: 0x004E3590
-bool ECFileAccess::JPGFileAccess::ReadExifIfd(void *p, int offset)
+bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
 {
-    char *base = (char *)p;
+    char *base = p;
     bool ok = true;
     unsigned short raw = *(unsigned short *)(base + offset);
     unsigned char *entry = (unsigned char *)(base + offset + 2);
@@ -375,10 +375,10 @@ bool ECFileAccess::JPGFileAccess::ReadExif()
 }
 
 // FUNCTION: 0x004E3700
-ECFileAccess::JPGFileAccess::JPGFileAccess(void *path, void *b, void *c, void *d)
-    : FileAccess(*(ECBase::ECString *)path, (unsigned int)b, (unsigned int)c, (int)d), isDragonAgeImage(0),
+ECFileAccess::JPGFileAccess::JPGFileAccess(ECBase::ECString *path, void *b, void *c, void *d)
+    : FileAccess(*path, (unsigned int)b, (unsigned int)c, (int)d), isDragonAgeImage(0),
       imageText(ECBase::ECString())
 {
-    name = *(ECBase::ECString *)path;
+    name = *path;
     ReadExif();
 }

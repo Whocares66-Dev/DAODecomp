@@ -184,11 +184,11 @@ void NameRegistry::FreeTables()
     }
     if (p4 != 0)
     {
-        delete[] (Slot *)p4;
+        delete[] p4;
     }
     if (p14a8 != 0)
     {
-        delete[] (Slot *)p14a8;
+        delete[] p14a8;
         p14a8 = 0;
     }
     if (p14ac != 0)

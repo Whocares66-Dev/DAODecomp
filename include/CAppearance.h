@@ -8,6 +8,7 @@
 #include "VC8StringOperations.h"
 #include <vector>
 #include <stddef.h>
+namespace Gff4 { class BlockRef; }
 
 namespace ECBase
 {
@@ -24,9 +25,9 @@ class __declspec(align(16)) CAppearance
   public:
     CAppearance();                                     // 0x0074A440
     virtual ~CAppearance();                            // slot 0, 0x00749CB0 (body 0x00749C30)
-    virtual int ReadFields(void *a, void *b, void *c); // slot 1, 0x00748E60
-    virtual int LoadFromStruct(void *saveStruct);      // slot 2
-    virtual void SaveToStruct(void *saveStruct);       // slot 3, 0x00748E90
+    virtual int ReadFields(CResGFF *a, unsigned int *b, void *c); // slot 1, 0x00748E60
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);      // slot 2
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct);       // slot 3, 0x00748E90
 
     void ApplySkinTintToParts(TintBlock tint,
                               ECBase::ECDynArray<TintBlock> *parts); // 0x007494D0
@@ -66,14 +67,14 @@ class __declspec(align(16)) CAppearance
     bool IsChestClothing() const;                       // 0x007480B0
     bool IsChestMassiveNoBoots() const;                 // 0x007480C0
     int IsDifferentFrom(CAppearance *other);            // 0x00747EF0
-    bool LoadBodyTint(void *dest);                      // 0x00749B80
-    bool LoadEyeTint(void *dest);                       // 0x00749BA0
+    bool LoadBodyTint(TintBlock *dest);                      // 0x00749B80
+    bool LoadEyeTint(TintBlock *dest);                       // 0x00749BA0
     static bool __cdecl LoadFromCreatureTemplate(CAppearance *appearance,
-                                                 void *resref);                                 // 0x006A4F00
-    bool LoadHairTint(void *dest);                                                              // 0x00749BC0
-    bool LoadSkinTint(void *dest);                                                              // 0x00749B40
-    bool LoadSlotTints(void *record, unsigned int slot);                                        // 0x00749BE0
-    bool LoadTattooTint(void *dest);                                                            // 0x00749B60
+                                                 ECBase::ECString *resref);                                 // 0x006A4F00
+    bool LoadHairTint(TintBlock *dest);                                                              // 0x00749BC0
+    bool LoadSkinTint(TintBlock *dest);                                                              // 0x00749B40
+    bool LoadSlotTints(TintBlock *record, unsigned int slot);                                        // 0x00749BE0
+    bool LoadTattooTint(TintBlock *dest);                                                            // 0x00749B60
     static void *__cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
     ECBase::ECString PartModelName(unsigned int part, int head,
                                    bool useDefault); // 0x0074AB40
@@ -115,19 +116,19 @@ class __declspec(align(16)) CAppearance
     void SetRadius(float r);                         // 0x007484A0
     void SetSlotBaseItem(unsigned char slot,
                          unsigned short baseItem);                  // 0x00747D10
-    void SetSlotFromItem(unsigned int inv_slot, const void *item_); // 0x00748DA0
+    void SetSlotFromItem(unsigned int inv_slot, const CCItem *item_); // 0x00748DA0
     void SetSlotGore(unsigned char slot, float value);              // 0x00747E50
     void SetSlotHeraldry(unsigned char slot, unsigned char value);  // 0x00747D90
     void SetSlotMaterialType(unsigned char slot, int value);        // 0x00747DD0
     void SetSlotTintOverride(unsigned char slot, int value);        // 0x00747E10
     void SetSlotVariation(unsigned char slot,
                           unsigned char variation); // 0x00747D50
-    static bool __cdecl SetupHeadParts(void *appearance,
+    static bool __cdecl SetupHeadParts(CAppearance *appearance,
                                        AnimBase *sink);                   // 0x006BFCD0
     void SizeFromAprBase(unsigned short type);                            // 0x00748A40
     static unsigned char SlotOfInventorySlot(unsigned int inventorySlot); // 0x007480D0
-    static void __cdecl UpdateHeadPartVisibility(void *appearance,
-                                                 void *model); // 0x006A6B90
+    static void __cdecl UpdateHeadPartVisibility(CAppearance *appearance,
+                                                 AnimBase *model); // 0x006A6B90
     ECBase::ECString VariationModelName(C2DASource *table,
                                         unsigned char variation); // 0x00749200
 

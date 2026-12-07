@@ -29,8 +29,8 @@ class CameraControllerExplore : public CameraControllerBase
   public:
     typedef ECBase::ECDynArray<ActivePartyMember *> PartyMembers;
 
-    virtual void OnTargetChanged(void *target,
-                                 void *p2);                 // override slot 0, 0x007709B0
+    virtual void OnTargetChanged(CCObject *target,
+                                 CCObject *p2);                 // override slot 0, 0x007709B0
     virtual void OnZoomChanged(float zoom);                 // override slot 1, 0x0076FAA0
     virtual bool IsTacticalCamera();                        // override slot 2, 0x0076EF50
     virtual bool IsTacticalView();                          // override slot 3, 0x0076EF10

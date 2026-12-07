@@ -344,9 +344,9 @@ static ECBase::ECString s_nameTagUe(L"ue_");
 // From
 // src/Rendering/0x005870B0_GraphicsStructures_StreamDataXMLBuilder_SetFullPrecisionFromMeshName.cpp
 // FUNCTION: 0x005870B0
-void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(void *resourceName)
+void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(ECBase::ECString *resourceName)
 {
-    ECBase::ECString name = static_cast<const ECBase::ECString *>(resourceName)->ToLowerAscii();
+    ECBase::ECString name = resourceName->ToLowerAscii();
     if (name.find(s_nameTagUhm, 0) == -1)
     {
         if (name.find(s_nameTagUem, 0) == -1)
@@ -482,9 +482,9 @@ bool GraphicsStructures::StreamDataXMLBuilder::HasSemantic()
 // From
 // src/Rendering/0x00587360_GraphicsStructures_StreamDataXMLBuilder_TakeVertexData.cpp
 // FUNCTION: 0x00587360
-void *GraphicsStructures::StreamDataXMLBuilder::TakeVertexData()
+char *GraphicsStructures::StreamDataXMLBuilder::TakeVertexData()
 {
-    void *v = vertexData;
+    char *v = vertexData;
     vertexData = 0;
     return v;
 }
@@ -696,7 +696,7 @@ int GraphicsStructures::StreamDataXMLBuilder::GetIndexCount()
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)
-unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
+char * GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
 {
     return reinterpret_cast<unsigned int>(vertexData);
 }

@@ -4,15 +4,16 @@
 #include "ECBase/ECString.h"
 #include <string.h>
 #include "XMLParser3000/XMLNodeBuilder.h"
+struct AttrList;
 class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
 {
   public:
     XML_Document_Node();
     virtual ~XML_Document_Node();
-    virtual void ReadAttributes(void *);
-    virtual void *StartChildElement(const wchar_t *, void *);
-    virtual bool EndChildElement(const wchar_t *, void *, bool *);
-    virtual void AppendText(void *, int);
+    virtual void ReadAttributes(AttrList *);
+    virtual void *StartChildElement(const wchar_t *, AttrList *);
+    virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
+    virtual void AppendText(wchar_t *, int);
     void AppendText(const wchar_t *, unsigned int);
     void *StartChildElement(wchar_t *, void *);
     void *GetName(void *);
@@ -20,8 +21,8 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
     void *GetText(void *);
     ECBase::ECString GetText(); // 0x00596960: returns the text by value
     ECBase::ECString &GetAttribute(const ECBase::ECString &, ECBase::ECString &);
-    bool HasDescendant(const void *);
-    void AddAttribute(const void *, const void *);
+    bool HasDescendant(const ECBase::ECString *);
+    void AddAttribute(const ECBase::ECString *, const ECBase::ECString *);
     ECBase::ECString XML_Document_Node_data;
     std::vector<std::pair<ECBase::ECString, ECBase::ECString> > attributes;
     std::vector<XML_Document_Node *> children;

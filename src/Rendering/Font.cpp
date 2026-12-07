@@ -27,6 +27,7 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 ECBase::ECString s_defaultFontFace(L"Arial");
 
 #include "Graphics/IFont.h"
+struct ParserFactory;
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
@@ -101,7 +102,7 @@ GraphicsStructures::Font::~Font()
 struct FontBuilderStorage
 {
     int storage[sizeof(GraphicsStructures::FontBuilderXML2) / sizeof(int)];
-    FontBuilderStorage(void *parser, void *sink)
+    FontBuilderStorage(ParserFactory *parser, void *sink)
     {
         ((GraphicsStructures::FontBuilderXML2 *)storage)
             ->GraphicsStructures::FontBuilderXML2::FontBuilderXML2(parser, sink);
@@ -177,13 +178,13 @@ ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
 
 // From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C770
-GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
+GraphicsStructures::Font::Font(Graphics::GraphicsDriver *device, int sizeA_, int sizeB_)
 {
     owner = device;
     sizeA = sizeA_;
     sizeB = sizeB_;
     material = 0;
-    glyphBatch = CreateGlyphBatch(static_cast<Graphics::GraphicsDriver *>(owner), s_defaultFontFace.c_str(), sizeA, sizeB);
+    glyphBatch = CreateGlyphBatch(owner, s_defaultFontFace.c_str(), sizeA, sizeB);
     CreateMaterialInstance(&s_defaultMaterialName);
     LoadDefinition();
 }

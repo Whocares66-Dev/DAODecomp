@@ -81,6 +81,8 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
+class MapLocation;
+class CCObject;
 
 // External COMDATs owned by GroupHostility.cpp, AIMaster.cpp, OfferManager.cpp,
 // and AddInsManager.cpp.
@@ -255,7 +257,7 @@ SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), 
 
 // From src/Messaging/0x005D4170_SaveGameMessage_GetType.cpp
 // FUNCTION: 0x005D4170
-void *SaveGameMessage::GetType() const
+Messages::ClassInfo *SaveGameMessage::GetType() const
 {
     if ((SaveGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -319,7 +321,7 @@ void CClientExoApp::DestroyInstance()
 
 // From src/Messaging/0x005D42E0_ResumeGameMessage_GetType.cpp
 // FUNCTION: 0x005D42E0
-void *ResumeGameMessage::GetType() const
+Messages::ClassInfo *ResumeGameMessage::GetType() const
 {
     if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -363,7 +365,7 @@ LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
 
 // From src/Messaging/0x005D43E0_LoadExternalSaveMessage_GetType.cpp
 // FUNCTION: 0x005D43E0
-void *LoadExternalSaveMessage::GetType() const
+Messages::ClassInfo *LoadExternalSaveMessage::GetType() const
 {
     if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
     {
@@ -499,7 +501,7 @@ GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 }
 
 // FUNCTION: 0x005D48E0
-void *GUIDialogResultMessage::GetType() const
+Messages::ClassInfo *GUIDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -527,7 +529,7 @@ GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &oth
 
 // From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
-void *LoadModuleSkipUnauthorizedMessage::GetType() const
+Messages::ClassInfo *LoadModuleSkipUnauthorizedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -980,7 +982,7 @@ MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 
 // From src/App/0x005D5A50_CClientExoApp_GetMapLocationById.cpp
 // FUNCTION: 0x005D5A50
-void *CClientExoApp::GetMapLocationById(unsigned int id)
+MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1032,7 +1034,7 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 
 // From src/App/0x005D5B90_CClientExoApp_GetAreaOfEffectObjectById.cpp
 // FUNCTION: 0x005D5B90
-void *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
+CCObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1171,9 +1173,9 @@ int CClientExoApp::GetGameMode()
 
 // From src/App/0x005D5E90_CClientExoApp_SetGameMode.cpp
 // FUNCTION: 0x005D5E90
-void CClientExoApp::SetGameMode(int mode, int force, void *data)
+void CClientExoApp::SetGameMode(int mode, int force, GameModeData *data)
 {
-    gameModeController->SetGameMode(mode, force, static_cast<GameModeData *>(data));
+    gameModeController->SetGameMode(mode, force, data);
 }
 
 extern const unsigned int DAT_00AF0444;
@@ -1182,7 +1184,7 @@ extern const unsigned int DAT_00AF0458;
 
 // From src/App/0x005D5EA0_CClientExoApp_GetLoadingData.cpp
 // FUNCTION: 0x005D5EA0
-void *CClientExoApp::GetLoadingData()
+GameModeLoadingState *CClientExoApp::GetLoadingData()
 {
     GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[9]);
     if (info != 0)
@@ -1224,12 +1226,12 @@ void CClientExoApp::SendResumeGame()
 
 // From src/App/0x005D6060_CClientExoApp_SendLoadExternalSave.cpp
 // FUNCTION: 0x005D6060
-void CClientExoApp::SendLoadExternalSave(void *path)
+void CClientExoApp::SendLoadExternalSave(ECBase::ECString *path)
 {
     CClientExoApp *app = g_clientExoApp;
     app->playStartupMovies = 1;
     LoadExternalSaveMessage msg;
-    msg.name = *static_cast<const ECBase::ECString *>(path);
+    msg.name = *path;
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
 }
@@ -1475,7 +1477,7 @@ void CClientExoApp::UnloadModule()
     }
     if (GetLoadingData() != 0)
     {
-        if (static_cast<GameModeLoadingState *>(GetLoadingData())->loadedFromSave != 0)
+        if (GetLoadingData()->loadedFromSave != 0)
         {
             goto skip;
         }
@@ -1980,7 +1982,7 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
 // FUNCTION: 0x005D7FC0
-bool CClientExoApp::BeginSave(int slot, int kind, void *name, unsigned int flag)
+bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase::ECString * flag)
 {
     if (saveGame == 0)
     {
@@ -1988,7 +1990,7 @@ bool CClientExoApp::BeginSave(int slot, int kind, void *name, unsigned int flag)
     }
     *reinterpret_cast<unsigned __int64 *>(saveGame) = Clock::Microseconds();
     RaiseModulePresave();
-    void *data = new GameModeLoadingData(3, slot, kind, name, (void *)flag);
+    GameModeData *data = new GameModeLoadingData(3, slot, kind, name, (void *)flag);
     SetGameMode(9, 1, data);
     return true;
 }
@@ -2122,7 +2124,7 @@ void GameModeData::FreeContents()
 {
 }
 
-int GameModeData::vf18()
+GameModePregameData * GameModeData::vf18()
 {
     return 0;
 }
@@ -2716,7 +2718,7 @@ bool CClientExoApp::Initialize()
 {
     worldTimer = new EC::WorldTimer;
     objectArray = new CGameObjectArray;
-    netLayer = static_cast<CNetLayer *>(CNetLayer::CreateInstance());
+    netLayer = CNetLayer::CreateInstance();
     netLayer->Initialize(g_clientExoApp);
     world = new World;
     LogInitializeStep(0x256, L"Initialize - Per Frame AI");
@@ -2966,7 +2968,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
     if (n104 > 0)
     {
         EclipseGame *g = EclipseGame::Get();
-        GameModeLoadingState *ld = static_cast<GameModeLoadingState *>(GetLoadingData());
+        GameModeLoadingState *ld = GetLoadingData();
         ld->moduleName = g->strF0;
         ok = LoadModule(EclipseGame::Get()->strF0, 0) == 1;
         StrF0(EclipseGame::Get()) = g_emptyString;
@@ -3048,7 +3050,7 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *>
 
 static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wchar_t *title)
 {
-    SetWindowTextW((HWND)platform->vf10(), title);
+    SetWindowTextW(platform->vf10(), title);
 }
 
 static inline CCArea *GetAreaForControlledCreature(CClientExoApp *app)

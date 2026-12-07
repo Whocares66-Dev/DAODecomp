@@ -28,7 +28,7 @@ class GenericRef
     Block *block;           // +0x0
     unsigned int imageSize; // +0x4
     unsigned int a;         // +0x8
-    unsigned int typeIndex; // +0xC
+    char * typeIndex; // +0xC
 };
 } // namespace Gff4
 typedef char Gff4__GenericRef_off_block[offsetof(Gff4::GenericRef, block) == 0x0 ? 1 : -1];

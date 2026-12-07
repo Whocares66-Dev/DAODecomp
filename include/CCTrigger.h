@@ -10,6 +10,8 @@
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
+namespace Gff4 { class Template; }
+class ResRef;
 
 class CCArea;
 class CCTriggerTrap;
@@ -39,7 +41,7 @@ class CCTrigger : public CCObject
     // CCTrigger's own slots
     virtual int Load(CResGFF *gff, unsigned int *gffStruct,
                      Gff4::BlockRef *mode); // slot 112, 0x0079A1D0
-    virtual int LoadTemplate(void *templateStruct, bool flag,
+    virtual int LoadTemplate(ResRef *templateStruct, bool flag,
                              int unused); // slot 113, 0x00799C80
     virtual int GetDataClass();           // slot 114, 0x0079AF20
     virtual CCTrigger *AsTrigger()        // CGameObject slot 10: Stub::ReturnThis 0x0079AF30
@@ -55,11 +57,11 @@ class CCTrigger : public CCObject
     virtual void OnEnter(bool controlled);                          // slot 121 (Stub::NoOp_4 in the base)
     virtual void OnExit(bool controlled);                           // slot 122 (Stub::NoOp_4 in the base)
 
-    int GetNearestPointOnOutline(void *point, void *out); // 0x00798DE0
+    int GetNearestPointOnOutline(void *point, Math::Vector4f *out); // 0x00798DE0
     void GetBoundingBox(float *minX, float *minY, float *maxX,
                         float *maxY);      // 0x00799010
-    static void *__cdecl Create(int type); // 0x0067A690
-    static void __cdecl DefineSaveStruct(void *templ,
+    static CCTrigger *__cdecl Create(int type); // 0x0067A690
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B840
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BA40
     static int s_saveTemplate;                              // 0x00C3899C

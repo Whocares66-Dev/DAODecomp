@@ -24,13 +24,13 @@ class CBWCXor : public CBWCBase
     virtual int SetState(void *data, unsigned int length);                     // 0x004EEEF0
     virtual int GetStateSize(unsigned int *out);                               // 0x004EEF40
     virtual int GetState(void *dest);                                          // 0x004EEF60
-    virtual int EncryptInPlace(void *data, unsigned int length, unsigned int *written,
+    virtual int EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *written,
                                unsigned char *status); // 0x004EEFE0
-    virtual int Encrypt(void *src, unsigned int length, void *dest, unsigned int *written,
+    virtual int Encrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *written,
                         unsigned char *status); // 0x004EEF80
-    virtual int DecryptInPlace(void *data, unsigned int length, unsigned int *written,
+    virtual int DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *written,
                                unsigned char *status); // 0x004EEFE0
-    virtual int Decrypt(void *src, unsigned int length, void *dest, unsigned int *written,
+    virtual int Decrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *written,
                         unsigned char *status);                         // 0x004EEF80
     virtual int GetEncryptedSize(unsigned int size, unsigned int *out); // 0x004EF040
     virtual int GetDecryptedSize(unsigned int size, unsigned int *out); // 0x004EF040
@@ -40,6 +40,6 @@ class CBWCXor : public CBWCBase
 
   private:
     __forceinline int GetSize(unsigned int size, unsigned int *out);
-    __forceinline int XorInPlace(void *buf, unsigned int length, unsigned int *written, unsigned char *error);
-    __forceinline int XorBuffer(void *src, unsigned int length, void *dst, unsigned int *written, unsigned char *error);
+    __forceinline int XorInPlace(unsigned char *buf, unsigned int length, unsigned int *written, unsigned char *error);
+    __forceinline int XorBuffer(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written, unsigned char *error);
 };

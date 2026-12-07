@@ -20,7 +20,7 @@ class MaterialArtFloat : public MaterialArtParameter
     virtual bool Validate();
     virtual float GetMin();
     virtual float GetMax();
-    virtual void *GetValuePointer();
+    virtual float *GetValuePointer();
     float value; // +0x10, 1.0 by default
     float min;   // +0x14
     float max;   // +0x18, 1.0 by default

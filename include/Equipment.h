@@ -10,6 +10,7 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include <stddef.h>
+namespace Gff4 { class RootedFile; }
 
 class CCCreature;
 class EquipmentItemIteratorImpl;
@@ -51,7 +52,7 @@ class Equipment : public ItemLocation, public DirtyFlaggable
     int GetSetCount();                                        // 0x007977B0
     void GetStoredItemIds(std::vector<unsigned int> &ids);    // 0x00798190
     void SwitchToSet(unsigned int setIndex);                  // 0x007977D0
-    static void SaveSchema(void *builder, int itemListField); // 0x007982C0
+    static void SaveSchema(Gff4::Template *builder, Gff4::RootedFile * itemListField); // 0x007982C0
 
     SmartData::Attribute<unsigned int> activeWeaponSet; // +0x10
     CCCreature *owner;                                  // +0x20: the creature that wears it (the ItemLocation

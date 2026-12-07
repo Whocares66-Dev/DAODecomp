@@ -142,9 +142,9 @@ bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vecto
 }
 
 // FUNCTION: 0x004EB100
-bool Geometry::PointInPolygon2D(float *point, void *polygon)
+bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygon)
 {
-    FixedArray<Math::Vector4f> *poly = static_cast<FixedArray<Math::Vector4f> *>(polygon);
+    FixedArray<Math::Vector4f> *poly = polygon;
     unsigned n = poly->count;
     if (n < 3)
     {

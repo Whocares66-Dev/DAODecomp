@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 namespace GUI
 {
@@ -9,7 +10,7 @@ class ForceInventoryRefreshMessage : public Messages::Message
     ForceInventoryRefreshMessage() : Messages::Message()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

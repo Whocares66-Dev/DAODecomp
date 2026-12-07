@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class CancelPurchaseMessage : public Messages::Message
 {
@@ -11,7 +12,7 @@ class CancelPurchaseMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static Messages::Message *Create();

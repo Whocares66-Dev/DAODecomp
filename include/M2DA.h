@@ -23,7 +23,7 @@ class M2DA : public C2DASource
     virtual int FindColumn(unsigned int columnHash); // override slot 6, matched, 0x004EC0E0
     virtual int FindRow(int rowId);                  // override slot 7, matched, 0x004EC130
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash,
-                                  void *outWString); // override slot 8, matched, 0x004EBD80
+                                  ECBase::ECString *outWString); // override slot 8, matched, 0x004EBD80
     virtual bool GetFloatByRowId(int rowId, unsigned int columnHash,
                                  float *out); // override slot 9, matched, 0x004EBDD0
     virtual bool GetIntByRowId(int rowId, unsigned int columnHash,
@@ -31,7 +31,7 @@ class M2DA : public C2DASource
     virtual bool GetBoolByRowId(int rowId, unsigned int columnHash,
                                 unsigned char *out); // override slot 11, matched, 0x004EBE70
     virtual bool GetStringByIndices(int rowIndex, int columnIndex,
-                                    void *outWString); // override slot 12, matched, 0x004EC250
+                                    ECBase::ECString *outWString); // override slot 12, matched, 0x004EC250
     virtual bool GetFloatByIndices(int rowIndex, int columnIndex,
                                    float *out); // override slot 13, matched, 0x004EC370
     virtual bool GetIntByIndices(int rowIndex, int columnIndex,
@@ -39,9 +39,9 @@ class M2DA : public C2DASource
     virtual bool GetBoolByIndices(int rowIndex, int columnIndex,
                                   unsigned char *out); // override slot 15, matched, 0x004EC4D0
     virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash,
-                                     void *out); // override slot 16, matched, 0x004EBB70
+                                     ECBase::ECString *out); // override slot 16, matched, 0x004EBB70
     virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash,
-                                    void *out); // override slot 17, matched, 0x004EBBB0
+                                    float *out); // override slot 17, matched, 0x004EBBB0
     virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash,
                                   int *out); // override slot 18, matched, 0x004ECD50
     virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash,
@@ -56,8 +56,8 @@ class M2DA : public C2DASource
     void Clear();
     int InsertRowForId(int rowId);
     bool MergePart(G2DA *g2da);
-    bool AddPart(void *g2da, bool reserveRows);
-    bool AddPartFromResource(void *resource, bool reserveRows);
+    bool AddPart(C2DASource *g2da, bool reserveRows);
+    bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
     __forceinline bool AddOwnedPart(G2DA *part, bool reserveRows)
     {
         G2DA *owned = part;

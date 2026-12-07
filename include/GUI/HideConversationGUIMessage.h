@@ -2,6 +2,7 @@
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
 #include <new>
+namespace Messages { struct ClassInfo; }
 
 namespace GUI
 {
@@ -12,7 +13,7 @@ class HideConversationGUIMessage : public Messages::Message
     {
     }
     static Messages::Message *Create();
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

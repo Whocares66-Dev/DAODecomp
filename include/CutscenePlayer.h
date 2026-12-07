@@ -105,7 +105,7 @@ class CutscenePlayer
     // CCArea::FindNearestNamedEntry; GameModeLoading's area steps (0x006C8EF0)
     // pass EclipseGame's stage ECString.
     bool SetStageByTag(const ECBase::ECString &tag);  // 0x007D2AA0
-    bool GetStageBounds(void *outMin, void *outMax);  // 0x007D2CA0
+    bool GetStageBounds(float *outMin, float *outMax);  // 0x007D2CA0
     float *SampleLodPosition(float *out, float time); // 0x007D2CF0
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag
     // (ScriptCommand::LOADCUTSCENE 0x0066D230 passes an ECString copy of each
@@ -114,8 +114,8 @@ class CutscenePlayer
                                   bool putBack);        // 0x007E3390
     void *FindConversationParticipant(unsigned int id); // 0x007CD120
     bool IsFinished();                                  // 0x007CD290
-    void SetStage(void *position, void *orientation);   // 0x007CDC40
-    void GetCameraView(void *outPosition, void *outOrientation,
+    void SetStage(void *position, float *orientation);   // 0x007CDC40
+    void GetCameraView(void *outPosition, float *outOrientation,
                        float *outFov); // 0x007CDC90
     EC::Cutscene::Actor *FindActorJumpedToPlaceAt(const ECBase::ECString &tag,
                                                   float time);        // 0x007D0360
@@ -129,9 +129,9 @@ class CutscenePlayer
                            bool putBack); // 0x007E30B0
     bool BindObjectIdToActor(int actorId, int objectId,
                              bool putBack);        // 0x007E3330
-    unsigned int ResolveTag(void *tag, int index); // 0x007CD0A0
+    unsigned int ResolveTag(ECBase::ECString *tag, int index); // 0x007CD0A0
     void BindObject(CCObject *object);             // 0x007CF390
-    void UnbindObject(void *obj);                  // 0x007CF3D0
+    void UnbindObject(CCObject *obj);                  // 0x007CF3D0
     ECBase::ECString GetEndScript();               // 0x00691CF0
     char AreResourcesLoaded();                     // 0x007D7D50
     void MoveHenchmanActorsToEnd();
@@ -139,9 +139,9 @@ class CutscenePlayer
     void UpdateLodPositions(float time); // 0x007D3A10
     void CollectStepTimes(float prevTime,
                           std::vector<float> &outTimes);        // 0x007DA0F0
-    void *AddActor(void *gff4Struct);                           // 0x007E0D20
+    void *AddActor(Gff4::StructReader *gff4Struct);                           // 0x007E0D20
     void SortActors();                                          // 0x007E2D70
-    void SetView(void *position, void *orientation, float fov); // 0x007CD050
+    void SetView(void *position, float *orientation, float fov); // 0x007CD050
     void Step(float dt, bool playAll);                          // 0x007DD4C0
     bool Start();                                               // 0x007CD0D0
     void Skip();                                                // 0x007CD0F0

@@ -22,7 +22,7 @@ class ECLog
     static wchar_t s_logFilePath[260];           // 0x00C2BBC0
     static void Log(ECLog *log, const wchar_t *file, int line, unsigned short level, const wchar_t *fmt,
                     ...);                                                                                 // 0x004BF9A0
-    static void LogNoFlush(void *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...); // 0x004BFA20
+    static void LogNoFlush(ECLog *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...); // 0x004BFA20
     ECBase::ECString GetChannelName(unsigned int id);                                                     // 0x004BF0B0
     void OpenLogFile();                                                                                   // 0x004BF3D0
     ECBase::ECString &SetLogFolder(const ECBase::ECString &folder); // 0x0057F630, folded assignment at +0x1C

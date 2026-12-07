@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+struct HWND__;
 
 namespace Eclipse
 {
@@ -8,7 +9,7 @@ class SplashScreen
 {
   public:
     void Destroy();
-    static int __stdcall WindowProc(void *hwnd, unsigned int msg, unsigned int wParam, int lParam);
+    static int __stdcall WindowProc(HWND__ *hwnd, unsigned int msg, unsigned int wParam, int lParam);
     HWND hwnd;          // +0x00 (0x00C1D398)
     HBITMAP bitmap;     // +0x04 (0x00C1D39C)
     int *pixels;        // +0x08 (0x00C1D3A0)

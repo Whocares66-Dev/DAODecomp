@@ -5,6 +5,7 @@
 // files), 0 virtual slots own, 10 overrides.
 #include "GameModeExplore.h"
 #include <stddef.h>
+class CameraRig;
 
 class GameModeCombat : public GameModeExplore
 {
@@ -27,6 +28,6 @@ class GameModeCombat : public GameModeExplore
     // override slot 1 of the table at +28, 0x0076E7C0 (not declared: secondary
     // table) virtual ~GameModeCombat();  // override slot 0 of the table at +32,
     // 0x0076E7D0 (not declared: secondary table)
-    GameModeCombat(int a, int b); // 0x0076E920
+    GameModeCombat(int a, CameraRig * b); // 0x0076E920
 };
 typedef char GameModeCombat_size[sizeof(GameModeCombat) == 0x700 ? 1 : -1];

@@ -14,6 +14,8 @@
 #include "CCArea.h"
 #include "MovementPath.h"
 #include "EC/ChunkManager.h"
+namespace Math { class Vector4f; }
+class CGameEffect;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -33,18 +35,18 @@ unsigned char IsModelLevelAtMost2OrNull(CCObject *object)
 }
 
 // FUNCTION: 0x007C4990
-unsigned char IsModelLevelAtMost2(void *object)
+unsigned char IsModelLevelAtMost2(CCObject *object)
 {
-    return static_cast<CCObject *>(object)->GetModelLodLevel() <= 2;
+    return object->GetModelLodLevel() <= 2;
 }
 
 } // namespace Lod
 
 // FUNCTION: 0x007C49B0
-int __cdecl AI::AdjustAILevelForBand(void *creature, int baseLevel)
+int __cdecl AI::AdjustAILevelForBand(CCCreature *creature, int baseLevel)
 {
     int level = baseLevel;
-    CCCreature *c = static_cast<CCCreature *>(creature);
+    CCCreature *c = creature;
     int r = c->IsDead();
     if (r == 0)
     {
@@ -72,7 +74,7 @@ int __cdecl AI::AdjustAILevelForBand(void *creature, int baseLevel)
 }
 
 // FUNCTION: 0x007C4A10
-float __cdecl GameModes::DistanceToFocus2D(void *position)
+float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
 {
     float result = 0.0f;
     if (g_clientExoApp != 0)
@@ -83,7 +85,7 @@ float __cdecl GameModes::DistanceToFocus2D(void *position)
             CameraControllerExplore *cam = gm->cameraController;
             if (cam != 0)
             {
-                result = Math::Vector4f::Distance2D(static_cast<const Math::Vector4f *>(position),
+                result = Math::Vector4f::Distance2D(position,
                                                     &reinterpret_cast<const Math::Vector4f &>(cam->GetFocus()));
             }
         }
@@ -93,11 +95,11 @@ float __cdecl GameModes::DistanceToFocus2D(void *position)
 
 // From src/Game/0x007C4A60_EffectsHolder_ShouldStartEffectVisual.cpp
 // FUNCTION: 0x007C4A60
-unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(void *effect, void *target)
+unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect, SEffectsHolder *target)
 {
-    if (static_cast<CGameEffect *>(effect)->durationType == 1)
+    if (effect->durationType == 1)
     {
-        int r = static_cast<SEffectsHolder *>(target)->GetModelLodLevel();
+        int r = target->GetModelLodLevel();
         if (r > 2)
         {
             return 0;
@@ -165,9 +167,9 @@ __declspec(align(16)) struct AlignedVec4
 };
 
 // FUNCTION: 0x007C4B80
-bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
+bool MovementPath::IsGoalFarFromCameraFocus(MovementPath *movementPath)
 {
-    MovementPath *p = (MovementPath *)movementPath;
+    MovementPath *p = movementPath;
     if (p->parameters->modelLodLevel > 2)
     {
         AlignedVec4 pos;

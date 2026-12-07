@@ -189,7 +189,7 @@ int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int
     if (slot < 0x40)
     {
         unsigned int s = slot;
-        *buffer = (char *)buffers + (unsigned int)(slot * DAT_00B58E08);
+        *buffer = buffers + (unsigned int)(slot * DAT_00B58E08);
         *length = sizes[s];
         *tag = endpointIds[s];
         ok = 1;
@@ -222,7 +222,7 @@ int CNetLayerBufferPage::SetData(unsigned char slot, const void *data, unsigned 
 {
     if (slot < 0x40 && size <= DAT_00B58E08)
     {
-        memcpy((char *)buffers + (unsigned int)slot * DAT_00B58E08, data, size);
+        memcpy(buffers + (unsigned int)slot * DAT_00B58E08, data, size);
         sizes[slot] = size;
         endpointIds[slot] = aux;
         return 1;

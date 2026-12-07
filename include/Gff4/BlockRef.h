@@ -12,6 +12,7 @@
 // (src/Resources/0x........_Gff4_BlockRef_*.cpp). Pointer parameters typed
 // void* are the proven ABI where the pointee type is not settled yet.
 #include "Gff4/TypeWord.h"
+namespace Math { class Vector4f; }
 
 class Quaternion;
 class LocString;
@@ -73,19 +74,19 @@ class BlockRef
     }
 
     // scalar fields by id
-    void SetUInt8(unsigned int fieldId, void *value);                                              // 0x00478340
+    void SetUInt8(unsigned int fieldId, unsigned char *value);                                              // 0x00478340
     void SetInt8(unsigned int fieldId, char *value);                                               // 0x0062A090
-    void SetSint16(unsigned int fieldId, void *value);                                             // 0x006A4860
+    void SetSint16(unsigned int fieldId, unsigned short *value);                                             // 0x006A4860
     void SetUInt16(unsigned int label, unsigned short *value);                                     // 0x006EB250
-    void SetInt32(unsigned int fieldId, void *value);                                              // 0x004783B0
-    void SetUInt32(unsigned int fieldId, void *value);                                             // 0x00478420
+    void SetInt32(unsigned int fieldId, unsigned int *value);                                              // 0x004783B0
+    void SetUInt32(unsigned int fieldId, unsigned int *value);                                             // 0x00478420
     void SetUInt64(unsigned int fieldId, unsigned long long *value);                               // 0x00643390
     void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
     void SetVector3(unsigned int label, void *value);                                              // 0x005FE630
-    void SetQuaternion(unsigned int label, void *value);                                           // 0x006968E0
+    void SetQuaternion(unsigned int label, float *value);                                           // 0x006968E0
     void SetStringById(unsigned int id, void *value);                                              // 0x004799E0
     void SetWideString(int fieldId, void *text);                                                   // 0x006432A0
-    void SetTlkString(unsigned int fieldId, void *value);                                          // 0x00630810
+    void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
     __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char *defaultValue); // 0x0062AB60
     unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
@@ -93,8 +94,8 @@ class BlockRef
     unsigned long long GetUInt64(int fieldId,
                                  unsigned long long *defaultValue);  // 0x00643ED0
     float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
-    void *ReadVector3ById(void *out, unsigned int label,
-                          void *defaultValue);                                      // 0x005FF7A0
+    Math::Vector4f *ReadVector3ById(Math::Vector4f *out, unsigned int label,
+                          float *defaultValue);                                      // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
 #ifdef DAO_GFF4_GETSTRINGBYID_NOALIAS
     __declspec(noalias) ECBase::ECString GetStringById(unsigned int id,
@@ -147,9 +148,9 @@ class BlockRef
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
                                const float *vec3);               // 0x00799C30
-    void *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
+    Math::Vector4f *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
-                               const void *vec4);            // 0x00A5A960
+                               const float *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
     void SetListElementString(int index, void *str);         // 0x0069BE50
     ECBase::ECString GetListElementString(int index);        // 0x0069BDE0

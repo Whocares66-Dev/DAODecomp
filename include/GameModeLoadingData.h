@@ -9,9 +9,9 @@ class GameModeLoadingData : public GameModeData
     virtual ~GameModeLoadingData();
     virtual int vf14();
     void InitDefaults();
-    GameModeLoadingData(int kind, unsigned char flag, void *name);
-    GameModeLoadingData(int kind, void *request);
-    GameModeLoadingData(int kind, int a, int b, void *name, void *desc);
+    GameModeLoadingData(int kind, unsigned char flag, ECBase::ECString *name);
+    GameModeLoadingData(int kind, ArrivalPoint *request);
+    GameModeLoadingData(int kind, int a, int b, ECBase::ECString *name, ECBase::ECString *desc);
     // Loading-specific fields; the shared GameModeData base is only a vptr.
     union {
         int baseData[2];

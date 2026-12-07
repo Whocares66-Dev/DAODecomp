@@ -100,9 +100,9 @@ void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, Graphics:
 
 // From src/Video/0x004D6960_BinkVideo_CreatePlaneTextures.cpp
 // FUNCTION: 0x004D6960
-int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, void *frameBuffers)
+int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, unsigned char *frameBuffers)
 {
-    unsigned char *base = (unsigned char *)frameBuffers;
+    unsigned char *base = frameBuffers;
     frameBuffers = (void *)0;
     if (*(int *)(base + 0x20) > 0)
     {
@@ -373,11 +373,11 @@ template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader
 // From
 // src/Core/0x004D7360_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004D7360
-void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag)
+void Multithreading::SynchSafePointerListBase::AddHolder(const Multithreading::SynchSafePointer<void> *id, bool flag)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
+    holders.push_back(id);
     if (strongCount == 0)
     {
         if (flag)

@@ -16,7 +16,7 @@ class CpuFeatures
     void Detect();      // 0x004D25E0
     bool DetectSSE();   // 0x004D2480
     bool DetectSSE2();  // 0x004D2530
-    static void *Get(); // 0x004D2610
+    static unsigned char *Get(); // 0x004D2610
     bool hasSSE;        // +0
     bool hasSSE2;       // +1
 };

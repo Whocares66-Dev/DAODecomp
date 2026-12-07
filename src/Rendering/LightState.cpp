@@ -98,8 +98,8 @@ struct LightSlotLess
 {
     bool operator()(LightSlot *left, LightSlot *right) const
     {
-        return LightList::LightBefore(reinterpret_cast<void *>(left->light.Get()->node),
-                                      reinterpret_cast<void *>(right->light.Get()->node));
+        return LightList::LightBefore(left->light.Get()->node,
+                                      right->light.Get()->node);
     }
 };
 
@@ -390,11 +390,11 @@ void Renderer::LightState::SetDefaultProbeCube()
 
 // From src/Rendering/0x0046B260_Renderer_LightState_Fill.cpp
 // FUNCTION: 0x0046B260
-void Renderer::LightState::Fill(void *ambient)
+void Renderer::LightState::Fill(float *ambient)
 {
     filledGeneration = g_materialApplyGeneration;
     SetVector(lightParams[4], 0.0, 0.0, 0.0, 1.0);
-    float *ambientColour = (float *)ambient;
+    float *ambientColour = ambient;
     lightParams[4].x = ambientColour[0] + 0.0f;
     lightParams[4].y = ambientColour[1] + 0.0f;
     lightParams[4].z = ambientColour[2] + 0.0f;
@@ -601,7 +601,7 @@ void Renderer::LightState::Teardown()
 
 // From src/Rendering/0x0046BAF0_Renderer_LightState_ProvideLightParams.cpp
 // FUNCTION: 0x0046BAF0
-void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsigned int *outSize, void *ambient)
+void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsigned int *outSize, float *ambient)
 {
     if (g_materialApplyGeneration != filledGeneration)
     {
@@ -613,7 +613,7 @@ void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsign
 
 // From src/Rendering/0x0046BB30_Renderer_LightState_ProvideLightProbeCube.cpp
 // FUNCTION: 0x0046BB30
-void Renderer::LightState::ProvideLightProbeCube(void **outData, unsigned int *outSize, void *ambient)
+void Renderer::LightState::ProvideLightProbeCube(void **outData, unsigned int *outSize, float *ambient)
 {
     if (g_materialApplyGeneration != filledGeneration)
     {
@@ -648,7 +648,7 @@ __m128 Renderer::LightState::s_irradiance[12];
 // From
 // src/Rendering/0x0046BC40_Renderer_LightState_ProvideLightProbeIrradiance.cpp
 // FUNCTION: 0x0046BC40
-void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize, void *ambient)
+void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize, float *ambient)
 {
     if (g_materialApplyGeneration != filledGeneration)
     {

@@ -6,6 +6,7 @@
 #include <vector>
 #include <stddef.h>
 #include "Alert.h"
+namespace ECBase { class ECString; }
 class Alert;
 
 class Notifications : public SmartData::SmartObject
@@ -19,25 +20,25 @@ class Notifications : public SmartData::SmartObject
     // 0x00628DE0 (not declared: secondary table)
     void AddAbilityAlert(unsigned int objectID, unsigned int abilityId,
                          bool wasUber);                        // 0x00629DC0
-    void AddCodexAlert(unsigned int entry, unsigned int flag); // 0x00629D00
+    void AddCodexAlert(ECBase::ECString * entry, unsigned int flag); // 0x00629D00
     void AddConnectionLostAlert();                             // 0x00629B20
     void AddItemsReceived();                                   // 0x00629620
-    void AddJournalAlert(unsigned int plot, unsigned int text, bool flag,
+    void AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag,
                          unsigned int count); // 0x00629CA0
     void AddMoney(int amount);                // 0x00629690
     void AddOfferAlert();                     // 0x00629AB0
-    void AddScreenshotAlert(unsigned int a, unsigned int b,
+    void AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b,
                             unsigned int c);                // 0x00629C20
     void AddTacticsSlotAlert(int follower, int numTactics); // 0x00629870
     void AddUberAbilityAlert(int abilityId, unsigned int a2,
                              unsigned int a3);        // 0x006291C0
-    void AddUberCodexAlert(void *resref, void *name); // 0x006290E0
-    void AddUberQuestAlert(void *questResRef, void *questName,
+    void AddUberCodexAlert(ECBase::ECString *resref, ECBase::ECString *name); // 0x006290E0
+    void AddUberQuestAlert(ECBase::ECString *questResRef, ECBase::ECString *questName,
                            int priority);                            // 0x00628FE0
     int FindByType(int type);                                        // 0x00628500
-    void ForScript_ShowAreaUnlockedNotification(int a, int b);       // 0x00629360
+    void ForScript_ShowAreaUnlockedNotification(ECBase::ECString * a, ECBase::ECString * b);       // 0x00629360
     void ForScript_ShowSpecUnlockedNotification(unsigned int rowId); // 0x00628E10
-    void *GetOrCreateByType(int type);                               // 0x00629B90
+    Alert *GetOrCreateByType(int type);                               // 0x00629B90
     void HideUberAlert();                                            // 0x00629E50
     Notifications();                                                 // 0x00629520
     void RemoveByType(int type);                                     // 0x00628970

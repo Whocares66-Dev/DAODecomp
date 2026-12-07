@@ -23,6 +23,9 @@
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
 #include "Gff4/FlatFile.h"
+struct HWND__;
+struct HINSTANCE__;
+struct HICON__;
 #pragma intrinsic(wcslen)
 
 namespace ECMemory
@@ -224,11 +227,11 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
 
 // From src/App/0x00413BD0_Eclipse_SplashScreen_WindowProc.cpp
 // FUNCTION: 0x00413BD0
-int __stdcall Eclipse::SplashScreen::WindowProc(void *hwnd, unsigned int msg, unsigned int wParam, int lParam)
+int __stdcall Eclipse::SplashScreen::WindowProc(HWND__ *hwnd, unsigned int msg, unsigned int wParam, int lParam)
 {
     if (msg != 0x14)
     {
-        return DefWindowProcW((HWND)hwnd, msg, wParam, lParam);
+        return DefWindowProcW(hwnd, msg, wParam, lParam);
     }
     HDC hdcSrc = GetDC(0);
     BitBlt(g_splashScreen.memoryDC, 0, 0, g_splashScreen.width, g_splashScreen.height, hdcSrc, g_splashScreen.windowX,
@@ -324,7 +327,7 @@ void *Eclipse::PlatformWin32::GetClientRect(int *out)
 // FUNCTION: 0x00413E10
 bool Eclipse::PlatformWin32::IsSSESupported()
 {
-    unsigned char *flag = (unsigned char *)CpuFeatures::Get();
+    unsigned char *flag = CpuFeatures::Get();
     return *flag ? true : false;
 }
 
@@ -336,7 +339,7 @@ bool Eclipse::PlatformWin32::InitializePhysics()
 
 // From src/Messaging/0x00413E50_CommitOptionsMessage_GetType.cpp
 // FUNCTION: 0x00413E50
-void *CommitOptionsMessage::GetType() const
+Messages::ClassInfo *CommitOptionsMessage::GetType() const
 {
     if ((CommitOptionsMessage::GetType::s_guard & 1) == 0)
     {
@@ -757,7 +760,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;
     case WM_KEYDOWN: {
-        Console::Console *c = static_cast<Console::Console *>(Console::Console::Get());
+        Console::Console *c = Console::Console::Get();
         switch (wp)
         {
         case VK_UP:
@@ -807,7 +810,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
                 PushMode(L"Console");
                 EclipseGame::Get()->consoleActive = true;
             }
-            static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(wp);
+            Console::Console::Get()->OnCharacter(wp);
         }
         if (EclipseGame::Get()->consoleActive == 1 && enabled)
         {
@@ -849,7 +852,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         result = DefWindowProcW(hwnd, msg, wp, lp);
         if (result == HTCLIENT && !self->cursorInside)
         {
-            SetCursor(static_cast<HCURSOR>(self->currentCursor));
+            SetCursor(self->currentCursor);
             self->cursorInside = true;
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->cursorInside = true;
@@ -1111,8 +1114,8 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
 }
 
 // FUNCTION: 0x004168F0
-Eclipse::PlatformWin32::PlatformWin32(void *hInstance, void *arg2, int nCmdShow)
-    : instanceHandle(static_cast<HINSTANCE>(hInstance)), windowIcon(static_cast<HICON>(arg2)), mainWindow(0),
+Eclipse::PlatformWin32::PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int nCmdShow)
+    : instanceHandle(hInstance), windowIcon(arg2), mainWindow(0),
       displayWidth(0xdeadbeef), displayHeight(0xdeadbeef), showCommand(nCmdShow), windowClassRegistered(false),
       cursorClipped(false), cursorHeld(false), fullscreen(false), displayModePending(false), windowActive(true),
       cursors(0), currentCursor(0), lastMouseX(0), lastMouseY(0)
@@ -1132,7 +1135,7 @@ Eclipse::PlatformWin32::~PlatformWin32()
 }
 
 // folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
-void *Eclipse::PlatformWin32::vf10()
+HWND__ *Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }

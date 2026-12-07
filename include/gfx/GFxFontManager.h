@@ -5,6 +5,7 @@
 #include "GTLTypes.h"
 #include "GFxFontResource.h"
 #include "GFxStringHash.h"
+class GFxResourceWeakLib;
 
 class GFxFontManager;
 class GFxFontManagerStates;
@@ -189,7 +190,7 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     FontSet CreatedFonts;
 
     GFxMovieDefImpl *pDefImpl;
-    void *pUnk18; // +0x18, zeroed by the constructor 0x009A0070 (0x009A00B1)
+    GFxResourceWeakLib *pUnk18; // +0x18, zeroed by the constructor 0x009A0070 (0x009A00B1)
 
     GFxFontManagerStates *pFontStates;
 

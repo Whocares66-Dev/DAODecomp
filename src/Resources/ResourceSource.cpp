@@ -39,7 +39,7 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 #include <algorithm>
 
 // FUNCTION: 0x004E6550
-bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)
+bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned char * c)
 {
     if (resource != 0)
     {
@@ -160,15 +160,15 @@ void ECResMan::ResourceSource::Close()
 
 // From src/Resources/0x004E6880_ECResMan_ResourceSource_Find.cpp
 // FUNCTION: 0x004E6880
-void *ECResMan::ResourceSource::Find(void *name)
+Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
 {
-    void *result = 0;
+    Resource *result = 0;
     if (!closed && open && !map.empty())
     {
-        void *key = name;
-        void **p = (void **)map.Find((ECBase::ECString *const &)key);
+        ECBase::ECString *key = name;
+        void **p = (void **)map.Find(key);
         result = *p;
-        if (result != 0 && ((Resource *)result)->length == 0)
+        if (result != 0 && result->length == 0)
         {
             result = 0;
         }

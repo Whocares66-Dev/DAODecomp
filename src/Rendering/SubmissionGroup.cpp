@@ -45,7 +45,7 @@ int Renderer::IAffinityDirective::GetKind()
 }
 
 // FUNCTION: 0x0046EA00
-bool Renderer::SubmissionGroup::RemoveObject(void *obj)
+bool Renderer::SubmissionGroup::RemoveObject(Graphics::IRenderableNode *obj)
 {
     void **begin;
     void **end;

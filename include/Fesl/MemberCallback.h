@@ -50,7 +50,7 @@ struct MemberCallback
         Clear();
     }
 
-    __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
+    __forceinline void Init(Dispatch d, char *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;
         memset(temporary.storage.words, 0, sizeof(temporary.storage.words));
@@ -62,7 +62,7 @@ struct MemberCallback
 
     // Builds the descriptor in place: dispatch thunk, receiver, cleared words, then the member pointer
     // (the error-queue callbacks of 0x00439640, the transactor's 0x00438420 and 0x00438470).
-    __forceinline MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
+    __forceinline MemberCallback(Dispatch d, char *owner, const void *cb, size_t sz)
     {
         dispatch = d;
         receiver = owner;
@@ -90,7 +90,7 @@ struct MemberCallback
                 PacketDispatch packetDispatch;
                 StatusDispatch statusDispatch;
             };
-            void *receiver;
+            char *receiver;
             union {
                 Method method;
                 PlainCallback plain;

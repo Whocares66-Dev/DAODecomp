@@ -4,6 +4,7 @@
 #include "Graphics/IAnimatable.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
+namespace Graphics { class ISceneInstance; }
 
 // FUNCTION: 0x00810D30
 void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
@@ -22,7 +23,7 @@ void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
 // From
 // src/Animation/0x00810D60_Animation_AnimSceneManagerDefault_BeginUpdate.cpp
 // FUNCTION: 0x00810D60
-void Animation::AnimSceneManagerDefault::BeginUpdate(void *unused1, void *unused2)
+void Animation::AnimSceneManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused1, void *unused2)
 {
     Multithreading::TaskGroup *g = &taskGroup;
     g->Begin();

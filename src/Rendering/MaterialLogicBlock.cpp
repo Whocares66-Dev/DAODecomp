@@ -26,10 +26,10 @@ bool Graphics::MaterialLogicBlock::IsValid()
 
 // From src/Rendering/0x00507280_Graphics_MaterialLogicBlock_TestsPass.cpp
 // FUNCTION: 0x00507280
-unsigned char Graphics::MaterialLogicBlock::TestsPass(void *device)
+unsigned char Graphics::MaterialLogicBlock::TestsPass(Graphics::GraphicsDriver *device)
 {
     unsigned char bl = 1;
-    Graphics::GraphicsCapabilitiesDriver *t = ((Graphics::GraphicsDriver *)device)->GetCapabilities();
+    Graphics::GraphicsCapabilitiesDriver *t = device->GetCapabilities();
     unsigned char noDetail = g_graphicsDetailLevel == 0;
     if (unk1C & 3)
     {
@@ -97,7 +97,7 @@ bool Graphics::MaterialLogicBlock::Validate()
 
 // From src/Rendering/0x005073C0_Graphics_MaterialLogicBlock_SelectTechnique.cpp
 // FUNCTION: 0x005073C0
-Graphics::MaterialTechnique *Graphics::MaterialLogicBlock::SelectTechnique(void *device)
+Graphics::MaterialTechnique *Graphics::MaterialLogicBlock::SelectTechnique(Graphics::GraphicsDriver *device)
 {
     if (!TestsPass(device))
     {

@@ -99,7 +99,7 @@ bool GuiMovie::IsHoldingButton() const
 }
 
 // FUNCTION: 0x005185F0
-void *GUI::PrintToLogWindowMessage::GetType() const
+Messages::ClassInfo *GUI::PrintToLogWindowMessage::GetType() const
 {
     if ((GUI::PrintToLogWindowMessage::GetType::s_guard & 1) == 0)
     {

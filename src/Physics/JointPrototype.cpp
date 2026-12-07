@@ -49,6 +49,7 @@ namespace nx_header_workaround
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 #include <limits>
+class NxQuat;
 #pragma intrinsic(_ReadWriteBarrier)
 
 void __cdecl operator delete(void *) throw();
@@ -73,13 +74,13 @@ namespace Physics
 {
 NxVec3 __cdecl ToNxVec3(const float *value);
 
-void *__cdecl ToNxQuat(void *out, void *in);
+NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 
-NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
+NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const float *value);
 
-NxJointDriveDesc ToNxJointDriveDesc(const void *value);
+NxJointDriveDesc ToNxJointDriveDesc(const NxJointDriveDesc *value);
 
 NxMotorDesc ToNxMotorDesc(const float *value);
 
@@ -559,7 +560,7 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     PhysicsActor *actorObjA = AsPhysicsActor(p1);
     PhysicsActor *actorObjB = AsPhysicsActor(p2);
     NxActor *a0 = actorObjA->GetNxActor(0);
-    void *raw1 = actorObjB->GetNxActor(0);
+    NxActor *raw1 = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
     NxScene *scene = physicsScene->nxScene;
     desc.localNormal[0] = ToNxVec3((const float *)&localNormalA);
@@ -571,7 +572,7 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     desc.maxForce = maxForce;
     desc.maxTorque = maxTorque;
     desc.actor[0] = a0;
-    desc.actor[1] = (NxActor *)raw1;
+    desc.actor[1] = raw1;
     desc.jointFlags |= (collisionEnabled == 1);
     if (!desc.isValid())
         return 0;
@@ -869,7 +870,7 @@ void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.drivePosition = ToNxVec3(&drivePosition.x);
     {
         NxQuat q;
-        desc.driveOrientation = *static_cast<NxQuat *>(ToNxQuat(&q, &driveOrientation.x));
+        desc.driveOrientation = *ToNxQuat(&q, &driveOrientation.x);
     }
     desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
     desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);

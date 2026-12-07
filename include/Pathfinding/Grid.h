@@ -48,7 +48,7 @@ class Grid
     void SetCellKind(int row, int column, unsigned char kind); // 0x00A49550
     void SetNormal(Math::Vector4f *normal);                    // 0x00A48F70
 
-    bool TraceGround(float *position, CCArea *area, int flags); // 0x00A49890
+    bool TraceGround(float *position, CCArea *area, unsigned char * flags); // 0x00A49890
 
     static const float s_defaultCellSize; // 0x00B59310
     static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup

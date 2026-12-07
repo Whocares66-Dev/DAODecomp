@@ -4,6 +4,7 @@
 // Vftables (SpriteParticle): 0x00AFADAC, the secondary tables
 // 0x00AFAD8C/AD78/AD6C and 0x00AFACDC; (PhysicsSpriteParticle): 0x00AFAF3C, ...
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+namespace Physics { class IPhysicsScene; }
 
 namespace GraphicsStructures
 {
@@ -15,8 +16,8 @@ template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitte
     virtual ~ObjectNodeEmitterSpriteLinked();                                     // 0x005848A0 / 0x005846E0
     virtual void GetMemoryFootprint(int *a, int *b);                              // 0x00584860
     virtual void Render(Renderer::RenderContext *context);                                           // 0x00584790
-    virtual void UnregisterPhysics(void *physicsWorld);                           // 0x00584D40
-    virtual void SpawnParticle(void *position, void *direction, void *updateContext,
+    virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld);                           // 0x00584D40
+    virtual void SpawnParticle(float *position, float *direction, void *updateContext,
                                bool directionGiven);             // 0x00584A90
     virtual unsigned GetParticleCount();                         // 0x00584760
     virtual void UpdateParticles(void *updateContext, float dt); // 0x00584FC0

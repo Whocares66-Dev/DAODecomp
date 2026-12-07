@@ -24,7 +24,7 @@ class Renderer;
 class PortraitRenderer
 {
   public:
-    PortraitRenderer(void *owner); // 0x007F3D80
+    PortraitRenderer(CCCreature *owner); // 0x007F3D80
     void PlaceCamera(float, float, float, float, float, float, float,
                      float);                    // 0x007F3130
     void ReadPortraitRow();                     // 0x007F3740

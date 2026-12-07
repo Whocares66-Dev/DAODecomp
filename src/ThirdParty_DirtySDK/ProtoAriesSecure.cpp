@@ -79,7 +79,7 @@ int ProtoAriesSecureGrow(ProtoAriesSecureState *secure, int length)
 }
 
 // FUNCTION: 0x0044EF90
-int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const void *message, int capacity)
+int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const unsigned char *message, int capacity)
 {
     unsigned int contextWords[sizeof(CryptMD5) / sizeof(unsigned int)];
     CryptMD5 &context = *(CryptMD5 *)contextWords;

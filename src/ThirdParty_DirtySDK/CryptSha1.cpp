@@ -98,14 +98,14 @@ void CryptSha1Init(CryptSha1 *ctx)
 }
 
 // FUNCTION: 0x004505E0
-void CryptSha1Update(CryptSha1 *ctx, const void *input, unsigned int length)
+void CryptSha1Update(CryptSha1 *ctx, const unsigned char *input, unsigned int length)
 {
     if (ctx->partial != 0)
     {
         unsigned int space = 64 - ctx->partial;
         unsigned int take = (space > length) ? length : space;
         memcpy(((unsigned char *)ctx->buffer) + ctx->partial, input, take);
-        input = (const unsigned char *)input + take;
+        input = input + take;
         length -= take;
         if (take == space)
         {
@@ -120,10 +120,10 @@ void CryptSha1Update(CryptSha1 *ctx, const void *input, unsigned int length)
     }
     while (length >= 64)
     {
-        CryptSha1ProcessBlock(ctx, (const unsigned char *)input);
+        CryptSha1ProcessBlock(ctx, input);
         ctx->count += 64;
         length -= 64;
-        input = (const unsigned char *)input + 64;
+        input = input + 64;
     }
     if (length != 0)
     {

@@ -1,13 +1,14 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 class SetFullScreenGUIMessage : public Messages::GameMessage
 {
   public:
     SetFullScreenGUIMessage();
     SetFullScreenGUIMessage(const ECBase::ECString &);
     SetFullScreenGUIMessage(const SetFullScreenGUIMessage &);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

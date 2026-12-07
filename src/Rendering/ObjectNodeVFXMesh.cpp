@@ -33,6 +33,10 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
+namespace Math { class AABB; }
+namespace Math { class Matrix4x4f; }
+namespace GraphicsStructures { class ObjectNodeBlueprint; }
+namespace Renderer { class LightState; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -86,9 +90,9 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
 }
 
 // FUNCTION: 0x00559D60
-void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
+void GraphicsStructures::ObjectNodeMesh::OverrideTextures(wchar_t *name)
 {
-    materialInstance->ApplyLightmapTexture((const wchar_t *)(name));
+    materialInstance->ApplyLightmapTexture((name));
 }
 
 static __forceinline float GetRadius(const Math::Sphere &sphere)
@@ -134,12 +138,12 @@ void GraphicsStructures::ObjectNodeMesh::RenderPasses(Renderer::RenderContext *c
 
 // From src/Rendering/0x00559E10_GraphicsStructures_ObjectNodeMesh_SetColor.cpp
 // FUNCTION: 0x00559E10
-bool GraphicsStructures::ObjectNodeMesh::SetColor(void *value)
+bool GraphicsStructures::ObjectNodeMesh::SetColor(Math::VectorUA4f *value)
 {
     Graphics::MaterialObjectInstance *m = GetMaterialInstance();
     if (m != 0)
     {
-        m->SetParameter(L"color", *(const Math::VectorUA4f *)value, false);
+        m->SetParameter(L"color", *value, false);
     }
     return true;
 }
@@ -246,13 +250,13 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 } // namespace GraphicsStructures
 // From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x00559FF0
-inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
+inline Math::Sphere::Sphere(const void *center, const float *radius) : center()
 {
     const float *c = (const float *)center;
     centerX = c[0];
     centerY = c[1];
     centerZ = c[2];
-    this->radius = *(const float *)radius;
+    this->radius = *radius;
 }
 
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
@@ -339,7 +343,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetMeshChunkFlag_0x1D0()
 
 // From src/Rendering/0x0055A390_GraphicsStructures_ObjectNodeMesh_GetBounds.cpp
 // FUNCTION: 0x0055A390
-void GraphicsStructures::ObjectNodeMesh::GetBounds(void *sphere, void *aabb)
+void GraphicsStructures::ObjectNodeMesh::GetBounds(Math::Sphere *sphere, Math::AABB *aabb)
 {
     MeshChunk *c = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boundingShape;
     if (c != 0)
@@ -372,7 +376,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 }
 
 // FUNCTION: 0x0055A450
-void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void *a, void *b, void *c)
+void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
     if (baked)
@@ -707,11 +711,11 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
         delete oldSphere;
         boundSphere = 0;
     }
-    void *mem = ::operator new(0x30);
+    Math::Sphere *mem = ::operator new(0x30);
     Math::Sphere *ns;
     if (mem != 0)
     {
-        ns = (Math::Sphere *)mem;
+        ns = mem;
         float radius = sph->radius;
         ns->Math::Sphere::Sphere(&v, &radius);
     }
@@ -848,7 +852,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         delete boundSphere;
         boundSphere = 0;
     }
-    void *ls = lightState1BC;
+    Renderer::LightState *ls = lightState1BC;
     if (ls != 0 && ((char *)ls)[0x21c] == 0)
     {
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);
@@ -1049,8 +1053,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 // From
 // src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
 // FUNCTION: 0x0055B860
-GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, void *blueprint)
-    : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), ptr1B0(0), word1B4(0),
+GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+    : ObjectNode(static_cast<Object *>(owner), blueprint), ptr1B0(0), word1B4(0),
       word1B6(0), ptr1B8(0), lightState1BC(0), sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
@@ -1068,7 +1072,7 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, void *blueprint)
 }
 
 // FUNCTION: 0x0055B9E0
-GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
     : ObjectNodeMesh(owner, blueprint), vfxColor(1.0f, 1.0f, 1.0f, 1.0f)
 {
 }
@@ -1116,9 +1120,9 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
 }
 
 // FUNCTION: 0x0055BC10
-void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
+void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(ECBase::ECString *resourceName)
 {
-    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(resourceName);
+    const ECBase::ECString &name = *resourceName;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     Multithreading::SynchSafePointer<Mesh> replacement(0);
     {
@@ -1233,5 +1237,5 @@ int GraphicsStructures::ObjectNodeMesh::GetKind()
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
 Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
 {
-    return static_cast<Renderer::LightState *>(lightState1BC);
+    return lightState1BC;
 }

@@ -5,7 +5,7 @@
 class PortraitSettings
 {
   public:
-    void CopyFrom(void *source); // 0x007B2730
+    void CopyFrom(PortraitSettings *source); // 0x007B2730
 
     char pad_0000[0x58];                      // +0x0 nothing proves a field here
     float lookUpDown;                         // +0x58

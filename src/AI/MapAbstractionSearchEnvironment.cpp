@@ -6,6 +6,7 @@
 #include "Pathfinding/World.h"
 #include "Location.h"
 #include "Geometry.h"
+struct Vector3;
 
 template <class T> struct AllocationGuard
 {
@@ -87,14 +88,14 @@ Pathfinding::World::~World()
 
 // From src/AI/0x00A46710_Pathfinding_World_CanWalkStraight.cpp
 // FUNCTION: 0x00A46710
-bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, int flagB)
+bool Pathfinding::World::CanWalkStraight(void *location, float *goal, int flagA, int flagB)
 {
     bool result = false;
     AreaGridEntry *grid = areaGrids->Find(((::Location *)location)->areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        if (pathfinder.CanWalkStraight((const float *)location, (const float *)goal, (char)flagA, (char)flagB))
+        if (pathfinder.CanWalkStraight((const float *)location, goal, (char)flagA, (char)flagB))
         {
             result = true;
         }
@@ -104,13 +105,13 @@ bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, 
 
 // From src/AI/0x00A46760_Pathfinding_World_CanWalkStraightInArea.cpp
 // FUNCTION: 0x00A46760
-bool Pathfinding::World::CanWalkStraightInArea(int areaId, void *from, void *to, int flagA, int flagB)
+bool Pathfinding::World::CanWalkStraightInArea(int areaId, float *from, float *to, int flagA, int flagB)
 {
     AreaGridEntry *grid = areaGrids->Find(areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        return pathfinder.CanWalkStraight(static_cast<const float *>(from), static_cast<const float *>(to), (char)flagA,
+        return pathfinder.CanWalkStraight(from, to, (char)flagA,
                                           (char)flagB);
     }
     return false;
@@ -118,7 +119,7 @@ bool Pathfinding::World::CanWalkStraightInArea(int areaId, void *from, void *to,
 
 // From src/AI/0x00A467A0_Pathfinding_World_StepPath.cpp
 // FUNCTION: 0x00A467A0
-int Pathfinding::World::StepPath(void *start, void *goal, unsigned int params, Path **pathPtr, float timeLimit)
+int Pathfinding::World::StepPath(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit)
 {
     Path **pp = pathPtr;
     int result = 8;
@@ -163,7 +164,7 @@ float World::GetClearance(int *areaId)
 
 // From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
 // FUNCTION: 0x00A46870
-bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *lightSubsetOut)
+bool Pathfinding::World::GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut)
 {
     AreaGridEntry *entry = areaGrids->Find(((::Location *)location)->areaId);
     if (entry != 0)
@@ -175,11 +176,11 @@ bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *light
             int column = grid->ColumnOfPoint((float *)location);
             if (soundOut != 0)
             {
-                *(unsigned char *)soundOut = grid->CellSoundData(row, column);
+                *soundOut = grid->CellSoundData(row, column);
             }
             if (lightSubsetOut != 0)
             {
-                *(int *)lightSubsetOut = grid->GetLightSubset(row, column);
+                *lightSubsetOut = grid->GetLightSubset(row, column);
             }
             return true;
         }
@@ -252,12 +253,12 @@ float Pathfinding::World::GetCellSize(int areaId)
 
 // From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
 // FUNCTION: 0x00A469C0
-void Pathfinding::World::StampCreature(bool lift, void *position, float radius, unsigned char ghost, unsigned char soft,
-                                       void *record)
+void Pathfinding::World::StampCreature(bool lift, float *position, float radius, unsigned char ghost, unsigned char soft,
+                                       unsigned char *record)
 {
     float radiusPadding = soft ? 0.5f : 1.0f;
-    float *pos = (float *)position;
-    unsigned char *bits = (unsigned char *)record;
+    float *pos = position;
+    unsigned char *bits = record;
     AreaGridEntry *slot = areaGrids->Find(((::Location *)pos)->areaId);
     if (slot == 0)
     {
@@ -364,10 +365,10 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
 
 // From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
-void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position, void *facing, Pathfinding::Grid *extra,
+void Pathfinding::World::StampPatch(int a1, unsigned int areaId, float *position, Vector3 *facing, Pathfinding::Grid *extra,
                                     int mode)
 {
-    float *pv = (float *)position;
+    float *pv = position;
     AreaGridEntry *slot = areaGrids->Find((int)areaId);
     if (slot == 0)
     {
@@ -379,7 +380,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position,
         return;
     }
     Quaternion dir(0.0f, 0.0f, 0.0f, 1.0f);
-    dir = Quaternion::FromTo(Vector3::UnitY(), static_cast<const Vector3 *>(facing));
+    dir = Quaternion::FromTo(Vector3::UnitY(), facing);
     int outer = 0;
     if (extra->columns > 0)
     {
@@ -429,10 +430,10 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position,
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void *position, void *orientation, void *patch,
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, float *position, Vector3 *orientation, void *patch,
                                              int mode)
 {
-    float *pv = (float *)position;
+    float *pv = position;
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
         return;
@@ -449,7 +450,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void *position,
     q.y = 0;
     q.z = 0;
     q.w = 1;
-    q = Quaternion::FromTo(Vector3::UnitY(), static_cast<const Vector3 *>(orientation));
+    q = Quaternion::FromTo(Vector3::UnitY(), orientation);
 
     Grid *patchGrid = (Grid *)patch;
     int j = 0;
@@ -651,7 +652,7 @@ float World::GetCellHeight(int areaId, const float *position)
 
 // From src/AI/0x00A473F0_Pathfinding_World_Step.cpp
 // FUNCTION: 0x00A473F0
-int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit)
+int Pathfinding::World::Step(float *start, float *goal, unsigned int params, void **pathPtr, float timeLimit)
 {
     int iVar3 = 8;
     if (*pathPtr != 0 && ((Path *)*pathPtr)->waypointExtra != 0)

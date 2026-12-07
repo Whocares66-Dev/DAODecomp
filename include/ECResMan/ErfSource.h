@@ -4,6 +4,7 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Resource.h"
+namespace ECBase { class ECString; }
 
 class CBWCBase;
 
@@ -14,17 +15,17 @@ class ErfSource : public ResourceSource
 {
   public:
     virtual ~ErfSource(); // slot 0, 0x004CE250 (scalar deleting)
-    virtual bool RequestRead(Resource *resource, unsigned int a, unsigned int b,
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
                              bool wait);                  // slot 1, 0x004D0930
     virtual bool Empty(bool a, bool b);                   // slot 3, 0x004D0D70
-    virtual bool Add(void *resource, unsigned int a);     // slot 4
+    virtual bool Add(ECBase::ECString *resource, unsigned int a);     // slot 4
     virtual bool Decrypt(void *bytes, unsigned int size); // slot 6, 0x004D0790
     virtual void Close();                                 // slot 7, 0x004D0EC0
     virtual int GetSortRank();                            // slot 8
 
     ErfSource();                                                 // 0x004CE190
-    ErfSource(void *name, unsigned int arg2, unsigned int arg3); // 0x004D19D0
-    static void *__stdcall Create(void *a, void *b, void *c, void *d,
+    ErfSource(ECBase::ECString *name, unsigned int arg2, unsigned int arg3); // 0x004D19D0
+    static void *__stdcall Create(ECBase::ECString *a, void *b, void *c, void *d,
                                   void *e); // 0x004D1B00
     bool ReadDirectory(unsigned int count,
                        ECBase::ECString *entries); // 0x004D1040

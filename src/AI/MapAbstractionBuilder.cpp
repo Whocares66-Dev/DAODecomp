@@ -35,6 +35,7 @@ typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
 #include "Pathfinding/AbstractSearch.h"
+#include <vector>
 
 // FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
 
@@ -263,11 +264,11 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
 }
 
 // FUNCTION: 0x00A4EBD0
-int MapAbstractionBuilder::ParentEntrance(void *offsets, void *bytes, unsigned int block, int k)
+int MapAbstractionBuilder::ParentEntrance(void *offsets, std::vector<unsigned char> *bytes, unsigned int block, int k)
 {
     std::vector<Block> *o = (std::vector<Block> *)offsets;
     unsigned int idx = (unsigned int)(*o)[block].offset - k - 1;
-    std::vector<unsigned char> *b = (std::vector<unsigned char> *)bytes;
+    std::vector<unsigned char> *b = bytes;
     return (*b)[idx];
 }
 
@@ -367,9 +368,9 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
 }
 
 // FUNCTION: 0x00A4F500
-int MapAbstractionBuilder::AddEdgeByte(void *bytes, int start, int count, int a4, int a5, int a6, int a7)
+int MapAbstractionBuilder::AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6, int a7)
 {
-    std::vector<unsigned char> *vec = (std::vector<unsigned char> *)bytes;
+    std::vector<unsigned char> *vec = bytes;
     unsigned char enc = EncodeEdgeByte(a4, a6, a7);
     int index = start + count;
     if (start < index)

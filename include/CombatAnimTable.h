@@ -13,8 +13,8 @@ class CombatAnimTable
     ~CombatAnimTable(); // 0x00A3B1A0
     // members: callers keep this in ecx for it (0x00A3AE63), though its body
     // never reads it
-    void Load(unsigned int tableId, void *firstColumns, void *secondColumns,
-              void *thirdColumns); // 0x00A3B240
+    void Load(unsigned int tableId, ECBase::ECDynArray<int> *firstColumns, ECBase::ECDynArray<int> *secondColumns,
+              ECBase::ECDynArray<int> *thirdColumns); // 0x00A3B240
     int GetColumnBitWidth(unsigned int columnId,
                           C2DASource *gdaTable); // 0x00A3A260
     void ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outWidths, int *totalBits,

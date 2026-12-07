@@ -9,6 +9,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
 #include <hash_map>
+class ScaleformAtlasMap;
+namespace ECBase { template <class T> class ECDynArray; }
 
 // The atlas table is a stdext::hash_map<ECString, Range5>; its insert is out of line
 // (0x00526830).
@@ -16,11 +18,11 @@ typedef stdext::hash_map<ECBase::ECString, Range5> AtlasRecordMap;
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
-ScaleformAtlasReader::ScaleformAtlasReader(void *xmlName, void *atlasTable, void *textureNames)
+ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, ScaleformAtlasMap *atlasTable, ECBase::ECDynArray<ECBase::ECString> *textureNames)
     : XMLParser2::SimpleXMLBuilder(xmlName, true, (void *)0)
 {
-    this->atlasTable = (ScaleformAtlasMap *)atlasTable;
-    this->textureNames = (ECBase::ECDynArray<ECBase::ECString> *)textureNames;
+    this->atlasTable = atlasTable;
+    this->textureNames = textureNames;
 }
 
 // From src/GUI/0x00526620_ScaleformAtlasReader_ScaleformAtlasReader.cpp

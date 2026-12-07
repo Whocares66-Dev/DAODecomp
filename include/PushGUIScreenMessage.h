@@ -2,6 +2,7 @@
 #include "Messages/GameMessage.h"
 #include <xstring>
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 
 class PushGUIScreenMessage : public Messages::GameMessage
 {
@@ -9,7 +10,7 @@ class PushGUIScreenMessage : public Messages::GameMessage
     PushGUIScreenMessage();
     PushGUIScreenMessage(const ECBase::ECString &name); // 0x0051B200: copy-constructs name (+0x04) from it
     PushGUIScreenMessage(const PushGUIScreenMessage &);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *);

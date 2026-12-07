@@ -21,6 +21,8 @@
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
+namespace Graphics { class Batch; }
+namespace Renderer { class FrameBufferResource; }
 
 int Graphics::MaterialPass::s_frameStat;
 
@@ -63,7 +65,7 @@ class RenderContext;
 
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 } // namespace Renderer
 
@@ -236,7 +238,7 @@ fallback:
 }
 
 // FUNCTION: 0x00503B50
-void *Graphics::MaterialPass::FindStateBlockEntry(int stateId)
+unsigned int *Graphics::MaterialPass::FindStateBlockEntry(int stateId)
 {
     return state.Get()->FindDeviceState(stateId);
 }
@@ -275,9 +277,9 @@ void Graphics::MaterialPass::ApplyParameter(void *binding, void *block)
 }
 
 // FUNCTION: 0x00503D80
-void Graphics::MaterialPass::SetRequiredStreams(void *names)
+void Graphics::MaterialPass::SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *names)
 {
-    ECBase::ECDynArray<ECBase::ECString> *arr = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(names);
+    ECBase::ECDynArray<ECBase::ECString> *arr = names;
     ECBase::ECString *s;
 
     unsigned count = arr->size();
@@ -558,7 +560,7 @@ static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConsta
 
 } // namespace Graphics
 // FUNCTION: 0x005049B0
-void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
+void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, void *block)
 {
     VertexShader *vs;
     PixelShader *ps;
@@ -575,7 +577,7 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
         do
         {
             MaterialParam *param = *cur;
-            if (ProvideShaderParameter(param, static_cast<Renderer::RenderContext *>(context),
+            if (ProvideShaderParameter(param, context,
                                        static_cast<MaterialParameterBlock *>(block)))
             {
                 param->Apply(vs, ps, block, driver);
@@ -588,13 +590,13 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
     MaterialParam **e = end;
     for (MaterialParam **p = begin; p < e; p = p + 1)
     {
-        ProvideShaderParameter(*p, static_cast<Renderer::RenderContext *>(context),
+        ProvideShaderParameter(*p, context,
                                static_cast<MaterialParameterBlock *>(block));
     }
 }
 
 // FUNCTION: 0x00504AE0
-bool Graphics::MaterialEffectPass::Apply(void *, void *, int, MaterialParameterBlock *, unsigned int)
+bool Graphics::MaterialEffectPass::Apply(Graphics::Batch *, Renderer::RenderContext *, int, MaterialParameterBlock *, unsigned int)
 {
     unsigned count = StageCount(stages);
     Renderer::FrameBufferStage **base = StageData(stages, 0);
@@ -1342,7 +1344,7 @@ bool Graphics::MaterialPass::Load()
 }
 
 // FUNCTION: 0x00506550
-bool Graphics::MaterialPass::Apply(void *batch, void *context, int instanceCount, MaterialParameterBlock *block,
+bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialParameterBlock *block,
                                    unsigned int force)
 {
     MaterialParam **begin;
@@ -1389,7 +1391,7 @@ bool Graphics::MaterialPass::Apply(void *batch, void *context, int instanceCount
     }
 done:
     block->UploadConstantRanges(device);
-    device->DrawBatch(static_cast<Graphics::Batch *>(batch), instanceCount, 0xffffffff, 0, 0);
+    device->DrawBatch(batch, instanceCount, 0xffffffff, 0, 0);
     return true;
 }
 

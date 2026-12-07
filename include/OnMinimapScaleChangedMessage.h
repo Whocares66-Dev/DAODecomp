@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class OnMinimapScaleChangedMessage : public Messages::Message
 {
   public:
@@ -8,7 +9,7 @@ class OnMinimapScaleChangedMessage : public Messages::Message
         scale = 0.0f;
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

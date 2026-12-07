@@ -132,7 +132,7 @@ void *CraftItemMessage::Create()
 
 // From src/Messaging/0x00725C10_CountIngredientsMessage_GetType.cpp
 // FUNCTION: 0x00725C10
-void *CountIngredientsMessage::GetType() const
+Messages::ClassInfo *CountIngredientsMessage::GetType() const
 {
     if ((CountIngredientsMessage::GetType::s_guard & 1) == 0)
     {
@@ -170,7 +170,7 @@ void *CountIngredientsMessage::GetName()
 
 // From src/Messaging/0x00725D40_CraftItemMessage_GetType.cpp
 // FUNCTION: 0x00725D40
-void *CraftItemMessage::GetType() const
+Messages::ClassInfo *CraftItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -333,9 +333,9 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
 // FUNCTION: 0x00726840 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007268E0
-template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(void *name)
+template <> int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberId(ECBase::ECString *name)
 {
-    return static_cast<ECBase::ECString *>(name)->WideToLongSigned();
+    return name->WideToLongSigned();
 }
 
 // FUNCTION: 0x007268F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::GetMemberName
@@ -386,9 +386,9 @@ void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
 
 // FUNCTION: 0x00726BE0
-GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *product)
-    : a58(id), a68(type), a78(skill), a88(*static_cast<const ECBase::ECString *>(name)),
-      list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*static_cast<const ECBase::ECString *>(product)),
+GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, ECBase::ECString *product)
+    : a58(id), a68(type), a78(skill), a88(*name),
+      list(ECBase::ECDynArray<Ingredient *>(0)), aCC(*product),
       aF4(ECBase::ECString()), a11C(ECBase::ECString()), a144(ECBase::ECString()), a16C(0), a17C(false)
 {
     AddNamedMember(L"ID", &a58);
@@ -403,7 +403,7 @@ GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *pro
     AddNamedMember(L"ProductAbilityID", &a16C);
     AddNamedMember(L"HaveAllIngredients", &a17C);
 
-    ItemTemplate::ReadDisplay(*static_cast<const ECBase::ECString *>(product), aF4.GetValueAddress(),
+    ItemTemplate::ReadDisplay(*product, aF4.GetValueAddress(),
                               a11C.GetValueAddress(), a144.GetValueAddress(), a16C.GetValueAddress());
 }
 

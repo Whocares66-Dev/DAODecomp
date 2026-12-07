@@ -95,7 +95,7 @@ extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 inline void PlayEvent(const ECBase::ECString &eventName)
 {
-    GUI::GUIManager::Get()->PlaySound((void *)&eventName);
+    GUI::GUIManager::Get()->PlaySound(&eventName);
 }
 
 typedef std::vector<ECBase::ECString> GuiStringVector;

@@ -2,6 +2,7 @@
 #include <new>
 #include "XML_Document_Node.h"
 #include <stddef.h>
+namespace XMLParser3000 { class XMLNodeBuilder; }
 
 void _invalid_parameter_noinfo();
 
@@ -92,10 +93,10 @@ static __forceinline void AppendSpace(ECBase::ECString &t, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x005B4F70
-void XML_Document_Node::AppendText(void *src, int len)
+void XML_Document_Node::AppendText(wchar_t *src, int len)
 {
     ECBase::ECString b =
-        ECBase::ECString(static_cast<const wchar_t *>(src), static_cast<unsigned int>(len)).Trim(L" \t\n");
+        ECBase::ECString(src, static_cast<unsigned int>(len)).Trim(L" \t\n");
     if (b.length() > 0)
     {
         if (text.length() != 0)
@@ -119,11 +120,11 @@ ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &name, 
 
 // From src/Resources/0x005B52F0_XML_Document_Node_HasDescendant.cpp
 // FUNCTION: 0x005B52F0
-bool XML_Document_Node::HasDescendant(const void *name)
+bool XML_Document_Node::HasDescendant(const ECBase::ECString *name)
 {
     for (std::vector<XML_Document_Node *>::iterator it = children.begin(); it != children.end(); ++it)
     {
-        bool eq = (*it)->GetName().EqualsNoCase(*(ECBase::ECString *)name);
+        bool eq = (*it)->GetName().EqualsNoCase(*name);
         if (eq)
             return true;
         if ((*it)->HasDescendant(name))
@@ -148,18 +149,18 @@ XML_Document_Node::XML_Document_Node()
 
 // From src/Resources/0x005B5B10_XML_Document_Node_AddAttribute.cpp
 // FUNCTION: 0x005B5B10
-void XML_Document_Node::AddAttribute(const void *name, const void *value)
+void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase::ECString *value)
 {
     ((std::vector<std::pair<ECBase::ECString, ECBase::ECString> > &)attributes)
-        .push_back(std::pair<ECBase::ECString, ECBase::ECString>(*(const ECBase::ECString *)name,
-                                                                 *(const ECBase::ECString *)value));
+        .push_back(std::pair<ECBase::ECString, ECBase::ECString>(*name,
+                                                                 *value));
 }
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
 // FUNCTION: 0x005B5B80
-void XML_Document_Node::ReadAttributes(void *attributeList)
+void XML_Document_Node::ReadAttributes(AttrList *attributeList)
 {
-    AttrList *list = static_cast<AttrList *>(attributeList);
+    AttrList *list = attributeList;
     if (list->size)
     {
         AttrListBase &container = list->base;
@@ -183,7 +184,7 @@ void XML_Document_Node::ReadAttributes(void *attributeList)
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(const wchar_t *name, void *attributeList)
+void *XML_Document_Node::StartChildElement(const wchar_t *name, AttrList *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     {
@@ -198,7 +199,7 @@ void *XML_Document_Node::StartChildElement(const wchar_t *name, void *attributeL
     return child;
 }
 
-bool XML_Document_Node::EndChildElement(const wchar_t *, void *, bool *handled)
+bool XML_Document_Node::EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *handled)
 {
     *handled = false;
     return true;

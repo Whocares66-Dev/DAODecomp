@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class SetBackpackSortMessage : public Messages::Message
 {
   public:
@@ -11,7 +12,7 @@ class SetBackpackSortMessage : public Messages::Message
     {
         sortMode = other.sortMode;
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

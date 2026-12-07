@@ -29,8 +29,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 // FUNCTION: 0x004FBB30
 void Graphics::MaterialStateManager::BeginState(void *state)
 {
-    void *t;
-    void *u;
+    unsigned char *t;
+    unsigned char *u;
     if (sp1c.target != 0)
     {
         Multithreading::SynchSafePointer<MaterialState> *statePtr =
@@ -45,11 +45,11 @@ void Graphics::MaterialStateManager::BeginState(void *state)
     }
     t = previousRenderStateOverrides;
     previousRenderStateOverrides = renderStateOverrides;
-    renderStateOverrides = (unsigned char *)t;
+    renderStateOverrides = t;
     memset(t, 0, 0x33);
     u = previousSamplerStateOverrides;
     previousSamplerStateOverrides = samplerStateOverrides;
-    samplerStateOverrides = (unsigned char *)u;
+    samplerStateOverrides = u;
     memset(u, 0, 0xc0);
 }
 

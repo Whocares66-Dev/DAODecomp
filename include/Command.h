@@ -31,10 +31,10 @@ class Command
     void SetType(unsigned char t);
     int operator==(const Command &other) const;
     int RespectsHoldPosition();
-    int Write(CResGFF *gff, void *a2, Gff4::BlockRef &a3);
+    int Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3);
     ECBase::ECString GetIconName();
     LocString GetDisplayName();
-    int Read(CResGFF *dataNode, int key, Gff4::BlockRef &gffStruct);
+    int Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStruct);
     static int __cdecl BuildSaveTemplate(void *builder);
     unsigned short sequence;
     unsigned char type; // +0x2

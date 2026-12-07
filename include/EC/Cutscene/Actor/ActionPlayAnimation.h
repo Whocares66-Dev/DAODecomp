@@ -48,7 +48,7 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     char pad_00B0[0x4];                 // +0xB0 unproven
     Gff4::StructReader::ListPointer gadPosition; // +0xB4
     Gff4::StructReader::ListPointer gadRotation; // +0xBC
-    void *clipTimeSampleData;                    // +0xC4
+    char *clipTimeSampleData;                    // +0xC4
     int clipTimeSampleListOffset;                // +0xC8
 };
 } // namespace Cutscene

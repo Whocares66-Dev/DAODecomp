@@ -1,5 +1,7 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
+namespace Gff4 { class Template; }
+namespace Gff4 { class RootedFile; }
 class CreatureProperty;
 namespace Gff4
 {
@@ -30,15 +32,15 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty *>
     void ClearAllModified();                                // 0x00795DA0
     void ResetToDefaultsFromTemplate(void *templateStruct,
                                      void *context); // 0x00795E20
-    void Load(void *saveStruct, bool isHero);        // 0x00795E30
+    void Load(Gff4::BlockRef *saveStruct, bool isHero);        // 0x00795E30
     static void __cdecl LoadDefinitions();           // 0x007964F0
     void LoadHeroicDefinitions(bool isHero);         // 0x007966D0
-    static void __cdecl RegisterSaveStructs(void *templ,
-                                            void *registry); // exe 796B50 (2 params; ghidra_fixes row stale)
+    static void __cdecl RegisterSaveStructs(Gff4::Template *templ,
+                                            Gff4::RootedFile *registry); // exe 796B50 (2 params; ghidra_fixes row stale)
     void WriteToSaveList(Gff4::BlockRef *list,
                          ECBase::ECDynArray<CreatureProperty *> *properties); // 0x00796CD0
     void DeleteHeroicStatList();                                              // 0x00796FF0
-    void WriteToSave(void *saveStruct, bool isHero);                          // 0x00797000
+    void WriteToSave(Gff4::BlockRef *saveStruct, bool isHero);                          // 0x00797000
     ECBase::ECDynArray<CreatureProperty *> heroicProperties;
     bool dirty;
     static ECBase::ECDynArray<CreatureProperty *> s_partyProperties;

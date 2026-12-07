@@ -3,6 +3,7 @@
 // then the constructor 0x0079B340). CCTriggerAudioVolume derives from it (its
 // constructor 0x0079B550 calls this one).
 #include "CCTrigger.h"
+namespace Gff4 { class Template; }
 
 class CCTriggerAudioReverb : public CCTrigger
 {
@@ -24,7 +25,7 @@ class CCTriggerAudioReverb : public CCTrigger
     }
     virtual void OnEnter(bool controlled); // slot 121, 0x0079B3D0
     virtual void OnExit(bool controlled);  // slot 122, 0x0079AB70
-    static void __cdecl DefineSaveStruct(void *templ,
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B960
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BBF0
     static int s_dataClass;                                 // 0x00C389A8

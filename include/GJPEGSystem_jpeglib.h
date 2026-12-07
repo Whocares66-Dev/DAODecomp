@@ -4,6 +4,7 @@
 #include "gfx/GJPEGUtil.h"
 #include "GFile.h"
 #include "GJPEGSystem.h"
+struct GJPEGRwDest;
 
 extern "C" void jpeg_finish_compress(void *);
 extern "C" void jpeg_destroy_compress(void *);
@@ -72,7 +73,7 @@ struct __declspec(align(8)) GJPEGCompressStruct
 {
     void *err;
     char pad4[0x14];
-    void *dest;           // +0x18
+    GJPEGRwDest *dest;           // +0x18
     UInt image_width;     // +0x1C
     UInt image_height;    // +0x20
     int input_components; // +0x24

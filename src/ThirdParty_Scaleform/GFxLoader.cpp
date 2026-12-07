@@ -13,6 +13,7 @@
 #include "GImageInfo.h"
 #include "gfx/GFxImageResource.h"
 #include "gfx/GFxRenderConfig.h"
+class GImageInfoBase;
 
 static __forceinline void ReleaseImage(GImage *image)
 {
@@ -186,7 +187,7 @@ GFxLoader::GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSu
 }
 
 // FUNCTION: 0x0090C8B0
-void *GFxImageCreator::CreateImage(const GFxImageCreateInfo &ci)
+GImageInfoBase *GFxImageCreator::CreateImage(const GFxImageCreateInfo &ci)
 {
     GImage *image;
     int width, height;

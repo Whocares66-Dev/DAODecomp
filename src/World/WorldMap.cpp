@@ -143,7 +143,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) :
 
 // From src/Messaging/0x006FFB90_HideGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x006FFB90
-void *HideGUIScreenMessage::GetType() const
+Messages::ClassInfo *HideGUIScreenMessage::GetType() const
 {
     if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -189,7 +189,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 
 // From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
 // FUNCTION: 0x006FFCA0
-void *WorldMapClosedMessage::GetType() const
+Messages::ClassInfo *WorldMapClosedMessage::GetType() const
 {
     if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -227,7 +227,7 @@ void WorldMapClosedMessage::InitType()
 
 // From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
 // FUNCTION: 0x006FFD40
-void *WorldMapPreTransitionMessage::GetType() const
+Messages::ClassInfo *WorldMapPreTransitionMessage::GetType() const
 {
     if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
     {
@@ -265,7 +265,7 @@ void WorldMapPreTransitionMessage::InitType()
 
 // From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
 // FUNCTION: 0x006FFDE0
-void *WorldMapSwapMapsMessage::GetType() const
+Messages::ClassInfo *WorldMapSwapMapsMessage::GetType() const
 {
     if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
     {
@@ -563,7 +563,7 @@ void WorldMap::RaisePostTransitionEvent()
 
 // From src/World/0x00700990_WorldMap_StartTravelling.cpp
 // FUNCTION: 0x00700990
-void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECString &waypoint, void *startPin)
+void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECString &waypoint, MapLocation *startPin)
 {
     encounterArea = area;
     encounterWaypoint = waypoint;
@@ -658,7 +658,7 @@ bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
 
 // From src/World/0x00700CA0_WorldMap_BeginTravelFromAreaTransition.cpp
 // FUNCTION: 0x00700CA0
-void WorldMap::BeginTravelFromAreaTransition(void *param_1, unsigned int param_2)
+void WorldMap::BeginTravelFromAreaTransition(ECBase::ECString *param_1, unsigned int param_2)
 {
     MapLocation *fromLocation;
     MapLocation *toLocation;

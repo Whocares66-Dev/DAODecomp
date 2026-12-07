@@ -170,7 +170,7 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
         GPtr<GImageInfoBase> pimage;
         if (pcreator)
-            pimage = *(GImageInfoBase *)pcreator->CreateImage(icreateInfo);
+            pimage = *pcreator->CreateImage(icreateInfo);
 
         if (pimage)
             pimageRes = *new GFxImageResource(pimage.GetPtr(), imageKey, icreateInfo.Use);
@@ -226,7 +226,7 @@ bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDa
     GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
     if (!pcreator)
         return false;
-    GImageInfoBase *pimageInfo = (GImageInfoBase *)pcreator->CreateImage(icreateInfo);
+    GImageInfoBase *pimageInfo = pcreator->CreateImage(icreateInfo);
     if (!pimageInfo)
         return false;
     GFxImageResource *pimageRes = new GFxImageResource(pimageInfo, GFxResource::Use_Bitmap);
@@ -427,7 +427,7 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
             icreateInfo.SetImage(pimage);
 
         if (pLoadStates->GetBindStates()->pImageCreator)
-            pimageInfo = *(GImageInfoBase *)pLoadStates->GetBindStates()->pImageCreator->CreateImage(
+            pimageInfo = *pLoadStates->GetBindStates()->pImageCreator->CreateImage(
                 icreateInfo);
 
         GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());

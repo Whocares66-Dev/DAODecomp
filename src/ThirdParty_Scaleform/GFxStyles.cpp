@@ -869,7 +869,7 @@ GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *libAr
             GPtr<GImageInfoBase> imageInfoVar;
             if (imageCreatorArg)
                 imageInfoVar =
-                    *(GImageInfoBase *)imageCreatorArg->CreateImage(icreateInfoVar);
+                    *imageCreatorArg->CreateImage(icreateInfoVar);
             resVar = new GFxImageResource(imageInfoVar, gradientKeyVar, GFxResource::Use_Gradient);
             if (resVar)
                 bhVar.ResolveResource(resVar);

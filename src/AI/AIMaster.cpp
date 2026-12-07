@@ -21,6 +21,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+class Command;
 
 class CVirtualMachineScript;
 
@@ -60,13 +61,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x0064A500
-int AIMaster::StartCommand(void *object, void *command)
+int AIMaster::StartCommand(CCObject *object, Command *command)
 {
     return commandHandler->Start(object, command);
 }
 
 // FUNCTION: 0x0064A510
-int AIMaster::EndCommand(void *object, void *command, int result, int extra)
+int AIMaster::EndCommand(CCObject *object, Command *command, int result, int extra)
 {
     return commandHandler->End(object, command, result, extra);
 }
@@ -163,7 +164,7 @@ inline __declspec(noinline) void *AIEventList::PopFront()
 }
 
 // FUNCTION: 0x0064A630
-int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6)
+int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, CVirtualMachineScript *param_6)
 {
     CAIEvent *node = new CAIEvent();
     node->dueDay = param_1;
@@ -196,7 +197,7 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
 }
 
 // FUNCTION: 0x0064A740
-int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, void *param_6)
+int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, CVirtualMachineScript *param_6)
 {
     int inserted;
     CAIEvent *node = new CAIEvent();
@@ -449,7 +450,7 @@ void AIMaster::ClearEvents()
 
 // From src/AI/0x0064ACE0_AIMaster_AddEventDeltaTime.cpp
 // FUNCTION: 0x0064ACE0
-int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *a6)
+int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, CVirtualMachineScript *a6)
 {
     int outMs;
     int outDay;
@@ -479,14 +480,14 @@ static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, Obj
     return ev;
 }
 
-static __forceinline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
+static __forceinline void SendNewEvent(AIMaster *self, CAIEvent *ev, CVirtualMachineScript *data)
 {
     ev->data = data;
     self->ProcessEvent(&ev);
 }
 
 // FUNCTION: 0x0064AD80
-int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void *data)
+int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, CVirtualMachineScript *data)
 {
     SendNewEvent(this, InitNewEvent(new CAIEvent(), callerId, targetId, kind), data);
     return 1;
@@ -575,10 +576,10 @@ void AIMaster::UpdateObjects()
     }
     bool unlimited = g_clientExoApp->GetGameMode() == 9;
     Update(!unlimited);
-    void *area = g_clientExoApp->GetControlledCreatureArea();
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        ((CCArea *)area)->RebuildCreatureTree();
+        area->RebuildCreatureTree();
     }
     int first;
     int carry = 0;
@@ -653,9 +654,9 @@ int AIMaster::LevelList::Remove(unsigned int objectId)
 }
 
 // FUNCTION: 0x0064B240
-int AIMaster::ClearAILevel(void *object)
+int AIMaster::ClearAILevel(CCObject *object)
 {
-    CCObject *obj = (CCObject *)object;
+    CCObject *obj = object;
     unsigned int level = obj->aiLevel;
     if (level <= 4)
     {

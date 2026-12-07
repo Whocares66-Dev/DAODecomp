@@ -10,6 +10,7 @@
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+struct HWND__;
 
 namespace ECBase
 {
@@ -147,9 +148,9 @@ void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer 
 }
 
 // FUNCTION: 0x0087DF00
-void ECInput::RawInputWin32::SetHeldCursorPoint(void *point)
+void ECInput::RawInputWin32::SetHeldCursorPoint(int *point)
 {
-    int *p = (int *)point;
+    int *p = point;
     cursorX = p[0];
     cursorY = p[1];
 }
@@ -675,7 +676,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        void *hwnd = GameWindow(EclipseGame::Get())->vf10();
+        HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
         if (keyboard->SetCooperativeLevel(hwnd, 6) < 0)
         {
             directInputInitialized = false;
@@ -695,7 +696,7 @@ ECInput::RawInputWin32::RawInputWin32()
     }
     if (directInputInitialized)
     {
-        void *hwnd = GameWindow(EclipseGame::Get())->vf10();
+        HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
         if (mouse->SetCooperativeLevel(hwnd, 6) < 0)
         {
             directInputInitialized = false;

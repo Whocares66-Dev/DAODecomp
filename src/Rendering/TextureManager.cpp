@@ -40,6 +40,8 @@
 #include "Resources.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
+namespace Graphics { class TextureInternal; }
+struct IDirect3DTexture9;
 
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
@@ -67,7 +69,7 @@ Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, cons
 Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
                                                              Graphics::GraphicsDriver *, const DDSFormat *, int);
 
-void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
 } // namespace TexManager
@@ -188,9 +190,9 @@ namespace TexManager
 {
 struct DDSFileHeader;
 
-void *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
+Graphics::TextureInternal *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
 
-Graphics::Texture2D *CreateTextureFromTGA(void *header, Graphics::GraphicsDriver *driver);
+Graphics::Texture2D *CreateTextureFromTGA(unsigned short *header, Graphics::GraphicsDriver *driver);
 
 } // namespace TexManager
 
@@ -523,8 +525,8 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
     if (existingHandle == 0)
     {
         SSP local(existingHandle);
-        Graphics::TextureInternal *r = static_cast<Graphics::TextureInternal *>(MakeTexture(
-            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag));
+        Graphics::TextureInternal *r = MakeTexture(
+            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag);
         if (r != 0)
         {
             Graphics::Texture *target = new Graphics::Texture();
@@ -536,8 +538,8 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
     else
     {
         ((SSP *)existingHandle)->Get()->ReleaseNative();
-        Graphics::TextureInternal *r = static_cast<Graphics::TextureInternal *>(MakeTexture(
-            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag));
+        Graphics::TextureInternal *r = MakeTexture(
+            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag);
         ((SSP *)existingHandle)->Get()->SetNativeTexture(r);
         if (r == 0)
         {
@@ -807,7 +809,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 
 // FUNCTION: 0x00846460
 SSP TexManager::TextureManager::CreateTexture(const ECBase::ECString &name, int width, int height, int mipLevels,
-                                              int usage, int format)
+                                              IDirect3DTexture9 * usage, int format)
 {
     Multithreading::ScopedLock lock(&mutexB0, true);
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();

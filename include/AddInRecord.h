@@ -55,9 +55,9 @@ class AddInRecord
     ECBase::ECString w25c;               //   cs-cz
     ECBase::ECString w278;               //   hu-hu
     ECBase::ECDynArray<PrereqItem> v294; // +0x294
-    bool UidEqualsNoCase(void *other);   // 0x005ECA90
+    bool UidEqualsNoCase(AddInRecord *other);   // 0x005ECA90
     void CheckGameVersion();             // 0x005EDDE0
-    void *GetLocalizedText();            // 0x005EDEE0
+    ECBase::ECString *GetLocalizedText();            // 0x005EDEE0
 };
 
 // sorts the records by sortKey (the operator< the address library names at

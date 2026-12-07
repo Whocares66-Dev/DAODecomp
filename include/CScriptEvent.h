@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CDataArrays.h"
+namespace Gff4 { class BlockRef; }
 
 class CGameEffect;
 class CResGFF;
@@ -28,10 +29,10 @@ class CScriptEvent : public CDataArrays
     // integer); named GetIntegerAt to match DAOAddressLibrary (0x0069bdb0)
     // until renamed to GetAttachedEffect there.
     CGameEffect *GetIntegerAt(unsigned int index);       // 0x0069BDB0
-    void WriteToSave(void *handle);                      // 0x0069BF70
-    void *GetResource(unsigned int index);               // 0x0069C0F0
+    void WriteToSave(Gff4::BlockRef *handle);                      // 0x0069BF70
+    ECBase::ECString *GetResource(unsigned int index);               // 0x0069C0F0
     static unsigned int DefineSaveStruct(void *context); // 0x0069CCA0
-    int ReadFromSave(void *readerPtr);                   // 0x0069CDC0
+    int ReadFromSave(Gff4::BlockRef *readerPtr);                   // 0x0069CDC0
     void ForScript_SetEventResource(unsigned int index,
                                     ECBase::ECString *value); // 0x0069CF90
     void GrowEffectList(unsigned int count);                  // 0x0069D050

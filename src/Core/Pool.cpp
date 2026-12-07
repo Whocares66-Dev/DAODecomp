@@ -22,7 +22,7 @@ void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
 } // namespace ECPrivate
 
-static inline void *PoolAlignAddress(void *p, unsigned int shift)
+static inline char *PoolAlignAddress(void *p, unsigned int shift)
 {
     __int64 mask = static_cast<int>((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
@@ -30,9 +30,9 @@ static inline void *PoolAlignAddress(void *p, unsigned int shift)
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
 
-static inline ECPrivate::Block *BlockAtAddress(unsigned int address)
+static inline ECPrivate::Block *BlockAtAddress(ECPrivate::Block * address)
 {
-    return reinterpret_cast<ECPrivate::Block *>(address);
+    return address;
 }
 
 // FUNCTION: 0x004B93D0
@@ -904,7 +904,7 @@ ECPrivate::Block *ECPrivate::Pool::SplitBlock(Block *block, unsigned int newSize
 }
 
 // FUNCTION: 0x004BA880
-void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
+char *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);

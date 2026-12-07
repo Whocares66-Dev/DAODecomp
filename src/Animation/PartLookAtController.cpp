@@ -11,7 +11,7 @@ __forceinline void *operator new(unsigned int, Quaternion *p)
 
 static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
 {
-    return part.host->HasAnimationById(static_cast<const LookAt::PartConfig *>(part.settings)->centreRow,
+    return part.host->HasAnimationById(part.settings->centreRow,
                                        const_cast<ECBase::ECString *>(&name));
 }
 
@@ -24,7 +24,7 @@ float PartLookAtController::NormalizedToClipTime(float u)
 
 static __forceinline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
 {
-    return static_cast<const LookAt::PartConfig *>(p->settings);
+    return p->settings;
 }
 
 static __forceinline void AssignIdentity(Quaternion &rotation)
@@ -164,21 +164,21 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
 // FUNCTION: 0x007F5A20
 void PartLookAtController::StartClips()
 {
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow);
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow);
+    host->StopAnimationById(settings->centreRow);
+    host->StopAnimationById(settings->upRow);
+    host->StopAnimationById(settings->downRow);
     {
         hasClips = HasClip(*this, L"");
     }
     if (hasClips)
     {
-        int len = host->GetNodeLengthById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
+        int len = host->GetNodeLengthById(settings->centreRow);
         sweepLength = len * 0.0010000000474974513 - 0.033333335071802139;
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, 0.0, 0.0, 1.0, -1.0f, 0,
+        host->PlayAnimationById(settings->centreRow, 0.0, 0.0, 1.0, -1.0f, 0,
                                 true);
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow, 0.0, 0.0, 0.0, -1.0f, 0,
+        host->PlayAnimationById(settings->upRow, 0.0, 0.0, 0.0, -1.0f, 0,
                                 true);
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow, 0.0, 0.0, 0.0, -1.0f, 0,
+        host->PlayAnimationById(settings->downRow, 0.0, 0.0, 0.0, -1.0f, 0,
                                 true);
         // Update takes the four rotation components as a single x86 stack argument.
         typedef void (PartLookAtController::*UpdateWithRotation)(float, Quaternion, bool);
@@ -188,8 +188,8 @@ void PartLookAtController::StartClips()
 }
 
 // FUNCTION: 0x007F5BC0
-PartLookAtController::PartLookAtController(void *partSettings, void *owner)
-    : settings(partSettings), minSpeed(0.0f), maxSpeed(0.0f), speed(-1.0f), host(static_cast<AnimBase *>(owner)),
+PartLookAtController::PartLookAtController(LookAt::PartConfig *partSettings, AnimBase *owner)
+    : settings(partSettings), minSpeed(0.0f), maxSpeed(0.0f), speed(-1.0f), host(owner),
       hasClips(false), sweepLength(0.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f)
 {
     speedMultiplier = 1.0f;
@@ -197,7 +197,7 @@ PartLookAtController::PartLookAtController(void *partSettings, void *owner)
     lastUp = 0.0f;
     lastDown = 0.0f;
     lastTime = 0.0f;
-    const LookAt::PartConfig *config = static_cast<const LookAt::PartConfig *>(settings);
+    const LookAt::PartConfig *config = settings;
     minSpeed = config->minSpeed;
     maxSpeed = config->maxSpeed;
     speed = -1.0f;

@@ -12,6 +12,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "EC/ITimer.h"
 #include "Graphics/IBaseObject.h"
+class Rect;
 
 class AddInsManager;
 class OnlineFeatures;
@@ -34,7 +35,7 @@ class EclipseGame
     EclipseGame(Eclipse::PlatformWin32 *platform); // 0x0040DCB0
     ~EclipseGame();                                // 0x00406E10
     void InitDebugHooks();                         // 0x005BDCF0 (folded no-op)
-    static void *Create(void *platform);           // 0x0040DF70
+    static EclipseGame *Create(Eclipse::PlatformWin32 *platform);           // 0x0040DF70
     static void __cdecl Destroy();                 // 0x00407E00
     static EclipseGame *Get();                     // 0x00401F30: mov eax,[0x00C1D0A0]
     AddInsManager *GetAddInManager();              // 0x004028F0: the AddInsManager global's address
@@ -43,7 +44,7 @@ class EclipseGame
     void DispatchInput();                          // 0x004025B0
     bool LaunchDebugServer();                      // 0x004027F0
 
-    int Run(void *commandLine);    // 0x00410D30
+    int Run(ECBase::ECString *commandLine);    // 0x00410D30
     bool Update();                 // 0x00412EB0
     void FrameStep();              // 0x004025C0
     bool UpdateRenderTimer();      // 0x00402690
@@ -60,10 +61,10 @@ class EclipseGame
     bool IsInputSuspended();                                     // 0x004028A0
     int IsCapturingMovie();                                      // 0x0068CD60
     void PauseWhileChunksPending();                              // 0x00405000
-    void *GetClientRect(void *out);                              // 0x004027C0
+    Rect *GetClientRect(Rect *out);                              // 0x004027C0
     void SetDisplayMode(int width, int height, bool fullscreen); // 0x004027E0
     void SetTextureQuality(int level);                           // 0x00402E30
-    void SetCurrentScene(void *scene);                           // 0x004028C0
+    void SetCurrentScene(Graphics::ISceneInstance *scene);                           // 0x004028C0
     Graphics::ISceneInstance *CreateScene(bool createGuiScene,
                                           bool arg2);   // 0x0040AE60
     void CreateScenes();                                // 0x0040AFE0
@@ -114,7 +115,7 @@ class EclipseGame
     ECBase::ECString str20;              // +0x20: 0x0040DCF0
     Core::ListQueue<void *> scenes;      // +0x3C: 0x0040DCFE (push_back of the scene instances 0x0040AFB6)
     Graphics::ISceneInstance *mainScene; // +0x4C: 0x0040AFF3 mov [esi+0x4c],eax in CreateScenes
-    void *guiScene;                      // +0x50: 0x0040B013 (the main scene's slot 0x58 result, named
+    Graphics::ISceneInstance *guiScene;                      // +0x50: 0x0040B013 (the main scene's slot 0x58 result, named
                                          // L"GUIScene")
     Math::VectorUA4f vec54;              // +0x54: 0x0040DD0D VectorUA4f(true)
     int unk64;                           // +0x64

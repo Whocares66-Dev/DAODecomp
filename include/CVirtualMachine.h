@@ -39,7 +39,7 @@ class CVirtualMachine
     int StackPushResource(ECBase::ECString *s);                             // 0x00A2D890
     int StackPushEngineStructure(int type, void *structure);                // 0x00A2D920
     int StackPushObject(int value);                                         // 0x00A2D980
-    void RunDebugSession(void *programCounter);                             // 0x00A2D9C0
+    void RunDebugSession(int *programCounter);                             // 0x00A2D9C0
     int LoadScript(ECBase::ECString *scriptName);                           // 0x00A2DC10
     int PushScript(CVirtualMachineScript *scriptState);                     // 0x00A2DE20
     int StackPushNewArray(int arrayType);                                   // 0x00A2F140
@@ -55,7 +55,7 @@ class CVirtualMachine
     int StackPopCells(int count);                                           // 0x00A2F780
     int StackPopCommand(CVirtualMachineScript **out);                       // 0x00A2FD10
     void DeleteScript(CVirtualMachineScript *script);                       // 0x00A30190
-    int RunScriptChunk(int *pc, void *code, int codeSize,
+    int RunScriptChunk(int *pc, unsigned char *code, int codeSize,
                        int *extra);            // 0x00A301B0
     int RunLoadedScript(int param, char keep); // 0x00A31D00
     int RunScript(ECBase::ECString *script, int id, int valid,

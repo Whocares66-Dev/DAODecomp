@@ -13,7 +13,7 @@ class SetGameModeMessage : public Messages::GameMessage
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

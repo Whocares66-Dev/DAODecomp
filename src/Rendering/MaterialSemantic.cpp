@@ -36,6 +36,8 @@ unsigned long long ParseMaterialCategories(const wchar_t *text);
 // The legacy effects header carries private dependency stand-ins that conflict
 // with the consolidated Graphics class and the standard library.
 #include "ECBase/ECString.h"
+namespace Renderer { class FrameBufferResource; }
+namespace GraphicsStructures { class SpeedTreeInstance; }
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -52,7 +54,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 extern char s_shaderBuffer[0x90];
 
@@ -64,7 +66,7 @@ namespace SpeedTree
 {
 void __cdecl GetInstanceLeafAngles(void *instance, void **outData, unsigned int *outSize);
 
-void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
 
@@ -80,7 +82,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -110,6 +112,7 @@ extern float g_fogOverrideZenith;
 
 #include "Graphics/Material.h"
 #include "Graphics/MaterialTechnique.h"
+namespace Graphics { class GraphicsDriver; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -269,7 +272,7 @@ void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
 // FUNCTION: 0x004F6AB0
 void Graphics::MaterialSemantic::SelectTechnique()
 {
-    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     selectedTechnique = static_cast<MaterialTechnique *>(techniqueTree->SelectTechnique(dev));
 }
 

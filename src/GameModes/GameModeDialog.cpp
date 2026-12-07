@@ -321,15 +321,15 @@ void GameModeDialogData::FreeContents()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-int GameModeData::vf0C()
+GameModeDialogData * GameModeData::vf0C()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-int GameModeDialogData::vf0C()
+GameModeDialogData * GameModeDialogData::vf0C()
 {
-    return reinterpret_cast<int>(this);
+    return this;
 }
 
 // FUNCTION: 0x0068CC30
@@ -442,7 +442,7 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 
 // From src/GameModes/0x0068CEE0_GameModeDialogData_Create.cpp
 // FUNCTION: 0x0068CEE0
-void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name,
+GameModeData *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name,
                                  unsigned char force)
 {
     Conversation *c = new Conversation();
@@ -1425,10 +1425,10 @@ void GameModeDialog::InitDepthOfField()
 }
 
 // FUNCTION: 0x0068FDA0
-bool GameModeDialog::AcceptData(void *data)
+bool GameModeDialog::AcceptData(GameModeData *data)
 {
-    GameModeData *src = static_cast<GameModeData *>(data);
-    GameModeDialogData *r = reinterpret_cast<GameModeDialogData *>(src->vf0C());
+    GameModeData *src = data;
+    GameModeDialogData *r = src->vf0C();
     if (r == 0)
     {
         src->FreeContents();
@@ -1601,7 +1601,7 @@ void GameModeDialog::AddResponse(int reply_index)
 
 // A list element's reference, built in place as the call's temporary.
 static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
-                                         int offset, unsigned int type)
+                                         int offset, char * type)
 {
     Gff4::GenericRef ref;
     ref.block = (Gff4::Block *)image;
@@ -1691,7 +1691,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
 }
 
 // FUNCTION: 0x00690E70
-GameModeDialog::GameModeDialog(int arg1, void *camera)
+GameModeDialog::GameModeDialog(int arg1, CameraRig *camera)
     : GameMode(arg1, camera), conversationData(this), speakerId(-1),
       savedCameraOrientation(InitialPosition(savedCameraPosition), 0, 0, 1), savedCameraFov(90.0f), offeredReplies(0),
       continueWaitsForClick(false), deactivatedHostiles(0), conversation(0), pendingConversation(0), lineCutscene(0),
@@ -1922,7 +1922,7 @@ SmartData::SmartObject *GameModeDialog::Clone()
 // the exe folds this body with GameModeCutscene::ShouldUpdateLod (0x00692200)
 bool GameModeDialog::ShouldUpdateLod()
 {
-    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
     return !player->IsPlaying();
 }
 

@@ -392,20 +392,20 @@ EC::WorldTimer::WorldTimer() : EC::ITimer()
 
 // From src/Core/0x00A35FD0_EC_WorldTimer_Save.cpp
 // FUNCTION: 0x00A35FD0
-void EC::WorldTimer::Save(void *writer)
+void EC::WorldTimer::Save(Gff4::BlockRef *writer)
 {
     int local_8;
     int local_4;
     WorldTime(&local_8, (unsigned int *)&local_4);
-    reinterpret_cast<Gff4::BlockRef *>(writer)->SetInt32(0x413d, &local_8);
-    reinterpret_cast<Gff4::BlockRef *>(writer)->SetInt32(0x413e, &local_4);
+    writer->SetInt32(0x413d, &local_8);
+    writer->SetInt32(0x413e, &local_4);
 }
 
 // From src/Core/0x00A36010_EC_WorldTimer_Load.cpp
 // FUNCTION: 0x00A36010
-int EC::WorldTimer::Load(void *reader)
+int EC::WorldTimer::Load(Gff4::BlockRef *reader)
 {
-    Gff4::BlockRef *r = (Gff4::BlockRef *)reader;
+    Gff4::BlockRef *r = reader;
     unsigned int a = 0;
     int day = r->GetRawDword(0x413d, &a);
     unsigned int b = 0;

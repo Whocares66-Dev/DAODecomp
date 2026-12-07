@@ -29,8 +29,8 @@ class PartyFollow
     // not a PartyFollow instance. Declared here until PartyFollow_SetCatchUp.cpp:116-139 is updated.
     Math::Vector4f SlotOffsetLocation(const Math::Vector4f &leaderPos,
                                       const Math::Vector4f &leaderDir);                               // 0x00A38A40
-    float *WouldBeLocation(float *out, void *follower, void *leader, unsigned int slot, int arrival); // 0x00760810
-    void Update(void *party);                                                                         // 0x00760DC0
+    float *WouldBeLocation(float *out, CCCreature *follower, CCCreature *leader, unsigned int slot, int arrival); // 0x00760810
+    void Update(CCParty *party);                                                                         // 0x00760DC0
 
     float slotLength[11]; // +0x0
     static float s_walkFormation[11][4];

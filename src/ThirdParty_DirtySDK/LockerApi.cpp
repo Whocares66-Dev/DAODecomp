@@ -785,7 +785,7 @@ void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game)
 }
 
 // FUNCTION: 0x00A1D9B0
-void *LockerApiGetDirectory(LockerApiRef *locker)
+LockerDirectory *LockerApiGetDirectory(LockerApiRef *locker)
 {
     if (locker->directory.maxFiles > 0)
     {
@@ -850,11 +850,11 @@ int LockerApiRead(LockerApiRef *locker, void *buffer)
 }
 
 // FUNCTION: 0x00A1DC20
-void __cdecl LockerApiStartUpload(LockerApiRef *api, const void *entry, int persona, int overwrite, int metadata)
+void __cdecl LockerApiStartUpload(LockerApiRef *api, const void *entry, char * persona, int overwrite, char * metadata)
 {
     const LockerFileInfo *file = static_cast<const LockerFileInfo *>(entry);
-    const char *pers = reinterpret_cast<const char *>(persona);
-    const char *metaData = reinterpret_cast<const char *>(metadata);
+    const char *pers = persona;
+    const char *metaData = metadata;
     if (api->state == 0)
     {
         api->curFile.info = *file;
@@ -889,7 +889,7 @@ void __cdecl LockerApiStartUpload(LockerApiRef *api, const void *entry, int pers
 }
 
 // FUNCTION: 0x00A1DD10
-int LockerApiWrite(LockerApiRef *api, const void *data)
+int LockerApiWrite(LockerApiRef *api, const char *data)
 {
     if (api->state != 5)
         return -1;
@@ -897,7 +897,7 @@ int LockerApiWrite(LockerApiRef *api, const void *data)
     int available = api->totalSize - api->sentSize;
     if (available < length)
         length = available;
-    int result = ProtoHttpSend(api->http, (const char *)data, length);
+    int result = ProtoHttpSend(api->http, data, length);
     if (result > 0)
         api->sentSize += result;
     return result;

@@ -207,6 +207,8 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 } // namespace Gff4
 
 #include "WideStringStream.h"
+namespace XMLParser3000 { class XMLNodeBuilder; }
+namespace Graphics { class RenderStream; }
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 // External COMDATs owned by EclipseGame_Main.cpp, WideStringStream.cpp, ScaleformAtlasReader.cpp,
@@ -298,13 +300,13 @@ float *__cdecl ConvertFloat16ToFloat32(float *out, unsigned short *in, unsigned 
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
 
-__forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
+__forceinline Math::Sphere::Sphere(const void *point, const float *r) : center()
 {
     const float *xyz = static_cast<const float *>(point);
     center.x = xyz[0];
     center.y = xyz[1];
     center.z = xyz[2];
-    radius = *static_cast<const float *>(r);
+    radius = *r;
 }
 
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
@@ -581,12 +583,12 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(const wchar_t **att
 // From
 // src/Rendering/0x0057F910_GraphicsStructures_MeshChunkXMLBuilder_EndChildElement.cpp
 // FUNCTION: 0x0057F910
-bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *name, void *child, bool *done)
+bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *streamBuilder =
-            static_cast<StreamDataXMLBuilder *>(static_cast<XMLParser3000::XMLNodeBuilder *>(child));
+            static_cast<StreamDataXMLBuilder *>(child);
         if (!streamBuilder->isEmpty)
         {
             MeshChunkXMLBuilder *self = this;
@@ -818,11 +820,11 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
 }
 
 // FUNCTION: 0x00580410
-int __cdecl ParseVertexD3DColor(void *text, void *out)
+int __cdecl ParseVertexD3DColor(wchar_t *text, unsigned int *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -849,17 +851,17 @@ int __cdecl ParseVertexD3DColor(void *text, void *out)
         unsigned int ir = DAO_FloatToInt(r);
         unsigned int ig = DAO_FloatToInt(g);
         unsigned int ib = DAO_FloatToInt(b);
-        ((unsigned int *)out)[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
+        out[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
         count++;
     }
 }
 
 // FUNCTION: 0x005805A0
-int __cdecl ParseVertexUDec3(void *text, void *out)
+int __cdecl ParseVertexUDec3(wchar_t *text, int *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -881,13 +883,13 @@ int __cdecl ParseVertexUDec3(void *text, void *out)
         ss.stream >> p;
         ss.stream >> q;
         ss.stream >> r;
-        ((int *)out)[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        out[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
         count++;
     }
 }
 
 // FUNCTION: 0x00580720
-int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexFloat16(const wchar_t *text, unsigned short *out, int count)
 {
     int n;
     WideStringStream ss;
@@ -913,7 +915,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
         int bytes;
         if (i > 0)
         {
-            unsigned short *p = static_cast<unsigned short *>(out);
+            unsigned short *p = out;
             do
             {
                 float value;
@@ -934,7 +936,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x00580890
-int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexInt16(const wchar_t *text, short *out, int count)
 {
     int n;
     WideStringStream ss;
@@ -960,7 +962,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
         int bytes;
         if (i > 0)
         {
-            short *p = static_cast<short *>(out);
+            short *p = out;
             do
             {
                 short value;
@@ -980,7 +982,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x005809F0
-int __cdecl ParseVertexByte4(void *volatile text, void *out)
+int __cdecl ParseVertexByte4(void *volatile text, unsigned char *out)
 {
     WideStringStream ss;
     ss.stream.clear();
@@ -1002,7 +1004,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
         {
             unsigned short v;
             ss.stream >> v;
-            ((unsigned char *)out)[count * 4 + i] = (unsigned char)v;
+            out[count * 4 + i] = (unsigned char)v;
             i++;
         } while (i < 4);
         count++;
@@ -1012,7 +1014,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00580B30
-void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(int a1, int a2, int a3, int a4, bool flag)
+void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(char * a1, char * a2, int a3, int a4, bool flag)
 {
     Gff4::TemplateView tv;
     Gff4::FlatRef *r = &flatRef40;
@@ -1201,7 +1203,7 @@ void GraphicsStructures::MeshBuilderXML2::StartElement(unsigned short *element, 
     }
     else if (_wcsicmp(name, L"MESHGROUP") == 0)
     {
-        void *offset = reinterpret_cast<void *>(mesh.AllocStruct(g_meshChunkTemplate, 0));
+        unsigned char *offset = reinterpret_cast<void *>(mesh.AllocStruct(g_meshChunkTemplate, 0));
         field_F0.push_back(offset);
         field1C.push_back(new MeshChunkXMLBuilder(new MeshChunk,
                                                   *mesh.GetRefAtOffset(&ref, reinterpret_cast<unsigned int>(offset)),
@@ -1266,9 +1268,9 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             submitFlag = (*it)->allVertexStreamsInstanced;
             ++it;
         }
-        void *vertices = ::operator new(vertexBytes);
+        char *vertices = ::operator new(vertexBytes);
         memset(vertices, 0, vertexBytes);
-        void *indices = 0;
+        char *indices = 0;
         if (indexBytes > 0)
         {
             indices = ::operator new(indexBytes);
@@ -1281,11 +1283,11 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             const unsigned vertexCount = chunk->vertexCount;
             MeshChunk *descriptor = chunk->meshChunk;
             const unsigned bytes = vertexCount * descriptor->vertexSize;
-            memcpy((char *)vertices + descriptor->vertexByteOffset, chunk->buf58, bytes);
+            memcpy(vertices + descriptor->vertexByteOffset, chunk->buf58, bytes);
             if ((int)chunk->meshChunk->indexCount > 0)
             {
                 int size = 2 + 2 * (chunk->streams.indexFormat != 0);
-                memcpy((char *)indices + chunk->meshChunk->startIndex * size, chunk->buf5c,
+                memcpy(indices + chunk->meshChunk->startIndex * size, chunk->buf5c,
                        chunk->indexCount * size);
             }
             MeshChunk *chunkValue = static_cast<MeshChunk *>(chunk->TakeMeshChunk());
@@ -1296,8 +1298,8 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
                                 static_cast<const volatile unsigned &>(indexBytes), submitFlag);
         if (model.Get()->driver)
         {
-            void *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
-            model.Get()->deviceBuffer0 = static_cast<Graphics::RenderStream *>(vb);
+            Graphics::RenderStream *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
+            model.Get()->deviceBuffer0 = vb;
             if (indexBytes > 0)
             {
                 Graphics::GraphicsDriver *__restrict driver = model.Get()->driver;
@@ -1535,7 +1537,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                 if (isMain)
                 {
                     memcpy(buf58 + elements[declIdx].offset + v * vertexStride,
-                           (char *)StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
+                           StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
                            StreamAt(it)->GetStride());
                     if (elements[declIdx].usage == 0)
                     {
@@ -1543,7 +1545,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                         if (elements[declIdx].type == 3 || elements[declIdx].type == 2)
                         {
                             const float *xyz = reinterpret_cast<const float *>(
-                                reinterpret_cast<const char *>(StreamAt(it)->GetColumnCount()) +
+                                StreamAt(it)->GetColumnCount() +
                                 v * StreamAt(it)->GetStride());
                             Math::Vector4f tmp;
                             if (!xyz)
@@ -1559,7 +1561,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                         else if (elements[declIdx].type == 0x10)
                         {
                             ConvertFloat16ToFloat32(&pos.x,
-                                                    (unsigned short *)((char *)StreamAt(it)->GetColumnCount() +
+                                                    (unsigned short *)(StreamAt(it)->GetColumnCount() +
                                                                        v * StreamAt(it)->GetStride()),
                                                     3);
                         }
@@ -1581,7 +1583,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                 else
                 {
                     memcpy(extraBufs[elements[declIdx].stream - 1] + v * StreamAt(it)->GetStride(),
-                           (char *)StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
+                           StreamAt(it)->GetColumnCount() + v * StreamAt(it)->GetStride(),
                            StreamAt(it)->GetStride());
                 }
             }
@@ -1632,7 +1634,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     if (meshChunk->indexData != 0)
     {
-        delete[] static_cast<char *>(meshChunk->indexData);
+        delete[] meshChunk->indexData;
     }
     meshChunk->indexData = new char[vertexCount * vertexStride];
     memset(meshChunk->indexData, 0, vertexCount * vertexStride);
@@ -1641,7 +1643,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     if (meshChunk->vertexData != 0)
     {
-        delete[] static_cast<char *>(meshChunk->vertexData);
+        delete[] meshChunk->vertexData;
         meshChunk->vertexData = 0;
     }
     if (hasIndices)
@@ -1728,7 +1730,7 @@ void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 }
 
 // FUNCTION: 0x005831F0
-GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device)
     : XMLParser2::XMLBuilderBase(parser), field8(0), device(device), field14(false), field1C(0), field2C(false),
       field30(0), field34(0), field38(0), field3C(0), field40(0), mesh(0x4853454d, 0x312e3056), field_F0(0)
 {

@@ -82,7 +82,7 @@ int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)
     r->WriteFieldDWORD(structId, creator, "Creator");
     r->WriteFieldDWORD(structId, target, "Target");
     unsigned int local[3] = {0, 0, 0};
-    ((CDataArrays *)this)->WriteToSave(r, (unsigned int)structId, local);
+    ((CDataArrays *)this)->WriteToSave(r, structId, local);
     return 1;
 }
 
@@ -97,7 +97,7 @@ int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int *structId)
     local[0] = 0;
     local[1] = 0;
     local[2] = 0;
-    CDataArrays::ReadFromSave(res, (unsigned int)structId, reinterpret_cast<Gff4::BlockRef *>(local));
+    CDataArrays::ReadFromSave(res, structId, reinterpret_cast<Gff4::BlockRef *>(local));
     return 1;
 }
 
@@ -145,9 +145,9 @@ void Gff4::BlockRef::SetListElementString(int index, void *str)
 }
 
 // FUNCTION: 0x0069BF70
-void CScriptEvent::WriteToSave(void *handle)
+void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(handle);
+    Gff4::BlockRef *block = handle;
     Gff4::BlockRef names;
     block->SetInt32(0x411e, &type);
     block->SetUInt32(0x411f, &creator);
@@ -184,7 +184,7 @@ void CScriptEvent::WriteToSave(void *handle)
 }
 
 // FUNCTION: 0x0069C0F0
-void *CScriptEvent::GetResource(unsigned int index)
+ECBase::ECString *CScriptEvent::GetResource(unsigned int index)
 {
     ECBase::ECDynArray<ResourceName> *names = resourceNames;
     if (names && names->RawFirst() && index < names->Count())
@@ -244,9 +244,9 @@ unsigned int CScriptEvent::DefineSaveStruct(void *context)
 }
 
 // FUNCTION: 0x0069CDC0
-int CScriptEvent::ReadFromSave(void *readerPtr)
+int CScriptEvent::ReadFromSave(Gff4::BlockRef *readerPtr)
 {
-    Gff4::BlockRef *reader = static_cast<Gff4::BlockRef *>(readerPtr);
+    Gff4::BlockRef *reader = readerPtr;
     {
         unsigned int fallback = type;
         type = reader->GetRawDword(0x411e, &fallback);

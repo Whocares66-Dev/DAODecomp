@@ -155,10 +155,10 @@ void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
 
 // From src/Physics/0x00830360_Physics_PhysicsCloth_PhysicsCloth.cpp
 // FUNCTION: 0x00830360
-Physics::PhysicsCloth::PhysicsCloth(void *description, void *meshData, Physics::PhysicsObject *physicsObject,
+Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *description, Physics::MeshFootprint *meshData, Physics::PhysicsObject *physicsObject,
                                     void *simulatableNode)
 {
-    this->description = (GraphicsStructures::ClothDescription *)description;
+    this->description = description;
     this->meshData = meshData;
     this->physicsObject = physicsObject;
     this->scene = physicsObject->scene;

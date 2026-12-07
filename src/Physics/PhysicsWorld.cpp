@@ -16,6 +16,8 @@
 #include "EC/ITimer.h"
 #include "ECBase/ECDynArrayOps.h"
 #include <limits>
+namespace ECBase { class ECString; }
+class NxPhysicsSDK;
 
 void operator delete(void *) throw();
 
@@ -70,15 +72,15 @@ void Physics::PhysicsWorld::UpdateScene(void *scene)
 }
 
 // FUNCTION: 0x00837160
-void Physics::PhysicsWorld::vfunction5(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction5(ECBase::ECString *a, void *obj)
 {
-    ((PhysicsObject *)obj)->FindActorByLooseName(*(const ECBase::ECString *)a);
+    ((PhysicsObject *)obj)->FindActorByLooseName(*a);
 }
 
 // FUNCTION: 0x00837180
-void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction6(void *a, Physics::PhysicsObject *obj)
 {
-    ((Physics::PhysicsObject *)obj)->ReleaseActor(a);
+    obj->ReleaseActor(a);
 }
 
 // FUNCTION: 0x008371A0
@@ -131,9 +133,9 @@ void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene *scene)
 }
 
 // FUNCTION: 0x00837330
-Physics::PhysicsWorld::PhysicsWorld(void *arg) : scenes(0)
+Physics::PhysicsWorld::PhysicsWorld(NxPhysicsSDK *arg) : scenes(0)
 {
-    physicsSdk = (NxPhysicsSDK *)arg;
+    physicsSdk = arg;
     unk14 = 0;
     unk18 = 0;
     updatePending = false;

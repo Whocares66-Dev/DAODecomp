@@ -1,4 +1,5 @@
 #pragma once
+namespace Math { class Plane; }
 
 namespace ECBase
 {
@@ -48,7 +49,7 @@ class ICamera
     virtual void ProjectToScreenInt(float *world, int *x, int *y, char *inFront) = 0;
     virtual void ProjectToScreen(float *world, float *x, float *y, char *inFront) = 0;
     virtual void GetFrustumCorners(Math::Vector4f *outCorners) = 0;
-    virtual void GetFrustumPlanes(void *planesOut) = 0;
+    virtual void GetFrustumPlanes(Math::Plane *planesOut) = 0;
     virtual ISceneInstance *GetScene();                               // 0x004137B0: returns 0
     virtual ISceneInstance *CreateGuiScene();                         // 0x004137B0
     virtual void SetScene(ISceneInstance *scene);                     // 0x00455850, an empty body

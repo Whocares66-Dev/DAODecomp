@@ -4,6 +4,7 @@
 #include "MovementAnimController.h"
 #include "GdaTables.h"
 #include "Math/Matrix4x4fArray.h"
+namespace Math { class Vector4f; }
 
 namespace std
 {
@@ -15,13 +16,13 @@ template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAll
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                             const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
-    self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, &name, &treeName, true);
 }
 
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
                                             const ECBase::ECString &treeName)
 {
-    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, (void *)&name, (void *)&treeName,
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, &name, &treeName,
                                              true);
 }
 
@@ -127,7 +128,7 @@ void MovementAnimController::StopLeafClips()
     {
         data.leafClipsRunning = false;
         const ECBase::ECDynArray<ECBase::ECString> *names = data.combat ? &s_leafNamesCombat : &s_leafNamesNonCombat;
-        data.animBase->StopClipGroup((void *)names);
+        data.animBase->StopClipGroup(names);
         data.appliedPlayRate = 0.0f;
     }
 }
@@ -142,7 +143,7 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
     }
     data.leafClipsRunning = true;
     const ECBase::ECDynArray<ECBase::ECString> *names = data.combat ? &s_leafNamesCombat : &s_leafNamesNonCombat;
-    data.animBase->ForwardClipGroup40((void *)names, 1.0f, (float)offset + data.leafStartOffset);
+    data.animBase->ForwardClipGroup40(names, 1.0f, (float)offset + data.leafStartOffset);
     data.leafStartOffset = 0.0f;
     data.appliedPlayRate = 1.0f;
 }
@@ -404,8 +405,8 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
 {
     int animId = data.transitionClip;
     ClearTransition();
-    void *pvVar2 = data.animBase->GetClipRootTreeName(param_1);
-    void *pvVar3 = data.animBase->FindTreeNameForClip(&s_paramTransition);
+    ECBase::ECString *pvVar2 = data.animBase->GetClipRootTreeName(param_1);
+    ECBase::ECString *pvVar3 = data.animBase->FindTreeNameForClip(&s_paramTransition);
     bool bVar1 = false;
     if (pvVar3 == pvVar2)
     {
@@ -419,7 +420,7 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
     {
         double fVar5;
         double fVar6;
-        void *curve;
+        float *curve;
         int idA;
         AnimBase *pAVar4 = data.animBase;
         data.transitionClip = param_1;
@@ -559,7 +560,7 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 
 // From src/Animation/0x00A6A9A0_MovementAnimController_ComputeRunLean.cpp
 // FUNCTION: 0x00A6A9A0
-float MovementAnimController::ComputeRunLean(int dtMs, void *heading, float speed)
+float MovementAnimController::ComputeRunLean(int dtMs, Math::Vector4f *heading, float speed)
 {
     float result = 0.0f;
     if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, currentTreeName))
@@ -973,7 +974,7 @@ void MovementAnimController::UpdatePlayRate()
                 name = words->first + i;
             }
             AnimBase *__restrict ab = data.animBase;
-            ab->SetSpeed((void *)name, ((volatile float &)rate), 0);
+            ab->SetSpeed(name, ((volatile float &)rate), 0);
         }
     }
 }

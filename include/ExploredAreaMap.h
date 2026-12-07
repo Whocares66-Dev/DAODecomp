@@ -15,7 +15,7 @@ class ExploredAreaMap
     void Init(float p1, float p2, float p3, float p4);          // 0x007C9580
     void SetBits(void *data, unsigned int size);                // 0x007C9620
     void OrBits(void *data, unsigned int size);                 // 0x007C9640
-    void *GetBits(unsigned int *outSize);                       // 0x007C9680
+    unsigned char *GetBits(unsigned int *outSize);                       // 0x007C9680
     int IsCellInGrid(const int *cell);                          // 0x007C9690
     void CellToBit(const int *cell, int *outByte, int *outBit); // 0x007C96C0
     void CellToClip(const int *cell, float *clip);              // 0x007C9700

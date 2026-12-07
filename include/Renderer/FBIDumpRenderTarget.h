@@ -9,10 +9,10 @@ namespace Renderer
 class FBIDumpRenderTarget : public FrameBufferInstruction
 {
   public:
-    FBIDumpRenderTarget(void *target, void *path);
+    FBIDumpRenderTarget(char *target, ECBase::ECString *path);
     virtual ~FBIDumpRenderTarget();
     virtual void Execute();
-    int target;
+    char * target;
     ECBase::ECString name;
 };
 } // namespace Renderer

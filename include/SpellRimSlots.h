@@ -1,4 +1,6 @@
 #pragma once
+namespace ECBase { class ECString; }
+class CScriptEvent;
 // SpellRimSlots: free functions (no this, no vftable, no RTTI; all cdecl) that
 // manage RIM resource archives (e.g. FormPackage::s_slots — 9 slots mapping
 // ability id, template name, and RIM archive name — via ECResMan::IsRimRegistered
@@ -9,8 +11,8 @@
 namespace SpellRimSlots
 {
 void Refresh();                      // 0x00706360
-void WaitUntilLoaded(void *name);    // 0x00706390
-void WaitForTemplateRim(void *name); // 0x007064F0
+void WaitUntilLoaded(ECBase::ECString *name);    // 0x00706390
+void WaitForTemplateRim(ECBase::ECString *name); // 0x007064F0
 void ReleaseById(unsigned int id);   // 0x00706EF0
-void OnScriptEvent(void *event);     // 0x00707000
+void OnScriptEvent(CScriptEvent *event);     // 0x00707000
 } // namespace SpellRimSlots

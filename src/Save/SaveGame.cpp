@@ -194,7 +194,7 @@ namespace Gff4
 {
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
-unsigned int __cdecl DefinePlayerStruct(void *builder);
+unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 } // namespace Gff4
 
@@ -278,15 +278,15 @@ enum FieldTypeCode
 
 namespace Data
 {
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 
 }
 
 namespace Gff4
 {
-ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
 
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 
@@ -693,9 +693,9 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
 }
 
 // FUNCTION: 0x00643400
-unsigned long long Gff4::Block::ReadUInt64(void *file, int offset)
+unsigned long long Gff4::Block::ReadUInt64(Gff4::Block *file, int offset)
 {
-    Gff4::Block *block = (Gff4::Block *)file;
+    Gff4::Block *block = file;
     return *(unsigned long long *)((unsigned char *)block->data + offset);
 }
 
@@ -1018,7 +1018,7 @@ inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *va
 }
 
 // SAMEUNIT: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1037,7 +1037,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+            block->WriteUint32(field->offset + blockOffset, value);
         }
     }
 }
@@ -1182,7 +1182,7 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
         if (hero != 0)
         {
             heroLevel = hero->GetLevel();
-            root->SetAttribute("Name", static_cast<ECBase::ECString *>(hero->GetNameText())->ToUtf8().c_str());
+            root->SetAttribute("Name", hero->GetNameText()->ToUtf8().c_str());
         }
         if (g_clientExoApp->GetModule() != 0)
         {
@@ -1390,9 +1390,9 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x006454D0
-bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
+bool SaveGame::HasPcV40Header(const unsigned int *data, unsigned int size)
 {
-    const unsigned int *p = (const unsigned int *)data;
+    const unsigned int *p = data;
     bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
     if (!valid)
         return valid;
@@ -1789,7 +1789,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     if (spells.block)
     {
         ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(2));
+            stats->GetAbilityVector(2);
         spells.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
             spells.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
@@ -1799,7 +1799,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     if (talents.block)
     {
         ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(1));
+            stats->GetAbilityVector(1);
         talents.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
             talents.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
@@ -1809,7 +1809,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     if (skills.block)
     {
         ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(3));
+            stats->GetAbilityVector(3);
         skills.ResizeList(abilities->InlineSize());
         for (unsigned i = 0; i < abilities->size(); ++i)
             skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
@@ -1941,7 +1941,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                 root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);
                 if (list.listAddress != 0)
                 {
-                    count = *(unsigned int *)list.listAddress;
+                    count = *list.listAddress;
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
@@ -2015,25 +2015,25 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
 
 // From src/Save/0x00647990_SaveGame_BuildVersionTemplate.cpp
 // FUNCTION: 0x00647990
-unsigned int SaveGame::BuildVersionTemplate(void *file)
+unsigned int SaveGame::BuildVersionTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template tmpl(0x53524556);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameBuildNumber, 5U);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameSaveVersionInternal, 5U);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameCheatUsed, 0U);
-    return ((Gff4::RootedFile *)file)->AddTemplate(&tmpl);
+    return file->AddTemplate(&tmpl);
 }
 
 // From src/Save/0x00647A60_SaveGame_BuildStoryEventTemplate.cpp
 // FUNCTION: 0x00647A60
-unsigned int SaveGame::BuildStoryEventTemplate(void *file)
+unsigned int SaveGame::BuildStoryEventTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template tmpl(0x45465353);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarEventID, 4);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarGameTime, 4);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarUTC, 6);
     AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarScreenshot, 0xe);
-    return ((Gff4::RootedFile *)file)->AddTemplate(&tmpl);
+    return file->AddTemplate(&tmpl);
 }
 
 // From src/Save/0x00647B40_SaveGame_BuildStoryLevelUpTemplate.cpp

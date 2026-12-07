@@ -100,16 +100,16 @@ void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, un
 
 // From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
 // FUNCTION: 0x004E71D0
-void RandomGenerator::AddEntropy(void *data, size_t count)
+void RandomGenerator::AddEntropy(char *data, size_t count)
 {
     if ((int)(entropyFill + count) < 0x80)
     {
-        memcpy((char *)entropyBuffer + entropyFill, data, count);
+        memcpy(entropyBuffer + entropyFill, data, count);
         entropyFill = (unsigned short)(entropyFill + count);
         return;
     }
-    memcpy((char *)entropyBuffer + entropyFill, data, 0x80 - entropyFill);
-    memcpy(entropyBuffer, (char *)data + (0x80 - entropyFill), entropyFill + count - 0x80);
+    memcpy(entropyBuffer + entropyFill, data, 0x80 - entropyFill);
+    memcpy(entropyBuffer, data + (0x80 - entropyFill), entropyFill + count - 0x80);
     entropyFill = (unsigned short)(entropyFill + count - 0x80);
 }
 
@@ -126,14 +126,14 @@ ECBase::ECString RandomGenerator::GenerateEntropyString(unsigned short count)
     {
         for (unsigned short i = 0; i < count16; ++i)
         {
-            text[i] ^= ((char *)entropyBuffer)[b * count + i];
+            text[i] ^= entropyBuffer[b * count + i];
         }
     }
     if (rem > 0)
     {
         for (unsigned short i = 0; i < rem; ++i)
         {
-            text[i] ^= ((char *)entropyBuffer)[blocks * count + i];
+            text[i] ^= entropyBuffer[blocks * count + i];
         }
     }
     for (unsigned short i = 0; i < count16; ++i)

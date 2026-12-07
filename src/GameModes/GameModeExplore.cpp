@@ -437,7 +437,7 @@ int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
 
 // From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
 // FUNCTION: 0x0070AA00
-void *SelectPartyMemberIndexMessage::GetType() const
+Messages::ClassInfo *SelectPartyMemberIndexMessage::GetType() const
 {
     if ((SelectPartyMemberIndexMessage::GetType::s_guard & 1) == 0)
     {
@@ -572,7 +572,7 @@ int CursorTarget::GetAimTargetType()
 
 // From src/Messaging/0x0070ABF0_CameraZoomInMessage_GetType.cpp
 // FUNCTION: 0x0070ABF0
-void *CameraZoomInMessage::GetType() const
+Messages::ClassInfo *CameraZoomInMessage::GetType() const
 {
     if ((CameraZoomInMessage::GetType::s_guard & 1) == 0)
     {
@@ -589,7 +589,7 @@ void *CameraZoomInMessage::GetType() const
 
 // From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
 // FUNCTION: 0x0070AC30
-void *CameraZoomOutMessage::GetType() const
+Messages::ClassInfo *CameraZoomOutMessage::GetType() const
 {
     if ((CameraZoomOutMessage::GetType::s_guard & 1) == 0)
     {
@@ -607,7 +607,7 @@ void *CameraZoomOutMessage::GetType() const
 // From
 // src/Messaging/0x0070AC70_PerformAbilityOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070AC70
-void *PerformAbilityOnTargetUnderCursorMessage::GetType() const
+Messages::ClassInfo *PerformAbilityOnTargetUnderCursorMessage::GetType() const
 {
     if ((PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -626,7 +626,7 @@ void *PerformAbilityOnTargetUnderCursorMessage::GetType() const
 // From
 // src/Messaging/0x0070ACB0_PerformPrimaryActionOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070ACB0
-void *PerformPrimaryActionOnTargetUnderCursorMessage::GetType() const
+Messages::ClassInfo *PerformPrimaryActionOnTargetUnderCursorMessage::GetType() const
 {
     if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -666,7 +666,7 @@ void PerformPrimaryActionOnTargetUnderCursorMessage::InitType()
 
 // From src/Messaging/0x0070AD50_HideAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x0070AD50
-void *HideAllFloatiesMessage::GetType() const
+Messages::ClassInfo *HideAllFloatiesMessage::GetType() const
 {
     if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
     {
@@ -689,7 +689,7 @@ SetQuickslotMessage::SetQuickslotMessage() : creatureId(0), slotIndex(0), abilit
 
 // From src/Messaging/0x0070AE00_SetQuickslotMessage_GetType.cpp
 // FUNCTION: 0x0070AE00
-void *SetQuickslotMessage::GetType() const
+Messages::ClassInfo *SetQuickslotMessage::GetType() const
 {
     if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
     {
@@ -757,7 +757,7 @@ SetQuickslotMessage::~SetQuickslotMessage()
 
 // From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070AFF0
-void *EnableObjectGlowMessage::GetType() const
+Messages::ClassInfo *EnableObjectGlowMessage::GetType() const
 {
     if ((EnableObjectGlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -795,7 +795,7 @@ void EnableObjectGlowMessage::InitType()
 
 // From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
-void *DisableObjectGlowMessage::GetType() const
+Messages::ClassInfo *DisableObjectGlowMessage::GetType() const
 {
     if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -839,7 +839,7 @@ void *SetQuickslotMessage::Create()
 }
 
 // FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
+int __cdecl World::CompareHitsByCameraDistance(const Math::Vector4f *a, const Math::Vector4f *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
@@ -861,10 +861,10 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
         position.z = 0.0f;
         camera->GetPosition(&position.x);
         Vec4Pod delta1;
-        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
+        delta1.v = _mm_sub_ps(a->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
         Vec4Pod delta2;
-        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
+        delta2.v = _mm_sub_ps(b->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
@@ -1324,9 +1324,9 @@ void GameModeExplore::ClearCursorLookTarget()
 }
 
 // FUNCTION: 0x0070BFA0
-int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
+int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *creature)
 {
-    CCObject *c = (CCObject *)creature;
+    CCObject *c = creature;
     float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0)
     {
@@ -1334,7 +1334,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
         {
             if ((double)dist <= (double)s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(static_cast<CCObject *>(creature), 0, 0, 0) != 0)
+                if (IsObjectOnScreen(creature, 0, 0, 0) != 0)
                 {
                     return 1;
                 }
@@ -1637,14 +1637,14 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
 }
 
 // FUNCTION: 0x0070CAD0
-int GameModeExplore::GetPrimaryActionKind(void *param_1)
+int GameModeExplore::GetPrimaryActionKind(CCObject *param_1)
 {
     CCCreature *a;
     CClientExoApp *app;
     int gm;
     if (param_1 == 0)
         goto zero;
-    CCObject *obj = (CCObject *)param_1;
+    CCObject *obj = param_1;
     switch (obj->objectType)
     {
     case 6: {
@@ -1718,11 +1718,11 @@ zero:
 }
 
 // FUNCTION: 0x0070CC50
-int GameModeExplore::GetSecondaryActionKind(void *object)
+int GameModeExplore::GetSecondaryActionKind(CCObject *object)
 {
     if (object != 0)
     {
-        CCObject *src = (CCObject *)object;
+        CCObject *src = object;
         switch (src->objectType)
         {
         case 6: {
@@ -2075,9 +2075,9 @@ void GameModeExplore::TeleportPlayerToCursor()
 }
 
 // FUNCTION: 0x0070D550
-bool GameModeExplore::ValidTarget(void *t, unsigned char flags)
+bool GameModeExplore::ValidTarget(CCObject *t, unsigned char flags)
 {
-    CCObject *target = (CCObject *)t;
+    CCObject *target = t;
     if (target == 0)
         return false;
     int kind = target->objectType;
@@ -2220,7 +2220,7 @@ void GameModeExplore::AutoLevelUpParty()
 }
 
 // FUNCTION: 0x0070D8D0
-void CursorTarget::DeliverTargetEvent(int targetId, void *point)
+void CursorTarget::DeliverTargetEvent(int targetId, Math::Vector4f *point)
 {
     CCCreature *creature = GetControlledCreature();
     CScriptEvent *evt = new CScriptEvent();
@@ -2228,7 +2228,7 @@ void CursorTarget::DeliverTargetEvent(int targetId, void *point)
     evt->creator = attr;
     evt->type = scriptArg3;
     evt->SetObject(0, targetId);
-    evt->SetVector(0, (Math::Vector4f *)point);
+    evt->SetVector(0, point);
     if (scriptName.size() != 0)
     {
         evt->ownScript = scriptName;
@@ -2275,7 +2275,7 @@ void GameModeExplore::Enter()
         CCArea *area = obj->GetArea();
         if (area != 0)
         {
-            void *room = obj->room;
+            IRoomLayout *room = obj->room;
             area->SetFocusObject(room);
         }
     }
@@ -2449,19 +2449,19 @@ bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 }
 
 // FUNCTION: 0x0070EF20
-int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
+int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
 {
     int kind = GetPrimaryActionKind(object);
-    const float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
-    if (kind != 0 && ((CCObject *)object)->shownInRoom != 0)
+    const float dist = World::DistanceToCamera(object);
+    if (kind != 0 && object->shownInRoom != 0)
     {
-        if (IsObjectActive((CCObject *)object))
+        if (IsObjectActive(object))
         {
             double d = dist;
             double radius = s_targetRadius.Get();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(object, 0, 0, 0))
                 {
                     return 1;
                 }
@@ -2472,17 +2472,17 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
 }
 
 // FUNCTION: 0x0070EFA0
-int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
+int __cdecl GameModeExplore::IsUsableObjectCandidate(CCObject *object)
 {
     int kind = GetPrimaryActionKind(object);
-    float dist = World::DistanceToCamera(static_cast<CCObject *>(object));
-    if (kind != 0 && ((CCObject *)object)->objectType != 6 && ((CCObject *)object)->shownInRoom != 0)
+    float dist = World::DistanceToCamera(object);
+    if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
     {
-        if (IsObjectActive((CCObject *)object))
+        if (IsObjectActive(object))
         {
             if ((double)dist <= s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(object, 0, 0, 0))
                 {
                     return 1;
                 }
@@ -2550,9 +2550,9 @@ void GameModeExplore::UpdateCursor()
 }
 
 // FUNCTION: 0x0070F2F0
-int GameModeExplore::GetHostileTargetOfCreature(void *creature)
+int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
 {
-    CCCreature *obj = (CCCreature *)creature;
+    CCCreature *obj = creature;
     unsigned int id = 0xffffffff;
     if (obj->IsDead() != 0)
     {
@@ -3001,7 +3001,7 @@ void GameModeExplore::UpdateInputContext()
 // FUNCTION: 0x00710B60
 int GameModeExplore::GetHostileTargetOfCreatureId(int id)
 {
-    void *creature = g_clientExoApp->GetCreatureById(id);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
         return GetHostileTargetOfCreature(creature);
@@ -3009,13 +3009,13 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
     return -1;
 }
 
-inline Math::Sphere::Sphere(const void *position, const void *extent)
+inline Math::Sphere::Sphere(const void *position, const float *extent)
 {
     const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
     center.x = c.x;
     center.y = c.y;
     center.z = c.z;
-    radius = *static_cast<const float *>(extent);
+    radius = *extent;
 }
 
 // FUNCTION: 0x00710B90
@@ -3056,11 +3056,11 @@ void GameModeExplore::MarkAimedArea()
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
     Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
-    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
+    IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
     if (!room)
         return;
 
-    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(&room->masks, &sphere);
     const unsigned count = entries->size();
     const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
     for (unsigned i = 0; i < count; ++i)
@@ -3289,9 +3289,9 @@ void GameModeExplore::Leave(int arg)
 }
 
 // FUNCTION: 0x00711680
-void GameModeExplore::UseAbility(int a, int b, int c, int d, int e)
+void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f * e)
 {
-    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)->UseAbility(a, b, c, d, (Math::Vector4f *)e);
+    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)->UseAbility(a, b, c, d, e);
     EndTargeting();
 }
 
@@ -3318,7 +3318,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
                 point.y = 0.0f;
                 point.z = 0.0f;
                 UseAbility(ability, g_abilityTargeting.caster, g_abilityTargeting.item, object->CGameObject_data.Get(),
-                           (int)&point);
+                           &point);
                 return true;
             }
             if (g_abilityTargeting.scriptRequest == 0)
@@ -3343,7 +3343,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
                 point.x = 0.0f;
                 point.y = 0.0f;
                 point.z = 0.0f;
-                UseAbility(ability2, g_abilityTargeting.caster, g_abilityTargeting.item, cursorObj, (int)&point);
+                UseAbility(ability2, g_abilityTargeting.caster, g_abilityTargeting.item, cursorObj, &point);
             }
             else if (g_abilityTargeting.scriptRequest != 0)
             {
@@ -3383,7 +3383,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
     }
     if (g_abilityTargeting.ability != 0)
     {
-        UseAbility(g_abilityTargeting.ability, g_abilityTargeting.caster, g_abilityTargeting.item, -1, (int)&point);
+        UseAbility(g_abilityTargeting.ability, g_abilityTargeting.caster, g_abilityTargeting.item, -1, &point);
         return true;
     }
     if (g_abilityTargeting.scriptRequest == 0)
@@ -3513,7 +3513,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
+            UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, &v);
         }
         else
         {
@@ -3524,7 +3524,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = 0.0f;
-                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
+                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, &v);
             }
             else if (locals.abilityType == 2 && locals.modeOn == 1)
             {
@@ -3532,7 +3532,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = 0.0f;
-                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
+                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, &v);
             }
             else
             {
@@ -3547,7 +3547,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
-                        UseAbility(message.abilityId, message.creatureId, message.itemId, g_selectedTarget, (int)&v);
+                        UseAbility(message.abilityId, message.creatureId, message.itemId, g_selectedTarget, &v);
                     }
                     else
                     {
@@ -3568,7 +3568,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
                             v.y = 0.0f;
                             v.z = 0.0f;
                             UseAbility(message.abilityId, message.creatureId, message.itemId,
-                                       target->CGameObject_data.Get(), (int)&v);
+                                       target->CGameObject_data.Get(), &v);
                         }
                         else
                         {
@@ -3813,7 +3813,7 @@ static __forceinline unsigned int ObjectIdOf(CCObject *object)
 }
 
 // FUNCTION: 0x00712830
-bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int extra)
+bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int extra)
 {
     CCParty *party = g_clientExoApp->GetParty();
     if (!party)
@@ -3824,7 +3824,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
     switch (action)
     {
     case 3: {
-        CCObject *target = static_cast<CCObject *>(objectPtr);
+        CCObject *target = objectPtr;
         party->GetSelectionFiltered(0x80, &selected);
         if (!selected.RawFirst() || selected.InlineSize() == 0)
             return false;
@@ -3865,7 +3865,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
         break;
     }
     case 4: {
-        CCObject *target = static_cast<CCObject *>(objectPtr);
+        CCObject *target = objectPtr;
         party->GetSelectionFiltered(0x80, &selected);
         for (unsigned int i = 0; i < selected.InlineSize(); ++i)
         {
@@ -3882,7 +3882,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
         return true;
     }
     case 8: {
-        CCCreature *corpse = static_cast<CCObject *>(objectPtr)->GetCreature();
+        CCCreature *corpse = objectPtr->GetCreature();
         if (corpse && corpse->IsDead() && corpse->bodyBagId != -1)
         {
             CCPlaceable *bodyBag = g_clientExoApp->GetPlaceableById(corpse->bodyBagId);
@@ -3890,7 +3890,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
                 objectPtr = bodyBag;
         }
         party->GetSelectionFiltered(0x80, &selected);
-        CCObject *useTarget = static_cast<CCObject *>(objectPtr);
+        CCObject *useTarget = objectPtr;
         if (selected.RawFirst() && selected.InlineSize() != 0 && useTarget->GetAction(extra))
         {
             int id = ObjectIdOf(useTarget);
@@ -3909,14 +3909,14 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
     case 5:
         if (g_clientExoApp->GetParty())
         {
-            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
+            int id = ObjectIdOf(objectPtr);
             g_clientExoApp->GetParty()->Select(id, false);
         }
         return true;
     case 6:
         if (g_clientExoApp->GetParty())
         {
-            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
+            int id = ObjectIdOf(objectPtr);
             g_clientExoApp->GetParty()->Deselect(id);
         }
         break;
@@ -4036,7 +4036,7 @@ void GameModeExplore::Update(float dt)
 // FUNCTION: 0x007132B0
 bool GameModeExplore::HandleMessage(const PerformPrimaryActionOnTargetUnderCursorMessage &message)
 {
-    void *target = g_clientExoApp->GetObjectById(cursorObject);
+    CCObject *target = g_clientExoApp->GetObjectById(cursorObject);
     if (target != 0)
     {
         int kind = GetPrimaryActionKind(target);
@@ -4049,7 +4049,7 @@ bool GameModeExplore::HandleMessage(const PerformPrimaryActionOnTargetUnderCurso
 // FUNCTION: 0x00713300
 bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetUnderCursorMessage &message)
 {
-    void *object = g_clientExoApp->GetObjectById(cursorObject);
+    CCObject *object = g_clientExoApp->GetObjectById(cursorObject);
     if (object != 0)
     {
         int kind = GameModeExplore::GetSecondaryActionKind(object);
@@ -4062,7 +4062,7 @@ bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetUnderCur
 // FUNCTION: 0x00713350
 bool GameModeExplore::HandleMessage(const PerformDefaultActionOnTargetMessage &message)
 {
-    void *target = g_clientExoApp->GetObjectById(g_selectedTarget);
+    CCObject *target = g_clientExoApp->GetObjectById(g_selectedTarget);
     if (target != 0)
     {
         int kind = GetPrimaryActionKind(target);
@@ -4074,7 +4074,7 @@ bool GameModeExplore::HandleMessage(const PerformDefaultActionOnTargetMessage &m
 // FUNCTION: 0x00713390
 bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetMessage &message)
 {
-    void *object = g_clientExoApp->GetObjectById(g_selectedTarget);
+    CCObject *object = g_clientExoApp->GetObjectById(g_selectedTarget);
     if (object != 0)
     {
         int kind = GameModeExplore::GetSecondaryActionKind(object);
@@ -4264,7 +4264,7 @@ void GameModeExplore::RegisterClass()
 }
 
 // FUNCTION: 0x00713920
-GameModeExplore::GameModeExplore(int a, void *b)
+GameModeExplore::GameModeExplore(int a, CameraRig *b)
     : GameMode(a, b), cursorObject(-1), cursorHit(0), groundWalkable(false), hitCount(0), pickTimer(0),
       lastPickedObject(-1), unk6EC(-1), highlightedObject(-1)
 {

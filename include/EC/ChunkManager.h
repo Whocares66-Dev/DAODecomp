@@ -10,6 +10,8 @@
 #include "IAreaLayout.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+class AtmosphereConstants;
+struct Vector3;
 class ILayoutPolicy;
 namespace EC
 {
@@ -42,15 +44,15 @@ class ChunkManager : public IAreaLayout
   public:
     virtual ~ChunkManager();                                 // override slot 0, 0x005CA570
     virtual IRoomLayout *GetLayoutChunk();                          // override slot 5, 0x005CA100
-    void AddPendingRoom(void *room);                         // 0x005C9A50
+    void AddPendingRoom(IRoomLayout *room);                         // 0x005C9A50
     void BuildRoomMasks();                                   // 0x005C87F0
     ChunkManager();                                          // 0x005C9FD0
     static void __cdecl ClearGlobalFlags(unsigned int bits); // 0x005C8420
-    void *GetRoomBoundsMax(void *outVec3, int roomId);       // 0x005D0D40
-    void *GetRoomBoundsMin(void *outVec3, int roomId);       // 0x005D0C80
+    Vector3 *GetRoomBoundsMax(Vector3 *outVec3, int roomId);       // 0x005D0D40
+    Vector3 *GetRoomBoundsMin(Vector3 *outVec3, int roomId);       // 0x005D0C80
     int GetRoomIdOfCell(int key);                            // 0x005D0E20
     ECBase::ECString &GetRoomName(int roomId);               // 0x005D0E00
-    void *GetTreeController(int index);                      // 0x005CF920
+    ECBase::ECString *GetTreeController(int index);                      // 0x005CF920
     unsigned int GetTreeControllerCount();                   // 0x005CF910 (folded Stub::GetDword_0x84: mov
                                                              // eax,[ecx+0x84]; ret)
     bool HasPendingRooms();                                  // 0x005C9170
@@ -71,9 +73,9 @@ class ChunkManager : public IAreaLayout
     void ReadLightSubsets(Gff4::StructReader *gff);        // 0x005D0950
     void ReadTreeControllers(Gff4::StructReader *gff);     // 0x005CFED0
     void RemakeTreeBounds();                               // 0x005C8520
-    void RemovePendingRoom(void *room);                    // 0x005C92B0
+    void RemovePendingRoom(IRoomLayout *room);                    // 0x005C92B0
     void ResetAtmosphere();                                // 0x005CFBD0
-    void SetAtmosphere(void *src);                         // 0x005CFB70
+    void SetAtmosphere(AtmosphereConstants *src);                         // 0x005CFB70
     void SetChunkSize(float width, float height);          // 0x005CF950
     static void __cdecl SetGlobalFlags(unsigned int bits); // 0x005C8410
     void SetViewer(ChunkViewer *viewer);                   // 0x005C97F0

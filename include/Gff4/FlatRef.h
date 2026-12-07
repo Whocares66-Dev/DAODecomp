@@ -57,16 +57,16 @@ class FlatRef
     TemplateView GetTemplateView();
     void SetOffsetField(void *, unsigned int);
     void SetOffsetFieldById(int, unsigned int);
-    void *Set(FlatFile *, unsigned int, unsigned int);
+    void *Set(FlatFile *, unsigned int, unsigned char *);
     void *GetStructListElement(void *, unsigned int);
     void SetVector4FieldById(unsigned int, const float *);
     void SetStringElement(unsigned int, void *);
-    inline __declspec(noinline) void SetStringField(unsigned int fieldId, void *text)
+    inline __declspec(noinline) void SetStringField(unsigned int fieldId, ECBase::ECString *text)
     {
         Gff4::TemplateView buf;
         Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
         void *s;
-        s = (void *)((ECBase::ECString *)text)->c_str();
+        s = (void *)text->c_str();
         if (field)
         {
             unsigned int off = file->AddString(&s);
@@ -88,7 +88,7 @@ class FlatRef
     void *GetFieldRef(void *, void *);
     void *GetDataPtr();
     void SetGenericRef(void *, unsigned int, unsigned int);
-    void SetGenericRef(void *, TypeWord, unsigned int);
+    void SetGenericRef(unsigned int *, TypeWord, unsigned int);
     void SetStructRefField(FieldRef *, FlatRef *);
 };
 } // namespace Gff4

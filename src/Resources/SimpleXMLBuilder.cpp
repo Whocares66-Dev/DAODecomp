@@ -42,12 +42,12 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 }
 
 // FUNCTION: 0x00852080
-XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool fromResources) : xmlFileBuffer(0)
+XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *name, bool fromResources) : xmlFileBuffer(0)
 {
     xmlParser = 0;
     if (fromResources == true)
     {
-        xmlResource = Resources::Find(*(ECBase::ECString *)name, DAT_00AF046C);
+        xmlResource = Resources::Find(*name, DAT_00AF046C);
         if (xmlResource.ptr != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());
@@ -55,7 +55,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
     }
     else
     {
-        ECFileAccess::FileAccess f(*reinterpret_cast<ECBase::ECString *>(name), DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess f(*name, DAT_00AF0444, DAT_00AF0458, 2);
         if (f.handle != (void *)-1)
         {
             unsigned int sz = f.Size();
@@ -94,8 +94,8 @@ void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short *name)
 }
 
 // FUNCTION: 0x008522E0
-XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(void *arg1, bool arg2, void *arg3)
-    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*static_cast<ECBase::ECString *>(arg1)),
+XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(ECBase::ECString *arg1, bool arg2, void *arg3)
+    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*arg1),
       stack(0)
 {
 }

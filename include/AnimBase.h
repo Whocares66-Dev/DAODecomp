@@ -11,6 +11,8 @@
 #include <map>
 #include <vector>
 #include "Multithreading/SynchSafePointer.h"
+class CAppearance;
+namespace Graphics { class IRenderableNode; }
 
 class AnimModelLods;
 class AnimTbi;
@@ -43,20 +45,20 @@ class AnimBase
     static WStringMap<TreeClipCache *> s_treesByName;        // 0x00C4C21C
     AnimBase();                                              // 0x00A60B50
     static AnimBase *Create(int type);                       // 0x00A61770
-    void SetBlendTreePriority(void *treeName, int position); // 0x00A60810
-    void MoveTreeBefore(void *treeName, void *beforeName);   // 0x00A60980
+    void SetBlendTreePriority(ECBase::ECString *treeName, int position); // 0x00A60810
+    void MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *beforeName);   // 0x00A60980
     void SwapTreesIfOutOfOrder(ECBase::ECString *a,
                                ECBase::ECString *b); // 0x00A5E090
     int FindTreeIndex(const ECBase::ECString &name); // 0x00A5E150
     // blendRate: rate in weight units per second (passed to WeightTween::SetLinear), not a duration.
     bool SetWeightById(unsigned int animId, float weight, float blendRate,
-                       void *extra); // 0x00A5C840
-    bool SetBlendCurveById(unsigned int animId, void *curve, bool fadeIn,
-                           void *extra);                         // 0x00A5C8A0
+                       ECBase::ECString *extra); // 0x00A5C840
+    bool SetBlendCurveById(unsigned int animId, float *curve, bool fadeIn,
+                           ECBase::ECString *extra);                         // 0x00A5C8A0
     bool SetAnimationTimeById(int animId, float time);           // 0x00A5C980
     ClipEventsEntry *FindNodeByAnimationId(unsigned int animId); // 0x00A5E500
     int GetNodeLengthById(unsigned int animId);                  // 0x00A5F7A0
-    int GetNodeLengthByName(void *name);                         // 0x00A5EE50
+    int GetNodeLengthByName(ECBase::ECString *name);                         // 0x00A5EE50
     bool CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase::ECString &clip,
                          unsigned int hash); // 0x00A60150
     bool CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip,
@@ -64,39 +66,39 @@ class AnimBase
     AnimClip *GetNodeById(unsigned int animId); // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
                                                 // AnimClip::GetLengthMs 0x00A38ED0 on the result
     void *GetOrientation(void *outQuat);        // 0x00A5CD00
-    void *GetPosition(void *outPosition);       // 0x00A5D9B0
+    void *GetPosition(Math::Vector4f *outPosition);       // 0x00A5D9B0
     bool SetOrientation(void *orientation);     // 0x00A5CCC0
     bool SetPosition(Math::Vector4f *position); // 0x00A5CD50
     bool SetPosition(Vector3 *position);        // 0x00A5CDF0
     bool SetFacingFromDirection(Vector3 *direction,
                                 bool useElevation);                // 0x00A5CBE0
-    void AddLodModelName(void *name, unsigned int level);          // 0x00A60B30
-    void AddModelToScene(void *model);                             // 0x00A5C7F0
-    bool ApplyModelOpacity(void *model, float opacity, bool flag); // 0x00A61280
+    void AddLodModelName(ECBase::ECString *name, unsigned int level);          // 0x00A60B30
+    void AddModelToScene(Graphics::IBaseObject *model);                             // 0x00A5C7F0
+    bool ApplyModelOpacity(Graphics::IBaseObject *model, float opacity, bool flag); // 0x00A61280
     // 0x00A5CB30 (ret 8): a member: ForwardModel37 0x00A5D870 keeps this in ecx
     // for the call (loads the lods into edx); model is
     // AnimModelLods::currentModel ([lods+4]), whose slot 37 (+0x94) it calls
     void CallModelSlot37(Graphics::IBaseObject *model, int arg);
-    void FadeInTreeIfSilent(void *tree, float blend); // 0x00A5F250
-    void *FindBlendCurve(int idA, int idB, void *treeA,
-                         void *treeB);                           // 0x00A5F350
-    void *FindTreeNameForClip(const ECBase::ECString *clipName); // 0x00A5E730
+    void FadeInTreeIfSilent(ECBase::ECString *tree, float blend); // 0x00A5F250
+    float *FindBlendCurve(int idA, int idB, ECBase::ECString *treeA,
+                         ECBase::ECString *treeB);                           // 0x00A5F350
+    ECBase::ECString *FindTreeNameForClip(const ECBase::ECString *clipName); // 0x00A5E730
     // 0x00A5CA20 (ret 8): a member: LoadModel 0x00A5CF07 and LoadModels
     // 0x00A5CFEF set ecx = this for the call; dest is their ECString local
     // (constructor 0x004C0D90, destructor 0x004C0DB0) that ECString::Format fills
     void FormatModelKey(unsigned int value, ECBase::ECString *dest);
     void ForwardAnimatable9C();                        // 0x00A5D2B0
     int GetAnimationState(unsigned int animId);        // 0x00A5E8A0
-    int GetAnimationTime(void *name);                  // 0x00A5F1E0
+    int GetAnimationTime(ECBase::ECString *name);                  // 0x00A5F1E0
     int GetAnimationTimeById(int animId);              // 0x00A5F980
-    void *GetClipRootTreeName(int clipId);             // 0x00A5F440
+    ECBase::ECString *GetClipRootTreeName(int clipId);             // 0x00A5F440
     void *GetSceneInstance();                          // 0x00A5CBA0
     float GetVoiceLength();                            // 0x00A5D4D0
-    float GetWeight(void *name, void *treeName);       // 0x00A5EFA0
-    float GetWeightById(int animId, void *treeName);   // 0x00A5F810
-    bool HasAnimationById(unsigned int id, void *arg); // 0x00A5D920
-    bool IsAnimationLoaded(void *name,
-                           void *treeName);       // 0x00A5CB50 (library name; was HasAnimationByName)
+    float GetWeight(ECBase::ECString *name, ECBase::ECString *treeName);       // 0x00A5EFA0
+    float GetWeightById(int animId, ECBase::ECString *treeName);   // 0x00A5F810
+    bool HasAnimationById(unsigned int id, ECBase::ECString *arg); // 0x00A5D920
+    bool IsAnimationLoaded(ECBase::ECString *name,
+                           ECBase::ECString *treeName);       // 0x00A5CB50 (library name; was HasAnimationByName)
     bool HasAnyLodSlot();                         // 0x00A5CB20
     bool HasSceneInstance();                      // 0x00A5C830
     bool HasVoice();                              // 0x00A5C9D0
@@ -106,17 +108,17 @@ class AnimBase
     bool IsVoicePlaying();                        // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString &clipName,
                              void *handle); // 0x00A60260
-    static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused,
-                                     void *appearance); // 0x006A1180
+    static bool LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask, int unused,
+                                     CAppearance *appearance); // 0x006A1180
     // 0x006A1180 as BuildAppearanceModel 0x006C0DE0 calls it: its bool argument is pushed without
     // widening (the callee's own body takes the dword)
     static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, bool unused, void *appearance);
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride);                            // 0x006A1470
-    bool LoadModel(void *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f); // 0x00A5CEB0
-    bool LoadModels(void *a, unsigned int b, int name, int c, void *d, void *e, int f, void *g); // 0x00A5CF90
-    void LoadTransitionMap(void *name);                                                          // 0x00A5D5A0
+    bool LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f); // 0x00A5CEB0
+    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, void *e, int f, Graphics::IBaseObject *g); // 0x00A5CF90
+    void LoadTransitionMap(ECBase::ECString *name);                                                          // 0x00A5D5A0
     void OnModelActivated(int param);                                                            // 0x00A5D660
     void PlayCurrentAnimation(float startOffset,
                               bool startRootMotion); // 0x00A5F9C0
@@ -127,15 +129,15 @@ class AnimBase
     void ReleaseClipAttachments(const ECBase::ECString &clip); // 0x00A603C0
     void ReleaseTransitionMap();                               // 0x00A5CA00
     void SetAnimationPaused(unsigned char paused);             // 0x00A5D820
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void *name, void *treeName,
+    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, ECBase::ECString *name, ECBase::ECString *treeName,
                              bool startRootMotion); // 0x00A5FCC0
-    void SetCurrentAnimationByName(void *name, float speed, float blend, float startOffset, void *treeName,
+    void SetCurrentAnimationByName(ECBase::ECString *name, float speed, float blend, float startOffset, ECBase::ECString *treeName,
                                    bool startRootMotion);   // 0x00A60220
-    bool SetMeshes28(void *model, int value);               // 0x00A61500
+    bool SetMeshes28(Graphics::IBaseObject *model, int value);               // 0x00A61500
     void SetNextAnimationIfNotLooping(unsigned int animId); // 0x00A5F480
     void SetOwnerLodLevel(int level);                       // 0x00A5D640
     void SetRequestedLods(unsigned int mask, bool arg);     // 0x00A5CA60
-    void SetRootBlendCurveById(int animId, void *curve,
+    void SetRootBlendCurveById(int animId, float *curve,
                                bool fadeIn);                       // 0x00A5F300
     void SetRootWeightById(int animId, float weight, float blend); // 0x00A5F2A0
     void SetUnavailableLevels(unsigned int levels);                // 0x00A5CAE0
@@ -148,8 +150,8 @@ class AnimBase
     virtual ~AnimBase();
     virtual void AddToScene(void *scene);
     virtual void RemoveFromScene();
-    virtual bool SetHeraldryMap(unsigned char index, void *texture);
-    virtual bool SetTintMask(void *meshName, void *texture);
+    virtual bool SetHeraldryMap(unsigned char index, ECBase::ECString *texture);
+    virtual bool SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture);
     virtual bool ApplyMaterialOverrides(std::vector<TintBlock> *overrides);
     virtual bool AddModelByName(ECBase::ECString *name, TintBlock *tintBlock);
     virtual void Unload();
@@ -172,27 +174,27 @@ class AnimBase
     virtual void SetWeaponTrailsEnabled(bool enabled);
     // blendRate: rate in weight units per second (passed to WeightTween::SetLinear), not a duration.
     virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
-                                   void *treeName, bool startRootMotion);
-    virtual bool PlayAnimationByName(void *name, void *treeName, float speed, float startOffset, float weight,
+                                   ECBase::ECString *treeName, bool startRootMotion);
+    virtual bool PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *treeName, float speed, float startOffset, float weight,
                                      float blendRate);
     virtual bool StopAnimationById(int id);
     virtual bool StopAnimation(const ECBase::ECString &clip, const ECBase::ECString *tree);
     virtual void StopAll();
-    virtual bool ForwardClipGroup40(void *clips, float a, float b);
-    virtual bool StopClipGroup(void *clips);
-    virtual bool SetSpeed(void *name, float rate, void *treeName);
-    virtual bool SetAnimationTime(void *clip, float t, void *tree, int flag);
-    virtual void ForwardAnimatable30(int arg);
+    virtual bool ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, float a, float b);
+    virtual bool StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips);
+    virtual bool SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *treeName);
+    virtual bool SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int flag);
+    virtual void ForwardAnimatable30(Math::Vector4f * arg);
     virtual void SetModelVisibleFlag();
-    virtual bool SetBlendCurve(void *name, void *curve, bool fadeIn, void *treeName);
-    virtual bool SetWeight(void *name, float weight, float blend, void *treeName);
+    virtual bool SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, ECBase::ECString *treeName);
+    virtual bool SetWeight(ECBase::ECString *name, float weight, float blend, ECBase::ECString *treeName);
     virtual bool AddTree(const ECBase::ECString &tree, unsigned int flags);
     virtual bool AddTreeResource(Multithreading::SynchSafePointer<int> treeRef);
-    virtual bool RemoveTree(void *tree, unsigned int flags);
+    virtual bool RemoveTree(ECBase::ECString *tree, unsigned int flags);
     virtual bool RemoveAllTrees();
     virtual void RequestModelLod(int lod, bool keep, bool async);
     virtual bool ResetGore();
-    virtual bool SetTintMaskColors(void *node, void *tintBlock);
+    virtual bool SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tintBlock);
 
     // Allocation: 0x00A617B0 pushes 0x230 before calling operator new.
     // Constructor 0x00A60B50 and structs.csv prove the following offsets.

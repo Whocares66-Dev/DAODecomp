@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class GoToLevelUpMessage : public Messages::Message
@@ -11,7 +12,7 @@ class GoToLevelUpMessage : public Messages::Message
         creatureId = 0;
         preferControlledCreature = false;
     }
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

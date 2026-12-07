@@ -2225,15 +2225,15 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
         struct MorphData
         {
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> sp;
-            void *outData;
+            unsigned char *outData;
             __forceinline MorphData() : sp(0)
             {
             }
         } data;
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> &sp = data.sp;
         CCObject *o = paperCreature.Get();
-        void *m = o->CCObject::GetCurrentModel();
-        GraphicsStructures::Object *mo = (GraphicsStructures::Object *)(m != 0 ? (char *)m - 8 : 0);
+        char *m = o->CCObject::GetCurrentModel();
+        GraphicsStructures::Object *mo = (GraphicsStructures::Object *)(m != 0 ? m - 8 : 0);
         sp = *mo->GetMorphSafePointer();
         if (sp.target != 0)
         {
@@ -2259,7 +2259,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
                     {
                         do
                         {
-                            morphBytes.SetListUInt8(k, static_cast<unsigned char *>(data.outData) + k);
+                            morphBytes.SetListUInt8(k, data.outData + k);
                             k++;
                         } while (k < outSize);
                     }
@@ -3257,10 +3257,10 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         {
             HeadPreset::ModelWeight mw;
             mw.weight = 0.0f;
-            mw.handle = GetGraphicsStructures()->FindObjectBlueprint((void *)&name);
+            mw.handle = GetGraphicsStructures()->FindObjectBlueprint(&name);
             if (!mw.handle.target)
             {
-                mw.handle = GetGraphicsStructures()->LoadObjectBlueprint((void *)&name);
+                mw.handle = GetGraphicsStructures()->LoadObjectBlueprint(&name);
                 if (!mw.handle.target)
                     return;
             }
@@ -3366,14 +3366,14 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
 }
 
 // FUNCTION: 0x00808510
-void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
+void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
 {
     if (keep)
     {
         morphRecipe->weights = vec1E8;
     }
 
-    const float *sliders = static_cast<const float *>(values);
+    const float *sliders = values;
 
     SetSliderTargetWeight(L"UH_MTH_05a_0", sliders[0], false, 0, keep);
     SetSliderTargetWeight(L"UH_MTH_14a_0", sliders[0], true, 0, keep);
@@ -3636,11 +3636,11 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
 }
 
 // FUNCTION: 0x00809F50
-void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRule)
+void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, bool applyRaceRule)
 {
     typedef ECBase::ECString (Gff4::StructReader::ListPointer::*ReadStringElement)(unsigned int) const;
     const ReadStringElement readString = reinterpret_cast<ReadStringElement>(&Gff4::ListReader::GetElement);
-    Gff4::StructReader *file = static_cast<Gff4::StructReader *>(structReader);
+    Gff4::StructReader *file = structReader;
 
     {
         Gff4::StructReader::ListPointer names;

@@ -5,6 +5,7 @@
                 // member is DrawText
 #include "Graphics/IFont.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
+namespace Graphics { class GraphicsDriver; }
 
 namespace Graphics
 {
@@ -15,7 +16,7 @@ namespace GraphicsStructures
 class Font : public Graphics::IFont
 {
   public:
-    Font(void *, int, int);
+    Font(Graphics::GraphicsDriver *, int, int);
     virtual ~Font();
     virtual void DrawText(const ECBase::ECString *, int, int, const float *);
     virtual void LockVertexBuffer();
@@ -40,7 +41,7 @@ class Font : public Graphics::IFont
 
   private:
     FontGlyphBatch *glyphBatch;
-    void *owner;
+    Graphics::GraphicsDriver *owner;
     char pad0[0x80C - 0x0C];
     int sizeA;
     int sizeB;

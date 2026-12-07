@@ -19,6 +19,7 @@ class ObjectNodeLightReference;
 #include "Renderer/LightGroup.h"
 #include "Renderer/LightState.h"
 #include "Renderer/LightList.h"
+template <class T> class FixedArray;
 namespace Renderer
 {
 class LightSubsetLayout
@@ -55,7 +56,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
   public:
     virtual ~LightManagerDefault(); // slot 0, 0x004637B0
     virtual void PrepareFrame();    // override slot 1, matched, 0x00462360
-    virtual void BeginUpdate(void *unused1,
+    virtual void BeginUpdate(Graphics::ISceneInstance *unused1,
                              void *unused2); // override slot 3, matched, 0x00462800
     virtual void AddObject(void *object);    // override slot 5, matched, 0x00464E30
     virtual void RemoveObject(void *object); // override slot 7, matched, 0x00465190
@@ -66,7 +67,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     void NextFrame();
     void ApplyQuality();
     bool GetShadowDirection(float *out);
-    void *LightSubsetOf(Graphics::IRenderableNode *renderable);
+    FixedArray<int> *LightSubsetOf(Graphics::IRenderableNode *renderable);
     void SetSunOf(LightState *state, void *subset, float *direction, float *colour, bool atOnce);
     void BoundsOf(Graphics::IBaseObject *owner, Graphics::IRenderableNode *renderable, LightStateOwner *state,
                   float *outCentre, float *outRadius);

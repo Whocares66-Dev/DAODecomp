@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 
 namespace GUI
 {
@@ -11,7 +12,7 @@ class ShowJournalGUIMessage : public Messages::Message
     {
     }
     static Messages::Message *Create();
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

@@ -35,7 +35,7 @@ void Animation::WeightTween::SetImmediate(float value)
 
 // From src/Animation/0x00815110_Animation_WeightTween_SetCurve.cpp
 // FUNCTION: 0x00815110
-void Animation::WeightTween::SetCurve(void *c, unsigned char fade)
+void Animation::WeightTween::SetCurve(float *c, unsigned char fade)
 {
     elapsedSeconds = 0.0f;
     curveSearchStart = 0.0f;
@@ -104,7 +104,7 @@ float Animation::WeightTween::Update(float dt)
         }
         else if (mode == 3 && sum > 0.0f)
         {
-            float *p = (float *)curve;
+            float *p = curve;
             if (p[6] <= sum)
             {
                 if (fadeIn != 0)

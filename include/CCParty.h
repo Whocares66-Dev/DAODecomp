@@ -34,6 +34,8 @@ class PlotManager;
 class PartyFollow;
 class CCPlaceable;
 #include "FollowerInfo.h"
+class CCObject;
+namespace Gff4 { class BlockRef; }
 class LocString;
 class PartyMemberRecord;
 class SelectPartyMemberIndexMessage;
@@ -70,7 +72,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                             // +24, matched, 0x0063B830
     virtual void OnNotify(void *message);   // Observer slot 0 (table at +0x20 0x00B05E58),
                                             // 0x00639F80 (library: CCParty::OnNotify)
-    virtual void *FindItemByTag(void *tag); // override slot 1 of the table at +112, matched, 0x0062EC80
+    virtual char *FindItemByTag(ECBase::ECString *tag); // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(bool *added); // 0x0062F820
     virtual unsigned int GetOwnerId();                    // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
     virtual ItemLocation *GetItemLocation();              // override slot 6 of the table at
@@ -162,11 +164,11 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     int IsInParty(unsigned int id);                                                       // 0x00631830
     int IsInPartyPool(unsigned int value);                                                // 0x006316F0
     int IsNonPartyFollower(unsigned int id);                                              // 0x00631870
-    bool IsObjectInMemberRoom(void *obj);                                                 // 0x00637460
+    bool IsObjectInMemberRoom(CCObject *obj);                                                 // 0x00637460
     bool IsPerceivingHostiles();                                                          // 0x0062F9F0
     bool IsSelected(unsigned int id);                                                     // 0x006316D0
     void Load();                                                                          // 0x00637D50
-    void LoadFromSave(void *savedParty);                                                  // 0x0062F320
+    void LoadFromSave(Gff4::BlockRef *savedParty);                                                  // 0x0062F320
     void ModifyFollowerApproval(int param_1, int param_2);                                // 0x006311A0
     void OnSelectionChanged();                                                            // 0x00637220
     static void __stdcall RebuildSelectionIds(

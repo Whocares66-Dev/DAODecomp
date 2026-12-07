@@ -23,7 +23,7 @@ class Stage
 {
   public:
     void FindCameraByTag(void *out, const wchar_t *tag); // 0x007D1BF0
-    void FindPlaceByTag(void *out, const wchar_t *tag);  // 0x007D19A0
+    void FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag);  // 0x007D19A0
     char GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin,
                    float *outMax);                      // 0x007D2170
     Gff4::StructReader GetCameraAt(unsigned int index); // 0x007D1B50
@@ -39,10 +39,10 @@ class Stage
     unsigned int GetPlaceCount();                                             // 0x007D18A0
     void *GetPlaceDefaultCamera(void *out, void *placeTag);                   // 0x007D1E10
     ECBase::ECString GetPlaceDefaultCamera(const ECBase::ECString &placeTag); // 0x007D1E10
-    char GetPlacePose(void *tag, float *position,
+    char GetPlacePose(ECBase::ECString *tag, float *position,
                       float *orientation); // 0x007D1D40
 
-    int data;      // +0x0
+    int * data;      // +0x0
     unsigned size; // +0x4
 };
 typedef char Stage_off_data[offsetof(Stage, data) == 0x0 ? 1 : -1];

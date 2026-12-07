@@ -5,6 +5,7 @@
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
+namespace ECBase { class ECString; }
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -32,7 +33,7 @@ void CCArea::ActivateSavingPrevious()
     p.y = 0.0f;
     p.z = 0.0f;
     sceneActive = 1;
-    void *object = (void *)RoomAt(&p);
+    IRoomLayout *object = (void *)RoomAt(&p);
     SetFocusObject(object);
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
@@ -63,7 +64,7 @@ SharedCharacterStage::~SharedCharacterStage()
     RIMTreeManager *mrm = g_clientExoApp->moduleResourceManager;
     if (mrm->rootTree != 0)
     {
-        void *key = resRefAttribute.GetValueAddress();
+        ECBase::ECString *key = resRefAttribute.GetValueAddress();
         RIMTree *node = mrm->FindNode(key);
         if (node != 0)
         {
@@ -89,8 +90,8 @@ void SharedCharacterStage::GatherWaypoints()
 }
 
 // FUNCTION: 0x007072E0
-SharedCharacterStage::SharedCharacterStage(void *name)
-    : CCArea(*static_cast<const ECBase::ECString *>(name) + L".are", 1, -1)
+SharedCharacterStage::SharedCharacterStage(ECBase::ECString *name)
+    : CCArea(*name + L".are", 1, -1)
 {
     sceneActive = 0;
     updateActive = 0;

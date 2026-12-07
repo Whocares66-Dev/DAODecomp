@@ -18,6 +18,7 @@
 #include "Renderer/SQObject.h"
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
+namespace Graphics { class IRenderableNode; }
 
 template <class T> __forceinline T *VectorData(std::vector<T> &v)
 {
@@ -96,7 +97,7 @@ void Renderer::SubmissionQueueProgram::Clear()
 // From
 // src/Rendering/0x0046C870_Renderer_SubmissionQueueProgram_RemoveObject.cpp
 // FUNCTION: 0x0046C870
-void Renderer::SubmissionQueueProgram::RemoveObject(void *obj)
+void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *obj)
 {
     SubmissionQueueProgram *self = this;
     unsigned count = ((std::vector<void *> *)activeList)->size();
@@ -333,13 +334,13 @@ void Renderer::SubmissionQueueProgram::Render(void *items)
 
 // From src/Rendering/0x0046D140_Renderer_SubmissionQueueProgram_Load.cpp
 // FUNCTION: 0x0046D140
-bool Renderer::SubmissionQueueProgram::Load(void *name, bool clearFirst)
+bool Renderer::SubmissionQueueProgram::Load(ECBase::ECString *name, bool clearFirst)
 {
     if (clearFirst)
     {
         Clear(true);
     }
-    return LoadXml(*(ECBase::ECString *)name);
+    return LoadXml(*name);
 }
 
 namespace Renderer

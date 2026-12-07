@@ -122,10 +122,10 @@ static __forceinline void AppendCredit(CreditEntries *entries, const ECBase::ECS
 }
 
 // FUNCTION: 0x0064CA30
-bool GameModePregame::AcceptData(void *data)
+bool GameModePregame::AcceptData(GameModeData *data)
 {
-    GameModeData *source = static_cast<GameModeData *>(data);
-    GameModePregameData *request = reinterpret_cast<GameModePregameData *>(source->vf18());
+    GameModeData *source = data;
+    GameModePregameData *request = source->vf18();
     if (request == 0)
     {
         source->FreeContents();
@@ -138,7 +138,7 @@ bool GameModePregame::AcceptData(void *data)
 
 // From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp
 // FUNCTION: 0x0064CA70
-void *RefreshCreditEntriesMessage::GetType() const
+Messages::ClassInfo *RefreshCreditEntriesMessage::GetType() const
 {
     if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0)
     {
@@ -155,7 +155,7 @@ void *RefreshCreditEntriesMessage::GetType() const
 
 // From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
 // FUNCTION: 0x0064CAB0
-void *ShowCreditsMessage::GetType() const
+Messages::ClassInfo *ShowCreditsMessage::GetType() const
 {
     if ((ShowCreditsMessage::GetType::s_guard & 1) == 0)
     {
@@ -200,9 +200,9 @@ void GameModePregame::Enter()
         proxy->ResetForPregame();
     }
 
-    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
     player->Stop();
-    player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    player = g_graphics->GetMoviePlayer();
     player->SetCropToFill(true);
 
     if (SoundManager::Get()->music != 0)
@@ -271,9 +271,9 @@ void GameModePregame::Leave(int nextMode)
         popup = 0;
     }
 
-    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
     player->Stop();
-    player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    player = g_graphics->GetMoviePlayer();
     player->SetCropToFill(false);
 
     if (EclipseGame::Get()->f1E8 != 0)
@@ -326,9 +326,9 @@ int GameModeData::vf14()
     return 0;
 }
 
-int GameModePregameData::vf18()
+GameModePregameData * GameModePregameData::vf18()
 {
-    return (int)this;
+    return this;
 }
 
 // FUNCTION: 0x0064D1B0
@@ -442,7 +442,7 @@ bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
         if (ECResMan::Manager()->HasResource(filename))
         {
             AppendCredit(entries,
-                         *static_cast<const ECBase::ECString *>(GetCreditRecord(records, i).GetLocalizedText()));
+                         *GetCreditRecord(records, i).GetLocalizedText());
             files->push_back(filename);
         }
     }

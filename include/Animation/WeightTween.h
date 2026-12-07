@@ -11,7 +11,7 @@ class WeightTween
     // Empty and out of line: folded into 0x005BDCF0 (Stub::NoOp); ~Entry 0x00811E30 calls it.
     ~WeightTween();
     void SetImmediate(float value);
-    void SetCurve(void *c, unsigned char fade);
+    void SetCurve(float *c, unsigned char fade);
     void SetLinear(float target, float blend);
     void SetEased(float target, float blend);
     float Update(float dt);
@@ -19,7 +19,7 @@ class WeightTween
     float currentWeight;
     union {
         float startWeight;
-        void *curve;
+        float *curve;
     };
     union {
         float targetWeight;

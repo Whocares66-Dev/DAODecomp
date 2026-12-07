@@ -37,6 +37,7 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
+namespace Math { class Matrix4x4f; }
 
 // no header yet for the D3DDriver free functions (0x00869F20)
 
@@ -132,9 +133,9 @@ unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::Physics
 
 // FUNCTION: 0x00550040
 template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(void *a,
-                                                                                                           void *b,
-                                                                                                           void *c)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(Math::Matrix4x4f *a,
+                                                                                                           Math::Matrix4x4f *b,
+                                                                                                           Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
@@ -273,7 +274,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
     }
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(void *a, void *b, void *c)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
@@ -427,11 +428,11 @@ template <> unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructu
 // FUNCTION: 0x00550310
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UnregisterPhysics(
-    void *physicsWorld)
+    Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterialAndPrototype(&text);
+        physicsWorld->ReleaseMaterialAndPrototype(&text);
         unsigned int count = 0;
         unsigned int n = GetParticleCount();
         if (n > 0)
@@ -480,7 +481,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorl
 // FUNCTION: 0x00550370
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
-    void *physicsWorld)
+    Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -496,18 +497,18 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         m->staticFriction = 0.5f;
         m->restitution = params.restitution;
         m->name = text;
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
+        physicsWorld->CreateMaterial(m);
     }
 }
 
 // FUNCTION: 0x00550490
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UnregisterPhysics(
-    void *physicsWorld)
+    Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterialAndPrototype(&text);
+        physicsWorld->ReleaseMaterialAndPrototype(&text);
         for (unsigned int i = 0; i < GetParticleCount(); ++i)
             particles[i].ReleasePhysicsActor();
     }
@@ -1292,7 +1293,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
     return result;
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(void *physicsWorld)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -1308,7 +1309,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Register
         m->staticFriction = 0.5f;
         m->restitution = params.restitution;
         m->name = text;
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
+        physicsWorld->CreateMaterial(m);
     }
 }
 
@@ -1431,7 +1432,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 // FUNCTION: 0x005525B0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle(
-    void *position, void *direction, void *updateContext, bool directionGiven)
+    float *position, float *direction, float *updateContext, bool directionGiven)
 {
     if (GetParticleCount() < 0x100)
     {
@@ -1468,7 +1469,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction),
+        Birth(p->position.m128_f32, position, direction,
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
@@ -1623,9 +1624,9 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 
 // FUNCTION: 0x00552AF0
 template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(void *position,
-                                                                                                    void *direction,
-                                                                                                    void *updateContext,
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(float *position,
+                                                                                                    float *direction,
+                                                                                                    float *updateContext,
                                                                                                     bool directionGiven)
 {
     unsigned n = GetParticleCount();
@@ -1671,7 +1672,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction),
+        Birth(p->position.m128_f32, position, direction,
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
@@ -1772,7 +1773,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     shapes.GetRange(&it, &end);
                     for (; it != end; ++it)
                     {
-                        Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                        Physics::PhysicsActor *actor = it->actor;
                         if (actor == 0)
                             continue;
                         Physics::ShapeRef *shape = RandomShape(actor);
@@ -1936,7 +1937,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                     shapes.GetRange(&it, &end);
                     for (; it != end; ++it)
                     {
-                        Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                        Physics::PhysicsActor *actor = it->actor;
                         if (actor == 0)
                             continue;
                         Physics::ShapeRef *shape = RandomShape(actor);

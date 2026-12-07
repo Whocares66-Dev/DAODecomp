@@ -25,8 +25,8 @@ namespace Renderer
 class MoviePlayerInternal : public Graphics::IMoviePlayer
 {
   public:
-    MoviePlayerInternal(void *renderer); // 0x00468D00
-    virtual bool Preload(void *name);    // slot 0, 0x00468E20
+    MoviePlayerInternal(Graphics::GraphicsDriver *renderer); // 0x00468D00
+    virtual bool Preload(ECBase::ECString *name);    // slot 0, 0x00468E20
     virtual bool Play(const ECBase::ECString &name,
                       bool loop);                            // slot 1, 0x00469390
     virtual void Pause(bool pause);                          // slot 2, 0x004684E0
@@ -48,7 +48,7 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
     void CreateFrameBuffers();  // 0x00468300
     void DestroyFrameBuffers(); // 0x004683C0
     void Draw();                // 0x004687A0
-    void *OpenBink(const ECBase::ECString &path,
+    BINK *OpenBink(const ECBase::ECString &path,
                    unsigned flags); // 0x00468A90: GetDuration passes the
                                     // Aliases::Path result
     void OpenMovie(const ECBase::ECString &path,

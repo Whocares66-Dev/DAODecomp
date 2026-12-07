@@ -238,18 +238,18 @@ float SubAction::GetProgress()
 }
 
 // FUNCTION: 0x00742190
-int CSCommandHandler::End(void *object, void *command, int result, int extra)
+int CSCommandHandler::End(CCObject *object, Command *command, int result, int extra)
 {
     unsigned int idx = 0;
     if (command != 0)
     {
-        idx = ((Command *)command)->type;
+        idx = command->type;
     }
     endImmediate = extra;
     endResult = result;
     if (endHandlers[idx] != 0)
     {
-        return (this->*endHandlers[idx])((Command *)command, (CCObject *)object);
+        return (this->*endHandlers[idx])(command, object);
     }
     return 0;
 }
@@ -511,20 +511,20 @@ DeathblowParams::DeathblowParams()
 }
 
 // FUNCTION: 0x00742DA0
-int CSCommandHandler::Start(void *object, void *command)
+int CSCommandHandler::Start(CCObject *object, Command *command)
 {
     if (command != 0 && object != 0)
     {
-        unsigned int idx = ((Command *)command)->type;
+        unsigned int idx = command->type;
         if (startHandlers[idx] != 0)
         {
-            CCObject *obj = (CCObject *)object;
+            CCObject *obj = object;
             if (obj->currentActionQueue != 0)
             {
-                obj->currentActionQueue->command = (Command *)command;
+                obj->currentActionQueue->command = command;
             }
-            obj->OnCommandStarted(((Command *)command)->type);
-            return (this->*startHandlers[idx])((Command *)command, obj);
+            obj->OnCommandStarted(command->type);
+            return (this->*startHandlers[idx])(command, obj);
         }
     }
     return 0;
@@ -842,7 +842,7 @@ ECBase::ECString CCItem::GetIconName()
 
 // From src/Game/0x007439C0_Command_Write.cpp
 // FUNCTION: 0x007439C0
-int Command::Write(CResGFF *gff, void *a2, Gff4::BlockRef &a3)
+int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
 {
     Gff4::BlockRef *blk = &a3;
     if (blk->block != 0)
@@ -955,10 +955,10 @@ void SubAction::Write(Gff4::BlockRef *structRef)
 }
 
 // FUNCTION: 0x00743D80
-void CurrentActionQueue::WriteBlank(void *structRef)
+void CurrentActionQueue::WriteBlank(Gff4::BlockRef *structRef)
 {
     Gff4::BlockRef list;
-    Gff4::BlockRef *ref = static_cast<Gff4::BlockRef *>(structRef);
+    Gff4::BlockRef *ref = structRef;
     Gff4::Handle commandRef = ref->GetReferenceField(0x4150);
     reinterpret_cast<Gff4::BlockRef *>(&commandRef)->SetReferenceNull();
     ref->GetStructListField(&list, 0x415a);
@@ -1045,7 +1045,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
         if (itemId == -1)
         {
             ECBase::ECString tag(*command->data->GetString(0));
-            CCItem *found = static_cast<CCItem *>(creature->FindAbilityItem(ability, &tag, false));
+            CCItem *found = creature->FindAbilityItem(ability, &tag, false);
             if (!found)
                 return 0;
             itemId = found->CGameObject_data.Get();
@@ -1297,7 +1297,7 @@ LocString Command::GetDisplayName()
 
 // From src/Game/0x00744DF0_Command_Read.cpp
 // FUNCTION: 0x00744DF0
-int Command::Read(CResGFF *dataNode, int key, Gff4::BlockRef &gffStruct)
+int Command::Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStruct)
 {
     unsigned char def;
     Gff4::BlockRef local;
@@ -1328,7 +1328,7 @@ int Command::Read(CResGFF *dataNode, int key, Gff4::BlockRef &gffStruct)
         return true;
     }
     int handle;
-    dataNode->GetStruct(&handle, (unsigned int *)key, "CommandNode");
+    dataNode->GetStruct(&handle, key, "CommandNode");
     def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &key, 0);
     if (key == 1)
     {
@@ -1387,9 +1387,9 @@ template <class T> static __forceinline typename std::list<T>::size_type CallLis
 }
 
 // FUNCTION: 0x00745110
-void CurrentActionQueue::Write(void *gffStruct)
+void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
 {
-    Gff4::BlockRef *target = static_cast<Gff4::BlockRef *>(gffStruct);
+    Gff4::BlockRef *target = gffStruct;
     {
         bool keep = false;
         Gff4::Handle ref = target->GetReferenceField(0x4150);
@@ -1442,12 +1442,12 @@ void CurrentActionQueue::RemoveSubAction(void *command)
 }
 
 // FUNCTION: 0x00745250
-int CSCommandHandler::GetMovementMode(void *creature, unsigned int commandType)
+int CSCommandHandler::GetMovementMode(CCCreature *creature, unsigned int commandType)
 {
     int mode = 0;
     if (movingCommandTypes.VectorContains(commandType))
     {
-        CCCreature *c = (CCCreature *)creature;
+        CCCreature *c = creature;
         if (c->IsInCombat())
         {
             mode = 1;
@@ -2281,9 +2281,9 @@ static __forceinline void ReleaseQueueSubAction(CSSubActionHandler *handler, Sub
 }
 
 // FUNCTION: 0x00747100
-int CurrentActionQueue::Read(void *structRef)
+int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
 {
-    Gff4::BlockRef *source = static_cast<Gff4::BlockRef *>(structRef);
+    Gff4::BlockRef *source = structRef;
     Gff4::BlockRef list;
     Gff4::Handle commandField = source->GetReferenceField(0x4150);
     Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(commandField);

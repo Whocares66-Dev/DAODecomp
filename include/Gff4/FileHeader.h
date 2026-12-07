@@ -14,6 +14,6 @@ struct FileHeader
     unsigned int fileType;    // +0x0C
     unsigned int fileVersion; // +0x10
     unsigned int structCount; // +0x14
-    unsigned int dataOffset;  // +0x18
+    unsigned int * dataOffset;  // +0x18
 };
 } // namespace Gff4

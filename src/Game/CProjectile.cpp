@@ -217,6 +217,7 @@ Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 ProjectileCache g_projectileCache;
 
 #include "World.h"
+namespace Graphics { class IAnimatableNode; }
 
 extern ProjectileCache g_projectileCache;
 
@@ -510,7 +511,7 @@ GraphicsStructures::ObjectNode *CProjectile::GetTargetHookNode()
             Graphics::IBaseObject *node = r->modelLods->currentModel;
             if (node != 0)
             {
-                void *hook = node->FindCrustHookNode(targetHook);
+                Graphics::IAnimatableNode *hook = node->FindCrustHookNode(targetHook);
                 if (hook == 0)
                 {
                     targetHook = 1;
@@ -1246,7 +1247,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
 
 // From src/Game/0x007E90B0_CProjectile_Arrive.cpp
 // FUNCTION: 0x007E90B0
-void CProjectile::Arrive(void *position)
+void CProjectile::Arrive(Math::Vector4f *position)
 {
     float zero = 0.0f;
     RaiseImpact(0);

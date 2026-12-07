@@ -8,6 +8,9 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
+struct IXMLDOMDocument;
+struct IXMLDOMNode;
+struct IXMLDOMElement;
 
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
@@ -191,9 +194,9 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
                                        GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring
                                      */
     virtual void SetSphericalFlags(unsigned flags); // override slot 77, matched, 0x005AE8B0
-    __declspec(noalias) __declspec(noinline) bool CreateElement(void *document, void *parent, const wchar_t *name,
+    __declspec(noalias) __declspec(noinline) bool CreateElement(IXMLDOMDocument *document, IXMLDOMNode *parent, const wchar_t *name,
                                                                 void **outElement);
-    __declspec(noinline) bool SetAttribute(void *element, const wchar_t *name, const wchar_t *value);
+    __declspec(noinline) bool SetAttribute(IXMLDOMElement *element, const wchar_t *name, const wchar_t *value);
     __declspec(noinline) const wchar_t *FormatVec3(const float *v);
     __declspec(noinline) const wchar_t *FormatVec4(const float *v);
     __declspec(noinline) void PushNode(void *element);

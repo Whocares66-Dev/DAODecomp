@@ -39,9 +39,9 @@ InputStringDataStream::~InputStringDataStream()
 
 // From src/Messaging/0x004EA430_Messages_InputStringDataStream_ReadUInt8.cpp
 // FUNCTION: 0x004EA430
-void InputStringDataStream::ReadUInt8(void *out)
+void InputStringDataStream::ReadUInt8(unsigned char *out)
 {
-    FUN_004D29F0(InputStringDataStream_data, *(unsigned char *)out);
+    FUN_004D29F0(InputStringDataStream_data, *out);
 }
 
 // From src/Messaging/0x004EA450_Messages_InputStringDataStream_ReadInt2.cpp
@@ -87,7 +87,7 @@ void InputStringDataStream::ReadWChar(wchar_t *out)
 
 // From src/Messaging/0x004EAB70_Messages_InputStringDataStream_ReadString.cpp
 // FUNCTION: 0x004EAB70
-void InputStringDataStream::ReadString(void *out)
+void InputStringDataStream::ReadString(ECBase::ECString *out)
 {
     wchar_t c = 0;
     std::operator>>(InputStringDataStream_data, c);
@@ -95,58 +95,58 @@ void InputStringDataStream::ReadString(void *out)
     {
         wchar_t buf[256];
         InputStringDataStream_data.getline(buf, 0x100, 0x22);
-        ((ECBase::ECString *)out)->Assign(buf);
+        out->Assign(buf);
     }
     else
     {
         InputStringDataStream_data.unget();
-        static_cast<ECBase::ECString *>(out)->ReadFrom(InputStringDataStream_data);
+        out->ReadFrom(InputStringDataStream_data);
     }
 }
 
 // From src/Messaging/0x004EAC00_Messages_InputStringDataStream_ReadBool.cpp
 // FUNCTION: 0x004EAC00
-void InputStringDataStream::ReadBool(void *out)
+void InputStringDataStream::ReadBool(bool *out)
 {
-    InputStringDataStream_data.operator>>(*(bool *)out);
+    InputStringDataStream_data.operator>>(*out);
 }
 } // namespace Messages
 
 // From src/Messaging/0x004EAC10_Messages_InputStringDataStream_ReadInt16.cpp
 // FUNCTION: 0x004EAC10
-void Messages::InputStringDataStream::ReadInt16(void *out)
+void Messages::InputStringDataStream::ReadInt16(short *out)
 {
-    InputStringDataStream_data >> *(short *)out;
+    InputStringDataStream_data >> *out;
 }
 
 // From src/Messaging/0x004EAC20_Messages_InputStringDataStream_ReadUInt16.cpp
 // FUNCTION: 0x004EAC20
-void Messages::InputStringDataStream::ReadUInt16(void *out)
+void Messages::InputStringDataStream::ReadUInt16(unsigned short *out)
 {
-    InputStringDataStream_data >> *(unsigned short *)out;
+    InputStringDataStream_data >> *out;
 }
 
 namespace Messages
 {
 // From src/Messaging/0x004EAC30_Messages_InputStringDataStream_ReadInt32.cpp
 // FUNCTION: 0x004EAC30
-void InputStringDataStream::ReadInt32(void *out)
+void InputStringDataStream::ReadInt32(int *out)
 {
-    InputStringDataStream_data.operator>>(*(int *)out);
+    InputStringDataStream_data.operator>>(*out);
 }
 
 // From src/Messaging/0x004EAC40_Messages_InputStringDataStream_ReadUInt32.cpp
 // FUNCTION: 0x004EAC40
-void InputStringDataStream::ReadUInt32(void *out)
+void InputStringDataStream::ReadUInt32(unsigned int *out)
 {
-    InputStringDataStream_data.operator>>(*(unsigned int *)out);
+    InputStringDataStream_data.operator>>(*out);
 }
 
 // From src/Messaging/0x004EAC50_Messages_InputStringDataStream_ReadFloat.cpp
 // FUNCTION: 0x004EAC50
-void InputStringDataStream::ReadFloat(void *out)
+void InputStringDataStream::ReadFloat(float *out)
 {
-    InputStringDataStream_data.operator>>(*(float *)out);
+    InputStringDataStream_data.operator>>(*out);
 }
 
 // From

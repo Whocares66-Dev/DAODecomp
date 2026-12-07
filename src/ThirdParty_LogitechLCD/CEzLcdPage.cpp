@@ -215,9 +215,9 @@ int CEzLcdPage::SetVisible(int handle, int visible)
 
 // From src/ThirdParty_LogitechLCD/0x00898550_FUN_00898550.cpp
 // FUNCTION: 0x00898550
-int CEzLcdPage::SetText(int handle, int text)
+int CEzLcdPage::SetText(int handle, wchar_t * text)
 {
-    return FUN_008983D0(handle, reinterpret_cast<const wchar_t *>(text), 0);
+    return FUN_008983D0(handle, text, 0);
 }
 
 void CEzLcdPage::OnLCDButtonDown(int button)

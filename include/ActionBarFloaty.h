@@ -2,6 +2,7 @@
 class FloatySource;
 #include "Floaty.h"
 #include "SmartData/Attribute.h"
+class CCObject;
 class FloatyData
 {
   public:
@@ -38,7 +39,7 @@ class FloatyTarget
     virtual void vf91();
     virtual void vf92();
     virtual FloatyData *GetFloatyData();
-    void *GetFloatyData2()
+    FloatyData *GetFloatyData2()
     {
         return GetFloatyData();
     }
@@ -56,7 +57,7 @@ class ActionBarFloaty : public Floaty
 {
   public:
     ActionBarFloaty();
-    virtual void Init(bool announce, void *obj, unsigned int id);
+    virtual void Init(bool announce, CCObject *obj, unsigned int id);
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
     int pad4C;

@@ -10,7 +10,7 @@ class JPGFileAccess : public FileAccess
 {
   public:
     virtual ~JPGFileAccess();                             // slot 0, 0x00495A30 (scalar deleting)
-    JPGFileAccess(void *path, void *b, void *c, void *d); // 0x004E3700
+    JPGFileAccess(ECBase::ECString *path, void *b, void *c, void *d); // 0x004E3700
     JPGFileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
                   int accessHint);   // 0x004E3700
     void PatchExifTemplate(int arg); // 0x004E29C0
@@ -19,9 +19,9 @@ class JPGFileAccess : public FileAccess
     void ParseScreenshotInfo(ECBase::ECString *text);                // 0x004E3280
     bool ReadExif();                                                 // 0x004E3670
     bool ReadExifBlock(unsigned int size);                           // 0x004E3620
-    bool ReadExifIfd(void *p, int offset);                           // 0x004E3590
-    bool ReadExifMakerNote(void *p, unsigned int a, unsigned int b); // 0x004E34C0
-    bool ReadExifSoftwareTag(void *p, unsigned int a,
+    bool ReadExifIfd(char *p, int offset);                           // 0x004E3590
+    bool ReadExifMakerNote(char *p, unsigned int a, unsigned int b); // 0x004E34C0
+    bool ReadExifSoftwareTag(char *p, unsigned int a,
                              unsigned int b);                 // 0x004E2A10
     bool WriteExif(const ImageTextInfo *info);                // 0x004E2D30
     void WriteExifIfAny(ImageTextInfo *arg);                  // 0x004E2F30

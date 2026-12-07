@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class GUICursorMiddleButtonDblClickMessage : public Messages::GameMessage
 {
@@ -8,7 +9,7 @@ class GUICursorMiddleButtonDblClickMessage : public Messages::GameMessage
     GUICursorMiddleButtonDblClickMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

@@ -230,10 +230,10 @@ int CNetLayerInternal::BeginReadDatagrams()
 
 // From src/Network/0x00A40A70_CNetLayerInternal_ReadNextDatagram.cpp
 // FUNCTION: 0x00A40A70
-int CNetLayerInternal::ReadNextDatagram(void *outSender, void *outData, void *outSize)
+int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void *outData, unsigned int *outSize)
 {
-    int result = bufferPool->GetData(readCurrentId, (void **)outData, (unsigned int *)outSize,
-                                     (unsigned int *)outSender, &readNextId, reading);
+    int result = bufferPool->GetData(readCurrentId, (void **)outData, outSize,
+                                     outSender, &readNextId, reading);
     if (result == 1)
     {
         bufferPool->Unlock();
@@ -639,7 +639,7 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 // FUNCTION: 0x00A41560
 int AddressTranslationTask::Execute(float unused)
 {
-    INetLayer *obj = static_cast<INetLayer *>(holder18->sub);
+    INetLayer *obj = holder18->sub;
     hostent *phVar2 = gethostbyname(hostName.c_str());
     int result;
     if (obj != 0)

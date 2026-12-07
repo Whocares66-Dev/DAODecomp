@@ -74,7 +74,7 @@ void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &t
 }
 
 // FUNCTION: 0x005FBAB0
-bool ModuleResourceManager::SetCurrentTree(void *name)
+bool ModuleResourceManager::SetCurrentTree(ECBase::ECString *name)
 {
     RIMTree *node = FindNode(name);
     if (node != 0)
@@ -116,21 +116,21 @@ LoadModuleResourcesTask::~LoadModuleResourcesTask()
 }
 
 // FUNCTION: 0x005FBBD0
-bool ModuleResourceManager::GetAreaListName(void *outName)
+bool ModuleResourceManager::GetAreaListName(ECBase::ECString *outName)
 {
     RIMTree *tree = currentTree;
     if (tree != 0)
     {
-        *static_cast<ECBase::ECString *>(outName) = tree->name;
+        *outName = tree->name;
         return true;
     }
     return false;
 }
 
 // FUNCTION: 0x005FBC10
-bool ModuleResourceManager::IsPackageLoaded(void *name)
+bool ModuleResourceManager::IsPackageLoaded(ECBase::ECString *name)
 {
-    ECBase::ECString lower = ((ECBase::ECString *)name)->ToLowerAscii();
+    ECBase::ECString lower = name->ToLowerAscii();
     for (unsigned idx = 0; idx < packageNames.size(); ++idx)
     {
         if (lower == ((ECBase::ECString *)&packageNames[idx])->ToLowerAscii())

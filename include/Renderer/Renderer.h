@@ -11,6 +11,9 @@
 #include "Renderer/ClearColor.h"
 #include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
+namespace ECFileAccess { class ImageTextInfo; }
+namespace Graphics { class ICamera; }
+class SceneNode;
 
 struct HWND__;
 namespace D3DDriver
@@ -38,40 +41,40 @@ class MoviePlayerInternal; // Renderer::MoviePlayerInternal (the constructor
 class Renderer
 {
   public:
-    Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6,
+    Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3, int a4, unsigned char a5, unsigned char a6,
              unsigned char a7, unsigned char a8, bool a9); // 0x0045A7E0
     Renderer(Graphics::GraphicsDriver *dev,
              Multithreading::SynchSafePointer<void> target); // 0x0045A9F0 (Renderer_Texture)
-    Renderer(void *dev);                                     // 0x0045AB20 (Renderer_Device)
+    Renderer(Graphics::GraphicsDriver *dev);                                     // 0x0045AB20 (Renderer_Device)
 
-    virtual void ApplyCamera(void *camera, void *viewState); // slot 0, 0x004597D0
+    virtual void ApplyCamera(Graphics::ICamera *camera, void *viewState); // slot 0, 0x004597D0
     virtual bool IsValid();                                  // slot 1, 0x0045A9C0
     virtual void vf08(int);                                  // slot 2 (Stub::NoOp_4)
     virtual void RenderMovieFrame();                         // slot 3, 0x00459B90
     virtual void ResetDisplay();                             // slot 4, 0x004594D0
-    virtual bool AttachWindow(void *hwnd, int *width, int *height,
+    virtual bool AttachWindow(HWND__ *hwnd, int *width, int *height,
                               int flag); // slot 5, 0x00459570
-    virtual void PresentSurfaceRect(int a, int b, int c, int d,
+    virtual void PresentSurfaceRect(ECFileAccess::ImageTextInfo * a, ECFileAccess::ImageTextInfo * b, ECFileAccess::ImageTextInfo * c, ECFileAccess::ImageTextInfo * d,
                                     HWND__ *e);            // slot 6, 0x00459460
     virtual void PresentSurface();                         // slot 7, 0x00459440
     virtual void RecoverDevice();                          // slot 8, 0x00459400
     virtual Graphics::GraphicsDriver *GetGraphicsDriver(); // slot 9 (GetDword_0x8)
     virtual Graphics::RenderTarget *GetRenderTarget();     // slot 10 (GetDword_0x10)
     virtual Graphics::SwapChain *GetSwapChain();           // slot 11, 0x0053CC40 (folded getter of +0xC)
-    virtual void *GetTargetTexture(void *out);             // slot 12, 0x0045AD90
+    virtual Multithreading::SynchSafePointer<void> *GetTargetTexture(Multithreading::SynchSafePointer<void> *out);             // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
     virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
-    virtual void CollectResourceFootprint(int arg);        // slot 15, 0x00459860
+    virtual void CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg);        // slot 15, 0x00459860
     virtual ~Renderer();                                   // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
 
     static void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
     void AddFrameBufferEffect(void *effect);                       // 0x00459610
     void RemoveFrameBufferEffect(void *effect);                    // 0x00459620
-    void BeginRender(void *camera);                                // 0x00459B00
+    void BeginRender(SceneNode *camera);                                // 0x00459B00
     void Clear();                                                  // 0x004598A0
     static void Destroy(void *obj);                                // 0x004593D0
     void DrawPhysicsDebug();                                       // 0x00459630
-    void EndRender(void *camera);                                  // 0x004598F0
+    void EndRender(SceneNode *camera);                                  // 0x004598F0
     void QueueScreenshot(const ShaderParameter &param);            // 0x0045A4F0
     void SaveQueuedScreenshots();                                  // 0x0045A500
     void SetClearColor(const ClearColor &rgba);                    // 0x004597B0

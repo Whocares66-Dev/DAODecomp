@@ -492,10 +492,10 @@ ECFileAccess::Aliases::~Aliases()
 }
 
 // FUNCTION: 0x004CA620
-bool ECFileAccess::Aliases::Add(void *name, void *path)
+bool ECFileAccess::Aliases::Add(ECBase::ECString *name, ECBase::ECString *path)
 {
     bool result = false;
-    if (static_cast<ECBase::ECString *>(name)->size() > 0)
+    if (name->size() > 0)
     {
         AliasNode *cur = head;
         AliasNode *prev = 0;
@@ -508,13 +508,13 @@ bool ECFileAccess::Aliases::Add(void *name, void *path)
                 {
                     goto done;
                 }
-                if (cur->entry.first == *static_cast<ECBase::ECString *>(name))
+                if (cur->entry.first == *name)
                 {
                     found = true;
                 }
                 else
                 {
-                    if (cur->entry.first > *static_cast<ECBase::ECString *>(name))
+                    if (cur->entry.first > *name)
                     {
                         break;
                     }
@@ -528,8 +528,8 @@ bool ECFileAccess::Aliases::Add(void *name, void *path)
             }
         }
         AliasNode *node = new AliasNode;
-        node->entry.first = *static_cast<ECBase::ECString *>(name);
-        node->entry.second = *static_cast<ECBase::ECString *>(path);
+        node->entry.first = *name;
+        node->entry.second = *path;
         node->next = cur;
         if (prev != 0)
         {
@@ -546,10 +546,10 @@ done:
 }
 
 // FUNCTION: 0x004CA710
-bool ECFileAccess::Aliases::Remove(void *name)
+bool ECFileAccess::Aliases::Remove(ECBase::ECString *name)
 {
     bool result = false;
-    const ECBase::ECString &alias = *static_cast<const ECBase::ECString *>(name);
+    const ECBase::ECString &alias = *name;
     if (alias.size() > 0)
     {
         AliasNode *prev = 0;

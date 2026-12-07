@@ -363,7 +363,7 @@ int CBWCBlowFish::Encrypt(void *src, unsigned int length, void *dest, unsigned i
 }
 
 // FUNCTION: 0x004F21F0
-int CBWCBlowFish::EncryptInPlace(void *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
+int CBWCBlowFish::EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
 {
     unsigned int count;
     if ((length & 7) == 0)
@@ -375,10 +375,10 @@ int CBWCBlowFish::EncryptInPlace(void *data, unsigned int length, unsigned int *
             count = length >> 3;
             do
             {
-                LoadBlock((unsigned char *)data, &block);
+                LoadBlock(data, &block);
                 EncryptBlock(&block);
-                data = (unsigned char *)data + 8;
-                StoreBlock(&block, (unsigned char *)data);
+                data = data + 8;
+                StoreBlock(&block, data);
                 *doneLength += 8;
                 count = count - 1;
             } while (count != 0);
@@ -418,7 +418,7 @@ int CBWCBlowFish::Decrypt(void *src, unsigned int length, void *dest, unsigned i
 }
 
 // FUNCTION: 0x004F2320
-int CBWCBlowFish::DecryptInPlace(void *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
+int CBWCBlowFish::DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
 {
     unsigned int count;
     if ((length & 7) == 0)
@@ -430,10 +430,10 @@ int CBWCBlowFish::DecryptInPlace(void *data, unsigned int length, unsigned int *
             count = length >> 3;
             do
             {
-                LoadBlock((unsigned char *)data, &block);
+                LoadBlock(data, &block);
                 DecryptBlock(&block);
-                data = (unsigned char *)data + 8;
-                StoreBlock(&block, (unsigned char *)data);
+                data = data + 8;
+                StoreBlock(&block, data);
                 *doneLength += 8;
                 count = count - 1;
             } while (count != 0);

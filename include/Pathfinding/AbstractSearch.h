@@ -5,6 +5,8 @@ void __cdecl operator delete(void *) throw();
 #include <Pathfinding/SearchEnvironment.h>
 #include <EC/ITimer.h>
 #include "ECBase/ECHashMap.h"
+struct RelaxCur;
+class RelaxEnv;
 namespace Pathfinding
 {
 struct Quad
@@ -65,7 +67,7 @@ class AbstractSearch : public AStarSearch
   public:
     AbstractSearch();
     void PushOpenNode(void *cur, float *node, void *env, unsigned goal);
-    void RelaxOpenNode(void *cur, float *node, void *env, unsigned goal);
+    void RelaxOpenNode(RelaxCur *cur, float *node, RelaxEnv *env, unsigned goal);
     void Search(SearchEnvironment *env, unsigned start, unsigned goal, std::vector<unsigned> *route, EC::ITimer *timer,
                 float timeLimit);
     unsigned expanded;

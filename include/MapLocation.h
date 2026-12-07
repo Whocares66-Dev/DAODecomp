@@ -10,6 +10,8 @@
 #include "TlkString.h"
 #include "ECBase/ECString.h"
 #include "MapLocationConnection.h"
+class LocString;
+namespace Gff4 { class StructReader; }
 
 class MapLocation : public CGameObject, public SmartData::SmartObject
 {
@@ -22,13 +24,13 @@ class MapLocation : public CGameObject, public SmartData::SmartObject
     }
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x007F6B60
 
-    void SetLocName(void *update);                     // 0x00652600
+    void SetLocName(LocString *update);                     // 0x00652600
     void SetStatus(int status, bool flag);             // 0x0066DA00
     unsigned int GetConnectionCount();                 // 0x007C5A70
     void RegisterObject(int ownerMapId);               // 0x007F6A80
-    bool GetConnection(unsigned int index, void *out); // 0x007F6C60
-    void LoadFromResource(void *resourceStruct);       // 0x007F6CE0
-    void LoadFromSave(void *saveStruct);               // 0x007F7090
+    bool GetConnection(unsigned int index, MapLocationConnection *out); // 0x007F6C60
+    void LoadFromResource(Gff4::StructReader *resourceStruct);       // 0x007F6CE0
+    void LoadFromSave(Gff4::BlockRef *saveStruct);               // 0x007F7090
     void AddConnection(int a, int b, int c);           // 0x007F82C0
 
     unsigned int ownerMapId;                                 // +0x70

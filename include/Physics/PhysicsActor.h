@@ -94,7 +94,7 @@ class PhysicsActor : public IPhysicsActor
                 bool forceStatic);             // 0x00820470
     void CreateJoints();                       // 0x0081FDF0
     void CreateTriggerShapes(float margin);    // 0x00820120
-    ShapeRef FindShapeByName(void *name);      // 0x0081EBB0
+    ShapeRef FindShapeByName(ECBase::ECString *name);      // 0x0081EBB0
     void CreateLinkedObjects();                // 0x0081FF00
     void SetGlobalPosition(float *pos);        // 0x0081E780
     void SetGlobalOrientation(Quaternion *q);  // 0x0081E7F0

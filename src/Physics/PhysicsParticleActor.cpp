@@ -30,6 +30,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include <vector>
+namespace GraphicsStructures { class PhysicsSpriteParticle; }
 
 float RandomUnitFloat();
 
@@ -37,7 +38,7 @@ namespace Physics
 {
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 NxMat34 ToNxMat34(const float *m);
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
 NxVec3 __cdecl ToNxVec3(const float *src);
 int __cdecl ToNxEnum(int *mode);
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
@@ -555,7 +556,7 @@ __forceinline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, Rigi
 
 // FUNCTION: 0x0081AD50
 bool Physics::PhysicsParticleActor::Create(const float *position, const float *velocity, float gravity,
-                                           RigidBodyPrototype *prototype, void *owner, int group)
+                                           RigidBodyPrototype *prototype, GraphicsStructures::PhysicsSpriteParticle *owner, int group)
 {
     this->owner = owner;
     int m = prototype->bodyType;
@@ -599,12 +600,12 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     return true;
 }
 
-void *Physics::PhysicsParticleActor::GetOwner()
+GraphicsStructures::PhysicsSpriteParticle *Physics::PhysicsParticleActor::GetOwner()
 {
     return owner;
 }
 
-void Physics::PhysicsParticleActor::SetOwner(void *value)
+void Physics::PhysicsParticleActor::SetOwner(GraphicsStructures::PhysicsSpriteParticle *value)
 {
     owner = value;
 }

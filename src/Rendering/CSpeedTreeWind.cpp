@@ -21,6 +21,7 @@ template <> FixedArray<unsigned>::~FixedArray() throw();
 #include <dao_x87.h>
 #include <math.h>
 #include <xmmintrin.h>
+namespace ECBase { class ECString; }
 
 // SpeedTree wind constants in .rdata (0x00B59354..0x00B59358; flanked by PI at 0x00B59350 and EPSILON at 0x00B5935C).
 extern const float kSpeedTreeRadToDeg = 57.295780181884766f; // 0x00B59354
@@ -342,9 +343,9 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a
 }
 
 // FUNCTION: 0x00A562B0
-void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(void *params, float dt, float t)
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(float *params, float dt, float t)
 {
-    float *p = (float *)params;
+    float *p = params;
     float amp = p[0] + t * (p[1] - p[0]);
     float x = p[2] + t * (p[3] - p[2]);
     phase = x * dt + phase;
@@ -398,9 +399,9 @@ void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsig
 // From
 // src/Rendering/0x00A563D0_GraphicsStructures_CSpeedTreeWind_WindInstance_GetRustleAngles.cpp
 // FUNCTION: 0x00A563D0
-bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(void *out)
+bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArray<float> *out)
 {
-    FixedArray<float> *o = (FixedArray<float> *)out;
+    FixedArray<float> *o = out;
     unsigned int count = o->count;
     bool result = false;
     if (count == leafRustle.angles.count)
@@ -813,7 +814,7 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
 
 // From src/Rendering/0x00A57270_GraphicsStructures_CSpeedTreeWind_Advance.cpp
 // FUNCTION: 0x00A57270
-void GraphicsStructures::CSpeedTreeWind::Advance(float time, void *cameraDirection, bool a, bool b)
+void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirection, bool a, bool b)
 {
     unsigned int count = windInstances.count;
     unsigned int i = 0;
@@ -826,7 +827,7 @@ void GraphicsStructures::CSpeedTreeWind::Advance(float time, void *cameraDirecti
             WindInstance *w = *slot;
             if (w != 0)
             {
-                w->Advance(time, (float *)cameraDirection, a, b);
+                w->Advance(time, cameraDirection, a, b);
             }
             ++i;
         } while (i < count);
@@ -896,17 +897,17 @@ GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
 
 // From src/Rendering/0x00A57610_GraphicsStructures_CSpeedTreeWind_Create.cpp
 // FUNCTION: 0x00A57610
-void *GraphicsStructures::CSpeedTreeWind::Create(void *arg)
+GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(void *arg)
 {
     return new CSpeedTreeWind((int)arg);
 }
 
 // From src/Rendering/0x00A57680_GraphicsStructures_CSpeedTreeWind_LoadWnd.cpp
 // FUNCTION: 0x00A57680
-bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
+bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
 {
     static const float s_defaultGustFrequency = 9.96f;
-    Resources resource = Resources::Find(*(ECBase::ECString *)name, DAT_00AF046C);
+    Resources resource = Resources::Find(*name, DAT_00AF046C);
     if (!resource.resource)
         return false;
     {

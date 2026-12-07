@@ -17,6 +17,7 @@ class IRenderableNode;
 #include "Math/Sphere.h"
 #include <stddef.h>
 #include <utility>
+namespace Math { class Matrix4x4f; }
 namespace Physics
 {
 struct MeshFootprint;
@@ -44,8 +45,8 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual ECBase::ECString *GetName();                   // override slot 10, 0x005B0F00
     virtual Graphics::IRenderableNode *vf2C(); // override slot 11, 0x0055B420
     virtual int GetKind();                     // override slot 13, 0x00564940
-    virtual void UpdateWorldTransform(void *, void *,
-                                      void *);     // override slot 17, 0x005637B0
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *,
+                                      Math::Matrix4x4f *);     // override slot 17, 0x005637B0
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);      // override slot 21, 0x00565740
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // override slot 28, 0x00563F80
     // virtual ~ObjectNodeCloth();  // override slot 0 of the table at +4,
@@ -132,7 +133,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     bool simulationTransformChanged;        // +0x448
     char pad_0449[7];
     Math::Sphere clothBounds;                 // +0x450
-    void *workingVertices;                    // +0x480
+    char *workingVertices;                    // +0x480
     unsigned int restVertexCount;             // +0x484 structs.csv
     D3DDriver::D3DVertexStream *vertexBuffer; // +0x488
     Graphics::IndexRenderStream *indexBuffer; // +0x48C

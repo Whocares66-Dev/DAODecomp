@@ -8,6 +8,7 @@
 #include "TexManager/TextureManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+namespace ECFileAccess { class ImageTextInfo; }
 
 namespace Graphics
 {
@@ -35,16 +36,16 @@ int Graphics::Texture::GetType()
 
 // From src/Rendering/0x0053BF70_Graphics_Texture_BindToStage.cpp
 // FUNCTION: 0x0053BF70
-void Graphics::Texture::BindToStage(int stage, void *driver)
+void Graphics::Texture::BindToStage(int stage, Graphics::GraphicsDriver *driver)
 {
     if (nativeTexture != 0)
     {
         if (overrideTexture != 0)
         {
-            static_cast<Graphics::GraphicsDriver *>(driver)->SetTexture(overrideTexture, stage);
+            driver->SetTexture(overrideTexture, stage);
             return;
         }
-        static_cast<Graphics::GraphicsDriver *>(driver)->SetTexture(nativeTexture, stage);
+        driver->SetTexture(nativeTexture, stage);
     }
 }
 
@@ -78,7 +79,7 @@ void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
 
 // From src/Rendering/0x0053C020_Graphics_Texture_CollectResourceFootprint.cpp
 // FUNCTION: 0x0053C020
-void Graphics::Texture::CollectResourceFootprint(int arg)
+void Graphics::Texture::CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg)
 {
     if (nativeTexture)
     {
@@ -88,11 +89,11 @@ void Graphics::Texture::CollectResourceFootprint(int arg)
 
 // From src/Rendering/0x0053C040_Graphics_Texture_Lock.cpp
 // FUNCTION: 0x0053C040
-bool Graphics::Texture::Lock(void *a, void *b, void *c, void *d)
+bool Graphics::Texture::Lock(int *a, int *b, int *c, void *d)
 {
     if (nativeTexture == 0)
         return false;
-    return nativeTexture->LockTopLevel(static_cast<int *>(a), static_cast<int *>(b), static_cast<int *>(c),
+    return nativeTexture->LockTopLevel(a, b, c,
                                        static_cast<void **>(d));
 }
 

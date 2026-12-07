@@ -1,5 +1,6 @@
 #pragma once
 #include "TexManager/TextureManager.h"
+namespace Graphics { class TextureInternal; }
 
 namespace Graphics
 {
@@ -40,13 +41,13 @@ Graphics::TextureCubeMap *CreateCubeTextureFromDDS(const DDSFileHeader *, const 
 Graphics::TextureVolume *CreateVolumeTextureFromDDS(const DDSFileHeader *, const void *,
                                                     Graphics::GraphicsDriver *volatile, const DDSFormat *,
                                                     int); // 0x0084B630
-void *CreateUncompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateUncompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                        const DDSFormat *, int); // 0x0084B7C0
 Graphics::Texture2D *CreateCompressedTexture2DFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
                                                       const DDSFormat *,
                                                       int); // 0x0084B800
-void *CreateCompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, const DDSFormat *,
+Graphics::TextureInternal *CreateCompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, const DDSFormat *,
                                      int);                                               // 0x0084BF60
-void *MakeTexture(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, int); // 0x0084BFA0
-Graphics::Texture2D *CreateTextureFromTGA(void *, Graphics::GraphicsDriver *);           // 0x0084C590
+Graphics::TextureInternal *MakeTexture(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, int); // 0x0084BFA0
+Graphics::Texture2D *CreateTextureFromTGA(unsigned short *, Graphics::GraphicsDriver *);           // 0x0084C590
 } // namespace TexManager

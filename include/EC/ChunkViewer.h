@@ -4,6 +4,8 @@
 // files), 0 virtual slots own, 0 overrides.
 #include "Math/Vector4f.h"
 #include <stddef.h>
+class ILayoutPolicy;
+class Chunk;
 
 namespace EC
 {
@@ -11,11 +13,11 @@ class ChunkManager;
 class ChunkViewer
 {
   public:
-    ChunkViewer(unsigned int id);                                   // 0x005D3F00
-    void DecideRoomState(void *layout, void *room, void *outState); // 0x005D3EB0
+    ChunkViewer(ILayoutPolicy * id);                                   // 0x005D3F00
+    void DecideRoomState(void *layout, Chunk *room, int *outState); // 0x005D3EB0
     void Update(ChunkManager *manager);                             // 0x00455850 (Stub::NoOp_4)
 
-    void *decider;           // +0x0
+    ILayoutPolicy *decider;           // +0x0
     char pad_0004[0xC];      // +0x4 nothing proves a field here
     Math::Vector4f position; // +0x10 structs.csv
     bool active;             // +0x20

@@ -16,6 +16,8 @@
 #include "ItemFilterCrafting.h"
 #include "CCParty.h"
 #include "ItemIteratorHandle.h"
+class ItemLocation;
+namespace Messages { class Observer; }
 
 
 extern CClientOptions *g_ClientOptions;
@@ -133,9 +135,9 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.RawLast() - first;
 }
 
-static __forceinline void CallBaseNoOp(void *self, void *arg)
+static __forceinline void CallBaseNoOp(Messages::Observer *self, void *arg)
 {
-    static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
+    self->Messages::Observer::OnNotifierDestroyed(arg);
 }
 
 // FUNCTION: 0x007F89E0
@@ -227,8 +229,8 @@ template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
 template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
 
 // FUNCTION: 0x007FAEB0
-FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
-    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
+FilteredGroupedItemView::FilteredGroupedItemView(ItemLocation *itemSource)
+    : itemSource(itemSource), activeFilter(0), entries(0), creatureId(0xffffffff)
 {
     filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
     filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));
@@ -339,8 +341,7 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
-            destination.Set(static_cast<AbilityInstance *>(
-                stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
+            destination.Set(stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText)));
         }
         else
         {

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "EC/ITimer.h"
+namespace Gff4 { class BlockRef; }
 
 namespace Gff4
 {
@@ -21,8 +22,8 @@ class WorldTimer : public EC::ITimer
     virtual double Update();
     virtual float SinceUpdate();
     virtual void SetFrozen(bool value);
-    virtual int Load(void *reader);
-    virtual void Save(void *writer);
+    virtual int Load(Gff4::BlockRef *reader);
+    virtual void Save(Gff4::BlockRef *writer);
     void Advance();
     __int64 TotalMicroseconds();
     void SetWorldTime(int day, int ms, bool update);

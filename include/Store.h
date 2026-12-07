@@ -13,6 +13,7 @@
 #include <vector>
 #include <stddef.h>
 #include "ItemRepository.h"
+class ResRef;
 class BuyItemMessage;
 class CResGFF;
 class ItemRepository;
@@ -30,7 +31,7 @@ class Store : public CCObject, public ItemPossessor
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x007EB340
     virtual int vf1C0(int, int);         // new slot 112, 0x00A21F90
     virtual void vf1C4();                // new slot 113, 0x005BDCF0
-    virtual int LoadTemplate(void *resref, bool skipItems,
+    virtual int LoadTemplate(ResRef *resref, bool skipItems,
                              int unused);       // new slot 114, 0x007EB3A0
     virtual ~Store();                           // override slot 0, 0x007EBDB0
     virtual ItemPossessor *GetItemContainer();           // override slot 13, 0x00750EC0
@@ -55,7 +56,7 @@ class Store : public CCObject, public ItemPossessor
     // slot 0 of the table at +112, 0x007EBC80 (not declared: secondary table)
     // virtual ~Store();  // override slot 0 of the table at +1088, 0x007EBCD0
     // (not declared: secondary table) ItemPossessor overrides (table at +0x440)
-    virtual void *FindItemByTag(void *tag);                      // override slot 1 of the table at +1088, 0x007EB4E0
+    virtual char *FindItemByTag(ECBase::ECString *tag);                      // override slot 1 of the table at +1088, 0x007EB4E0
     virtual unsigned int GetOwnerId();                           // override slot 5 of the table at +1088, 0x007EBCF0
     virtual ItemLocation *GetItemLocation();                     // override slot 6 of the table at +1088, 0x007EB500
     bool BuyItem(CCCreature *creature, CCItem *item, int count); // 0x007ECF00

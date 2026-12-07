@@ -3,6 +3,7 @@
 #include "Graphics/DisplaySettings.h"
 #include "Graphics/Rect.h"
 #include <xstring>
+struct IDirect3DTexture9;
 
 struct HWND__;
 struct tagRECT;
@@ -124,7 +125,7 @@ class GraphicsDriver
                                           int value) = 0;                // 0xA0
     virtual void SetSamplerState(int sampler, int state, int value) = 0; // 0xA4
     virtual GraphicsCapabilitiesDriver *GetCapabilities() = 0;           // 0xA8
-    virtual Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
+    virtual Texture2D *CreateTexture2D(int width, int height, int levels, IDirect3DTexture9 * usage, int formatIndex,
                                        int pool) = 0; // 0xAC
     virtual TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
                                                  unsigned int format,
@@ -163,7 +164,7 @@ class GraphicsDriver
     virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(SwapChain *swapChain); // 0x100 (0x0053A7A0)
-    virtual void PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
+    virtual void PresentSurfaceRect(SwapChain *swapChain, ECFileAccess::ImageTextInfo * left, ECFileAccess::ImageTextInfo * right, ECFileAccess::ImageTextInfo * top, ECFileAccess::ImageTextInfo * bottom,
                                     HWND__ *window);            // 0x104 (0x0053A7E0)
     virtual void PresentSurface(SwapChain *swapChain); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
@@ -210,7 +211,7 @@ class GraphicsDriver
                             ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x150 (0x0053AC70)
     virtual void SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format, Rect rect,
                                  ECFileAccess::ImageTextInfo *info); // 0x154 (0x0053ACD0)
-    virtual void *LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+    virtual int *LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);        // 0x158 (0x0053AA00)
     virtual void UnlockBuffer(RenderStream *buffer);     // 0x15C (0x0053AA50)
     virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)

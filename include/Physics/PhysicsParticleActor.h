@@ -64,7 +64,7 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual void Slot32(void *arg);                                        // 32 0x00455850 (Stub::NoOp_4)
 
     explicit PhysicsParticleActor(PhysicsScene *scene); // 0x00819950
-    bool Create(const float *position, const float *velocity, float gravity, RigidBodyPrototype *prototype, void *owner,
+    bool Create(const float *position, const float *velocity, float gravity, RigidBodyPrototype *prototype, GraphicsStructures::PhysicsSpriteParticle *owner,
                 int group);                                          // 0x0081AD50
     void ClearEmitter();                                             // 0x008197D0
     void SetSphereRadius(float radius);                              // 0x0081A270
@@ -75,14 +75,14 @@ class PhysicsParticleActor : public IPhysicsActor
     bool CreateShapeDesc(void **outDesc, ShapePrototype *prototype); // 0x0081AC50
     // folded accessors of the owner (+0x14): Stub::GetDword_0x14 /
     // Stub::SetDword_0x14
-    void *GetOwner();
-    void SetOwner(void *owner);
+    GraphicsStructures::PhysicsSpriteParticle *GetOwner();
+    void SetOwner(GraphicsStructures::PhysicsSpriteParticle *owner);
 
     PhysicsScene *scene; // +0x04
     NxActor *nxActor;    // +0x08
     int mode;            // +0x0C, -1 at construction
     int unk10;           // +0x10
-    void *owner;         // +0x14, the particle
+    GraphicsStructures::PhysicsSpriteParticle *owner;         // +0x14, the particle
 };
 } // namespace Physics
 typedef char PhysicsParticleActor_size_0x18[sizeof(Physics::PhysicsParticleActor) == 0x18 ? 1 : -1];

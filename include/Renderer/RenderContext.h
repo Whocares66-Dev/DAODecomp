@@ -3,6 +3,7 @@
 
 #include <xmmintrin.h>
 #include <stdlib.h>
+namespace GraphicsStructures { class ObjectNode; }
 
 using Math::Vector4f;
 
@@ -37,7 +38,7 @@ class RenderContext
     float ambientColor[4];  // +0xC0
     Vector4f externalColor; // +0xD0
     float flipbookCoord;    // +0xE0
-    void *drawnObject;      // +0xE4
+    GraphicsStructures::ObjectNode *drawnObject;      // +0xE4
     union {
         ProbeSource *probe;
         Graphics::IRenderableNode *currentNode; // the node being drawn (SubmissionQueueNULL::Render 0x00469530)

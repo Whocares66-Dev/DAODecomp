@@ -40,7 +40,7 @@ class AnimTbi
     };
     AnimTbi(const ECBase::ECString &n);                    // 0x00A69460
     ~AnimTbi();                                            // 0x00A696B0
-    void *FindBlendCurve(void *fromClip, void *toClip);    // 0x00A69300
+    float *FindBlendCurve(wchar_t *fromClip, wchar_t *toClip);    // 0x00A69300
     static AnimTbi *Acquire(const ECBase::ECString &name); // 0x00A69770
     void Release();                                        // 0x00A698A0
 

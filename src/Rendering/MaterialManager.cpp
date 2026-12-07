@@ -9,6 +9,7 @@
 #include "Graphics/MaterialBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+namespace Graphics { class GraphicsDriver; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -204,7 +205,7 @@ void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 }
 
 // FUNCTION: 0x004F8150
-Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name, void *resourceContext)
+Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name, Graphics::GraphicsDriver *resourceContext)
 {
     ECBase::ECString path = *name + L".xml";
     if (path.length() > 0x20)
@@ -242,7 +243,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
 
 // From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 // FUNCTION: 0x004F8370
-Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString *name, void *resourceContext)
+Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString *name, Graphics::GraphicsDriver *resourceContext)
 {
     unsigned i = 0;
     Multithreading::ScopedLock guard(&lock, true);
@@ -275,7 +276,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
 // FUNCTION: 0x004F8500
 void Graphics::MaterialManager::LoadStandardMaterials()
 {
-    void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     bool done = false;
     const wchar_t **p = s_standardMaterialNames;
     do

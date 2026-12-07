@@ -6,7 +6,7 @@ namespace Messages
 struct ClassInfo
 {
     int id;
-    void *parent;
+    Messages::ClassInfo *parent;
 };
 
 // The one-time link of a class's static class info to its parent's: the object

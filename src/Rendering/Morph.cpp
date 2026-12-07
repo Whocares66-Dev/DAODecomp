@@ -630,7 +630,7 @@ template std::pair<const ECBase::ECString, GraphicsStructures::Morph::NodeInfo>:
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569500
-void Morph::NodeInfo::Release(void *manager)
+void Morph::NodeInfo::Release(Graphics::GraphicsDriver *manager)
 {
     if (vertexDeclaration)
     {
@@ -1304,7 +1304,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         while (it.valid)
         {
             ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(vectors.Key(it))));
-            Math::VectorUA4f *value = static_cast<Math::VectorUA4f *>(material->FindVector4Parameter(&parameterName));
+            Math::VectorUA4f *value = material->FindVector4Parameter(&parameterName);
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
@@ -1442,7 +1442,7 @@ template <> inline __declspec(noinline) TargetMap::~StringMap()
 // FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
 
 // FUNCTION: 0x0056EB00
-GraphicsStructures::Morph::Morph(void *manager)
+GraphicsStructures::Morph::Morph(Graphics::GraphicsDriver *manager)
     : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0), targets(TargetEntry())
 {
 }
@@ -1634,9 +1634,9 @@ template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntr
 // FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
 
 // FUNCTION: 0x005701A0
-void GraphicsStructures::Morph::AddTargets(const void *preset)
+void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)
 {
-    const GUI::HeadPreset *headPreset = static_cast<const GUI::HeadPreset *>(preset);
+    const GUI::HeadPreset *headPreset = preset;
     for (unsigned int i = 0; i < headPreset->weights.size(); ++i)
     {
         const GUI::HeadPreset::ModelWeight &entry = headPreset->weights[i];
@@ -1800,10 +1800,10 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 }
 
 // Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.
-void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
+void Animation::Animation::AddScaledVector3(Math::Vector4f *dest, Math::Vector4f *vec, float scale)
 {
-    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    const Math::Vector4f &source = *vec;
     Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
-    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
+    Math::Vector4f *destination = dest;
     destination->v = _mm_add_ps(destination->v, scaled.v);
 }

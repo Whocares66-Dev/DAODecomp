@@ -25,7 +25,7 @@ int __cdecl ProtoAriesSecureStrip(ProtoAriesSecureState *state,
                                   int length); // 0x0044EF40
 int __cdecl ProtoAriesSecureGrow(ProtoAriesSecureState *state,
                                  int length); // 0x0044EF70
-int __cdecl ProtoAriesSecureSign(ProtoAriesSecureState *state, const void *message,
+int __cdecl ProtoAriesSecureSign(ProtoAriesSecureState *state, const unsigned char *message,
                                  int capacity); // 0x0044EF90
 void __cdecl ProtoAriesSecureEncrypt(ProtoAriesSecureState *state, unsigned char *data,
                                      int length); // 0x0044EFF0

@@ -52,7 +52,7 @@ void *TestMessage::Create()
 }
 
 // FUNCTION: 0x0072A340
-void *TestMessage::GetType() const
+Messages::ClassInfo *TestMessage::GetType() const
 {
     if ((TestMessage::GetType::s_guard & 1) == 0)
     {
@@ -144,7 +144,7 @@ void GUI::GUIDebugOptions::OnShow()
             temporary.tag = attrB.IAttribute::GetTypeTag();
             do
             {
-                if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == temporary.tag)
+                if (it.GetValue()->GetTypeTag() == temporary.tag)
                 {
                     attrB.SetFromAttribute(it.GetValue());
                     GFxValue args[2];
@@ -152,7 +152,7 @@ void GUI::GUIDebugOptions::OnShow()
                     args[1].SetBoolean(attrB.Get());
                     movie->Invoke("DebugOptions.AddToggle", 0, args, 2);
                 }
-                else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() ==
+                else if (it.GetValue()->GetTypeTag() ==
                          attrI.IAttribute::GetTypeTag())
                 {
                     attrI.SetFromAttribute(it.GetValue());
@@ -163,7 +163,7 @@ void GUI::GUIDebugOptions::OnShow()
                     args[3].SetNumber(options->GetSliderRange(it.GetName())[1]);
                     movie->Invoke("DebugOptions.AddSlider", 0, args, 4);
                 }
-                else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == attrF.GetTypeTag())
+                else if (it.GetValue()->GetTypeTag() == attrF.GetTypeTag())
                 {
                     attrF.SetFromAttribute(it.GetValue());
                     GFxValue args[4];

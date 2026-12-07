@@ -14,6 +14,7 @@
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include <math.h>
 #include <string.h>
+namespace ECFileAccess { class ImageTextInfo; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -36,7 +37,7 @@ void Graphics::GraphicsDriver::PresentSurface(SwapChain *swapChain)
 }
 
 // FUNCTION: 0x0053A7E0
-void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
+void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, ECFileAccess::ImageTextInfo * left, ECFileAccess::ImageTextInfo * right, ECFileAccess::ImageTextInfo * top, ECFileAccess::ImageTextInfo * bottom,
                                                   HWND__ *window)
 {
     bool presented = swapChain->PresentSurfaceRect(left, right, top, bottom, window);
@@ -120,7 +121,7 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 }
 
 // FUNCTION: 0x0053AA00
-void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+int *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
@@ -129,7 +130,7 @@ void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int of
         stream->t.c = flags;
         stream->t.a = size;
         stream->t.b = offset;
-        return static_cast<char *>(stream->GetShadowCopy()) + offset;
+        return stream->GetShadowCopy() + offset;
     }
     return stream->Lock(offset, size, flags);
 }

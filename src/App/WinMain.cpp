@@ -45,7 +45,7 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
         {
             if (Multithreading::ThreadManager::Create())
             {
-                EclipseGame *game = static_cast<EclipseGame *>(EclipseGame::Create(platform));
+                EclipseGame *game = EclipseGame::Create(platform);
                 if (game != 0)
                 {
                     result = game->Run(&ECBase::ECString(lpCmdLine));

@@ -40,7 +40,7 @@ void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
 
 // From src/World/0x0080D5D0_MapTrail_GetPoint.cpp
 // FUNCTION: 0x0080D5D0
-bool MapTrail::GetPoint(unsigned int index, void *outPoint)
+bool MapTrail::GetPoint(unsigned int index, MapTrailPoint *outPoint)
 {
     bool ok = false;
     if (outPoint != 0)
@@ -49,7 +49,7 @@ bool MapTrail::GetPoint(unsigned int index, void *outPoint)
         if (index < (unsigned int)arr->size())
         {
             MapTrailPoint *p = arr->At(index);
-            MapTrailPoint *out = (MapTrailPoint *)outPoint;
+            MapTrailPoint *out = outPoint;
             out->x = p->x;
             out->y = p->y;
             ok = true;

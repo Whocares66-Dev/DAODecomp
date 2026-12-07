@@ -449,14 +449,14 @@ void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *
 // FUNCTION: 0x0063C230 ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[]
 
 // FUNCTION: 0x0063C260
-void FloatyLayer::DisplayStatusMessage(void *text, unsigned int colour)
+void FloatyLayer::DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)
 {
     GuiMovie *movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
     if (movie != 0)
     {
         GFxValue result;
         GFxValue args[2];
-        args[0].SetStringW(static_cast<const ECBase::ECString *>(text)->c_str());
+        args[0].SetStringW(text->c_str());
         args[1].SetNumber((double)colour);
         movie->Invoke("FloatyLayer.DisplayStatusMessage", &result, args, 2);
     }
@@ -476,7 +476,7 @@ bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
 }
 
 // FUNCTION: 0x0063C3F0
-unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type)
+unsigned int FloatyLayer::CountFloatiesOfKind(CCObject * objectId, int type)
 {
     unsigned int count = 0;
     FloatyMap::Iterator i;
@@ -579,7 +579,7 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 }
 
 // FUNCTION: 0x0063DD70
-void ObjectMap::EraseAllWithValue(void *owner)
+void ObjectMap::EraseAllWithValue(CCObject *owner)
 {
     FloatyLayer *self = reinterpret_cast<FloatyLayer *>(this);
     Map<unsigned int, Floaty *>::Iterator it;
@@ -589,7 +589,7 @@ void ObjectMap::EraseAllWithValue(void *owner)
         unsigned int id = self->floaties.Key(it);
         Floaty *floaty = self->floaties.Value(it);
         self->floaties.Next(it);
-        if (floaty && floaty->targetObject == static_cast<CCObject *>(owner))
+        if (floaty && floaty->targetObject == owner)
             self->RemoveFloaty(id);
     }
 }
@@ -704,7 +704,7 @@ void FloatyLayer::Update()
             Floaty *f = MValue(floaties, it);
             if (f->IsKind(2))
             {
-                CGameObject *obj = (CGameObject *)f->targetObject;
+                CGameObject *obj = f->targetObject;
                 messageCounts.entries[obj->CGameObject_data.Get()]++;
             }
         }
@@ -725,7 +725,7 @@ void FloatyLayer::Update()
                 {
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->targetObject;
+                        CGameObject *obj = f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                     RemoveFloaty(id);
@@ -735,7 +735,7 @@ void FloatyLayer::Update()
                     unsigned int offset = 0;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->targetObject;
+                        CGameObject *obj = f->targetObject;
                         offset = messageCounts.entries[obj->CGameObject_data.Get()];
                     }
                     if (f->stagePositionChanged || offset != (unsigned int)f->lastStackOffset)
@@ -754,7 +754,7 @@ void FloatyLayer::Update()
                     f->lastStackOffset = (int)offset;
                     if (f->IsKind(2))
                     {
-                        CGameObject *obj = (CGameObject *)f->targetObject;
+                        CGameObject *obj = f->targetObject;
                         messageCounts.entries[obj->CGameObject_data.Get()]--;
                     }
                 }
@@ -917,9 +917,9 @@ void FloatyLayer::Update()
 }
 
 // FUNCTION: 0x0063FAF0
-int FloatyLayer::AddMessageFloaty(void *object, void *text, int style, unsigned int colour, float duration)
+int FloatyLayer::AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
-    if (style == 4 && HasDescriptionFloaty(static_cast<CCObject *>(object)))
+    if (style == 4 && HasDescriptionFloaty(object))
     {
         return -1;
     }
@@ -927,12 +927,12 @@ int FloatyLayer::AddMessageFloaty(void *object, void *text, int style, unsigned 
     {
         return -1;
     }
-    unsigned int id = AddFloaty(static_cast<CCObject *>(object), 2);
+    unsigned int id = AddFloaty(object, 2);
     unsigned int key = id;
     Floaty *f = floaties.FindValue(key);
     if (f != 0)
     {
-        f->SetMessage((ECBase::ECString *)text, style, colour, duration);
+        f->SetMessage(text, style, colour, duration);
     }
     else
     {

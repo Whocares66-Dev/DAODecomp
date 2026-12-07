@@ -4,6 +4,7 @@
 #include "MapWithDescriptor.h"
 #include "InputModes.h"
 #include "SmartData/TokenManager.h"
+class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 
@@ -90,7 +91,7 @@ SmartData::SmartObject *GameModeCombat::Clone()
 }
 
 // FUNCTION: 0x0076E920
-GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, (void *)b)
+GameModeCombat::GameModeCombat(int a, CameraRig * b) : GameModeExplore(a, (void *)b)
 {
     RegisterTokenObject(L"GameModeCombat", this);
     modeNumber = 1;

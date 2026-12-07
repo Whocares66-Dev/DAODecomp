@@ -190,11 +190,11 @@ void __cdecl XMLParser3000::ExpatParser::CharacterDataHandler(void *userData, co
 }
 
 // FUNCTION: 0x008519F0
-void __cdecl XMLParser3000::ExpatParser::EndElementHandler(void *userData, const wchar_t *name)
+void __cdecl XMLParser3000::ExpatParser::EndElementHandler(XMLParser3000::ExpatParser *userData, const wchar_t *name)
 {
     if (s_active)
     {
-        ((XMLParser3000::ExpatParser *)userData)->EndElement(name);
+        userData->EndElement(name);
     }
 }
 

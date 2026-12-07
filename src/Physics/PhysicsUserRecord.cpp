@@ -37,6 +37,7 @@
 #include "Console/Console.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
+struct PhysicsCtrlUser;
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -55,7 +56,7 @@ namespace Physics
 {
 class PhysicsObject;
 
-void *__cdecl GetControllerUser(NxActor *actor);
+PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
@@ -107,7 +108,7 @@ Physics::ActorUserRecord::ActorUserRecord()
 // FUNCTION: 0x0081C490
 // A controller's actor (group 4) carries the controller's user object in its
 // userData.
-void *__cdecl Physics::GetControllerUser(NxActor *actor)
+PhysicsCtrlUser *__cdecl Physics::GetControllerUser(NxActor *actor)
 {
     if (actor != 0 && actor->userData != 0)
     {
@@ -183,7 +184,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
                         static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
                     if (object && object->room)
                     {
-                        result = *(int *)((char *)object->room + 0x14);
+                        result = *(int *)(object->room + 0x14);
                     }
                 }
                 return result;

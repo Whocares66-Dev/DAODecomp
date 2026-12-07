@@ -21,7 +21,7 @@ class FileAccess
     unsigned int Size();
     int Truncate();
     DWORD Read(void *buf, unsigned int size, unsigned int count);
-    unsigned int Write(void *buffer, unsigned int elementSize, unsigned int count);
+    unsigned int Write(char *buffer, unsigned int elementSize, unsigned int count);
     bool WriteUtf16Bom();
     bool Flush();
     bool BeginDirectoryWatch(unsigned int bufferSize);

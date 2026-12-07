@@ -32,14 +32,14 @@ class D3DVertexStream : public Graphics::VertexRenderStream
     {
         return unk4;
     }
-    virtual void *Lock(unsigned, unsigned, unsigned) = 0;
+    virtual int *Lock(unsigned, unsigned, unsigned) = 0;
     virtual void Unlock() = 0;
     virtual unsigned int GetBufferSize()
     {
         return bufferSize;
     }
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *) = 0;
-    virtual void *GetShadowCopy() = 0;
+    virtual char *GetShadowCopy() = 0;
     virtual IDirect3DVertexBuffer9 *GetVertexBuffer() = 0;
     unsigned int bufferSize;
 };
@@ -56,7 +56,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual void *Lock(unsigned, unsigned, unsigned);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
-    virtual void *GetShadowCopy();                     // slot 6, folded Stub::GetDword_0x38 at 0x00870300
+    virtual char *GetShadowCopy();                     // slot 6, folded Stub::GetDword_0x38 at 0x00870300
     virtual IDirect3DVertexBuffer9 *GetVertexBuffer(); // slot 7, folded at 0x004431A0 (+0x30)
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
@@ -66,7 +66,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     bool locked;
     IDirect3DVertexBuffer9 *vertexBuffer;
     unsigned int usage;
-    void *shadowCopy;
+    char *shadowCopy;
     int pad3C, pad40, pad44;
     int frequencyMode, streamFrequency;
 };

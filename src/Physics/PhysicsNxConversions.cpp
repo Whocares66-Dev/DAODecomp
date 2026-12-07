@@ -45,6 +45,8 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
+struct PhysicsCtrlUser;
+class NxQuat;
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -74,7 +76,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
-void *__cdecl GetControllerUser(NxActor *actor);
+PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
@@ -133,15 +135,15 @@ unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
 
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const NxJointDriveDesc *in);
 
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const float *in);
 
 NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
 
 NxMeshData __cdecl CopyNamedDesc(const void *src);
 
-void *__cdecl ToNxQuat(void *out, void *in);
+NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *v);
 
@@ -153,7 +155,7 @@ float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 
 NxMat34 __cdecl ToNxMat34(const float *src);
 
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
 
 } // namespace Physics
 
@@ -204,7 +206,7 @@ float *__cdecl ToNxVec3FromDoubles(float *dst, const double *src);
 
 NxVec3 __cdecl ToNxVec3(const float *src);
 
-void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
+void *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit);
 
 } // namespace Physics
 
@@ -403,10 +405,10 @@ NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 }
 
 // FUNCTION: 0x00837840
-NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
+NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const NxJointDriveDesc *in)
 {
     NxJointDriveDesc out;
-    const NxJointDriveDesc *s = (const NxJointDriveDesc *)in;
+    const NxJointDriveDesc *s = in;
     out.spring = s->spring;
     out.driveType = s->driveType;
     out.damping = s->damping;
@@ -415,10 +417,10 @@ NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
 }
 
 // FUNCTION: 0x00837860
-NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const void *in)
+NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const float *in)
 {
     NxJointLimitSoftDesc out;
-    const float *s = (const float *)in;
+    const float *s = in;
     out.value = s[0];
     out.restitution = s[1];
     out.damping = s[3];
@@ -472,9 +474,9 @@ NxMeshData __cdecl Physics::CopyNamedDesc(const void *src)
 }
 
 // FUNCTION: 0x00837970
-void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxControllerShapeHit *hit)
+void *__cdecl Physics::FromNxControllerShapeHit(MyHitOut *outRaw, const NxControllerShapeHit *hit)
 {
-    MyHitOut *out = static_cast<MyHitOut *>(outRaw);
+    MyHitOut *out = outRaw;
     unsigned int *__restrict puVar5 = (unsigned int *)hit->controller->getUserData();
     out->worldPos.Zero();
     out->worldNormal.Zero();

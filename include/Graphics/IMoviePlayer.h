@@ -10,7 +10,7 @@ namespace Graphics
 class IMoviePlayer
 {
   public:
-    virtual bool Preload(void *name) = 0;
+    virtual bool Preload(ECBase::ECString *name) = 0;
     virtual bool Play(const ECBase::ECString &name,
                       bool loop) = 0; // the name goes to
                                       // ECFileAccess::Aliases::Path (0x00469390)

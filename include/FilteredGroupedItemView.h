@@ -77,7 +77,7 @@ class FilteredGroupedItemView : public SmartData::SmartObject
                                          // true when either item is missing
     };
 
-    FilteredGroupedItemView(void *itemSource);                     // 0x007FAEB0
+    FilteredGroupedItemView(ItemLocation *itemSource);                     // 0x007FAEB0
     FilteredGroupedItemView(const FilteredGroupedItemView &other); // 0x007FB400, ret 4
 
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x007FB1A0

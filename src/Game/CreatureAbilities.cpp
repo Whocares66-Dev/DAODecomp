@@ -51,6 +51,7 @@ static __forceinline const wchar_t &characterOrTerminator(const ECString &text, 
 int GetAbilityType(unsigned int abilityId, int flag);
 
 #include "DeletingMap.h"
+class CCCreature;
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
@@ -132,13 +133,13 @@ void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
 }
 
 // FUNCTION: 0x0062A060
-void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
+wchar_t *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
 {
     const Block *block = static_cast<const Block *>(file);
     const Block *child = 0;
     if (block->FindChild(offset, &child))
     {
-        return (char *)child->data + 4;
+        return child->data + 4;
     }
     return 0;
 }
@@ -194,7 +195,7 @@ template class Destroyer::DestroyerHelper<AbilityInstance>;
 // FUNCTION: 0x0062A150 ECBase::ECDynArray<QueuedAbility>::IsEmpty
 
 // FUNCTION: 0x0062A180
-void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
+wchar_t *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
 {
     if (offset + 4 <= this->size)
     {
@@ -204,9 +205,9 @@ void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
 }
 
 // FUNCTION: 0x0062A1A0
-unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
+unsigned char Gff4::Block::ReadByte(Gff4::Block *file, unsigned int offset)
 {
-    Gff4::Block *block = (Gff4::Block *)file;
+    Gff4::Block *block = file;
     return ((unsigned char *)block->data)[offset];
 }
 
@@ -228,8 +229,8 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return static_cast<const wchar_t *>(block->GetBlockDataChecked(
-            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord)));
+        return block->GetBlockDataChecked(
+            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return defaultValue;
 }
@@ -311,7 +312,7 @@ ECString CreatureAbilities::GetModuleOverrideListWithCurrent()
 }
 
 // FUNCTION: 0x0062A8A0
-void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void *creature)
+void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, CCCreature *creature)
 {
     AbilityInstanceList *instances = GetInstanceList(abilityType)->GetValueAddress();
     unsigned int count = instances->size();
@@ -324,7 +325,7 @@ void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void *crea
             if (instance->abilityTemplate.Get() != 0 && (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff))
             {
                 unsigned int itemId = instance->sourceItem.Get();
-                static_cast<CCCreature *>(creature)->stats.Get()->AddAbility(
+                creature->stats.Get()->AddAbility(
                     instance->abilityTemplate.Get()->abilityId.Get(), abilityType, itemId);
             }
             ++i;
@@ -333,7 +334,7 @@ void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void *crea
 }
 
 // FUNCTION: 0x0062A980
-void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, void *creature)
+void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCreature *creature)
 {
     ECBase::ECDynArray<AbilityInstance *> *instances = GetInstanceList(abilityType)->GetValueAddress();
     unsigned int count = instances->size();
@@ -345,7 +346,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, void 
             Ability *ability = instance->abilityTemplate.Get();
             if (ability != 0)
             {
-                static_cast<CCCreature *>(creature)->stats.Get()->RemoveAbility(ability->abilityId.Get(), abilityType,
+                creature->stats.Get()->RemoveAbility(ability->abilityId.Get(), abilityType,
                                                                                 0, 3);
             }
         }
@@ -353,10 +354,10 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, void 
 }
 
 // FUNCTION: 0x0062AA20
-bool CreatureAbilities::HasItemAbilitySource(int abilityId, void *itemTag, int itemId)
+bool CreatureAbilities::HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag, int itemId)
 {
     AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
-        abilityId, GetInstanceList(4)->GetValueAddress(), static_cast<ECString *>(itemTag));
+        abilityId, GetInstanceList(4)->GetValueAddress(), itemTag);
     if (ai != 0)
     {
         SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *source = &ai->sourceItem;
@@ -1106,11 +1107,11 @@ void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::Rooted
 }
 
 // FUNCTION: 0x0062D6D0
-unsigned int CCCreatureStats::BuildCPS1Template(void *file)
+unsigned int CCCreatureStats::BuildCPS1Template(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x31535043);
-    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile *)file);
-    return ((Gff4::RootedFile *)file)->AddTemplate(&t);
+    CCCreatureStats::DefineCPS1Schema(&t, file);
+    return file->AddTemplate(&t);
 }
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
@@ -1123,7 +1124,7 @@ static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_ty
 }
 
 // FUNCTION: 0x0062D760
-void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void *cooldown)
+void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, CooldownEntry *cooldown)
 {
     Ability *ability = GuiAbilityRecords::Find(abilityId);
     if (!ability)
@@ -1157,7 +1158,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
         TlkString *itemName = item->nameAttribute.GetValueAddress();
         instance->sourceItemName.Set(*itemName->GetText());
     }
-    instance->SetCooldownEntry(static_cast<CooldownEntry *>(cooldown));
+    instance->SetCooldownEntry(cooldown);
 }
 
 // FUNCTION: 0x0062D960
@@ -1331,7 +1332,7 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
             gui->attr88.Set(3);
         }
         chain->GetValueAddress()->push_back(record);
-        gui->attr98.Set(static_cast<AbilityInstance *>(stats->GetAbilityGuiInfo(data->abilityId.Get(), 0)));
+        gui->attr98.Set(stats->GetAbilityGuiInfo(data->abilityId.Get(), 0));
     }
 
     unsigned int count = children.RawFirst() == 0 ? 0 : (unsigned int)(children.RawLast() - children.RawFirst());

@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
+namespace Messages { struct ClassInfo; }
 class AddInStatusMessage : public Messages::Message
 {
   public:
@@ -11,7 +12,7 @@ class AddInStatusMessage : public Messages::Message
     };
     AddInStatusMessage();
     AddInStatusMessage(const AddInStatusMessage &other);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

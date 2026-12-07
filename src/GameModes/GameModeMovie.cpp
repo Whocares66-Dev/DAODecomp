@@ -78,7 +78,7 @@ void GameModeMovie::Leave(int arg)
 
 // From src/Messaging/0x006DBEB0_SkipMovieMessage_GetType.cpp
 // FUNCTION: 0x006DBEB0
-void *SkipMovieMessage::GetType() const
+Messages::ClassInfo *SkipMovieMessage::GetType() const
 {
     if ((SkipMovieMessage::GetType::s_guard & 1) == 0)
     {
@@ -101,7 +101,7 @@ bool GameModeMovie::StartMovie(ECBase::ECString *name)
         ECBase::ECString local(*name);
         if ((int)name->find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local))
         {
-            Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+            Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
             return player->Play(local, false);
         }
         return false;
@@ -120,7 +120,7 @@ void GameModeMovie::Finish()
 {
     if (g_graphics->GetMoviePlayer())
     {
-        static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer())->Stop();
+        g_graphics->GetMoviePlayer()->Stop();
     }
     if (movieQueue.empty())
     {
@@ -158,7 +158,7 @@ void GameModeMovie::Update(float dt)
     GameMode::Update(dt);
     if (playing && g_graphics->GetMoviePlayer())
     {
-        Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+        Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
         if (!player->IsPlaying())
         {
             ECBase::ECDynArray<ECBase::ECString> *queue = &movieQueue;

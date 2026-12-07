@@ -43,11 +43,11 @@ class LightState
     void Teardown();         // 0x0046BAE0: the destructor out of line
     void EaseSun(float target, char snap);
     void SetDefaultProbeCube();
-    void Fill(void *ambient);
-    void ProvideLightParams(void *node, void **outData, unsigned *outSize, void *ambient);
-    void ProvideLightProbeCube(void **outData, unsigned *outSize, void *ambient);
+    void Fill(float *ambient);
+    void ProvideLightParams(void *node, void **outData, unsigned *outSize, float *ambient);
+    void ProvideLightProbeCube(void **outData, unsigned *outSize, float *ambient);
     void SetSun(float *direction, float *colour);
-    void ProvideLightProbeIrradiance(void *node, void **outData, unsigned *outSize, void *ambient);
+    void ProvideLightProbeIrradiance(void *node, void **outData, unsigned *outSize, float *ambient);
     void SetShaderControlBooleans(Graphics::MaterialObjectInstance *, bool);
 };
 // The complete owner adds scheduling state after the reusable light state.

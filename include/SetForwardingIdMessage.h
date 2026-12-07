@@ -1,13 +1,14 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 class SetForwardingIdMessage : public Messages::Message
 {
   public:
     SetForwardingIdMessage();
     SetForwardingIdMessage(const SetForwardingIdMessage &other);
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

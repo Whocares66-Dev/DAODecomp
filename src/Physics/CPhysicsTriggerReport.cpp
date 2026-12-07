@@ -48,7 +48,7 @@ namespace Physics
 {
 unsigned int __cdecl GetActorObjectId(NxActor *actor);
 
-void *__cdecl GetControllerUser(NxActor *actor);
+PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
 } // namespace Physics
 
@@ -70,7 +70,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
             CCPlaceable *pl = app->GetPlaceableById(oid);
             if (pl != 0)
             {
-                void *pv = Physics::GetControllerUser(a->f10);
+                PhysicsCtrlUser *pv = Physics::GetControllerUser(a->f10);
                 if (pv != 0)
                 {
                     pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get(),
@@ -83,14 +83,14 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
         {
             a->vf04();
             b->vf04();
-            void *pv = Physics::GetControllerUser(a->f10);
+            PhysicsCtrlUser *pv = Physics::GetControllerUser(a->f10);
             if (pv != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
                 CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(b->f10));
                 if (pl != 0 && pl->baseType == 1 && pl->doorMoving == 0)
                 {
-                    ((PhysicsCtrlUser *)pv)->vf7C((char *)pv + 0x120, 1);
+                    pv->vf7C((char *)pv + 0x120, 1);
                 }
             }
             return;
@@ -113,7 +113,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
             return;
         if (b->f10 == 0)
             return;
-        void *pv = Physics::GetControllerUser(b->f10);
+        PhysicsCtrlUser *pv = Physics::GetControllerUser(b->f10);
         if (pv == 0)
             return;
         unsigned int id = ((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get();

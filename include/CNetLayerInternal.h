@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "Multithreading/Mutex.h"
 #include "CNetLayerBufferPool.h"
+struct hostent;
 namespace Multithreading
 {
 class ThreadManager;
@@ -21,7 +22,7 @@ class CNetLayerInternal
     unsigned int GetBoundPort(int kind);
     int SendDatagram(int endpointId, void *data, unsigned int size, int kind, unsigned short port);
     int BeginReadDatagrams();
-    int ReadNextDatagram(void *outSender, void *outData, void *outSize);
+    int ReadNextDatagram(unsigned int *outSender, void *outData, unsigned int *outSize);
     int AdvanceDatagramRead();
     int EndReadDatagrams();
     int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *unused, unsigned int *outPort);
@@ -46,16 +47,16 @@ class CNetLayerInternal
     void GetResolvedAddress(unsigned int *outAddress);
     void EndResolveHost();
     int ReceiveTcpSocket(int *socketIndex, char **buffer, int *size);
-    int SendTcpSocket(unsigned int index, void *data, int size);
+    int SendTcpSocket(unsigned int index, char *data, int size);
     int CloseTcpSocket(unsigned int index);
     int OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag);
-    void *GetEndpointAddressString(unsigned int endpointId);
+    ECBase::ECString *GetEndpointAddressString(unsigned int endpointId);
     void *GetLocalHostAddressString();
     void *GetLocalAddressString(int kind, unsigned int index);
     void BeginResolveHost(const ECBase::ECString &host);
-    int ConnectTcpSocket(unsigned int index, void *host, int port);
-    void SetResolvedHost(void *hostent);
-    unsigned int GetUdpSocket();         // folded getter of +0x10 (0x0041F050)
+    int ConnectTcpSocket(unsigned int index, ECBase::ECString *host, int port);
+    void SetResolvedHost(hostent *hostent);
+    int * GetUdpSocket();         // folded getter of +0x10 (0x0041F050)
     int winsockStarted;                  // +0x0
     unsigned int sockets[8];             // +0x4
     unsigned int udpPort;                // +0x24

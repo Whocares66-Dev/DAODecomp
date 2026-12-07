@@ -13,6 +13,7 @@
 #include "GameMode.h"
 #include <string>
 #include <stddef.h>
+class CameraRig;
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros: they would rename the
                     // GetClassInfo/RegisterClass overrides (to ...A) and add
@@ -153,20 +154,20 @@ class GameModeExplore : public GameMode
     void ClearCursorLookTarget();                           // 0x0070BF00
     void EndTargeting();                                    // 0x007113F0
     void FlagSteeringReset();                               // 0x0070AB00
-    GameModeExplore(int a, void *b);                        // 0x00713920
-    int GetHostileTargetOfCreature(void *creature);         // 0x0070F2F0
+    GameModeExplore(int a, CameraRig *b);                        // 0x00713920
+    int GetHostileTargetOfCreature(CCCreature *creature);         // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);               // 0x00710B60
     static void GetObjectCursorName(CCObject *volatile obj,
                                     ECBase::ECString *out);            // 0x0070CDA0
-    static int GetPrimaryActionKind(void *param_1);                    // 0x0070CAD0
-    static int GetSecondaryActionKind(void *object);                   // 0x0070CC50
+    static int GetPrimaryActionKind(CCObject *param_1);                    // 0x0070CAD0
+    static int GetSecondaryActionKind(CCObject *object);                   // 0x0070CC50
     int GetTargetingStartObjectId();                                   // 0x0070C7D0
-    static int __cdecl IsCreatureTargetCandidate(void *creature);      // 0x0070BFA0
-    static int __cdecl IsHostileTargetCandidate(void *object);         // 0x0070EF20
-    static int __cdecl IsUsableObjectCandidate(void *obj);             // 0x0070EFA0
+    static int __cdecl IsCreatureTargetCandidate(CCObject *creature);      // 0x0070BFA0
+    static int __cdecl IsHostileTargetCandidate(CCObject *object);         // 0x0070EF20
+    static int __cdecl IsUsableObjectCandidate(CCObject *obj);             // 0x0070EFA0
     void MarkAimedArea();                                              // 0x00710B90
     int MoveTo(int id, const Math::Vector4f *dest, int mode);          // 0x0070BE80
-    bool PerformActionOnTarget(void *target, int kind, int flag);      // 0x00712830
+    bool PerformActionOnTarget(CCObject *target, int kind, int flag);      // 0x00712830
     World::RaycastHit *PickUnderCursor();                              // 0x0070EAA0
     void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list); // 0x007121E0
     void RefreshObjectGlow();                                          // 0x0070D2B0
@@ -183,8 +184,8 @@ class GameModeExplore : public GameMode
     void UpdatePartyFollowers();                        // 0x0070C020
     void UpdatePlayerSteering(float dt);                // 0x0070BE60
     void UpdateSelectedTargetMarker();                  // 0x00712700
-    void UseAbility(int a, int b, int c, int d, int e); // 0x00711680
-    bool ValidTarget(void *t, unsigned char flags);     // 0x0070D550
+    void UseAbility(int a, int b, int c, int d, Math::Vector4f * e); // 0x00711680
+    bool ValidTarget(CCObject *t, unsigned char flags);     // 0x0070D550
     // void * GameModeExplore(void*src);  // 0x0070C5A0 (signature not declarable
     // here)
     void SelectTarget(int param_1); // 0x0070D030

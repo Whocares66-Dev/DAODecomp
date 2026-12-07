@@ -509,7 +509,7 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 
 // From src/Messaging/0x00605C40_RotatePaperdollLeftMessage_GetType.cpp
 // FUNCTION: 0x00605C40
-void *RotatePaperdollLeftMessage::GetType() const
+Messages::ClassInfo *RotatePaperdollLeftMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -532,7 +532,7 @@ void RotatePaperdollLeftMessage::InitType()
 
 // From src/Messaging/0x00605C90_RotatePaperdollRightMessage_GetType.cpp
 // FUNCTION: 0x00605C90
-void *RotatePaperdollRightMessage::GetType() const
+Messages::ClassInfo *RotatePaperdollRightMessage::GetType() const
 {
     if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
     {
@@ -555,7 +555,7 @@ void RotatePaperdollRightMessage::InitType()
 
 // From src/Messaging/0x00605CE0_RotatePaperdollCameraMessage_GetType.cpp
 // FUNCTION: 0x00605CE0
-void *RotatePaperdollCameraMessage::GetType() const
+Messages::ClassInfo *RotatePaperdollCameraMessage::GetType() const
 {
     if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
     {
@@ -592,7 +592,7 @@ void GUI::StartDraggingMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00605D60_UpdatePortraitMessage_GetType.cpp
 // FUNCTION: 0x00605D60
-void *UpdatePortraitMessage::GetType() const
+Messages::ClassInfo *UpdatePortraitMessage::GetType() const
 {
     if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
@@ -622,7 +622,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString &n) : Me
 
 // From src/Messaging/0x00605E10_SetFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605E10
-void *SetFullScreenGUIMessage::GetType() const
+Messages::ClassInfo *SetFullScreenGUIMessage::GetType() const
 {
     if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -671,7 +671,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
-void *ToggleFullScreenGUIMessage::GetType() const
+Messages::ClassInfo *ToggleFullScreenGUIMessage::GetType() const
 {
     if ((ToggleFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -688,7 +688,7 @@ void *ToggleFullScreenGUIMessage::GetType() const
 
 // From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F60
-void *HideFullScreenGUIMessage::GetType() const
+Messages::ClassInfo *HideFullScreenGUIMessage::GetType() const
 {
     if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -726,7 +726,7 @@ void HideFullScreenGUIMessage::InitType()
 
 // From src/Messaging/0x00606000_PopGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x00606000
-void *PopGUIScreenMessage::GetType() const
+Messages::ClassInfo *PopGUIScreenMessage::GetType() const
 {
     if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -743,7 +743,7 @@ void *PopGUIScreenMessage::GetType() const
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x00606040
-void *ShowCraftingGUIMessage::GetType() const
+Messages::ClassInfo *ShowCraftingGUIMessage::GetType() const
 {
     if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -781,7 +781,7 @@ void ShowCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x006060E0_HideCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x006060E0
-void *HideCraftingGUIMessage::GetType() const
+Messages::ClassInfo *HideCraftingGUIMessage::GetType() const
 {
     if ((HideCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -822,7 +822,7 @@ void HideCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x00606180_CycleFullScreenGUILeftMessage_GetType.cpp
 // FUNCTION: 0x00606180
-void *CycleFullScreenGUILeftMessage::GetType() const
+Messages::ClassInfo *CycleFullScreenGUILeftMessage::GetType() const
 {
     if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
     {
@@ -839,7 +839,7 @@ void *CycleFullScreenGUILeftMessage::GetType() const
 
 // From src/Messaging/0x006061C0_RepairItemMessage_GetType.cpp
 // FUNCTION: 0x006061C0
-void *RepairItemMessage::GetType() const
+Messages::ClassInfo *RepairItemMessage::GetType() const
 {
     if ((RepairItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -877,7 +877,7 @@ void RepairItemMessage::InitType()
 
 // From src/Messaging/0x00606260_AttachRuneToItemMessage_GetType.cpp
 // FUNCTION: 0x00606260
-void *AttachRuneToItemMessage::GetType() const
+Messages::ClassInfo *AttachRuneToItemMessage::GetType() const
 {
     if ((AttachRuneToItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -915,7 +915,7 @@ void AttachRuneToItemMessage::InitType()
 
 // From src/Messaging/0x00606300_DetachRuneFromItemMessage_GetType.cpp
 // FUNCTION: 0x00606300
-void *DetachRuneFromItemMessage::GetType() const
+Messages::ClassInfo *DetachRuneFromItemMessage::GetType() const
 {
     if ((DetachRuneFromItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -962,7 +962,7 @@ SetSoundSetMessage::SetSoundSetMessage()
 
 // From src/Messaging/0x00606400_SetSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00606400
-void *SetSoundSetMessage::GetType() const
+Messages::ClassInfo *SetSoundSetMessage::GetType() const
 {
     if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1007,7 +1007,7 @@ SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messag
 
 // From src/Messaging/0x00606510_PlaySoundSetEntryMessage_GetType.cpp
 // FUNCTION: 0x00606510
-void *PlaySoundSetEntryMessage::GetType() const
+Messages::ClassInfo *PlaySoundSetEntryMessage::GetType() const
 {
     if ((PlaySoundSetEntryMessage::GetType::s_guard & 1) == 0)
     {
@@ -1088,13 +1088,13 @@ bool GUI::DragonAgeGUISystem::CloseScene(int sceneId)
 
 // From src/GUI/0x00606690_GUI_DragonAgeGUISystem_ShowAchievementUnlocked.cpp
 // FUNCTION: 0x00606690
-bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(void *a, void *b, void *icon, float d)
+bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon, float d)
 {
     bool result = false;
     GUIAchievementUnlocked *ach = static_cast<GUIAchievementUnlocked *>(Scene(SceneAchievementUnlocked));
     if (ach != 0)
     {
-        ach->SetAchievement(*(const ECBase::ECString *)a, *(const ECBase::ECString *)b, *(const ECBase::ECString *)icon,
+        ach->SetAchievement(*a, *b, *icon,
                             d);
         if (ach->IsIconLoaded())
         {
@@ -1288,7 +1288,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForgotPasswordMessa
 
 // From src/GUI/0x00606BD0_GUI_DragonAgeGUISystem_ShowPopup.cpp
 // FUNCTION: 0x00606BD0
-bool GUI::DragonAgeGUISystem::ShowPopup(void *popupData)
+bool GUI::DragonAgeGUISystem::ShowPopup(PopupData *popupData)
 {
     bool result = false;
     if (!popupPending && !dialogBoxUp)
@@ -1331,9 +1331,9 @@ void GUI::DragonAgeGUISystem::SetFollowerForGui(int followerId)
 
 // From src/GUI/0x00606C70_GUI_DragonAgeGUISystem_PrintMovieHierarchy.cpp
 // FUNCTION: 0x00606C70
-void GUI::DragonAgeGUISystem::PrintMovieHierarchy(void *movieName)
+void GUI::DragonAgeGUISystem::PrintMovieHierarchy(ECBase::ECString *movieName)
 {
-    GuiMovie *movie = scaleformManager->FindMovie(*static_cast<const ECBase::ECString *>(movieName));
+    GuiMovie *movie = scaleformManager->FindMovie(*movieName);
     if (movie != 0)
     {
         movie->Invoke("MovieUtils.PrintHierarchy", 0, 0, 0);
@@ -1403,7 +1403,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
-inline void *GUI::ForceInventoryRefreshMessage::GetType() const
+inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
@@ -1413,7 +1413,7 @@ inline void *GUI::ForceInventoryRefreshMessage::GetType() const
     return &GUI::ForceInventoryRefreshMessage::s_classInfo;
 }
 
-void *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRefreshMessage *m)
+Messages::ClassInfo *ForceEmitForceInventoryRefreshGetType(GUI::ForceInventoryRefreshMessage *m)
 {
     return m->ForceInventoryRefreshMessage::GetType();
 }
@@ -1732,7 +1732,7 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage()
 
 // From src/GUI/0x006080C0_GUI_InvokeCallbackMessage_GetType.cpp
 // FUNCTION: 0x006080C0
-void *GUI::InvokeCallbackMessage::GetType() const
+Messages::ClassInfo *GUI::InvokeCallbackMessage::GetType() const
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
     {
@@ -1954,7 +1954,7 @@ void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
 // FUNCTION: 0x00608CF0
-void *GUI::ShowContainerGUIMessage::GetType() const
+Messages::ClassInfo *GUI::ShowContainerGUIMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2071,7 +2071,7 @@ void GUI::GoToCodexMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
-void *GUI::GoToJournalPRCTabMessage::GetType() const
+Messages::ClassInfo *GUI::GoToJournalPRCTabMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2724,7 +2724,7 @@ void PlaySoundSetEntryMessage::Read(Messages::DataStream *stream)
 
 // From src/GUI/0x0060AE60_GUI_DragonAgeGUISystem_Initialize.cpp
 // FUNCTION: 0x0060AE60
-bool GUI::DragonAgeGUISystem::Initialize(void *arg)
+bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
 {
     bool bVar1 = GUISystem::Initialize(arg);
     GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
@@ -3506,13 +3506,13 @@ void GUI::DragonAgeGUISystem::SelectDefaultCharacter()
 
 // From src/GUI/0x0060C920_GUI_DragonAgeGUISystem_IsMovieOnStage.cpp
 // FUNCTION: 0x0060C920
-bool GUI::DragonAgeGUISystem::IsMovieOnStage(const void *movieName, const void *name)
+bool GUI::DragonAgeGUISystem::IsMovieOnStage(const ECBase::ECString *movieName, const ECBase::ECString *name)
 {
-    GuiMovie *movie = scaleformManager->FindMovie(*static_cast<const ECBase::ECString *>(movieName));
+    GuiMovie *movie = scaleformManager->FindMovie(*movieName);
     if (movie != 0)
     {
         GFxValue result;
-        GFxValue args(static_cast<const ECBase::ECString *>(name)->c_str());
+        GFxValue args(name->c_str());
         movie->Invoke("MovieUtils.IsMovieOnStage", &result, &args, 1);
         return result.GetBool();
     }
@@ -3521,15 +3521,15 @@ bool GUI::DragonAgeGUISystem::IsMovieOnStage(const void *movieName, const void *
 
 // From src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp
 // FUNCTION: 0x0060C990
-void GUI::DragonAgeGUISystem::CallFunctionOnMovie(void *name, void *a, void *b)
+void GUI::DragonAgeGUISystem::CallFunctionOnMovie(ECBase::ECString *name, ECBase::ECString *a, ECBase::ECString *b)
 {
-    GuiMovie *movie = scaleformManager->FindMovie(*static_cast<const ECBase::ECString *>(name));
+    GuiMovie *movie = scaleformManager->FindMovie(*name);
     if (movie != 0)
     {
         GFxValue result;
         GFxValue args[2];
-        args[0].SetStringW(static_cast<const ECBase::ECString *>(a)->c_str());
-        args[1].SetStringW(static_cast<const ECBase::ECString *>(b)->c_str());
+        args[0].SetStringW(a->c_str());
+        args[1].SetStringW(b->c_str());
         movie->Invoke("MovieUtils.CallFunctionOnMovie", &result, args, 2);
     }
 }
@@ -4407,9 +4407,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::PushGUIScreenMessage &messag
 }
 
 // FUNCTION: 0x00610D50
-void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatureVector, float dt)
+void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDynArray<unsigned int> *creatureVector, float dt)
 {
-    ECBase::ECDynArray<unsigned int> &creatures = *static_cast<ECBase::ECDynArray<unsigned int> *>(creatureVector);
+    ECBase::ECDynArray<unsigned int> &creatures = *creatureVector;
     static ECBase::ECDynArray<unsigned int> s_creatureIds(0);
     static ECBase::ECDynArray<float> s_creaturePositions(0);
     static ECBase::ECDynArray<unsigned int> s_creatureFlags(0);
@@ -4452,7 +4452,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
             CCCreature *c = g_clientExoApp->GetCreatureById(creatures[i]);
             if (c)
             {
-                float *p = static_cast<float *>(c->UpdateMapIconPosition(timer));
+                float *p = c->UpdateMapIconPosition(timer);
                 Math::Vector4f pos, out;
                 MapOutput posOut = {&pos.x};
                 WorldToMapPosition(this, posOut, p[0], p[1]);

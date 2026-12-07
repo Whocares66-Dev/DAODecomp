@@ -136,10 +136,10 @@ typedef std::wstring WideString;
 namespace Gff4
 {
 // FUNCTION: 0x00589CB0
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
-    float *__restrict dst = static_cast<float *>(out);
+    const float *src = reinterpret_cast<const float *>(data + offset);
+    float *__restrict dst = out;
     float x = src[0];
     dst[0] = x;
     dst[1] = src[1];
@@ -149,7 +149,7 @@ void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 }
 
 // FUNCTION: 0x00589CE0
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
+float *__cdecl ReadFloatVector4At(float *out, char *data, int offset)
 {
     CopyFloatVector4At(out, data, offset);
     return out;
@@ -166,7 +166,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
         Gff4::ImageView buf;
         Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
         char *base = reinterpret_cast<char *>(p);
-        void *data = base + p->dataOffset;
+        char *data = base + p->dataOffset;
         int offset = field->offset + (int)dataPtr - (int)data;
         ReadFloatVector4At(out, data, offset);
         return out;
@@ -181,10 +181,10 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
 
 // From src/Resources/0x00589D70_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x00589D70
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, void *defaultValue)
 {
     Gff4::TemplateView buf;
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f *result = out;
     ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
     return result;
 }
@@ -907,9 +907,9 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
 
 // From src/Physics/0x0058BF00_GraphicsStructures_PHYLoader_LoadFromResource.cpp
 // FUNCTION: 0x0058BF00
-bool PHYLoader::LoadFromResource(const void *name, int unused)
+bool PHYLoader::LoadFromResource(const ECBase::ECString *name, int unused)
 {
-    Resources res = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
+    Resources res = Resources::Find(*name, DAT_00AF046C);
     if (res.resource != 0)
     {
         return LoadPHY(res.Data(), res.Size(), unused);

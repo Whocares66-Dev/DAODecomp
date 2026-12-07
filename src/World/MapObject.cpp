@@ -205,7 +205,7 @@ class RootedFile;
 
 unsigned int __cdecl DefineMapLocationStruct(RootedFile *);
 
-unsigned int __cdecl DefineMapTravelPointStruct(void *);
+unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *);
 
 } // namespace Gff4
 
@@ -229,7 +229,7 @@ bool MapObject::SetPlayerLocationByArea(const ECBase::ECString &areaTag)
 }
 
 // FUNCTION: 0x007C5E30
-MapLocation *MapObject::FindPinByString(void *areaTag)
+MapLocation *MapObject::FindPinByString(ECBase::ECString *areaTag)
 {
     ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
     unsigned int count = arr->size();
@@ -237,7 +237,7 @@ MapLocation *MapObject::FindPinByString(void *areaTag)
     {
         MapLocation **slot = arr->GetOrDefault(i);
         const ECBase::ECString *other = (*slot)->areaTag.GetValueAddress();
-        if (static_cast<ECBase::ECString *>(areaTag)->operator==(*other))
+        if (areaTag->operator==(*other))
             return *arr->GetOrDefault(i);
     }
     return 0;
@@ -439,7 +439,7 @@ inline MapPathSearch::~MapPathSearch()
 unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 {
     unsigned char result = 0;
-    MapLocation *pin = static_cast<MapLocation *>(g_clientExoApp->GetMapLocationById(pinId));
+    MapLocation *pin = g_clientExoApp->GetMapLocationById(pinId);
     MapLocation *key = pin;
     if (pin != 0)
     {
@@ -567,12 +567,12 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 // FUNCTION: 0x007C72B0 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x007C7420
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder)
+unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder)
 {
     Gff4::Template local(0x5250414d);
     AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
     AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&local);
+    return builder->AddTemplate(&local);
 }
 
 } // namespace Gff4
@@ -591,7 +591,7 @@ MapObject::~MapObject()
 
 // From src/World/0x007C76C0_MapObject_GetTrail.cpp
 // FUNCTION: 0x007C76C0
-bool MapObject::GetTrail(unsigned int index, void *outTrail)
+bool MapObject::GetTrail(unsigned int index, MapTrail *outTrail)
 {
     bool result = false;
     if (outTrail != 0)
@@ -601,7 +601,7 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
         {
             if (index < v->InlineSize())
             {
-                ((MapTrail *)outTrail)->operator=(*v->At(index));
+                outTrail->operator=(*v->At(index));
                 result = true;
             }
         }
@@ -610,7 +610,7 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
 }
 
 // FUNCTION: 0x007C7720
-void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, void *startPin)
+void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, MapLocation *startPin)
 {
     typedef ECBase::ECDynArray<MapTravelPoint *> Path;
     bool failed = false;
@@ -621,7 +621,7 @@ void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, void *st
     Path *after = travelPathAfterRandomEncounter.GetValueAddress();
     after->DestroyAll(0);
 
-    MapLocation *start = startPin ? static_cast<MapLocation *>(startPin) : playerLocation.Get();
+    MapLocation *start = startPin ? startPin : playerLocation.Get();
     bool foundStart;
     unsigned int startIndex;
     {
@@ -825,12 +825,12 @@ static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::E
 
 // From src/World/0x007C89F0_MapObject_MapObject.cpp
 // FUNCTION: 0x007C89F0
-MapObject::MapObject(void *arg)
+MapObject::MapObject(ECBase::ECString *arg)
     : CGameObject(0x13, 0xffffffff), type(0), resourceName(ECBase::ECString()), tag(ECBase::ECString()),
       locations(ECBase::ECDynArray<MapLocation *>(0)), trails(0),
       travelPathBeforeRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
       travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
-      ownResourceName(*(const ECBase::ECString *)arg), playerLocation(*(MapLocation **)&(arg = 0))
+      ownResourceName(*arg), playerLocation(*(MapLocation **)&(arg = 0))
 {
     RegisterLocationMember(this, L"Locations", &locations, *reinterpret_cast<unsigned int *>(&arg));
     AddNamedMember(L"TravelPathBeforeRandomEncounter", &travelPathBeforeRandomEncounter);

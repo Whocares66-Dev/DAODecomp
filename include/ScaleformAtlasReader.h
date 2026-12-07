@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "XMLParser2/SimpleXMLBuilder.h"
+namespace ECBase { template <class T> class ECDynArray; }
 
 struct Range5
 {
@@ -17,8 +18,8 @@ class ScaleformAtlasMap
 class ScaleformAtlasReader : public XMLParser2::SimpleXMLBuilder
 {
   public:
-    ScaleformAtlasReader(void *xmlName, void *atlasTable,
-                         void *textureNames); // 0x005265E0
+    ScaleformAtlasReader(ECBase::ECString *xmlName, ScaleformAtlasMap *atlasTable,
+                         ECBase::ECDynArray<ECBase::ECString> *textureNames); // 0x005265E0
     virtual ~ScaleformAtlasReader();          // 0x00526620
     virtual void StartElement(const ECBase::ECString &elementName,
                               XMLParser2::XMLAttributes &attributes); // 0x00526E80

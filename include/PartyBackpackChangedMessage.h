@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class PartyBackpackChangedMessage : public Messages::Message
 {
@@ -8,7 +9,7 @@ class PartyBackpackChangedMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;

@@ -4,6 +4,8 @@
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+namespace Gff4 { class RootedFile; }
+namespace Gff4 { class BlockRef; }
 
 class ArmyInfo : public SmartData::SmartObject
 {
@@ -15,8 +17,8 @@ class ArmyInfo : public SmartData::SmartObject
     // ~ArmyInfo();  // override slot 0 of the table at +32, 0x006FC660 (not
     // declared: secondary table)
     ArmyInfo(int armyId_, int actionSet_);  // 0x006FCBD0
-    static void *DefineSaveStruct(void *a); // 0x006FDE00
-    void ReadFromSave(void *saveStruct);    // 0x006FD0B0
+    static void *DefineSaveStruct(Gff4::RootedFile *a); // 0x006FDE00
+    void ReadFromSave(Gff4::BlockRef *saveStruct);    // 0x006FD0B0
     void WriteToSave(void *saveStruct);     // 0x006FC680
 
     unsigned int actionSet;                      // +0x58

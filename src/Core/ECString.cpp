@@ -954,11 +954,11 @@ wchar_t ECBase::ECString::s_emptyChars[2];
 #pragma inline_depth(0)
 // From src/Core/0x004C4C20_ECBase_ECString_Split.cpp
 // FUNCTION: 0x004C4C20
-void ECBase::ECString::Split(void *delims, void *out)
+void ECBase::ECString::Split(wchar_t *delims, void *out)
 {
     std::vector<ECString> *o = static_cast<std::vector<ECString> *>(out);
     unsigned start = 0;
-    int found = (int)find_first_of((const wchar_t *)delims, 0);
+    int found = (int)find_first_of(delims, 0);
     while (found != -1)
     {
         if (start < (unsigned)found)
@@ -966,7 +966,7 @@ void ECBase::ECString::Split(void *delims, void *out)
             o->push_back(CheckedSubstring(static_cast<int>(start), found - static_cast<int>(start)));
         }
         start = found + 1;
-        found = (int)find_first_of((const wchar_t *)delims, start);
+        found = (int)find_first_of(delims, start);
     }
     if (start < _Mysize)
     {

@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 
 namespace Pathfinding
 {
@@ -17,7 +18,7 @@ class SearchEnvironment
     {
     }
 #endif
-    virtual void GetSuccessors(unsigned int node, void *outNodes) = 0;
+    virtual void GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes) = 0;
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal) = 0;
     virtual bool IsDoorCell(unsigned int node) = 0;
     union {

@@ -5,6 +5,7 @@
 #include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
 #include "WorldDatabase.h"
+namespace Gff4 { class Template; }
 
 // Game object type ids the exe compares against from memory (0x00B593FA..0x00B5940C,
 // immediately preceding L"CGameObject" at 0x00B59410 in GOG .rdata).
@@ -105,7 +106,7 @@ unsigned int CGameObjectArray::AddObject(unsigned int id, GameObject *obj)
 bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    CGameObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
         SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());
@@ -124,7 +125,7 @@ bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 bool CGameObjectArray::GetGameObject(unsigned int id, int *out)
 {
     *out = 0;
-    CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
+    CGameObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
         SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());
@@ -176,10 +177,10 @@ void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
-void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
+void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, void *registry)
 {
     (void)registry;
-    Gff4::Template *schema = static_cast<Gff4::Template *>(saveTemplate);
+    Gff4::Template *schema = saveTemplate;
     schema->AddField(0x17, Gff4::FieldType(5));
 }
 

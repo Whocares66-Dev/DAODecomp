@@ -10,6 +10,7 @@
 #include "Renderer/ISubmissionSwitch.h"
 #include "Renderer/SubmissionGroup.h"
 #include "XMLParser2/IBuilder.h"
+namespace XMLParser2 { class IXMLParser; }
 
 namespace Renderer
 {
@@ -21,7 +22,7 @@ class SubmissionStage;
 class SQProgramBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
-    SQProgramBuilderXML2(void *parser, void *program); // 0x00472AF0
+    SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, void *program); // 0x00472AF0
     virtual ~SQProgramBuilderXML2();                   // 0x00472A00
     virtual void StartElement(unsigned short *name,
                               unsigned short **attrs);          // 0x00472BC0

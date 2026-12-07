@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class ActivateAnalogTargetModeMessage : public Messages::GameMessage
 {
@@ -7,7 +8,7 @@ class ActivateAnalogTargetModeMessage : public Messages::GameMessage
     ActivateAnalogTargetModeMessage()
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

@@ -103,10 +103,10 @@ ECBase::ECString CutscenePlayer::GetEndScript()
 
 // From src/GameModes/0x00691D20_GameModeCutscene_AcceptData.cpp
 // FUNCTION: 0x00691D20
-bool GameModeCutscene::AcceptData(void *data)
+bool GameModeCutscene::AcceptData(GameModeData *data)
 {
-    GameModeData *src = static_cast<GameModeData *>(data);
-    GameModeCutsceneData *request = reinterpret_cast<GameModeCutsceneData *>(src->vf08());
+    GameModeData *src = data;
+    GameModeCutsceneData *request = src->vf08();
     if (request == 0)
     {
         src->FreeContents();
@@ -219,7 +219,7 @@ void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text)
 
 // From src/GameModes/0x00692150_GameModeCutsceneData_Create.cpp
 // FUNCTION: 0x00692150
-void *GameModeCutsceneData::Create(const ECBase::ECString *name)
+GameModeCutsceneData *GameModeCutsceneData::Create(const ECBase::ECString *name)
 {
     CutscenePlayer *p = new CutscenePlayer(*name);
     if (p->state == 6)
@@ -232,21 +232,21 @@ void *GameModeCutsceneData::Create(const ECBase::ECString *name)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-int GameModeData::vf08()
+GameModeCutsceneData * GameModeData::vf08()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-int GameModeCutsceneData::vf08()
+GameModeCutsceneData * GameModeCutsceneData::vf08()
 {
-    return reinterpret_cast<int>(this);
+    return this;
 }
 
 // FUNCTION: 0x00692200
 bool GameModeCutscene::ShouldUpdateLod()
 {
-    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
     return !player->IsPlaying();
 }
 
@@ -335,7 +335,7 @@ SmartData::SmartObject *GameModeCutscene::Clone()
 }
 
 // FUNCTION: 0x00692840
-GameModeCutscene::GameModeCutscene(int arg1, void *camera)
+GameModeCutscene::GameModeCutscene(int arg1, CameraRig *camera)
     : GameMode(arg1, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), subtitleText(ECBase::ECString())
 {
     finished = false;

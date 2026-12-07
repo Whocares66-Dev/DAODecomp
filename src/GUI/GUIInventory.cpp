@@ -125,7 +125,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-inline void *GUI::ForceInventoryRefreshMessage::GetType() const
+inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
@@ -178,7 +178,7 @@ void *SetBackpackSortMessage::Create()
 }
 
 // FUNCTION: 0x007309D0
-void *PartyPlotItemsChangedMessage::GetType() const
+Messages::ClassInfo *PartyPlotItemsChangedMessage::GetType() const
 {
     if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -212,7 +212,7 @@ void *PartyPlotItemsChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730B00
-void *ContainerChangedMessage::GetType() const
+Messages::ClassInfo *ContainerChangedMessage::GetType() const
 {
     if ((ContainerChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -246,7 +246,7 @@ void *ContainerChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730C30
-void *SetItemListFilterMessage::GetType() const
+Messages::ClassInfo *SetItemListFilterMessage::GetType() const
 {
     if ((SetItemListFilterMessage::GetType::s_guard & 1) == 0)
     {
@@ -286,7 +286,7 @@ void SetItemListFilterMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x00730D60
-void *SetBackpackSortMessage::GetType() const
+Messages::ClassInfo *SetBackpackSortMessage::GetType() const
 {
     if ((SetBackpackSortMessage::GetType::s_guard & 1) == 0)
     {
@@ -326,7 +326,7 @@ void SetBackpackSortMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x00730E90
-void *SelectedGUICharacterChangedMessage::GetType() const
+Messages::ClassInfo *SelectedGUICharacterChangedMessage::GetType() const
 {
     if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -360,7 +360,7 @@ void *SelectedGUICharacterChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00730FC0
-void *ClearNewlyAcquiredFlagMessage::GetType() const
+Messages::ClassInfo *ClearNewlyAcquiredFlagMessage::GetType() const
 {
     if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
     {
@@ -787,9 +787,9 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
 }
 
 // The notifiers' token path: the caller's temporary string, passed by address.
-static __forceinline void *TokenPathArg(const ECBase::ECString &path)
+static __forceinline ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
 {
-    return (void *)&path;
+    return &path;
 }
 
 // FUNCTION: 0x007329E0

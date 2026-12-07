@@ -13,18 +13,18 @@ namespace Renderer
 class GDynamicVertexStream
 {
   public:
-    void CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex, int triangleCount); // 0x00A26810
-    void DrawBitmaps(void *bitmapDescs, int start, int count);                                            // 0x00A26EC0
+    void CopyIndexedTriangles(int *dest, int baseVertex, int stride, int firstIndex, int triangleCount); // 0x00A26810
+    void DrawBitmaps(float *bitmapDescs, int start, int count);                                            // 0x00A26EC0
     void DrawIndexedPrimitive();                                                                          // 0x00A26BE0
     void DrawLineStrip(int lineCount);                                                                    // 0x00A26620
     GDynamicVertexStream();                                                                               // 0x00A26520
     bool Initialize();                                                                                    // 0x00A270E0
     void *LockIndices(int count);                                                                         // 0x00A26720
-    void *LockVertices(volatile int count, int stride);                                                   // 0x00A26670
-    bool PrepareIndexedPrimitive(void *drawParams);                                                       // 0x00A26A70
+    int *LockVertices(volatile int count, int stride);                                                   // 0x00A26670
+    bool PrepareIndexedPrimitive(int *drawParams);                                                       // 0x00A26A70
     void ResetSizes();                                                                                    // 0x00A26590
-    void SetIndexData(void *indices, int count);                                                          // 0x00A26600
-    void SetVertexData(void *vertices, int count, int format);                                            // 0x00A265B0
+    void SetIndexData(unsigned short *indices, int count);                                                          // 0x00A26600
+    void SetVertexData(char *vertices, int count, int format);                                            // 0x00A265B0
     void UnlockIndices();                                                                                 // 0x00A267A0
     void UnlockVertices();                                                                                // 0x00A26700
     bool UploadVertexRange(int firstVertex, int count);                                                   // 0x00A267C0
@@ -32,7 +32,7 @@ class GDynamicVertexStream
 
     int vertexBytesUsed;                 // +0x0
     int indexBytesUsed;                  // +0x4
-    void *sourceVertices;                // +0x8: SetVertexData's vertices
+    char *sourceVertices;                // +0x8: SetVertexData's vertices
     const unsigned short *sourceIndices; // +0xC: SetIndexData's indices
     int vertexFormat;
     int vertexStride;

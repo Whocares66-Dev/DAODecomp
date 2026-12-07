@@ -14,6 +14,7 @@
 #include <vector>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriverManager.h"
+struct IDirectDraw7;
 
 using Graphics::DisplayModeEntry;
 
@@ -44,9 +45,9 @@ void __stdcall ChooseBehaviorFlags(CreationParameters *, D3DCAPS9 *);
 
 } // namespace D3DDriver
 
-static __forceinline IDirect3D9 *AsD3D9(int raw)
+static __forceinline IDirect3D9 *AsD3D9(IDirect3D9 * raw)
 {
-    return reinterpret_cast<IDirect3D9 *>(raw);
+    return raw;
 }
 
 namespace D3DDriver
@@ -80,7 +81,7 @@ Graphics::GraphicsDriver *D3DGraphicsDriverManager::GetCurrentDriver()
 // FUNCTION: 0x008653C0
 bool D3DGraphicsDriverManager::Initialize()
 {
-    direct3D9 = reinterpret_cast<int>(Direct3DCreate9(D3D_SDK_VERSION));
+    direct3D9 = Direct3DCreate9(D3D_SDK_VERSION);
     if (direct3D9 == 0)
     {
         return false;
@@ -264,7 +265,7 @@ void __stdcall ChooseBehaviorFlags(CreationParameters *out, D3DCAPS9 *src)
 void D3DGraphicsDriverManager::QueryVideoMemory()
 {
     videoMemoryMiB = 0;
-    void *ddRaw = 0;
+    IDirectDraw7 *ddRaw = 0;
     DWORD total;
     DWORD freeMem;
     HMODULE module = LoadLibraryW(L"ddraw.dll");
@@ -280,29 +281,29 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
                 CreateEx directDrawCreateEx = reinterpret_cast<CreateEx>(createEx);
                 if (SUCCEEDED(directDrawCreateEx(0, &ddRaw, IID_IDirectDraw7, 0)))
                 {
-                    static_cast<IDirectDraw7 *>(ddRaw)->SetCooperativeLevel(0, 8);
+                    ddRaw->SetCooperativeLevel(0, 8);
                     total = 0;
 
                     unsigned int best = 0xffffffff;
                     DDSCAPS2 caps;
                     ZeroMemory(&caps, sizeof(caps));
                     caps.dwCaps = 0x4200;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10007000;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10005000;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10004040;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
@@ -325,7 +326,7 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
                     }
                     videoMemoryMiB = rounded >> 20;
 
-                    static_cast<IDirectDraw7 *>(ddRaw)->Release();
+                    ddRaw->Release();
                 }
             }
         }
@@ -390,7 +391,7 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.BackBufferFormat = D3DFMT_A8R8G8B8;
     if (!FindBestCreationParameters(&cp, (int *)&cp, options, hwnd, 0, false))
         return (D3DGraphicsDriver *)(0);
-    IDirect3D9 *d3d = (IDirect3D9 *)direct3D9;
+    IDirect3D9 *d3d = direct3D9;
     bool special = false;
     if (cp.type != D3DDEVTYPE_NULLREF)
     {
@@ -437,7 +438,7 @@ CD3DEnumeration *D3DGraphicsDriverManager::GetEnumeration(bool rebuild)
     {
         return p;
     }
-    p->EnumerateAdapters((IDirect3D9 *)direct3D9, IsShaderModel2Capable);
+    p->EnumerateAdapters(direct3D9, IsShaderModel2Capable);
     return p;
 }
 
@@ -488,7 +489,7 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
         if (dev->device != 0)
             dev->ReleaseResetables(0);
         D3DDEVTYPE deviceType = p->type;
-        IDirect3D9 *d3d = (IDirect3D9 *)this->direct3D9;
+        IDirect3D9 *d3d = this->direct3D9;
         UINT adapter = p->adapter;
         if (deviceType != D3DDEVTYPE_NULLREF || p->pp.BackBufferWidth != 0 || p->pp.BackBufferHeight != 0)
             d3d->CreateDevice(adapter, deviceType, hwnd, p->behavior, &p->pp, &result);
@@ -541,7 +542,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
         D3DDISPLAYMODE mode;
     } context;
     context.enumeration = en;
-    IDirect3D9 *d3d = (IDirect3D9 *)direct3D9;
+    IDirect3D9 *d3d = direct3D9;
     ApplyCreationParameterDefaults(defaults, request, options);
     float bestScore = -1.0f;
     D3DDeviceCombo *best = 0;

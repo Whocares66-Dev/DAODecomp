@@ -89,10 +89,10 @@ ECResMan::ReadRequestTask::~ReadRequestTask()
 
 // From src/Resources/0x004E9BF0_ECResMan_ReadRequestTask_Init.cpp
 // FUNCTION: 0x004E9BF0
-void ECResMan::ReadRequestTask::Init(void *file, int a1, int a2, int a3, unsigned int a4, unsigned int a5)
+void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int a1, int a2, Multithreading::Task * a3, unsigned int a4, unsigned int a5)
 {
-    this->file = static_cast<ECFileAccess::FileAccess *>(file);
-    waiter = reinterpret_cast<Multithreading::Task *>(a3);
+    this->file = file;
+    waiter = a3;
     poolId = a4;
     unk40 = a5;
     accessHint = a2;
@@ -101,12 +101,12 @@ void ECResMan::ReadRequestTask::Init(void *file, int a1, int a2, int a3, unsigne
 
 // From src/Resources/0x004E9C20_ECResMan_ReadRequestTask_InitWithPath.cpp
 // FUNCTION: 0x004E9C20
-void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, int a3, unsigned int a4,
+void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, Multithreading::Task * a3, unsigned int a4,
                                              unsigned int a5)
 {
     file = 0;
     name = path;
-    waiter = reinterpret_cast<Multithreading::Task *>(a3);
+    waiter = a3;
     poolId = a4;
     unk40 = a5;
     accessHint = a2;
@@ -182,7 +182,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     {
         Resource *r;
         status = 5;
-        r = (Resource *)st->resource;
+        r = st->resource;
         if (f == 0 && this->name.size() > 0)
         {
             f = new ECFileAccess::FileAccess(this->name, DAT_00AF0444, DAT_00AF0458, this->accessHint);
@@ -194,7 +194,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
                 if (f->Seek((unsigned char)DAT_00AF0460, r->offset, 0) != 0xffffffff)
                 {
                     unsigned int size = r->fileSize;
-                    void *buf = ::operator new(size);
+                    unsigned char *buf = ::operator new(size);
                     r->bytes = buf;
                     if (buf != 0)
                     {
@@ -342,7 +342,7 @@ ReadRequestTask *TaskPool::NewReadRequestTask()
 
 // From src/Resources/0x004EA310_ECResMan_ReadRequestTask_CreateForFile.cpp
 // FUNCTION: 0x004EA310
-void *ECResMan::ReadRequestTask::CreateForFile(void *file, int a, int b, int c)
+void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c)
 {
     ReadRequestTask *self = (ReadRequestTask *)s_taskPool.NewReadRequestTask();
     if (self != 0)
@@ -354,12 +354,12 @@ void *ECResMan::ReadRequestTask::CreateForFile(void *file, int a, int b, int c)
 
 // From src/Resources/0x004EA350_ECResMan_ReadRequestTask_CreateForPath.cpp
 // FUNCTION: 0x004EA350
-void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b, int c)
+void *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b, Multithreading::Task * c)
 {
     ReadRequestTask *task = s_taskPool.NewReadRequestTask();
     if (task != 0)
     {
-        task->InitWithPath(*(const ECBase::ECString *)path, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
+        task->InitWithPath(*path, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
     }
     return task;
 }

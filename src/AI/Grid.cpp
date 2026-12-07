@@ -534,7 +534,7 @@ struct __declspec(align(16)) AlignedPoint
 };
 
 // FUNCTION: 0x00A49890
-bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
+bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, unsigned char * flags)
 {
     bool found = false;
     Graphics::ISceneInstance *scene = static_cast<Graphics::ISceneInstance *>(static_cast<void *>(area));
@@ -576,7 +576,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
                     _mm_store_ps(position, candidate.v);
                     highest = position[2];
                     if (flags)
-                        *(unsigned char *)flags = static_cast<unsigned char>(material);
+                        *flags = static_cast<unsigned char>(material);
                 }
             }
         }

@@ -169,16 +169,16 @@ class DADM
                               bool flag); // 0x004A6C70, ret 0x14
     // ret 0x14: a new message entry for the request, returned in eax
     // (AddOfferRequest 0x004A8419)
-    MessageEntry *AddMessageEntry(int requestId, void *s1, void *s2, void *s3,
+    MessageEntry *AddMessageEntry(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
                                   int kind); // 0x004A78A0
     void ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
                               int kind);   // 0x004A7B80
     void Shutdown();                       // 0x004A7950
-    void RequestDownloadOf(void *message); // 0x004A7AF0, ret 4
+    void RequestDownloadOf(int *message); // 0x004A7AF0, ret 4
     void RequestInstall(void *message);    // 0x004A7B20, ret 4
     void RetryInstall(int contentId);      // 0x004A8590, ret 4
     void RetryDownload(int contentId);     // 0x004A8610, ret 4
-    bool AddOfferRequest(void *s1, void *s2, void *s3, void *s4,
+    bool AddOfferRequest(ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, void *s4,
                          bool flag); // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();     // 0x004A4AF0
     bool IsIdle();                   // 0x004A52E0

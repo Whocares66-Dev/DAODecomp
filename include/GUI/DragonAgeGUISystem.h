@@ -12,6 +12,9 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "GUI/DragData.h"
 #include "GUI/HighlightInfo.h"
+class PopupData;
+namespace ECBase { class ECString; }
+namespace ECBase { template <class T> class ECDynArray; }
 class CycleFullScreenGUILeftMessage;
 class CycleFullScreenGUIRightMessage;
 class DisplayContextMenuMessage;
@@ -152,7 +155,7 @@ class DragonAgeGUISystem : public GUISystem
     virtual void RegisterMessageHandlers();      // slot 3, 0x00616780
     virtual ~DragonAgeGUISystem();               // slot 4, 0x00611720 (deleting; body
                                                  // 0x00610B60)
-    virtual bool Initialize(void *arg);          // slot 5, 0x0060AE60
+    virtual bool Initialize(ECBase::ECString *arg);          // slot 5, 0x0060AE60
     virtual bool Shutdown();                     // slot 7 0x006065B0
     virtual void CacheInGameScenes();            // slot 9 0x006065C0
     virtual void Unload();                       // slot 10 0x0060EBD0
@@ -206,14 +209,14 @@ class DragonAgeGUISystem : public GUISystem
     virtual bool ShowTactics();                                      // slot 66 0x00610AA0
     virtual bool CloseTactics();                                     // slot 67 0x00610AB0
     virtual void SetDefaultCursorName(const ECBase::ECString &name); // slot 69 0x0060BBC0
-    virtual bool ShowAchievementUnlocked(void *a, void *b, void *icon,
+    virtual bool ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon,
                                          float d);     // slot 70 0x00606690
     virtual void OnGameModeChanged();                  // slot 77 0x0060BC60
-    virtual void PrintMovieHierarchy(void *movieName); // slot 78 0x00606C70
-    virtual bool IsMovieOnStage(const void *movieName,
-                                const void *name); // slot 79 0x0060C920
-    virtual void CallFunctionOnMovie(void *name, void *a,
-                                     void *b); // slot 80 0x0060C990
+    virtual void PrintMovieHierarchy(ECBase::ECString *movieName); // slot 78 0x00606C70
+    virtual bool IsMovieOnStage(const ECBase::ECString *movieName,
+                                const ECBase::ECString *name); // slot 79 0x0060C920
+    virtual void CallFunctionOnMovie(ECBase::ECString *name, ECBase::ECString *a,
+                                     ECBase::ECString *b); // slot 80 0x0060C990
     virtual void ShowFadeMap();                // slot 85 0x006109E0
     virtual void CloseFadeMap();               // slot 86 0x006109F0
     virtual void ShowLevelUp();                // slot 87 0x00610A40
@@ -286,8 +289,8 @@ class DragonAgeGUISystem : public GUISystem
     void ShowAndPushScene(int sceneId);                            // 0x00610CE0
     void ShowOnlyFullScreen(int sceneId);                          // 0x00611740
     bool ShowPendingDialogBox();                                   // 0x0060BA80
-    bool ShowPopup(void *popupData);                               // 0x00606BD0
-    void UpdateSharedMapCreatures(int, void *, float);             // 0x00610D50
+    bool ShowPopup(PopupData *popupData);                               // 0x00606BD0
+    void UpdateSharedMapCreatures(int, ECBase::ECDynArray<unsigned int> *, float);             // 0x00610D50
 
     int field134; // +0x134
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,

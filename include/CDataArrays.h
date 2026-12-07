@@ -58,10 +58,10 @@ class CDataArrays
     void SetString(unsigned int index,
                    const ECBase::ECString *value);             // 0x00A5BA10
     void SetVector(unsigned int index, Math::Vector4f *value); // 0x00A5A9B0
-    void ReadFromSave(CResGFF *resGff, unsigned int parentStruct,
+    void ReadFromSave(CResGFF *resGff, unsigned int * parentStruct,
                       Gff4::BlockRef *blockRef); // 0x00A5BAD0
-    void WriteToSave(void *resGff, unsigned int parentStruct,
-                     void *blockRef);                                // 0x00A5AA60
+    void WriteToSave(CResGFF *resGff, unsigned int * parentStruct,
+                     Gff4::BlockRef *blockRef);                                // 0x00A5AA60
     static unsigned int __cdecl DefineSaveStruct(void *templateSet); // 0x00A5C6D0
     ECBase::ECDynArray<int> *integers;                               // +0x04
     ECBase::ECDynArray<float> *floats;                               // +0x08

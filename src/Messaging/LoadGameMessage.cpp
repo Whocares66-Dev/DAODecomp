@@ -35,7 +35,7 @@ extern CClientExoApp *g_clientExoApp;
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
-void *LoadGameMessage::GetType() const
+Messages::ClassInfo *LoadGameMessage::GetType() const
 {
     if ((LoadGameMessage::GetType::s_guard & 1) == 0)
     {

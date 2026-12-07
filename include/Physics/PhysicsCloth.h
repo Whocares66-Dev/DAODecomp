@@ -40,7 +40,7 @@ class PhysicsObject;
 class PhysicsCloth : public IPhysicsCloth
 {
   public:
-    PhysicsCloth(void *, void *, PhysicsObject *, void *);
+    PhysicsCloth(GraphicsStructures::ClothDescription *, Physics::MeshFootprint *, PhysicsObject *, void *);
     virtual ~PhysicsCloth();
     virtual void GetMemoryFootprint(int *, int *);
     void FreeMeshData();
@@ -56,7 +56,7 @@ class PhysicsCloth : public IPhysicsCloth
     bool Create(int);
     GraphicsStructures::ClothDescription *description;
     union {
-        void *meshData;
+        Physics::MeshFootprint *meshData;
         MeshFootprint *footprint;
     };
     PhysicsObject *physicsObject;

@@ -57,12 +57,12 @@ static __forceinline double CurrentTime(EclipseGame *game)
 
 static __forceinline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int fieldId, const unsigned int &value)
 {
-    ref.SetUInt32(fieldId, (void *)&value);
+    ref.SetUInt32(fieldId, &value);
 }
 
 static __forceinline void UnloadBank(const ECBase::ECString &bank)
 {
-    SoundManager::Get()->UnloadProject((void *)&bank, 0);
+    SoundManager::Get()->UnloadProject(&bank, 0);
 }
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in

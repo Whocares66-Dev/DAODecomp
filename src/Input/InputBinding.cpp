@@ -92,7 +92,7 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 }
 
 // FUNCTION: 0x00891170
-void Input::Bind(int *key, int input)
+void Input::Bind(int *key, unsigned int * input)
 {
     unsigned idx = (unsigned)*key;
     Binding *p;
@@ -101,7 +101,7 @@ void Input::Bind(int *key, int input)
     else
         p = &ECBase::ECDynArray<Binding>::s_default;
     unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(reinterpret_cast<const unsigned int *>(input)));
+        reinterpret_cast<InputWord *>(&key)->CopyDword(input));
     *p = *(Binding *)&InputBinding(*value);
 }
 

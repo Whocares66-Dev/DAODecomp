@@ -11,13 +11,13 @@ class MovementPath
 {
   public:
     int HasPathSearch();
-    static bool IsGoalFarFromCameraFocus(void *movementPath);
+    static bool IsGoalFarFromCameraFocus(MovementPath *movementPath);
     void Free();
     ~MovementPath(); // 0x00A62880
     int NextWaypoint();
     void SetNextWaypoint(int index);
     void ClearWaypoints();
-    void *GetWaypoint(void *out, int index);
+    Math::Vector4f *GetWaypoint(Math::Vector4f *out, int index);
 
     int Step(float timeLimit);
     bool Direct(int a, int b);
@@ -36,7 +36,7 @@ class MovementPath
     void AddWaypoint(const ::Vector3 &point);
     void HoldAtWaypoint();
     void FinishDirectPath();
-    bool LookAheadApproach(void *start, void *target, float budget);
+    bool LookAheadApproach(float *start, float *target, float budget);
     bool IsLongPath(float limit);
     void Clear();
     static __forceinline void ResetEnd(Vector4f &pos, Vector4f &dir, int &area)

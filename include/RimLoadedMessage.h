@@ -1,12 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 class RimLoadedMessage : public Messages::GameMessage
 {
   public:
     RimLoadedMessage();
     RimLoadedMessage(const ECBase::ECString &name);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

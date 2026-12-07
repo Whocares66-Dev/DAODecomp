@@ -38,7 +38,7 @@ class SaveGame
     static ECBase::ECString __cdecl CharacterSavesFolder(const ECBase::ECString *characterFolder);     // 0x00643D00
     static ECBase::ECString __stdcall MakeNewHeroFolderName();                                         // 0x00645A60
     // Thiscall: Read 0x00645650 passes this in ecx, ret 8; the body ignores it.
-    bool HasPcV40Header(const void *data, unsigned int size); // 0x006454D0
+    bool HasPcV40Header(const unsigned int *data, unsigned int size); // 0x006454D0
     static bool __stdcall IsSupportedVersion(void *data,
                                              unsigned int size); // 0x00645510
     bool CreateCharacterFolder();                                // 0x00645FC0
@@ -61,9 +61,9 @@ class SaveGame
     unsigned int BuildAddInTemplate(Gff4::RootedFile *file);           // 0x00647ED0
     unsigned int BuildGameStateTemplate(Gff4::RootedFile *file);       // 0x006478B0
     unsigned char BuildMetaTemplate(Gff4::RootedFile *file);           // 0x00647710
-    unsigned int BuildStoryEventTemplate(void *file);                  // 0x00647A60
+    unsigned int BuildStoryEventTemplate(Gff4::RootedFile *file);                  // 0x00647A60
     unsigned int BuildStoryLevelUpTemplate(Gff4::RootedFile *file);    // 0x00647B40
-    unsigned int BuildVersionTemplate(void *file);                     // 0x00647990
+    unsigned int BuildVersionTemplate(Gff4::RootedFile *file);                     // 0x00647990
     void ForScript_LogStoryEvent(unsigned int a, void *b);             // 0x00643BF0
     static void __fastcall ForScript_SetCheatUsedFlag(SaveGame *save); // 0x00643570
     Gff4::BlockRef GetAreaStruct(const ECBase::ECString &areaName,
@@ -79,14 +79,14 @@ class SaveGame
     void GetStorySoFarStruct(Gff4::BlockRef *outHandle);         // 0x006431B0
     Gff4::BlockRef *GetVersionStruct(Gff4::BlockRef *outHandle); // 0x006430B0
     static void __cdecl AddAppearanceCommonFields(Gff4::Template *tmpl,
-                                                  void *writer);              // 0x00749FA0
-    static unsigned int __cdecl MakeAppearanceCreatureTemplate(void *writer); // 0x00749FF0
+                                                  Gff4::RootedFile *writer);              // 0x00749FA0
+    static unsigned int __cdecl MakeAppearanceCreatureTemplate(Gff4::RootedFile *writer); // 0x00749FF0
     static void __cdecl AddAppearancePoolFields(Gff4::Template *tmpl,
-                                                void *writer);            // 0x0074A080
-    static unsigned int __cdecl MakeAppearancePoolTemplate(void *writer); // 0x0074A0E0
+                                                Gff4::RootedFile *writer);            // 0x0074A080
+    static unsigned int __cdecl MakeAppearancePoolTemplate(Gff4::RootedFile *writer); // 0x0074A0E0
     static void __cdecl AddAppearanceHeroFields(Gff4::Template *tmpl,
-                                                void *writer);            // 0x0074A170
-    static unsigned int __cdecl MakeAppearanceHeroTemplate(void *writer); // 0x0074A1A0
+                                                Gff4::RootedFile *writer);            // 0x0074A170
+    static unsigned int __cdecl MakeAppearanceHeroTemplate(Gff4::RootedFile *writer); // 0x0074A1A0
 
     int unk0;                             // +0x0: zeroed 0x00642BA8
     int unk4;                             // +0x4

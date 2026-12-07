@@ -285,7 +285,7 @@ unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
+void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, GraphicsStructures::ObjectNode *)
 {
 }
 

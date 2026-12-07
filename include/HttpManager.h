@@ -79,7 +79,7 @@ class HttpManager
     void UpdateUpload();
     void Shutdown();
     void QueueRequest(Online::HttpRequest *request);
-    void QueueResponse(void *body, int length);
+    void QueueResponse(char *body, int length);
     void UpdateDownload();
     void Update();
 };

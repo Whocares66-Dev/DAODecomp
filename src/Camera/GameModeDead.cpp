@@ -55,7 +55,7 @@ Messages::ClassInfo *GameModeDead::GetClassInfo()
 }
 
 // FUNCTION: 0x0076E0A0
-GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void *)b)
+GameModeDead::GameModeDead(int a, CameraRig * b) : GameMode(a, (void *)b)
 {
     modeNumber = 2;
     disablesSaving = true;

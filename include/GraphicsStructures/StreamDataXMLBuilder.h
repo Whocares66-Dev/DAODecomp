@@ -4,6 +4,8 @@
 #include <xutility>
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "GraphicsStructures/XMLBuilder.h"
+namespace Graphics { class GraphicsDriver; }
+namespace ECBase { class ECString; }
 
 namespace GraphicsStructures
 {
@@ -23,7 +25,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetDataType(int value); /* new slot 7, not yet matched */
     virtual int GetDataType();           /* new slot 8, not yet matched */
     virtual bool IsSignaled();           // new slot 9
-    virtual void SetVertexData(void *p)
+    virtual void SetVertexData(char *p)
     {
         vertexData = p;
     } /* new slot 10, not yet matched */
@@ -37,8 +39,8 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual int GetIndexType();                       /* new slot 18, not yet matched */
     virtual void SetPrimitiveType(int primitiveType); // new slot 19, matched, 0x00587260
     virtual int GetPrimitiveType();                   /* new slot 20, not yet matched */
-    virtual void *TakeVertexData();                   // new slot 21, matched, 0x00587360
-    virtual unsigned int GetColumnCount();            // new slot 22, matched, 0x004ECF70
+    virtual char *TakeVertexData();                   // new slot 21, matched, 0x00587360
+    virtual char * GetColumnCount();            // new slot 22, matched, 0x004ECF70
     virtual int GetDataSize();                        /* new slot 23, not yet matched */
     virtual void AddDataSize(int bytes);              // new slot 24, matched, 0x00587370
     virtual int GetUsage();                           /* new slot 25, not yet matched */
@@ -60,7 +62,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     void ChooseCompactFormat();
     int ParsePrimitiveType(const wchar_t *name);
     int ParseIndexFormat(const wchar_t *name);
-    static void SetFullPrecisionFromMeshName(void *resourceName);
+    static void SetFullPrecisionFromMeshName(ECBase::ECString *resourceName);
     static bool s_fullPrecisionPositions;
     static void SetFullPrecisionPositions(bool enabled);
     static void ClearFullPrecisionPositions();
@@ -73,7 +75,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     int dataType;       // +0x20 ParseDataType(Type); SetDataType/GetDataType
     int elementCount;   // +0x24 ElementCount; SetElementCount/GetElementCount
     int stride;         // +0x28 vertex element size (Finish); SetStride/GetStride
-    void *vertexData;   // +0x2C the parsed buffer; TakeVertexData
+    char *vertexData;   // +0x2C the parsed buffer; TakeVertexData
     int indexCount;     // +0x30 IndexCount; SetIndexCount/GetIndexCount
     int indexType;      // +0x34 ParseIndexFormat(IndexType); SetIndexType/GetIndexType
     int primitiveType;  // +0x38 ParsePrimitiveType(PrimitiveType)
@@ -81,7 +83,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     wchar_t *text;      // +0x40 the element's character data (MeshBuilderXML2 appends)
     int textLength;     // +0x44 characters in text
     int textCapacity;   // +0x48 characters allocated for text
-    int graphicsDevice; // +0x4C
+    Graphics::GraphicsDriver * graphicsDevice; // +0x4C
     bool isLooping;     // +0x50 Looping
     char unk51;         // +0x51
     char unk52;         // +0x52

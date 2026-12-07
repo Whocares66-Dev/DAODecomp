@@ -23,7 +23,7 @@ class MeleeRing
     }
     __declspec(noinline) void ClampRadius();
     __declspec(noinline) void ValidateCountIndex();
-    void WrapAngle(void *degrees);
+    void WrapAngle(float *degrees);
     static float __stdcall ArcLength(float start, float end);
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
@@ -57,10 +57,10 @@ class MeleeRing
         }
     };
     void BuildPlaces();
-    void *PlaceMiddle(void *param_1, unsigned int *param_2);
+    void *PlaceMiddle(float *param_1, unsigned int *param_2);
     Vector3 *PlaceDirection(Vector3 *out, unsigned int *index);
     bool PlaceFacesAway(unsigned int *index, const Math::Vector4f *point);
-    bool PlaceCoveredByCircle(unsigned int *idx, void *circle, float radius);
+    bool PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius);
     static unsigned int s_claimMarginPlaces;
     static unsigned int s_markMarginPlaces;
     void MarkClaimMargin(int from, int to, unsigned int id);

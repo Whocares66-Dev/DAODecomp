@@ -19,6 +19,9 @@
 #include "Math/Vector3.h"
 #include "ModuleInfo.h"
 #include "NoWinClassMacros.h"
+class GameModeLoadingState;
+class MapLocation;
+class GameModeData;
 #ifdef CreateFile
 #undef CreateFile
 #endif
@@ -103,7 +106,7 @@ class CClientExoApp : public SmartData::SmartObject
     static void DestroyInstance();       // 0x005D42C0
     // 0x00C327F4: the token root Initialize registers as "Objects" (0x10 bytes)
     static SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> s_objectsRoot;
-    void SendLoadExternalSave(void *path); // 0x005D6060
+    void SendLoadExternalSave(ECBase::ECString *path); // 0x005D6060
 
     bool Initialize();                                                            // 0x005DB7F0
     bool InitGraphicsDriver();                                                    // 0x004137C0 (folded ReturnTrue)
@@ -139,11 +142,11 @@ class CClientExoApp : public SmartData::SmartObject
     CCArea *GetAreaById(unsigned int id);                 // 0x005D5960
     CCSoundObject *GetSoundObjectById(unsigned int id);   // 0x005D59B0
     MapObject *GetMapObjectById(unsigned int id);           // 0x005D5A00
-    void *GetMapLocationById(unsigned int id);            // 0x005D5A50
+    MapLocation *GetMapLocationById(unsigned int id);            // 0x005D5A50
     CCTrigger *GetTriggerById(unsigned int id);           // 0x005D5AA0
     CProjectile *GetProjectileById(unsigned int id);      // 0x005D5AF0
     CCPlaceable *GetPlaceableById(unsigned int id);       // 0x005D5B40
-    void *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
+    CCObject *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
     CCObject *GetObjectById(unsigned int id);             // 0x005D5BE0
     ItemPossessor *GetItemPossessorById(unsigned int id); // 0x005D5C20
     CCWayPoint *GetWayPointById(unsigned int id);           // 0x005D5C60
@@ -155,8 +158,8 @@ class CClientExoApp : public SmartData::SmartObject
     CCArea *GetControlledCreatureArea();                  // 0x005D6B30
     int GetGameMode();                                    // 0x005D5E70: the game mode controller's (+0x114) mode, or
                                                           // -1
-    void SetGameMode(int mode, int force, void *data);    // 0x005D5E90
-    void *GetLoadingData();                               // 0x005D5EA0
+    void SetGameMode(int mode, int force, GameModeData *data);    // 0x005D5E90
+    GameModeLoadingState *GetLoadingData();                               // 0x005D5EA0
 
     ECBase::ECString BuildModulePath(const ECBase::ECString &name, unsigned char forWrite); // 0x005D4550
     int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
@@ -182,8 +185,8 @@ class CClientExoApp : public SmartData::SmartObject
     void NewSaveGame();                                               // 0x005D4770
     void DeleteSaveGame();                                            // 0x005D4810
     void AutosaveAndWaitForLoading();                                 // 0x005D5EC0
-    bool BeginSave(int slot, int kind, void *name,
-                   unsigned int flag); // 0x005D7FC0
+    bool BeginSave(int slot, int kind, ECBase::ECString *name,
+                   ECBase::ECString * flag); // 0x005D7FC0
     bool LoadGameFromSlot(ECBase::ECString *path, unsigned int a2,
                           unsigned int a3);                                                 // 0x005DA500
     bool LoadGameFromFile(ECBase::ECString *path);                                          // 0x005DA7B0

@@ -19,7 +19,7 @@ class PlayerSteering
     unsigned char unk3C, unk3D, cameraTurning, pad3F;
     Math::Vector4f lastMovePoint;
     unsigned int lastMoveTick;
-    PlayerSteering(void *c);
+    PlayerSteering(CCCreature *c);
     ~PlayerSteering(); // 0x005BDCF0
     void ApplySteering();
     void StopMoving();

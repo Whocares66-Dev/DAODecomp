@@ -35,9 +35,9 @@ void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
 }
 
 // FUNCTION: 0x00A69300
-void *AnimTbi::FindBlendCurve(void *fromClip, void *toClip)
+float *AnimTbi::FindBlendCurve(wchar_t *fromClip, wchar_t *toClip)
 {
-    const BlendKey key(static_cast<const wchar_t *>(fromClip), static_cast<const wchar_t *>(toClip));
+    const BlendKey key(fromClip, toClip);
     return blendCurves.FindValueAddress(key);
 }
 

@@ -8,6 +8,7 @@
 #include "Graphics/ICamera.h"
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/ICameraInternal.h"
+namespace Math { class Plane; }
 namespace GraphicsStructures
 {
 class SceneCamera : public Graphics::ICamera
@@ -41,7 +42,7 @@ class SceneCamera : public Graphics::ICamera
     virtual void ProjectToScreen(float *worldPoint, float *outX, float *outY,
                                  char *outClipZNotNegative);    // override slot 19, matched, 0x00537860
     virtual void GetFrustumCorners(Math::Vector4f *outCorners); // override slot 20, matched, 0x00537880
-    virtual void GetFrustumPlanes(void *planesOut);             // override slot 21, matched, 0x00A21F40
+    virtual void GetFrustumPlanes(Math::Plane *planesOut);             // override slot 21, matched, 0x00A21F40
     virtual Graphics::ISceneInstance *GetScene();               // override slot 22, folded getter of +0x28 (0x0055CBD0)
     virtual Graphics::ISceneInstance *CreateGuiScene();         // override slot 23, matched, 0x005378E0
     virtual void SetScene(Graphics::ISceneInstance *scene);     // override slot 24, matched, 0x005379E0

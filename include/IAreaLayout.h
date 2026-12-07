@@ -40,15 +40,15 @@ class IAreaLayout
     virtual int GetRoomCount(); // slot 1, 0x005C9EB0
     // slot 2, 0x005D1E00 (ret 8): the room under the point (x, y, z read), else
     // the layout chunk
-    virtual void *RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point);
+    virtual IRoomLayout *RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point);
     virtual IRoomLayout *GetRoomAtIndex(int index); // slot 3, 0x005CFAC0
     virtual IRoomLayout *GetRoomById(int id);              // slot 4, 0x005CFAF0
     virtual IRoomLayout *GetLayoutChunk();                 // slot 5 (folded Stub::ReturnZero)
-    virtual bool Load(void *name, int arg2);        // slot 6, 0x005D1290
+    virtual bool Load(ECBase::ECString *name, int arg2);        // slot 6, 0x005D1290
     virtual void Clear();                           // slot 7, 0x005CFA40
     void UnloadRooms();                             // 0x005C81D0
     int CountPendingRooms();                        // 0x005C84D0
-    void *FindRoomById(int id);                     // 0x005C8C50
+    IRoomLayout *FindRoomById(int id);                     // 0x005C8C50
 
     // +0x04..+0x0F: the vfptr's slot is 16 bytes, the class being 16-aligned
     // (MSVC pads after the vfptr)

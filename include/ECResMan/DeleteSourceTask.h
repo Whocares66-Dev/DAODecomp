@@ -6,8 +6,8 @@ namespace ECResMan
 class DeleteSourceTask : public Multithreading::Task
 {
   public:
-    DeleteSourceTask(void *source);
+    DeleteSourceTask(Multithreading::Task *source);
     virtual int Execute(float unused);
-    void *unk18;
+    Multithreading::Task *unk18;
 };
 } // namespace ECResMan

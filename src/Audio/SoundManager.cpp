@@ -23,6 +23,10 @@
 #include "ECResMan/ResMan.h"
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
+namespace SoundEventInstance { struct MusicTrack; }
+namespace EclipsePrivate { struct ParamInfo; }
+struct HWND__;
+namespace FMOD { class Event; }
 
 extern const wchar_t *g_voiceCategoryNames[4];
 
@@ -157,7 +161,7 @@ void SoundManager::GetMemoryStats(int *current, int *maximum)
 
 // From src/Audio/0x005B5F00_SoundManager_StopEvent.cpp
 // FUNCTION: 0x005B5F00
-unsigned char SoundManager::StopEvent(void *event)
+unsigned char SoundManager::StopEvent(FMOD::Event *event)
 {
     if (renderer != 0)
     {
@@ -289,11 +293,11 @@ float SoundManager::VolumeSliderToDecibels(float slider)
 
 // From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
-bool SoundManager::SetCategory(void *name, float *gain, float *volume, float *pitch)
+bool SoundManager::SetCategory(ECBase::ECString *name, float *gain, float *volume, float *pitch)
 {
     if (renderer)
     {
-        return renderer->SetCategory(*static_cast<const ECBase::ECString *>(name), gain, volume, pitch);
+        return renderer->SetCategory(*name, gain, volume, pitch);
     }
     return false;
 }
@@ -561,7 +565,7 @@ bool SoundEventInstance::Resume()
 }
 
 // FUNCTION: 0x005B66B0
-bool SoundEventInstance::SetParameter(void *name, float value, bool arg)
+bool SoundEventInstance::SetParameter(ECBase::ECString *name, float value, bool arg)
 {
     if (content != 0)
         return content->SetParameter(name, value, arg);
@@ -569,7 +573,7 @@ bool SoundEventInstance::SetParameter(void *name, float value, bool arg)
 }
 
 // FUNCTION: 0x005B66E0
-int SoundEventInstance::GetParameterIndex(void *name)
+ECBase::ECString * SoundEventInstance::GetParameterIndex(ECBase::ECString *name)
 {
     if (content != 0)
         return content->GetParameterIndex(name);
@@ -586,10 +590,10 @@ bool SoundEventInstance::GetProperty(ECBase::ECString *name, void *out)
 }
 
 // FUNCTION: 0x005B6720
-bool SoundEventInstance::GetParameterInfoByIndex(int index, void *info)
+bool SoundEventInstance::GetParameterInfoByIndex(ECBase::ECString * index, EclipsePrivate::ParamInfo *info)
 {
     if (content)
-        return content->GetParameterInfoByIndex(index, static_cast<EclipsePrivate::ParamInfo *>(info));
+        return content->GetParameterInfoByIndex(index, info);
     return false;
 }
 
@@ -604,7 +608,7 @@ unsigned char SoundEventInstance::SetParameterByIndex(int index, const void *inf
 }
 
 // FUNCTION: 0x005B6760
-bool SoundEventInstance::GetGroupName(void *out)
+bool SoundEventInstance::GetGroupName(ECBase::ECString *out)
 {
     if (content != 0)
         return content->GetGroupName(out);
@@ -754,13 +758,13 @@ bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(void *block)
+bool SoundEventInstance::SetEventProperties(EventProperties *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *static_cast<const EventProperties *>(block);
+        *cachedProperties = *block;
         return ApplyEventProperties();
     }
     return false;
@@ -802,7 +806,7 @@ bool SoundManager::GetProjectEventNames(const ECBase::ECString &project, ECBase:
 
 // From src/Audio/0x005B6B80_SoundManager_SetReverbPresets.cpp
 // FUNCTION: 0x005B6B80
-void SoundManager::SetReverbPresets(void *names)
+void SoundManager::SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names)
 {
     if (renderer)
     {
@@ -1054,9 +1058,9 @@ bool MusicController::IsThemePlaying()
 }
 
 // FUNCTION: 0x005B70C0
-bool MusicController::PlayTrack(void *trackInfo)
+bool MusicController::PlayTrack(SoundEventInstance::MusicTrack *trackInfo)
 {
-    SoundEventInstance::MusicTrack *info = static_cast<SoundEventInstance::MusicTrack *>(trackInfo);
+    SoundEventInstance::MusicTrack *info = trackInfo;
     if (this->theme != 0)
     {
         if (info->delay <= 0.0f)
@@ -1072,11 +1076,11 @@ bool MusicController::PlayTrack(void *trackInfo)
 }
 
 // FUNCTION: 0x005B7110
-bool MusicController::SetTrack(void *track, bool flag, bool force)
+bool MusicController::SetTrack(ECBase::ECString *track, bool flag, bool force)
 {
     if (this->theme != 0)
     {
-        return this->theme->SetTrack((ECBase::ECString *)(track), flag, force);
+        return this->theme->SetTrack((track), flag, force);
     }
     return false;
 }
@@ -1295,7 +1299,7 @@ bool SoundManager::SetReverbPreset(const ECBase::ECString &name, float unused, f
 {
     if (renderer != 0)
     {
-        bool ok = renderer->SetReverb((void *)&name, unused, time);
+        bool ok = renderer->SetReverb(&name, unused, time);
         if (ok)
         {
             const ECBase::ECDynArray<SoundEventInstance *> &instances = liveInstances;
@@ -1424,9 +1428,9 @@ template <> void Map<int, ECBase::ECDynArray<int> *>::Erase(Iterator &i)
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 
 // FUNCTION: 0x005B82A0
-unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
+unsigned char SoundProjectMap::UnloadProject(ECBase::ECString *name, unsigned char force)
 {
-    ECBase::ECString *n = (ECBase::ECString *)name;
+    ECBase::ECString *n = name;
     WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*n);
     if (r.found)
     {
@@ -1452,7 +1456,7 @@ static void __fastcall ClearAndDeleteSoundProjects(WStringMap<EclipsePrivate::CC
 }
 
 // FUNCTION: 0x005B8630
-unsigned char SoundManager::UnloadProject(void *name, unsigned char force)
+unsigned char SoundManager::UnloadProject(ECBase::ECString *name, unsigned char force)
 {
     unsigned char r = 0;
     if (projects != 0)
@@ -1654,7 +1658,7 @@ void SoundEventInstance::CreateContent()
 {
     if (SoundManager::Get()->renderer != 0)
     {
-        content = static_cast<EclipsePrivate::CContent *>(SoundManager::Get()->renderer->CreateContent());
+        content = SoundManager::Get()->renderer->CreateContent();
         return;
     }
     content = 0;
@@ -1804,9 +1808,9 @@ void SoundEmitter::StopAllInstances()
 
 // From src/Audio/0x005B9620_SoundProjectMap_LoadProject.cpp
 // FUNCTION: 0x005B9620
-unsigned char SoundProjectMap::LoadProject(void *name, unsigned char precache)
+unsigned char SoundProjectMap::LoadProject(ECBase::ECString *name, unsigned char precache)
 {
-    ECBase::ECString *n = (ECBase::ECString *)name;
+    ECBase::ECString *n = name;
     if (n->size() == 0)
     {
         return 0;
@@ -1985,7 +1989,7 @@ void SoundManager::StopByPath(ECBase::ECString *path)
 
 // From src/Audio/SoundManager_2.cpp
 // FUNCTION: 0x005BA220
-unsigned char SoundManager::LoadProject(void *name, unsigned char precache)
+unsigned char SoundManager::LoadProject(ECBase::ECString *name, unsigned char precache)
 {
     SoundProjectMap *p = projects;
     unsigned char result = false;
@@ -2670,22 +2674,22 @@ void MusicController::EndCreditsMusic()
 }
 
 // FUNCTION: 0x005BBBD0
-bool SoundManager::EventExists(void *name)
+bool SoundManager::EventExists(ECBase::ECString *name)
 {
     SoundEventInstance inst;
     int zero = 0;
-    if (inst.content->LoadEvent(static_cast<const ECBase::ECString *>(name), zero, zero != 0))
+    if (inst.content->LoadEvent(name, zero, zero != 0))
     {
         return true;
     }
     ECBase::ECString folder;
     ECBase::ECString sub;
-    int slash = (int)static_cast<ECBase::ECString *>(name)->find_last_of(L"/", 0xffffffff);
+    int slash = (int)name->find_last_of(L"/", 0xffffffff);
     if (slash >= zero)
     {
         int next = slash + 1;
-        folder = static_cast<ECBase::ECString *>(name)->Left(next).ToLowerAscii();
-        sub = static_cast<const ECBase::ECString *>(name)->CheckedSubstring(static_cast<unsigned>(next), 0xffffffff);
+        folder = name->Left(next).ToLowerAscii();
+        sub = name->CheckedSubstring(static_cast<unsigned>(next), 0xffffffff);
     }
     if (folder.Find(L"/vo/", 0) > 0)
     {
@@ -2929,7 +2933,7 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
 }
 
 // FUNCTION: 0x005BC7F0
-bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProject, SoundPlayParams *params)
+bool SoundManager::PlayOneShot(ECBase::ECString *path, Math::Vector4f *pos, bool loadProject, SoundPlayParams *params)
 {
     bool result = false;
     SoundEventInstance *inst = 0;
@@ -2945,7 +2949,7 @@ bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProje
             inst->PinProject(false);
             if (pos != 0)
             {
-                inst->Set3DPosition((const Math::Vector4f *)pos);
+                inst->Set3DPosition(pos);
             }
             bool cutscene = false;
             if (params != 0)
@@ -2982,9 +2986,9 @@ bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProje
 }
 
 // FUNCTION: 0x005BC940
-bool SoundManager::PlayOnEmitter(void *path, void *emitter, void *params)
+bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params)
 {
-    ECBase::ECString *name = static_cast<ECBase::ECString *>(path);
+    ECBase::ECString *name = path;
     if (name->empty())
     {
         return false;
@@ -2994,9 +2998,9 @@ bool SoundManager::PlayOnEmitter(void *path, void *emitter, void *params)
     if (inst->Resolve(*name, false, false, 0))
     {
         inst->PinProject(false);
-        SoundEmitter *owner = (SoundEmitter *)emitter;
+        SoundEmitter *owner = emitter;
         owner->AttachInstance(inst);
-        SoundPlayParams *p = (SoundPlayParams *)params;
+        SoundPlayParams *p = params;
         bool cutsceneScale = false;
         if (p != 0)
         {
@@ -3244,7 +3248,7 @@ void SoundManager::UpdateDucking(float dt)
 }
 
 // FUNCTION: 0x005BD660
-bool SoundManager::Initialize(bool a, bool b, void *c)
+bool SoundManager::Initialize(bool a, bool b, HWND__ *c)
 {
     if (initialised != 0)
     {

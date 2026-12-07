@@ -212,7 +212,7 @@ int ECResMan::DeleteSourceTask::Execute(float unused)
 {
     if (unk18 != 0)
     {
-        delete static_cast<Multithreading::Task *>(unk18);
+        delete unk18;
     }
     delete this;
     return 3;
@@ -223,7 +223,7 @@ int ModelDeleteTask::Execute(float)
 {
     if (model != 0)
     {
-        delete static_cast<Multithreading::Task *>(model);
+        delete model;
     }
     delete this;
     return 3;
@@ -508,12 +508,12 @@ void AnimModelLods::PollLoads()
 }
 
 // FUNCTION: 0x00A68B30
-bool AnimModelLods::LoadModel(void *modelNames, const ECBase::ECString &role, int a, int b, int c, int d)
+bool AnimModelLods::LoadModel(ECBase::ECString *modelNames, const ECBase::ECString &role, int a, int b, int c, int d)
 {
     bool result = false;
     ReleaseCurrentLod();
     ECBase::ECDynArray<ECBase::ECString> names(0);
-    names.push_back(*(ECBase::ECString *)modelNames);
+    names.push_back(*modelNames);
     CollectModelFiles(&names);
     int level = GetOwnerLodLevel();
     ECBase::ECDynArray<ECBase::ECString> *range = &lodNames[level];
@@ -524,7 +524,7 @@ bool AnimModelLods::LoadModel(void *modelNames, const ECBase::ECString &role, in
         {
             if ((char)d != 0)
             {
-                RequestLodModel(level, 0, (int)&role, a, b, c);
+                RequestLodModel(level, 0, &role, a, b, c);
                 result = true;
             }
             else
@@ -541,12 +541,12 @@ bool AnimModelLods::LoadModel(void *modelNames, const ECBase::ECString &role, in
 
 // From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp
 // FUNCTION: 0x00A68C60
-bool AnimModelLods::LoadModels(void *modelNames, const ECBase::ECString &name, int b, int c, int d, int async,
-                               void *readyModel)
+bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d, int async,
+                               Graphics::IBaseObject *readyModel)
 {
     bool result = false;
     ReleaseCurrentLod();
-    CollectModelFiles((ECBase::ECDynArray<ECBase::ECString> *)modelNames);
+    CollectModelFiles(modelNames);
     int level = GetOwnerLodLevel();
     ECBase::ECDynArray<ECBase::ECString> *r = &lodNames[level];
     if (r->RawFirstRef() != 0 && (r->RawLastRef() - r->RawFirstRef()) != 0)
@@ -555,12 +555,12 @@ bool AnimModelLods::LoadModels(void *modelNames, const ECBase::ECString &name, i
         {
             if ((char)async != 0)
             {
-                RequestLodModel(level, 0, (int)&name, b, c, d);
+                RequestLodModel(level, 0, &name, b, c, d);
                 result = true;
             }
             else
             {
-                pendingModel = (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromNames(r, (void *)&name, b, c, d);
+                pendingModel = (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromNames(r, &name, b, c, d);
                 AnimBase *o = owner;
                 result = ActivatePendingModel(0, o->ownerLodLevel);
             }
@@ -568,7 +568,7 @@ bool AnimModelLods::LoadModels(void *modelNames, const ECBase::ECString &name, i
         else
         {
             AnimBase *o = owner;
-            pendingModel = (Graphics::IBaseObject *)readyModel;
+            pendingModel = readyModel;
             int lvl = o->ownerLodLevel;
             result = ActivatePendingModel(0, lvl);
         }
@@ -578,7 +578,7 @@ bool AnimModelLods::LoadModels(void *modelNames, const ECBase::ECString &name, i
 
 // From src/Animation/0x00A68D50_AnimModelLods_LoadCrustModel.cpp
 // FUNCTION: 0x00A68D50
-bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void *crustTarget)
+bool AnimModelLods::LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, int c, int d, int e, Graphics::IBaseObject *crustTarget)
 {
     ReleaseCurrentLod();
     pendingModel =
@@ -623,7 +623,7 @@ void AnimModelLods::ReloadModel(bool band)
         }
         else
         {
-            ECBase::ECString *role = static_cast<ECBase::ECString *>(currentModel->slot02());
+            ECBase::ECString *role = currentModel->slot02();
             int columns;
             if (currentModel->AsSimulatable())
                 columns = currentModel->AsSimulatable()->GetColumnCount();
@@ -723,7 +723,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
     // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
     Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(-1);
     if (currentModel->AsSimulatable() != 0)
-        model = reinterpret_cast<Graphics::IBaseObject *>(currentModel->AsSimulatable()->vf20());
+        model = currentModel->AsSimulatable()->vf20();
     if (level == owner->ownerLodLevel)
     {
         model = currentModel;
@@ -746,7 +746,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
         else
         {
             int c = reinterpret_cast<int>(model);
-            ECBase::ECString *name = static_cast<ECBase::ECString *>(currentModel->slot02());
+            ECBase::ECString *name = currentModel->slot02();
             int d = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
@@ -788,7 +788,7 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 }
 
 // FUNCTION: 0x00A68430
-void AnimModelLods::RequestLodModel(int level, int role, int a, int b, int c, int d)
+void AnimModelLods::RequestLodModel(int level, int role, ECBase::ECString * a, int b, int c, int d)
 {
     if (level == -1)
         return;

@@ -24,9 +24,9 @@ typedef Animation::KeyTrack KeyTrack;
 
 // From src/Animation/0x008154A0_Animation_AnimationTask_AnimationTask.cpp
 // FUNCTION: 0x008154A0
-Animation::AnimationTask::AnimationTask(void *object) : Multithreading::Task(0)
+Animation::AnimationTask::AnimationTask(GraphicsStructures::Object *object) : Multithreading::Task(0)
 {
-    this->object = (GraphicsStructures::Object *)object;
+    this->object = object;
 }
 
 // From src/Animation/0x008154C0_Animation_AnimationTask_GetName.cpp

@@ -8,6 +8,7 @@
 #include "C2DASource.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
+namespace ECBase { class ECString; }
 
 Messages::ClassInfo GUI::GUIManager::s_classInfo = {-1, 0};
 
@@ -101,9 +102,9 @@ GUI::ScreenRect GUI::GUIManager::GetScreenRect()
 
 // From src/GUI/0x00522BF0_GUI_GUIManager_PlaySound.cpp
 // FUNCTION: 0x00522BF0
-void GUI::GUIManager::PlaySound(void *eventName)
+void GUI::GUIManager::PlaySound(ECBase::ECString *eventName)
 {
-    SoundManager::Get()->PlayOneShot((ECBase::ECString *)(eventName), 0, 0, 0);
+    SoundManager::Get()->PlayOneShot((eventName), 0, 0, 0);
 }
 
 // From src/GUI/0x00522C10_GUI_GUIManager_RegisterClass.cpp

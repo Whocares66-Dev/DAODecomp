@@ -15,7 +15,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         canAddItemsToContainer = false;
     }
     static void *Create();
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

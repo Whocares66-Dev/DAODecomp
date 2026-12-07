@@ -11,7 +11,7 @@ class RandomGenerator
     ~RandomGenerator();
     unsigned int Next();
     void Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4);
-    void AddEntropy(void *data, size_t count);
+    void AddEntropy(char *data, size_t count);
     unsigned int NextRange(unsigned int range)
     {
         return Next() % range;
@@ -30,7 +30,7 @@ class RandomGenerator
     unsigned int leftShiftXor[4];    // +0x40
     unsigned int leftShiftMasked[4]; // +0x50
     unsigned int seeded;             // +0x60
-    void *entropyBuffer;             // +0x64
+    char *entropyBuffer;             // +0x64
     unsigned short entropyFill;      // +0x68
     char pad_006A[0x6];              // +0x6A unproven
     unsigned int counters[8];        // +0x70

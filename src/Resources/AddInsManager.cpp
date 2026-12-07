@@ -139,10 +139,10 @@ static __forceinline void AssignXmlText(ECString &field, const ECString &text)
 }
 
 // FUNCTION: 0x005ECA90
-bool AddInRecord::UidEqualsNoCase(void *other)
+bool AddInRecord::UidEqualsNoCase(AddInRecord *other)
 {
     return ((ECBase::ECString *)&w1c)->ToLowerAscii() ==
-           ((ECBase::ECString *)&((AddInRecord *)other)->w1c)->ToLowerAscii();
+           ((ECBase::ECString *)&other->w1c)->ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30
@@ -299,7 +299,7 @@ void AddInRecord::CheckGameVersion()
 }
 
 // FUNCTION: 0x005EDEE0
-void *AddInRecord::GetLocalizedText()
+ECBase::ECString *AddInRecord::GetLocalizedText()
 {
     ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
     s = ((ECBase::ECString *)&s)->ToLowerAscii();

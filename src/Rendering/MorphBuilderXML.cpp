@@ -26,6 +26,8 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+namespace XMLParser3000 { class XMLNodeBuilder; }
+namespace Graphics { class GraphicsDriver; }
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
@@ -54,8 +56,8 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
+__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
 } // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -114,9 +116,9 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     return &arr.s_default;
 }
 
-static __forceinline void *MakeMaterial(void *p)
+static __forceinline Graphics::MaterialObject *MakeMaterial(Graphics::GraphicsDriver *p)
 {
-    void *materialObject;
+    Graphics::MaterialObject *materialObject;
     if (p == 0)
         materialObject = 0;
     else
@@ -129,7 +131,7 @@ static __forceinline void *MakeMaterial(void *p)
 // From
 // src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
 // FUNCTION: 0x00587BD0
-GraphicsStructures::MorphBuilderXML::MorphBuilderXML(void *owner) : morph(0), owner(owner), unk18(0)
+GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *owner) : morph(0), owner(owner), unk18(0)
 {
 }
 
@@ -157,7 +159,7 @@ void *GraphicsStructures::MorphBuilderXML::TakeMorph()
 // src/Rendering/0x00587C30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
 // FUNCTION: 0x00587C30
 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
-    void *makeMaterialObject)
+    Graphics::GraphicsDriver *makeMaterialObject)
     : builder((void *)0, (void *)(materialObject = (int)MakeMaterial(makeMaterialObject)))
 {
 }
@@ -223,9 +225,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 namespace Gff4
 {
 // FUNCTION: 0x00587F00
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
-    const char *b = (const char *)base;
+    const char *b = base;
     dst[0] = *(const float *)(b + offset);
     dst[1] = *(const float *)(b + offset + 4);
     dst[2] = *(const float *)(b + offset + 8);
@@ -369,11 +371,11 @@ GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
 // From
 // src/Rendering/0x00588490_GraphicsStructures_MorphNodeXMLBuilder_EndChildElement.cpp
 // FUNCTION: 0x00588490
-bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *name, void *child, bool *done)
+bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
-        StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>((XMLParser3000::XMLNodeBuilder *)child);
+        StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>(child);
         bool flag = sb->isEmpty;
         unsigned int obj = (unsigned int)sb;
         if (!flag && sb->HasSemantic())
@@ -407,7 +409,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
     {
         nodeInfo.material =
-            (Graphics::MaterialObject *)((MaterialObjectInstancePropertiesBuilder *)child)->materialObject;
+            ((MaterialObjectInstancePropertiesBuilder *)child)->materialObject;
         *done = true;
         return true;
     }
@@ -456,7 +458,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
     nodeInfo.vertexDeclaration[i].stream = -1;
     {
         int bytes = nodeInfo.vertexCount * total;
-        void *data = ::operator new((unsigned int)bytes);
+        char *data = ::operator new((unsigned int)bytes);
         if (data == 0)
         {
             list.DestroyAll(false);
@@ -475,8 +477,8 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 do
                 {
                     int offset = s->GetStride() * k;
-                    memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
-                           (char *)s->GetColumnCount() + offset, s->GetStride());
+                    memcpy(data + nodeInfo.vertexDeclaration[j].offset + dst,
+                           s->GetColumnCount() + offset, s->GetStride());
                     ++k;
                     dst += total;
                 } while (k < s->GetElementCount());
@@ -494,9 +496,9 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
 // From
 // src/Rendering/0x005888A0_GraphicsStructures_MorphNodeXMLBuilder_MorphNodeXMLBuilder.cpp
 // FUNCTION: 0x005888A0
-GraphicsStructures::MorphNodeXMLBuilder::MorphNodeXMLBuilder(void *owner) : list(0)
+GraphicsStructures::MorphNodeXMLBuilder::MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner) : list(0)
 {
-    this->owner = (Graphics::GraphicsDriver *)owner;
+    this->owner = owner;
     flag64 = false;
 }
 
@@ -948,7 +950,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
 // From
 // src/Rendering/0x005899A0_GraphicsStructures_MorphBuilderXML_EndChildElement.cpp
 // FUNCTION: 0x005899A0
-bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, void *child, bool *done)
+bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {
@@ -1018,9 +1020,9 @@ void GraphicsStructures::TransformBuilder::EndElement(const wchar_t *name)
 
 // From src/Rendering/0x00589B20_GraphicsStructures_MorphBuilderXML_Load.cpp
 // FUNCTION: 0x00589B20
-bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
+bool GraphicsStructures::MorphBuilderXML::Load(const Resources *resourceHandle)
 {
-    const Resources *r = static_cast<const Resources *>(resourceHandle);
+    const Resources *r = resourceHandle;
     if (r->resource == 0)
     {
         return false;

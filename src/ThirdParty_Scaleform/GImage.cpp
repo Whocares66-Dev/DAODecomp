@@ -98,7 +98,7 @@ UInt GImageBase::GetPitch(ImageFormat fmtArg, UInt widthArg)
 // FUNCTION: 0x00419480
 static bool ConvertScanline(const UByte *srcScanlineArg, UInt srcBitsPerPixelArg, GImage::ImageFormat srcFormatArg,
                             UInt srcScanlineSizeArg, UByte *dstScanlineArg, UInt dstBitsPerPixelArg,
-                            GImage::ImageFormat dstFormatArg, UInt dstScanlineSizeArg, void *extraInfoArg)
+                            GImage::ImageFormat dstFormatArg, UInt dstScanlineSizeArg, GImageColorMap *extraInfoArg)
 {
     GUNUSED(extraInfoArg);
 
@@ -156,7 +156,7 @@ static bool ConvertScanline(const UByte *srcScanlineArg, UInt srcBitsPerPixelArg
     else if (srcFormatArg == GImage::Image_P_8)
     {
 
-        const GImageColorMap *colorMapVar = reinterpret_cast<GImageColorMap *>(extraInfoArg);
+        const GImageColorMap *colorMapVar = extraInfoArg;
         if (dstFormatArg == GImage::Image_A_8)
         {
             for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;

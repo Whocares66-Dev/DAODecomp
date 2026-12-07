@@ -37,7 +37,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
                                     ObjectBlueprint *blueprint,
                                     int *driver);    // 0x0057D010
     virtual unsigned GetNodeSize();                  // 0x0057CEB0
-    virtual void AttachToObject(void *a1, void *a2); // 0x0057CC30
+    virtual void AttachToObject(void *a1, GraphicsStructures::ObjectNode *a2); // 0x0057CC30
     virtual void ApplyMorph(void *morphHandle, const void *weights,
                             char apply);                                 // 0x0057D940
     virtual void CollectMaterialNames(std::vector<std::wstring> *names); // 0x0057CF30

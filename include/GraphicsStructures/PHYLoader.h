@@ -2,6 +2,7 @@
 // GraphicsStructures::PHYLoader: loads a PHY physics resource; 0xC bytes (the
 // part, then the SynchSafePointer holder).
 #include "Multithreading/SynchSafePointer.h"
+namespace ECBase { class ECString; }
 
 namespace Gff4
 {
@@ -18,7 +19,7 @@ class PHYLoader
     PHYLoader(Multithreading::SynchSafePointer<int> safePointer); // 0x0058BD60 (ret 8: the 8-byte holder, by value,
                                                                   // is its only argument)
     ~PHYLoader();                                                 // 0x0058B9A0
-    bool LoadFromResource(const void *name, int unused);          // 0x0058BF00
+    bool LoadFromResource(const ECBase::ECString *name, int unused);          // 0x0058BF00
     bool LoadPHY(void *data, unsigned size, int type);            // 0x0058BDD0
     bool ReadPHYRoot(Gff4::StructReader *reader);                 // 0x0058BB90
     void ReadPHYNode(Gff4::StructReader *reader);                 // 0x0058BA10

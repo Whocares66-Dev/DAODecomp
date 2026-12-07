@@ -1,11 +1,13 @@
 #include "PCH/ResourcesPCH.h"
 #include "Resource.h"
 #include "WStringMap.h"
+class ResourceProcessor;
+namespace ECBase { class ECString; }
 
 // FUNCTION: 0x004E6F30
-void *Resource::FindProcessor(void *extension)
+ResourceProcessor *Resource::FindProcessor(ECBase::ECString *extension)
 {
-    return s_processors.GetOrDefault(*static_cast<const ECBase::ECString *>(extension));
+    return s_processors.GetOrDefault(*extension);
 }
 
 struct DeletingResourceProcessorMap : public WStringMap<ResourceProcessor *>
@@ -26,16 +28,16 @@ __declspec(noinline) void DeletingResourceProcessorMap::EraseAndDelete(const ECB
 }
 
 // FUNCTION: 0x004E6FC0
-void Resource::RegisterProcessor(const void *extension, void *processor)
+void Resource::RegisterProcessor(const ECBase::ECString *extension, ResourceProcessor *processor)
 {
-    const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(extension);
+    const ECBase::ECString &key = *extension;
     if (s_processors.map.find(key) != s_processors.map.end())
     {
         static_cast<DeletingResourceProcessorMap &>(s_processors).EraseAndDelete(key);
     }
     if (processor != 0)
     {
-        s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
+        s_processors.Insert(key, processor);
     }
 }
 

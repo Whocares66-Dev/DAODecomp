@@ -86,9 +86,9 @@ ILodRecycler::ILodRecycler()
 
 // From src/Game/0x00A64630_EffectsHolder_HasEffectListField.cpp
 // FUNCTION: 0x00A64630
-bool EffectsHolder::HasEffectListField(void *saveStruct)
+bool EffectsHolder::HasEffectListField(Gff4::BlockRef *saveStruct)
 {
-    return ((Gff4::BlockRef *)saveStruct)->HasField(0x40ef);
+    return saveStruct->HasField(0x40ef);
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
@@ -227,10 +227,10 @@ void EffectList::CollectMatchingEffects(void *out, int type, unsigned char inclu
 
 // From src/Game/0x00A64A80_EffectList_CollectEffectsMatchingPattern.cpp
 // FUNCTION: 0x00A64A80
-void EffectList::CollectEffectsMatchingPattern(void *out, void *patternArg)
+void EffectList::CollectEffectsMatchingPattern(void *out, EffectMatcherVector *patternArg)
 {
     std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
-    EffectMatcherVector *pattern = static_cast<EffectMatcherVector *>(patternArg);
+    EffectMatcherVector *pattern = patternArg;
     for (unsigned int i = 0; i < EffectArray(this).size(); ++i)
     {
         CGameEffect **elem = EffectArray(this).GetOrDefault(i);
@@ -297,7 +297,7 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
                     emptyBlock.block = 0;
                     emptyBlock.blockOffset = 0;
                     emptyBlock.offset = 0;
-                    effect->ReadFromSave(resGff, (unsigned int)&elem, &emptyBlock);
+                    effect->ReadFromSave(resGff, &elem, &emptyBlock);
                     AddEffect(effect);
                     index = index + 1;
                 } while (index < resGff->GetListCount(list));
@@ -308,22 +308,22 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
 
 // From src/Game/0x00A64CE0_EffectsHolder_AddEffectListField.cpp
 // FUNCTION: 0x00A64CE0
-void __cdecl EffectsHolder::AddEffectListField(void *unused, void *builder)
+void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, void *builder)
 {
     unsigned int v = CGameEffect::DefineSaveStruct(builder);
-    ((Gff4::Template *)unused)->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));
+    unused->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));
 }
 
 // From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
 // FUNCTION: 0x00A64D10
-void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creator, int field44, int effectId,
+void EffectsHolder::CollectMatchingEffects(EffectIndices *outEffects, int type, int creator, int field44, int effectId,
                                            int durationType)
 {
     EffectList *list = this->GetEffectList();
     if (list != 0)
     {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        EffectIndices *v = static_cast<EffectIndices *>(outEffects);
+        EffectIndices *v = outEffects;
         for (unsigned int i = 0; i < v->size(); ++i)
         {
             (*v)[i];

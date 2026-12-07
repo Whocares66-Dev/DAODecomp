@@ -1006,7 +1006,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     case 0x15: {
         object = Umbra::Object::create(unitSphereModel);
-        Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+        Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
         object->setObjectToCellMatrix(identity.m);
         object->set(7, true);
         enabled = false;
@@ -1031,7 +1031,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         }
         else
         {
-            Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+            Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
             object->setObjectToCellMatrix(identity.m);
             object->set(7, true);
         }

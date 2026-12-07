@@ -1,6 +1,7 @@
 #pragma once
 #include "CCObject.h"
 #include <stddef.h>
+class CResGFF;
 
 class StateAnimator;
 class CCAreaOfEffectObject : public CCObject
@@ -30,8 +31,8 @@ class CCAreaOfEffectObject : public CCObject
     void ExitListedCreatures(int unused);                                                          // 0x007E5560
     void FreeStateBuffers();                                                                       // 0x007E45E0
     void GetCreaturesInside(void *outIds);                                                         // 0x007E5E60
-    int ReadFields(void *gff3Struct, void *resGff,
-                   void *gff4Struct); // 0x007E5060
+    int ReadFields(CResGFF *gff3Struct, unsigned int *resGff,
+                   Gff4::BlockRef *gff4Struct); // 0x007E5060
     void ReattachToOwner(CCArea *area,
                          const Math::Vector4f *position); // 0x007E5D80
     void ScanCreatures(const Math::Vector4f *from,

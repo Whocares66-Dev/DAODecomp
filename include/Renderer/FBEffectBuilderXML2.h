@@ -5,6 +5,7 @@
 #include "Core/ListQueue.h"
 #include <vector>
 #include <stddef.h>
+namespace XMLParser2 { class IXMLParser; }
 namespace Renderer
 {
 class FrameBufferEffect;
@@ -21,9 +22,9 @@ class FBEffectBuilderXML2
     virtual ~FBEffectBuilderXML2(); // new slot 0, 0x00469940
     static void __cdecl CharacterDataHandler(void *userData, wchar_t *text,
                                              int length); // 0x00469CA0
-    static void __cdecl EndElementHandler(void *userData,
+    static void __cdecl EndElementHandler(Renderer::FBEffectBuilderXML2 *userData,
                                           wchar_t *name); // 0x0046A1B0
-    FBEffectBuilderXML2(void *parser,
+    FBEffectBuilderXML2(XMLParser2::IXMLParser *parser,
                         std::vector<FrameBufferEffect *> *out);   // 0x0046A360
     void OnCharacterData(wchar_t *text, int length);              // 0x00469BA0
     void OnEndElement(wchar_t *element);                          // 0x00469CC0

@@ -123,7 +123,7 @@ namespace ECResMan
 void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
-unsigned int __cdecl Crc32Wide(const void *data, int length);
+unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
@@ -649,10 +649,10 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
 }
 
 // FUNCTION: 0x004AAFD0
-bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *contentArg)
+bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentIdArg, PRCDownloadingContent *contentArg)
 {
-    const ECBase::ECString &contentId = *static_cast<const ECBase::ECString *>(contentIdArg);
-    PRCDownloadingContent *content = static_cast<PRCDownloadingContent *>(contentArg);
+    const ECBase::ECString &contentId = *contentIdArg;
+    PRCDownloadingContent *content = contentArg;
     bool result = false;
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (features->offerMgr != 0)
@@ -708,11 +708,11 @@ static __forceinline PRCDownloadingContent **DownloadingAtOrDefault(ECBase::ECDy
 
 // From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
 // FUNCTION: 0x004AB290
-int ContentManager::IncrementDownloadFailCount(void *contentId)
+int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
 {
     int result = 0;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
+    int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
         int *counter = (*DownloadingAtOrDefault(arr, idx))->a240.GetValueAddress();
@@ -726,11 +726,11 @@ int ContentManager::IncrementDownloadFailCount(void *contentId)
 
 // From src/Online/0x004AB360_ContentManager_IncrementInstallFailCount.cpp
 // FUNCTION: 0x004AB360
-int ContentManager::IncrementInstallFailCount(void *contentId)
+int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
 {
     int result = 0;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
+    int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
         int *counter = (*DownloadingAtOrDefault(arr, idx))->a250.GetValueAddress();
@@ -744,10 +744,10 @@ int ContentManager::IncrementInstallFailCount(void *contentId)
 
 // From src/Online/0x004AB430_ContentManager_SelectPurchaseOffer.cpp
 // FUNCTION: 0x004AB430
-void ContentManager::SelectPurchaseOffer(void *offerId)
+void ContentManager::SelectPurchaseOffer(ECBase::ECString *offerId)
 {
     field_0x17C.Set(false);
-    field_0xDC.Set(*static_cast<const ECBase::ECString *>(offerId));
+    field_0xDC.Set(*offerId);
     RefreshPurchaseOffer();
 }
 
@@ -829,9 +829,9 @@ refresh_downloads:
 
 // From src/Online/0x004AB7C0_ContentManager_RemoveDownloadingContent.cpp
 // FUNCTION: 0x004AB7C0
-void ContentManager::RemoveDownloadingContent(void *contentId)
+void ContentManager::RemoveDownloadingContent(ECBase::ECString *contentId)
 {
-    int index = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
+    int index = FindDownloadingContent(contentId);
     if (index != -1)
     {
         field_0xA4.GetValueAddress()->RemoveAt(index);

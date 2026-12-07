@@ -5,16 +5,16 @@ class StringHandlePair
 {
   public:
     ~StringHandlePair();
-    StringHandlePair(const ECBase::ECString &name, const void *handle);
+    StringHandlePair(const ECBase::ECString &name, const Resources *handle);
     StringHandlePair(const StringHandlePair &source);
     ECBase::ECString text;
     // Release is explicit in the owning pair; this storage has no destructor.
     struct ResourceStorage
     {
         Resource *resource;
-        static __forceinline void Construct(const Resources &other, void *storage)
+        static __forceinline void Construct(const Resources &other, Resources *storage)
         {
-            reinterpret_cast<Resources *>(storage)->Resources::Resources(other);
+            storage->Resources::Resources(other);
         }
         __forceinline ResourceStorage(const Resources &other)
         {

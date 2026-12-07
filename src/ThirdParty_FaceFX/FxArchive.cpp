@@ -51,7 +51,7 @@ static inline const char *ArchiveNameCString(FxString &text)
 {
     if (!text.buf.data)
     {
-        char *buffer = static_cast<char *>(FxAlloc(16));
+        char *buffer = FxAlloc(16);
         char *old = text.buf.data;
         text.buf.data = buffer;
         unsigned int capacity = text.buf.size;
@@ -160,7 +160,7 @@ FxArchive::HeaderString::HeaderString(const char *text)
 {
     unsigned int length = strlen(text);
     size = length + 1;
-    data = static_cast<char *>(FxAlloc(length + 1));
+    data = FxAlloc(length + 1);
     memcpy(data, text, length);
     data[length] = 0;
 }
@@ -1178,7 +1178,7 @@ void FxArchive::Open()
                 operator<<(legacyVersion.value);
             }
             operator<<(licenseeNameLength);
-            licenseeName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeNameLength + 1));
+            licenseeName = OC3Ent::Face::FxAlloc(licenseeNameLength + 1);
             SerializeBytes(licenseeName, licenseeNameLength);
             licenseeName[licenseeNameLength] = 0;
 
@@ -1189,7 +1189,7 @@ void FxArchive::Open()
                 operator<<(legacyVersion.value);
             }
             operator<<(licenseeProjectNameLength);
-            licenseeProjectName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeProjectNameLength + 1));
+            licenseeProjectName = OC3Ent::Face::FxAlloc(licenseeProjectNameLength + 1);
             SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
             licenseeProjectName[licenseeProjectNameLength] = 0;
 

@@ -133,9 +133,9 @@ static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned i
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
+static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString * address)
 {
-    return *reinterpret_cast<const ECBase::ECString *>(address);
+    return *address;
 }
 
 static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
@@ -433,12 +433,12 @@ void Notifications::ForScript_ShowSpecUnlockedNotification(unsigned int rowId)
     SetupSpecUnlocked(this, a, a, rowId);
 }
 
-static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict alert, Alert *a, void *questResRef,
-                                         void *questName, int priority)
+static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict alert, Alert *a, ECBase::ECString *questResRef,
+                                         ECBase::ECString *questName, int priority)
 {
     alert->type.Set(1);
-    alert->questResRef.Set(*static_cast<const ECBase::ECString *>(questResRef));
-    alert->questName.Set(*static_cast<const ECBase::ECString *>(questName));
+    alert->questResRef.Set(*questResRef);
+    alert->questName.Set(*questName);
     alert->questCompleted.Set(false);
     alert->integerArg.Set(priority);
     self->uberAlerts.GetValueAddress()->push_back(a);
@@ -446,25 +446,25 @@ static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict 
 }
 
 // FUNCTION: 0x00628FE0
-void Notifications::AddUberQuestAlert(void *questResRef, void *questName, int priority)
+void Notifications::AddUberQuestAlert(ECBase::ECString *questResRef, ECBase::ECString *questName, int priority)
 {
     Alert *__restrict alert = new Alert();
     SetupUberQuest(this, alert, alert, questResRef, questName, priority);
 }
 
-static __forceinline void SetupUberCodex(Notifications *self, Alert *__restrict alert, Alert *a, void *resref,
-                                         void *name)
+static __forceinline void SetupUberCodex(Notifications *self, Alert *__restrict alert, Alert *a, ECBase::ECString *resref,
+                                         ECBase::ECString *name)
 {
     alert->type.Set(2);
-    alert->questResRef.Set(*static_cast<const ECBase::ECString *>(resref));
-    alert->questName.Set(*static_cast<const ECBase::ECString *>(name));
+    alert->questResRef.Set(*resref);
+    alert->questName.Set(*name);
     alert->questCompleted.Set(false);
     self->uberAlerts.GetValueAddress()->push_back(a);
     self->uberAlerts.NotifyObservers();
 }
 
 // FUNCTION: 0x006290E0
-void Notifications::AddUberCodexAlert(void *resref, void *name)
+void Notifications::AddUberCodexAlert(ECBase::ECString *resref, ECBase::ECString *name)
 {
     Alert *__restrict alert = new Alert();
     SetupUberCodex(this, alert, alert, resref, name);
@@ -520,7 +520,7 @@ static __forceinline void SetupAreaUnlocked(Notifications *self, Alert *__restri
 }
 
 // FUNCTION: 0x00629360
-void Notifications::ForScript_ShowAreaUnlockedNotification(int title, int icon)
+void Notifications::ForScript_ShowAreaUnlockedNotification(ECBase::ECString * title, ECBase::ECString * icon)
 {
     Alert *__restrict alert = new Alert();
     SetupAreaUnlocked(this, alert, alert, AsStringRef(static_cast<unsigned int>(title)),
@@ -747,14 +747,14 @@ void Notifications::AddConnectionLostAlert()
 }
 
 // FUNCTION: 0x00629B90
-void *Notifications::GetOrCreateByType(int type)
+Alert *Notifications::GetOrCreateByType(int type)
 {
     int idx = FindByType(type);
-    void *result;
+    Alert *result;
     if (idx < 0)
     {
-        void *r = pool.NewAlert();
-        Alert *a = static_cast<Alert *>(r);
+        Alert *r = pool.NewAlert();
+        Alert *a = r;
         result = r;
         if (r != 0)
         {
@@ -770,11 +770,11 @@ void *Notifications::GetOrCreateByType(int type)
 }
 
 // FUNCTION: 0x00629C20
-void Notifications::AddScreenshotAlert(unsigned int a, unsigned int b, unsigned int c)
+void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b, unsigned int c)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *s = static_cast<Alert *>(GetOrCreateByType(0));
+        Alert *s = GetOrCreateByType(0);
         if (s != 0)
         {
             s->customText.Set(AsStringRef(a));
@@ -786,11 +786,11 @@ void Notifications::AddScreenshotAlert(unsigned int a, unsigned int b, unsigned 
 }
 
 // FUNCTION: 0x00629CA0
-void Notifications::AddJournalAlert(unsigned int plot, unsigned int text, bool flag, unsigned int count)
+void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag, unsigned int count)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *a = static_cast<Alert *>(GetOrCreateByType(1));
+        Alert *a = GetOrCreateByType(1);
         if (a != 0)
         {
             a->SetQuest(AsStringRef(plot), AsStringRef(text), flag);
@@ -801,11 +801,11 @@ void Notifications::AddJournalAlert(unsigned int plot, unsigned int text, bool f
 }
 
 // FUNCTION: 0x00629D00
-void Notifications::AddCodexAlert(unsigned int entry, unsigned int flag)
+void Notifications::AddCodexAlert(ECBase::ECString * entry, unsigned int flag)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *a = static_cast<Alert *>(GetOrCreateByType(2));
+        Alert *a = GetOrCreateByType(2);
         if (a != 0)
         {
             a->SetQuest(AsStringRef(entry), "", false);
@@ -821,7 +821,7 @@ void Notifications::AddAbilityAlert(unsigned int objectID, unsigned int abilityI
     Ability *record = GuiAbilityRecords::Find(abilityId);
     if (!record || record->type.Get() == 12)
         return;
-    Alert *__restrict alert = static_cast<Alert *>(GetOrCreateByType(7));
+    Alert *__restrict alert = GetOrCreateByType(7);
     if (!alert)
         return;
     alert->integerArg.Set(record->m068.Get());
@@ -862,12 +862,12 @@ void Notifications::HideUberAlert()
                 {
                     flag = j->IsInCompletedPlots(*a->questResRef.GetValueAddress());
                 }
-                AddJournalAlert(reinterpret_cast<unsigned int>(a->questResRef.GetValueAddress()),
-                                reinterpret_cast<unsigned int>(a->questName.GetValueAddress()), flag, 1);
+                AddJournalAlert(a->questResRef.GetValueAddress(),
+                                a->questName.GetValueAddress(), flag, 1);
                 break;
             }
             case 2:
-                AddCodexAlert(reinterpret_cast<unsigned int>(a->questResRef.GetValueAddress()), 1);
+                AddCodexAlert(a->questResRef.GetValueAddress(), 1);
                 break;
             case 7:
                 AddAbilityAlert(a->objectId.Get(), static_cast<unsigned int>(a->integerArg.Get()), true);

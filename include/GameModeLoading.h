@@ -7,6 +7,7 @@
 #include "Messages/ClassInfo.h"
 #include "Resources.h"
 #include <stddef.h>
+class GameModeData;
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros: they would rename the
                     // GetClassInfo/RegisterClass overrides (to ...A) and add
@@ -33,7 +34,7 @@ class GameModeLoading : public GameMode
     virtual void RegisterClass();                  // override slot 2, 0x006C6190
     virtual void RegisterMessageHandlers();        // override slot 3, 0x005BDCF0
     virtual ~GameModeLoading();                    // override slot 4, 0x006C6D70
-    virtual bool AcceptData(void *data);           // override slot 5, 0x006C6D90
+    virtual bool AcceptData(GameModeData *data);           // override slot 5, 0x006C6D90
     virtual void Enter();                          // override slot 6, 0x006C5950
     virtual void Leave(int arg);                   // override slot 7, 0x006C5A00
     virtual void Update(float dt);                 // override slot 8, 0x006C9680
@@ -57,7 +58,7 @@ class GameModeLoading : public GameMode
     void AreaLoadSteps();                          // 0x006C8EF0
     void BeginFade();                              // 0x006C60F0
     void FailLoad(int code);                       // 0x006C5A60
-    GameModeLoading(int a, void *b);               // 0x006C57C0
+    GameModeLoading(int a, CameraRig *b);               // 0x006C57C0
     GameModeLoading(const GameModeLoading &other); // 0x006C61E0
     bool IsAnyObjectLoading();                     // 0x006C6EE0
     void NotifyGuiLoadStarted();                   // 0x006C5EC0

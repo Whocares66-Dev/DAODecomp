@@ -12,12 +12,12 @@ struct TemplateRecord
 class TemplateView
 {
   public:
-    int imageBase;
+    unsigned int * imageBase;
     int imageSize;
     TemplateRecord *record;
     Field *fields;
     // 0x004D5070: sets the four words; all four are cleared when the record or the fields lie outside the image
-    TemplateView *Init(unsigned int base, unsigned int size, unsigned int recordAddress, unsigned int fieldsAddress);
+    TemplateView *Init(unsigned int * base, unsigned int size, unsigned int * recordAddress, unsigned int * fieldsAddress);
     int GetLabel();
     int GetFieldCount() const;
     int GetStructSize();

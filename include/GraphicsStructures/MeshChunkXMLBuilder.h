@@ -53,7 +53,7 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual void AddStream(StreamDataXMLBuilder *stream); // 0x00580250
     virtual void ReadAttributes(void *);
     virtual void *StartChildElement(const wchar_t *, void *);
-    virtual bool EndChildElement(const wchar_t *, void *, bool *);
+    virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
     void WriteBounds(const float *, const float *, const float *);
     void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);

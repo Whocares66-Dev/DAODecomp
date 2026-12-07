@@ -7,6 +7,7 @@
 // library's structs.csv rows for Resource. Its own functions
 // 0x004BE890..0x004BF060 are one source file (src/Resources/Resource.cpp).
 #include "ECBase/ECString.h"
+namespace Multithreading { class Task; }
 
 namespace ECResMan
 {
@@ -62,7 +63,7 @@ class Resource
     }
     ~Resource();            // 0x004BEAC0
     void AddReference();    // 0x004BE8D0
-    void *GetReadRequest(); // 0x004BE8E0
+    Multithreading::Task *GetReadRequest(); // 0x004BE8E0
     void ReadOnFirstUse();  // 0x004BE950
     void FreeReadRequest(); // 0x004BEA90
     int UpdateLoadState();  // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
@@ -76,24 +77,24 @@ class Resource
             return false;
         return true;
     }
-    void StartLoad(int a, int b, bool wait); // 0x004BECD0
+    void StartLoad(int a, Multithreading::Task * b, bool wait); // 0x004BECD0
     bool FreeWhenUnused();                   // 0x004BEDE0
     bool ReplaceBuffer(unsigned int length, unsigned int fileSize,
-                       void *bytes);                  // 0x004BEF40
+                       unsigned char *bytes);                  // 0x004BEF40
     void DropReference();                             // 0x004BF010
-    void AttachMemory(void *data, unsigned int size); // 0x004BF030
+    void AttachMemory(unsigned char *data, unsigned int size); // 0x004BF030
     void *GetBuffer();                                // 0x004BF060
     void SetName(ECBase::ECString *name);             // 0x004CEB90
     static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                                                unsigned int c); // 0x004E6550
     static WStringMap<ResourceProcessor *> s_processors;
-    static void *FindProcessor(void *extension); // 0x004E6F30 (cdecl)
-    static void RegisterProcessor(const void *extension,
-                                  void *processor); // 0x004E6FC0 (cdecl)
+    static ResourceProcessor *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
+    static void RegisterProcessor(const ECBase::ECString *extension,
+                                  ResourceProcessor *processor); // 0x004E6FC0 (cdecl)
 
     ECBase::ECString name;            // +0x00
     ECResMan::ResourceSource *source; // +0x1C
-    void *bytes;                      // +0x20
+    unsigned char *bytes;                      // +0x20
     ECResMan::ReadRequest *request;   // +0x24
     unsigned int offset;              // +0x28: where the bytes begin in the source's file, -1 for none
     unsigned int fileSize;            // +0x2C

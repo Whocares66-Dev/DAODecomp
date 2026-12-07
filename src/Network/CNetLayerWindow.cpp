@@ -256,9 +256,9 @@ void CNetLayerWindow::GrowWindow()
 }
 
 // FUNCTION: 0x00A41B90
-void CNetLayerWindow::Reset(void *netLayer)
+void CNetLayerWindow::Reset(CNetLayer *netLayer)
 {
-    layer = (CNetLayer *)netLayer;
+    layer = netLayer;
     inUse = 0;
     averagePingMs = 100;
     connectionId = DAT_00B588B4;
@@ -536,12 +536,12 @@ int CNetLayerWindow::Service(unsigned int code)
                 minDeadline = *pd;
                 unsigned int id = *pa;
                 chosenId = id;
-                void *data;
+                unsigned char *data;
                 unsigned int sz;
                 unsigned int aux;
                 unsigned short nextId;
                 layer->bufferPool->GetData(id, &data, &sz, &aux, &nextId, true);
-                seq = (unsigned short)((unsigned short)((unsigned char *)data)[3] * 0x100 + ((unsigned char *)data)[4]);
+                seq = (unsigned short)((unsigned short)data[3] * 0x100 + data[4]);
             }
             ++i;
             ++pd;

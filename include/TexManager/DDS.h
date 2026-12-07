@@ -8,7 +8,7 @@ namespace TexManager
 {
 namespace DDS
 {
-bool IsDXT1(const void *ddspf);                   // 0x0084AE70
+bool IsDXT1(const unsigned char *ddspf);                   // 0x0084AE70
 bool IsDXT3(const void *ddspf);                   // 0x0084AE90
 bool IsDXT5(const void *ddspf);                   // 0x0084AEB0
 bool IsATI2(const void *ddspf);                   // 0x0084AED0
@@ -21,6 +21,6 @@ bool IsFloatFourCC(const void *ddspf);            // 0x0084B020
 bool IsL8(const void *ddspf);                     // 0x0084B040
 bool IsCubeMap(const unsigned int *caps);         // 0x0084B070
 bool IsVolume(const unsigned char *ddsHeader);    // 0x0084B0C0
-unsigned int *GetFormatInfo(const void *header);  // 0x0084B0E0
+unsigned int *GetFormatInfo(const unsigned char *header);  // 0x0084B0E0
 } // namespace DDS
 } // namespace TexManager

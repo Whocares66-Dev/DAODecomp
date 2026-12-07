@@ -426,7 +426,7 @@ unsigned int RetrieveAchievementListMessage::GetType::s_guard;
 
 // From src/Messaging/0x00620F30_RetrieveAchievementListMessage_GetType.cpp
 // FUNCTION: 0x00620F30
-void *RetrieveAchievementListMessage::GetType() const
+Messages::ClassInfo *RetrieveAchievementListMessage::GetType() const
 {
     if ((RetrieveAchievementListMessage::GetType::s_guard & 1) == 0)
     {
@@ -465,7 +465,7 @@ void *RetrieveAchievementListMessage::GetName()
 
 // From src/Messaging/0x00621060_RetrieveAchievementInfoMessage_GetType.cpp
 // FUNCTION: 0x00621060
-void *RetrieveAchievementInfoMessage::GetType() const
+Messages::ClassInfo *RetrieveAchievementInfoMessage::GetType() const
 {
     if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0)
     {
@@ -509,7 +509,7 @@ void RetrieveAchievementInfoMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00621190_ClearAchievementStatusMessage_GetType.cpp
 // FUNCTION: 0x00621190
-void *ClearAchievementStatusMessage::GetType() const
+Messages::ClassInfo *ClearAchievementStatusMessage::GetType() const
 {
     if ((ClearAchievementStatusMessage::GetType::s_guard & 1) == 0)
     {
@@ -553,7 +553,7 @@ void ClearAchievementStatusMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x006212C0_RetrieveScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x006212C0
-void *RetrieveScreenshotListMessage::GetType() const
+Messages::ClassInfo *RetrieveScreenshotListMessage::GetType() const
 {
     if ((RetrieveScreenshotListMessage::GetType::s_guard & 1) == 0)
     {
@@ -591,7 +591,7 @@ void *RetrieveScreenshotListMessage::GetName()
 
 // From src/Messaging/0x006213F0_SelectScreenshotMessage_GetType.cpp
 // FUNCTION: 0x006213F0
-void *SelectScreenshotMessage::GetType() const
+Messages::ClassInfo *SelectScreenshotMessage::GetType() const
 {
     if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0)
     {
@@ -637,7 +637,7 @@ void *SelectScreenshotMessage::GetName()
 
 // From src/Messaging/0x00621550_UploadSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621550
-void *UploadSelectedScreenshotsMessage::GetType() const
+Messages::ClassInfo *UploadSelectedScreenshotsMessage::GetType() const
 {
     if ((UploadSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -675,7 +675,7 @@ void *UploadSelectedScreenshotsMessage::GetName()
 
 // From src/Messaging/0x00621680_DeleteSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621680
-void *DeleteSelectedScreenshotsMessage::GetType() const
+Messages::ClassInfo *DeleteSelectedScreenshotsMessage::GetType() const
 {
     if ((DeleteSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -713,7 +713,7 @@ void *DeleteSelectedScreenshotsMessage::GetName()
 
 // From src/Messaging/0x006217B0_UnselectAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x006217B0
-void *UnselectAllScreenshotsMessage::GetType() const
+Messages::ClassInfo *UnselectAllScreenshotsMessage::GetType() const
 {
     if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -751,7 +751,7 @@ void *UnselectAllScreenshotsMessage::GetName()
 
 // From src/Messaging/0x006218E0_ScreenshotInfoChangedMessage_GetType.cpp
 // FUNCTION: 0x006218E0
-void *ScreenshotInfoChangedMessage::GetType() const
+Messages::ClassInfo *ScreenshotInfoChangedMessage::GetType() const
 {
     if ((ScreenshotInfoChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -795,7 +795,7 @@ void ScreenshotInfoChangedMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00621A10_GUICanDeleteSSMessage_GetType.cpp
 // FUNCTION: 0x00621A10
-void *GUICanDeleteSSMessage::GetType() const
+Messages::ClassInfo *GUICanDeleteSSMessage::GetType() const
 {
     if ((GUICanDeleteSSMessage::GetType::s_guard & 1) == 0)
     {
@@ -841,7 +841,7 @@ void GUICanDeleteSSMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x00621B40
-void *FilterScreenshotListMessage::GetType() const
+Messages::ClassInfo *FilterScreenshotListMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -885,7 +885,7 @@ void FilterScreenshotListMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00621C70_LoadScreenshotInfoMessage_GetType.cpp
 // FUNCTION: 0x00621C70
-void *LoadScreenshotInfoMessage::GetType() const
+Messages::ClassInfo *LoadScreenshotInfoMessage::GetType() const
 {
     if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0)
     {

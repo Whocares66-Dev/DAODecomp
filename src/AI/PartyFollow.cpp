@@ -184,11 +184,11 @@ PartyFollow::PartyFollow()
 }
 
 // FUNCTION: 0x00760810
-float *PartyFollow::WouldBeLocation(float *out, void *followerObject, void *leaderObject, unsigned int slot,
+float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCreature *leaderObject, unsigned int slot,
                                     int arrival)
 {
-    CCCreature *follower = static_cast<CCCreature *>(followerObject);
-    CCCreature *leader = static_cast<CCCreature *>(leaderObject);
+    CCCreature *follower = followerObject;
+    CCCreature *leader = leaderObject;
     out[0] = leader->position.x;
     out[1] = leader->position.y;
     out[2] = leader->position.z;
@@ -388,9 +388,9 @@ void PartyFollow::ResetCatchUp(CCParty *party)
 }
 
 // FUNCTION: 0x00760DC0
-void PartyFollow::Update(void *partyObject)
+void PartyFollow::Update(CCParty *partyObject)
 {
-    CCParty *party = static_cast<CCParty *>(partyObject);
+    CCParty *party = partyObject;
     static const float s_followMoveDistance = 1e-6f;
     if (party != 0)
     {

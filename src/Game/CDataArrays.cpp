@@ -455,14 +455,14 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
 
 // From src/Resources/0x00A5A960_Gff4_BlockRef_SetListElementVector4.cpp
 // FUNCTION: 0x00A5A960
-void Gff4::BlockRef::SetListElementVector4(unsigned int index, const void *vec4)
+void Gff4::BlockRef::SetListElementVector4(unsigned int index, const float *vec4)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         Gff4::TypeWord tw(offset);
         unsigned int size = block->file->GetTypeSizeFwd(tw);
-        child->WriteVector4At(size * index + 4, (float *)vec4);
+        child->WriteVector4At(size * index + 4, vec4);
     }
 }
 
@@ -482,10 +482,10 @@ void CDataArrays::SetVector(unsigned int index, Math::Vector4f *value)
 }
 
 // FUNCTION: 0x00A5AA60
-void CDataArrays::WriteToSave(void *resArg, unsigned int parent, void *blockArg)
+void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::BlockRef *blockArg)
 {
-    CResGFF *res = (CResGFF *)resArg;
-    Gff4::BlockRef *block = (Gff4::BlockRef *)blockArg;
+    CResGFF *res = resArg;
+    Gff4::BlockRef *block = blockArg;
     // Keep serialization working storage together to preserve its stack layout.
     struct
     {
@@ -878,7 +878,7 @@ template <class T> static __forceinline void ClearGraphicsArray(GraphicsStructur
 }
 
 // FUNCTION: 0x00A5BAD0
-void CDataArrays::ReadFromSave(CResGFF *res, unsigned int parent, Gff4::BlockRef *block)
+void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockRef *block)
 {
     int fieldRead;
     unsigned int dataStruct;
@@ -954,7 +954,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int parent, Gff4::BlockRef
             for (unsigned int i = 0; i < count; ++i)
             {
                 Math::Vector4f result;
-                vectors->PushBack(*static_cast<Math::Vector4f *>(vectorList.GetListElementVector3(&result.x, i)));
+                vectors->PushBack(*vectorList.GetListElementVector3(&result.x, i));
             }
         }
 
@@ -976,7 +976,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int parent, Gff4::BlockRef
             unsigned int handle;
             CResGFF::Label label;
         } list;
-        res->GetStruct(reinterpret_cast<int *>(&dataStruct), reinterpret_cast<unsigned int *>(parent), "DataArray");
+        res->GetStruct(reinterpret_cast<int *>(&dataStruct), parent, "DataArray");
 
         if (res->GetList(&list, &dataStruct, "BoolList") == 1)
         {

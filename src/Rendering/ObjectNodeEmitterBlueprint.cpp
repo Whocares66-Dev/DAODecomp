@@ -11,6 +11,7 @@
 #include "CCObject.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
+namespace GraphicsStructures { class ObjectNode; }
 
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
 template <>
@@ -118,7 +119,7 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSp
 }
 
 // FUNCTION: 0x00560370
-void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model, void *emitter)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model, GraphicsStructures::ObjectNode *emitter)
 {
     if ((flags131 & 0x40) != 0)
     {
@@ -507,8 +508,8 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
       ribbonCycleLength(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), defaultNormal(Vector3f::UnitZ()),
       defaultTangent(Vector3f::UnitX())
 {
-    *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
-    *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+    *(Math::Matrix4x4f *)bindMatrix = *Math::Matrix4x4f::GetIdentity();
+    *(Math::Matrix4x4f *)bindInverseMatrix = *Math::Matrix4x4f::GetIdentity();
     memset(&flags130, 0, 3);
 }
 

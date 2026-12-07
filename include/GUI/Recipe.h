@@ -29,8 +29,8 @@ class Recipe : public SmartData::SmartObject
     // // override slot 0 of the table at +32, 0x00727270 (not declared: secondary
     // table)
     void AddIngredient(void *a, void *b); // 0x007273C0
-    Recipe(int id, unsigned type, unsigned skill, void *name,
-           void *product); // 0x00726BE0
+    Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name,
+           ECBase::ECString *product); // 0x00726BE0
 
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

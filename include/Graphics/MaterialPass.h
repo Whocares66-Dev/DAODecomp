@@ -8,6 +8,8 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <string>
 #include <vector>
+namespace Renderer { class RenderContext; }
+namespace Graphics { class Batch; }
 
 namespace Graphics
 {
@@ -36,7 +38,7 @@ class MaterialPass : public IMemoryFootprint
     virtual bool Load();                                     // 0x00506520
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result;
     // MaterialObjectInstance::Render 0x004F5840 calls it per pass)
-    virtual bool Apply(void *batch, void *context, int instanceCount, MaterialParameterBlock *block,
+    virtual bool Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialParameterBlock *block,
                        unsigned int force);                  // 0x00506550
     virtual bool Validate();                                 // 0x005040F0
     virtual void Rebind();                                   // 0x00505ED0
@@ -44,7 +46,7 @@ class MaterialPass : public IMemoryFootprint
     virtual bool vf1C();
 
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
-    void *FindStateBlockEntry(int state);                                // 0x00503B50
+    unsigned int *FindStateBlockEntry(int state);                                // 0x00503B50
     void SetStateOverride(void *);                                       // 0x005060B0
     VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
     bool HasVertexStream(int usage);                                     // 0x005039A0
@@ -56,7 +58,7 @@ class MaterialPass : public IMemoryFootprint
                                   bool vertex); // 0x005043B0
     void BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters,
                              bool vertex);            // 0x00504F10
-    void ApplyParameters(void *context, void *block); // 0x005049B0
+    void ApplyParameters(Renderer::RenderContext *context, void *block); // 0x005049B0
     bool ApplyState();                                // 0x005060C0
     bool LoadVertexShader();                          // 0x00506110
     bool LoadPixelShader();                           // 0x00506200
@@ -67,7 +69,7 @@ class MaterialPass : public IMemoryFootprint
     void *SetVertexShaderName(const std::wstring &name);            // 0x00503980
     void *SetPixelShaderName(const std::wstring &name);             // 0x00503990
     void LoadStateBlock(const std::wstring &name);                  // 0x005062F0
-    void SetRequiredStreams(void *streams);                         // 0x00503D80
+    void SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *streams);                         // 0x00503D80
     void AddParameter(MaterialArtParameter *parameter);             // 0x00504D80
     void AddBinding(MaterialParam *parameter);                      // 0x00504DA0
     void SetName(const void *name);                                 // the folded empty 0x00455850

@@ -2,6 +2,7 @@
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/VertexStreamMask.h"
+namespace Graphics { class IndexRenderStream; }
 
 namespace Graphics
 {
@@ -32,7 +33,7 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
     virtual void AddVertexStream(void *stream, int number, int offset, int stride,
                                  bool clear);  /* new slot 12, not yet matched, named after
                                                   D3DDriver::D3DBatch::AddVertexStream */
-    virtual void SetIndexStream(void *stream); /* new slot 13: D3DBatchIndex keeps it at +0x6C
+    virtual void SetIndexStream(Graphics::IndexRenderStream *stream); /* new slot 13: D3DBatchIndex keeps it at +0x6C
                                                   (folded set dword 0x6C 0x0089AF90;
                                                   D3DGraphicsDriver::CreateIndexedBatch 0x0086AB90) */
     virtual void CollectResourceFootprint(

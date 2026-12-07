@@ -1,4 +1,5 @@
 #pragma once
+namespace Fesl { class FrameworkParameters; }
 
 namespace Fesl
 {
@@ -16,7 +17,7 @@ class TitleParameters
     virtual void *GetServerInfo() = 0;
     virtual const void *GetServerInfo() const = 0;
     virtual void *GetFrameworkParameters() = 0;
-    virtual const void *GetFrameworkParameters() const = 0;
+    virtual const Fesl::FrameworkParameters *GetFrameworkParameters() const = 0;
     virtual void *GetAchievementManagerParameters() = 0;
     virtual const void *GetAchievementManagerParameters() const = 0;
     virtual void *GetAssociationManagerParameters() = 0;

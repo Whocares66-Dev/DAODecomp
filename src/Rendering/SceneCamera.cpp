@@ -4,6 +4,7 @@
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/PerspectiveCamera.h"
 #include "Renderer/OrthogonalCamera.h"
+namespace Math { class Plane; }
 // From src/Rendering/0x00537710_GraphicsStructures_SceneCamera_SetViewport.cpp
 // FUNCTION: 0x00537710
 void GraphicsStructures::SceneCamera::SetViewport(int x, int y, int width, int height)
@@ -252,7 +253,7 @@ Graphics::ISceneInstance *GraphicsStructures::SceneCamera::GetScene()
 }
 
 // folded in the exe with 0x00A21F40
-void GraphicsStructures::SceneCamera::GetFrustumPlanes(void *planesOut)
+void GraphicsStructures::SceneCamera::GetFrustumPlanes(Math::Plane *planesOut)
 {
     this->innerCamera->GetFrustumPlanes(planesOut);
 }

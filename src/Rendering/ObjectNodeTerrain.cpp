@@ -35,6 +35,7 @@
 #include "TexManager/TextureManager.h"
 #include "ResourceHandle.h"
 #include <new>
+namespace Math { class Sphere; }
 
 
 int g_terrainMaskTextureCounter;
@@ -163,11 +164,11 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
 }
 
 // FUNCTION: 0x005B2130
-void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
+void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
 {
     ObjectNodeTerrain *self = this;
     Math::Sphere *bounds = &self->bounds;
-    *bounds = *static_cast<Math::Sphere *>(sphere);
+    *bounds = *sphere;
     self->flag240 = true;
     Umbra::Object **block = static_cast<Umbra::Object **>(self->umbraBlock);
     if (block != 0)
@@ -513,12 +514,12 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
         wide = true;
     unsigned indexStride = wide ? 4 : 2;
     unsigned triangles = vertexCount / 3;
-    terrainMesh = new Mesh(reinterpret_cast<int>(driver));
+    terrainMesh = new Mesh(driver);
     unsigned format = wide ? 1 : 0;
     volatile unsigned chunkFormat = format;
     terrainMesh.Get()->indexFormat = format;
     terrainMesh.Get()->version = 1;
-    terrainMesh.Get()->ownsDeviceBuffers = reinterpret_cast<int>(driver);
+    terrainMesh.Get()->ownsDeviceBuffers = driver;
     terrainMesh.Get()->name.Assign(L"TerrainTile");
 
     Graphics::VertexRenderStream *vb = driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);

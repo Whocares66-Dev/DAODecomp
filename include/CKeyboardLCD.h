@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <LocString.h>
+class CCParty;
 void *__cdecl operator new(unsigned int);
 class CEzLcd; // Only a pointer is stored here; implementation includes
               // CEzLcd.h.
@@ -15,7 +16,7 @@ class CKeyboardLCD
     void Refresh();
     static void FormatText(wchar_t *buffer, const wchar_t *format, ...);
     void Initialize();
-    void UpdateCharacterInfo(void *party, float dt, unsigned char force);
+    void UpdateCharacterInfo(CCParty *party, float dt, unsigned char force);
     void ShowLoading();
     CEzLcd *lcd;                         // +0x4
     int characterNameText;               // +0x8

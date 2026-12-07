@@ -2,6 +2,7 @@
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class GoToJournalPRCTabMessage : public Messages::Message
@@ -10,7 +11,7 @@ class GoToJournalPRCTabMessage : public Messages::Message
     GoToJournalPRCTabMessage();
     GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

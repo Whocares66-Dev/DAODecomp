@@ -13,6 +13,7 @@
 #include "Math/Plane.h"
 #include "Math/AABB.h"
 #include "ECBase/ECDynArray.h"
+namespace Umbra { class Cell; }
 
 namespace Graphics
 {
@@ -42,7 +43,7 @@ class Partition
     void Reset();                                              // 0x00451D00
     void SetUmbraCameraParameters(void *settings, void *desc); // 0x00451790
     bool HasCasters() const;                                   // 0x004517D0
-    void SetCell(void *cell);                                  // 0x004517E0
+    void SetCell(Umbra::Cell *cell);                                  // 0x004517E0
     void Invalidate();                                         // 0x004517F0
     void BuildFrustum(ICameraInternal *camera, float *value);  // 0x00451DB0
     void BuildShadowMatrices();                                // 0x004523B0
@@ -52,7 +53,7 @@ class Partition
     void ComputeLightSpaceBounds();                            // 0x004534A0
     void BuildLightSpaceHull();                                // 0x00453680
     void BeginFrame(void *camera);                             // 0x00453710
-    bool SetCellAndCamera(void *settings, void *cell);         // 0x00453E20
+    bool SetCellAndCamera(void *settings, Umbra::Cell *cell);         // 0x00453E20
 
     static float s_boundsSmoothing; // 0x00BF2088
 

@@ -14,6 +14,8 @@
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
 #include "CRules.h"
+namespace Graphics { class IBaseObject; }
+namespace Math { class Vector4f; }
 
 extern CRules *g_rules;
 
@@ -28,7 +30,7 @@ void __cdecl InitializeLookAtThresholds(void);
 
 static __forceinline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float multiplier)
 {
-    const LookAt::PartConfig *settings = static_cast<const LookAt::PartConfig *>(part.settings);
+    const LookAt::PartConfig *settings = part.settings;
     part.speedMultiplier = multiplier;
     part.minSpeed = settings->minSpeed * multiplier;
     part.maxSpeed = settings->maxSpeed * multiplier;
@@ -131,7 +133,7 @@ void LookAt::SetNeutralOffset(float yaw, float pitch)
 
 // From src/Animation/0x006CA040_LookAt_SetEyePlacement.cpp
 // FUNCTION: 0x006CA040
-void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
+void LookAt::SetEyePlacement(void *eyePosition, float *rotation, float *offset)
 {
     if (eyePosition != 0)
     {
@@ -139,17 +141,17 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
     }
     if (rotation != 0)
     {
-        eyeRotation.x = ((float *)rotation)[0];
-        eyeRotation.y = ((float *)rotation)[1];
-        eyeRotation.z = ((float *)rotation)[2];
-        eyeRotation.w = ((float *)rotation)[3];
+        eyeRotation.x = rotation[0];
+        eyeRotation.y = rotation[1];
+        eyeRotation.z = rotation[2];
+        eyeRotation.w = rotation[3];
     }
     if (offset != 0)
     {
-        eyeOffsetRotation.x = ((float *)offset)[0];
-        eyeOffsetRotation.y = ((float *)offset)[1];
-        eyeOffsetRotation.z = ((float *)offset)[2];
-        eyeOffsetRotation.w = ((float *)offset)[3];
+        eyeOffsetRotation.x = offset[0];
+        eyeOffsetRotation.y = offset[1];
+        eyeOffsetRotation.z = offset[2];
+        eyeOffsetRotation.w = offset[3];
     }
     Quaternion product;
     Quaternion *p = Quaternion::Multiply(&product, eyeRotation, eyeOffsetRotation);
@@ -163,12 +165,12 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
 }
 
 // FUNCTION: 0x006CA100
-void LookAt::SetTargetPosition(unsigned char hasTarget, void *position)
+void LookAt::SetTargetPosition(unsigned char hasTarget, Math::Vector4f *position)
 {
     this->hasTarget = hasTarget;
     if (position != 0)
     {
-        targetPosition.v = static_cast<const Math::Vector4f *>(position)->v;
+        targetPosition.v = position->v;
     }
     dirty = 1;
 }
@@ -280,12 +282,12 @@ void LookAt::RecomputeTargetRotation()
 }
 
 // FUNCTION: 0x006CA450
-bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, Quaternion *outRot, Quaternion *outUp,
+bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Quaternion *outPos, Quaternion *outRot, Quaternion *outUp,
                                   AimInfo *aimInfo)
 {
     if (aimInfo != 0)
     {
-        const Math::Vector4f *position = static_cast<const Math::Vector4f *>(aimInfo->buffer);
+        const Math::Vector4f *position = aimInfo->buffer;
         if (position != 0)
         {
             *reinterpret_cast<__m128 *>(outPos) = position->v;
@@ -294,7 +296,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, 
     }
 
     GraphicsStructures::Object *object =
-        static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(model));
+        static_cast<GraphicsStructures::Object *>(model);
     if (object == 0)
     {
         return false;
@@ -304,23 +306,22 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, 
     bool eyeHook = false;
     if (aimInfo != 0)
     {
-        hook = static_cast<Graphics::IAnimatableNode *>(
-            static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook));
+        hook = static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook);
     }
     if (hook == 0)
     {
         Graphics::IBaseObject *baseObject = object;
-        hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(5));
+        hook = baseObject->FindCrustHookNode(5);
         if (hook != 0)
         {
             eyeHook = true;
         }
         else
         {
-            hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(6));
+            hook = baseObject->FindCrustHookNode(6);
             if (hook == 0)
             {
-                hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(1));
+                hook = baseObject->FindCrustHookNode(1);
             }
         }
     }
@@ -494,10 +495,10 @@ void LookAt::Apply(float dt, bool force)
 }
 
 // FUNCTION: 0x006CAAD0
-unsigned char LookAt::GetModelEyePlacementThiscall(void *a1, void *a2, void *a3, void *a4, void *a5)
+unsigned char LookAt::GetModelEyePlacementThiscall(Graphics::IBaseObject *a1, Quaternion *a2, Quaternion *a3, Quaternion *a4, LookAt::AimInfo *a5)
 {
-    int r = GetModelEyePlacement(this, a1, (Quaternion *)(a2), (Quaternion *)(a3), (Quaternion *)(a4),
-                                 (LookAt::AimInfo *)(a5));
+    int r = GetModelEyePlacement(this, a1, (a2), (a3), (a4),
+                                 (a5));
     return (unsigned char)r;
 }
 
@@ -553,7 +554,7 @@ void LookAt::ResetToNeutral()
 
 // From src/Animation/0x006CABF0_LookAt_GetObjectEyePlacement.cpp
 // FUNCTION: 0x006CABF0
-void LookAt::GetObjectEyePlacement(CCObject *object, float *outPos, float *outRot, float *outUp, void *aimInfo)
+void LookAt::GetObjectEyePlacement(CCObject *object, float *outPos, float *outRot, float *outUp, LookAt::AimInfo *aimInfo)
 {
     __declspec(align(16)) Vector3 v;
     if (GetModelEyePlacementThiscall(object->CCObject::GetCurrentModel(), outPos, outRot, outUp, aimInfo))

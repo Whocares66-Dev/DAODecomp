@@ -17,6 +17,6 @@ ResMan *Manager();                                            // 0x004C7990
 void GpuRimName(ECBase::ECString *name);                      // 0x004CC230
 bool IsGpuRimName(const ECBase::ECString *name);              // 0x004CC2F0
 ECBase::ECString GetFileExtension(ECBase::ECString *path);    // 0x004E6EE0
-unsigned char __stdcall ReloadModelInstances(void *resource); // 0x00602B70
+unsigned char __stdcall ReloadModelInstances(ECBase::ECString *resource); // 0x00602B70
 void ReloadChangedResources(bool flag);                       // 0x006031C0
 } // namespace ECResMan

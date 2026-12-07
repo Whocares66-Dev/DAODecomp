@@ -83,7 +83,7 @@ Messages::ClassInfo UpdateGameMessage::s_classInfo = {-1, 0};
 unsigned int UpdateGameMessage::GetType::s_guard;
 
 // FUNCTION: 0x004B24A0
-void *GUI::DialogBoxClosedMessage::GetType() const
+Messages::ClassInfo *GUI::DialogBoxClosedMessage::GetType() const
 {
     if ((GUI::DialogBoxClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -104,7 +104,7 @@ void GUI::DialogBoxClosedMessage::InitType()
 }
 
 // FUNCTION: 0x004B24F0
-void *RefreshBalanceAndEntitlementsMessage::GetType() const
+Messages::ClassInfo *RefreshBalanceAndEntitlementsMessage::GetType() const
 {
     if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
     {
@@ -127,7 +127,7 @@ void RefreshBalanceAndEntitlementsMessage::InitType()
 }
 
 // FUNCTION: 0x004B2540
-void *OpenTechnicalHelpMessage::GetType() const
+Messages::ClassInfo *OpenTechnicalHelpMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -153,7 +153,7 @@ BuyDownloadMessage::BuyDownloadMessage()
 }
 
 // FUNCTION: 0x004B25F0
-void *BuyDownloadMessage::GetType() const
+Messages::ClassInfo *BuyDownloadMessage::GetType() const
 {
     if ((BuyDownloadMessage::GetType::s_guard & 1) == 0)
     {
@@ -185,7 +185,7 @@ void BuyDownloadMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B26B0
-void *InstallContentMessage::GetType() const
+Messages::ClassInfo *InstallContentMessage::GetType() const
 {
     if ((InstallContentMessage::GetType::s_guard & 1) == 0)
     {
@@ -212,7 +212,7 @@ void InstallContentMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B2700
-void *DisplayInformationDialogMessage::GetType() const
+Messages::ClassInfo *DisplayInformationDialogMessage::GetType() const
 {
     if ((DisplayInformationDialogMessage::GetType::s_guard & 1) == 0)
     {
@@ -239,7 +239,7 @@ void DisplayInformationDialogMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B2750
-void *RetryDownloadOrInstallMessage::GetType() const
+Messages::ClassInfo *RetryDownloadOrInstallMessage::GetType() const
 {
     if ((RetryDownloadOrInstallMessage::GetType::s_guard & 1) == 0)
     {
@@ -266,7 +266,7 @@ void RetryDownloadOrInstallMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B27A0
-void *SetOfferSeenMessage::GetType() const
+Messages::ClassInfo *SetOfferSeenMessage::GetType() const
 {
     if ((SetOfferSeenMessage::GetType::s_guard & 1) == 0)
     {
@@ -293,7 +293,7 @@ void SetOfferSeenMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B27F0
-void *SetAddInSeenMessage::GetType() const
+Messages::ClassInfo *SetAddInSeenMessage::GetType() const
 {
     if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0)
     {
@@ -320,7 +320,7 @@ void SetAddInSeenMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x004B2840
-void *UpdateGameMessage::GetType() const
+Messages::ClassInfo *UpdateGameMessage::GetType() const
 {
     if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
     {

@@ -191,9 +191,9 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
 }
 
 // FUNCTION: 0x00848410
-void TexManager::TexturePool::ReleaseTexture(void *ptr)
+void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
 {
-    Graphics::TextureInternal *texture = static_cast<Graphics::TextureInternal *>(ptr);
+    Graphics::TextureInternal *texture = ptr;
     if (!g_texturePoolEnabled)
     {
         if (texture)
@@ -373,7 +373,7 @@ bool TexManager::TexturePool::Initialize(const ECBase::ECString &)
 }
 
 // FUNCTION: 0x00849980
-void *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format, int flags)
+Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format, int flags)
 {
     TextureShape shape;
     shape.a = width;

@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class CharGenAssignAbilityMessage : public Messages::GameMessage
 {
   public:
@@ -9,7 +10,7 @@ class CharGenAssignAbilityMessage : public Messages::GameMessage
         abilityId = 0;
         abilityType = 0;
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

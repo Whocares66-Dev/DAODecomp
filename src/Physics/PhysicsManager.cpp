@@ -497,9 +497,9 @@ bool Physics::PhysicsManager::CookConvexMesh(void *src, void *owner)
 }
 
 // FUNCTION: 0x008196F0
-bool Physics::PhysicsManager::CookClothMesh(void *src, void *owner)
+bool Physics::PhysicsManager::CookClothMesh(int *src, void *owner)
 {
-    int *s = static_cast<int *>(src);
+    int *s = src;
     NxClothMeshDesc d;
     d.numVertices = s[1];
     d.numTriangles = s[2];

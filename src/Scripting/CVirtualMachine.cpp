@@ -223,9 +223,9 @@ CVirtualMachineScript::CVirtualMachineScript()
 
 // From src/Scripting/0x00A2CF10_CVirtualMachineScript_ParseHeader.cpp
 // FUNCTION: 0x00A2CF10
-bool CVirtualMachineScript::ParseHeader(void *resource)
+bool CVirtualMachineScript::ParseHeader(Resources *resource)
 {
-    Resources *res = (Resources *)resource;
+    Resources *res = resource;
     int size;
     char *data;
     data = (char *)res->Data();
@@ -744,11 +744,11 @@ int CVirtualMachine::StackPushObject(int value)
 
 // From src/Scripting/0x00A2D9C0_CVirtualMachine_RunDebugSession.cpp
 // FUNCTION: 0x00A2D9C0
-void CVirtualMachine::RunDebugSession(void *programCounter)
+void CVirtualMachine::RunDebugSession(int *programCounter)
 {
     ScriptDebugger *dbg = new ScriptDebugger();
     dbg->owner = this;
-    dbg->programCounter = static_cast<int *>(programCounter);
+    dbg->programCounter = programCounter;
     if (dbg->ReturnZero() == (void *)1)
     {
         while (dbg->Poll() == 1)
@@ -1705,7 +1705,7 @@ static inline bool StopBeforeInstruction(int curPc, int *extra, int startLine, i
 }
 
 // FUNCTION: 0x00A301B0
-int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extra)
+int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, int *extra)
 {
     int startLine = 0;
     int startDepth = 0;
@@ -1715,7 +1715,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
         startDepth = returnDepth;
     }
 
-    const unsigned char *codeBytes = (const unsigned char *)code;
+    const unsigned char *codeBytes = code;
     for (;;)
     {
         if (StopBeforeInstruction(*pc, extra, startLine, startDepth, *this))
@@ -2149,13 +2149,13 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             }
             else if (subtype == 0x23)
             {
-                void *s2;
-                void *s1;
+                ECBase::ECString *s2;
+                ECBase::ECString *s1;
                 if (!StackPeekString(&s2, 0) || !StackPeekString(&s1, 1))
                 {
                     return Scripting::VMError::StackUnderflow;
                 }
-                ECBase::ECString res = *(ECBase::ECString *)s1 + *(ECBase::ECString *)s2;
+                ECBase::ECString res = *s1 + *s2;
                 StackPopCells(2);
                 StackPushString(&res);
                 *pc += 2;

@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include <new>
+namespace Messages { struct ClassInfo; }
 class ShowAllFloatiesMessage : public Messages::GameMessage
 {
   public:
@@ -13,7 +14,7 @@ class ShowAllFloatiesMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

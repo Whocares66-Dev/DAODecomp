@@ -9,8 +9,8 @@ class DerivedFunctionality
     virtual ~DerivedFunctionality()
     {
     } // slot 0, 0x00795970
-    DerivedFunctionality(void *stats, int linkIndex);
-    DerivedFunctionality(void *source, void *stats);
+    DerivedFunctionality(CreatureProperties *stats, int linkIndex);
+    DerivedFunctionality(DerivedFunctionality *source, CreatureProperties *stats);
     float Evaluate();
     static float __cdecl Formula_Zero(CreatureProperties *properties); // 0x0083A430 (folded Stub::ReturnZeroFloat)
     static float Formula_Attack(CreatureProperties *volatile properties);

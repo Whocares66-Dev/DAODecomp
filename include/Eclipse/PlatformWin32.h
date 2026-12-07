@@ -7,13 +7,16 @@
 #include "Eclipse/IPlatform.h"
 #include "WStringMap.h"
 #include "ECBase/ECString.h"
+struct HINSTANCE__;
+struct HICON__;
+struct HWND__;
 
 namespace Eclipse
 {
 class PlatformWin32 : public IPlatform
 {
   public:
-    PlatformWin32(void *hInstance, void *arg2, int nCmdShow); // 0x004168F0
+    PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int nCmdShow); // 0x004168F0
     virtual ~PlatformWin32();                                 // 0x004169B0
     virtual bool IsWindowActive()                             // 0x004169A0
     {
@@ -21,7 +24,7 @@ class PlatformWin32 : public IPlatform
     }
     virtual bool CreateMainWindow();  // 0x00416760
     virtual bool DestroyMainWindow(); // 0x00413A70
-    virtual void *vf10();
+    virtual HWND__ *vf10();
     virtual void CreateSplashScreen();                               // 0x00413EF0
     virtual bool PumpSplashScreenMessages();                         // 0x00413AA0
     virtual void DestroySplashScreen();                              // 0x00413B00
@@ -67,7 +70,7 @@ class PlatformWin32 : public IPlatform
     bool displayModePending;    // +0x60
     bool windowActive;          // +0x61
     WStringMap<void *> cursors; // +0x64
-    void *currentCursor;        // +0x90
+    HICON__ *currentCursor;        // +0x90
     int lastMouseX;             // +0x94
     int lastMouseY;             // +0x98
     bool cursorInside;          // +0x9C

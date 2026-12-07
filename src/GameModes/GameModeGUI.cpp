@@ -87,7 +87,7 @@ void GameModeGUI::SetFinished()
 
 // From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x00717BC0
-void *ExitToStartMenuMessage::GetType() const
+Messages::ClassInfo *ExitToStartMenuMessage::GetType() const
 {
     if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -104,7 +104,7 @@ void *ExitToStartMenuMessage::GetType() const
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00
-void *FindAbilityChainsMessage::GetType() const
+Messages::ClassInfo *FindAbilityChainsMessage::GetType() const
 {
     if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0)
     {
@@ -165,7 +165,7 @@ AreaTransitionMessage::AreaTransitionMessage()
 
 // From src/Messaging/0x00717DC0_AreaTransitionMessage_GetType.cpp
 // FUNCTION: 0x00717DC0
-void *AreaTransitionMessage::GetType() const
+Messages::ClassInfo *AreaTransitionMessage::GetType() const
 {
     if ((AreaTransitionMessage::GetType::s_guard & 1) == 0)
     {

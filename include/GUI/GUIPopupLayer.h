@@ -11,6 +11,7 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
+class PopupData;
 class IncomingMessage;
 namespace Messages
 {
@@ -32,7 +33,7 @@ class GUIPopupLayer : public GUI::GUIScene
     GUIPopupLayer(const GUIPopupLayer &other);   // 0x00709670
     GUIPopupLayer();                             // 0x00709C30
     void ResetPopup();                           // 0x00708C70
-    void SetPopupData(void *popupData);          // 0x00709280
+    void SetPopupData(PopupData *popupData);          // 0x00709280
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

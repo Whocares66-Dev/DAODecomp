@@ -26,7 +26,7 @@ static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int 
     pool.head->Initialize(pool.stride, pool.count);
 }
 
-static __forceinline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
+static __forceinline char *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned int stride)
 {
     if (!block->freeCount)
         return 0;
@@ -36,7 +36,7 @@ static __forceinline void *AllocateFromBlock(FxUnknown_00A08540 *block, unsigned
     return result;
 }
 
-static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
+static __forceinline char *AllocateFromPool(FxUnknown_00A084E0 &pool)
 {
     FxUnknown_00A08540 *p = pool.head;
     FxUnknown_00A08540 *last = 0;
@@ -157,7 +157,7 @@ void FUN_00A08590()
 }
 
 // FUNCTION: 0x00A085C0
-void __cdecl FxFree(void *p, unsigned size)
+void __cdecl FxFree(unsigned char *p, unsigned size)
 {
     if (p)
     {
@@ -179,14 +179,14 @@ void __cdecl FxFree(void *p, unsigned size)
             FxUnknown_00A08540 *node = pool->head;
             while (node)
             {
-                if ((unsigned char *)p >= node->data && (unsigned char *)p < node->data + span)
+                if (p >= node->data && p < node->data + span)
                     goto foundnode;
                 node = node->next;
             }
             node = 0;
         foundnode:
-            *(unsigned char *)p = node->first;
-            unsigned index = ((unsigned char *)p - node->data) / unit;
+            *p = node->first;
+            unsigned index = (p - node->data) / unit;
             ++node->freeCount;
             node->first = index;
             return;
@@ -243,7 +243,7 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 }
 
 // FUNCTION: 0x00A08AC0
-void *__cdecl FxAlloc(unsigned int size)
+char *__cdecl FxAlloc(unsigned int size)
 {
     if (gAllocationPolicy.useMemoryPools)
     {

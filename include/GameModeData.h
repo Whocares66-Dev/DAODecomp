@@ -1,4 +1,7 @@
 #pragma once
+class GameModeDialogData;
+class GameModePregameData;
+class GameModeCutsceneData;
 
 class GameModeData
 {
@@ -10,9 +13,9 @@ class GameModeData
     virtual ~GameModeData()
     {
     }
-    virtual int vf08();
-    virtual int vf0C();
+    virtual GameModeCutsceneData * vf08();
+    virtual GameModeDialogData * vf0C();
     virtual int vf10();
     virtual int vf14();
-    virtual int vf18();
+    virtual GameModePregameData * vf18();
 };

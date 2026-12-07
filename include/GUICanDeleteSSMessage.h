@@ -1,6 +1,7 @@
 #pragma once
 #include <new>
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class GUICanDeleteSSMessage : public Messages::Message
 {
   public:
@@ -14,7 +15,7 @@ class GUICanDeleteSSMessage : public Messages::Message
     }
     static void *Create();
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

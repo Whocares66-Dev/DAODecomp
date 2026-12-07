@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MeshChunk.h"
+namespace Math { class Sphere; }
 
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
@@ -51,12 +52,12 @@ GraphicsStructures::MeshChunk::~MeshChunk()
 
 // From src/Rendering/0x0057E590_GraphicsStructures_MeshChunk_SetBounds.cpp
 // FUNCTION: 0x0057E590
-void GraphicsStructures::MeshChunk::SetBounds(const void *sphere, const void *aabb)
+void GraphicsStructures::MeshChunk::SetBounds(const Math::Sphere *sphere, const Math::AABB *aabb)
 {
     hasBounds = true;
-    boundingSphere = *(const Math::Sphere *)sphere;
+    boundingSphere = *sphere;
     Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
-    const Math::AABB *source = static_cast<const Math::AABB *>(aabb);
+    const Math::AABB *source = aabb;
     box->Math::CollisionObject::operator=(*source);
     box->min.v = source->min.v;
     box->max.v = source->max.v;
@@ -77,11 +78,11 @@ void GraphicsStructures::MeshChunk::GetMemoryFootprint(int *size, int *extra)
 
 // From src/Rendering/0x0057E640_GraphicsStructures_MeshChunk_GetBounds.cpp
 // FUNCTION: 0x0057E640
-void GraphicsStructures::MeshChunk::GetBounds(void *outSphere, void *outBox)
+void GraphicsStructures::MeshChunk::GetBounds(Math::Sphere *outSphere, Math::AABB *outBox)
 {
-    ((Math::Sphere *)outSphere)->operator=(boundingSphere);
+    outSphere->operator=(boundingSphere);
     Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
-    Math::AABB *destination = static_cast<Math::AABB *>(outBox);
+    Math::AABB *destination = outBox;
     destination->Math::CollisionObject::operator=(*box);
     destination->min.v = box->min.v;
     destination->max.v = box->max.v;

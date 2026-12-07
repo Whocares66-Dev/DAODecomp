@@ -15,6 +15,7 @@ class MemoryFootprintTally;
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include <string>
+namespace Graphics { class MaterialTechnique; }
 namespace ECBase
 {
 class ECString;
@@ -179,7 +180,7 @@ class MaterialObjectInstance : public IMemoryFootprint
                       unsigned int index); // 0x004F4AC0 (pass: PreparePassBlock's and Apply's)
     void SetTextureParameter(const ECBase::ECString &name,
                              const ECBase::ECString &resourceName); // 0x004F5CE0
-    void *ResolveShader();                                          // 0x0046F6D0 (ecx only: follows inst44 to the last
+    Graphics::MaterialTechnique *ResolveShader();                                          // 0x0046F6D0 (ecx only: follows inst44 to the last
                                                                     // instance, then its technique)
     void SetTextureParameterFromHandle(const ECBase::ECString *,
                                        Multithreading::SynchSafePointer<Texture> *);              // 0x004F5D80 (a SynchSafePointer*)

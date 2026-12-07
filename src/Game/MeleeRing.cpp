@@ -118,9 +118,9 @@ void MeleeRing::ValidateCountIndex()
 
 // From src/Game/0x007CAD20_MeleeRing_WrapAngle.cpp
 // FUNCTION: 0x007CAD20
-void MeleeRing::WrapAngle(void *degrees)
+void MeleeRing::WrapAngle(float *degrees)
 {
-    *(float *)degrees = Angle::Wrap(*(float *)degrees, 0.0f, 360.0f);
+    *degrees = Angle::Wrap(*degrees, 0.0f, 360.0f);
 }
 
 // From src/Game/0x007CAD50_MeleeRing_ArcLength.cpp
@@ -564,7 +564,7 @@ void MeleeRing::BuildPlaces()
 
 // From src/Game/0x007CB620_MeleeRing_PlaceMiddle.cpp
 // FUNCTION: 0x007CB620
-void *MeleeRing::PlaceMiddle(void *param_1, unsigned int *param_2)
+void *MeleeRing::PlaceMiddle(float *param_1, unsigned int *param_2)
 {
     Math::Vector4f a, b, r;
     Math::Vector4f **pp;
@@ -613,20 +613,20 @@ bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 
 // From src/Game/0x007CB790_MeleeRing_PlaceCoveredByCircle.cpp
 // FUNCTION: 0x007CB790
-bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, void *circle, float radius)
+bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius)
 {
     __declspec(align(16)) Math::Vector4f a, b;
     (*(idx[0] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &((Math::Vector4f **)corners.data)[idx[0]]))
         ->Add(&a, (const Math::Vector4f *)this);
     (*(idx[1] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &((Math::Vector4f **)corners.data)[idx[1]]))
         ->Add(&b, (const Math::Vector4f *)this);
-    if (Geometry::SegmentMeetsCircle((const Math::Vector4f *)this, &a, (const Math::Vector4f *)circle, radius))
+    if (Geometry::SegmentMeetsCircle((const Math::Vector4f *)this, &a, circle, radius))
         return true;
-    if (Geometry::SegmentMeetsCircle(&a, &b, (const Math::Vector4f *)circle, radius))
+    if (Geometry::SegmentMeetsCircle(&a, &b, circle, radius))
         return true;
-    if (Geometry::SegmentMeetsCircle(&b, (const Math::Vector4f *)this, (const Math::Vector4f *)circle, radius))
+    if (Geometry::SegmentMeetsCircle(&b, (const Math::Vector4f *)this, circle, radius))
         return true;
-    return Geometry::PointInTriangle((Math::Vector4f *)circle, (Math::Vector4f *)this, &a, &b) ? true : false;
+    return Geometry::PointInTriangle(circle, (Math::Vector4f *)this, &a, &b) ? true : false;
 }
 
 // From src/Game/0x007CB870_MeleeRing_MarkClaimMargin.cpp
@@ -1059,7 +1059,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
 
 // From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
 // FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void *area, void *position, float space,
+unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, void *area, Math::Vector4f *position, float space,
                                        float offset, unsigned char claim)
 {
     if (claim != 0)
@@ -1068,13 +1068,13 @@ unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void 
     }
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
+    BuildEdgeDistanceKeys(&keys, position);
     std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
         MeleeRing *ring = Slot(e->first);
-        if (ring->Claim((Math::Vector4f *)out, attackerId, (unsigned int)area, (const Math::Vector4f *)position, space,
+        if (ring->Claim(out, attackerId, (unsigned int)area, position, space,
                         offset, *(bool *)&claim))
         {
             return 1;
@@ -1085,10 +1085,10 @@ unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void 
 
 // From src/Game/0x007CC6E0_MeleeRings_GetBodiesInArc.cpp
 // FUNCTION: 0x007CC6E0
-void MeleeRings::GetBodiesInArc(void *out, float start, float end, unsigned ringIndex)
+void MeleeRings::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float start, float end, unsigned ringIndex)
 {
     if (rings.InlineSize() > ringIndex)
-        Slot(ringIndex)->GetBodiesInArc((ECBase::ECDynArray<unsigned int> *)out, start, end);
+        Slot(ringIndex)->GetBodiesInArc(out, start, end);
 }
 
 // From src/Game/0x007CC730_MeleeRing_PlacesCoveredBy.cpp

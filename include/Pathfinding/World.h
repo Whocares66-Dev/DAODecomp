@@ -25,23 +25,23 @@ class World
     static void DestroyInstance();
     bool AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7);
     bool RemoveAreaGrid(int a0);
-    bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
-    bool CanWalkStraightInArea(int areaId, void *from, void *to, int flagA, int flagB);
-    int StepPath(void *start, void *goal, unsigned int params, Path **pathPtr, float timeLimit);
+    bool CanWalkStraight(void *location, float *goal, int flagA, int flagB);
+    bool CanWalkStraightInArea(int areaId, float *from, float *to, int flagA, int flagB);
+    int StepPath(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit);
     float GetClearance(int *areaId);
-    bool GetCellData(void *location, void *soundOut, void *lightSubsetOut);
+    bool GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut);
     // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the
     // other callers are not): this typed form of the same function
     __declspec(noalias) bool GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut);
     int GetStampRecordSize(int areaId, float radius);
     float GetCellSize(int areaId);
-    void StampCreature(bool lift, void *position, float radius, unsigned char ghost, unsigned char soft, void *record);
-    void StampPatch(int a1, unsigned int areaId, void *position, void *facing, Grid *extra, int mode);
-    void StampPlaceablePatch(int a1, int areaId, void *position, void *orientation, void *patch, int mode);
+    void StampCreature(bool lift, float *position, float radius, unsigned char ghost, unsigned char soft, unsigned char *record);
+    void StampPatch(int a1, unsigned int areaId, float *position, Vector3 *facing, Grid *extra, int mode);
+    void StampPlaceablePatch(int a1, int areaId, float *position, Vector3 *orientation, void *patch, int mode);
     bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, float *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, const float *position);
-    int Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
+    int Step(float *start, float *goal, unsigned int params, void **pathPtr, float timeLimit);
     union {
         AreaGridMap *areaGrids;
         AreaGridMap *p;

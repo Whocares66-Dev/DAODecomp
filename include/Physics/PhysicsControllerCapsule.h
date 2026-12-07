@@ -133,9 +133,9 @@ class ControllerUserSlot
 {
   public:
     int unk00;
-    void *userObject;
-    void SetUserObject(void *obj); // 0x00837BF0 (folded Stub::SetDword_0x4)
-    void *GetUserObject();         // 0x00A222A0 (folded Stub::GetDword_0x4)
+    Graphics::IMemoryFootprint *userObject;
+    void SetUserObject(Graphics::IMemoryFootprint *obj); // 0x00837BF0 (folded Stub::SetDword_0x4)
+    Graphics::IMemoryFootprint *GetUserObject();         // 0x00A222A0 (folded Stub::GetDword_0x4)
 };
 class Holder
 {
@@ -223,8 +223,8 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     virtual bool IsCollidingDown();  // new slot 14, folded with PhysicsControllerBox::IsCollidingDown (0x00838210)
     virtual bool IsCollidingSides(); // new slot 15, matched, 0x00838220
     virtual bool IsCollidingUp();    // new slot 16, matched, 0x00838230
-    virtual void SetUserObject(void *userObject);              // new slot 17, matched, 0x00837FB0
-    virtual void *GetUserObject();                             // new slot 18, matched, 0x00838010
+    virtual void SetUserObject(Graphics::IMemoryFootprint *userObject);              // new slot 17, matched, 0x00837FB0
+    virtual Graphics::IMemoryFootprint *GetUserObject();                             // new slot 18, matched, 0x00838010
     virtual void SetTrigger(int trigger);                      // new slot 19, matched, 0x008385F0
     virtual void SetActorUserData(void *userData);             // new slot 20, matched, 0x00838070
     virtual void SetActorGroup(int group);                     // new slot 21, matched, 0x008380C0

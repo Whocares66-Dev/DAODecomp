@@ -50,49 +50,49 @@ class IAnimatable
                                       animationTree) = 0;   // slot  6, 0x0054D230 (by value, ret 8: tests its
                                                             // target, Get, CreateInstance)
     virtual bool RemoveAnimationTree(const void *name) = 0; // slot  7, 0x0054D320
-    virtual bool PlayAnimationNode(void *treeName, void *nodeName, float speed,
+    virtual bool PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                    float startTime) = 0; // slot  8, 0x005486C0
-    virtual bool StopAnimationNode(const void *treeName,
+    virtual bool StopAnimationNode(const ECBase::ECString *treeName,
                                    const ECBase::ECString &nodeName) = 0; // slot  9, 0x00546EB0
-    virtual bool SetAnimationNodeSpeed(const void *treeName, const void *nodeName,
+    virtual bool SetAnimationNodeSpeed(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                        float speed) = 0;                   // slot 10, 0x00546F00
     virtual void SetAnimationScale(float scale) = 0;                       // slot 11, 0x00542680
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale) = 0; // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector() = 0;                            // slot 13, 0x0054F7E0
-    virtual bool SeekAnimationNode(const void *treeName, const void *nodeName, float time,
+    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const void *nodeName, float time,
                                    int flag) = 0; // slot 14, 0x00546F40
-    virtual float GetAnimationNodeTime(const void *treeName,
-                                       const void *nodeName) = 0; // slot 15, 0x00546F90
+    virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
+                                       const ECBase::ECString *nodeName) = 0; // slot 15, 0x00546F90
     virtual bool PlayAnimationNodes(ECBase::ECString *treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
                                     float speed,
                                     float startTime) = 0; // slot 16, 0x00548730 (ret 0x10)
-    virtual bool StopAnimationNodes(const void *treeName,
+    virtual bool StopAnimationNodes(const ECBase::ECString *treeName,
                                     const ECBase::ECDynArray<ECBase::ECString> *nodeNames) = 0; // slot 17, 0x00546FD0
-    virtual bool SetAnimationNodeWeight(const void *treeName, const ECBase::ECString &nodeName, float weight,
+    virtual bool SetAnimationNodeWeight(const ECBase::ECString *treeName, const ECBase::ECString &nodeName, float weight,
                                         float second) = 0; // slot 18, 0x00547090
-    virtual bool SetAnimationNodeWeightEased(const void *treeName, const void *nodeName, float weight,
+    virtual bool SetAnimationNodeWeightEased(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float weight,
                                              float second) = 0; // slot 19, 0x005470E0
-    virtual bool SetAnimationNodeWeightCurve(const void *treeName, const void *nodeName, unsigned int a,
+    virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float * a,
                                              unsigned int b) = 0; // slot 20, 0x00547130
-    virtual float GetAnimationNodeWeight(const void *treeName,
+    virtual float GetAnimationNodeWeight(const ECBase::ECString *treeName,
                                          const ECBase::ECString &nodeName) = 0; // slot 21, 0x005471C0
-    virtual bool SetAnimationNodeNotifyTime(const void *treeName, const void *nodeName,
+    virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                             float time) = 0; // slot 22, 0x00547170
-    virtual void *GetAnimationNodeClipName(void *treeName,
-                                           void *nodeName) = 0; // slot 23, 0x00549D80
+    virtual wchar_t *GetAnimationNodeClipName(ECBase::ECString *treeName,
+                                           ECBase::ECString *nodeName) = 0; // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees() = 0;                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t,
                              unsigned int phase) = 0; // slot 25, 0x00546B90
-    virtual void *slot26() = 0;                       // slot 26, 0x0052AE60 (rootNode)
+    virtual GraphicsStructures::ObjectNode *slot26() = 0;                       // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(ECBase::ECString *name,
-                                const void *param) = 0; // slot 27, 0x00547210
-    virtual bool IsAnimationNodeAdditive(const void *clipName,
-                                         const void *treeName) = 0; // slot 28, 0x005472E0
-    virtual bool IsAnimationNodeOverride(const void *clipName,
-                                         const void *treeName) = 0; // slot 29, 0x005473C0
+                                const ECBase::ECString *param) = 0; // slot 27, 0x00547210
+    virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
+                                         const ECBase::ECString *treeName) = 0; // slot 28, 0x005472E0
+    virtual bool IsAnimationNodeOverride(const ECBase::ECString *clipName,
+                                         const ECBase::ECString *treeName) = 0; // slot 29, 0x005473C0
     virtual unsigned char IsAnimationNodeLooping(
-        const void *clipName,
-        const void *treeName) = 0;     // slot 30, 0x005474A0 (not bool:
+        const ECBase::ECString *clipName,
+        const ECBase::ECString *treeName) = 0;     // slot 30, 0x005474A0 (not bool:
                                        // AnimBase::IsAnimationLooping 0x00A5E99C
                                        // tests al and setne; it returns a byte local)
     virtual unsigned int slot31() = 0; // slot 31, 0x004431A0 (unk30)

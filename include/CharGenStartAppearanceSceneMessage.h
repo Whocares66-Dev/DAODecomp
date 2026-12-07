@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
 {
@@ -10,7 +11,7 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
         skipDefaultAppearance = 0;
     }
     static void *Create(void);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     struct GetType
     {
         static int s_guard;

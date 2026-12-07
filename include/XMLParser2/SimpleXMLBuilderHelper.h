@@ -19,7 +19,7 @@ class SimpleXMLBuilderHelper
   public:
     virtual ~SimpleXMLBuilderHelper(); // slot 0, 0x008521B0
 
-    SimpleXMLBuilderHelper(void *name, bool fromResources);
+    SimpleXMLBuilderHelper(ECBase::ECString *name, bool fromResources);
     void *xmlFileBuffer;
     Resources xmlResource;
     IXMLParser *xmlParser;

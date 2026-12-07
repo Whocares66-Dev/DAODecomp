@@ -109,7 +109,7 @@ bool GUI::GUISystem::MouseOverInterface()
 
 // From src/GUI/0x005239D0_GUI_GUISystem_DisplayStatusMessage.cpp
 // FUNCTION: 0x005239D0
-void GUI::GUISystem::DisplayStatusMessage(void *text, unsigned int colour)
+void GUI::GUISystem::DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)
 {
     FloatyLayer::Get()->DisplayStatusMessage(text, colour);
 }
@@ -132,7 +132,7 @@ bool GUI::GUISystem::Shutdown()
 
 // From src/GUI/0x00523A40_GUI_GUISystem_PlaySound.cpp
 // FUNCTION: 0x00523A40
-void GUI::GUISystem::PlaySound(void *eventName)
+void GUI::GUISystem::PlaySound(ECBase::ECString *eventName)
 {
     GUIManager::Get()->PlaySound(eventName);
 }
@@ -237,12 +237,12 @@ void GUI::GUISystem::HideScreen(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x00523DD0
-bool GUI::GUISystem::Initialize(void *arg)
+bool GUI::GUISystem::Initialize(ECBase::ECString *arg)
 {
     Messages::MessageReceiver::RegisterMessageHandlers();
     RegisterClass();
     scaleformManager = new ScaleformManager();
-    scaleformManager->Initialize(*static_cast<const ECBase::ECString *>(arg));
+    scaleformManager->Initialize(*arg);
     SmartData::TokenManager::Get()->RegisterToken(s_name, this);
     return GUIManager::Get()->Initialize();
 }

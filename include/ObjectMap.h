@@ -4,12 +4,13 @@
 // pointer keys); size 0x14 from the exe (structs.csv).
 #include <map>
 #include <stddef.h>
+class CCObject;
 class FloatyRef;
 
 class ObjectMap
 {
   public:
-    void EraseAllWithValue(void *owner); // 0x0063DD70
+    void EraseAllWithValue(CCObject *owner); // 0x0063DD70
 
     std::map<unsigned int *, FloatyRef *> m_map; // +0x0
     unsigned int *m_defaultKey;                  // +0xC

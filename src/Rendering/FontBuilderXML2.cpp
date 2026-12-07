@@ -105,7 +105,7 @@ GraphicsStructures::FontBuilderXML2::~FontBuilderXML2()
 // From
 // src/Rendering/0x0055D450_GraphicsStructures_FontBuilderXML2_FontBuilderXML2.cpp
 // FUNCTION: 0x0055D450
-GraphicsStructures::FontBuilderXML2::FontBuilderXML2(void *parserFactory, void *sink)
+GraphicsStructures::FontBuilderXML2::FontBuilderXML2(ParserFactory *parserFactory, void *sink)
     : font(static_cast<Font *>(sink)), items(0)
 {
     resultReady = false;
@@ -113,7 +113,7 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(void *parserFactory, void *
     characterCount = 0;
     characterCapacity = 0;
     insideMeta = false;
-    parser = ((ParserFactory *)parserFactory)->Create();
+    parser = parserFactory->Create();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
     XML_SetElementHandler(parser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,

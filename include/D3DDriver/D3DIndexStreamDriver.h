@@ -18,7 +18,7 @@ class IndexRenderStream : public RenderStream
     virtual void Unlock() = 0;
     virtual unsigned int GetSizeInBytes() = 0;
     virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0;
-    virtual void *GetShadowCopy() = 0;
+    virtual char *GetShadowCopy() = 0;
     virtual D3DFORMAT GetIndexFormat() = 0;
     virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer() = 0;
 };

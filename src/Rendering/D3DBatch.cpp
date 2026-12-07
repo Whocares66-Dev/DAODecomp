@@ -12,6 +12,7 @@
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
+namespace Graphics { class IndexRenderStream; }
 
 namespace D3DDriver
 {
@@ -106,7 +107,7 @@ void D3DDriver::D3DBatch::CollectResourceFootprint(Graphics::MemoryFootprintTall
 // From src/Rendering/0x00870B50_D3DDriver_D3DBatch_BindVertexStreams.cpp
 // FUNCTION: 0x00870B50
 void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset,
-                                            unsigned int single, unsigned int unused)
+                                            unsigned int single, Graphics::IndexRenderStream * unused)
 {
     const VertexStreamBinding *binding = (const VertexStreamBinding *)single;
     if (binding != 0)
@@ -149,7 +150,7 @@ void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *cache, const VertexS
 }
 
 // FUNCTION: 0x00870D40
-void D3DDriver::D3DBatch::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4, unsigned a5)
+void D3DDriver::D3DBatch::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4, Graphics::IndexRenderStream * a5)
 {
     BindVertexStreams(cache, a2, a3, a4, a5);
     vertexDeclaration->Bind(cache);
@@ -159,7 +160,7 @@ void D3DDriver::D3DBatch::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, u
 // From src/Rendering/0x00870D90_D3DDriver_D3DBatch_DrawRange.cpp
 // FUNCTION: 0x00870D90
 void D3DDriver::D3DBatch::DrawRange(D3DStateCache *cache, unsigned startVertex, unsigned primitiveCount,
-                                    unsigned instances, unsigned offset, unsigned single, unsigned unused)
+                                    unsigned instances, unsigned offset, unsigned single, Graphics::IndexRenderStream * unused)
 {
     BindVertexStreams(cache, instances, offset, single, unused);
     vertexDeclaration->Bind(cache);
@@ -168,10 +169,10 @@ void D3DDriver::D3DBatch::DrawRange(D3DStateCache *cache, unsigned startVertex, 
 
 // From src/Rendering/0x00870DE0_D3DDriver_D3DBatchIndex_Draw.cpp
 // FUNCTION: 0x00870DE0
-void D3DDriver::D3DBatchIndex::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4, unsigned a5)
+void D3DDriver::D3DBatchIndex::Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4, Graphics::IndexRenderStream * a5)
 {
     bool force = false;
-    Graphics::IndexRenderStream *stream = (Graphics::IndexRenderStream *)a5;
+    Graphics::IndexRenderStream *stream = a5;
     D3DBatch::BindVertexStreams(cache, a2, a3, a4, a5);
     if (stream)
         cache->SetIndices(stream->GetD3DIndexBuffer(), false);
@@ -189,7 +190,7 @@ void D3DDriver::D3DBatchIndex::DrawRange(D3DStateCache *cache, int baseVertexInd
                                          int startIndex, int primCount, int instances, int offset, int single,
                                          Graphics::IndexRenderStream *indexStreamOverride)
 {
-    BindVertexStreams(cache, instances, offset, single, (unsigned)indexStreamOverride);
+    BindVertexStreams(cache, instances, offset, single, indexStreamOverride);
     if (indexStreamOverride)
         cache->SetIndices(indexStreamOverride->GetD3DIndexBuffer(), false);
     else
@@ -310,7 +311,7 @@ int Graphics::Batch::GetResourceContext()
     return 0;
 }
 
-void Graphics::Batch::SetIndexStream(void *)
+void Graphics::Batch::SetIndexStream(Graphics::IndexRenderStream *)
 {
 }
 

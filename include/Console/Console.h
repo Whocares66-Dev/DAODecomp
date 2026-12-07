@@ -11,6 +11,8 @@
 #include "WStringMap.h"
 #include "Map.h"
 #include "Input/InputNameTable.h" // Online::TextTable (0x2C bytes)
+namespace Graphics { class IFont; }
+namespace Renderer { class RenderContext; }
 
 namespace Console
 {
@@ -42,7 +44,7 @@ class Console : public IConsole
     virtual const ECBase::ECString &ExecuteStream(WideStringStream *stream,
                                                   bool quiet); // 0x00840DB0
     virtual void NavigateHistory(bool previous);               // 0x00841B20
-    virtual void *GetMatchingNames(void *prefix);              // 0x00843AF0
+    virtual void *GetMatchingNames(ECBase::ECString *prefix);              // 0x00843AF0
     virtual int GetLineHeight();                               // 0x00840D40
     virtual void SetViewportHeight(int height);                // 0x00840D60
     virtual void SetDisabled(bool disabled);                   // 0x00840D70
@@ -51,8 +53,8 @@ class Console : public IConsole
     virtual int PrintAt(ECBase::ECString *text, int row, int fromBottom,
                         float seconds);    // 0x008431A0
     virtual void vfunction14(int value);   // 0x00844120
-    virtual void SetFont(void *font);      // 0x00840D30
-    virtual void SetField_0x7C(int value); // 0x00840D20
+    virtual void SetFont(Graphics::IFont *font);      // 0x00840D30
+    virtual void SetField_0x7C(Renderer::RenderContext * value); // 0x00840D20
     virtual void RemoveMessage(int id);    // 0x00841BF0
 
     Console();          // 0x00843F90
@@ -67,7 +69,7 @@ class Console : public IConsole
     void ExpireStrings();                                                       // 0x008435F0
     void ExtendToCommonPrefix();                                                // 0x00841480
     void FindMatchingFunctions(ECBase::ECString *prefix);                       // 0x00843A00
-    static void *Get();                                                         // 0x008445D0
+    static Console::Console *Get();                                                         // 0x008445D0
     void GetLineScreenPosition(int *outX, int *outY, int mode, int index,
                                float x);                  // 0x00840C20
     bool IsNotTraceCommand(const ECBase::ECString &text); // 0x00840FB0
@@ -94,8 +96,8 @@ class Console : public IConsole
     Map<int, void *> treeB;            // +0x44
     ECBase::ECDynArray<ConsoleString *> messages;
     ECBase::ECDynArray<MessagePosition *> messagePositions;
-    void *font;
-    int unk7C;
+    Graphics::IFont *font;
+    Renderer::RenderContext * unk7C;
     Online::TextTable keyBindingTable;
     ECBase::ECDynArray<ECBase::ECString> queuedLines;
     ECBase::ECDynArray<ECBase::ECString> history;

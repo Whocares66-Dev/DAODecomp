@@ -21,7 +21,7 @@ namespace Cutscene
 class Actor::ActionJumpToCamera : public Actor::Action
 {
   public:
-    ActionJumpToCamera(Gff4::StructReader *reader, void *actor); // 0x007DC450
+    ActionJumpToCamera(Gff4::StructReader *reader, EC::Cutscene::Actor *actor); // 0x007DC450
     virtual void Update(float dt, float tLocal);   // slot 1, 0x007DF2F0
     void ApplyLookAtHeight(ECBase::ECString &primaryPlace, ECBase::ECDynArray<ECBase::ECString> &secondaryPlaces,
                            int *lookingAtType); // 0x007DE060

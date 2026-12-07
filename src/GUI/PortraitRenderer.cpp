@@ -355,9 +355,9 @@ PortraitRenderer::~PortraitRenderer()
 }
 
 // FUNCTION: 0x007F3D80
-PortraitRenderer::PortraitRenderer(void *owner)
+PortraitRenderer::PortraitRenderer(CCCreature *owner)
     : targetTexture(0), viewport(0), camera(0), lightRig(0), lightProbe(0), scene(0), renderer(0), creature(-1, 0, 1),
-      sourceCreature(static_cast<CCCreature *>(owner)), setUp(0), cameraRow(1)
+      sourceCreature(owner), setUp(0), cameraRow(1)
 {
     ReadPortraitRow();
 }

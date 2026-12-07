@@ -9,6 +9,7 @@ class MemoryFootprintTally;
 // A slot marked "signature not settled" has a placeholder signature until its
 // function is decompiled.
 #include "Graphics/IMemoryFootprint.h"
+namespace Graphics { class IAnimatableNode; }
 
 struct Vector3;
 namespace Math
@@ -52,8 +53,8 @@ class IRenderableNode;
 class IBaseObject : public IMemoryFootprint
 {
   public:
-    virtual void *slot02() = 0;             // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
-    virtual const void *GetModelName() = 0; // slot  3, 0x00542FC0
+    virtual ECBase::ECString *slot02() = 0;             // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
+    virtual const ECBase::ECString *GetModelName() = 0; // slot  3, 0x00542FC0
     virtual void SetPlace(const Math::Vector4f *place) = 0;            // slot  4, 0x00543470
     virtual void SetPlaceXYZ(const float *xyz) = 0;                    // slot  5, 0x00543590
     virtual void SetPlaceTeleport(const Math::Vector4f *place) = 0;    // slot  6, 0x00547940
@@ -61,7 +62,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetTextureVariant(ECBase::ECString *variantName) = 0; // slot  8, 0x005459E0
     virtual bool GetTexturedMeshNames(wchar_t *out,
                                       unsigned int capacity) = 0; // slot  9, 0x00547AE0
-    virtual void SetLightmapOnMeshNodes(void *textures, const Math::VectorUA4f *offsetScale,
+    virtual void SetLightmapOnMeshNodes(wchar_t *textures, const Math::VectorUA4f *offsetScale,
                                         const wchar_t *meshName) = 0; // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(
         ECBase::ECDynArray<GraphicsStructures::LightmapRecord> *records) = 0; // slot 11, 0x00548860
@@ -99,7 +100,7 @@ class IBaseObject : public IMemoryFootprint
     virtual GraphicsStructures::ObjectNodeCrust *FindCrustHookNodeByName(
         int hookId,
         const ECBase::ECString &name) = 0;                // slot 30, 0x00547D60
-    virtual void *FindCrustHookNode(int hookId) = 0;      // slot 31, 0x00547D20
+    virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId) = 0;      // slot 31, 0x00547D20
     virtual bool slot32() = 0;                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
     virtual unsigned char slot33() = 0;                   // slot 33, 0x0054F820 (flag279 of Object)
     virtual bool HasTriggerSubObject() = 0;               // slot 34, 0x00542950
@@ -121,7 +122,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void *GetBoundsBoxInterface() = 0; // slot 46, 0x0054F860
     virtual bool GetWorldBoundingSphere(Math::Vector4f *center,
                                         float *radius) = 0; // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)
-    virtual void *CreateCopy(void *arg) = 0;                // slot 48, 0x0054FE20
+    virtual void *CreateCopy(ECBase::ECString *arg) = 0;                // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morphPointer,
                           bool highLod) = 0; // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void *morphName,
@@ -132,26 +133,26 @@ class IBaseObject : public IMemoryFootprint
     virtual int BindEmittersToPhysics(IBaseObject *object) = 0; // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                 // passes the attached object as IBaseObject, with
                                                                 // the null-checked conversion)
-    virtual void UnbindEmittersFromPhysics(void *effectInterface) = 0; // slot 54, 0x0054E0C0
-    virtual bool AttachEffectObject(void *effectObject) = 0;           // slot 55, 0x00543BD0
-    virtual void DetachEffectObject(void *effectObject) = 0;           // slot 56, 0x00543CC0
+    virtual void UnbindEmittersFromPhysics(GraphicsStructures::Object *effectInterface) = 0; // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(Graphics::IBaseObject *effectObject) = 0;           // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(Graphics::IBaseObject *effectObject) = 0;           // slot 56, 0x00543CC0
     virtual void ReleaseDependents() = 0;                              // slot 57, 0x00549690
     virtual void RebindDependents() = 0;                               // slot 58, 0x00549740
-    virtual bool AttachToObjectNodeByHandle(unsigned int handle,
+    virtual bool AttachToObjectNodeByHandle(ECBase::ECString * handle,
                                             const ECBase::ECString *nodeName) = 0; // slot 59, 0x005427B0
     virtual bool AttachToObjectNode(GraphicsStructures::Object *targetObject,
                                     GraphicsStructures::ObjectNode *targetNode, const ECBase::ECString *nodeName,
                                     const Math::VectorUA4f *offsetTranslation,
                                     const Math::VectorUA4f *offsetRotation) = 0; // slot 60, 0x0054D860 (ret 0x14)
-    virtual bool DetachFromObjectNodeByHandle(unsigned int handle,
-                                              const void *nodeName) = 0;   // slot 61, 0x00542810
+    virtual bool DetachFromObjectNodeByHandle(ECBase::ECString * handle,
+                                              const ECBase::ECString *nodeName) = 0;   // slot 61, 0x00542810
     virtual bool DetachFromNode(GraphicsStructures::ObjectNode *node) = 0; // slot 62, 0x0054A1A0
     virtual void BakeStatic() = 0;                                         // slot 63, 0x00545E30
     virtual void TriggerEmitterBurst(const wchar_t *name) = 0;             // slot 64, 0x00549800
     // MSVC places overloaded virtuals in reverse declaration order: the handle
     // form (slot 66) is declared first.
     virtual bool AttachEmitterTargetToObjectNode(
-        const ECBase::ECString *emitterNodeName, unsigned int targetHandle,
+        const ECBase::ECString *emitterNodeName, ECBase::ECString * targetHandle,
         const ECBase::ECString *targetNodeName) = 0; // slot 66, 0x00542860 (ret 0xC; the object by
                                                      // handle through GraphicsStructuresManager slot 20;
                                                      // parameter 3 INFERRED)
@@ -171,7 +172,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetClothSimulationEnabled(bool enabled) = 0;                               // slot 77, 0x00543E10
     virtual void SetUserParametersOnNodes(void *parameters) = 0;                            // slot 78, 0x005462F0
     virtual void OnObjectAttached(Graphics::IBaseObject *childInterface) = 0;               // slot 79, 0x00549970
-    virtual void RemoveRemoteMaterial(void *material) = 0;                                  // slot 80, 0x00546490
+    virtual void RemoveRemoteMaterial(Graphics::IBaseObject *material) = 0;                                  // slot 80, 0x00546490
     virtual bool HasRemoteMaterial() = 0;                                                   // slot 81, 0x0054F880
     virtual void SetEnvModelCutAwayOverride(bool override) = 0;                             // slot 82, 0x00546650
     virtual void CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString> *outNames) = 0; // slot 83, 0x0054C170

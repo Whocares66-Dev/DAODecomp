@@ -11,6 +11,7 @@
 #include "CResRef.h"
 #include "CreatureProperties.h"
 #include "StringMap.h"
+class AbilityInstance;
 
 #ifdef GetClassName
 #undef GetClassName // winuser.h macro: would rename CCCreatureStats::GetClassName to GetClassNameA/W
@@ -43,7 +44,7 @@ class CCCreatureStats : public SmartData::SmartObject
     void ApplyItemStats(CCItem *item, float scale);         // 0x0071B3C0
     void ApplyPassive(unsigned int ability, int condition,
                       bool apply);                     // 0x0071B600
-    static unsigned int BuildCPS1Template(void *file); // 0x0062D6D0
+    static unsigned int BuildCPS1Template(Gff4::RootedFile *file); // 0x0062D6D0
     int CanUseAbility(unsigned int ability, int *out,
                       std::wstring *name); // 0x0071CE90
     void CheckModalAbilities(char autoCancel, unsigned int ability,
@@ -69,13 +70,13 @@ class CCCreatureStats : public SmartData::SmartObject
                                            int conditions); // 0x0071DD10
     int ForScript_GetQuickslot(int key);                    // 0x0071C620
     float ForScript_GetRemainingCooldown(unsigned int a,
-                                         unsigned int b); // 0x0071CE60
+                                         ECBase::ECString * b); // 0x0071CE60
     void ForScript_SetAutoLevelUp(int value);             // 0x00719B10
-    void *GetAbilityGuiInfo(int ability, int flag);       // 0x00719A70
+    AbilityInstance *GetAbilityGuiInfo(int ability, int flag);       // 0x00719A70
     bool GetAbilityList(AbilityList *out, unsigned int type,
                         int onlyCooling);    // 0x0071D920
-    void *GetAbilityVector(int abilityType); // 0x007199D0
-    void *GetAbilityList(int abilityType);   // 0x007199F0
+    ECBase::ECDynArray<unsigned int> *GetAbilityVector(int abilityType); // 0x007199D0
+    ECBase::ECDynArray<unsigned int> *GetAbilityList(int abilityType);   // 0x007199F0
     unsigned int GetAutoLevelUp();           // 0x0071A1F0
     int GetBackground();                     // 0x0071AFB0
     int GetClass();                          // 0x0071B010
@@ -83,19 +84,19 @@ class CCCreatureStats : public SmartData::SmartObject
     int GetRacialType();                     // 0x00719EA0
     unsigned int GetWeaponStyleCondition();  // 0x0071A0C0
     void GuiAbilitiesAddIfNotOwner(unsigned int arg,
-                                   void *creature);          // 0x00719B30
-    void GuiAbilitiesRemoveIfOwner(int arg, void *creature); // 0x00719B50
+                                   CCCreature *creature);          // 0x00719B30
+    void GuiAbilitiesRemoveIfOwner(int arg, CCCreature *creature); // 0x00719B50
     bool HasAbility(unsigned int ability, int abilityType);  // 0x0071BEC0
-    bool HasAbilitySource(int ability, void *a2, int a3);    // 0x0071C0A0
+    bool HasAbilitySource(int ability, ECBase::ECString *a2, int a3);    // 0x0071C0A0
     unsigned char HasActiveBlendTreeAbility();               // 0x0071A530
     bool HasActiveModalAbility(unsigned int ability);        // 0x0066DD60
     bool IsAbilityAvailable(unsigned int ability);           // 0x0071BEF0
     unsigned int IsModeOn(int ability);                      // 0x0071A1A0
     unsigned char IsQuickbarLocked();                        // 0x0071A1D0
     void LoadFromStruct(Gff4::BlockRef *structure);          // 0x0071EDC0
-    void LoadTemplateAbilityList(void *gff, void *structure,
+    void LoadTemplateAbilityList(CResGFF *gff, unsigned int *structure,
                                  int type);                    // 0x0071ECD0
-    void LoadTemplateAbilityLists(void *gff, void *structure); // 0x0071F1F0
+    void LoadTemplateAbilityLists(CResGFF *gff, unsigned int *structure); // 0x0071F1F0
     void NotifyPropertyChanged(int property, float oldValue,
                                int flag);                        // 0x00719A00
     void PublishQuickslotReasons();                              // 0x0071D2B0
@@ -112,16 +113,16 @@ class CCCreatureStats : public SmartData::SmartObject
                        int mode);                          // 0x0071EF00 (the tag is copied into an
                                                            // ECString with ECString::operator= 0x004C2AB0)
     void RemoveQueuedAbilityCommands(int ability);         // 0x0071E0D0
-    static unsigned int __cdecl SaveSchema(void *builder); // 0x0071DE50
-    static void __cdecl SaveSchema_Fields(void *builder,
-                                          void *file);        // 0x0071DDE0
+    static unsigned int __cdecl SaveSchema(Gff4::RootedFile *builder); // 0x0071DE50
+    static void __cdecl SaveSchema_Fields(Gff4::Template *builder,
+                                          Gff4::RootedFile *file);        // 0x0071DDE0
     void SaveToStruct(Gff4::BlockRef *builder);               // 0x0071BA40
     void SetAbilityGuiAttribute(int ability, int value);      // 0x00719A40
     void SetBase(unsigned int id, float value, int flag);     // 0x0071B230
     void SetClass(int classId);                               // 0x0071B070
     void SetClassHasMana(int param_1);                        // 0x0071A070
     void SetClassName(int classId);                           // 0x00719FC0
-    void SetCooldown(int ability, float duration, void *tag); // 0x0071DCE0
+    void SetCooldown(int ability, float duration, ECBase::ECString *tag); // 0x0071DCE0
     void SetCurrent(unsigned int id, float value, int flag);  // 0x0071B320
     void SetModifier(unsigned int id, float value, int flag); // 0x0071B280
     void SetQuickbarLocked(unsigned char locked);             // 0x00719AC0

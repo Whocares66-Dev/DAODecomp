@@ -94,7 +94,7 @@ Messages::Message *HideBookBackMessage::Create()
 
 // From src/Messaging/0x00716BD0_ShowBookContentsMessage_GetType.cpp
 // FUNCTION: 0x00716BD0
-void *ShowBookContentsMessage::GetType() const
+Messages::ClassInfo *ShowBookContentsMessage::GetType() const
 {
     if ((ShowBookContentsMessage::GetType::s_guard & 1) == 0)
     {
@@ -132,7 +132,7 @@ void *ShowBookContentsMessage::GetName()
 
 // From src/Messaging/0x00716D00_ShowBookFrontMessage_GetType.cpp
 // FUNCTION: 0x00716D00
-void *ShowBookFrontMessage::GetType() const
+Messages::ClassInfo *ShowBookFrontMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -170,7 +170,7 @@ void *ShowBookFrontMessage::GetName()
 
 // From src/Messaging/0x00716E30_HideBookFrontMessage_GetType.cpp
 // FUNCTION: 0x00716E30
-void *HideBookFrontMessage::GetType() const
+Messages::ClassInfo *HideBookFrontMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -208,7 +208,7 @@ void *HideBookFrontMessage::GetName()
 
 // From src/Messaging/0x00716F60_HideBookBackMessage_GetType.cpp
 // FUNCTION: 0x00716F60
-void *HideBookBackMessage::GetType() const
+Messages::ClassInfo *HideBookBackMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

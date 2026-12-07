@@ -5,6 +5,9 @@
 #include "ECBase/ECDynArray.h"
 #include <utility>
 #include <vector>
+namespace Graphics { class IBaseObject; }
+class CGameEffect;
+class CCObject;
 
 namespace GraphicsStructures
 {
@@ -27,19 +30,19 @@ class VfxManager
         CCVisualEffect *second;
     };
 
-    bool AddEffectToScene(void *effect,
-                          void *ownerInterface); // 0x0079D410
+    bool AddEffectToScene(CCObject *effect,
+                          Graphics::IBaseObject *ownerInterface); // 0x0079D410
     void StartCameraShake(int durationMs, float a, float b, float c,
                           float d);                 // 0x0079D4D0
     bool SyncEffectToOwner(CCVisualEffect *effect); // 0x0079D580
-    bool AttachToOwnerModel(void *effect, unsigned int ownerId,
-                            void *ownerModel); // 0x0079D690
+    bool AttachToOwnerModel(CCObject *effect, unsigned int ownerId,
+                            Graphics::IBaseObject *ownerModel); // 0x0079D690
     CCVisualEffect *Find(unsigned int id);     // 0x0079D780
     void StartHeldEffect(unsigned int handle); // 0x0079D810
-    bool DetonateEmitter(void *event);         // 0x0079D850
+    bool DetonateEmitter(unsigned int *event);         // 0x0079D850
     void FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded,
-                         void *crustTarget);                                                               // 0x0079D9F0
-    void LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, void *crustTarget, float size); // 0x0079DB90
+                         Graphics::IBaseObject *crustTarget);                                                               // 0x0079D9F0
+    void LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size); // 0x0079DB90
     void DestroyEffect(CCVisualEffect *effect);                                                            // 0x0079DF10
     void DestroyAllEffects();                                                                              // 0x0079E0B0
     bool DestroyEffectIfFinished(void *message);                                                           // 0x0079E3A0
@@ -51,17 +54,17 @@ class VfxManager
                              GraphicsStructures::Object *toObject); // 0x0079E580
     VfxManager();                                                   // 0x0079E790
     static VfxManager *Get();                                       // 0x0079E820
-    CCVisualEffect *CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *pos,
+    CCVisualEffect *CreateEffect(VisualEffectParams *descriptor, CGameEffect * heldMode, const Math::Vector4f *pos,
                                  const Math::Vector4f *dir,
-                                 int crustTarget);                        // 0x0079E8A0
-    bool HandleAnimationEvent(void *event);                               // 0x0079EAA0
+                                 Graphics::IBaseObject * crustTarget);                        // 0x0079E8A0
+    bool HandleAnimationEvent(unsigned int *event);                               // 0x0079EAA0
     bool OnAnimationEvent8(void *event);                                  // 0x0091FC50 (folded Stub::ReturnFalse_4)
     void Remove(unsigned int id, bool flag);                              // 0x0079EAE0
     void DispatchAnimationEvents();                                       // 0x0079EB00
     void RemoveEffectsOfObject(unsigned int objectId, bool flag);         // 0x0079EC20
     static void __stdcall ApplyRemoteMaterial(unsigned int effectHandle); // 0x0079ECA0
-    int Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos, const Math::Vector4f *dir,
-              int arg);                           // 0x0079EDC0
+    int Place(VisualEffectParams *params, int id, CGameEffect * mode, const Math::Vector4f *pos, const Math::Vector4f *dir,
+              Graphics::IBaseObject * arg);                           // 0x0079EDC0
     void Update(float dt, bool forceWhilePaused); // 0x0079EE20
     void DuplicateAttachedEffects(GraphicsStructures::Object *fromObject, GraphicsStructures::Object *toObject,
                                   int ownerId,

@@ -13,6 +13,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "CSCommandHandler.h"
 #include <string.h>
+struct IDirect3DTexture9;
 #pragma function(memcpy)
 
 namespace Multithreading
@@ -142,7 +143,7 @@ Graphics::VertexShader * ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderF
 // src/Rendering/0x00A21FE0_Renderer_ThreadedGraphicsDriver_CreateTexture2D.cpp
 // FUNCTION: 0x00A21FE0
 Graphics::Texture2D * ::Renderer::ThreadedGraphicsDriver::CreateTexture2D(int width, int height, int levels,
-                                                                          unsigned int usageMask, int formatIndex,
+                                                                          IDirect3DTexture9 * usageMask, int formatIndex,
                                                                           int type)
 {
     return wrappedDriver->CreateTexture2D(width, height, levels, usageMask, formatIndex, type);
@@ -890,11 +891,11 @@ void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *buffe
     {
     case 0:
         stream->t.a = size;
-        r = static_cast<char *>(stream->GetShadowCopy());
+        r = stream->GetShadowCopy();
         break;
     default:
         stream->t.a = size;
-        r = static_cast<char *>(stream->GetShadowCopy());
+        r = stream->GetShadowCopy();
         break;
     }
     return r + offset;

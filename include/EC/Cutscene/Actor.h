@@ -19,6 +19,7 @@
 #include "CAppearance.h"
 #include "SoundEmitter.h"
 #include "EC/Cutscene/ActorMember168.h"
+struct Vector3;
 
 class AnimBase;
 class CCCreature;
@@ -130,7 +131,7 @@ class __declspec(align(16)) Actor
     void *AddAction(Gff4::StructReader *reader); // 0x007DEAC0
     void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
                       float time);         // 0x007CDF30
-    void AddAnimationTree(void *animName); // 0x007DD8D0
+    void AddAnimationTree(ECBase::ECString *animName); // 0x007DD8D0
     void AddBlendGad(float weight, float *position,
                      float *orientation); // 0x007D8180
     void AddExtendedGad(float time, float *position, float *orientation,
@@ -141,7 +142,7 @@ class __declspec(align(16)) Actor
     void ApplyExtendedGads();                   // 0x007D84A0
     void ApplyFollowerAniHack();                // 0x007E33C0
     bool Bind();                                // 0x007E36B0
-    void ClearUnmaskedSlots(void *appearance);  // 0x007CD1C0
+    void ClearUnmaskedSlots(CAppearance *appearance);  // 0x007CD1C0
     void CollectDependencies(void *list);       // 0x007D7180
     void CollectStepTimes(float prev, float time,
                           std::vector<float> &outTimes);                // 0x007D8B00
@@ -153,7 +154,7 @@ class __declspec(align(16)) Actor
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
     AnimBase *GetEntity();                                              // 0x007CF410
-    void *GetExtendedGadOrientation(void *outQuat);                     // 0x007D3A90
+    Quaternion *GetExtendedGadOrientation(Quaternion *outQuat);                     // 0x007D3A90
     FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer(); // 0x007CE3A0
     float GetHeight();                                                  // 0x007CE5E0
     LookAt *GetLookAt();                                                // 0x007CF730
@@ -163,15 +164,15 @@ class __declspec(align(16)) Actor
     Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
     void GetModelPlacement(float *position, float *rotation, float *third,
                            bool resetFirst);                // 0x007D07A0
-    void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
+    float *GetOrientation(float *outQuaternion);              // 0x007CDEA0
     Math::Vector4f GetPosition();                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
     float *GetStageLocalPosition(float *out);               // 0x007CF640
-    void *GetStagePlacePosition(void *out, void *placeTag); // 0x007D3600
+    Vector3 *GetStagePlacePosition(Vector3 *out, ECBase::ECString *placeTag); // 0x007D3600
     bool HasHeadtrackingAction();                           // 0x007D09C0
     bool HasRealignContAt(float time);                      // 0x007D0A50
-    void PlayOrUpdateAnimation(bool *playing, void *treeName, void *clipName, float clipTime,
+    void PlayOrUpdateAnimation(bool *playing, ECBase::ECString *treeName, ECBase::ECString *clipName, float clipTime,
                                float weight); // 0x007CE330
     void RealignOrientation(float time);      // 0x007D0850
     void ReleaseModelHandle();                // 0x007D0750
@@ -183,7 +184,7 @@ class __declspec(align(16)) Actor
     void ResetClipGads();                         // 0x007D3BC0
     void ResetModel();                            // 0x007CE410
     void ResetModelAnimation();                   // 0x007CE600
-    void SetAnimationTime(void *treeName, void *clipName,
+    void SetAnimationTime(ECBase::ECString *treeName, void *clipName,
                           float clipTime); // 0x007CE1B0
     void SetAnimationWeight(ECBase::ECString *treeName, ECBase::ECString *clipName,
                             float weight);                         // 0x007CE0D0

@@ -36,7 +36,7 @@ class WorldMap : public SmartData::SmartObject
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()   // StaticClassInfo 0x006FFEE0
     void ForScript_ClosePrimaryWorldMap(); // 0x006FFFF0
     void ApplyLoadedMaps();                // 0x00701120
-    void BeginTravelFromAreaTransition(void *param_1,
+    void BeginTravelFromAreaTransition(ECBase::ECString *param_1,
                                        unsigned int param_2); // 0x00700CA0
     MapObject *FindLoadedMapByName(ECBase::ECString *name);   // 0x00700F50
     MapObject *FindMapByName(const ECBase::ECString &name);   // 0x00700EB0
@@ -59,7 +59,7 @@ class WorldMap : public SmartData::SmartObject
     void RefreshPlayerPins();                      // 0x00700A90
     void ResolveMapConnections();                  // 0x00700E60
     void StartTravelling(const ECBase::ECString &area, const ECBase::ECString &waypoint,
-                         void *startPin);         // 0x00700990
+                         MapLocation *startPin);         // 0x00700990
     void SwapMaps();                              // 0x00700E00
     void WriteToSave(Gff4::BlockRef *saveStruct); // 0x00700FE0
 

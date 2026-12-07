@@ -1,4 +1,6 @@
 #pragma once
+class Command;
+class CCObject;
 
 class CCommandController
 {
@@ -7,6 +9,6 @@ class CCommandController
     {
     }
     virtual void Initialize() = 0;
-    virtual int Start(void *object, void *command) = 0;
-    virtual int End(void *object, void *command, int result, int extra) = 0;
+    virtual int Start(CCObject *object, Command *command) = 0;
+    virtual int End(CCObject *object, Command *command, int result, int extra) = 0;
 };

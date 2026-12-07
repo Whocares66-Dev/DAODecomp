@@ -26,7 +26,7 @@ class EffectList
     void AddEffect(CGameEffect *effect);                   // 0x00A64900
     void CollectMatchingEffects(void *, int, unsigned char, int, int, int,
                                 int);                                                         // 0x00A64950
-    void CollectEffectsMatchingPattern(void *, void *);                                       // 0x00A64A80
+    void CollectEffectsMatchingPattern(void *, EffectMatcherVector *);                                       // 0x00A64A80
     void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef); // 0x00A64B10
     void WriteToSave(Gff4::BlockRef *saveStruct);                                             // 0x00A64E20
 

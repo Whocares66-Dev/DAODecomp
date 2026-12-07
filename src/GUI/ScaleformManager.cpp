@@ -49,6 +49,8 @@
 #include "SmartData/TokenManager.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
+class GFxMovieView;
+#include <vector>
 
 unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
 unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
@@ -74,7 +76,7 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 namespace ECMemory
 {
-void *__cdecl AllocateSwapped(int poolId, unsigned int size);
+char *__cdecl AllocateSwapped(int poolId, unsigned int size);
 
 void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 
@@ -234,17 +236,17 @@ int GUI::ScaleformManager::MapKeyCode(int key)
 
 // From src/GUI/0x00510980_GUI_ScaleformManager_DispatchFSCommand.cpp
 // FUNCTION: 0x00510980
-void GUI::ScaleformManager::DispatchFSCommand(void *source, char *name, int arg)
+void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, char *name, int arg)
 {
-    void *id = static_cast<GFxMovieView *>(source)->GetUserData();
+    void *id = source->GetUserData();
     commands.DispatchFSCommand(id, name, arg);
 }
 
 // From src/GUI/0x005109B0_GUI_ScaleformManager_DispatchExternalInterface.cpp
 // FUNCTION: 0x005109B0
-void GUI::ScaleformManager::DispatchExternalInterface(void *obj, char *name, int a3, int a4)
+void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, char *name, int a3, int a4)
 {
-    int v = reinterpret_cast<int>(static_cast<GFxMovieView *>(obj)->GetUserData());
+    int v = reinterpret_cast<int>(obj->GetUserData());
     commands.DispatchExternalInterface(v, name, a3, a4);
 }
 
@@ -301,7 +303,7 @@ void *GUI::ScaleformMemoryAllocator::Realloc(void *memory, unsigned int size)
 
 // From src/GUI/0x00510F40_GUI_ScaleformDebugMemoryAllocator_Free.cpp
 // FUNCTION: 0x00510F40
-void GUI::ScaleformDebugMemoryAllocator::Free(void *p, int blocktype, const char *pfilename, int line,
+void GUI::ScaleformDebugMemoryAllocator::Free(char *p, int blocktype, const char *pfilename, int line,
                                               const char *pclassname)
 {
     ::operator delete(p);
@@ -323,7 +325,7 @@ void *GUI::ScaleformDebugMemoryAllocator::Realloc(void *p, unsigned int size, in
     return ECMemory::ReallocateOrAllocate(p, size);
 }
 
-void GUI::ScaleformDebugMemoryAllocator::FreeAligned(void *p, int blocktype, const char *pfilename, int line,
+void GUI::ScaleformDebugMemoryAllocator::FreeAligned(char *p, int blocktype, const char *pfilename, int line,
                                                      const char *pclassname)
 {
     ::operator delete(p);
@@ -591,7 +593,7 @@ bool GUI::ScaleformManager::HandleMessage(const ::StopMovieMessage &message)
 }
 
 // FUNCTION: 0x00511A70
-void *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo &info)
+GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo &info)
 {
     ECBase::ECString name(info.pFileInfo->FileName);
     {
@@ -684,7 +686,7 @@ std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view
 
 // From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x00512310
-void *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &createInfo)
+GImageInfoBase *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &createInfo)
 {
     switch (createInfo.Type)
     {
@@ -734,7 +736,7 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
                 (*draggedMovies.GetOrDefault(i))->MouseDown(button, pos, dblclick);
             }
         }
-        GuiMovie *pm = static_cast<GuiMovie *>(pressedMovie);
+        GuiMovie *pm = pressedMovie;
         if (pm != 0 && pm != hovered)
         {
             pm->MouseDown(button, pos, dblclick);
@@ -790,14 +792,14 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
         }
         i++;
     }
-    GuiMovie *p = static_cast<GuiMovie *>(pressedMovie);
+    GuiMovie *p = pressedMovie;
     if (p != 0)
     {
         if (p != hovered)
         {
             p->MouseUp(button, pos);
         }
-        if (static_cast<GuiMovie *>(pressedMovie)->IsHoldingButton())
+        if (pressedMovie->IsHoldingButton())
         {
             pressedMovie = 0;
         }
@@ -955,11 +957,11 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorMiddleButtonDblClickM
 
 // From src/GUI/0x005129F0_GUI_ScaleformManager_StopDragging.cpp
 // FUNCTION: 0x005129F0
-void GUI::ScaleformManager::StopDragging(void *movie)
+void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
 {
     if (movie != 0)
     {
-        draggedMovies.RemoveValue(reinterpret_cast<GuiMovie *const &>(movie));
+        draggedMovies.RemoveValue(movie);
     }
 }
 
@@ -1188,7 +1190,7 @@ void GUI::ScaleformManager::StopAllMovies()
 
 // From src/GUI/0x00515290_GUI_ScaleformManager_CollectUnshownMovies.cpp
 // FUNCTION: 0x00515290
-void GUI::ScaleformManager::CollectUnshownMovies(void *outVector)
+void GUI::ScaleformManager::CollectUnshownMovies(std::vector<unsigned int> *outVector)
 {
     GuiMovie *movie;
     DefaultSet<GuiMovie *>::Iterator it;
@@ -1201,7 +1203,7 @@ void GUI::ScaleformManager::CollectUnshownMovies(void *outVector)
             movie = CurrentMovie(movies, it);
             if (!movie->IsShown())
             {
-                static_cast<std::vector<unsigned int> *>(outVector)->push_back((const unsigned int &)movie);
+                outVector->push_back((const unsigned int &)movie);
             }
             set->Next(it);
         } while (it.second);
@@ -1320,13 +1322,13 @@ void GUI::ScaleformManager::SendMouseMoves()
     {
         (*draggedMovies.GetOrDefault(i))->SendMouseMove(pt, true);
     }
-    if (pressedMovie && static_cast<GuiMovie *>(pressedMovie)->IsShown())
+    if (pressedMovie && pressedMovie->IsShown())
     {
-        static_cast<GuiMovie *>(pressedMovie)->SendMouseMove(pt, true);
+        pressedMovie->SendMouseMove(pt, true);
         bool l = IsKeyDown(0x36);
         bool m = IsKeyDown(0x37);
         bool r = IsKeyDown(0x38);
-        static_cast<GuiMovie *>(pressedMovie)->SyncButtons(l, m, r, pt);
+        pressedMovie->SyncButtons(l, m, r, pt);
         if (!l && !m && !r)
         {
             pressedMovie = 0;
@@ -1336,7 +1338,7 @@ void GUI::ScaleformManager::SendMouseMoves()
 
 // From src/GUI/0x005159A0_GUI_ScaleformManager_StartDragging.cpp
 // FUNCTION: 0x005159A0
-void GUI::ScaleformManager::StartDragging(void *movie)
+void GUI::ScaleformManager::StartDragging(GuiMovie *movie)
 {
     if (movie != 0)
     {
@@ -1347,9 +1349,9 @@ void GUI::ScaleformManager::StartDragging(void *movie)
         bool right = IsKeyDown(0x38);
         if (pressedMovie != 0)
         {
-            static_cast<GuiMovie *>(pressedMovie)->SyncButtons(left, middle, right, pos);
+            pressedMovie->SyncButtons(left, middle, right, pos);
         }
-        GuiMovie *const &m = reinterpret_cast<GuiMovie *const &>(movie);
+        GuiMovie *const &m = movie;
         if (draggedMovies.IndexOf(m) == -1)
         {
             draggedMovies.push_back(m);
@@ -1575,7 +1577,7 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
             cursor = hoveredArr.Back();
             app = g_clientExoApp;
         }
-        GuiMovie *pressed = static_cast<GuiMovie *>(pressedMovie);
+        GuiMovie *pressed = pressedMovie;
         IGUISystem *gs = app->guiSystem;
         if (pressed != 0)
         {

@@ -3,6 +3,7 @@
 #include "GUI/GUIMessage.h"
 #include <windows.h>
 #include "VC8StringOperations.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class PrintToLogMessage : public GUIMessage
@@ -10,7 +11,7 @@ class PrintToLogMessage : public GUIMessage
   public:
     PrintToLogMessage(const ECBase::ECString &text, short level);
     PrintToLogMessage(const PrintToLogMessage &other);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *ar);

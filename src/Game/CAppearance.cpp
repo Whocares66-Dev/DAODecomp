@@ -928,9 +928,9 @@ void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned 
 
 // From src/Game/0x00748DA0_CAppearance_SetSlotFromItem.cpp
 // FUNCTION: 0x00748DA0
-void CAppearance::SetSlotFromItem(unsigned int inv_slot, const void *item_)
+void CAppearance::SetSlotFromItem(unsigned int inv_slot, const CCItem *item_)
 {
-    const CCItem *item = static_cast<const CCItem *>(item_);
+    const CCItem *item = item_;
     unsigned char variation = item->variation;
     unsigned char value = item->heraldry;
     int value_01 = const_cast<CCItem *>(item)->materialType.Get();
@@ -953,18 +953,18 @@ void CAppearance::SetSlotFromItem(unsigned int inv_slot, const void *item_)
 }
 
 // FUNCTION: 0x00748E60
-int CAppearance::ReadFields(void *a, void *b, void *c)
+int CAppearance::ReadFields(CResGFF *a, unsigned int *b, void *c)
 {
-    ReadFromGff3(this, static_cast<CResGFF *>(a), static_cast<unsigned int *>(b), c);
+    ReadFromGff3(this, a, b, c);
     loaded = true;
     return 1;
 }
 
 // FUNCTION: 0x00748E90
-void CAppearance::SaveToStruct(void *saveStruct)
+void CAppearance::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     unsigned int tmp;
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *blk = saveStruct;
     if (blk->HasField(0x3fc1))
     {
         tmp = appearanceType;
@@ -1246,35 +1246,35 @@ bool TintFile::LoadTintOverride(TintBlock *out, int row)
 }
 
 // FUNCTION: 0x00749B40
-bool CAppearance::LoadSkinTint(void *dest)
+bool CAppearance::LoadSkinTint(TintBlock *dest)
 {
     bool ok = true;
     if (static_cast<int>(skinTint) > 0)
     {
-        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), skinTint, 0x55,
+        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, skinTint, 0x55,
                                                                         &TintBlock::CopySkinColor);
     }
     return ok;
 }
 
 // FUNCTION: 0x00749B60
-bool CAppearance::LoadTattooTint(void *dest)
+bool CAppearance::LoadTattooTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), tattooTint, 0x56,
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, tattooTint, 0x56,
                                                                       &TintBlock::CopyOtherColors);
 }
 
 // FUNCTION: 0x00749B80
-bool CAppearance::LoadBodyTint(void *dest)
+bool CAppearance::LoadBodyTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), bodyTint, 0x58,
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(dest, bodyTint, 0x58,
                                                                       &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749BA0
-bool CAppearance::LoadEyeTint(void *dest)
+bool CAppearance::LoadEyeTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(static_cast<TintBlock *>(dest), eyesColor, 0x53);
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(dest, eyesColor, 0x53);
 }
 
 // Keep these scalar stores in order before the tint block is constructed.
@@ -1296,23 +1296,23 @@ static __forceinline void InitializeAppearanceState(volatile CAppearance &appear
 
 // From src/Game/0x00749BC0_CAppearance_LoadHairTint.cpp
 // FUNCTION: 0x00749BC0
-bool CAppearance::LoadHairTint(void *dest)
+bool CAppearance::LoadHairTint(TintBlock *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(static_cast<TintBlock *>(dest), hairColor, 0x54);
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRow(dest, hairColor, 0x54);
 }
 
 // From src/Game/0x00749BE0_CAppearance_LoadSlotTints.cpp
 // FUNCTION: 0x00749BE0
-bool CAppearance::LoadSlotTints(void *record, unsigned int slot)
+bool CAppearance::LoadSlotTints(TintBlock *record, unsigned int slot)
 {
     bool bVar1;
     bool bVar2;
     int iVar3;
 
     iVar3 = GetSlotMaterialType((unsigned char)slot);
-    bVar1 = reinterpret_cast<TintFile *>(this)->LoadMaterialTypeTint(static_cast<TintBlock *>(record), iVar3);
+    bVar1 = reinterpret_cast<TintFile *>(this)->LoadMaterialTypeTint(record, iVar3);
     iVar3 = GetSlotTintOverride((unsigned char)slot);
-    bVar2 = reinterpret_cast<TintFile *>(this)->LoadTintOverride(static_cast<TintBlock *>(record), iVar3);
+    bVar2 = reinterpret_cast<TintFile *>(this)->LoadTintOverride(record, iVar3);
     if (bVar2 && bVar1)
     {
         return true;
@@ -1335,7 +1335,7 @@ TwoDimArrayCache::~TwoDimArrayCache()
 }
 
 // FUNCTION: 0x00749FA0
-void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, void *)
+void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, Gff4::RootedFile *)
 {
     AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
     AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
@@ -1343,15 +1343,15 @@ void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, void *)
 }
 
 // FUNCTION: 0x00749FF0
-unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(void *writer)
+unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(Gff4::RootedFile *writer)
 {
     Gff4::Template t(0x31435041);
     AddAppearanceCommonFields(&t, writer);
-    return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
+    return writer->AddTemplate(&t);
 }
 
 // FUNCTION: 0x0074A080
-void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, void *writer)
+void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearanceCommonFields(tmpl, writer);
     AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
@@ -1360,26 +1360,26 @@ void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, void *write
 }
 
 // FUNCTION: 0x0074A0E0
-unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(void *writer)
+unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(Gff4::RootedFile *writer)
 {
     Gff4::Template tmpl(0x314C5041);
     AddAppearancePoolFields(&tmpl, writer);
-    return static_cast<Gff4::RootedFile *>(writer)->AddTemplate(&tmpl);
+    return writer->AddTemplate(&tmpl);
 }
 
 // FUNCTION: 0x0074A170
-void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, void *writer)
+void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearancePoolFields(tmpl, writer);
     AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
 }
 
 // FUNCTION: 0x0074A1A0
-unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(void *writer)
+unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(Gff4::RootedFile *writer)
 {
     Gff4::Template t(0x31505041);
     AddAppearanceHeroFields(&t, writer);
-    return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
+    return writer->AddTemplate(&t);
 }
 
 // FUNCTION: 0x0074A230 TwoDimArrayCache::Entry::~Entry
@@ -1484,9 +1484,9 @@ void *CAppearance::GetHeadMorph(bool loadNow)
 }
 
 // FUNCTION: 0x0074A890
-int CAppearance::LoadFromStruct(void *saveStruct)
+int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *block = saveStruct;
     if (block->HasField(0x3fc1))
     {
         short fallback = static_cast<short>(appearanceType);

@@ -162,7 +162,7 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
-CreatureProperty::CreatureProperty(void *source)
+CreatureProperty::CreatureProperty(CreaturePropertySimple *source)
 {
     char *src = (char *)source;
     minimum = *(float *)(src + 0x2c);
@@ -182,9 +182,9 @@ void CreatureProperty::SetLimits(float maximum, float minimum)
 
 // From src/Game/0x0079C390_CreatureProperty_SetLimitsFromRow.cpp
 // FUNCTION: 0x0079C390
-void CreatureProperty::SetLimitsFromRow(void *table, unsigned int row)
+void CreatureProperty::SetLimitsFromRow(RowTable *table, unsigned int row)
 {
-    RowTable *t = (RowTable *)table;
+    RowTable *t = table;
     float maximum;
     float minimum;
     t->GetRowValue(row, 0x61d4debf, &maximum);
@@ -296,23 +296,23 @@ void CreaturePropertyDepletable::ClearModified()
 }
 
 // FUNCTION: 0x0079C560
-DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
+DerivedFunctionality::DerivedFunctionality(CreatureProperties *stats, int linkIndex)
 {
     engineLink = linkIndex;
-    owner = (CreatureProperties *)stats;
+    owner = stats;
     evaluating = false;
 }
 
 // FUNCTION: 0x0079C580
-DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
+DerivedFunctionality::DerivedFunctionality(DerivedFunctionality *source, CreatureProperties *stats)
 {
-    DerivedFunctionality *src = (DerivedFunctionality *)source;
+    DerivedFunctionality *src = source;
     engineLink = src->engineLink;
     owner = src->owner;
     evaluating = src->evaluating;
     if (stats != 0)
     {
-        owner = (CreatureProperties *)stats;
+        owner = stats;
     }
 }
 
@@ -351,17 +351,17 @@ int CreaturePropertySimple::GetSaveStructType()
 }
 
 // FUNCTION: 0x0079C610
-CreaturePropertySimple::CreaturePropertySimple(void *source, void *stats)
+CreaturePropertySimple::CreaturePropertySimple(CreaturePropertySimple *source, CreatureProperties *stats)
     : CreatureProperty(source),
-      DerivedFunctionality(static_cast<DerivedFunctionality *>(static_cast<CreaturePropertySimple *>(source)), stats)
+      DerivedFunctionality(static_cast<DerivedFunctionality *>(source), stats)
 {
-    const CreaturePropertySimple *sourceObj = static_cast<CreaturePropertySimple *>(source);
+    const CreaturePropertySimple *sourceObj = source;
     base = sourceObj->base;
     baseAsCleared = sourceObj->baseAsCleared;
 }
 
 // FUNCTION: 0x0079C660
-CreaturePropertySimple::CreaturePropertySimple(void *stats, int linkIndex)
+CreaturePropertySimple::CreaturePropertySimple(CreatureProperties *stats, int linkIndex)
     : CreatureProperty(), DerivedFunctionality(stats, linkIndex), base(0.0f), baseAsCleared(0.0f)
 {
 }
@@ -388,7 +388,7 @@ float CreaturePropertySimple::GetTotal()
 // From
 // src/Game/0x0079C720_CreaturePropertyAttribute_CreaturePropertyAttribute_constCreaturePropertyAttribu.cpp
 // FUNCTION: 0x0079C720
-CreaturePropertyAttribute::CreaturePropertyAttribute(CreaturePropertyAttribute *source, void *stats)
+CreaturePropertyAttribute::CreaturePropertyAttribute(CreaturePropertyAttribute *source, CreatureProperties *stats)
     : CreaturePropertySimple(source, stats)
 {
     modifier = source->modifier;
@@ -415,8 +415,8 @@ int CreaturePropertyDepletable::GetSaveStructType()
 // From
 // src/Game/0x0079C7D0_CreaturePropertyDepletable_CreaturePropertyDepletable_constCreaturePropertyDeple.cpp
 // FUNCTION: 0x0079C7D0
-CreaturePropertyDepletable::CreaturePropertyDepletable(void *source, void *stats)
-    : CreaturePropertyAttribute(static_cast<CreaturePropertyAttribute *>(source), stats)
+CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyAttribute *source, CreatureProperties *stats)
+    : CreaturePropertyAttribute(source, stats)
 {
     CreaturePropertyDepletable *src = (CreaturePropertyDepletable *)source;
     current = src->current;
@@ -431,7 +431,7 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(void *source, void *stats
 
 // From src/Game/0x0079C830_CreaturePropertyDepletable_Clone.cpp
 // FUNCTION: 0x0079C830
-void *CreaturePropertyDepletable::Clone(void *stats)
+CreatureProperty *CreaturePropertyDepletable::Clone(CreatureProperties *stats)
 {
     void *mem = ::operator new(0x7c);
     if (mem != 0)
@@ -478,7 +478,7 @@ void CreaturePropertyDepletable::SetCurrent(float value)
 
 // From src/Game/0x0079C910_CreaturePropertyDerived_Clone.cpp
 // FUNCTION: 0x0079C910
-void *CreaturePropertyDerived::Clone(void *stats)
+CreatureProperty *CreaturePropertyDerived::Clone(CreatureProperties *stats)
 {
     return new CreaturePropertyDerived(this, stats);
 }
@@ -499,7 +499,7 @@ float CreaturePropertyDerived::GetTotal()
 }
 
 // FUNCTION: 0x0079C9B0
-void *CreaturePropertySimple::Clone(void *stats)
+CreatureProperty *CreaturePropertySimple::Clone(CreatureProperties *stats)
 {
     void *storage = ::operator new(sizeof(CreaturePropertySimple));
     if (storage != 0)
@@ -510,23 +510,23 @@ void *CreaturePropertySimple::Clone(void *stats)
 }
 
 // FUNCTION: 0x0079C9E0
-void CreaturePropertySimple::WriteToSave(void *structReaderOrWriter)
+void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
-    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fac, &base);
+    structReaderOrWriter->SetFloat(0x3fac, &base);
 }
 
 // From src/Game/0x0079CA00_CreaturePropertyAttribute_WriteToSave.cpp
 // FUNCTION: 0x0079CA00
-void CreaturePropertyAttribute::WriteToSave(void *structReaderOrWriter)
+void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertySimple::WriteToSave(structReaderOrWriter);
-    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fad, &modifier);
+    structReaderOrWriter->SetFloat(0x3fad, &modifier);
 }
 
 // From
 // src/Game/0x0079CA30_CreaturePropertyDepletable_CreaturePropertyDepletable.cpp
 // FUNCTION: 0x0079CA30
-CreaturePropertyDepletable::CreaturePropertyDepletable(void *stats, int linkIndex)
+CreaturePropertyDepletable::CreaturePropertyDepletable(CreatureProperties *stats, int linkIndex)
     : CreaturePropertyAttribute(stats, linkIndex)
 {
     modifier = 0.0f;
@@ -543,12 +543,12 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(void *stats, int linkInde
 
 // From src/Game/0x0079CA80_CreaturePropertyDepletable_WriteToSave.cpp
 // FUNCTION: 0x0079CA80
-void CreaturePropertyDepletable::WriteToSave(void *structReaderOrWriter)
+void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertyAttribute::WriteToSave(structReaderOrWriter);
-    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fae, &current);
-    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
-    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3faf, &regenerationPropertyCombat);
+    structReaderOrWriter->SetFloat(0x3fae, &current);
+    structReaderOrWriter->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
+    structReaderOrWriter->SetInt32(0x3faf, &regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
@@ -678,25 +678,25 @@ float __cdecl DerivedFunctionality::Formula_Zero(CreatureProperties *)
 }
 
 // FUNCTION: 0x0079D1E0
-void CreaturePropertySimple::ReadFromSave(void *structReaderOrWriter)
+void CreaturePropertySimple::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
 {
-    base = static_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fac, base);
+    base = structReaderOrWriter->GetFloat(0x3fac, base);
 }
 
 // From src/Game/0x0079D200_CreaturePropertyAttribute_ReadFromSave.cpp
 // FUNCTION: 0x0079D200
-void CreaturePropertyAttribute::ReadFromSave(void *structReaderOrWriter)
+void CreaturePropertyAttribute::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertySimple::ReadFromSave(structReaderOrWriter);
-    modifier = static_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fad, modifier);
+    modifier = structReaderOrWriter->GetFloat(0x3fad, modifier);
 }
 
 // From src/Game/0x0079D230_CreaturePropertyDepletable_ReadFromSave.cpp
 // FUNCTION: 0x0079D230
-void CreaturePropertyDepletable::ReadFromSave(void *structReaderOrWriter)
+void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
 {
     CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
-    Gff4::BlockRef *r = static_cast<Gff4::BlockRef *>(structReaderOrWriter);
+    Gff4::BlockRef *r = structReaderOrWriter;
     current = r->GetFloat(0x3fae, current);
     regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, (unsigned int *)&regenerationPropertyNonCombat);
     regenerationPropertyCombat = r->GetRawDword(0x3faf, (unsigned int *)&regenerationPropertyCombat);
@@ -751,17 +751,17 @@ void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, void *re
 
 // From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D300
-void CreaturePropertyDepletable::DefineSaveStruct(void *templ, void *registry)
+void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
-    CreaturePropertyAttribute::DefineSaveStruct(static_cast<Gff4::Template *>(templ), registry);
-    Gff4::Template *schema = static_cast<Gff4::Template *>(templ);
+    CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
+    Gff4::Template *schema = templ;
     AddSaveField(schema, 0x3fae, 8);
     AddSaveField(schema, 0x3faf, 5);
     AddSaveField(schema, 0x3fb0, 5);
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CreatureProperty::ReadFromSave(void *)
+void CreatureProperty::ReadFromSave(Gff4::BlockRef *)
 {
 }
 
@@ -769,7 +769,7 @@ void CreatureProperty::SetBase(float)
 {
 }
 
-void CreatureProperty::WriteToSave(void *)
+void CreatureProperty::WriteToSave(Gff4::BlockRef *)
 {
 }
 

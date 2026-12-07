@@ -53,7 +53,7 @@ class ScaleformManager : public Messages::MessageReceiver
 {
   public:
     DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
-    void *CreateAtlasImage(const GFxImageCreateInfo &info); // 0x00511A70
+    GImageInfoBase *CreateAtlasImage(const GFxImageCreateInfo &info); // 0x00511A70
     // EclipseGFxImageLoader::LoadImage 0x00517390 forwards its URL here
     // (ret 4; "img://" and "imgps://" URLs, atlas regions first).
     GImageInfoBase *LoadImage(const char *purl);     // 0x00516A20
@@ -84,8 +84,8 @@ class ScaleformManager : public Messages::MessageReceiver
     // 0x005240AE (GUISystem's manager); FindMovie keeps ecx (mov ebx,ecx at
     // 0x00511738).
     int MapKeyCode(int key);                                   // 0x00510930
-    void DispatchFSCommand(void *source, char *name, int arg); // 0x00510980
-    void DispatchExternalInterface(void *obj, char *name, int a3,
+    void DispatchFSCommand(GFxMovieView *source, char *name, int arg); // 0x00510980
+    void DispatchExternalInterface(GFxMovieView *obj, char *name, int a3,
                                    int a4);                 // 0x005109B0
     void SetKeyboardFilter(const ECBase::ECString &filter); // 0x005110F0
     void ResizeView(GFxMovieView *view);                    // 0x005111B0
@@ -107,7 +107,7 @@ class ScaleformManager : public Messages::MessageReceiver
     bool HasMovie(const ECBase::ECString &name);                      // 0x005117C0
     void HideMovie(const ECBase::ECString &name);                     // 0x00511990
     void RemoveMovie(const ECBase::ECString &name, bool alsoUnload);  // 0x005151C0
-    void CollectUnshownMovies(void *outVector);                       // 0x00515290
+    void CollectUnshownMovies(std::vector<unsigned int> *outVector);                       // 0x00515290
     void RemoveUnshownMovies();                                       // 0x00515320
     void MoviesUnderPoint(const int *point,
                           std::vector<GuiMovie *> &outVector); // 0x00515560
@@ -120,8 +120,8 @@ class ScaleformManager : public Messages::MessageReceiver
     void ClearTextureList1F4();                                // 0x005182C0
     void UpdateAllLayouts();                                   // 0x00511D20
     void StopAllMovies();                                      // 0x005151F0
-    void StartDragging(void *movie);                           // 0x005159A0
-    void StopDragging(void *movie);                            // 0x005129F0
+    void StartDragging(GuiMovie *movie);                           // 0x005159A0
+    void StopDragging(GuiMovie *movie);                            // 0x005129F0
     static void __fastcall RegisterHandler_GUICursorLeftButtonDblClickMessage(
         ::MessageRegistry *registry);                                                                   // 0x00512EB0
     static void __fastcall RegisterHandler_GUICursorLeftButtonDownMessage(::MessageRegistry *registry); // 0x00512E20
@@ -168,7 +168,7 @@ class ScaleformManager : public Messages::MessageReceiver
     DefaultSet<GuiMovie *> movies;                   // +0x70 set of GuiMovie* (0x00515030)
     ECBase::ECDynArray<GuiMovie *> hoveredMovies;    // +0x80 vector of GuiMovie* (0x0040D610)
     ECBase::ECDynArray<GuiMovie *> draggedMovies;    // +0x90 ECDynArray of GuiMovie* (0x0040D610)
-    void *pressedMovie;                              // +0xA0 DispatchMouseDown 0x00512469
+    GuiMovie *pressedMovie;                              // +0xA0 DispatchMouseDown 0x00512469
     unsigned char pad_00A4[4];                       // +0xA4 unproven
     GuiCommands commands;                            // +0xA8 GuiCommands (0x00521AF0)
     ScaleformAtlas atlas;                            // +0xD0 GUI::ScaleformAtlas (0x005237A0)

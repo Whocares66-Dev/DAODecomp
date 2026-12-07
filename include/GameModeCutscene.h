@@ -7,6 +7,7 @@
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+class GameModeData;
 class CameraRig;
 class CutscenePlayer;
 namespace ECBase
@@ -39,7 +40,7 @@ class GameModeCutscene : public GameMode
     virtual void RegisterClass();                               // override slot 2, 0x00692DA0
     virtual void RegisterMessageHandlers();                     // override slot 3, 0x00692D90
     virtual ~GameModeCutscene();                                // override slot 4, 0x00692820
-    virtual bool AcceptData(void *data);                        // override slot 5, 0x00691D20
+    virtual bool AcceptData(GameModeData *data);                        // override slot 5, 0x00691D20
     virtual void Enter();                                       // override slot 6, 0x00692980
     virtual void Leave(int arg);                                // override slot 7, 0x00692450
     virtual void Update(float dt);                              // override slot 8, 0x00692C60
@@ -51,7 +52,7 @@ class GameModeCutscene : public GameMode
     virtual void UpdateCursorShape(float dt);                   // override slot 28, 0x0068CD50
     void ClearSubtitle(const ECBase::ECString &text);           // 0x006920B0
     GameModeCutscene(const GameModeCutscene &other);            // 0x00692340
-    GameModeCutscene(int arg1, void *camera);                   // 0x00692840
+    GameModeCutscene(int arg1, CameraRig *camera);                   // 0x00692840
     bool HasActor(unsigned int objectId);                       // 0x00691EE0
     void MarkFinished();                                        // 0x00691F40
     void SetSubtitle(const ECBase::ECString &text, bool hasVO); // 0x00691FF0

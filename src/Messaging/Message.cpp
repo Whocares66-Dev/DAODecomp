@@ -9,6 +9,7 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/PostedMessage.h"
 #include <hash_map>
+namespace Messages { struct ClassInfo; }
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
@@ -53,7 +54,7 @@ Messages::Message::~Message()
 }
 
 // FUNCTION: 0x004D20B0
-void *Messages::Message::GetType() const
+Messages::ClassInfo *Messages::Message::GetType() const
 {
     return &s_classInfo;
 }

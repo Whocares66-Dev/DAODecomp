@@ -206,7 +206,7 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
 
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A25FF0
-void Renderer::PerspectiveCamera::GetFrustumPlanes(void *planesOut)
+void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
 {
     Math::Vector4f pos;
     Math::Vector4f off;
@@ -216,7 +216,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(void *planesOut)
     n.x = 0.0f;
     n.y = 0.0f;
     n.z = 0.0f;
-    Math::Plane *planes = (Math::Plane *)planesOut;
+    Math::Plane *planes = planesOut;
     Math::Matrix4x4f vp;
     Math::Matrix4x4f view;
     Math::Matrix4x4f proj;

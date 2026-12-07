@@ -222,7 +222,7 @@ bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, co
 
 // From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
 // FUNCTION: 0x005DD6D0
-void *SetClientOptionMessage::GetType() const
+Messages::ClassInfo *SetClientOptionMessage::GetType() const
 {
     if ((SetClientOptionMessage::GetType::s_guard & 1) == 0)
     {
@@ -239,7 +239,7 @@ void *SetClientOptionMessage::GetType() const
 
 // From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
 // FUNCTION: 0x005DD710
-void *RestoreDefaultsMessage::GetType() const
+Messages::ClassInfo *RestoreDefaultsMessage::GetType() const
 {
     if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0)
     {
@@ -293,7 +293,7 @@ void CClientOptions::ApplyAudioOptions()
     }
     if (g_graphics->GetMoviePlayer() != 0)
     {
-        static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer())->SetSoundEnabled(enabled);
+        g_graphics->GetMoviePlayer()->SetSoundEnabled(enabled);
     }
     SoundManager::Get()->ApplyVolumeOptions(&options);
 }
@@ -331,8 +331,8 @@ float CClientOptions::GetGamma()
 template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
     LocString *loc = (LocString *)this->GetValueAddress();
-    void *text = loc->GetText();
-    ((ECBase::ECString *)out)->operator=(*(ECBase::ECString *)text);
+    ECBase::ECString *text = loc->GetText();
+    ((ECBase::ECString *)out)->operator=(*text);
     return out;
 }
 
@@ -740,7 +740,7 @@ void CClientOptions::BuildRefreshRateChoices()
 {
     refreshRateIndex.Set(0);
     const std::pair<int, int> &chosen = ResolutionAt(resolutions, screenResIndex.Get());
-    IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
+    IExternalDeviceCaps *caps = g_graphics->GetDisplayEnumerator();
     ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
     refreshRates.Clear(false);
     for (unsigned int i = 0; i < modes->size(); ++i)
@@ -817,7 +817,7 @@ void CClientOptions::BuildResolutionChoices()
     screenResIndex.Set(0);
     antialiasIndex.Set(0);
     anisotropicIndex.Set(0);
-    IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
+    IExternalDeviceCaps *caps = g_graphics->GetDisplayEnumerator();
     ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
     resolutions.Clear(false);
     for (unsigned i = 0; i < modes->size(); ++i)
@@ -941,7 +941,7 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
             {
                 do
                 {
-                    SmartData::IAttribute *val = static_cast<SmartData::IAttribute *>(it.GetValue());
+                    SmartData::IAttribute *val = it.GetValue();
                     SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
                     void *name = it.GetName();
                     SmartData::IAttribute *sub = TabAttribute(*slot);

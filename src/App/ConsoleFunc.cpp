@@ -58,9 +58,9 @@ template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, 
 }
 
 // FUNCTION: 0x00844D80
-template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
+template <> void *TemplateConsoleFunc<WideCommand>::Execute(ECBase::ECString *args)
 {
-    ECBase::ECString &arguments = *static_cast<ECBase::ECString *>(args);
+    ECBase::ECString &arguments = *args;
     ECBase::ECString qualifiedName;
     qualifiedName = vf0C() + L"." + arguments;
     const wchar_t *result = function(arguments.c_str());

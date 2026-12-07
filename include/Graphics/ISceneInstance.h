@@ -37,9 +37,11 @@ class PhysicsManager; // Physics/PhysicsManager.h
 } // namespace Physics
 #include "GraphicsStructures/SpeedTreeWorld.h"
 #include "Renderer/EclipseUmbraScene.h"
+namespace Graphics { class ICamera; }
+class SceneNode;
 namespace Renderer
 {
-void *ResolveCamera(void *);
+Graphics::ICamera *ResolveCamera(SceneNode *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;
@@ -52,6 +54,7 @@ class ISceneSubManager;
 }
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
+namespace EC { class ChunkManager; }
 namespace Graphics
 {
 class ISceneInstance
@@ -78,7 +81,7 @@ class ISceneInstance
     ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
-    void SetFocusObject(unsigned);
+    void SetFocusObject(IRoomLayout *);
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
@@ -103,7 +106,7 @@ class ISceneInstance
     void AddObject(IBaseObject *, bool);
     void RemoveLayoutObjects(IRoomLayout *);
     static ISceneInstance *Create(bool);
-    void PlaceModelObject(IBaseObject *, void *, void *);
+    void PlaceModelObject(IBaseObject *, float *, void *);
     struct PlayerPosition
     {
         float x, y, z, w;
@@ -124,12 +127,12 @@ class ISceneInstance
     int pad2c[2];
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
-    void *layout;
+    EC::ChunkManager *layout;
     IRoomLayout *focusObject;
     int pad6c;
     PlayerPosition playerPosition;
     GraphicsStructures::SpeedTreeWorld *speedTreeWorld;
-    void *offscreenTarget;
+    Renderer::Renderer *offscreenTarget;
     AtmosphereConstants *atmosphere;
     unsigned char forceSeparateAlphaBlend;
     char pad8d[3];

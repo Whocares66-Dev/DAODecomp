@@ -70,12 +70,12 @@ void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString &label)
 
 // From src/GUI/0x00524BA0_GUI_ScaleformTokenObserver_OnTokenChanged.cpp
 // FUNCTION: 0x00524BA0
-void GUI::ScaleformTokenObserver::OnTokenChanged(void *value)
+void GUI::ScaleformTokenObserver::OnTokenChanged(ECBase::ECString *value)
 {
     GuiMovie *m = this->movie;
     if (m != 0)
     {
-        m->QueueTokenValue(this->id, (ECBase::ECString *)value);
+        m->QueueTokenValue(this->id, value);
     }
 }
 
@@ -105,7 +105,7 @@ Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
 namespace Messages
 {
 // FUNCTION: 0x00524D40
-Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count)
+Message *FromGFxValues(const ECBase::ECString &name, char *values, unsigned int count)
 {
     GFxValueDataStream stream;
     stream.SetValues(values, count);

@@ -5,6 +5,7 @@
 #include "Multithreading/Mutex.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
+struct IDirect3DTexture9;
 
 class Resources;
 namespace Graphics
@@ -45,7 +46,7 @@ class TextureManager : public Graphics::IMemoryFootprint
                          const TexturePtr &texture); // 0x00845D00
     void AddCreatedTexture(const ECBase::ECString &name,
                            const TexturePtr &texture); // 0x00845D40
-    TexturePtr CreateTexture(const ECBase::ECString &name, int width, int height, int mipLevels, int usage,
+    TexturePtr CreateTexture(const ECBase::ECString &name, int width, int height, int mipLevels, IDirect3DTexture9 * usage,
                              int format);                      // 0x00846460
     void AssignDefaultTexture(TexturePtr &texture);            // 0x008465E0
     static TexturePtr GetResourceTexture(Resources *resource); // 0x00845BE0

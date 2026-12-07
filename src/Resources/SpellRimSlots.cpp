@@ -47,14 +47,14 @@ void __cdecl SpellRimSlots::Refresh()
 
 // From src/Resources/0x00706390_SpellRimSlots_WaitUntilLoaded.cpp
 // FUNCTION: 0x00706390
-void __cdecl SpellRimSlots::WaitUntilLoaded(void *name)
+void __cdecl SpellRimSlots::WaitUntilLoaded(ECBase::ECString *name)
 {
     ECResMan::ResMan *mgr = ECResMan::Manager();
     while (mgr->GetRimLoadState(name) == 1)
     {
         Multithreading::Yield();
     }
-    ECBase::ECString s(*static_cast<const ECBase::ECString *>(name));
+    ECBase::ECString s(*name);
     ECResMan::GpuRimName(&s);
     while (mgr->GetRimLoadState(&s) == 1)
     {
@@ -77,16 +77,16 @@ void __cdecl FormPackage::WaitLoadedForAbility(int ability)
 
 // From src/Resources/0x007064F0_SpellRimSlots_WaitForTemplateRim.cpp
 // FUNCTION: 0x007064F0
-void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
+void __cdecl SpellRimSlots::WaitForTemplateRim(ECBase::ECString *name)
 {
-    if (static_cast<ECBase::ECString *>(name)->empty())
+    if (name->empty())
     {
         return;
     }
     for (unsigned int i = 0; i < 9; ++i)
     {
         if (FormPackage::s_slots[i].loaded &&
-            FormPackage::s_slots[i].templateName.EqualsNoCase(*static_cast<ECBase::ECString *>(name)))
+            FormPackage::s_slots[i].templateName.EqualsNoCase(*name))
         {
             WaitUntilLoaded(&FormPackage::s_slots[i].rimName);
             return;
@@ -138,7 +138,7 @@ void KeyedEntryList::RemoveValue(void *value)
 }
 
 // FUNCTION: 0x007067C0
-void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
+Graphics::IBaseObject *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
 {
     Entry *first;
     Entry *last;
@@ -324,9 +324,9 @@ void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 }
 
 // FUNCTION: 0x00706F30
-void __cdecl FormPackage::ReleaseForCreatureTemplate(void *creature)
+void __cdecl FormPackage::ReleaseForCreatureTemplate(CCObject *creature)
 {
-    ECBase::ECString local(static_cast<CCObject *>(creature)->wsA);
+    ECBase::ECString local(creature->wsA);
     if (local.size() != 0)
     {
         unsigned i = 0;
@@ -344,9 +344,9 @@ void __cdecl FormPackage::ReleaseForCreatureTemplate(void *creature)
 
 // From src/Resources/0x00707000_SpellRimSlots_OnScriptEvent.cpp
 // FUNCTION: 0x00707000
-void __cdecl SpellRimSlots::OnScriptEvent(void *event)
+void __cdecl SpellRimSlots::OnScriptEvent(CScriptEvent *event)
 {
-    CScriptEvent *scriptEvent = static_cast<CScriptEvent *>(event);
+    CScriptEvent *scriptEvent = event;
     if (scriptEvent->type == 0x3f0)
     {
         unsigned int id = scriptEvent->GetInteger(0);

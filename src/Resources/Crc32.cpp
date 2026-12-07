@@ -57,13 +57,13 @@ unsigned int Crc32(const unsigned char *data, unsigned int len)
 }
 
 // FUNCTION: 0x004CA9A0
-unsigned int Crc32Wide(const void *data, int length)
+unsigned int Crc32Wide(const unsigned char *data, int length)
 {
     unsigned int crc = 0xFFFFFFFFu;
     unsigned int n = (unsigned int)(length * 2);
     if (n != 0)
     {
-        const unsigned char *p = (const unsigned char *)data + 1;
+        const unsigned char *p = data + 1;
         unsigned int count = ((n - 1) >> 1) + 1;
         do
         {

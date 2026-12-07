@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class AutoLevelUpMessage : public Messages::GameMessage
 {
@@ -16,7 +17,7 @@ class AutoLevelUpMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     struct GetType
     {
         static int s_guard;

@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "Core/ListQueue.h"
+class InputWord;
 
 namespace Messages
 {
@@ -92,7 +93,7 @@ class InputMapper
     int IsKeyValidForEntry(unsigned index, unsigned *key);             // 0x0087B970
     void SetReceiver(Messages::MessageReceiver *target);               // folded setter of +0x0 (0x00867F40)
     void SetMappingValue(unsigned int index,
-                         const void *key); // 0x0087D5A0 (key: InputWord)
+                         const InputWord *key); // 0x0087D5A0 (key: InputWord)
 
     Messages::MessageReceiver *receiver; // +0x0
     ECBase::ECDynArray<Entry> texts;     // +0x4 std::vector<Entry>

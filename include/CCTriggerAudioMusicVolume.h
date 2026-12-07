@@ -2,6 +2,7 @@
 // CCTriggerAudioMusicVolume : CCTrigger, 0x530 bytes (CCTrigger::Create: push
 // 0x530, then the constructor 0x0079B440).
 #include "CCTrigger.h"
+namespace Gff4 { class Template; }
 
 class CCTriggerAudioMusicVolume : public CCTrigger
 {
@@ -28,7 +29,7 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     virtual void OnEnter(bool controlled); // slot 121, 0x00799380
     virtual void OnExit(bool controlled);  // slot 122, 0x00799A80
     void SetEnterState(int enterState);    // 0x00799350
-    static void __cdecl DefineSaveStruct(void *templ,
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B990
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BC80
     static int s_dataClass;                                 // 0x00C389B0

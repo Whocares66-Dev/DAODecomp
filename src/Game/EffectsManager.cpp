@@ -116,6 +116,8 @@ static void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int v
 }
 
 #include "AIMaster.h"
+namespace Gff4 { class BlockRef; }
+namespace Math { class Vector4f; }
 #undef DAO_ANIMBASE_CLASS_DECLARED
 
 extern CClientExoApp *g_clientExoApp;
@@ -181,13 +183,13 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
 }
 
 // FUNCTION: 0x0079F1E0
-void __cdecl EffectsHolder::AddEffectList(void *unused, void *builder)
+void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, void *builder)
 {
     AddEffectListField(unused, builder);
 }
 
 // FUNCTION: 0x0079F1F0
-bool EffectsHolder::HasEffectList(void *saveStruct)
+bool EffectsHolder::HasEffectList(Gff4::BlockRef *saveStruct)
 {
     return HasEffectListField(saveStruct);
 }
@@ -424,9 +426,9 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
     ECBase::ECDynArray<CGameEffect *> effects(list->GetEffects());
     for (unsigned i = 0; i < effects.size(); i++)
     {
-        void *effect = effects[i];
-        if (effect != 0 && filter->MatchesAll(static_cast<CGameEffect *>(effect)) &&
-            (this->*callback)(holder, static_cast<CGameEffect *>(effect)) == 1)
+        CGameEffect *effect = effects[i];
+        if (effect != 0 && filter->MatchesAll(effect) &&
+            (this->*callback)(holder, effect) == 1)
         {
             list->RemoveEffect(&effect);
             changed = true;
@@ -609,7 +611,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10
-void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, int flag)
+void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f * flag)
 {
     if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
         EffectsHolder::ShouldStartEffectVisual(effect, holder))
@@ -832,7 +834,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         {
             if (area != 0)
             {
-                StartEffectVisual(holder, effect, reinterpret_cast<int>(&position));
+                StartEffectVisual(holder, effect, &position);
                 unsigned areaOfEffectId = effect->aoeObjectId;
                 CCAreaOfEffectObject *found =
                     static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId));
@@ -845,7 +847,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         }
         if (area != 0)
         {
-            StartEffectVisual(holder, effect, reinterpret_cast<int>(&position));
+            StartEffectVisual(holder, effect, &position);
             CCAreaOfEffectObject *aoe = new CCAreaOfEffectObject(instanceId);
             aoe->SetCreatorId(effect->creatorId);
             int areaId = effect->GetInteger(0);
@@ -1679,7 +1681,7 @@ void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect *)
 {
 }
 
-void SEffectsHolder::SEffectsHolder_OnSyncEffectRemoved(void *)
+void SEffectsHolder::SEffectsHolder_OnSyncEffectRemoved(CGameEffect *)
 {
 }
 
@@ -1696,7 +1698,7 @@ void SEffectsHolder::SEffectsHolder_SetAbilityUpkeepCost(float)
 }
 
 // the exe folds this trivial body with Stub::ReturnMinusOne_Arg1 (0x00401E40)
-int SEffectsHolder::CreateVisualForEffect(void *)
+int SEffectsHolder::CreateVisualForEffect(CGameEffect *)
 {
     return -1;
 }
@@ -1719,7 +1721,7 @@ AnimBase *SEffectsHolder::GetAnimation()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SEffectsHolder::ApplyCameraShake(void *)
+void SEffectsHolder::ApplyCameraShake(CGameEffect *)
 {
 }
 

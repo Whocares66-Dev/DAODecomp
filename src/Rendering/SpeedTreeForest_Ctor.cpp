@@ -30,15 +30,15 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     SetMin(cameraBounds_4A0, 1000000.0f);
     SetMax(cameraBounds_4A0, -1000000.0f);
     name = n;
-    matA = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    matB = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    matA = *Math::Matrix4x4f::GetIdentity();
+    matB = *Math::Matrix4x4f::GetIdentity();
     Math::Vector4f zero(0, 0, 0);
     cameraPos.v = zero.v;
-    culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
+    culler = Renderer::ICuller::Create(0);
 }
 
 // folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
 Graphics::IWindInstance *GraphicsStructures::SpeedTreeWorld::WindProxy::GetWindInstance()
 {
-    return static_cast<Graphics::IWindInstance *>(wind);
+    return wind;
 }

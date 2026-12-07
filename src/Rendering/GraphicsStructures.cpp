@@ -20,6 +20,7 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Gff4/FlatFile.h"
+namespace ECFileAccess { class ImageTextInfo; }
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -51,7 +52,7 @@ Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-int g_primitiveDebugScene;
+ECFileAccess::ImageTextInfo * g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
@@ -412,14 +413,14 @@ unsigned short s_deviceBoxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 
                            2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
 
 // FUNCTION: 0x00556A40
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
 {
     static float s_corners[24];
     static int s_guard;
     if ((s_guard & 1) == 0)
     {
-        float *a = (float *)corner0;
-        float *b = (float *)corner1;
+        float *a = corner0;
+        float *b = corner1;
         s_corners[0] = a[0];
         s_guard |= 1;
         s_corners[1] = a[1];
@@ -540,7 +541,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
         return Multithreading::SynchSafePointer<ObjectBlueprint>(0);
     }
 
-    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
+    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 1;
 
     for (int i = 0; i < triVertCount; ++i)
@@ -557,7 +558,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1);
     mesh.Get()->name = "Primitive";
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
+    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
 
     MeshChunk *fillChunk = new MeshChunk;
     fillChunk->name = mesh.Get()->name + L"Fill";
@@ -734,7 +735,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         packed[n * 4 + 2] = vertices[n * 3 + 2];
         packed[n * 4 + 3] = colour.f;
     }
-    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
+    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 0;
     mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * 16, 2, 1, 0, 0);
     mesh.Get()->deviceBuffer1 =
@@ -744,7 +745,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     delete[] packed;
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
+    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
 
     MeshChunk *bottomChunk = new MeshChunk;
     bottomChunk->name = mesh.Get()->name;
@@ -913,7 +914,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
         primitiveCount = indexCount;
         break;
     }
-    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
+    Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 0;
     mesh.Get()->deviceBuffer0 =
         (Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * 16, 2, 1, 0, 0));
@@ -925,7 +926,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     delete[] reinterpret_cast<float *>(vertices);
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
+    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
     mesh.Get()->vertexByteSize = count * 16;
     MeshChunk *chunk = new MeshChunk;
     chunk->name = mesh.Get()->name;
@@ -1131,7 +1132,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
 #pragma optimize("y", on)
 
 // FUNCTION: 0x005590E0
-void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, int a, int segments)
+void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, ECFileAccess::ImageTextInfo * a, int segments)
 {
     g_primitiveGraphicsDriver = device;
     g_primitiveSegments = segments;
@@ -1210,7 +1211,7 @@ template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00559260
-void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                                  bool flagA, bool flagB, float lifetime)
 {
     Object *obj;

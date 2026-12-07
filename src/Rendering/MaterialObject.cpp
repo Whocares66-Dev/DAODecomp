@@ -31,6 +31,7 @@
 #include "RefHandle.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+namespace Graphics { class GraphicsDriver; }
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
@@ -155,7 +156,7 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
-int Graphics::MaterialObject::GetResourceContext()
+Graphics::GraphicsDriver * Graphics::MaterialObject::GetResourceContext()
 {
     return materialId;
 }
@@ -266,7 +267,7 @@ float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name
 }
 
 // FUNCTION: 0x004FF2C0
-void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
+Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
@@ -617,7 +618,7 @@ void Graphics::MaterialObject::ClearParameters()
 
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
-Graphics::MaterialObject::MaterialObject(void *resource_context)
+Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_context)
     : handle(0), field14(0), field18(-1), textureDefaults(0),
       vector4ArrayDefaults(ECBase::ECDynArray<Math::VectorUA4f>(0)), vector4Defaults(Math::Float4()),
       declaredTextures(0)
@@ -721,7 +722,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                 if (param->IsDefault())
                 {
                     const float *value =
-                        static_cast<const float *>(static_cast<MaterialArtFloat *>(param)->GetValuePointer());
+                        static_cast<MaterialArtFloat *>(param)->GetValuePointer();
                     SetFloatParameter(name, *value);
                 }
                 else
@@ -736,8 +737,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-                        static_cast<MaterialArtVector4f *>(param)->GetValuePointer());
+                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<MaterialArtVector4f *>(param)->GetValuePointer();
                     if (values->Count() == 1)
                         SetVector4Parameter(name, *values->At(0));
                     else
@@ -757,7 +757,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                 {
                     MaterialArtVector4f *vectorParam = static_cast<MaterialArtVector4f *>(param);
                     ECBase::ECDynArray<Math::VectorUA4f> *values =
-                        static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(vectorParam->GetValuePointer());
+                        vectorParam->GetValuePointer();
                     if (values->size() >= vectorParam->count)
                     {
                         values->resize(vectorParam->count);
@@ -781,7 +781,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
         {
             const float *matrix;
             if (param->IsDefault())
-                matrix = static_cast<const float *>(static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer());
+                matrix = static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer();
             else
                 matrix = static_cast<const float *>(Math::Matrix4x4f::GetIdentity());
             SetMatrixParameter(name, matrix);

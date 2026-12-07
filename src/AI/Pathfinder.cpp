@@ -375,12 +375,12 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
             } while (k != 0);
         }
         float twice = this->smoothingSize + this->smoothingSize;
-        if (IsFartherThan2D((float *)p->GetWaypoint(first), (float *)p->GetWaypoint(first + 1), twice) != 0)
+        if (IsFartherThan2D(p->GetWaypoint(first), p->GetWaypoint(first + 1), twice) != 0)
         {
-            int cnt = (int)(Distance2D((float *)p->GetWaypoint(first), (float *)p->GetWaypoint(first + 1)) /
+            int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) /
                             this->smoothingSize);
-            float *w1 = (float *)p->GetWaypoint(first + 1);
-            float *w0 = (float *)p->GetWaypoint(first);
+            float *w1 = p->GetWaypoint(first + 1);
+            float *w0 = p->GetWaypoint(first);
             if (cnt > 0)
             {
                 float denom = (float)(cnt + 1);
@@ -531,8 +531,8 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
         path->AddWaypoint(waypoint);
         if (path->GetPointCount() > 1)
         {
-            state->tailLength = Distance2D((float *)path->GetWaypoint(path->GetPointCount() - 1),
-                                           (float *)path->GetWaypoint(path->GetPointCount() - 2)) +
+            state->tailLength = Distance2D(path->GetWaypoint(path->GetPointCount() - 1),
+                                           path->GetWaypoint(path->GetPointCount() - 2)) +
                                 state->tailLength;
         }
     }
@@ -546,11 +546,11 @@ int Pathfinding::Pathfinder::Smooth(Path *path, int first, int last)
         return 0;
     }
     Path *p = path;
-    float d = Distance2D((float *)p->GetWaypoint(first), (float *)p->GetWaypoint(first + 1));
+    float d = Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1));
     for (int i = first + 2; i <= last; ++i)
     {
-        d = d + Distance2D((float *)p->GetWaypoint(i - 1), (float *)p->GetWaypoint(i));
-        float direct = OctileDistance2D((float *)p->GetWaypoint(first), (float *)p->GetWaypoint(i));
+        d = d + Distance2D(p->GetWaypoint(i - 1), p->GetWaypoint(i));
+        float direct = OctileDistance2D(p->GetWaypoint(first), p->GetWaypoint(i));
         if (d + 0.25 < direct || !(d - 0.25 <= direct))
         {
             int c = Collapse(path, first, i);
@@ -579,7 +579,7 @@ void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *
     i = i + 1;
     while (i <= last)
     {
-        total = this->Distance2D((float *)path->GetWaypoint(i - 1), (float *)path->GetWaypoint(i)) + total;
+        total = this->Distance2D(path->GetWaypoint(i - 1), path->GetWaypoint(i)) + total;
         ++i;
     }
     state->tailLength = total;
@@ -599,15 +599,15 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     *outAdded = 0;
 
     Vector3 na, nc, c, a, b;
-    float *p = (float *)path->GetWaypoint(i0);
+    float *p = path->GetWaypoint(i0);
     a.x = p[0];
     a.y = p[1];
     a.z = p[2];
-    p = (float *)path->GetWaypoint(i1);
+    p = path->GetWaypoint(i1);
     b.x = p[0];
     b.y = p[1];
     b.z = p[2];
-    p = (float *)path->GetWaypoint(i2);
+    p = path->GetWaypoint(i2);
     c.x = p[0];
     c.y = p[1];
     c.z = p[2];
@@ -771,8 +771,8 @@ bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
         }
     }
     ComputeTailLength(s, *holder);
-    float d = OctileDistance2D((float *)(*holder)->GetWaypoint(s->smoothedThroughIndex),
-                               (float *)(*holder)->GetWaypoint(WaypointCount((*holder)->waypoints) - 1));
+    float d = OctileDistance2D((*holder)->GetWaypoint(s->smoothedThroughIndex),
+                               (*holder)->GetWaypoint(WaypointCount((*holder)->waypoints) - 1));
     float t = s->tailLength;
     if (!(t + 0.25 < d) && d >= t - 0.25)
     {
@@ -1133,10 +1133,10 @@ Pathfinding::Pathfinder::~Pathfinder()
 }
 
 // FUNCTION: 0x00A4E1B0
-int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path **holder)
+int Pathfinding::Pathfinder::Step(float *startPosition, float *goalPosition, Path **holder)
 {
-    float *start = static_cast<float *>(startPosition);
-    float *goal = static_cast<float *>(goalPosition);
+    float *start = startPosition;
+    float *goal = goalPosition;
     Path *search = *holder;
     int flag;
     volatile int &smoothingAllowed = flag;

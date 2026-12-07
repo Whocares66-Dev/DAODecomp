@@ -20,7 +20,7 @@ class MaterialArtTexture : public MaterialArtParameter
     virtual void SetSamplerName(ECBase::ECString *name);
     virtual void SetDefault(ECBase::ECString *textureName);
     virtual bool Validate();
-    virtual int HasSameStage(void *other);
+    virtual int HasSameStage(Graphics::MaterialArtTexture *other);
     ECBase::ECString *GetDefaultName();
     unsigned short GetStage();
     ECBase::PoolCharString *GetSamplerName(); // folded getter at 0x00920030

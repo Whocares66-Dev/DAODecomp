@@ -47,7 +47,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
         {
             return *(FixedArray<float> *)&angles;
         }
-        void Fill(void *, float, float);
+        void Fill(float *, float, float);
     };
     WindInstance(void *owner);
     virtual ~WindInstance();
@@ -57,7 +57,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     virtual void *GetWindMatrix(unsigned);
     virtual unsigned int GetLeafAngleMatrixCount(); // 0x0086E100
     virtual void *GetLeafAngleMatrix(unsigned);
-    virtual bool GetRustleAngles(void *);
+    virtual bool GetRustleAngles(FixedArray<float> *);
     virtual bool GetRockAngles(void *);
     virtual float GetElapsedTime();
     virtual void *GetOwnerParameters();

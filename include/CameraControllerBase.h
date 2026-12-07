@@ -6,6 +6,7 @@
 #include "Math/Vector3f.h"
 typedef unsigned int ObjectId;
 #include <stddef.h>
+class CCObject;
 class CameraRig;
 class CCCreature;
 namespace Math
@@ -16,8 +17,8 @@ class Vector4f;
 class CameraControllerBase
 {
   public:
-    virtual void OnTargetChanged(void *target,
-                                 void *p2) = 0;          // new slot 0, 0x008E17D6
+    virtual void OnTargetChanged(CCObject *target,
+                                 CCObject *p2) = 0;          // new slot 0, 0x008E17D6
     virtual void OnZoomChanged(float param_1);           // new slot 1, 0x007EE680
     virtual bool IsTacticalCamera();                     // new slot 2, 0x005C5E80
     virtual bool IsTacticalView();                       // new slot 3, 0x005C5E80

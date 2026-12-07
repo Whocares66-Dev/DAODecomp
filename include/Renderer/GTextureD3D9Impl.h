@@ -7,13 +7,15 @@
 #include "GTextureImplNode.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
+namespace Graphics { class TextureInternal; }
+class GRenderer;
 
 namespace Renderer
 {
 class GTextureD3D9Impl : public GTextureImplNode
 {
   public:
-    GTextureD3D9Impl(void *renderer);                                               // 0x00A27B60
+    GTextureD3D9Impl(GRenderer *renderer);                                               // 0x00A27B60
     virtual ~GTextureD3D9Impl();                                                    // 0x00A283B0
     virtual bool InitTexture(GImageBase *image, int targetWidth, int targetHeight); // 0x00A27D10
     virtual GRenderer *GetRenderer() const;                                         // 0x0086A210
@@ -24,13 +26,13 @@ class GTextureD3D9Impl : public GTextureImplNode
     virtual void Update(int level, int n, const UpdateRect *rects,
                         const GImageBase *pim); // 0x00A27A20
     virtual bool IsDataValid() const;           // 0x008A4B30 (shared stub)
-    virtual bool InitTextureFromResource(void *textureHandle, int width,
+    virtual bool InitTextureFromResource(Multithreading::SynchSafePointer<void> *textureHandle, int width,
                                          int height); // slot 11, 0x00A27CB0
     int GetFormat();                                  // 0x00A27950: the device texture's GetFormat, -1 when none
     void ReleaseTexture();                            // 0x00A27C00
     void RemoveFromRenderer();                        // 0x00A27C40
 
-    void *renderer;                                  // +0x1C: the owning renderer (its +0x400 is the node list)
+    GRenderer *renderer;                                  // +0x1C: the owning renderer (its +0x400 is the node list)
     int width;                                       // +0x20: texture size, 0 while empty
     int height;                                      // +0x24
     float uvLeft;                                    // +0x28 (0; names INFERRED from the constructor 0x00A27B60
@@ -39,7 +41,7 @@ class GTextureD3D9Impl : public GTextureImplNode
     float uvRight;                                   // +0x30 (1)
     float uvBottom;                                  // +0x34 (1)
     Multithreading::SynchSafePointer<void> resource; // +0x38: the texture resource the device texture came from
-    void *d3dTexture;                                // +0x40: the device texture (null while empty)
+    Graphics::TextureInternal *d3dTexture;                                // +0x40: the device texture (null while empty)
 };
 } // namespace Renderer
 typedef char GTextureD3D9Impl_size[sizeof(Renderer::GTextureD3D9Impl) == 0x44 ? 1 : -1];

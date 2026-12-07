@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include <new>
+namespace Messages { struct ClassInfo; }
 class AddInEnableMessage : public Messages::Message
 {
   public:
@@ -10,7 +11,7 @@ class AddInEnableMessage : public Messages::Message
     }
     static void *Create();
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

@@ -40,13 +40,13 @@ class TexturePool
     void DestroyAll();                                            // 0x008490A0
     void DestroyFreeTextures(int maxCount);                       // 0x008481F0
     bool Initialize(const ECBase::ECString &name);                // 0x00849960
-    void ReleaseTexture(void *ptr);                               // 0x00848410
+    void ReleaseTexture(Graphics::TextureInternal *ptr);                               // 0x00848410
     void SubtractTextureSize(Graphics::TextureInternal *texture); // 0x008477F0
     TexturePool();                                                // 0x00849B90
     ~TexturePool();                                               // 0x00849780
     void RecreateTextures();                                      // 0x00847C80
     void PreallocateTextures();                                   // 0x00849820
-    void *AcquireTexture(int width, int height, int mips, int format,
+    Graphics::TextureInternal *AcquireTexture(int width, int height, int mips, int format,
                          int flags); // 0x00849980
     Graphics::TextureInternal *CreatePooledDeviceTexture(const TextureShape *shape,
                                                          Graphics::GraphicsDriver *renderer); // 0x00847830

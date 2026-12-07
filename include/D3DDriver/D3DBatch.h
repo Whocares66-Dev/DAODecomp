@@ -4,6 +4,7 @@
 #include "Graphics/Batch.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DVertexDeclaration.h"
+namespace Graphics { class IndexRenderStream; }
 
 namespace D3DDriver
 {
@@ -45,7 +46,7 @@ class D3DBatch : public Graphics::Batch
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // IMemoryFootprint slot 1, 0x00870A40
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
-                      unsigned a5); // slot 15, 0x00870D40
+                      Graphics::IndexRenderStream * a5); // slot 15, 0x00870D40
     virtual unsigned vf40();        // slot 16, 0x0090AA50: mov eax,[ecx+0x68] (primitiveType);
                                     // Draw/DrawRange pass it to DrawPrimitive
     virtual IDirect3DVertexBuffer9 *GetVertexStreamBuffer(unsigned index); // slot 17, 0x008709B0
@@ -54,10 +55,10 @@ class D3DBatch : public Graphics::Batch
     // Binds the given stream, or every stream of the batch; offset -1 means each
     // stream's own.
     void BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset, unsigned int single,
-                           unsigned int unused); // 0x00870B50
+                           Graphics::IndexRenderStream * unused); // 0x00870B50
     void DrawRange(D3DStateCache *cache, unsigned startVertex, unsigned primitiveCount, unsigned instances,
                    unsigned offset, unsigned single,
-                   unsigned unused); // 0x00870D90 (ret 0x1C): BindVertexStreams with
+                   Graphics::IndexRenderStream * unused); // 0x00870D90 (ret 0x1C): BindVertexStreams with
                                      // the last four, DrawPrimitive with the first two
 
     D3DVertexDeclaration *vertexDeclaration;                   // +0x1C (constructor argument 5; ~D3DBatch 0x00870F40

@@ -29,7 +29,7 @@ void Orders::Attack(int attackerId, int targetId)
     {
         CDataArrays *arr = new CDataArrays();
         arr->SetObject(0, targetId);
-        obj->QueuePlayerCommand(1, (int)arr, 1);
+        obj->QueuePlayerCommand(1, arr, 1);
         Orders::OrderReceived(obj, targetId);
     }
 }
@@ -73,7 +73,7 @@ void Orders::UseObject(int creatureId, int targetId, unsigned short action)
     CDataArrays *arr = new CDataArrays();
     arr->SetObject(0, targetId);
     arr->SetInteger(0, action);
-    obj->QueuePlayerCommand(0x1f, (int)arr, 0);
+    obj->QueuePlayerCommand(0x1f, arr, 0);
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 0x4e;
     ev->creator = creatureId;
@@ -124,6 +124,6 @@ void Orders::UseAbility(unsigned int abilityId, unsigned int creatureId, unsigne
         arr->SetObject(0, targetId);
         arr->SetObject(1, itemId);
         arr->SetVector(0, vec);
-        cr->QueuePlayerCommand(0x19, (int)arr, 0);
+        cr->QueuePlayerCommand(0x19, arr, 0);
     }
 }

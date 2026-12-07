@@ -92,7 +92,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
         {
             return 0;
         }
-        for (p = a; p != 0; p = static_cast<Messages::ClassInfo *>(p->parent))
+        for (p = a; p != 0; p = p->parent)
         {
             if (HasHandler(p, b))
             {
@@ -120,7 +120,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
                 return *q;
             }
         }
-        b = static_cast<Messages::ClassInfo *>(b->parent);
+        b = b->parent;
     } while (true);
 }
 
@@ -129,7 +129,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
 bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message)
 {
     Messages::ClassInfo *receiverType = receiver->GetClassInfo();
-    Messages::ClassInfo *messageType = static_cast<Messages::ClassInfo *>(message->GetType());
+    Messages::ClassInfo *messageType = message->GetType();
     if (receiver->enabled)
     {
         RegistryHandler *h = Find(receiverType, messageType);

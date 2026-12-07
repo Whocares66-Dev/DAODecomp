@@ -12,6 +12,8 @@
 #include "WideStringStream.h"
 #include "PtrVector.h"
 #include <limits>
+namespace Graphics { class IFont; }
+namespace Renderer { class RenderContext; }
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
@@ -132,14 +134,14 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
 
 // From src/App/0x00840D20_Console_Console_SetField_0x7C.cpp
 // FUNCTION: 0x00840D20
-void Console::Console::SetField_0x7C(int value)
+void Console::Console::SetField_0x7C(Renderer::RenderContext * value)
 {
     unk7C = value;
 }
 
 // From src/App/0x00840D30_Console_Console_SetFont.cpp
 // FUNCTION: 0x00840D30
-void Console::Console::SetFont(void *font)
+void Console::Console::SetFont(Graphics::IFont *font)
 {
     this->font = font;
 }
@@ -458,7 +460,7 @@ void Console::Console::DrawStrings()
     {
         return;
     }
-    static_cast<Graphics::IFont *>(font)->LockVertexBuffer();
+    font->LockVertexBuffer();
     int x;
     int y;
     {
@@ -470,7 +472,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 0, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
+                font->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
         for (treeB.Begin(it); it.valid; treeB.Next(it))
@@ -480,7 +482,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 1, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
+                font->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
     }
@@ -491,10 +493,10 @@ void Console::Console::DrawStrings()
         {
             x = messagePositions[i]->x;
             y = messagePositions[i]->y;
-            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
+            font->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<Renderer::RenderContext *>(unk7C));
+    font->Flush(unk7C);
 }
 
 // FUNCTION: 0x00841FD0
@@ -530,7 +532,7 @@ const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBas
         }
         else
         {
-            s_result = *static_cast<const ECBase::ECString *>(command->ExecuteNoArguments());
+            s_result = *command->ExecuteNoArguments();
             if (!quiet)
             {
                 PrintAt(&s_result, 1, 0, s_lineDuration);
@@ -584,7 +586,7 @@ const ECBase::ECString &Console::Console::ExecuteCommand(const ECBase::ECString 
             CallPrintAt(this, s_result.c_str(), 1, 0, s_lineDuration);
             return s_result;
         }
-        s_result = *static_cast<const ECBase::ECString *>(command->Execute(&args));
+        s_result = *command->Execute(&args);
         if (!quiet)
         {
             PrintAt(&s_result, 1, 0, s_lineDuration);
@@ -907,11 +909,11 @@ void Console::Console::HandleCharacter(unsigned short ch)
 }
 
 // FUNCTION: 0x00843AF0
-void *Console::Console::GetMatchingNames(void *prefix)
+void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
 {
     Console *self = this;
     int count;
-    FindMatchingFunctions((ECBase::ECString *)(prefix));
+    FindMatchingFunctions((prefix));
     matchingNames.Clear(false);
     count = self->matchingFunctions.size();
     for (unsigned i = 0; (int)i < count; ++i)
@@ -1028,7 +1030,7 @@ Online::TextTable::~TextTable()
 
 // From src/App/0x008445D0_Console_Console_Get.cpp
 // FUNCTION: 0x008445D0
-void *Console::Console::Get()
+Console::Console *Console::Console::Get()
 {
     static ::Console::Console s_instance;
     return &s_instance;
@@ -1068,7 +1070,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
                 ECBase::ECString text((const char *)res.Data(), res.Size());
                 WideStringStream ss;
                 ss.ResetWideStringStream(text);
-                static_cast<Console *>(Console::Get())->ExecuteStream(&ss, quiet);
+                Console::Get()->ExecuteStream(&ss, quiet);
                 return L"Attempted to execute file";
             }
         }
@@ -1079,7 +1081,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
 // FUNCTION: 0x00844920
 bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
 {
-    Console *console = static_cast<Console *>(Console::Get());
+    Console *console = Console::Get();
     typedef const wchar_t *(*Command)(const wchar_t *);
     ConsoleFunc *command = static_cast<ConsoleFunc *>(
         TemplateConsoleFunc<Command>::Create(reinterpret_cast<const wchar_t *>(&name), func));
@@ -1094,7 +1096,7 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 // FUNCTION: 0x00844970
 void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 {
-    static_cast<Console *>(Console::Get())->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
+    Console::Get()->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
 }
 
 const float Console::s_lineFadeSeconds = 5.0f;

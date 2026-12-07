@@ -1,5 +1,6 @@
 #pragma once
 #include "GraphicsStructures/ConstructObjectTask.h"
+namespace Multithreading { class Event; }
 namespace GraphicsStructures
 {
 class ConstructLightmapForExistingModelTask : public ConstructObjectTask
@@ -14,7 +15,7 @@ class ConstructLightmapForExistingModelTask : public ConstructObjectTask
         *(void **)&constructedObject = value;
     }
     __declspec(property(get = GetParams, put = SetParams)) void *params;
-    ConstructLightmapForExistingModelTask(void *existingObject, void *event, void *params, int word, int pool);
+    ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject, void *event, void *params, int word, int pool);
     virtual ~ConstructLightmapForExistingModelTask()
     {
     }

@@ -102,10 +102,10 @@ void MapLocation::SaveToStruct(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x007F6C60
-bool MapLocation::GetConnection(unsigned int index, void *outConnection)
+bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *outConnection)
 {
     bool result = false;
-    MapLocationConnection *out = static_cast<MapLocationConnection *>(outConnection);
+    MapLocationConnection *out = outConnection;
     if (out && index < connections.Count())
     {
         *out = connections[index];
@@ -120,9 +120,9 @@ bool MapLocation::GetConnection(unsigned int index, void *outConnection)
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 
 // FUNCTION: 0x007F6CE0
-void MapLocation::LoadFromResource(void *resourceStruct)
+void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
 {
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(resourceStruct);
+    Gff4::StructReader *reader = resourceStruct;
 
     unsigned char byte = 0;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x5dc3);
@@ -163,9 +163,9 @@ void MapLocation::LoadFromResource(void *resourceStruct)
 }
 
 // FUNCTION: 0x007F7090
-void MapLocation::LoadFromSave(void *saveStruct)
+void MapLocation::LoadFromSave(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *block = saveStruct;
     unsigned int value;
     if (block->block)
     {

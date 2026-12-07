@@ -2,6 +2,7 @@
 #include <Pathfinding/SearchEnvironment.h>
 #include <Pathfinding/Grid.h>
 #include "Pathfinding/Pathfinder.h"
+#include <vector>
 
 namespace Pathfinding
 {
@@ -12,7 +13,7 @@ class MapSearchEnvironment : public SearchEnvironment
     virtual ~MapSearchEnvironment()
     {
     }
-    virtual void GetSuccessors(unsigned int node, void *outNodes);
+    virtual void GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes);
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal);
     virtual bool IsDoorCell(unsigned int node);
     bool ignoreCellPenalties; // +0x08: disables the per-cell penalties in Cost

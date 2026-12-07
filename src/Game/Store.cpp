@@ -216,7 +216,7 @@ void *CloseStoreMessage::Create()
 
 // From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
-void *BuyItemMessage::GetType() const
+Messages::ClassInfo *BuyItemMessage::GetType() const
 {
     if ((BuyItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -254,7 +254,7 @@ void *BuyItemMessage::GetName()
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
-void *SellItemMessage::GetType() const
+Messages::ClassInfo *SellItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -302,7 +302,7 @@ void SellItemMessage::Read(Messages::DataStream *input)
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(void *resref, bool skipItems, int unused)
+int Store::LoadTemplate(ResRef *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)
@@ -310,13 +310,13 @@ int Store::LoadTemplate(void *resref, bool skipItems, int unused)
         delete gff;
         {
             ECBase::ECString s;
-            ((ResRef *)resref)->ToString(&s);
+            resref->ToString(&s);
         }
         return 0;
     }
     unsigned int root;
     gff->GetRootStruct(&root);
-    const char *text = ((ResRef *)resref)->ToCString();
+    const char *text = resref->ToCString();
     wsA = TemplateName(text).value;
     this->ReadFields(gff, &root, skipItems ? 9u : 1u);
     delete gff;
@@ -324,9 +324,9 @@ int Store::LoadTemplate(void *resref, bool skipItems, int unused)
 }
 
 // FUNCTION: 0x007EB4E0
-void *Store::FindItemByTag(void *tag)
+char *Store::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*(const ECBase::ECString *)tag);
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x007EB500

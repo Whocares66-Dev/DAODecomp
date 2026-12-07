@@ -137,7 +137,7 @@ bool GameModeController::HandleMessage(const RawInputMessage &msg)
 
 // From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
 // FUNCTION: 0x0063FE90
-void *UserTogglePauseMessage::GetType() const
+Messages::ClassInfo *UserTogglePauseMessage::GetType() const
 {
     if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
     {
@@ -154,7 +154,7 @@ void *UserTogglePauseMessage::GetType() const
 
 // From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x0063FED0
-void *ShutDownToStartMenuMessage::GetType() const
+Messages::ClassInfo *ShutDownToStartMenuMessage::GetType() const
 {
     if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -348,7 +348,7 @@ bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
         PushInputMode(L"Console");
     }
     EclipseGame::Get()->consoleActive = true;
-    static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(DAT_00AF02C0);
+    Console::Console::Get()->OnCharacter(DAT_00AF02C0);
     return true;
 }
 
@@ -396,7 +396,7 @@ void GameModeController::OnPausedChanged(bool paused)
 
 // From src/Game/0x00640310_CCObject_GetNameText.cpp
 // FUNCTION: 0x00640310
-void *CCObject::GetNameText()
+ECBase::ECString *CCObject::GetNameText()
 {
     return nameAttribute.GetValueAddress()->GetText();
 }
@@ -1122,7 +1122,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     info->map[L"Title"] = AsECString(msg.title);
     info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
-    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), (int)info,
+    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), info,
                                     AsECString(msg.screenshotType).size() != 0, -1);
     g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);
     SaveGame *save;

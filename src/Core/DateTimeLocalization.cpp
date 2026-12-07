@@ -19,7 +19,7 @@ static __forceinline void ReplaceAll(ECString &text, const ECString &from, const
 }
 
 // FUNCTION: 0x0061FBA0
-bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigned int columnHash, void *outString)
+bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigned int columnHash, ECBase::ECString *outString)
 {
     bool found = false;
     GdaStore *store = 0;
@@ -57,7 +57,7 @@ bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigne
 }
 
 // FUNCTION: 0x0061FCC0
-bool __cdecl DateTimeLocalization::ReadColumn(unsigned int columnHash, void *outString)
+bool __cdecl DateTimeLocalization::ReadColumn(unsigned int columnHash, ECBase::ECString *outString)
 {
     ECString tag(L"");
     if (g_ClientOptions != 0)
@@ -206,19 +206,19 @@ bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out,
 
 // From src/Core/0x006208A0_DateTimeLocalization_FormatDate.cpp
 // FUNCTION: 0x006208A0
-void __cdecl DateTimeLocalization::FormatDate(unsigned long long time, void *outString)
+void __cdecl DateTimeLocalization::FormatDate(unsigned long long time, ECBase::ECString *outString)
 {
     if (DateTimeLocalization::ReadColumn(0x10d9d04a, outString))
     {
-        DateTimeLocalization::ApplyDateTimeFormat(time, static_cast<ECString *>(outString));
+        DateTimeLocalization::ApplyDateTimeFormat(time, outString);
     }
 }
 
 // FUNCTION: 0x006208D0
-void __cdecl DateTimeLocalization::FormatDateAndTime(unsigned long long time, void *outString)
+void __cdecl DateTimeLocalization::FormatDateAndTime(unsigned long long time, ECBase::ECString *outString)
 {
     if (ReadColumn(0x658dcbbf, outString))
     {
-        ApplyDateTimeFormat(time, static_cast<ECString *>(outString));
+        ApplyDateTimeFormat(time, outString);
     }
 }

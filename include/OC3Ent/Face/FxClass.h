@@ -25,7 +25,7 @@ class FxClass
     {
         return FxAlloc(size);
     }
-    static void operator delete(void *p, size_t size)
+    static void operator delete(unsigned char *p, size_t size)
     {
         FxFree(p, size);
     }

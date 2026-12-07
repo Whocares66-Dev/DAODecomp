@@ -20,7 +20,7 @@ namespace Pathfinding
 class MapAbstractionBuilder
 {
   public:
-    int AddEdgeByte(void *bytes, int start, int count, int a4, int a5, int a6,
+    int AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6,
                     int a7);                                                                        // 0x00A4F500
     void AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion); // 0x00A4FE30
     MapAbstraction *Build();                                                                        // 0x00A52110
@@ -55,7 +55,7 @@ class MapAbstractionBuilder
     int LabelBlockRegions(int blockColumn, int blockRow); // 0x00A4EAC0
     MapAbstractionBuilder(Grid *grid, int blockSize);     // 0x00A51B40
     int ParentBlock(int block);                           // 0x00A4E5B0
-    int ParentEntrance(void *offsets, void *bytes, unsigned int block,
+    int ParentEntrance(void *offsets, std::vector<unsigned char> *bytes, unsigned int block,
                        int k);                            // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF
                                                           // loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row); // 0x00A4F9A0

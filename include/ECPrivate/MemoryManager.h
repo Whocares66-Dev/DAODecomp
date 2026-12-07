@@ -12,7 +12,7 @@ class Pool
     virtual bool FormatArena();
     virtual void Reset();
     virtual void WalkBlocks();
-    virtual void *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
+    virtual char *Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift);
     virtual void *Reallocate(void *ptr, unsigned int newSize);
     virtual void Free(void *ptr);
     virtual Block *TakeFreeBlock(int size);

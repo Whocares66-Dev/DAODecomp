@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 
 class PlaySoundSetEntryMessage : public Messages::GameMessage
 {
@@ -9,7 +10,7 @@ class PlaySoundSetEntryMessage : public Messages::GameMessage
         soundSetId = 0;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

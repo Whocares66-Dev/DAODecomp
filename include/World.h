@@ -1,6 +1,8 @@
 #pragma once
 #include <stddef.h>
 #include "Math/Vector4f.h"
+namespace ECBase { template <class T> class ECDynArray; }
+#include <vector>
 
 class CCObject;
 namespace EC
@@ -71,23 +73,23 @@ class World
     Physics::IPhysicsScene *CurrentScene(); // 0x00648B30
     void ClassifyHit(HitResult *out,
                      Math::CollisionOutputParameter *hit);                                             // 0x00648B70
-    void CollectRayHits(void *hits, const float *from, const float *to, unsigned int mask, bool flag); // 0x00648BD0
-    void OverlapSphere(void *hits, const float *center, float radius,
+    void CollectRayHits(std::vector<Math::CollisionOutputParameter> *hits, const float *from, const float *to, unsigned int mask, bool flag); // 0x00648BD0
+    void OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius,
                        unsigned int mask); // 0x00648C00
     bool RaycastClosest(HitResult *out, const float *from, const float *to,
                         unsigned int mask); // 0x00648C60
-    bool IsRayClear(const void *from, const void *to, unsigned int mask,
+    bool IsRayClear(const float *from, const float *to, unsigned int mask,
                     float radius); // 0x00648DA0
-    void RaycastObjectIds(void *ids, const float *from, const float *to,
+    void RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to,
                           unsigned int mask); // 0x00648FC0
-    bool SweepCapsuleNearest(HitResult *out, const void *from, const void *to, float radius, unsigned int mask,
+    bool SweepCapsuleNearest(HitResult *out, const void *from, const float *to, float radius, unsigned int mask,
                              int mode); // 0x00649280
-    bool OverlapSphereNearest(HitResult *out, const void *center, float radius,
+    bool OverlapSphereNearest(HitResult *out, const Math::Vector4f *center, float radius,
                               unsigned int mask); // 0x006493E0
     int Raycast(RaycastHit *out, int maxHits, Math::Vector4f *from, Math::Vector4f *dir, int mask, bool flag,
                 Physics::IPhysicsScene *scene); // 0x006497A0
-    static int __cdecl CompareHitsByCameraDistance(const void *a,
-                                                   const void *b); // 0x0070B1A0
+    static int __cdecl CompareHitsByCameraDistance(const Math::Vector4f *a,
+                                                   const Math::Vector4f *b); // 0x0070B1A0
     static float __cdecl DistanceToCamera(CCObject *object, ...);  // 0x007C4E20
     static int __cdecl ObjectScreenX(CCObject *object);            // 0x007C4EB0
     static void __stdcall ReadScatterObject(Gff4::StructReader *reader,

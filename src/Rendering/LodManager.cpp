@@ -391,9 +391,9 @@ LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), objectCount(0), lod
 }
 
 // FUNCTION: 0x00618950
-void LodBand::Add(const void *entry)
+void LodBand::Add(const LodEntry *entry)
 {
-    const LodEntry *e = (const LodEntry *)entry;
+    const LodEntry *e = entry;
     entries.entries.insert(LodMap::value_type(e->id, *e));
     f10 = e->cost + f10;
     EvictOverBudget();

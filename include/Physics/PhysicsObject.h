@@ -17,6 +17,7 @@ class ECString;
 #include "Physics/IPhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsActor.h"
+namespace Physics { struct MeshFootprint; }
 
 namespace Physics
 {
@@ -51,7 +52,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void ReleaseActor(void *actor); // new slot 5, matched, 0x00839BD0
     virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
     virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName,
-                                               void *meshData); // new slot 7, matched, 0x00839F10
+                                               Physics::MeshFootprint *meshData); // new slot 7, matched, 0x00839F10
     virtual void ReleaseCloth(PhysicsCloth *cloth);             // new slot 8, matched, 0x00839C20
     virtual int HasActorsOrCloths();                            // new slot 9, matched, 0x00838FF0
     virtual void CreateJoints();                                // new slot 10, matched, 0x00839020
@@ -71,12 +72,12 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void SetGroupsMask(unsigned int mask);                                   // new slot 22, matched, 0x008398A0
     virtual void CreateTriggerShapes(float radius);                                  // new slot 23, matched, 0x00839140
     virtual unsigned int GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names); // new slot 24, matched, 0x00839FC0
-    virtual void *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
+    virtual Physics::PhysicsActor *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
-    virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
+    virtual void *FindActorBySimulatableNodeName(ECBase::ECString *arg);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
-    ShapeRef FindShapeByName(void *name);
+    ShapeRef FindShapeByName(ECBase::ECString *name);
     ECBase::ECDynArray<PhysicsActor *> actors;
     ECBase::ECDynArray<PhysicsCloth *> cloths;
     ISimulatable *owner;

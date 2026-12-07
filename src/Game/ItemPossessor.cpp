@@ -6,6 +6,7 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <new>
+namespace ECBase { class ECString; }
 
 extern unsigned int g_inventoryFlags;
 
@@ -32,24 +33,24 @@ ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count) throw
 
 // From src/Game/0x00763070_ItemPossessor_TakeItemsByTag.cpp
 // FUNCTION: 0x00763070
-ItemMove ItemPossessor::TakeItemsByTag(void *tag, int count)
+ItemMove ItemPossessor::TakeItemsByTag(ECBase::ECString *tag, int count)
 {
     if (GetItemLocation() != 0)
     {
         ItemLocation *loc = GetItemLocation();
-        return loc->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), count);
+        return loc->RemoveByTag(*tag, count);
     }
     return ItemMove();
 }
 
 // From src/Game/0x007630D0_ItemPossessor_CountItemsByTag.cpp
 // FUNCTION: 0x007630D0
-int ItemPossessor::CountItemsByTag(void *tag)
+int ItemPossessor::CountItemsByTag(ECBase::ECString *tag)
 {
     if (GetItemLocation() != 0)
     {
         ItemLocation *loc = GetItemLocation();
-        return loc->CountByTag(*static_cast<const ECBase::ECString *>(tag));
+        return loc->CountByTag(*tag);
     }
     return 0;
 }

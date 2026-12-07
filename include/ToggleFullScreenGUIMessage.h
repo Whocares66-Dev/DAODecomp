@@ -2,11 +2,12 @@
 #include "Messages/GameMessage.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 class ToggleFullScreenGUIMessage : public Messages::GameMessage
 {
   public:
     ToggleFullScreenGUIMessage();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

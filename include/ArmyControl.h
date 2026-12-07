@@ -36,7 +36,7 @@ class ArmyControl : public SmartData::SmartObject
     int UpdateCooldowns(float dt);                    // 0x006FC7B0
     ArmyInfo *FindArmyInfoById(unsigned int id);      // 0x006FCA50
     ArmyInfo *LookupArmyInfo(unsigned int id);        // 0x006FCAD0
-    void WriteToSave(void *saveStruct);               // 0x006FCAE0
+    void WriteToSave(Gff4::BlockRef *saveStruct);               // 0x006FCAE0
     void ForScript_SetPlotActionsEnabled(bool value); // 0x006FC450
     void ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int eventType, int sourceId, int targetId,
                                          ECBase::ECString str); // 0x006FCF40

@@ -17,7 +17,7 @@ class CVirtualMachineScript
 {
   public:
     CVirtualMachineScript();
-    bool ParseHeader(void *resource);
+    bool ParseHeader(Resources *resource);
     void Clear();
     ~CVirtualMachineScript();
     CVirtualMachineStack *savedStack; // +0x0

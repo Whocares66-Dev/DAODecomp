@@ -23,7 +23,7 @@ class MeshChunk;
 class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics::IMemoryFootprint
 {
   public:
-    Mesh(int flag);
+    Mesh(Graphics::GraphicsDriver * flag);
     virtual MeshChunk *FindChunk(ECBase::ECString *name);
     virtual ECBase::ECString *GetName();                                          // 0x004F9390
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // 0x00555280
@@ -33,7 +33,7 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
     ECBase::ECString name;                                 // +0x08
     int version;                                           // +0x24
     union {
-        int ownsDeviceBuffers;
+        Graphics::GraphicsDriver * ownsDeviceBuffers;
         Graphics::GraphicsDriver *driver;
     }; // +0x28
     Graphics::RenderStream *deviceBuffer0; // +0x2C the vertex stream

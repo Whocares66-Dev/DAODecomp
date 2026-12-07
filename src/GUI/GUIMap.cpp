@@ -41,7 +41,7 @@ namespace
 // a render-target texture keeps its Graphics::RenderTarget as the native texture
 inline Graphics::RenderTarget *MaskRenderTarget(Graphics::TextureInternal *texture)
 {
-    return static_cast<Graphics::RenderTarget *>(texture->GetNativeTexture());
+    return texture->GetNativeTexture();
 }
 
 void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)

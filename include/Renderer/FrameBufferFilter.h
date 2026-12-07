@@ -4,6 +4,7 @@
 #include "Math/VectorUA4f.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Renderer/FrameBufferInstruction.h"
+namespace Graphics { class MaterialSemantic; }
 
 namespace Graphics
 {
@@ -31,7 +32,7 @@ class FrameBufferFilter
     float *SetFloatParameter(const ECBase::ECString *name, float initial);      // 0x0045D170
     Math::VectorUA4f *SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f *initial);   // 0x0045D1B0
     Multithreading::SynchSafePointer<Graphics::Texture> *SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<int> *handle);      // 0x0045D1F0
-    void *FindSemantic(wchar_t *name);                        // 0x0045D230
+    Graphics::MaterialSemantic *FindSemantic(wchar_t *name);                        // 0x0045D230
     void Refresh();                                           // 0x0045F550
     void Execute();                                           // 0x0045FBD0
     void AddInstruction(FrameBufferInstruction *instruction); // 0x00460570

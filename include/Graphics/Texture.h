@@ -2,6 +2,8 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafePointerList.h"
+namespace ECFileAccess { class ImageTextInfo; }
+namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 
@@ -13,11 +15,11 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     Texture();
     virtual ~Texture();
     virtual void GetMemoryFootprint(int *first, int *second);
-    virtual void CollectResourceFootprint(int arg);
+    virtual void CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg);
     int GetType();
-    void BindToStage(int stage, void *driver);
+    void BindToStage(int stage, Graphics::GraphicsDriver *driver);
     void LockMutex();
-    bool Lock(void *a, void *b, void *c, void *d);
+    bool Lock(int *a, int *b, int *c, void *d);
     bool Unlock();
     void UnlockMutex();
     void ReleaseNative();

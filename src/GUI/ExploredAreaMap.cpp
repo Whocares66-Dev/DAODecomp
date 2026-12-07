@@ -8,11 +8,12 @@
 #include "MinimapRefreshOperation.h"
 #include "Journal.h"
 #include "MapNoteList.h"
+namespace GUI { class GUIMap; }
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-void *__cdecl GetFullMapScene();
+GUI::GUIMap *__cdecl GetFullMapScene();
 
 extern CClientOptions *g_ClientOptions;
 
@@ -95,7 +96,7 @@ void ExploredAreaMap::OrBits(void *data, unsigned int size)
 }
 
 // FUNCTION: 0x007C9680
-void *ExploredAreaMap::GetBits(unsigned int *outSize)
+unsigned char *ExploredAreaMap::GetBits(unsigned int *outSize)
 {
     *outSize = bitsSize;
     return bits;
@@ -326,7 +327,7 @@ ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
 extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x007C9C40
-void *GetFullMapScene(void)
+GUI::GUIMap *GetFullMapScene(void)
 {
     return g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP);
 }
@@ -387,7 +388,7 @@ void ExploredAreaMap::RequestMaskRepaint()
 {
     if (s_current == this)
     {
-        GUI::GUIMap *scene = static_cast<GUI::GUIMap *>(GetFullMapScene());
+        GUI::GUIMap *scene = GetFullMapScene();
         if (scene != 0)
         {
             float brush = (float)((s_exploreRadius / (right - left)) * 2.0 * 2.0 * 1.25);

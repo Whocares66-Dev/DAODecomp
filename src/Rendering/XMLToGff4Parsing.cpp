@@ -13,6 +13,7 @@
 #include <istream>
 #include <utility>
 #include <vector>
+namespace XMLParser3000 { class XMLNodeBuilder; }
 
 namespace ECBase
 {
@@ -138,9 +139,9 @@ GraphicsStructures::StreamData::StreamData()
 }
 
 // FUNCTION: 0x005B4060
-void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(void *streamPtr, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(WideStringStream *streamPtr, float *out)
 {
-    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
+    WideStringStream *stream = streamPtr;
     int i = 0;
     float *v = out;
     do
@@ -155,9 +156,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(void *streamP
 }
 
 // FUNCTION: 0x005B40A0
-void GraphicsStructures::XMLToGff4Converter::ReadVector4FromStream(void *input, float *out)
+void GraphicsStructures::XMLToGff4Converter::ReadVector4FromStream(WideStringStream *input, float *out)
 {
-    WideStringStream *stream = static_cast<WideStringStream *>(input);
+    WideStringStream *stream = input;
     float *p = out;
     int i = 0;
     do
@@ -201,9 +202,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *s
 }
 
 // FUNCTION: 0x005B4160
-void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, void *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *listPtr)
 {
-    std::vector<unsigned int> *v = static_cast<std::vector<unsigned int> *>(listPtr);
+    std::vector<unsigned int> *v = listPtr;
     unsigned int value;
     while (!stream->AtEnd())
     {
@@ -213,9 +214,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStr
 }
 
 // FUNCTION: 0x005B4200
-void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, void *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *listPtr)
 {
-    std::vector<float> *v = static_cast<std::vector<float> *>(listPtr);
+    std::vector<float> *v = listPtr;
     float value;
     while (!stream->AtEnd())
     {
@@ -225,9 +226,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringS
 }
 
 // FUNCTION: 0x005B42A0
-void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *listPtr)
 {
-    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
+    std::vector<unsigned short> *v = listPtr;
     unsigned short value;
     while (!stream->AtEnd())
     {
@@ -267,7 +268,7 @@ void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECSt
 }
 
 // FUNCTION: 0x005B4540
-void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text, void *intVector)
+void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text, std::vector<unsigned int> *intVector)
 {
     WideStringStream ss;
     ss.ResetWideStringStream(text);
@@ -283,7 +284,7 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatText(const ECBase::ECStri
 }
 
 // FUNCTION: 0x005B4680
-void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text, void *floatVector)
+void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text, std::vector<float> *floatVector)
 {
     WideStringStream ss;
     ss.ResetWideStringStream(text);
@@ -344,7 +345,7 @@ __declspec(noinline) inline void Gff4::FlatRef::SetDwordField(Gff4::Field *field
 }
 
 // FUNCTION: 0x005B48A0
-GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(void *xmlNode)
+GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(XML_Document_Node *xmlNode)
 {
     struct ReadContext
     {
@@ -353,7 +354,7 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
         }
         XML_Document_Node *node;
         XMLToGff4Converter *reader;
-    } context(static_cast<XML_Document_Node *>(xmlNode), this);
+    } context(xmlNode, this);
     _ReadWriteBarrier();
     StreamData *data = new StreamData();
     if (data == 0)
@@ -413,7 +414,7 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
 }
 
 // FUNCTION: 0x005B4D80
-bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *,
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *,
                                                                                   bool *handled)
 {
     *handled = false;

@@ -297,15 +297,15 @@ enum FieldTypeCode
 
 namespace Data
 {
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 
 } // namespace Data
 
 namespace Gff4
 {
-ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
 
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 
@@ -394,7 +394,7 @@ SetActiveQuestMessage::SetActiveQuestMessage()
 
 // From src/Messaging/0x006EAD60_SetActiveQuestMessage_GetType.cpp
 // FUNCTION: 0x006EAD60
-void *SetActiveQuestMessage::GetType() const
+Messages::ClassInfo *SetActiveQuestMessage::GetType() const
 {
     if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
     {
@@ -791,8 +791,8 @@ JournalEntry::JournalEntry()
 // FUNCTION: 0x006EC320 JournalEntry::~JournalEntry
 // From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC420
-PlotGroup::PlotGroup(void *resRefIn, void *nameIn)
-    : resRef(*(const ECBase::ECString *)resRefIn), name(*(const TlkString *)nameIn),
+PlotGroup::PlotGroup(ECBase::ECString *resRefIn, TlkString *nameIn)
+    : resRef(*resRefIn), name(*nameIn),
       expandedInCurrentQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
       expandedInCompletedQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
       priority((resRefIn = (void *)0xffff, *(unsigned short *)&resRefIn))
@@ -869,7 +869,7 @@ PlotGroup::PlotGroup(void *resRefIn, void *nameIn)
 // From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
 // FUNCTION: 0x006EC7D0
-void *CodexGroup::FindEntry(void *resRef)
+CodexEntry *CodexGroup::FindEntry(ECBase::ECString *resRef)
 {
     CodexEntry *result = 0;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
@@ -878,7 +878,7 @@ void *CodexGroup::FindEntry(void *resRef)
     {
         do
         {
-            if (*(*list)[i]->resRef.GetValueAddress() == *static_cast<const ECBase::ECString *>(resRef))
+            if (*(*list)[i]->resRef.GetValueAddress() == *resRef)
             {
                 result = (*list)[i];
                 break;
@@ -930,8 +930,8 @@ void CodexGroup::ClearUpdated()
 }
 
 // FUNCTION: 0x006EC9B0
-PlotTip::PlotTip(void *tip, unsigned int objectId, bool active)
-    : object(objectId), tooltip(*static_cast<const ECBase::ECString *>(tip)), activeQuest(active)
+PlotTip::PlotTip(ECBase::ECString *tip, unsigned int objectId, bool active)
+    : object(objectId), tooltip(*tip), activeQuest(active)
 {
     AddNamedMember(L"Object", &object);
     AddNamedMember(L"Tooltip", &tooltip);
@@ -1311,7 +1311,7 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
         if ((*v)[i] != 0)
         {
             CodexEntry *r =
-                static_cast<CodexEntry *>((*v)[i]->FindEntry(const_cast<ECBase::ECString *>(&message.name)));
+                (*v)[i]->FindEntry(const_cast<ECBase::ECString *>(&message.name));
             if (r != 0)
             {
                 *r->updated.GetValueAddress() = false;
@@ -1900,7 +1900,7 @@ ChanterBoard::ChanterBoard()
 
 // FUNCTION: 0x006F32D0 ChanterBoard::~ChanterBoard
 // FUNCTION: 0x006F3370
-void ChanterBoard::AddEntry(void *plotRef, int visibleFlag, int acceptedFlag, bool accepted)
+void ChanterBoard::AddEntry(ECBase::ECString *plotRef, int visibleFlag, int acceptedFlag, bool accepted)
 {
     ECBase::ECString guid;
     PlotManager *pm = g_clientExoApp->GetParty()->plotManager;
@@ -1913,7 +1913,7 @@ void ChanterBoard::AddEntry(void *plotRef, int visibleFlag, int acceptedFlag, bo
                 ChanterEntry *entry = new ChanterEntry();
                 entry->name.Set(pm->GetPlotName(&guid));
                 entry->journalText.Set(pm->GetFlagJournalText(&guid, visibleFlag));
-                entry->plotRef.Set(*static_cast<const ECBase::ECString *>(plotRef));
+                entry->plotRef.Set(*plotRef);
                 entry->accepted.Set(accepted);
                 entry->acceptFlag = acceptedFlag;
                 ECBase::ECDynArray<ChanterEntry *> *entries = chanterEntries.GetValueAddress();
@@ -2071,7 +2071,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
     {
         if ((*list)[i] != 0)
         {
-            CodexEntry *entry = static_cast<CodexEntry *>((*list)[i]->FindEntry(entryResRef));
+            CodexEntry *entry = (*list)[i]->FindEntry(entryResRef);
             if (entry != 0)
             {
                 bool locked = entry->locked.Get();

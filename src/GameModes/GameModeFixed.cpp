@@ -17,6 +17,7 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+class CameraRig;
 
 namespace SmartData
 {
@@ -39,7 +40,7 @@ inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 
 // From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D190
-GameModeFixed::GameModeFixed(int a, int b) : GameMode(a, (void *)b)
+GameModeFixed::GameModeFixed(int a, CameraRig * b) : GameMode(a, (void *)b)
 {
     this->modeNumber = 7;
 }
@@ -70,7 +71,7 @@ void GameModeFixed::Leave(int arg)
 
 // From src/GameModes/0x0076D350_GameModeFixed_GetCameraPose.cpp
 // FUNCTION: 0x0076D350
-void GameModeFixed::GetCameraPose(void *outPosition, void *outOrientation)
+void GameModeFixed::GetCameraPose(void *outPosition, Quaternion *outOrientation)
 {
     {
         __declspec(align(16)) float p[4];
@@ -79,7 +80,7 @@ void GameModeFixed::GetCameraPose(void *outPosition, void *outOrientation)
         p[2] = 6.0f;
         *(__m128 *)outPosition = *(__m128 *)p;
     }
-    *static_cast<Quaternion *>(outOrientation) = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
+    *outOrientation = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

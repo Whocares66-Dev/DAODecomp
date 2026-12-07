@@ -6,6 +6,7 @@
 // SegmentIntersection2D takes 2-float points.
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
+template <class T> class FixedArray;
 
 namespace Geometry
 {
@@ -17,7 +18,7 @@ int PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b,
                         float r); // 0x004EB010
 bool PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vector4f *b,
                      Math::Vector4f *c);            // 0x004EB070
-bool PointInPolygon2D(float *point, void *polygon); // 0x004EB100
+bool PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygon); // 0x004EB100
 bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
                         float r); // 0x004EB240
 int WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b,

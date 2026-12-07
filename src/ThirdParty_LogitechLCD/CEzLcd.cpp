@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CEzLcd.h"
 #include <stddef.h>
+struct HBITMAP__;
 #pragma hdrstop
 
 void __cdecl _invalid_parameter_noinfo();
@@ -56,7 +57,7 @@ typedef char StdOffset0_unk338[offsetof(StdLayoutClass0, unk338) == 0x338 ? 1 : 
 
 // From src/ThirdParty_LogitechLCD/0x00897440_CEzLcd_SetText.cpp
 // FUNCTION: 0x00897440
-int CEzLcd::SetText(int visible, int flags)
+int CEzLcd::SetText(int visible, wchar_t * flags)
 {
     if (page == 0)
         return 0x80004005;
@@ -65,11 +66,11 @@ int CEzLcd::SetText(int visible, int flags)
 
 // From src/ThirdParty_LogitechLCD/0x00897460_CEzLcd_SetBitmap.cpp
 // FUNCTION: 0x00897460
-int CEzLcd::SetBitmap(int visible, int flags)
+int CEzLcd::SetBitmap(int visible, HBITMAP__ * flags)
 {
     if (page == 0)
         return 0x80004005;
-    return page->SetBitmap(visible, reinterpret_cast<HBITMAP>(flags));
+    return page->SetBitmap(visible, flags);
 }
 
 // From src/ThirdParty_LogitechLCD/0x00897480_CEzLcd_SetOrigin.cpp

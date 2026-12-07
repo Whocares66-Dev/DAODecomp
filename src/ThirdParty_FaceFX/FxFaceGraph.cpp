@@ -199,7 +199,7 @@ void FxFaceGraph::Relink(bool clear)
             FxFaceGraphNode *node = nodes.data[i];
             if (node)
             {
-                void *p = static_cast<FxFaceGraphNode **volatile &>(node->nodes.data);
+                unsigned char *p = static_cast<FxFaceGraphNode **volatile &>(node->nodes.data);
                 static_cast<FxFaceGraphNode **volatile &>(node->nodes.data) = 0;
                 unsigned size = static_cast<unsigned volatile &>(node->nodes.capacity);
                 static_cast<unsigned volatile &>(node->nodes.capacity) = 0;

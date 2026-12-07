@@ -9,6 +9,10 @@ class Template;
 
 #include "VC8StringOperations.h"
 #include <vector>
+namespace Gff4 { class BlockRef; }
+class CreaturePropertySimple;
+class CreatureProperties;
+class RowTable;
 
 namespace ECBase
 {
@@ -22,7 +26,7 @@ class CreatureProperty
     virtual ~CreatureProperty()
     {
     }
-    virtual void *Clone(void *) = 0;
+    virtual CreatureProperty *Clone(CreatureProperties *) = 0;
     virtual float GetTotal() = 0;
     virtual void SetBase(float);
     virtual float GetBase();
@@ -37,12 +41,12 @@ class CreatureProperty
     virtual void SetRegenerationParameter(int, int);
     virtual int GetSaveStructType() = 0;
     virtual bool IsModified();
-    virtual void WriteToSave(void *);
-    virtual void ReadFromSave(void *);
+    virtual void WriteToSave(Gff4::BlockRef *);
+    virtual void ReadFromSave(Gff4::BlockRef *);
     virtual void ClearModified();
-    static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *, void *,
+    static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *, CreatureProperties *,
                                     int);
-    CreatureProperty(void *source);
+    CreatureProperty(CreaturePropertySimple *source);
     // inline in the constructors of the subclasses (CreaturePropertySimple
     // 0x0079C660): the limits and the name zeroed
     __forceinline CreatureProperty()
@@ -54,7 +58,7 @@ class CreatureProperty
         memset(name, 0, 20);
     }
     void SetLimits(float maximum, float minimum);
-    void SetLimitsFromRow(void *table, unsigned int row);
+    void SetLimitsFromRow(RowTable *table, unsigned int row);
     static void DefineSaveStruct(Gff4::Template *templ, void *registry);
     wchar_t name[20];       // +0x4
     float minimum;          // +0x2C

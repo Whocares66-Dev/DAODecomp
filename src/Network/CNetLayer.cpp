@@ -20,6 +20,7 @@
 #include "INetLayer.h"
 #include "ZStream.h"
 #include "VC8StringOperations.h"
+struct hostent;
 
 extern const unsigned int DAT_00B58DF4;
 
@@ -287,14 +288,14 @@ CNetLayerPlayerInfo::~CNetLayerPlayerInfo()
 }
 
 // FUNCTION: 0x00A32E90
-int CNetLayer::Initialize(void *owner)
+int CNetLayer::Initialize(CClientExoApp *owner)
 {
     if (initialized == 1)
         return 0;
     hostConnected = 0;
     windowState1 = 0;
     windowState2 = 0;
-    this->owner = static_cast<CClientExoApp *>(owner);
+    this->owner = owner;
     hostWindowIndex = -1;
     sessionOpen = 0;
     maxPlayers = 0;
@@ -363,7 +364,7 @@ int CNetLayer::ReceiveDatagram(int kind, int socket, int unused, int consume)
 }
 
 // FUNCTION: 0x00A330C0
-void CNetLayer::SetResolvedHost(void *hostent)
+void CNetLayer::SetResolvedHost(hostent *hostent)
 {
     internal->SetResolvedHost(hostent);
 }
@@ -511,7 +512,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
         if (uVar7 == (unsigned int)target ||
             (uVar7 != 0xfffffffe &&
              ((puVar6[-1] == 1 && target == -1) ||
-              (target == -9 && ((CNetLayerPlayerInfo *)GetPlayerInfo(uVar7))->isGameMaster == 1))))
+              (target == -9 && GetPlayerInfo(uVar7)->isGameMaster == 1))))
         {
             int channel;
             unsigned char *frame;
@@ -768,12 +769,12 @@ int CNetLayer::vfunction35(unsigned int index)
 }
 
 // FUNCTION: 0x00A33910
-int CNetLayer::StartSession(void *name, unsigned int maxPlayers)
+int CNetLayer::StartSession(ECBase::ECString *name, unsigned int maxPlayers)
 {
     if (sessionOpen == 1)
         return 0;
     sessionOpen = 1;
-    sessionName = *static_cast<const ECBase::ECString *>(name);
+    sessionName = *name;
     playerPassword.Assign(L"");
     gameMasterPassword.Assign(L"");
     this->maxPlayers = maxPlayers;
@@ -1011,7 +1012,7 @@ int CNetLayer::GetSessionEntryPort(unsigned int index)
 }
 
 // FUNCTION: 0x00A33F00
-void *CNetLayer::GetSessionListEntry(unsigned int index)
+CNetLayerSessionListEntry *CNetLayer::GetSessionListEntry(unsigned int index)
 {
     if (index >= sessionEntryCount || (unsigned int)sessionEntries[index].endpointId == DAT_00B58DF4)
         return 0;
@@ -1128,14 +1129,14 @@ int CNetLayer::IsHostAddressLocal()
 }
 
 // FUNCTION: 0x00A34200
-void *CNetLayer::GetConnectionAddressString(int connectionId)
+ECBase::ECString *CNetLayer::GetConnectionAddressString(int connectionId)
 {
     unsigned int i = 0;
     while (windows[i].inUse != 1 || windows[i].connectionId != connectionId)
     {
         i++;
         if (i >= 4)
-            return (void *)&g_emptyString;
+            return &g_emptyString;
     }
     return internal->GetEndpointAddressString(windows[i].endpointAddress);
 }
@@ -1155,7 +1156,7 @@ int CNetLayer::RemovePlayer(int playerId, int a2, int a3, int a4)
 }
 
 // FUNCTION: 0x00A342B0
-int CNetLayer::BeginResolveHost(void *host, int seconds)
+int CNetLayer::BeginResolveHost(ECBase::ECString *host, int seconds)
 {
     if (resolvingHost == 1)
         return 0;
@@ -1163,20 +1164,20 @@ int CNetLayer::BeginResolveHost(void *host, int seconds)
     resolveFinished = 0;
     resolveResult = 0;
     resolveDeadlineTick = GetTickCount() + seconds * 1000;
-    unsigned int pos = ((ECBase::ECString *)host)->find(L':', 0);
+    unsigned int pos = host->find(L':', 0);
     if (pos != 0xffffffff)
     {
-        internal->BeginResolveHost(((ECBase::ECString *)host)->Left(pos));
+        internal->BeginResolveHost(host->Left(pos));
     }
     else
     {
-        internal->BeginResolveHost(*(ECBase::ECString *)host);
+        internal->BeginResolveHost(*host);
     }
     return 1;
 }
 
 // FUNCTION: 0x00A343A0
-int CNetLayer::PollResolveHost(void *outAddress)
+int CNetLayer::PollResolveHost(unsigned int *outAddress)
 {
     if (resolvingHost == 0)
         return 0;
@@ -1194,7 +1195,7 @@ int CNetLayer::PollResolveHost(void *outAddress)
         int r = internal->PollResolveHost();
         resolveResult = r;
         if (r == 1)
-            internal->GetResolvedAddress((unsigned int *)outAddress);
+            internal->GetResolvedAddress(outAddress);
     }
     return resolveResult;
 }
@@ -1287,7 +1288,7 @@ void *CNetLayer::GetLocalHostAddressString()
 // FUNCTION: 0x00A345E0
 int *CNetLayer::GetUdpSocket()
 {
-    return reinterpret_cast<int *>(internal->GetUdpSocket());
+    return internal->GetUdpSocket();
 }
 
 // FUNCTION: 0x00A345F0
@@ -1315,13 +1316,13 @@ void CNetLayer::BuildCrc32Table()
 }
 
 // FUNCTION: 0x00A34650
-unsigned int CNetLayer::ComputeCrc32(void *data, unsigned int length)
+unsigned int CNetLayer::ComputeCrc32(unsigned char *data, unsigned int length)
 {
     unsigned int crc = 0;
     unsigned int i = 0;
     if (!(length <= 0))
     {
-        const unsigned char *p = (const unsigned char *)data;
+        const unsigned char *p = data;
         do
         {
             unsigned int t = crc32Table[(p[i] ^ crc) & 0xff];
@@ -1366,20 +1367,20 @@ int CNetLayer::SendToEndpoint(int endpointId, void *data, unsigned int length, i
 }
 
 // FUNCTION: 0x00A34750
-int CNetLayer::ConnectTcpSocket(int socketIndex, void *host, int port)
+int CNetLayer::ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int port)
 {
     return internal->ConnectTcpSocket(socketIndex, host, port);
 }
 
 // FUNCTION: 0x00A34760
-int CNetLayer::ReceiveTcpSocket(void *socketIndex, void *buffer, void *length)
+int CNetLayer::ReceiveTcpSocket(int *socketIndex, void *buffer, int *length)
 {
-    return internal->ReceiveTcpSocket(static_cast<int *>(socketIndex), static_cast<char **>(buffer),
-                                      static_cast<int *>(length));
+    return internal->ReceiveTcpSocket(socketIndex, static_cast<char **>(buffer),
+                                      length);
 }
 
 // FUNCTION: 0x00A34770
-int CNetLayer::SendTcpSocket(int socketIndex, void *data, int length)
+int CNetLayer::SendTcpSocket(int socketIndex, char *data, int length)
 {
     return internal->SendTcpSocket(socketIndex, data, length);
 }
@@ -1561,7 +1562,7 @@ int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int lengt
             if (player == target ||
                 (player != -2 &&
                  ((window.inUse == 1 && target == -1) ||
-                  (target == -9 && AcceptsTargetMinusNine(static_cast<CNetLayerPlayerInfo *>(GetPlayerInfo(player)))))))
+                  (target == -9 && AcceptsTargetMinusNine(GetPlayerInfo(player))))))
             {
                 if (fragment == 0)
                 {
@@ -1630,7 +1631,7 @@ CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
 }
 
 // FUNCTION: 0x00A34CC0
-int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned int flags)
+int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size, unsigned int flags)
 {
     int local10 = targetId;
     if (targetId == -3)
@@ -1665,7 +1666,7 @@ int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned
             {
                 flags = flags | 0x20;
                 strm = windows[idx].deflStream;
-                strm->nextIn = static_cast<unsigned char *>(data);
+                strm->nextIn = data;
                 strm->avail_in = sourceLen;
                 strm->total_in = 0;
                 strm->next_out = (int)(p + 4);
@@ -1678,7 +1679,7 @@ int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned
             }
         }
     }
-    iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
+    iVar3 = compress2(p + 4, (unsigned long *)&size, data, sourceLen, 7);
 
 LAB_end1:
     if (iVar3 != 0)
@@ -1693,11 +1694,11 @@ LAB_end1:
             p = (unsigned char *)bufferA;
         if (!bVar1)
         {
-            iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
+            iVar3 = compress2(p + 4, (unsigned long *)&size, data, sourceLen, 7);
         }
         else
         {
-            strm->nextIn = static_cast<unsigned char *>(data);
+            strm->nextIn = data;
             strm->avail_in = sourceLen;
             strm->total_in = 0;
             strm->next_out = (int)(p + 4);
@@ -1758,7 +1759,7 @@ void *CNetLayer::GetHostAddressPortString()
     if (endpointId == DAT_00B58DF4)
         return &g_emptyString;
     static ECBase::ECString s_text;
-    s_text = *(ECBase::ECString *)internal->GetEndpointAddressString(endpointId);
+    s_text = *internal->GetEndpointAddressString(endpointId);
     int port = internal->GetEndpointPort(endpointId);
     ECBase::ECString::Format(&s_text, L"%ls:%u", s_text.c_str(), port);
     return &g_emptyString;
@@ -1767,7 +1768,7 @@ void *CNetLayer::GetHostAddressPortString()
 // FUNCTION: 0x00A350B0
 int CNetLayer::FormatSessionEntryString(int index, void *buffer)
 {
-    CNetLayerSessionListEntry *entry = (CNetLayerSessionListEntry *)GetSessionListEntry(index);
+    CNetLayerSessionListEntry *entry = GetSessionListEntry(index);
     if (entry != 0)
     {
         ECBase::ECString::Format(buffer, L"%ls", entry->displayText.c_str());
@@ -1777,9 +1778,9 @@ int CNetLayer::FormatSessionEntryString(int index, void *buffer)
 }
 
 // FUNCTION: 0x00A35100
-int CNetLayer::StartSessionListing(int pageSize, int kind, void *hostAddress, unsigned short hostPort, int value,
-                                   unsigned short countA, void *listA, unsigned short countB, void *listB,
-                                   unsigned short countC, void *listC)
+int CNetLayer::StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
+                                   unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB,
+                                   unsigned short countC, ECBase::ECString *listC)
 {
     if (sessionListingActive == 1)
         return 0;
@@ -1792,7 +1793,7 @@ int CNetLayer::StartSessionListing(int pageSize, int kind, void *hostAddress, un
         if (hostAddress == 0)
             return 0;
         CNetLayerInternal *p = internal;
-        p->listingHostIpv4Address = *(int *)hostAddress;
+        p->listingHostIpv4Address = *hostAddress;
         p->listingHostPort = hostPort;
     }
     listingValue = value;
@@ -1850,7 +1851,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = historyHostCount;
-        list = (ECBase::ECString *)(historyHosts);
+        list = (historyHosts);
     }
     else if ((char)listKind == 2)
     {
@@ -1862,7 +1863,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = favoriteHostCount;
-        list = (ECBase::ECString *)(favoriteHosts);
+        list = (favoriteHosts);
     }
     else
     {
@@ -1874,7 +1875,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
         state.result = 1;
         count = buddyHostCount;
-        list = (ECBase::ECString *)(buddyHosts);
+        list = (buddyHosts);
     }
 
     if (joinInProgress == 0)
@@ -1918,7 +1919,7 @@ CNetLayer::CNetLayer() : unk43210(0)
 }
 
 // FUNCTION: 0x00A35640
-inline void *CNetLayer::GetPlayerInfo(unsigned int index)
+inline CNetLayerPlayerInfo *CNetLayer::GetPlayerInfo(unsigned int index)
 {
     if (index <= 4)
         return this->players + index;
@@ -2012,7 +2013,7 @@ CNetLayer::~CNetLayer()
 }
 
 // FUNCTION: 0x00A35860
-void *CNetLayer::CreateInstance()
+CNetLayer *CNetLayer::CreateInstance()
 {
     return new CNetLayer();
 }

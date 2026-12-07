@@ -18,6 +18,8 @@
 
 #include "OffscreenIndicatorFloaty.h"
 #include "Math/Vector3.h"
+class CCObject;
+class CCCreature;
 
 // The executable calls the VC8 string constructor and destructor out of line.
 // Declare specializations only; their implementations belong to the library.
@@ -90,9 +92,9 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
-bool Vector3::NotEquals3(void *other)
+bool Vector3::NotEquals3(Vector3 *other)
 {
-    Vector3 *o = (Vector3 *)other;
+    Vector3 *o = other;
     int eq;
     if (x == o->x && y == o->y && z == o->z)
         eq = 1;
@@ -115,7 +117,7 @@ Floaty::~Floaty() throw()
 
 // From src/GUI/0x00764580_Floaty_Init.cpp
 // FUNCTION: 0x00764580
-void Floaty::Init(bool announce, void *obj, unsigned int id)
+void Floaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     secondsRemaining = -1.0f;
     targetObject = obj;
@@ -225,10 +227,10 @@ DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
 
 // From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760
-void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
+void OffscreenIndicatorFloaty::OnSignalDamage(CCCreature *creature)
 {
     static float s_damageHighlightSeconds = 2.0f;
-    char cVar1 = static_cast<CCCreature *>(creature)->isHostile.Get();
+    char cVar1 = creature->isHostile.Get();
     if (cVar1 != 0)
     {
         this->secondsRemaining = s_damageHighlightSeconds;
@@ -291,7 +293,7 @@ void Floaty::Update(float dt)
     }
     else
     {
-        CCObject *obj = (CCObject *)targetObject;
+        CCObject *obj = targetObject;
         *(__m128 *)&pos = *(__m128 *)&obj->position;
         pos.z = (float)(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
@@ -313,7 +315,7 @@ void Floaty::Update(float dt)
             }
             else
             {
-                CRoom *room = ((CCObject *)targetObject)->room;
+                CRoom *room = targetObject->room;
                 if (room == 0 || room->seenState == 1)
                 {
                     Math::Vector4f tmp;
@@ -370,7 +372,7 @@ visible:
 
 // From src/GUI/0x00764A40_StatsFloaty_Init.cpp
 // FUNCTION: 0x00764A40
-void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
+void StatsFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     memset(&lastStats, 0, sizeof(lastStats));
@@ -382,7 +384,7 @@ void StatsFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764A80_MessageFloaty_Init.cpp
 // FUNCTION: 0x00764A80
-void MessageFloaty::Init(bool announce, void *obj, unsigned int id)
+void MessageFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     secondsRemaining = 4.0f;
@@ -394,7 +396,7 @@ void MessageFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764AB0_IconFloaty_Init.cpp
 // FUNCTION: 0x00764AB0
-void IconFloaty::Init(bool announce, void *obj, unsigned int id)
+void IconFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     if (announce)
@@ -405,7 +407,7 @@ void IconFloaty::Init(bool announce, void *obj, unsigned int id)
 
 // From src/GUI/0x00764AE0_ActionBarFloaty_Init.cpp
 // FUNCTION: 0x00764AE0
-void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
+void ActionBarFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     lastProgress = -1.0f;
@@ -427,7 +429,7 @@ void ActionBarFloaty::Update(float dt)
     GuiMovie *m = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
     if (m == 0)
         return;
-    float f = ((FloatyData *)p->GetFloatyData2())->value.Get();
+    float f = p->GetFloatyData2()->value.Get();
     bool c = p->GetFloatyData()->flag;
     if (f != lastProgress || c != lastProgressWasInterrupted)
     {
@@ -443,7 +445,7 @@ void ActionBarFloaty::Update(float dt)
 
 // From src/GUI/0x00764C30_OffscreenIndicatorFloaty_Init.cpp
 // FUNCTION: 0x00764C30
-void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id)
+void OffscreenIndicatorFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
     Floaty::Init(announce, obj, id);
     lastScreenX = 0;
@@ -455,7 +457,7 @@ void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id)
 }
 
 // FUNCTION: 0x00764C60
-void DebugWorldSpaceTextFloaty::Init(bool show, void *target, unsigned int extra)
+void DebugWorldSpaceTextFloaty::Init(bool show, CCObject *target, unsigned int extra)
 {
     Floaty::Init(show, target, extra);
     if (show)
@@ -559,8 +561,8 @@ extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths;
 void StatsFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    ECBase::ECString name(*static_cast<CCObject *>(targetObject)->nameAttribute.GetValueAddress()->GetText());
-    CCObject *object = static_cast<CCObject *>(targetObject);
+    ECBase::ECString name(*targetObject->nameAttribute.GetValueAddress()->GetText());
+    CCObject *object = targetObject;
     StatsSnapshot s = {1, 0, 0, 0};
     CCCreature *c = object->GetCreature();
     if (c)
@@ -578,7 +580,7 @@ void StatsFloaty::Update(float dt)
         s.rank = c->rank.Get();
     }
     if (name.size() == 0)
-        name = *static_cast<CCObject *>(targetObject)->tagAttribute.Get();
+        name = *targetObject->tagAttribute.Get();
     union {
         int whole;
         unsigned char byte;
@@ -721,6 +723,6 @@ void Floaty::SetIcon(const std::wstring *)
 {
 }
 
-void Floaty::OnSignalDamage(void *)
+void Floaty::OnSignalDamage(CCCreature *)
 {
 }

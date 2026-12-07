@@ -12,6 +12,8 @@
 #include "ECBase/ECDynArray.h"
 #include "AIEventList.h"
 #include <vector>
+class Command;
+class CVirtualMachineScript;
 
 class CCObject;
 class EffectsManager;
@@ -46,23 +48,23 @@ class AIMaster
     AIMaster();                                                                                      // 0x0064B2E0
     ~AIMaster();                                                                                     // 0x0064AF50
     int SetAILevel(CCObject *object, unsigned int level);                                            // 0x0064B400
-    int ClearAILevel(void *object);                                                                  // 0x0064B240
+    int ClearAILevel(CCObject *object);                                                                  // 0x0064B240
     int ForScript_SetAILevel(CCObject *object, unsigned int level);                                  // 0x0064B480
-    int AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6); // 0x0064A630
+    int AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, CVirtualMachineScript *param_6); // 0x0064A630
     int AddEventLater(int day, int time, int param_3, int param_4, int param_5,
-                      void *param_6); // 0x0064A740
+                      CVirtualMachineScript *param_6); // 0x0064A740
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5,
-                          void *a6);                                    // 0x0064ACE0
+                          CVirtualMachineScript *a6);                                    // 0x0064ACE0
     int EventPending(int param_1, int param_2);                         // 0x0064A850
     void *PopEvent();                                                   // 0x0064A8A0
-    int StartCommand(void *object, void *command);                      // 0x0064A500
-    int EndCommand(void *object, void *command, int result, int extra); // 0x0064A510
+    int StartCommand(CCObject *object, Command *command);                      // 0x0064A500
+    int EndCommand(CCObject *object, Command *command, int result, int extra); // 0x0064A510
     void ProcessEvent(CAIEvent **ev);                                   // 0x0064A8C0
     void WriteEventQueue(Gff4::BlockRef *saveRef);                                // 0x0064A9D0
     int Load(Gff4::BlockRef *save);                                     // 0x0064AAD0
     void ClearEvents();                                                 // 0x0064AC80
     int DeliverNow(ObjectId callerId, ObjectId targetId, int kind,
-                   void *data); // 0x0064AD80
+                   CVirtualMachineScript *data); // 0x0064AD80
     void UpdateState(int param_1, int param_2,
                      unsigned char param_3);      // 0x0064AE30
     void Update(unsigned char param_1);           // 0x0064AF00

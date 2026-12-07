@@ -2,6 +2,7 @@
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class GoToItemMessage : public Messages::Message
@@ -11,7 +12,7 @@ class GoToItemMessage : public Messages::Message
     {
         itemId = 0;
     }
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

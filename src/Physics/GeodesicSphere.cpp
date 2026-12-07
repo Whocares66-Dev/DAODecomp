@@ -13,6 +13,7 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+#include <vector>
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.
@@ -68,11 +69,11 @@ static __forceinline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &
 }
 
 // FUNCTION: 0x00A3CAF0
-void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, void *outIndices)
+void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, std::vector<int> *outIndices)
 {
     int o1 = i1;
     int o0 = i0;
-    std::vector<int> *out = (std::vector<int> *)outIndices;
+    std::vector<int> *out = outIndices;
 
     __declspec(align(16)) union {
         float half[4];

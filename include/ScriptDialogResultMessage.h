@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class ScriptDialogResultMessage : public Messages::Message
 {
   public:
@@ -16,7 +17,7 @@ class ScriptDialogResultMessage : public Messages::Message
         ScriptDialogResultMessage_data.targetObjectId = other.ScriptDialogResultMessage_data.targetObjectId;
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

@@ -12,7 +12,7 @@ class MessageFloaty : public Floaty
 {
   public:
     MessageFloaty();
-    virtual void Init(bool announce, void *obj, unsigned int id);
+    virtual void Init(bool announce, CCObject *obj, unsigned int id);
     virtual bool IsKind(int kind);
     virtual bool HasStyle(int style);
     virtual void SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration);
@@ -30,7 +30,7 @@ class MessageFloaty : public Floaty
     __declspec(property(get = GetDuration, put = SetDuration)) float duration;
     __forceinline CCObject *GetTarget()
     {
-        return static_cast<CCObject *>(targetObject);
+        return targetObject;
     }
     __declspec(property(get = GetTarget)) CCObject *target;
     __forceinline int &GetMessageId()

@@ -10,6 +10,14 @@
 #include "Multithreading/Mutex.h"
 #include "Multithreading/Event.h"
 #include "Eclipse/GuiMovieSet.h"
+namespace ECFileAccess { class ImageTextInfo; }
+namespace Graphics { class IMoviePlayer; }
+namespace Renderer { class ShaderParameter; }
+class IExternalDeviceCaps;
+namespace Graphics { class ICamera; }
+namespace Renderer { class SubmissionQueueNULL; }
+#include <vector>
+struct HWND__;
 
 namespace Graphics
 {
@@ -30,7 +38,7 @@ class IGraphicsInternal : public IGraphics
   public:
     IGraphicsInternal();
     virtual void EnableGameRendering();
-    virtual bool StartRenderer(unsigned int a, unsigned int b, unsigned int c, bool d, bool e, int f);
+    virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f);
     virtual bool ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen);
     virtual bool StopRenderer();
     virtual bool DestroyRegisteredObjects();
@@ -40,8 +48,8 @@ class IGraphicsInternal : public IGraphics
     virtual void SetCurrentScene(Graphics::ISceneInstance *scene);
     virtual Graphics::ISceneInstance *GetCurrentScene();
     virtual void SetPlayerPosition(const Math::Vector4f *position);
-    virtual void *CreateSceneCamera(void *name);
-    virtual void vf30(void *object);
+    virtual void *CreateSceneCamera(ECBase::ECString *name);
+    virtual void vf30(Graphics::ICamera *object);
     virtual Graphics::ISceneInstance *CreateScene();
     virtual void DestroyScene(Graphics::ISceneInstance *scene);
     virtual int GetFrequency();
@@ -52,20 +60,20 @@ class IGraphicsInternal : public IGraphics
     virtual void UpdateFrame(bool stepWorld);
     virtual void RenderFrame(bool present);
     virtual void EndFrame(bool present);
-    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e);
+    virtual void PresentRect(ECFileAccess::ImageTextInfo *a, ECFileAccess::ImageTextInfo *b, ECFileAccess::ImageTextInfo *c, ECFileAccess::ImageTextInfo *d, HWND__ *e);
     virtual Renderer::Renderer *GetRenderer();
     virtual void AdvanceApplicationTime(float dt);
     virtual void SetSceneTime(double time);
     virtual void SetApplicationTimePaused(bool paused);
     virtual void RegisterObject(Graphics::IBaseObject *obj);
     virtual void UnregisterObject(Graphics::IBaseObject *obj);
-    virtual void *CreateDebugBox(void *min, void *max);
-    virtual void *CreateDebugMesh(void *points);
+    virtual Graphics::IBaseObject *CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max);
+    virtual void *CreateDebugMesh(std::vector<float> *points);
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5);
-    virtual void *CreateModelNodeFromNames(void *names, void *a2, int a3, int a4, int a5);
-    virtual void *CreateModelNodeFromFile(void *name, void *a2, void *a3, int a4, int a5, int a6);
-    virtual void RequestScreenshot(void *request, bool deferred, bool hideInterface);
+    virtual void *CreateModelNodeFromNames(void *names, ECBase::ECString *a2, int a3, int a4, int a5);
+    virtual void *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6);
+    virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();
     virtual void SetScreenshotSequence(const ECBase::ECString &name);
     virtual void SetWorldVisible(bool visible);
@@ -77,9 +85,9 @@ class IGraphicsInternal : public IGraphics
     virtual void SetFlag_0xC7(bool value);
     virtual void SetIgnoreVoicePosition(unsigned char flag);
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value);
-    virtual void *GetDisplayEnumerator();
-    virtual void *GetMoviePlayer();
-    virtual void ForwardToRenderers(void *x);
+    virtual IExternalDeviceCaps *GetDisplayEnumerator();
+    virtual Graphics::IMoviePlayer *GetMoviePlayer();
+    virtual void ForwardToRenderers(ECFileAccess::ImageTextInfo *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
                              const Multithreading::SynchSafePointer<int> &renderTarget); // 0x0052B490
@@ -172,10 +180,10 @@ class IGraphicsInternal : public IGraphics
     ECBase::ECString screenshotName;                     // +0x12C
     int f148;                                            // +0x148
     int f14C;                                            // +0x14C
-    int f150;                                            // +0x150
+    ECFileAccess::ImageTextInfo * f150;                                            // +0x150
     unsigned char hideInterface;                         // +0x154
     char pad155[3];
-    void *field158;                          // +0x158
+    Renderer::SubmissionQueueNULL *field158;                          // +0x158
     ECBase::ECDynArray<unsigned int> vec15C; // +0x15C
     bool loadingScreenOn;                    // +0x16C
     char pad16D[3];

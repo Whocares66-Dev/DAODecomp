@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class CharGenSelectSpecializationMessage : public Messages::GameMessage
 {
   public:
@@ -10,7 +11,7 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
         rebuildPaperdoll = 0;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

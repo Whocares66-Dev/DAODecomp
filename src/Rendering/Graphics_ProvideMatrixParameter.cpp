@@ -54,6 +54,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+namespace Renderer { class FrameBufferResource; }
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -75,7 +76,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -96,7 +97,7 @@ namespace SpeedTree
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize);
 
-void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
 
@@ -112,7 +113,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-void *__cdecl GetPreallocatedResource(int index);
+Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -214,7 +215,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
             (Math::Matrix4x4f *)renderContext->partMatrix);
-        local310 = *(Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+        local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
@@ -442,10 +443,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        char *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = (char *)pvVar3 + 0x40;
+            *outData = pvVar3 + 0x40;
             *outSize = 0x40;
             return true;
         }
@@ -568,8 +569,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
         break;
     case 0x1e: {
-        GraphicsStructures::Object *h = static_cast<GraphicsStructures::ObjectNode *>(
-                                            renderContext->drawnObject)
+        GraphicsStructures::Object *h = renderContext->drawnObject
                                             ->owner;
         int uVar3 = h ? h->headBaseNodeIndex : -1;
         _ReadWriteBarrier();
@@ -601,8 +601,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     if (usageId != 0x1f)
         return false;
 
-    char *src = (char *)static_cast<GraphicsStructures::ObjectNode *>(
-                    renderContext->drawnObject)
+    char *src = (char *)renderContext->drawnObject
                     ->owner->appliedRemoteMaterial;
 
     Math::VectorUA4f local_1c(1.0f, 1.0f, 1.0f, 1.0f);

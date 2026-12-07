@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class LoadPresetMessage : public Messages::GameMessage
 {
   public:
@@ -16,7 +17,7 @@ class LoadPresetMessage : public Messages::GameMessage
     static void *Create();
     virtual void Read(Messages::DataStream *ar);
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf1C(int, int);

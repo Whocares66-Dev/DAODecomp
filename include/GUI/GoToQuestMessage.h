@@ -2,6 +2,7 @@
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class GoToQuestMessage : public Messages::Message
@@ -9,7 +10,7 @@ class GoToQuestMessage : public Messages::Message
   public:
     GoToQuestMessage();
     GoToQuestMessage(const GoToQuestMessage &other);
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

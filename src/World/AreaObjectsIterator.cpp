@@ -178,7 +178,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
             pt[0] = sx;
             pt[1] = sy;
             Math::Vector4f r;
-            return ((Rect *)EclipseGame::Get()->GetClientRect(&r))->ContainsPointWithMargin(pt, marginX, marginY);
+            return EclipseGame::Get()->GetClientRect(&r)->ContainsPointWithMargin(pt, marginX, marginY);
         }
     }
     return 0;
@@ -213,10 +213,10 @@ int __cdecl World::ObjectScreenX(CCObject *object)
 
 // From src/World/0x007C4F50_AreaObjectsIterator_LessByScreenX.cpp
 // FUNCTION: 0x007C4F50
-bool __cdecl AreaObjectsIterator::LessByScreenX(void *a, void *b)
+bool __cdecl AreaObjectsIterator::LessByScreenX(CCObject *a, CCObject *b)
 {
-    int left = World::ObjectScreenX(static_cast<CCObject *>(a));
-    int right = World::ObjectScreenX(static_cast<CCObject *>(b));
+    int left = World::ObjectScreenX(a);
+    int right = World::ObjectScreenX(b);
     return left < right;
 }
 

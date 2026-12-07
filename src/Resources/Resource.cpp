@@ -32,6 +32,7 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 #include <wchar.h>
+namespace Multithreading { class Task; }
 
 // FUNCTION: 0x004BE890
 Resource::Resource()
@@ -51,7 +52,7 @@ void Resource::AddReference()
 }
 
 // FUNCTION: 0x004BE8E0
-void *Resource::GetReadRequest()
+Multithreading::Task *Resource::GetReadRequest()
 {
     if (request == 0)
     {
@@ -78,14 +79,14 @@ void Resource::ReadOnFirstUse()
         out[0] = 0;
         out[1] = 0;
         ECBase::ECString ext = ECResMan::GetFileExtension(&name);
-        ResourceProcessor *proc = (ResourceProcessor *)FindProcessor(&ext);
+        ResourceProcessor *proc = FindProcessor(&ext);
         if (proc == 0)
         {
             state = 2;
         }
         else
         {
-            void *o1 = 0;
+            unsigned char *o1 = 0;
             void *o2 = 0;
             if (proc->Process(bytes, fileSize, this, &o1, &o2) == 1)
             {
@@ -163,7 +164,7 @@ Resource::~Resource()
     }
     else if (state == 2 && bytes != 0)
     {
-        ResourceProcessor *proc = (ResourceProcessor *)FindProcessor(&ECResMan::GetFileExtension(&name));
+        ResourceProcessor *proc = FindProcessor(&ECResMan::GetFileExtension(&name));
         if (proc != 0)
         {
             proc->Release(bytes, length, this);
@@ -241,7 +242,7 @@ int Resource::UpdateLoadState()
 }
 
 // FUNCTION: 0x004BECD0
-void Resource::StartLoad(int a, int b, bool wait)
+void Resource::StartLoad(int a, Multithreading::Task * b, bool wait)
 {
     ECResMan::ResourceSource *src = source;
     if (!src->closed && state != 1 && state != 2 && length > 0)
@@ -270,7 +271,7 @@ void Resource::StartLoad(int a, int b, bool wait)
                 r = other->UpdateLoadState();
                 if (r == 2)
                 {
-                    void *dst = ::operator new(other->length);
+                    unsigned char *dst = ::operator new(other->length);
                     bytes = dst;
                     if (dst != 0)
                     {
@@ -309,7 +310,7 @@ bool Resource::FreeWhenUnused()
                 else
                 {
                     FreeReadRequest();
-                    delete[] (unsigned char *)bytes;
+                    delete[] bytes;
                     bytes = 0;
                     hasReplacementBuffer = false;
                     state = 0;
@@ -321,7 +322,7 @@ bool Resource::FreeWhenUnused()
                 {
                     ResourceProcessor *p;
                     ECBase::ECString ext = ECResMan::GetFileExtension(&name);
-                    p = (ResourceProcessor *)Resource::FindProcessor(&ext);
+                    p = Resource::FindProcessor(&ext);
                     if (p != 0 && read)
                     {
                         p->Release(bytes, length, this);
@@ -330,7 +331,7 @@ bool Resource::FreeWhenUnused()
                             bytes = 0;
                         }
                     }
-                    delete[] (unsigned char *)bytes;
+                    delete[] bytes;
                     bytes = 0;
                 }
                 state = 0;
@@ -345,7 +346,7 @@ bool Resource::FreeWhenUnused()
 }
 
 // FUNCTION: 0x004BEF40
-bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, void *newBytes)
+bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, unsigned char *newBytes)
 {
     int st;
     bool result = false;
@@ -398,7 +399,7 @@ void Resource::DropReference()
 }
 
 // FUNCTION: 0x004BF030
-void Resource::AttachMemory(void *data, unsigned int size)
+void Resource::AttachMemory(unsigned char *data, unsigned int size)
 {
     FreeWhenUnused();
     this->bytes = data;

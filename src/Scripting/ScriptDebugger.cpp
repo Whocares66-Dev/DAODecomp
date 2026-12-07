@@ -353,7 +353,7 @@ int ScriptDebugger::AllocVariableSlot()
 }
 
 // FUNCTION: 0x00A3DC20
-int ScriptDebugger::FindVariable(void *name, void *type, int stackSlot)
+int ScriptDebugger::FindVariable(ECBase::ECString *name, ECBase::ECString *type, int stackSlot)
 {
     int i = 0;
     if (count_7C > 0)
@@ -362,10 +362,10 @@ int ScriptDebugger::FindVariable(void *name, void *type, int stackSlot)
         {
             if (flagsA[i] == 0)
             {
-                bool m = names90[i].operator==(*static_cast<const ECBase::ECString *>(name));
+                bool m = names90[i].operator==(*name);
                 if (m)
                 {
-                    m = types[i].operator==(*static_cast<const ECBase::ECString *>(type));
+                    m = types[i].operator==(*type);
                     if (m && slots[i] == stackSlot)
                     {
                         return i;
@@ -591,11 +591,11 @@ ScriptDebugger::~ScriptDebugger()
 }
 
 // FUNCTION: 0x00A3E1B0
-int ScriptDebugger::LoadResource(void *name, void *outData, void *outSize, void *ownerArg)
+int ScriptDebugger::LoadResource(ECBase::ECString *name, void *outData, int *outSize, CVirtualMachine *ownerArg)
 {
-    const ECBase::ECString &resourceName = *static_cast<const ECBase::ECString *>(name);
+    const ECBase::ECString &resourceName = *name;
     ECBase::ECString fullName(resourceName.c_str());
-    const CVirtualMachine *vm = static_cast<const CVirtualMachine *>(ownerArg);
+    const CVirtualMachine *vm = ownerArg;
     if (vm != 0)
     {
         fullName.append(vm->sourceExtension);
@@ -608,7 +608,7 @@ int ScriptDebugger::LoadResource(void *name, void *outData, void *outSize, void 
         return -603;
     }
     *static_cast<void **>(outData) = resource.Data();
-    *static_cast<int *>(outSize) = resource.Size();
+    *outSize = resource.Size();
     return 0;
 }
 

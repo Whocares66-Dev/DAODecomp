@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class RetrieveAchievementInfoMessage : public Messages::Message
 {
@@ -13,7 +14,7 @@ class RetrieveAchievementInfoMessage : public Messages::Message
         achievementIndex = other.achievementIndex;
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

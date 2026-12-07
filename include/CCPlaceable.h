@@ -55,7 +55,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags); // slot 23, 0x00750370
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
-                                           int unused); // slot 29, 0x0074D580
+                                           unsigned int * unused); // slot 29, 0x0074D580
     virtual void SetFacingAngle(float angle);           // slot 30, 0x0074BB10
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x0074BB70
@@ -65,16 +65,16 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);         // slot 38, 0x0074F240
-    virtual bool OnAnimationEvent(void *event, bool skip); // slot 46, 0x0074C360
+    virtual bool OnAnimationEvent(int *event, bool skip); // slot 46, 0x0074C360
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c);                                  // slot 50, 0x0074D030
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord); // slot 51, 0x0074D200
     virtual void PlayImpactSound(int weaponMaterial,
-                                 int eventId); // slot 54, 0x0074C110
+                                 Math::Vector4f * eventId); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
-    void *GetNearestPointInList(void *out, void *position);      // 0x0074F650
+    void *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position);      // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60
     virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
     virtual void AddToScene(void *scene);                        // slot 65, 0x0074F7A0
@@ -110,9 +110,9 @@ class CCPlaceable : public CCObject, public ItemPossessor
                              ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
-    virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
+    virtual void SetLocString_0x590(unsigned char *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
-    virtual void *FindItemByTag(void *tag);      // 0x0074CFA0
+    virtual char *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
     virtual ItemLocation *GetItemLocation();     // 0x007510D0
     virtual void OnItemAdded(CCItem *item);        // 0x0074BE00
@@ -135,7 +135,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670
     bool IsInventoryEmpty();                                   // 0x006A4500
-    int InitFromTemplate(void *a, int b, int c);               // 0x0074BB30
+    int InitFromTemplate(ResRef *a, int b, ECBase::ECString * c);               // 0x0074BB30
     void ReleaseAnimationState();                              // 0x0074BB90
     bool DoorBlocks();                                         // 0x0074BCC0
     void SetIsBodyBag(int flag);                               // 0x0074BD70
@@ -164,9 +164,9 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
                                       unsigned int param_4,
-                                      int param_5); // 0x0074EFE0
+                                      ECBase::ECString * param_5); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
-                                 void *position);               // 0x0074F900
+                                 Math::Vector4f *position);               // 0x0074F900
     void ForScript_SetPlaceableState(int param_1, int param_2); // 0x0074F9D0
     void SnapToCurrentState();                                  // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);       // 0x0074FBD0
@@ -174,10 +174,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                             bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
-    bool LoadWalkPatches(CResGFF *gff, void *ref);           // 0x007500E0
+    bool LoadWalkPatches(CResGFF *gff, unsigned int *ref);           // 0x007500E0
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
-    int LoadModel(void *param_1, void *param_2);             // 0x00752600
+    int LoadModel(ECBase::ECString *param_1, void *param_2);             // 0x00752600
     void InitBodyBagFromCreature(CCCreature *creature);            // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)

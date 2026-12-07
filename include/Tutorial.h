@@ -9,6 +9,7 @@
 #include "ECBase/ECString.h"
 #include "TlkString.h"
 #include <stddef.h>
+class LocString;
 
 class Tutorial : public SmartData::SmartObject
 {
@@ -26,7 +27,7 @@ class Tutorial : public SmartData::SmartObject
     // 0x00693560 (not declared: secondary table) virtual ~Tutorial();  //
     // override slot 0 of the table at +32, 0x00693570 (not declared: secondary
     // table)
-    Tutorial(void *title, void *text, void *codexResRef); // 0x00693390
+    Tutorial(LocString *title, LocString *text, ECBase::ECString *codexResRef); // 0x00693390
 
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

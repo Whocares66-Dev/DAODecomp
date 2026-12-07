@@ -6,6 +6,7 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include <vector>
+class CGameObject;
 
 // The id-to-object table of the world: a hash map (0x28 bytes) plus ECHashMap's
 // default key and value, then one id pool per group (0x3C bytes, new at
@@ -18,7 +19,7 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
       public:
         IdPool(unsigned int first, unsigned int last) throw(); // 0x004D5920
         void Save(Gff4::BlockRef *writer, unsigned int group); // 0x004D5A20
-        void Load(void *saveStruct);                           // 0x004D5CD0
+        void Load(Gff4::BlockRef *saveStruct);                           // 0x004D5CD0
         static int DefineSaveStruct(Gff4::RootedFile *r);      // 0x004D64C0
         int first;                                             // +0x0
         unsigned int last;                                     // +0x4
@@ -43,9 +44,9 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     void ReadFromSave(Gff4::BlockRef *saveRef);           // 0x004D5D00
     int TakeNextId(int poolIndex);                        // 0x004D5DC0
     bool TakeId(unsigned int id, int group);              // 0x004D5E60
-    void *FindObject(unsigned int id, bool take);         // 0x004D5EB0
+    CGameObject *FindObject(unsigned int id, bool take);         // 0x004D5EB0
     bool GetObjectIds(std::vector<unsigned int> &outIds); // 0x004D5F00
-    int AddObjectWithId(void *proxy, int askedId);        // 0x004D6610
+    int AddObjectWithId(EC::WDObject *proxy, int askedId);        // 0x004D6610
     void DeleteAllObjects();                              // 0x004D66A0
     void Reset(bool recreatePools);                       // 0x004D6700
     unsigned int AddObject(unsigned int id, void *obj);   // 0x004D6760

@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class GoToGuiWithFollowerMessage : public Messages::Message
@@ -8,7 +9,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
   public:
     GoToGuiWithFollowerMessage();
     GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other);
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

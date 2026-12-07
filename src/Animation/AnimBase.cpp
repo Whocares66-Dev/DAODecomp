@@ -26,6 +26,8 @@
 #include "AnimTbi.h"
 #include "AnimBase/TreeClipCache.h"
 #include "Vec4Vector.h"
+namespace Graphics { class IBaseObject; }
+namespace FMOD { class Event; }
 
 extern ECBase::ECString g_emptyString;
 
@@ -46,10 +48,10 @@ template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
     return result.found ? result.it->second : defaultValue;
 }
 
-static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
+static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
-    int r = (int)(node->GetClipLength((ECBase::ECString *)name, &tree) * 1000.0);
+    int r = (int)(node->GetClipLength(name, &tree) * 1000.0);
     return r;
 }
 
@@ -88,15 +90,15 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
 
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
-void AnimBase::AddModelToScene(void *model)
+void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
 {
     if (sceneInstance != 0 && model != 0)
     {
         GraphicsStructures::Object *obj =
-            &static_cast<GraphicsStructures::Object &>(*static_cast<Graphics::IBaseObject *>(model));
+            &static_cast<GraphicsStructures::Object &>(*model);
         if (obj->GetScene() == 0)
         {
-            sceneInstance->AddObject(static_cast<Graphics::IBaseObject *>(model), true);
+            sceneInstance->AddObject(model, true);
         }
     }
 }
@@ -111,14 +113,14 @@ bool AnimBase::HasSceneInstance()
 // From src/Animation/0x00A5C840_AnimBase_SetWeightById.cpp
 // blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5C840
-bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate, void *extra)
+bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate, ECBase::ECString *extra)
 {
     bool found = false;
     if (animId == 0)
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = SetWeight(name, weight, blendRate, extra);
@@ -128,14 +130,14 @@ bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate,
 
 // From src/Animation/0x00A5C8A0_AnimBase_SetBlendCurveById.cpp
 // FUNCTION: 0x00A5C8A0
-bool AnimBase::SetBlendCurveById(unsigned int animId, void *curve, bool fadeIn, void *extra)
+bool AnimBase::SetBlendCurveById(unsigned int animId, float *curve, bool fadeIn, ECBase::ECString *extra)
 {
     bool found = false;
     if (animId == 0)
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = SetBlendCurve(name, curve, fadeIn, extra);
@@ -294,10 +296,10 @@ void AnimBase::CallModelSlot37(Graphics::IBaseObject *model, int arg)
 
 // From src/Animation/0x00A5CB50_AnimBase_HasAnimationByName.cpp
 // FUNCTION: 0x00A5CB50
-bool AnimBase::IsAnimationLoaded(void *name, void *treeName)
+bool AnimBase::IsAnimationLoaded(ECBase::ECString *name, ECBase::ECString *treeName)
 {
-    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(*(const ECBase::ECString *)name,
-                                                                     *(const ECBase::ECString *)treeName);
+    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(*name,
+                                                                     *treeName);
 }
 
 // From src/Animation/0x00A5CB70_AnimBase_AddToScene.cpp
@@ -307,10 +309,10 @@ void AnimBase::AddToScene(void *scene)
     if (scene != 0)
     {
         sceneInstance = (Graphics::ISceneInstance *)scene;
-        void *model = modelLods->currentModel;
+        Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {
-            sceneInstance->AddObject(static_cast<Graphics::IBaseObject *>(model), true);
+            sceneInstance->AddObject(model, true);
         }
     }
 }
@@ -452,7 +454,7 @@ bool AnimBase::SetPosition(Vector3 *position)
 
 // From src/Animation/0x00A5CEB0_AnimBase_LoadModel.cpp
 // FUNCTION: 0x00A5CEB0
-bool AnimBase::LoadModel(void *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f)
+bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f)
 {
     ECBase::ECString key;
     FormatModelKey(name, &key);
@@ -467,14 +469,14 @@ bool AnimBase::LoadModel(void *a, unsigned int name, int b, int c, Math::Vector4
 
 // From src/Animation/0x00A5CF90_AnimBase_LoadModels.cpp
 // FUNCTION: 0x00A5CF90
-bool AnimBase::LoadModels(void *a, unsigned int b, int name, int c, void *d, void *e, int f, void *g)
+bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, void *e, int f, Graphics::IBaseObject *g)
 {
     ECBase::ECString key;
     FormatModelKey(b, &key);
     bool ok = modelLods->LoadModels(a, key, b, name, c, f, g);
     if (ok)
     {
-        SetPosition(static_cast<Math::Vector4f *>(d));
+        SetPosition(d);
         SetOrientation(e);
     }
     return ok;
@@ -522,13 +524,13 @@ bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
 
 // From src/Animation/0x00A5D210_AnimBase_SetTintMask.cpp
 // FUNCTION: 0x00A5D210
-bool AnimBase::SetTintMask(void *meshName, void *texture)
+bool AnimBase::SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture)
 {
-    const ECBase::ECString *textureName = (const ECBase::ECString *)texture;
+    const ECBase::ECString *textureName = texture;
     if (!textureName->empty())
     {
         Graphics::IRenderableNode *node =
-            modelLods->currentModel->FindRenderableNodeByName((const ECBase::ECString *)meshName);
+            modelLods->currentModel->FindRenderableNodeByName(meshName);
         if (node != 0)
         {
             node->GetMaterialInstance()
@@ -558,7 +560,7 @@ void AnimBase::ForwardAnimatable9C()
 bool AnimBase::StopAnimationById(int id)
 {
     bool flag = false;
-    void *clip;
+    ECBase::ECString *clip;
     if (id == 0)
     {
         return false;
@@ -567,14 +569,14 @@ bool AnimBase::StopAnimationById(int id)
     bool result = flag;
     if (modelLods->currentModel != 0 && result == true)
     {
-        result = StopAnimation(*(ECBase::ECString *)clip, 0);
+        result = StopAnimation(*clip, 0);
     }
     return result;
 }
 
 // From src/Animation/0x00A5D330_AnimBase_ForwardAnimatable30.cpp
 // FUNCTION: 0x00A5D330
-void AnimBase::ForwardAnimatable30(int arg)
+void AnimBase::ForwardAnimatable30(Math::Vector4f * arg)
 {
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m)
@@ -582,7 +584,7 @@ void AnimBase::ForwardAnimatable30(int arg)
         Graphics::IAnimatable *p = m->AsAnimatable();
         if (p)
         {
-            p->SetAnimationScaleVector(reinterpret_cast<const Math::Vector4f *>(arg));
+            p->SetAnimationScaleVector(arg);
         }
     }
 }
@@ -711,9 +713,9 @@ float AnimBase::GetVoiceLength()
 
 // From src/Animation/0x00A5D5A0_AnimBase_LoadTransitionMap.cpp
 // FUNCTION: 0x00A5D5A0
-void AnimBase::LoadTransitionMap(void *name)
+void AnimBase::LoadTransitionMap(ECBase::ECString *name)
 {
-    AnimTbi *tbi = AnimTbi::Acquire(*static_cast<const ECBase::ECString *>(name));
+    AnimTbi *tbi = AnimTbi::Acquire(*name);
     if (transitionMap != 0)
     {
         ReleaseTransitionMap();
@@ -894,7 +896,7 @@ void AnimBase::ForwardModel37(unsigned int arg)
 
 // From src/Animation/0x00A5D920_AnimBase_HasAnimationById.cpp
 // FUNCTION: 0x00A5D920
-bool AnimBase::HasAnimationById(unsigned int id, void *arg)
+bool AnimBase::HasAnimationById(unsigned int id, ECBase::ECString *arg)
 {
     bool result = false;
     if (id == 0)
@@ -942,9 +944,9 @@ static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out,
 
 // From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
-void *AnimBase::GetPosition(void *outPosition)
+void *AnimBase::GetPosition(Math::Vector4f *outPosition)
 {
-    Math::Vector4f *__restrict out = (Math::Vector4f *)outPosition;
+    Math::Vector4f *__restrict out = outPosition;
     AnimModelLods *lods = modelLods;
     float zero = 0.0f;
     out->x = zero;
@@ -1057,7 +1059,7 @@ bool AnimBase::RemoveAllTrees()
     {
         do
         {
-            void *tree;
+            ECBase::ECString *tree;
             if ((unsigned int)index < treeNames.InlineSize())
             {
                 tree = &treeNames.RawFirst()[index];
@@ -1278,7 +1280,7 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 // blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5E670
 bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
-                                 void *treeName, bool startRootMotion)
+                                 ECBase::ECString *treeName, bool startRootMotion)
 {
     Quaternion orientation;
     bool found = false;
@@ -1286,7 +1288,7 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = PlayAnimationByName(name, treeName, speed, startOffset, weight, blendRate);
@@ -1301,9 +1303,9 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
 }
 
 // FUNCTION: 0x00A5E730
-void *AnimBase::FindTreeNameForClip(const ECBase::ECString *clipName)
+ECBase::ECString *AnimBase::FindTreeNameForClip(const ECBase::ECString *clipName)
 {
-    void *found = 0;
+    ECBase::ECString *found = 0;
     Graphics::IBaseObject *cur = modelLods->currentModel;
     Graphics::IAnimatable *m = 0;
     if (cur && (m = cur->AsAnimatable()))
@@ -1339,7 +1341,7 @@ int AnimBase::GetAnimationState(unsigned int animId)
             Graphics::IAnimatable *sub = model->AsAnimatable();
             if (sub != 0)
             {
-                void *tree = FindTreeNameForClip(clipName);
+                ECBase::ECString *tree = FindTreeNameForClip(clipName);
                 if (tree != 0)
                 {
                     if (sub->IsAnimationNodeAdditive(clipName, tree))
@@ -1373,7 +1375,7 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
             Graphics::IAnimatable *obj = modelLods->currentModel->AsAnimatable();
             if (obj)
             {
-                void *tree = FindTreeNameForClip(clip);
+                ECBase::ECString *tree = FindTreeNameForClip(clip);
                 if (tree)
                     result = obj->IsAnimationNodeLooping(clip, tree);
                 else
@@ -1400,19 +1402,19 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
 
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
-int AnimBase::GetNodeLengthByName(void *param_1)
+int AnimBase::GetNodeLengthByName(ECBase::ECString *param_1)
 {
-    void *tree = FindTreeNameForClip((const ECBase::ECString *)param_1);
+    ECBase::ECString *tree = FindTreeNameForClip(param_1);
     if (tree != 0)
     {
         Graphics::IAnimatable *node = modelLods->currentModel->AsAnimatable();
-        return (int)(node->GetClipLength((ECBase::ECString *)param_1, tree) * 1000.0);
+        return (int)(node->GetClipLength(param_1, tree) * 1000.0);
     }
     return NodeLength(L"", this, param_1);
 }
 
 // FUNCTION: 0x00A5EF30
-bool AnimBase::SetBlendCurve(void *name, void *curve, bool fadeIn, void *treeName)
+bool AnimBase::SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, ECBase::ECString *treeName)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1423,7 +1425,7 @@ bool AnimBase::SetBlendCurve(void *name, void *curve, bool fadeIn, void *treeNam
         {
             if (!treeName)
             {
-                treeName = FindTreeNameForClip((const ECBase::ECString *)name);
+                treeName = FindTreeNameForClip(name);
                 if (!treeName)
                     goto done;
             }
@@ -1436,7 +1438,7 @@ done:
 }
 
 // FUNCTION: 0x00A5EFA0
-float AnimBase::GetWeight(void *name, void *treeName)
+float AnimBase::GetWeight(ECBase::ECString *name, ECBase::ECString *treeName)
 {
     volatile float result = 0.0f;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1447,11 +1449,11 @@ float AnimBase::GetWeight(void *name, void *treeName)
         {
             if (treeName == 0)
             {
-                treeName = FindTreeNameForClip((const ECBase::ECString *)name);
+                treeName = FindTreeNameForClip(name);
             }
             if (treeName != 0)
             {
-                result = tree->GetAnimationNodeWeight(treeName, *static_cast<const ECBase::ECString *>(name));
+                result = tree->GetAnimationNodeWeight(treeName, *name);
             }
             return result;
         }
@@ -1463,7 +1465,7 @@ float AnimBase::GetWeight(void *name, void *treeName)
 }
 
 // FUNCTION: 0x00A5F010
-bool AnimBase::ForwardClipGroup40(void *clips, float a, float b)
+bool AnimBase::ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, float a, float b)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1472,12 +1474,12 @@ bool AnimBase::ForwardClipGroup40(void *clips, float a, float b)
         Graphics::IAnimatable *m2 = model->AsAnimatable();
         if (m2 != 0)
         {
-            ECBase::ECDynArray<ECBase::ECString> *clipList = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(clips);
-            void *tree = clipList->At(0);
-            tree = FindTreeNameForClip(static_cast<const ECBase::ECString *>(tree));
+            ECBase::ECDynArray<ECBase::ECString> *clipList = clips;
+            ECBase::ECString *tree = clipList->At(0);
+            tree = FindTreeNameForClip(tree);
             if (tree != 0)
             {
-                result = m2->PlayAnimationNodes(static_cast<ECBase::ECString *>(tree), clipList, a, b);
+                result = m2->PlayAnimationNodes(tree, clipList, a, b);
             }
         }
     }
@@ -1485,7 +1487,7 @@ bool AnimBase::ForwardClipGroup40(void *clips, float a, float b)
 }
 
 // FUNCTION: 0x00A5F090
-bool AnimBase::SetSpeed(void *name, float rate, void *treeName)
+bool AnimBase::SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *treeName)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1496,7 +1498,7 @@ bool AnimBase::SetSpeed(void *name, float rate, void *treeName)
         {
             if (treeName == 0)
             {
-                treeName = FindTreeNameForClip((const ECBase::ECString *)name);
+                treeName = FindTreeNameForClip(name);
             }
             if (treeName != 0)
             {
@@ -1509,7 +1511,7 @@ bool AnimBase::SetSpeed(void *name, float rate, void *treeName)
 
 // From src/Animation/0x00A5F100_AnimBase_SetAnimationTime.cpp
 // FUNCTION: 0x00A5F100
-bool AnimBase::SetAnimationTime(void *clip, float t, void *tree, int flag)
+bool AnimBase::SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int flag)
 {
     bool result = false;
     Graphics::IBaseObject *src = modelLods->currentModel;
@@ -1519,8 +1521,8 @@ bool AnimBase::SetAnimationTime(void *clip, float t, void *tree, int flag)
         if (player != 0)
         {
             Multithreading::ScopedLock lock(&mutex, true);
-            void *tr = tree;
-            if (tr == 0 || !treeNames.Contains(*static_cast<ECBase::ECString *>(tr)))
+            ECBase::ECString *tr = tree;
+            if (tr == 0 || !treeNames.Contains(*tr))
             {
                 tr = FindTreeNameForClip(static_cast<ECBase::ECString *>(clip));
             }
@@ -1534,7 +1536,7 @@ bool AnimBase::SetAnimationTime(void *clip, float t, void *tree, int flag)
 }
 
 // FUNCTION: 0x00A5F1E0
-int AnimBase::GetAnimationTime(void *name)
+int AnimBase::GetAnimationTime(ECBase::ECString *name)
 {
     int result = 0;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1543,7 +1545,7 @@ int AnimBase::GetAnimationTime(void *name)
         Graphics::IAnimatable *tree = model->AsAnimatable();
         if (tree != 0)
         {
-            void *clip = FindTreeNameForClip((const ECBase::ECString *)name);
+            ECBase::ECString *clip = FindTreeNameForClip(name);
             if (clip != 0)
             {
                 float t = tree->GetAnimationNodeTime(clip, name);
@@ -1557,7 +1559,7 @@ int AnimBase::GetAnimationTime(void *name)
 
 // From src/Animation/0x00A5F250_AnimBase_FadeInTreeIfSilent.cpp
 // FUNCTION: 0x00A5F250
-void AnimBase::FadeInTreeIfSilent(void *tree, float blend)
+void AnimBase::FadeInTreeIfSilent(ECBase::ECString *tree, float blend)
 {
     float w = GetWeight(tree, 0);
     if (w <= 0.0f)
@@ -1573,10 +1575,10 @@ void AnimBase::SetRootWeightById(int animId, float weight, float blend)
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, &found);
+        ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
-            void *tree = FindTreeNameForClip((const ECBase::ECString *)(name));
+            ECBase::ECString *tree = FindTreeNameForClip((name));
             if (tree != 0)
             {
                 SetWeight(tree, weight, blend, 0);
@@ -1587,15 +1589,15 @@ void AnimBase::SetRootWeightById(int animId, float weight, float blend)
 
 // From src/Animation/0x00A5F300_AnimBase_SetRootBlendCurveById.cpp
 // FUNCTION: 0x00A5F300
-void AnimBase::SetRootBlendCurveById(int animId, void *curve, bool fadeIn)
+void AnimBase::SetRootBlendCurveById(int animId, float *curve, bool fadeIn)
 {
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, &found);
+        ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
-            void *tree = FindTreeNameForClip((const ECBase::ECString *)(name));
+            ECBase::ECString *tree = FindTreeNameForClip((name));
             if (tree != 0)
                 SetBlendCurve(tree, curve, fadeIn, 0);
         }
@@ -1603,10 +1605,10 @@ void AnimBase::SetRootBlendCurveById(int animId, void *curve, bool fadeIn)
 }
 
 // FUNCTION: 0x00A5F350
-void *AnimBase::FindBlendCurve(int idA, int idB, void *treeA, void *treeB)
+float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBase::ECString *treeB)
 {
     AnimBase *self = this;
-    void *result = 0;
+    float *result = 0;
     Graphics::IBaseObject *model = self->modelLods->currentModel;
     if (model != 0 && self->transitionMap != 0)
     {
@@ -1614,25 +1616,25 @@ void *AnimBase::FindBlendCurve(int idA, int idB, void *treeA, void *treeB)
         if (lod != 0)
         {
             bool okA;
-            void *clipA = GdaTables::GetAnimName(idA, &okA);
+            ECBase::ECString *clipA = GdaTables::GetAnimName(idA, &okA);
             bool okB;
-            void *clipB = GdaTables::GetAnimName(idB, &okB);
+            ECBase::ECString *clipB = GdaTables::GetAnimName(idB, &okB);
             if (okA && okB)
             {
-                void *tA = treeA;
+                ECBase::ECString *tA = treeA;
                 if (treeA == 0)
                 {
-                    tA = self->FindTreeNameForClip(static_cast<const ECBase::ECString *>(clipA));
+                    tA = self->FindTreeNameForClip(clipA);
                 }
-                void *tB = treeB;
+                ECBase::ECString *tB = treeB;
                 if (treeB == 0)
                 {
-                    tB = self->FindTreeNameForClip(static_cast<const ECBase::ECString *>(clipB));
+                    tB = self->FindTreeNameForClip(clipB);
                 }
                 if (tA != 0 && tB != 0)
                 {
-                    void *curveA = lod->GetAnimationNodeClipName(tA, clipA);
-                    void *curveB = lod->GetAnimationNodeClipName(tB, clipB);
+                    wchar_t *curveA = lod->GetAnimationNodeClipName(tA, clipA);
+                    wchar_t *curveB = lod->GetAnimationNodeClipName(tB, clipB);
                     if (curveA != 0 && curveB != 0)
                     {
                         result = self->transitionMap->FindBlendCurve(curveA, curveB);
@@ -1646,14 +1648,14 @@ void *AnimBase::FindBlendCurve(int idA, int idB, void *treeA, void *treeB)
 
 // From src/Animation/0x00A5F440_AnimBase_GetClipRootTreeName.cpp
 // FUNCTION: 0x00A5F440
-void *AnimBase::GetClipRootTreeName(int clipId)
+ECBase::ECString *AnimBase::GetClipRootTreeName(int clipId)
 {
-    void *result = 0;
+    ECBase::ECString *result = 0;
     bool found = false;
-    void *name = GdaTables::GetAnimName(clipId, &found);
+    ECBase::ECString *name = GdaTables::GetAnimName(clipId, &found);
     if (found)
     {
-        result = FindTreeNameForClip((const ECBase::ECString *)(name));
+        result = FindTreeNameForClip((name));
     }
     return result;
 }
@@ -1702,7 +1704,7 @@ int AnimBase::GetNodeLengthById(unsigned int id)
 
 // From src/Animation/0x00A5F810_AnimBase_GetWeightById.cpp
 // FUNCTION: 0x00A5F810
-float AnimBase::GetWeightById(int animId, void *treeName)
+float AnimBase::GetWeightById(int animId, ECBase::ECString *treeName)
 {
     float result = 0.0f;
     if (animId == 0)
@@ -1710,7 +1712,7 @@ float AnimBase::GetWeightById(int animId, void *treeName)
         return result;
     }
     bool found = false;
-    void *name = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         result = GetWeight(name, treeName);
@@ -1720,7 +1722,7 @@ float AnimBase::GetWeightById(int animId, void *treeName)
 
 // From src/Animation/0x00A5F860_AnimBase_PlayAnimationByName.cpp
 // FUNCTION: 0x00A5F860
-bool AnimBase::PlayAnimationByName(void *name, void *treeName, float speed, float startOffset, float weight,
+bool AnimBase::PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *treeName, float speed, float startOffset, float weight,
                                    float blend)
 {
     bool result = false;
@@ -1731,10 +1733,10 @@ bool AnimBase::PlayAnimationByName(void *name, void *treeName, float speed, floa
         if (model != 0)
         {
             Multithreading::ScopedLock lock(&mutex, true);
-            void *tree = treeName;
-            if (treeName == 0 || !treeNames.Contains(*static_cast<ECBase::ECString *>(treeName)))
+            ECBase::ECString *tree = treeName;
+            if (treeName == 0 || !treeNames.Contains(*treeName))
             {
-                tree = FindTreeNameForClip(static_cast<ECBase::ECString *>(name));
+                tree = FindTreeNameForClip(name);
             }
             if (tree != 0)
             {
@@ -1745,7 +1747,7 @@ bool AnimBase::PlayAnimationByName(void *name, void *treeName, float speed, floa
                 result = model->PlayAnimationNode(tree, name, speed, startOffset);
                 if (result)
                 {
-                    result = model->SetAnimationNodeWeight(tree, *static_cast<ECBase::ECString *>(name), weight, blend);
+                    result = model->SetAnimationNodeWeight(tree, *name, weight, blend);
                 }
             }
         }
@@ -1761,7 +1763,7 @@ int AnimBase::GetAnimationTimeById(int animId)
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, &found);
+        ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
             result = GetAnimationTime(name);
@@ -1801,7 +1803,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
     }
     if (idChanged || notEqual)
     {
-        void *curve = FindBlendCurve(previousAnimId, currentAnimId, prevTree, curTree);
+        float *curve = FindBlendCurve(previousAnimId, currentAnimId, prevTree, curTree);
         if (curve != 0)
         {
             SetBlendCurveById(previousAnimId, curve, false, prevTree);
@@ -1827,7 +1829,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
     }
     if (!looping)
     {
-        const float *curve = static_cast<const float *>(FindBlendCurve(currentAnimId, nextAnimId, 0, 0));
+        const float *curve = FindBlendCurve(currentAnimId, nextAnimId, 0, 0);
         if (curve != 0)
         {
             ECBase::ECString *name = GdaTables::GetAnimName(currentAnimId, &ok);
@@ -1839,7 +1841,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
                     Graphics::IAnimatable *part = m->AsAnimatable();
                     if (part != 0)
                     {
-                        void *tree = FindTreeNameForClip(name);
+                        ECBase::ECString *tree = FindTreeNameForClip(name);
                         if (tree != 0)
                         {
                             float start = curve[6]; // Start time is at offset 0x18 in the blend curve.
@@ -1856,7 +1858,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
-void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, void *name, void *treeName,
+void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, ECBase::ECString *name, ECBase::ECString *treeName,
                                    bool startRootMotion)
 {
     if (IsAnimationLooping(animId))
@@ -1867,26 +1869,26 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     previousRootTree = currentRootTree;
     currentAnimId = animId;
     currentAnimName = g_emptyString;
-    if (((ECBase::ECString *)name)->size() == 0 && currentAnimId != 0)
+    if (name->size() == 0 && currentAnimId != 0)
     {
         currentAnimName = *(ECBase::ECString *)GdaTables::GetAnimNameOrEmpty(currentAnimId);
     }
     else
     {
-        currentAnimName = *(ECBase::ECString *)name;
+        currentAnimName = *name;
     }
-    if (((ECBase::ECString *)treeName)->size() == 0)
+    if (treeName->size() == 0)
     {
         currentRootTree = g_emptyString;
-        void *found = FindTreeNameForClip(&currentAnimName);
+        ECBase::ECString *found = FindTreeNameForClip(&currentAnimName);
         if (found != 0)
         {
-            currentRootTree = *(ECBase::ECString *)found;
+            currentRootTree = *found;
         }
     }
     else
     {
-        currentRootTree = *(ECBase::ECString *)treeName;
+        currentRootTree = *treeName;
     }
     this->speed = speed;
     this->blend = blend;
@@ -1897,7 +1899,7 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
 static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
                                             const ECBase::ECString &treeName)
 {
-    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
+    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, &name, &treeName, true);
 }
 
 // From src/Animation/0x00A5FDA0_AnimBase_ReapplyCurrentAnimation.cpp
@@ -1982,7 +1984,7 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
 
 // From src/Animation/0x00A60220_AnimBase_SetCurrentAnimationByName.cpp
 // FUNCTION: 0x00A60220
-void AnimBase::SetCurrentAnimationByName(void *name, float speed, float blend, float startOffset, void *treeName,
+void AnimBase::SetCurrentAnimationByName(ECBase::ECString *name, float speed, float blend, float startOffset, ECBase::ECString *treeName,
                                          bool startRootMotion)
 {
     SetCurrentAnimation(0, speed, blend, startOffset, name, treeName, startRootMotion);
@@ -2018,11 +2020,11 @@ void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
     r = clipSoundHandles.equal_range(clip);
     if (r.first != clipSoundHandles.end())
     {
-        if (GetNodeLengthByName((void *)&clip) > 0)
+        if (GetNodeLengthByName(&clip) > 0)
         {
             for (; r.first != r.second; ++r.first)
             {
-                void *ev = (*r.first).second;
+                FMOD::Event *ev = (*r.first).second;
                 SoundManager::Get()->StopEvent(ev);
             }
         }
@@ -2032,9 +2034,9 @@ void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
 
 // From src/Animation/0x00A604A0_AnimBase_SetTintMaskColors.cpp
 // FUNCTION: 0x00A604A0
-bool AnimBase::SetTintMaskColors(void *node, void *tintBlock)
+bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tintBlock)
 {
-    TintBlock *block = static_cast<TintBlock *>(tintBlock);
+    TintBlock *block = tintBlock;
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
@@ -2049,14 +2051,14 @@ bool AnimBase::SetTintMaskColors(void *node, void *tintBlock)
         values.push_back(block->Colour(9));
         values.push_back(block->Colour(2));
         values.push_back(block->Colour(6));
-        SetVector4Array((Graphics::IRenderableNode *)node, L"mml_vTintMaskColours", &values);
+        SetVector4Array(node, L"mml_vTintMaskColours", &values);
     }
     return true;
 }
 
 // From src/Animation/0x00A605E0_AnimBase_SetWeight.cpp
 // FUNCTION: 0x00A605E0
-bool AnimBase::SetWeight(void *name, float weight, float blend, void *treeName)
+bool AnimBase::SetWeight(ECBase::ECString *name, float weight, float blend, ECBase::ECString *treeName)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -2065,19 +2067,19 @@ bool AnimBase::SetWeight(void *name, float weight, float blend, void *treeName)
         Graphics::IAnimatable *tree = model->AsAnimatable();
         if (tree != 0)
         {
-            if (treeName == 0 || !treeNames.Contains(*static_cast<ECBase::ECString *>(treeName)))
+            if (treeName == 0 || !treeNames.Contains(*treeName))
             {
-                treeName = FindTreeNameForClip(static_cast<ECBase::ECString *>(name));
+                treeName = FindTreeNameForClip(name);
             }
             if (treeName != 0)
             {
-                result = tree->SetAnimationNodeWeight(treeName, *static_cast<ECBase::ECString *>(name), weight, blend);
-                float v = tree->GetAnimationNodeWeight(treeName, *static_cast<ECBase::ECString *>(name));
+                result = tree->SetAnimationNodeWeight(treeName, *name, weight, blend);
+                float v = tree->GetAnimationNodeWeight(treeName, *name);
                 if (v != 0.0f)
                 {
                     if (weight == 0.0f)
                     {
-                        ReleaseClipAttachments(*static_cast<ECBase::ECString *>(name));
+                        ReleaseClipAttachments(*name);
                     }
                 }
             }
@@ -2109,7 +2111,7 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
         {
             if (tree == 0 || tree->size() == 0)
             {
-                tree = (const ECBase::ECString *)FindTreeNameForClip(&clip);
+                tree = FindTreeNameForClip(&clip);
             }
             if (tree != 0)
             {
@@ -2124,10 +2126,10 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
 // FUNCTION: 0x00A60740
 
 #pragma inline_depth(0)
-bool AnimBase::StopClipGroup(void *clips)
+bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
 {
     AnimBase *volatile self = this;
-    ECBase::ECDynArray<ECBase::ECString> *v = (ECBase::ECDynArray<ECBase::ECString> *)clips;
+    ECBase::ECDynArray<ECBase::ECString> *v = clips;
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
@@ -2135,7 +2137,7 @@ bool AnimBase::StopClipGroup(void *clips)
         Graphics::IAnimatable *m = model->AsAnimatable();
         if (m != 0)
         {
-            void *tree = FindTreeNameForClip(v->At(0));
+            ECBase::ECString *tree = FindTreeNameForClip(v->At(0));
             if (tree != 0)
             {
                 result = m->StopAnimationNodes(tree, v);
@@ -2166,9 +2168,9 @@ bool AnimBase::StopClipGroup(void *clips)
 #pragma inline_depth()
 
 // FUNCTION: 0x00A60810
-void AnimBase::SetBlendTreePriority(void *treeName, int position)
+void AnimBase::SetBlendTreePriority(ECBase::ECString *treeName, int position)
 {
-    ECBase::ECString *tree = (ECBase::ECString *)treeName;
+    ECBase::ECString *tree = treeName;
     if (!tree->empty())
     {
         ECBase::ECString name(*tree);
@@ -2214,11 +2216,11 @@ static __forceinline void StripAnbSuffix(ECBase::ECString &s)
 }
 
 // FUNCTION: 0x00A60980
-void AnimBase::MoveTreeBefore(void *treeName, void *beforeName)
+void AnimBase::MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *beforeName)
 {
-    ECBase::ECString treeCopy(*(const ECBase::ECString *)treeName);
+    ECBase::ECString treeCopy(*treeName);
     StripAnbSuffix(treeCopy);
-    ECBase::ECString beforeCopy(*(const ECBase::ECString *)beforeName);
+    ECBase::ECString beforeCopy(*beforeName);
     StripAnbSuffix(beforeCopy);
     Multithreading::ScopedLock lock(&mutex, true);
     int from = treeNames.IndexOf(treeCopy);
@@ -2232,11 +2234,11 @@ void AnimBase::MoveTreeBefore(void *treeName, void *beforeName)
 
 // From src/Animation/0x00A60B30_AnimBase_AddLodModelName.cpp
 // FUNCTION: 0x00A60B30
-void AnimBase::AddLodModelName(void *name, unsigned int level)
+void AnimBase::AddLodModelName(ECBase::ECString *name, unsigned int level)
 {
     // 0x0054B380 (unnamed upstream) is ECDynArray<ECString>::FindOrAppend:
     // VectorIndexOf, else the count and push_back
-    lodModelNames[level].FindOrAppend(*(const ECBase::ECString *)name);
+    lodModelNames[level].FindOrAppend(*name);
 }
 
 // FUNCTION: 0x00A60B50
@@ -2253,17 +2255,17 @@ AnimBase::AnimBase()
 
 static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
-                                             void *texture)
+                                             ECBase::ECString *texture)
 {
     Graphics::IRenderableNode **p = list.At(index);
     (*p)->GetMaterialInstance()
-        ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
+        ->SetTextureParameter(name, *texture);
 }
 
 // FUNCTION: 0x00A60D50
-bool AnimBase::SetHeraldryMap(unsigned char index, void *texture)
+bool AnimBase::SetHeraldryMap(unsigned char index, ECBase::ECString *texture)
 {
-    if (index < 3 && !static_cast<const ECBase::ECString *>(texture)->empty() && modelLods->currentModel != 0)
+    if (index < 3 && !texture->empty() && modelLods->currentModel != 0)
     {
         ECBase::ECDynArray<Graphics::IRenderableNode *> local38(0);
         modelLods->currentModel->GetNodesOfKind(1, &local38);
@@ -2335,9 +2337,9 @@ void AnimBase::StopTreeAnimations(const ECBase::ECString &tree)
 }
 
 // FUNCTION: 0x00A61280
-bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
+bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity, bool flag)
 {
-    Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(modelPtr);
+    Graphics::IBaseObject *model = modelPtr;
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     if (model)
     {
@@ -2420,13 +2422,13 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
 
 // From src/Animation/0x00A61500_AnimBase_SetMeshes28.cpp
 // FUNCTION: 0x00A61500
-bool AnimBase::SetMeshes28(void *model, int value)
+bool AnimBase::SetMeshes28(Graphics::IBaseObject *model, int value)
 {
     bool found = false;
     if (model != 0)
     {
         ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
-        Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(model);
+        Graphics::IBaseObject *m = model;
         m->GetNodesOfKind(1, &list);
         unsigned int flags = m->GetFlags();
         bool all = ((flags >> 16) & 1) != 0;
@@ -2660,9 +2662,9 @@ template <> void WStringMap<AnimBase::TreeClipCache *>::EraseSharedTreeClipCache
 }
 
 // FUNCTION: 0x00A62030
-bool AnimBase::RemoveTree(void *tree, unsigned int flags)
+bool AnimBase::RemoveTree(ECBase::ECString *tree, unsigned int flags)
 {
-    const ECBase::ECString *treeName = static_cast<const ECBase::ECString *>(tree);
+    const ECBase::ECString *treeName = tree;
     bool result = true;
     unsigned int len = treeName->size();
     if (len > 0)
@@ -2777,7 +2779,7 @@ AnimBase::~AnimBase()
             }
             if (tree->size() > 0)
             {
-                RemoveTree((void *)tree, 0xf);
+                RemoveTree(tree, 0xf);
             }
             else if (old.valid)
             {

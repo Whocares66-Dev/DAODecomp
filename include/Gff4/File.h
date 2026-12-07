@@ -62,9 +62,9 @@ class File
     Block *NewBlock(File *ctx, TypeWord typeWord, unsigned int count,
                     void *data);                             // 0x004DA9B0
     bool ReadTemplates(const void *data, unsigned int size); // 0x004DEF20
-    bool ReadBlockFromImage(const void *data, unsigned int size, unsigned int zero, TypeWord id,
+    bool ReadBlockFromImage(const unsigned char *data, unsigned int size, unsigned int zero, TypeWord id,
                             Block **out); // 0x004DD320
-    bool ReadValueFromImage(const void *data, unsigned int size, Block *block, unsigned int offset,
+    bool ReadValueFromImage(const unsigned char *data, unsigned int size, Block *block, unsigned int offset,
                             TypeWord typeWord); // 0x004DD520
     // the signatures each member's own matched file compiles to
     unsigned int GetStructAlignment(TemplateView *view); // 0x004D96A0

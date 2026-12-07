@@ -4,6 +4,7 @@
 // own, 0 overrides.
 #include <stddef.h>
 #include "Core/ListQueue.h"
+namespace Gff4 { class BlockRef; }
 class Command;
 class SubAction;
 
@@ -13,11 +14,11 @@ class CurrentActionQueue
     static int __cdecl BuildSaveTemplate(void *builder); // 0x00746770
     CurrentActionQueue();                                // 0x00745AE0
     void RemoveSubAction(void *command);                 // 0x00745240
-    void Write(void *gffStruct);                         // 0x00745110
-    static void WriteBlank(void *structRef);             // 0x00743D80
+    void Write(Gff4::BlockRef *gffStruct);                         // 0x00745110
+    static void WriteBlank(Gff4::BlockRef *structRef);             // 0x00743D80
     ~CurrentActionQueue();                               // 0x00745C50
     void ReleaseSubActions();                            // 0x00745B10
-    int Read(void *structRef);                           // 0x00747100
+    int Read(Gff4::BlockRef *structRef);                           // 0x00747100
 
     Command *command;                        // +0x0 structs.csv
     unsigned char clearedWhileRunning;       // +0x4 structs.csv

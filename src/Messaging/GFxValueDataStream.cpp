@@ -10,21 +10,21 @@ int _ftol2_sse();
 
 // From src/Messaging/0x00527080_Messages_GFxValueDataStream_SetValues.cpp
 // FUNCTION: 0x00527080
-void Messages::GFxValueDataStream::SetValues(void *values, unsigned int count)
+void Messages::GFxValueDataStream::SetValues(char *values, unsigned int count)
 {
-    this->values = (char *)values;
+    this->values = values;
     this->count = count;
     index = 0;
 }
 
 // From src/Messaging/0x005270A0_Messages_GFxValueDataStream_ReadWString.cpp
 // FUNCTION: 0x005270A0
-void Messages::GFxValueDataStream::ReadString(void *out)
+void Messages::GFxValueDataStream::ReadString(ECBase::ECString *out)
 {
     unsigned int i = this->index;
     if (i < this->count)
     {
-        static_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
+        out->Assign(this->entries[i].str);
         this->index = this->index + 1;
     }
 }
@@ -43,7 +43,7 @@ namespace Messages
 {
 // From src/Messaging/0x005270F0_Messages_GFxValueDataStream_ReadBool.cpp
 // FUNCTION: 0x005270F0
-void GFxValueDataStream::ReadBool(void *out)
+void GFxValueDataStream::ReadBool(bool *out)
 {
     if (index < count)
     {
@@ -55,59 +55,59 @@ void GFxValueDataStream::ReadBool(void *out)
 
 // From src/Messaging/0x00527110_Messages_GFxValueDataStream_ReadUInt8.cpp
 // FUNCTION: 0x00527110
-void Messages::GFxValueDataStream::ReadUInt8(void *out)
+void Messages::GFxValueDataStream::ReadUInt8(unsigned char *out)
 {
     unsigned int i = this->index;
     if (i < this->count)
     {
         double v = this->entries[i].value;
-        *(unsigned char *)out = (unsigned char)(int)v;
+        *out = (unsigned char)(int)v;
         this->index = this->index + 1;
     }
 }
 
 // From src/Messaging/0x00527160_Messages_GFxValueDataStream_ReadInt16.cpp
 // FUNCTION: 0x00527160
-void Messages::GFxValueDataStream::ReadInt16(void *out)
+void Messages::GFxValueDataStream::ReadInt16(short *out)
 {
     if (this->index < this->count)
     {
-        *(short *)out = (short)this->entries[this->index].value;
+        *out = (short)this->entries[this->index].value;
         this->index = this->index + 1;
     }
 }
 
 // From src/Messaging/0x00527190_Messages_GFxValueDataStream_ReadUInt16.cpp
 // FUNCTION: 0x00527190
-void Messages::GFxValueDataStream::ReadUInt16(void *out)
+void Messages::GFxValueDataStream::ReadUInt16(unsigned short *out)
 {
     if (this->index < this->count)
     {
-        *(unsigned short *)out = (unsigned short)(int)this->entries[this->index].value;
+        *out = (unsigned short)(int)this->entries[this->index].value;
         this->index = this->index + 1;
     }
 }
 
 // From src/Messaging/0x005271E0_Messages_GFxValueDataStream_ReadInt32.cpp
 // FUNCTION: 0x005271E0
-void Messages::GFxValueDataStream::ReadInt32(void *out)
+void Messages::GFxValueDataStream::ReadInt32(int *out)
 {
     unsigned int i = this->index;
     if (i < this->count)
     {
-        *(int *)out = (int)this->entries[i].value;
+        *out = (int)this->entries[i].value;
         this->index = this->index + 1;
     }
 }
 
 // From src/Messaging/0x00527210_Messages_GFxValueDataStream_ReadUInt32.cpp
 // FUNCTION: 0x00527210
-void Messages::GFxValueDataStream::ReadUInt32(void *out)
+void Messages::GFxValueDataStream::ReadUInt32(unsigned int *out)
 {
     unsigned int i = this->index;
     if (i < this->count)
     {
-        *(unsigned int *)out = (unsigned int)this->entries[i].value;
+        *out = (unsigned int)this->entries[i].value;
         this->index = this->index + 1;
     }
 }
@@ -116,12 +116,12 @@ namespace Messages
 {
 // From src/Messaging/0x00527260_Messages_GFxValueDataStream_ReadFloat.cpp
 // FUNCTION: 0x00527260
-void GFxValueDataStream::ReadFloat(void *out)
+void GFxValueDataStream::ReadFloat(float *out)
 {
     unsigned int i = index;
     if (i < count)
     {
-        *(float *)out = (float)entries[i].value;
+        *out = (float)entries[i].value;
         index = index + 1;
     }
 }

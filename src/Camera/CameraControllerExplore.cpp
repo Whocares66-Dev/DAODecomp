@@ -575,9 +575,9 @@ bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 
 // From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
 // FUNCTION: 0x0076F720
-void *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
+EC::ChunkManager *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
 {
-    void *result = 0;
+    EC::ChunkManager *result = 0;
     CCModule *module = g_clientExoApp->GetModule();
     if (module != 0)
     {
@@ -766,7 +766,7 @@ void CameraControllerExplore::SnapToTarget()
         focus.v = creature->position.v;
     }
     ClearPan();
-    EC::ChunkManager *chunkManager = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager(this));
+    EC::ChunkManager *chunkManager = Camera::GetCurrentAreaChunkManager(this);
     if (chunkManager != 0)
     {
         viewer.position.v = focus.v;
@@ -781,7 +781,7 @@ float CameraControllerExplore::GetRoofCutoffHeight()
     float result = s_roofCutoffHeights[2];
     if (roomLevel != 0)
     {
-        const EC::ChunkManager *mgr = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager(this));
+        const EC::ChunkManager *mgr = Camera::GetCurrentAreaChunkManager(this);
         if (mgr != 0)
         {
             unsigned int idx = mgr->i78;
@@ -807,12 +807,12 @@ void CameraControllerExplore::SyncZoomToScene()
     CameraControllerBase::SyncZoomToScene();
     roomLevel = CCArea::IsCurrentAreaRoomLevel();
     roofCutoffHeight = GetRoofCutoffHeight();
-    void *target = FindCreature(targetId);
+    CCObject *target = FindCreature(targetId);
     if (target != 0)
     {
-        targetLastPosition.v = static_cast<CCObject *>(target)->position.v;
+        targetLastPosition.v = target->position.v;
     }
-    EC::ChunkManager *cm = (EC::ChunkManager *)Camera::GetCurrentAreaChunkManager(this);
+    EC::ChunkManager *cm = Camera::GetCurrentAreaChunkManager(this);
     if (cm != 0)
     {
         viewer.active = true;
@@ -1193,20 +1193,20 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
 }
 
 // FUNCTION: 0x007709B0
-void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
+void CameraControllerExplore::OnTargetChanged(CCObject *target, CCObject *p2)
 {
     if (target != 0)
     {
         if (tacticalViewFlag == 1)
         {
-            panOffset.v = _mm_sub_ps(focus.v, static_cast<CCObject *>(target)->position.v);
+            panOffset.v = _mm_sub_ps(focus.v, target->position.v);
             panOffset.z = 0.0f;
         }
         else if (p2 != 0)
         {
-            BeginFocusEase(static_cast<CCObject *>(target), static_cast<CCObject *>(p2));
+            BeginFocusEase(target, p2);
         }
-        targetLastPosition.v = static_cast<CCObject *>(target)->position.v;
+        targetLastPosition.v = target->position.v;
     }
 }
 

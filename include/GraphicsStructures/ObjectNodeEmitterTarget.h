@@ -1,6 +1,7 @@
 #pragma once
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Vector4f.h"
+namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures
 {
 class Dependency;
@@ -10,8 +11,8 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
     virtual /*?*/ int GetKind(
         /* signature not read: see the disassembly */); /* override slot 13, not
                                                            yet matched */
-    virtual void UpdateWorldTransform(void *a, void *b,
-                                      void *c); // override slot 17, matched, 0x00568F70
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
+                                      Math::Matrix4x4f *c); // override slot 17, matched, 0x00568F70
     virtual void ClearAttachDependency();       // override slot 26, matched, 0x00568F30
     virtual void DeleteAttachDependency();      // override slot 27, matched, 0x00568F40
     virtual void GetMemoryFootprint(int *a,
@@ -23,8 +24,8 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
         {
             GraphicsStructures::ObjectNode *child = children[i];
             void **slot = (*(void ***)child) + 17;
-            void *pv = worldMatrix.InverseScaled((float *)inv, (float *)sc);
-            Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, (Math::Matrix4x4f *)pv);
+            Math::Matrix4x4f *pv = worldMatrix.InverseScaled((float *)inv, (float *)sc);
+            Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, pv);
             typedef void(__thiscall * Uwt)(void *, void *, void *, void *);
             ((Uwt)(*slot))(child, &worldMatrix, &objectWorldMatrix, m);
         }

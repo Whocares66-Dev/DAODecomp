@@ -21,6 +21,8 @@ class IRenderableNode;
 #include "Math/Sphere.h"
 #include "Quaternion.h"
 #include <string>
+namespace Physics { class IPhysicsScene; }
+namespace Physics { class PhysicsActor; }
 
 namespace GraphicsStructures
 {
@@ -42,7 +44,7 @@ struct EmitterAttachmentShape
     EmitterAttachmentShape() : actor(0), spawnAccumulator(0.0f), spawnOnSurface(false), useNormalForVelocity(false)
     {
     }
-    void *actor;               // +0x0
+    Physics::PhysicsActor *actor;               // +0x0
     float spawnAccumulator;    // +0x4
     bool spawnOnSurface;       // +0x8
     bool useNormalForVelocity; // +0x9
@@ -70,7 +72,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // 8 and test the byte [ebp+8], read dt at [ebp+0xC];
     // Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
     virtual void Update(bool presimulate, float presimulateTime) = 0;
-    virtual void RegisterPhysics(void *physicsWorld) = 0;   // 35
+    virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0;   // 35
     virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
@@ -110,7 +112,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     void LockSplatBuffer();                                 // 0x0053DC80
     bool UnlockSplatBuffer();                               // 0x0053DC90
     void ResolveAttachPose(Object *parentObject);           // 0x005422D0
-    bool BindToPhysicsShapes(void *actor, bool spawnOnSurface,
+    bool BindToPhysicsShapes(Physics::PhysicsActor *actor, bool spawnOnSurface,
                              bool useNormalForVelocity);    // 0x005420F0
     void SubmitSplats(Renderer::RenderContext *drawContext);                   // 0x0053EE60
     void UpdateDistanceFade(float dt);                      // 0x0053F070

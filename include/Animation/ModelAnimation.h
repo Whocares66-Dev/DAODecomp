@@ -8,6 +8,8 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include <stddef.h>
+namespace Gff4 { class Field; }
+namespace Gff4 { class GenericRef; }
 namespace ECBase
 {
 template <class T> class ECDynArray;
@@ -45,7 +47,7 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
     int SweepEvents(unsigned int owner, const wchar_t *name, double dt, double from, double to, float notifyTime,
                     int startIndex, bool looping, bool emit); // 0x00815990
     int FindEventIndex(double t);                             // 0x00815EE0
-    void *MakeTrackRef(void *out, void *arg);                 // 0x00815800
+    Gff4::GenericRef *MakeTrackRef(Gff4::GenericRef *out, Gff4::Field *arg);                 // 0x00815800
     // VC8 passes a hidden most-derived argument for the virtual base.
     ModelAnimation(Resources *res1, Resources *res2);        // 0x00816770
     void Load();                                             // 0x00815FB0

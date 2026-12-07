@@ -272,9 +272,9 @@ void ECLog::Log(ECLog *log, const wchar_t *file, int line, unsigned short level,
 
 // From src/App/0x004BFA20_ECLog_LogNoFlush.cpp
 // FUNCTION: 0x004BFA20
-void ECLog::LogNoFlush(void *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...)
+void ECLog::LogNoFlush(ECLog *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...)
 {
-    ECLog *self = (ECLog *)log;
+    ECLog *self = log;
     unsigned short ch = (unsigned short)level;
     if (ch <= 0x30 && self->channelEnabled[(short)ch] != 0)
     {

@@ -29,6 +29,7 @@ Vector3f __cdecl ToNxVec3(const NxVec3 &v);
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
+namespace Graphics { class IMemoryFootprint; }
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
@@ -68,19 +69,19 @@ void Physics::PhysicsTriggerReport::SetHandler(void *h)
 }
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-void Physics::ControllerUserSlot::SetUserObject(void *obj)
+void Physics::ControllerUserSlot::SetUserObject(Graphics::IMemoryFootprint *obj)
 {
     userObject = obj;
 }
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-void *Physics::ControllerUserSlot::GetUserObject()
+Graphics::IMemoryFootprint *Physics::ControllerUserSlot::GetUserObject()
 {
     return userObject;
 }
 
 // FUNCTION: 0x00838DE0
-Physics::PhysicsTrigger::PhysicsTrigger(int p)
+Physics::PhysicsTrigger::PhysicsTrigger(Physics::IPhysicsTrigger * p)
 {
     unk4 = p;
 }
@@ -89,7 +90,7 @@ Physics::PhysicsTrigger::PhysicsTrigger(int p)
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()
 {
-    delete (Physics::IPhysicsTrigger *)unk4;
+    delete unk4;
 }
 
 namespace Physics

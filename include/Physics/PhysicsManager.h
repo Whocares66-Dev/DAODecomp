@@ -52,7 +52,7 @@ class PhysicsManager : public IPhysicsManager
     // (ret 8); the library lists them as static
     virtual bool CookConvexMesh(void *src, void *owner);   // slot 8, 0x00819680
     virtual bool CookTriangleMesh(void *src, void *owner); // slot 9, 0x008195C0
-    virtual bool CookClothMesh(void *src, void *owner);    // slot 10, 0x008196F0
+    virtual bool CookClothMesh(int *src, void *owner);    // slot 10, 0x008196F0
     virtual void EnableDebugVisualization(float value);    // slot 11, 0x00818E40 (ret 4): sets +0x80 and +0x84
     virtual void DisableDebugVisualization();              // slot 12, 0x00818E90
     virtual bool IsDebugVisualizationEnabled();            // slot 13, 0x00818C90: the byte at +0x80

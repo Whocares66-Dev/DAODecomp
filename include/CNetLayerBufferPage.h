@@ -18,5 +18,5 @@ class CNetLayerBufferPage
     unsigned int endpointIds[64]; // +0x4
     unsigned int refCounts[64];   // +0x104
     unsigned int sizes[64];       // +0x204
-    void *buffers;                // +0x304
+    char *buffers;                // +0x304
 };

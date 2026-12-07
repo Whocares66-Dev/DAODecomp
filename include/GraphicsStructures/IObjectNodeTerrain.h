@@ -5,6 +5,7 @@
 // follow).
 #include "Graphics/IRenderableNode.h"
 #include "Multithreading/SynchSafePointer.h"
+namespace Math { class Sphere; }
 namespace Graphics
 {
 class Texture;
@@ -35,6 +36,6 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
                                   void **bitsA2) = 0; // slot 42
     virtual bool UnlockMaskTextures() = 0;            // slot 43
-    virtual void SetTransform(void *sphere) = 0;      // slot 44
+    virtual void SetTransform(Math::Sphere *sphere) = 0;      // slot 44
 };
 } // namespace GraphicsStructures

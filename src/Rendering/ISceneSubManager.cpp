@@ -51,7 +51,7 @@ Graphics::ISceneSubManager *Graphics::ISceneSubManager::Create(int kind, void *s
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Graphics::ISceneSubManager::BeginUpdate(void *, void *)
+void Graphics::ISceneSubManager::BeginUpdate(Graphics::ISceneInstance *, void *)
 {
 }
 

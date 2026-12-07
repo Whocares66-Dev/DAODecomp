@@ -27,6 +27,9 @@
 #include "GUI/HeadPreset.h"
 #include "Gff4/FlatFile.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+namespace ECFileAccess { class ImageTextInfo; }
+namespace GraphicsStructures { class ObjectNode; }
+namespace GraphicsStructures { class ObjectNodeBlueprint; }
 
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
@@ -37,13 +40,13 @@ namespace GraphicsStructures
 
 // From src/Rendering/0x0057CB20_GraphicsStructures_ObjectNodeMesh_Construct.cpp
 // FUNCTION: 0x0057CB20
-void *ObjectNodeMesh::Construct(void *where, void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeMesh *ObjectNodeMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeMesh(owner, blueprint);
 }
 
 // FUNCTION: 0x0057CB80
-void *ObjectNodeVFXMesh::Construct(void *where, void *owner, void *blueprint)
+void *ObjectNodeVFXMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeVFXMesh(owner, blueprint);
 }
@@ -53,7 +56,7 @@ ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
 }
 
-static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, void *collector)
+static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, ECFileAccess::ImageTextInfo *collector)
 {
     if (texture.IsValid())
     {
@@ -62,7 +65,7 @@ static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePoint
 }
 
 // FUNCTION: 0x0057CC30
-void ObjectNodeMeshBlueprint::AttachToObject(void *owner, void *node)
+void ObjectNodeMeshBlueprint::AttachToObject(void *owner, GraphicsStructures::ObjectNode *node)
 {
     Object *object = static_cast<Object *>(owner);
     ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
@@ -192,8 +195,7 @@ static __forceinline Graphics::RenderStream *GetVertexBuffer(const GraphicsStruc
 static __forceinline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
     GraphicsStructures::ObjectNodeMeshBlueprint *self, char **cursor, GraphicsStructures::Object *owner)
 {
-    GraphicsStructures::ObjectNodeMesh *node = static_cast<GraphicsStructures::ObjectNodeMesh *>(
-        GraphicsStructures::ObjectNodeMesh::Construct(*cursor, owner, self));
+    GraphicsStructures::ObjectNodeMesh *node = GraphicsStructures::ObjectNodeMesh::Construct(*cursor, owner, self);
     *cursor += sizeof(GraphicsStructures::ObjectNodeMesh);
     return node;
 }
@@ -462,10 +464,10 @@ static __forceinline float *PositionAt(void *buffer, unsigned offset)
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static __forceinline float *PositionAt2(unsigned offset, void *buffer)
+static __forceinline float *PositionAt2(float * offset, void *buffer)
 {
     offset += reinterpret_cast<unsigned>(buffer);
-    return reinterpret_cast<float *>(offset);
+    return offset;
 }
 static __forceinline VertexElement *FindPosition(VertexElement *element)
 {
@@ -724,7 +726,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     {
         if (hasPositionDelta)
         {
-            Graphics::VertexRenderStream *result = static_cast<Graphics::GraphicsDriver *>(handle->Get()->manager)
+            Graphics::VertexRenderStream *result = handle->Get()->manager
                                                        ->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
             if (!result)
             {

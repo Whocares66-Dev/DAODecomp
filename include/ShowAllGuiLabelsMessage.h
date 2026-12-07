@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class ShowAllGuiLabelsMessage : public Messages::GameMessage
 {
   public:
@@ -8,7 +9,7 @@ class ShowAllGuiLabelsMessage : public Messages::GameMessage
         showLabels = 0;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

@@ -51,7 +51,7 @@ Messages::Message *CancelPurchaseMessage::Create()
 }
 
 // FUNCTION: 0x00724720
-void *ConfirmPurchaseMessage::GetType() const
+Messages::ClassInfo *ConfirmPurchaseMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -89,7 +89,7 @@ void *ConfirmPurchaseMessage::GetName()
 }
 
 // FUNCTION: 0x00724850
-void *CancelPurchaseMessage::GetType() const
+Messages::ClassInfo *CancelPurchaseMessage::GetType() const
 {
     if ((CancelPurchaseMessage::GetType::s_guard & 1) == 0)
     {

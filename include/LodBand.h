@@ -36,7 +36,7 @@ class LodBand
     void Reset();                                         // 0x00616F80
     void EvictOverBudget();                               // 0x00618370
     LodBand();                                            // 0x006188F0
-    void Add(const void *entry);                          // 0x00618950
+    void Add(const LodEntry *entry);                          // 0x00618950
     ~LodBand();                                           // 0x006189C0
 
     float f0;                            // +0x00

@@ -17,6 +17,7 @@ struct MovementInput
     float remainingDistance, speed, targetSpeed;
 };
 #include "AnimEvent.h"
+namespace Math { class Vector4f; }
 class MovementAnimController
 {
   public:
@@ -180,7 +181,7 @@ class MovementAnimController
     void PlayTransition(unsigned int param_1, float param_2);
     void ComputeMotionClass();
     void OnEnterMotionMode(int oldMode, unsigned int offset);
-    float ComputeRunLean(int dtMs, void *heading, float speed);
+    float ComputeRunLean(int dtMs, Math::Vector4f *heading, float speed);
     float ComputePlayRate(float speed);
     void EnterIdle();
     float StopTriggerGuard();

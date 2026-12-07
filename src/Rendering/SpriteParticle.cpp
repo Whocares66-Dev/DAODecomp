@@ -9,6 +9,7 @@
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "dao_vc8_intrin.h"
+class Quaternion;
 
 namespace Math
 {
@@ -361,10 +362,10 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
 #pragma inline_depth(0)
 
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *parameters, float base, float range,
-                                                         void *frame)
+void GraphicsStructures::SpriteParticle::InitOrientation(float *a0, void *parameters, float base, float range,
+                                                         Quaternion *frame)
 {
-    float *a = static_cast<float *>(a0);
+    float *a = a0;
     EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     struct Locals
     {
@@ -392,7 +393,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
         break;
     }
     case 1: {
-        Quaternion *q = static_cast<Quaternion *>(frame);
+        Quaternion *q = frame;
         q->GetXAxis(reinterpret_cast<Vector3 *>(&l.x));
         axisA = l.x.v;
         q->GetYAxis(&AsVector3(l.y.v));

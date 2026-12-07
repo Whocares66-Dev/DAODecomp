@@ -269,7 +269,7 @@ void LockerManager::DeleteFileById(int id)
 {
     if (transfer.api != 0)
     {
-        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+        LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
         if (obj != 0 && obj->numFiles > 0)
         {
             for (int i = 0; i < obj->numFiles; ++i)
@@ -289,7 +289,7 @@ void LockerManager::DeleteFileById(int id)
 void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
 {
     LockerDirectory *obj =
-        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(event->api));
+        DirtySDK::LockerApiGetDirectory(event->api);
     int i = 0;
     if (obj != 0)
     {
@@ -438,7 +438,7 @@ void LockerManager::ShowTransferProgress(LockerTransfer *transfer, DirtySDK::Loc
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+    LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
     if (obj != 0 && obj->numFiles > 0)
     {
         LockerDirectoryEntry *entryPtr = obj->files;
@@ -532,7 +532,7 @@ bool LockerManager::StartDownload()
     }
 
     LockerDownloadRequest request(*downloadQueue.At(0));
-    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
+    LockerDirectory *directory = DirtySDK::LockerApiGetDirectory(transfer.api);
     if (directory == 0)
     {
         OnlineDebugOutput(0, "StartDownload() failed! No Directory");
@@ -844,7 +844,7 @@ bool LockerManager::StartUpload()
     {
         transfer.total = req.bufferSize;
         entry.fileSize = req.bufferSize;
-        uploadBuffer = static_cast<char *>(req.buffer);
+        uploadBuffer = req.buffer;
         entry.localSize = req.bufferSize + 100;
     }
     else
@@ -959,7 +959,7 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
     DirtySDK::LockerApiRef **api = locker;
     LockerDirectory *directory =
-        api != 0 && *api != 0 ? static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*api)) : 0;
+        api != 0 && *api != 0 ? DirtySDK::LockerApiGetDirectory(*api) : 0;
     struct
     {
         int index;
@@ -1427,7 +1427,7 @@ class VObj
 {
   public:
     virtual void *vf00();
-    virtual void *vf04();
+    virtual char *vf04();
     virtual void *vf08();
     virtual void *vf0C();
     virtual void *vf10();
@@ -1436,7 +1436,7 @@ class VObj
     virtual void *vf1C();
     virtual void *vf20();
     virtual void *vf24();
-    virtual void *vf28();
+    virtual VObj *vf28();
 };
 
 #define AS(p) ((VObj *)(p))
@@ -1457,9 +1457,9 @@ void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
 } // namespace DirtySDK
 // FUNCTION: 0x00496F90
 void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
-                                                 DirtySDK::LockerFile *fileName, void *locker)
+                                                 DirtySDK::LockerFile *fileName, LockerTransfer *locker)
 {
-    g_lockerManager->LockerCallback(handle, event, fileName, static_cast<LockerTransfer *>(locker));
+    g_lockerManager->LockerCallback(handle, event, fileName, locker);
 }
 
 float DAT_00c2afbc = std::numeric_limits<float>::infinity();
@@ -1524,11 +1524,11 @@ bool LockerManager::Connect()
         }
         return false;
     }
-    char *name = (char *)AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
-    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
+    char *name = AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
+    FUN_0041E250()->vf54()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);
-    void *pv;
+    wchar_t *pv;
     if (wname4.capacity() >= 8)
     {
         pv = *(void **)((char *)&wname4 + 4);
@@ -1537,7 +1537,7 @@ bool LockerManager::Connect()
     {
         pv = (char *)&wname4 + 4;
     }
-    ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
+    ATL::CW2AEX<128> conv(pv);
     DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
     transfer.currentFile = -1;

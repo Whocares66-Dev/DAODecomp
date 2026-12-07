@@ -4,6 +4,8 @@
 // 0 virtual slots own, 6 overrides.
 #include "GameMode.h"
 #include <stddef.h>
+class CameraRig;
+class Quaternion;
 
 class GameModeFixed : public GameMode
 {
@@ -17,12 +19,12 @@ class GameModeFixed : public GameMode
         return false;
     }
     virtual void GetCameraPose(void *outPosition,
-                               void *outOrientation); // override slot 23, 0x0076D350
+                               Quaternion *outOrientation); // override slot 23, 0x0076D350
     // virtual ~GameModeFixed();  // override slot 2 of the table at +8,
     // 0x0076D320 (not declared: secondary table) virtual ~GameModeFixed();  //
     // override slot 1 of the table at +28, 0x0076D300 (not declared: secondary
     // table) virtual ~GameModeFixed();  // override slot 0 of the table at +32,
     // 0x0076D310 (not declared: secondary table)
-    GameModeFixed(int a, int b); // 0x0076D190
+    GameModeFixed(int a, CameraRig * b); // 0x0076D190
 };
 typedef char GameModeFixed_size[sizeof(GameModeFixed) == 0x84 ? 1 : -1];

@@ -65,12 +65,12 @@ class FlatFile : public File
     };
     typedef struct FieldAlignmentGreater FieldAlignmentOrder;
     bool FieldAlignmentGreater(const Field &a, const Field &b);           // 0x00A2A630
-    FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset);           // 0x00A2AEB0
+    FlatRef *GetRefAtOffset(FlatRef *out, unsigned char * offset);           // 0x00A2AEB0
     void *GetOffsetFirstRefAt(void *__restrict out, unsigned int offset); // 0x00A2AEE0
     Template MakeAlignedStruct(Template def);                             // 0x00A2BB00
     unsigned int AppendData(unsigned int size, unsigned int alignment, const void *data, bool hasCount,
                             int count); // 0x00A2B800
-    unsigned int AllocStruct(unsigned int templateIndex,
+    unsigned char * AllocStruct(unsigned int templateIndex,
                              const void *data); // 0x00A2BD90
     unsigned int AllocStructArray(unsigned int templateIndex, int count,
                                   const void *data); // 0x00A2BE00

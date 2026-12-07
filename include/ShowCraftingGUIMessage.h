@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class ShowCraftingGUIMessage : public Messages::GameMessage
 {
   public:
@@ -7,7 +8,7 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
     {
         craftingSkillId = 0;
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

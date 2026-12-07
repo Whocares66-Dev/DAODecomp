@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 
 class RotatePaperdollCameraMessage : public Messages::Message
 {
@@ -8,7 +9,7 @@ class RotatePaperdollCameraMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     struct GetType
     {
         static int s_guard;

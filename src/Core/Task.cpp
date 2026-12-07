@@ -6,6 +6,7 @@
 #include "ECMemory/Pools.h"
 #include "ECResMan/ReadRequest.h"
 #include "IntLimits.h"
+class Resource;
 
 // FUNCTION: 0x004C4DA0
 Multithreading::Task::Task(int kind)
@@ -18,7 +19,7 @@ Multithreading::Task::Task(int kind)
 }
 
 // FUNCTION: 0x004C4DE0
-ECResMan::ReadRequest::ReadRequest(void *resource) : mutex(true, 9)
+ECResMan::ReadRequest::ReadRequest(Resource *resource) : mutex(true, 9)
 {
     this->resource = resource;
     this->status = 0;

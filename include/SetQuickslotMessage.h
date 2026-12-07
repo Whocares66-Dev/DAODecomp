@@ -1,12 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 class SetQuickslotMessage : public Messages::GameMessage
 {
   public:
     SetQuickslotMessage();
     SetQuickslotMessage(const SetQuickslotMessage &);
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

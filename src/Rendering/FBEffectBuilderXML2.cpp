@@ -387,9 +387,9 @@ buildFilter:
 // From
 // src/Rendering/0x0046A1B0_Renderer_FBEffectBuilderXML2_EndElementHandler.cpp
 // FUNCTION: 0x0046A1B0
-void __cdecl Renderer::FBEffectBuilderXML2::EndElementHandler(void *userData, wchar_t *name)
+void __cdecl Renderer::FBEffectBuilderXML2::EndElementHandler(Renderer::FBEffectBuilderXML2 *userData, wchar_t *name)
 {
-    ((Renderer::FBEffectBuilderXML2 *)userData)->OnEndElement(name);
+    userData->OnEndElement(name);
 }
 
 // FUNCTION: 0x0046A1C0
@@ -487,10 +487,10 @@ void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, 
 }
 
 // FUNCTION: 0x0046A360
-Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(void *parser, std::vector<FrameBufferEffect *> *out) : items(0)
+Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parser, std::vector<FrameBufferEffect *> *out) : items(0)
 {
     counter = 0;
-    expat = reinterpret_cast<void *>(static_cast<XMLParser2::IXMLParser *>(parser)->GetExpatParser());
+    expat = reinterpret_cast<void *>(parser->GetExpatParser());
     outVec = out;
     parseState = 0;
     effect = 0;

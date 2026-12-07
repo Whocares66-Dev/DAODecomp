@@ -30,6 +30,7 @@
 #include "Physics/ActorUserRecord.h"
 #include "Physics/ShapeUserRecord.h"
 #include <vector>
+namespace Math { class CollisionOutputParameter; }
 class NxScene;
 class NxCloth;
 class NxControllerManager;
@@ -73,14 +74,14 @@ class PhysicsScene : public IPhysicsScene
     virtual IPhysicsController *CreateController(SCtrlDesc *desc); // slot 3, 0x00821B40
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag); // slot 4, 0x0082DEB0
-    virtual bool RaycastClosestSegmentMasked(void *out, const float *start, const float *end, unsigned mask,
+    virtual bool RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const float *start, const float *end, unsigned mask,
                                              unsigned filter,
                                              bool masked); // slot 5, 0x0082E1C0
-    virtual void RaycastAllSegment(void *hits, const float *origin, const float *end, unsigned mask, int p5,
+    virtual void RaycastAllSegment(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *end, unsigned mask, int p5,
                                    bool p6); // slot 6, 0x0082E420
     virtual bool RaycastClosestRay(RaycastResult *out, const float *origin, const float *dir, unsigned hitMask,
                                    unsigned flag); // slot 7, 0x0082E620
-    virtual void RaycastAllRay(void *hits, const float *origin, const float *dir, unsigned mask,
+    virtual void RaycastAllRay(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *dir, unsigned mask,
                                int p5); // slot 8, 0x0082E830
     virtual bool RaycastAnySegment(const float *origin, const float *end, unsigned int hitMask,
                                    bool flag); // slot 9, 0x00821120
@@ -88,19 +89,19 @@ class PhysicsScene : public IPhysicsScene
                                bool flag); // slot 10, 0x008212F0
     virtual bool RaycastActor(RaycastResult *out, void *object, const float *origin, const float *dir,
                               unsigned mask); // slot 11, 0x00822210
-    virtual bool OverlapSphere(void *hits, const float *center, float radius, unsigned mask,
-                               void *filter); // slot 12, 0x0082E980
-    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, void *hits,
-                                void *filter); // slot 13, 0x0082EC20
-    virtual bool OverlapBox(void *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
-                            void *filter); // slot 14, 0x0082F0D0, not yet matched
-    virtual bool SweepCapsule(void *hits, const float *start, const float *end, float radius, unsigned mask,
-                              void *filter); // slot 15, 0x0082F600
-    virtual bool SweepBox(void *hits, const float *start, const float *end, float height, float width, unsigned mask,
-                          void *filter);                           // slot 16, 0x0082FA20, not yet matched
+    virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
+                               std::vector<unsigned int> *filter); // slot 12, 0x0082E980
+    virtual bool OverlapCapsule(const float *p0, const float *p1, float radius, unsigned mask, ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
+                                std::vector<unsigned int> *filter); // slot 13, 0x0082EC20
+    virtual bool OverlapBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *p0, const float *p1, float height, float width, unsigned mask,
+                            std::vector<unsigned int> *filter); // slot 14, 0x0082F0D0, not yet matched
+    virtual bool SweepCapsule(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float radius, unsigned mask,
+                              std::vector<unsigned int> *filter); // slot 15, 0x0082F600
+    virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float height, float width, unsigned mask,
+                          std::vector<unsigned int> *filter);                           // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype *prototype); // slot 17, 0x0082D0B0
-    virtual void ReleaseMaterial(void *name);                      // slot 18, 0x0082D800
-    virtual void ReleaseMaterialAndPrototype(void *name);          // slot 19, 0x00829B30
+    virtual void ReleaseMaterial(NxMaterial *name);                      // slot 18, 0x0082D800
+    virtual void ReleaseMaterialAndPrototype(NxMaterial *name);          // slot 19, 0x00829B30
     virtual void ReleaseAllMaterials();                            // slot 20, 0x0082D270
     virtual void EnableSimulation();                               // slot 21, 0x0082D7B0
     virtual void DisableSimulation();                              // slot 22, 0x0082D7C0
@@ -118,7 +119,7 @@ class PhysicsScene : public IPhysicsScene
     virtual void LoadEnvStatPhys(Gff4::StructReader *in);          // slot 34, 0x00822B10
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove);           // slot 35, 0x0082A830 (ret 0x10)
-    virtual bool LoadStaticPhysics(void *data, bool flag); // slot 36, 0x0082B990
+    virtual bool LoadStaticPhysics(char *data, bool flag); // slot 36, 0x0082B990
     virtual bool IsStaticPhysicsLoaded();                  // slot 37, 0x0082D7E0
     virtual void Step();                                   // slot 38, 0x0082D7F0
 

@@ -5,25 +5,26 @@
 #include "EC/ChunkViewer.h"
 #include "EC/ChunkManager.h"
 #include "ILayoutPolicy.h"
+class Chunk;
 
 // FUNCTION: 0x005D3EB0
-void EC::ChunkViewer::DecideRoomState(void *layout, void *room, void *outState)
+void EC::ChunkViewer::DecideRoomState(void *layout, Chunk *room, int *outState)
 {
-    ILayoutPolicy *d = static_cast<ILayoutPolicy *>(decider);
+    ILayoutPolicy *d = decider;
     if (d == 0)
     {
         d = static_cast<ChunkManager *>(layout)->listener4E4;
     }
     if (room != 0 && d != 0 && active)
     {
-        d->Decide(static_cast<Layout *>(layout), this, static_cast<Chunk *>(room), static_cast<int *>(outState));
+        d->Decide(static_cast<Layout *>(layout), this, room, outState);
         return;
     }
-    *static_cast<int *>(outState) = 0;
+    *outState = 0;
 }
 
 // FUNCTION: 0x005D3F00
-EC::ChunkViewer::ChunkViewer(unsigned int id) : decider((void *)id), position(0.0f, 0.0f, 0.0f)
+EC::ChunkViewer::ChunkViewer(ILayoutPolicy * id) : decider((void *)id), position(0.0f, 0.0f, 0.0f)
 {
     active = false;
 }

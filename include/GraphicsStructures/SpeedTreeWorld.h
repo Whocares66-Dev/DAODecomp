@@ -11,7 +11,7 @@ class SpeedTreeWorld : public Graphics::IWindWorld
     class WindProxy : public Graphics::IWindProxy
     {
       public:
-        WindProxy(SpeedTreeWorld *, void *);
+        WindProxy(SpeedTreeWorld *, float *);
         virtual ~WindProxy()
         {
         }
@@ -19,7 +19,7 @@ class SpeedTreeWorld : public Graphics::IWindWorld
         virtual Graphics::IWindInstance *GetWindInstance();
         void UpdateWind();
         SpeedTreeWorld *world;
-        void *wind;
+        Graphics::IWindInstance *wind;
         int unk0C;
         float position[4];
         float fraction;
@@ -29,9 +29,9 @@ class SpeedTreeWorld : public Graphics::IWindWorld
     virtual ~SpeedTreeWorld();
     virtual void SetWind(void *);
     virtual void Update();
-    virtual void *CreateWindProxy(void *);
+    virtual Graphics::IWindProxy *CreateWindProxy(float *);
     virtual void DestroyWindProxy(void *);
-    void *GetWindByFraction(void *, float);
+    Graphics::IWindInstance *GetWindByFraction(void *, float);
     void UpdateWindProxies();
     union {
         Graphics::IWindInstanceContainer *windWorld;

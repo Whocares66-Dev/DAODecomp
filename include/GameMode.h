@@ -7,6 +7,8 @@ class ShowPartyPickerMessage;
 // GameMode::Clone 0x0064D3A0), vftable 0x00B06DE4 with 30 slots. The derived
 // modes are 0x700 bytes.
 #include "SmartData/SmartObject.h"
+class GameModeData;
+class Quaternion;
 class CameraRig;
 class CCCreature;
 class NextPageMessage;
@@ -21,7 +23,7 @@ class GameMode : public SmartData::SmartObject
     virtual void RegisterClass();                          // slot 2, 0x0064D410
     virtual void RegisterMessageHandlers();                // slot 3, 0x00694C20
     virtual ~GameMode();                                   // slot 4, 0x0064D2F0
-    virtual bool AcceptData(void *data);                   // 0x006942A0
+    virtual bool AcceptData(GameModeData *data);                   // 0x006942A0
     virtual void Enter();                                  // 0x00694AE0
     virtual void Leave(int arg);                           // 0x006945A0
     virtual void Update(float dt);                         // 0x00694640
@@ -39,7 +41,7 @@ class GameMode : public SmartData::SmartObject
     virtual bool UpdatesModule();        // slot 20, +0x50
     virtual bool RunsAmbientDialog();    // slot 21, +0x54
     virtual void UpdateCamera(float dt); // 0x006942C0
-    virtual void GetCameraPose(void *outPosition, void *outOrientation);
+    virtual void GetCameraPose(void *outPosition, Quaternion *outOrientation);
     virtual void RetargetCamera();
     virtual int IsInTargetingMode();
     virtual void SetLodBandEdges(); // 0x006942E0
@@ -48,7 +50,7 @@ class GameMode : public SmartData::SmartObject
     virtual void UpdateInputContext();        // 0x00694730
 
     GameMode(const GameMode &other);                             // 0x0064D260
-    GameMode(int arg1, void *camera);                            // 0x00694210
+    GameMode(int arg1, CameraRig *camera);                            // 0x00694210
     bool HandleMessage(const ::ShowPartyPickerMessage &message); // 0x007183A0
     void ProcessGUIRequest();                                    // 0x006949A0
     static void ResetTimeInModes();                              // 0x00694340

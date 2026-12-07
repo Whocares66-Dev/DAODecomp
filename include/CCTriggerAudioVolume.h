@@ -4,6 +4,7 @@
 // CCTriggerAudioReverb's 0x0079B340 and FixedArray<unsigned int>'s 0x00455B30).
 #include "CCTriggerAudioReverb.h"
 #include "FixedArray.h"
+namespace Gff4 { class Template; }
 
 class CCTriggerAudioVolume : public CCTriggerAudioReverb
 {
@@ -27,10 +28,10 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     {
         return this;
     }
-    void WriteSoundListToSave(void *blockRef);                // 0x00799B90
+    void WriteSoundListToSave(Gff4::BlockRef *blockRef);                // 0x00799B90
     int ReadSoundList(CResGFF *gff, unsigned int *gffStruct); // 0x0079A000
     int LoadSoundListFromSave(void *blockRef);                // 0x0079A620
-    static void __cdecl DefineSaveStruct(void *templ,
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079BA00
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BD10
     static int s_dataClass;                                 // 0x00C389AC

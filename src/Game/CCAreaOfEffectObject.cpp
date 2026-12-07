@@ -64,6 +64,7 @@ static __forceinline void *AsAbilityArg(const unsigned int &abilityId)
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "SaveSchema.h"
+class CResGFF;
 
 struct __declspec(align(16)) AlignedVec4
 {
@@ -389,7 +390,7 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
 }
 
 // FUNCTION: 0x007E5060
-int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4Struct)
+int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, Gff4::BlockRef *gff4Struct)
 {
     int local_74 = 0;
     unsigned char local_75;
@@ -399,9 +400,9 @@ int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4S
 
     if (gff3Struct != 0)
     {
-        CCObject::ReadFields((CResGFF *)gff3Struct, (unsigned int *)resGff, 2);
-        CResGFF *gff = (CResGFF *)gff3Struct;
-        unsigned int *h = (unsigned int *)resGff;
+        CCObject::ReadFields(gff3Struct, resGff, 2);
+        CResGFF *gff = gff3Struct;
+        unsigned int *h = resGff;
         int iVar6 = gff->ReadFieldINT(h, "AreaEffectId", &local_74, 0);
         this->areaEffectId = iVar6;
         this->SetAreaEffectId(iVar6);
@@ -427,7 +428,7 @@ int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4S
         this->durationMs = gff->ReadFieldDWORD(resGff, "Duration", &local_74, 0);
         this->durationType = gff->ReadFieldBYTE(h, "DurationType", &local_74, 0);
     }
-    Gff4::BlockRef *g4 = static_cast<Gff4::BlockRef *>(gff4Struct);
+    Gff4::BlockRef *g4 = gff4Struct;
     if (g4->block != 0)
     {
         local_74 = CCObject::LoadFromStruct(g4);

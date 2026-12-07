@@ -4,7 +4,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-unsigned int __cdecl Crc32Wide(const void *data, int length);
+unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;

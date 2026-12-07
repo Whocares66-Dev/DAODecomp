@@ -6,6 +6,7 @@
 #include "WideStringStream.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
+namespace Graphics { class GraphicsDriver; }
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -166,20 +167,20 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(unsigned short *rawName, 
 // From
 // src/Rendering/0x00507FE0_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00507FE0
-Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, void *mo)
+Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Graphics::MaterialObject *mo)
 {
     this->fEC = 0;
-    void *ctx;
+    Graphics::GraphicsDriver *ctx;
     if (mo == 0)
     {
         ctx = 0;
     }
     else
     {
-        ctx = (void *)((Graphics::MaterialObject *)mo)->GetResourceContext();
+        ctx = (void *)mo->GetResourceContext();
     }
     this->device1c = ctx;
-    this->materialObject = (Graphics::MaterialObject *)mo;
+    this->materialObject = mo;
     this->f20 = 0;
     this->f21 = 0;
     this->f22 = 0;
@@ -209,7 +210,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, voi
 // From
 // src/Rendering/0x00508110_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00508110
-Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser, void *device)
+Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device)
 {
     this->device1c = device;
     this->fEC = 0;

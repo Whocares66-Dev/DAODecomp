@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include <new>
+namespace Messages { struct ClassInfo; }
 class SwitchWeaponSetMessage : public Messages::GameMessage
 {
   public:
@@ -13,7 +14,7 @@ class SwitchWeaponSetMessage : public Messages::GameMessage
         weaponSet = other.weaponSet;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

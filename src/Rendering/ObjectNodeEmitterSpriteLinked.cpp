@@ -122,11 +122,11 @@ template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLink
 }
 
 // FUNCTION: 0x005849F0
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(void *physicsWorld)
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterial(&owner->textureVariant);
+        physicsWorld->ReleaseMaterial(&owner->textureVariant);
         unsigned int index = unk520;
         unsigned int end = unk524;
         while (index != end)
@@ -154,7 +154,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 
 // FUNCTION: 0x00584A90
 template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position, void *direction, void *updateContext,
+void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, void *updateContext,
                                                                   bool directionGiven)
 {
     unsigned int cur = unk524;
@@ -177,7 +177,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position
             (float)(a * 6.103701889514923e-05 - 1.0) * params.initialRotationSpeedRange + params.initialRotationSpeed;
         p->scale =
             (float)((float)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) * params.scaleRange + 1.0f;
-        Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction), false);
+        Birth(p->position.m128_f32, position, direction, false);
         float local_10[4];
         local_10[0] = 0.0f;
         local_10[1] = 0.0f;
@@ -247,11 +247,11 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
 }
 
 // FUNCTION: 0x00584D40
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(void *physicsWorld)
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
-        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterial(&owner->textureVariant);
+        physicsWorld->ReleaseMaterial(&owner->textureVariant);
         unsigned int index = unk520;
         if (index != unk524)
         {
@@ -289,7 +289,7 @@ namespace GraphicsStructures
 {
 // FUNCTION: 0x00584E10
 template <>
-void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *position, void *direction,
+void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
                                                                          void *updateContext, bool directionGiven)
 {
     unsigned int idx = unk524;
@@ -313,7 +313,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
         p->scale = (float)((float)(int)((ParticleRandomSeedRibbon >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0) *
                        self->params.scaleRange +
                    1.0;
-        Birth(p->position.m128_f32, static_cast<const float *>(position), static_cast<const float *>(direction), false);
+        Birth(p->position.m128_f32, position, direction, false);
         Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&q.x, (float)owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)

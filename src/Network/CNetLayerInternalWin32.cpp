@@ -335,11 +335,11 @@ int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *si
 
 // From src/Network/0x00A43C80_CNetLayerInternal_SendTcpSocket.cpp
 // FUNCTION: 0x00A43C80
-int CNetLayerInternal::SendTcpSocket(unsigned int index, void *data, int size)
+int CNetLayerInternal::SendTcpSocket(unsigned int index, char *data, int size)
 {
     if (tcpStates[index] != 0 && index <= 7)
     {
-        return send(tcpSockets[index], (const char *)data, size, 0) == size;
+        return send(tcpSockets[index], data, size, 0) == size;
     }
     return 0;
 }
@@ -422,7 +422,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
 
 // From src/Network/0x00A43F60_CNetLayerInternal_GetEndpointAddressString.cpp
 // FUNCTION: 0x00A43F60
-void *CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
+ECBase::ECString *CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != DAT_00B58DF0 &&
         endpointKinds[endpointId] == DAT_00B58DF1)
@@ -710,13 +710,13 @@ void __cdecl FormatLastWinSockError()
 
 // From src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp
 // FUNCTION: 0x00A45320
-int CNetLayerInternal::ConnectTcpSocket(unsigned int index, void *host, int port)
+int CNetLayerInternal::ConnectTcpSocket(unsigned int index, ECBase::ECString *host, int port)
 {
     if (tcpStates[index] == 1 || index > 8)
     {
         return 0;
     }
-    hostent *he = gethostbyname(((ECBase::ECString *)host)->ToNarrow().c_str());
+    hostent *he = gethostbyname(host->ToNarrow().c_str());
     if (he == 0)
     {
         return 0;
@@ -742,7 +742,7 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, void *host, int port
 
 // From src/Network/0x00A45440_CNetLayerInternal_SetResolvedHost.cpp
 // FUNCTION: 0x00A45440
-void CNetLayerInternal::SetResolvedHost(void *hostent)
+void CNetLayerInternal::SetResolvedHost(hostent *hostent)
 {
     resolveMutex.Lock(-1);
     resolveFinished = 1;
@@ -750,7 +750,7 @@ void CNetLayerInternal::SetResolvedHost(void *hostent)
     {
         resolveSucceeded = 1;
         memset(resolvedWords, 0, sizeof(resolvedWords));
-        memcpy(&resolvedWords[1], *((struct hostent *)hostent)->h_addr_list, ((struct hostent *)hostent)->h_length);
+        memcpy(&resolvedWords[1], *hostent->h_addr_list, hostent->h_length);
         resolveMutex.Unlock();
         return;
     }
@@ -759,7 +759,7 @@ void CNetLayerInternal::SetResolvedHost(void *hostent)
     resolveMutex.Unlock();
 }
 
-unsigned int CNetLayerInternal::GetUdpSocket()
+int * CNetLayerInternal::GetUdpSocket()
 {
     return sockets[3];
 }

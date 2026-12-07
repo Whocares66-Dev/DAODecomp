@@ -16,6 +16,7 @@
 // 0x00578228, 0x00578289, 0x00579518/0x00579527 (MorphMerge).
 #include "Multithreading/Task.h"
 #include <stddef.h>
+namespace Graphics { class IBaseObject; }
 
 namespace GraphicsStructures
 {
@@ -30,7 +31,7 @@ class ConstructTask : public Multithreading::Task
     // (ConstructObjectTask::Execute 0x00572C40 stores the manager's result here,
     // MorphMerge's 0x00572E3B `mov [esi+0x18],eax`); its class differs per
     // subclass and the exe does not show a common one.
-    void *constructedObject;
+    Graphics::IBaseObject *constructedObject;
 };
 typedef char ConstructTask_size[sizeof(ConstructTask) == 0x1C ? 1 : -1];
 typedef char ConstructTask_off_constructedObject[offsetof(ConstructTask, constructedObject) == 0x18 ? 1 : -1];

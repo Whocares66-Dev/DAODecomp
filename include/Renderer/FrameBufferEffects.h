@@ -37,6 +37,10 @@ class Resources;
 #include "Multithreading/SynchSafePointer.h"
 
 #include "Renderer/FrameBufferEffect.h"
+namespace Graphics { class ICamera; }
+namespace Graphics { class RenderStream; }
+namespace Gff4 { class StructReader; }
+class SceneNode;
 
 namespace Renderer
 {
@@ -50,7 +54,7 @@ class FrameBufferEffects
     FrameBufferEffects(unsigned reserve);
     ~FrameBufferEffects();
     static void ForgetBoundTarget(Graphics::RenderTarget *target);
-    static void DrawFilterQuad(void *filter, void *semantic);
+    static void DrawFilterQuad(void *filter, Graphics::MaterialSemantic *semantic);
     static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
     void SendEvent(void *arg);
     FrameBufferEffect *Find(ECBase::ECString *name);
@@ -59,15 +63,15 @@ class FrameBufferEffects
     void BlendValuesFrom(void *other, float t);
     static void RemoveAutoClearTarget(void *target);
     void Sort();
-    unsigned LoadAndAdd(void *name, bool enabled);
+    unsigned LoadAndAdd(ECBase::ECString *name, bool enabled);
     void Add(void *effect, unsigned char sort);
     void DeleteAll();
     static void LoadFile(Resources *resource, FrameBufferEffects *manager);
     static void Shutdown();
     static void CreatePreallocatedResource();
-    static void SetAreaColorCurve(void *name);
+    static void SetAreaColorCurve(ECBase::ECString *name);
     static void ClearAreaColorCurve();
-    static void Startup(void *device, void *initialEffects);
+    static void Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects);
     __forceinline unsigned Size() const
     {
         return (unsigned)effects.size();
@@ -86,7 +90,7 @@ class FrameBufferEffects
         return 0;
     }
     static Graphics::Batch *s_fullScreenQuad;
-    static void *s_fullScreenQuadVertexBuffer;
+    static Graphics::RenderStream *s_fullScreenQuadVertexBuffer;
     static int s_mainWidth, s_mainHeight;
     static float s_viewportScaleX, s_viewportScaleY;
     static unsigned char s_started;
@@ -103,14 +107,14 @@ extern FixedArray<Graphics::RenderTarget *> s_boundTargets;
 extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();
-void *__cdecl ResolveCamera(void *node);
+Graphics::ICamera *__cdecl ResolveCamera(SceneNode *node);
 int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut);
-FrameBufferEffect *LoadFBEffectFromGFF(void *gffStruct);
+FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;
 extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture, g_defaultColorCurveTexture;
-void __cdecl LoadFBEffectFileByName(void *fileName);
+void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer
 extern Multithreading::Mutex g_renderTargetMutex;

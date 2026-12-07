@@ -253,7 +253,7 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 } // namespace Gff4
 
 // FUNCTION: 0x004D9450
-Gff4::Block::Block(File *file, unsigned int typeWord, void *data, unsigned int size, unsigned int count)
+Gff4::Block::Block(File *file, unsigned int typeWord, char *data, unsigned int size, unsigned int count)
 {
     this->file = file;
     this->typeWord = typeWord;
@@ -741,7 +741,7 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
 
 // NewBlock sees these bodies in the same translation unit (0x004D9450 and
 // 0x004DA8E0).
-Gff4::Block::Block(File *file, TypeWord typeWord, void *data, unsigned int size, unsigned int count)
+Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, unsigned int count)
 {
     this->file = file;
     this->typeWord = typeWord.value;
@@ -1311,7 +1311,7 @@ template <class I> static __forceinline void AssignBlockMapIterator(I &dst, cons
 // FUNCTION: 0x004DC750
 bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned int alignment)
 {
-    char *oldData = static_cast<char *>(data);
+    char *oldData = data;
     unsigned int oldSize = size;
     char *oldBuffer = static_cast<char *>(buffer);
     if (oldSize != newSize || oldData - oldBuffer != prefix ||
@@ -1331,7 +1331,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
             pool = 0;
         }
 
-        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
+        char *allocation = ECMemory::AllocateSwapped(pool, newSize + prefix);
         char *payload = allocation + prefix;
         memset(allocation, 0xff, newSize + prefix);
         memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
@@ -1389,7 +1389,7 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
     unsigned int end;
     if (!CheckShiftBounds(pos, delta, size, end))
         return false;
-    char *src = static_cast<char *>(data) + pos;
+    char *src = data + pos;
     char *dst = src + delta;
     unsigned int count = abs(delta);
     unsigned int moved;
@@ -1699,7 +1699,7 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
         else if ((srcType.value & 0xffff) == (dstWord & 0xffff) && dstWord == (dstWord & 0xffff))
         {
             unsigned size = srcFile->GetTypeSize(srcType);
-            memcpy(static_cast<char *>(dst->data) + dstOffset, static_cast<const char *>(src->data) + srcOffset, size);
+            memcpy(dst->data + dstOffset, src->data + srcOffset, size);
             {
                 Block *scalarChild = 0;
                 if (srcType.value == 14)
@@ -1770,10 +1770,10 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
 }
 
 // FUNCTION: 0x004DD320
-bool Gff4::File::ReadBlockFromImage(const void *source, unsigned int limit, unsigned int offset,
+bool Gff4::File::ReadBlockFromImage(const unsigned char *source, unsigned int limit, unsigned int offset,
                                     Gff4::TypeWord typeWord, Gff4::Block **out)
 {
-    const unsigned char *image = static_cast<const unsigned char *>(source);
+    const unsigned char *image = source;
     const TypeWord tw = typeWord;
     unsigned int pos = offset;
     if (pos <= limit)
@@ -1932,7 +1932,7 @@ static __forceinline File *ResetChildOut(File *self, Block *&out)
     return self;
 }
 
-static __forceinline bool ReadChildBlock(File *self, const void *image, const unsigned &size, unsigned offset,
+static __forceinline bool ReadChildBlock(File *self, const unsigned char *image, const unsigned &size, unsigned offset,
                                          TypeWord type, Block *block, unsigned fieldOffset)
 {
     Block *child;
@@ -1943,7 +1943,7 @@ static __forceinline bool ReadChildBlock(File *self, const void *image, const un
 } // namespace Gff4
 
 // FUNCTION: 0x004DD520
-bool Gff4::File::ReadValueFromImage(const void *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
+bool Gff4::File::ReadValueFromImage(const unsigned char *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
 {
     if (IsRefWord(typeWord) || IsGenericRefWord(typeWord) || IsListWord(typeWord) || typeWord.value == 0xe)
     {

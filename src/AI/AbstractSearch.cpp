@@ -68,21 +68,21 @@ void Pathfinding::AbstractSearch::PushOpenNode(void *cur, float *node, void *env
 
 // From src/AI/0x00A533C0_Pathfinding_AbstractSearch_RelaxOpenNode.cpp
 // FUNCTION: 0x00A533C0
-void Pathfinding::AbstractSearch::RelaxOpenNode(void *cur, float *node, void *env, unsigned int goal)
+void Pathfinding::AbstractSearch::RelaxOpenNode(RelaxCur *cur, float *node, RelaxEnv *env, unsigned int goal)
 {
     AbstractSearch *self = this;
     unsigned int g0 = goal;
     float *n = node;
-    float fc = ((RelaxCur *)cur)->f4;
+    float fc = cur->f4;
     int a = *(int *)&node[2];
-    int b = ((RelaxCur *)cur)->f8;
-    RelaxEnv *e = (RelaxEnv *)env;
+    int b = cur->f8;
+    RelaxEnv *e = env;
     float fVar1 = fc + e->v2(b, a, g0);
     if (node[1] > fVar1)
     {
         node[0] = node[0] - (node[1] - fVar1);
         node[1] = fVar1;
-        *(int *)&node[3] = ((RelaxCur *)cur)->f8;
+        *(int *)&node[3] = cur->f8;
         self->HeapUpdate(node);
     }
 }

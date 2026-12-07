@@ -149,7 +149,7 @@ void CKeyboardLCD::Initialize()
         lcd->ModifyControlsOnPage(0);
         firstPageBitmap = LoadBitmapW(hInstance, (LPCWSTR)0x70);
         firstPageBitmapControl = lcd->AddBitmap();
-        lcd->SetBitmap(firstPageBitmapControl, reinterpret_cast<int>(firstPageBitmap));
+        lcd->SetBitmap(firstPageBitmapControl, firstPageBitmap);
         lcd->SetOrigin(firstPageBitmapControl, 0, 0);
         lcd->AddNewPage();
         lcd->ModifyControlsOnPage(1);
@@ -177,7 +177,7 @@ void CKeyboardLCD::Initialize()
 
 // From src/App/0x006C9A50_CKeyboardLCD_UpdateCharacterInfo.cpp
 // FUNCTION: 0x006C9A50
-void CKeyboardLCD::UpdateCharacterInfo(void *party, float dt, unsigned char force)
+void CKeyboardLCD::UpdateCharacterInfo(CCParty *party, float dt, unsigned char force)
 {
     CCCreature *c;
     unsigned id;
@@ -199,7 +199,7 @@ void CKeyboardLCD::UpdateCharacterInfo(void *party, float dt, unsigned char forc
         id = 0xffffffff;
     else
         id = g_clientExoApp->GetControlledCreatureId();
-    ECBase::ECDynArray<unsigned int> *vec = &((CCParty *)party)->activePartyIds;
+    ECBase::ECDynArray<unsigned int> *vec = &party->activePartyIds;
     if (lcd->ButtonIsPressed(0))
         index = 0;
     else if (lcd->ButtonIsPressed(1))
@@ -222,7 +222,7 @@ LAB_skip:
     if (c != 0)
     {
         FormatText(buf, L"%ls", NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
-        lcd->SetText(characterNameText, (int)NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
+        lcd->SetText(characterNameText, NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
         FormatText(buf, L"%d/%d", c->GetHealth(), c->GetMaxHealth());
         lcd->SetText(healthText, (int)buf);
         fStack_208 = PropTotal(c->GetStats()->properties, 8);
@@ -250,8 +250,8 @@ void CKeyboardLCD::ShowLoading()
         lcd->SetText(characterNameText, (int)buf);
         lcd->SetText(healthText, (int)L"");
         lcd->SetText(manaOrStaminaText, (int)L"");
-        lcd->SetBitmap(rightStatBitmapControl, reinterpret_cast<int>(rightStatBitmap));
-        lcd->SetBitmap(leftStatBitmapControl, reinterpret_cast<int>(leftStatBitmap));
+        lcd->SetBitmap(rightStatBitmapControl, rightStatBitmap);
+        lcd->SetBitmap(leftStatBitmapControl, leftStatBitmap);
         lcd->SetVisible(rightStatBitmapControl, 0);
         lcd->SetVisible(leftStatBitmapControl, 0);
         lcd->Update();

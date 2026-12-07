@@ -1,6 +1,8 @@
 #pragma once
 #include <stddef.h>
 #include "ECResMan/ResourceSource.h"
+namespace ECBase { class ECString; }
+namespace Multithreading { class Task; }
 
 namespace ECFileAccess
 {
@@ -15,18 +17,18 @@ class DirectorySource : public ResourceSource
   public:
     virtual ~DirectorySource(); // 0x004CF110 (slot 0: scalar deleting destructor
                                 // at 0x004CF500)
-    virtual bool RequestRead(Resource *resource, unsigned int a, unsigned int b,
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
                              bool wait);             // slot 1, 0x004CEC00
-    virtual void *Find(void *name);                  // slot 2, 0x004CF010
+    virtual Resource *Find(ECBase::ECString *name);                  // slot 2, 0x004CF010
     virtual bool Empty(bool a, bool b);              // slot 3, 0x004CFDD0
-    virtual bool Add(void *name, unsigned int size); // slot 4, 0x004D01E0
+    virtual bool Add(ECBase::ECString *name, unsigned int size); // slot 4, 0x004D01E0
     virtual bool ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded,
                            unsigned int unread); // slot 5, 0x004CED00
     virtual bool Decrypt(void *bytes,
                          unsigned int size); // slot 6, folded with
                                              // Stub::ReturnTrue_8 at 0x00821560
     virtual int GetSortRank();               // slot 8, 0x004CF1B0
-    virtual bool Remove(void *name);         // new slot 9, 0x004CF0C0
+    virtual bool Remove(ECBase::ECString *name);         // new slot 9, 0x004CF0C0
 
     DirectorySource(const ECBase::ECString &name, unsigned char subfolders, int priority,
                     ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, int baseArg); // 0x004CFC40

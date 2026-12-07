@@ -17,13 +17,13 @@ class CVirtualMachineCmdImplementer
     }
     virtual void InitializeCommands() = 0;
     virtual int ExecuteCommand(int commandId, int parameterCount) = 0;
-    virtual void ReportMessage(void *text) = 0;
+    virtual void ReportMessage(ECBase::ECString *text) = 0;
     virtual void ReportError(void *scriptName, int error) = 0;
     virtual void *CreateGameDefinedStructure(int type) = 0;
     virtual void DestroyGameDefinedStructure(int type, void *obj) = 0;
     virtual int CompareGameDefinedStructure(int type, void *a, void *b) = 0;
     virtual void *CopyGameDefinedStructure(int type, void *source) = 0;
-    virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct) = 0;
+    virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct) = 0;
     virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) = 0;
     virtual int WaitFor(void *state, float seconds)
     {
@@ -48,8 +48,8 @@ class CVirtualMachineCmdImplementer
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue) = 0;
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
-    virtual void SendToDebugger(void *buffer, int length) = 0;
-    virtual int ReceiveFromDebugger(void *buffer, void *length) = 0;
+    virtual void SendToDebugger(char *buffer, int length) = 0;
+    virtual int ReceiveFromDebugger(void *buffer, int *length) = 0;
     virtual void vf64() = 0;
     int selfValid;
     unsigned int selfId;

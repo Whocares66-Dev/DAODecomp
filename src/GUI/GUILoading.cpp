@@ -104,7 +104,7 @@ void GUI::GUICustomLoading::Close()
 
 // From src/Messaging/0x007282B0_FadeCompleteMessage_GetType.cpp
 // FUNCTION: 0x007282B0
-void *FadeCompleteMessage::GetType() const
+Messages::ClassInfo *FadeCompleteMessage::GetType() const
 {
     if ((FadeCompleteMessage::GetType::s_guard & 1) == 0)
     {

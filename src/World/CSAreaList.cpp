@@ -201,7 +201,7 @@ CCArea *CSAreaList::GetAreaByIndex(int index)
 
 // From src/World/0x006FA910_CSAreaList_FindArea.cpp
 // FUNCTION: 0x006FA910
-unsigned CSAreaList::FindArea(ECBase::ECString *param)
+CCArea * CSAreaList::FindArea(ECBase::ECString *param)
 {
     CClientExoApp *app = g_clientExoApp;
     ECBase::ECString name;
@@ -313,9 +313,9 @@ static __forceinline void ResolveListElement(Gff4::BlockRef &element, Gff4::Bloc
 
 // The three words of a struct reference (a resolved Handle or a list element
 // written through its out pointer), copied into a BlockRef.
-static __forceinline void CopyRef(Gff4::BlockRef &to, const void *from)
+static __forceinline void CopyRef(Gff4::BlockRef &to, const Gff4::BlockRef *from)
 {
-    const Gff4::BlockRef &source = *static_cast<const Gff4::BlockRef *>(from);
+    const Gff4::BlockRef &source = *from;
     Gff4::Block *block = source.block;
     unsigned int blockOffset = source.blockOffset;
     unsigned int offset = source.offset;

@@ -19,7 +19,7 @@ class MapTrail
         points = other.points;
         return *this;
     }
-    bool GetPoint(unsigned int index, void *outPoint);
+    bool GetPoint(unsigned int index, MapTrailPoint *outPoint);
     MapTrail();
     MapTrail(const MapTrail &other);
     void LoadFromResource(Gff4::StructReader *resourceStruct);

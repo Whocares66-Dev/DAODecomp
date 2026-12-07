@@ -18,6 +18,9 @@
 #include <list>
 #include <set>
 #include <vector>
+class CDataArrays;
+class CommandParameterBlock;
+namespace Gff4 { class StructReader; }
 class AnimBase;
 class RootMotion;
 class AnimationRequest;
@@ -55,7 +58,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual CCObject *AsObject();    // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
     virtual SEffectsHolder *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
                                      // SEffectsHolder)
-    virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
+    virtual unsigned char LoadPlacementFromStruct(Gff4::StructReader *gff4Struct,
                                                   int b); // slot 22, 0x00697B50
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);           // slot 21, 0x00697EE0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
@@ -68,16 +71,16 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned int Get();                               // slot 8, 0x00639DA0 (folded: CCParty::GetOwnerId)
     virtual unsigned char GetObjectType();                    // 0x00699F20
     void GetOffscreenIndicatorPosition(int *outX, int *outY); // 0x006960C0
-    virtual void RunEventScript(int event_id);                // slot 10, 0x0069A130 (through an adjustor{112} thunk)
+    virtual void RunEventScript(CScriptEvent * event_id);                // slot 10, 0x0069A130 (through an adjustor{112} thunk)
     virtual ObjectTimer *GetObjectTimer();                           // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
-    virtual int CreateVisualForEffect(void *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
+    virtual int CreateVisualForEffect(CGameEffect *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
-                             int a4); // 0x00697830
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, CGameEffect * a2, Math::Vector4f * a3,
+                             Math::Vector4f * a4); // 0x00697830
     virtual void RemoveVfx(int handle,
                            int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
-    virtual void ApplyCameraShake(void *effect);           // 0x00695FE0
+    virtual void ApplyCameraShake(CGameEffect *effect);           // 0x00695FE0
     virtual void SetAnimationPaused(unsigned char paused); // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                        // 0x00695DE0
     virtual bool IsActive();                               // 0x00699FA0
@@ -88,7 +91,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual bool IsNotDeathblowing();                      // slot 26, 0x006953C0 (table 0x00B1FDCC; through the
                                                            // +0x70 this)
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
-                                           int unused); // slot 29, 0x0069A090
+                                           unsigned int * unused); // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x00697AE0
@@ -118,7 +121,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord);
     virtual bool FadeOutFinishedAnimation(void *event);
     virtual unsigned char OnAnimEventBlendStart(void *eventRecord);
-    virtual void PlayImpactSound(int weaponMaterial, int eventId);
+    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f * eventId);
     virtual unsigned char RaiseProjectileLaunched(void *eventRecord);
     virtual unsigned char OnAnimEventDetonateEmitter(void *eventRecord);
     virtual unsigned char OnAnimEventGameSpeed(void *eventRecord);
@@ -202,7 +205,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int IsEventEnabled(unsigned int key);                      // 0x00698490: int (xor eax,eax; sete
                                                                // al; RaiseEnterOrExitEvent 0x006988AF
                                                                // compares eax with 1)
-    void QueuePlayerCommand(int, int, int);
+    void QueuePlayerCommand(int, CDataArrays *, int);
     Core::ListQueue<unsigned int> *GetProjectileQueue(); // 0x006984F0
     void RunEventScript(CScriptEvent *&);
     void ForScript_ClearAllCommands(bool a, bool b);              // 0x0073C930
@@ -225,23 +228,23 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void ApplyShownInRoomFlag();                          // 0x0069A7A0
     // save-template builders: each adds its fields to a Gff4::Template (the
     // second argument is the registry, unused by most)
-    static void __cdecl SaveSchema_ScriptVarTable(void *builder,
+    static void __cdecl SaveSchema_ScriptVarTable(Gff4::Template *builder,
                                                   int unused); // 0x00695280
-    static void __cdecl SaveSchema_IdTagPosition(void *builder,
+    static void __cdecl SaveSchema_IdTagPosition(Gff4::Template *builder,
                                                  int arg2); // 0x0069B660
-    static void __cdecl SaveSchema_TemplateResRef(void *builder,
+    static void __cdecl SaveSchema_TemplateResRef(Gff4::Template *builder,
                                                   int unused); // 0x0069B6A0
-    static void __cdecl SaveSchema_Orientation(void *builder,
+    static void __cdecl SaveSchema_Orientation(Gff4::Template *builder,
                                                int unused); // 0x0069B6C0
-    static void __cdecl SaveSchema_Active(void *builder,
+    static void __cdecl SaveSchema_Active(Gff4::Template *builder,
                                           int unused); // 0x0069B6E0
     // methods of the matched units (the signatures their files compile with)
-    int AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+    int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
                                    int front);     // 0x007A1BD0
     void AddAttachedObject(unsigned int objectId); // 0x00698C70
     int AddCommand(Command *command, int where,
                    int mode); // 0x0073CD10 (the library's name; was QueueCommand)
-    int AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a,
+    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a,
                                    int b); // 0x007A1B00
     static int __cdecl AddPlayAnimationSubAction(CCObject *self, int param_2, int param_3, int param_4, int param_5,
                                                  int param_6,
@@ -250,7 +253,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                       int d); // 0x0073D4D0
     int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value,
                        int front); // 0x007A1D70
-    int AddWaitSubAction(void *owner, int delayMs,
+    int AddWaitSubAction(CCObject *owner, int delayMs,
                          int front); // 0x007A1CC0
     int AnimationLength(int id);     // 0x00694E50
     bool ApplyFade(bool force);      // 0x00695080
@@ -279,7 +282,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int GetCurrentCommandType();                                 // 0x0073C600
     float GetFadeTargetAlpha();                                  // 0x00695A60
     float GetInteractionRadius();                                // 0x006953D0
-    void *GetNameText();                                         // 0x00640310
+    ECBase::ECString *GetNameText();                                         // 0x00640310
     void SetNameText(ECBase::ECString *text);                    // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
                                                                  // nameAttribute's text, then notifies
     int GetPlayingAnimation();                                   // 0x006956B0
@@ -295,36 +298,36 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned int ListPopFront();                             // 0x00698460
     void MoveLinkedObjects();                                // 0x006969F0
     static float PersonalSpaces(int *param_1, int *param_2); // 0x00695320
-    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, void *name1, void *name2,
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1, ECBase::ECString *name2,
                         bool rootMotion); // 0x006958F0 (pushes rootMotion unchanged as
                                           // SetCurrentAnimation's bool, tests bl)
     void PlayOverlayAnimation(int animId, unsigned char force,
                               float blend);        // 0x00696B50
     void QueueExecuteEffect(CGameEffect *param_1); // 0x00695F20
-    int QueueJumpToLocation(void *position, int area, int flag, int a4,
+    int QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int a4,
                             int a5);                                                               // 0x0073D080
     void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A6E0
-    int QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6,
+    int QueueNewCommand(int type, CDataArrays * a2, int a3, int a4, int a5, int a6,
                         unsigned char a7);                                                      // 0x0073D000
     void QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A740
-    int QueuePlayAnimation(void *block, int a2, int a3, int a4);                                // 0x0073D150
+    int QueuePlayAnimation(CommandParameterBlock *block, int a2, int a3, int a4);                                // 0x0073D150
     void RemoveAttachedObject(unsigned int objectId);                                           // 0x006983D0
     void RemoveInteractiveEffect();                                                             // 0x0069B830
     void ResetFade();                                                                           // 0x006951D0
     void RestoreLodState();                                                                     // 0x006952C0
     void ResumeEffects();                                                                       // 0x006978F0
     int RunCurrentCommand(int a, int b, unsigned int dt);                                       // 0x0073CB60
-    void RunScriptWithEvent(CScriptEvent *scriptEvent, void *script);                                   // 0x00697310
+    void RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script);                                   // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
-    static void __cdecl SaveSchema_EffectList(void *schema,
+    static void __cdecl SaveSchema_EffectList(Gff4::Template *schema,
                                               void *builder); // 0x00695290
     static void SaveSchema_Immortal(Gff4::Template *builder,
                                     int unused); // 0x0069B720
-    static void SaveSchema_InteractionRadius(void *builder,
+    static void SaveSchema_InteractionRadius(Gff4::Template *builder,
                                              int unused); // 0x0069B700
     static void SaveSchema_IsPlotGiver(Gff4::Template *builder,
                                        int unused);         // 0x0069B760
-    static void SaveSchema_Plot(void *builder, int unused); // 0x0069B740
+    static void SaveSchema_Plot(Gff4::Template *builder, int unused); // 0x0069B740
     void SetEventEnabled(int event, int enable);            // 0x00698C00
     void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060
@@ -582,7 +585,7 @@ inline float CCObject::GetHeight(bool a0)
     return 0.0f;
 }
 
-inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, int unused)
+inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, unsigned int * unused)
 {
     out->x = position.x;
     out->y = position.y;
@@ -614,7 +617,7 @@ inline void CCObject::SetMouseOver(int value)
     UpdateGlow();
 }
 
-inline void CCObject::RunEventScript(int event_id)
+inline void CCObject::RunEventScript(CScriptEvent * event_id)
 {
-    RunEventScript(reinterpret_cast<CScriptEvent *&>(event_id));
+    RunEventScript(event_id);
 }

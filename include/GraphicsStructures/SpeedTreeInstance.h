@@ -53,6 +53,9 @@ class PhysicsObject;
 class PhysicsActor;
 } // namespace Physics
 #include "GraphicsStructures/SpeedTreeModel.h"
+namespace Physics { class IPhysicsScene; }
+class CSpeedWind;
+namespace ECBase { template <class T> class ECDynArray; }
 namespace GraphicsStructures
 {
 typedef Physics::ISimulatableNode SimulatableNode;
@@ -69,7 +72,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     virtual void *GetSimulatableUserData();           /* override slot 3, not yet matched, named after
                                                          GraphicsStructures::Object::GetSimulatableUserData
                                                        */
-    virtual bool AttachToPhysicsScene(void *scene);   // override slot 4, matched, 0x00531E90
+    virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // override slot 4, matched, 0x00531E90
     virtual bool DetachFromPhysicsScene(void *scene); // override slot 5, matched, 0x0052E350
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(
         const ECBase::ECString *name);                 // override slot 6, matched, 0x0052E150
@@ -82,11 +85,11 @@ class SpeedTreeInstance : public Physics::ISimulatable
     virtual void SetGroupsMask(unsigned int mask);     /* override slot 11, not yet matched, named after
                                                           GraphicsStructures::Object::SetGroupsMask */
     virtual unsigned int GetPhysicsDescriptionNames(
-        void *outNames); /* override slot 12, not yet matched, named after
+        ECBase::ECDynArray<ECBase::ECString> *outNames); /* override slot 12, not yet matched, named after
                             GraphicsStructures::Object::GetPhysicsDescriptionNames
                           */
     void SetLod(float lod);
-    void WriteBillboardLod(void *vertices);
+    void WriteBillboardLod(float *vertices);
     void GetKindLod(int kind, int *level, float *alpha, int slot);
     bool IsActive();
     bool IsVisible();
@@ -100,13 +103,13 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetDrawDistance(int step);
     void CreatePhysicsActor();
     void UpdateRenderTransform();
-    void SetPosition(void *position);
+    void SetPosition(float *position);
     void SetOrientation(Quaternion *quaternion);
     void SetScale(float scale);
-    void BuildBillboardData(void *out, unsigned short id);
+    void BuildBillboardData(Math::VectorUA4f *out, unsigned short id);
     SpeedTreeInstance(SpeedTreeModel *model, int id);
     static unsigned int s_windCounter;
-    void *ownedBuffer; // +0x4
+    CSpeedWind *ownedBuffer; // +0x4
     union {
         unsigned int flags;
         struct

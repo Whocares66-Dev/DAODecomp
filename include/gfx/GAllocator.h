@@ -41,16 +41,16 @@ class GDebugAllocator
     {
     }
 
-    virtual void Free(void *pmemBlock, int blocktype, const char *pfilename, int line,
+    virtual void Free(char *pmemBlock, int blocktype, const char *pfilename, int line,
                       const char *pclassname = 0); // 0x0041B480
 
     virtual void *Alloc(UPInt size, int blocktype, const char *pfilename, int line,
                         const char *pclassname = 0); // 0x0041B620
 
-    virtual void *Realloc(void *pmemBlock, UPInt newSize, int blocktype, const char *pfilename, int line, // 0x0041B670
+    virtual void *Realloc(int *pmemBlock, UPInt newSize, int blocktype, const char *pfilename, int line, // 0x0041B670
                           const char *pclassname = 0);
 
-    virtual void FreeAligned(void *pmemBlock, int blocktype, const char *pfilename, int line, // 0x0041B4E0
+    virtual void FreeAligned(char *pmemBlock, int blocktype, const char *pfilename, int line, // 0x0041B4E0
                              const char *pclassname = 0);
 
     virtual void *AllocAligned(UPInt size, UPInt align, UPInt extra, int blocktype, const char *pfilename,

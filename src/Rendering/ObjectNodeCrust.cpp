@@ -102,7 +102,7 @@ void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
 // From
 // src/Rendering/0x0057BA30_GraphicsStructures_ObjectNodeCrust_UpdateWorldTransform.cpp
 // FUNCTION: 0x0057BA30
-void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(void *a, void *b, void *c)
+void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
     if (attachDependency != 0)
     {

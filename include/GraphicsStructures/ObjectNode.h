@@ -116,8 +116,8 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void *GetExportValue(int, unsigned char *);
     virtual void SetRoom(void *);
     virtual int GetAssignedRoomId(); // 0x0086B4D0, slot 16 returns roomId
-    virtual void UpdateWorldTransform(void *, void *, void *);
-    virtual void UpdateBindPose(void *);
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);
+    virtual void UpdateBindPose(Math::Matrix4x4f *);
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);
@@ -132,7 +132,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
-    virtual void GetWorldMatrix(void *);
+    virtual void GetWorldMatrix(float *);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
@@ -147,12 +147,12 @@ class ObjectNode : public Graphics::IAnimatableNode,
     void SetPhysicsActor(Physics::PhysicsActor *);
     Graphics::Batch *GetDrawBatch();
     void UpdateUmbraObjectBounds(void **);
-    void *GetChild(unsigned);
+    GraphicsStructures::ObjectNode *GetChild(unsigned);
     int GetChildCount();
     void ResetToRestPose();
     ObjectNode *FindNodeByName(const ECBase::ECString *);
     ObjectNode *FindDescendant(const ECBase::ECString *); // 0x0055E8D0
-    void *FindSimulatableNodeByName(const ECBase::ECString *);
+    Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *);
     void AddChild(ObjectNode *);
     void CollectAttachmentEmitters(std::vector<ObjectNode *, std::allocator<ObjectNode *> > *);
 

@@ -18,11 +18,11 @@ class MeleeRings
     void ClearBody(unsigned);
     void BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *, Math::Vector4f *);
     void ReleaseClaim(unsigned);
-    void GetBodiesInArc(void *, float, float, unsigned);
+    void GetBodiesInArc(ECBase::ECDynArray<unsigned int> *, float, float, unsigned);
     void Clear(bool);
     MeleeRing *At(unsigned);
     MeleeRing *NearestUsableRing(unsigned int *);
-    unsigned char ClaimNearest(void *, unsigned int, void *, void *, float, float, unsigned char);
+    unsigned char ClaimNearest(Math::Vector4f *, unsigned int, void *, Math::Vector4f *, float, float, unsigned char);
     __forceinline MeleeRing *&Slot(unsigned i)
     {
         if (i < rings.InlineSize())

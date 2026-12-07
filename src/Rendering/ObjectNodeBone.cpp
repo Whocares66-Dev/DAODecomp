@@ -5,6 +5,7 @@
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include <new>
+namespace Math { class Matrix4x4f; }
 
 // From
 // src/Rendering/0x005B5CC0_GraphicsStructures_ObjectNodeUsePoint_GetMemoryFootprint.cpp
@@ -43,7 +44,7 @@ void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shar
 // From
 // src/Rendering/0x005B5D40_GraphicsStructures_ObjectNodeBone_UpdateWorldTransform.cpp
 // FUNCTION: 0x005B5D40
-void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void *a, void *b, void *c)
+void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
     Math::Matrix4x4f tmp;
@@ -53,13 +54,13 @@ void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void *a, void *b, 
 // From
 // src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp
 // FUNCTION: 0x005B5DB0
-void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind)
+void GraphicsStructures::ObjectNodeBone::UpdateBindPose(Math::Matrix4x4f *parentBind)
 {
     Math::Matrix4x4f local90;
     Math::Matrix4x4f local50;
     Math::Matrix4x4f inv;
     Math::Matrix4x4f::FromQuaternionTranslation(local90.m, (float *)&localRotation, (float *)&restTranslation);
-    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentBind, &local90);
+    Math::Matrix4x4f::Multiply(&local50, parentBind, &local90);
     Math::Matrix4x4f *r = (Math::Matrix4x4f *)local50.InverseRigid(inv.m);
     *(__m128 *)&bindInverse.m[0] = *(__m128 *)&r->m[0];
     *(__m128 *)&bindInverse.m[4] = *(__m128 *)&r->m[4];

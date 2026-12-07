@@ -199,7 +199,7 @@ void *GUIPRCDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00722E00
-void *GoToRedeemCodeMessage::GetType() const
+Messages::ClassInfo *GoToRedeemCodeMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -236,7 +236,7 @@ void *GoToRedeemCodeMessage::GetName()
 }
 
 // FUNCTION: 0x00722F30
-void *AddInEnableMessage::GetType() const
+Messages::ClassInfo *AddInEnableMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -273,7 +273,7 @@ void *AddInEnableMessage::GetName()
 }
 
 // FUNCTION: 0x00723060
-void *AddInDisableMessage::GetType() const
+Messages::ClassInfo *AddInDisableMessage::GetType() const
 {
     if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
     {
@@ -310,7 +310,7 @@ void *AddInDisableMessage::GetName()
 }
 
 // FUNCTION: 0x00723190
-void *AddInDetailsMessage::GetType() const
+Messages::ClassInfo *AddInDetailsMessage::GetType() const
 {
     if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
     {
@@ -347,7 +347,7 @@ void *AddInDetailsMessage::GetName()
 }
 
 // FUNCTION: 0x007232E0
-void *AddInStatusMessage::GetType() const
+Messages::ClassInfo *AddInStatusMessage::GetType() const
 {
     if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
     {
@@ -384,7 +384,7 @@ void *AddInStatusMessage::GetName()
 }
 
 // FUNCTION: 0x00723410
-void *GUIPRCDialogResultMessage::GetType() const
+Messages::ClassInfo *GUIPRCDialogResultMessage::GetType() const
 {
     if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
     {

@@ -97,6 +97,7 @@ class StagePlaceArgs : public VisualEffectParams
 } // namespace
 
 #include "Messages/DataStream.h"
+namespace Physics { class IPhysicsScene; }
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -240,7 +241,7 @@ void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
 
 // From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
 // FUNCTION: 0x007654B0
-void *SubmitPartyChangesMessage::GetType() const
+Messages::ClassInfo *SubmitPartyChangesMessage::GetType() const
 {
     if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0)
     {
@@ -257,7 +258,7 @@ void *SubmitPartyChangesMessage::GetType() const
 
 // From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x007654F0
-void *ExitPartyPickerMessage::GetType() const
+Messages::ClassInfo *ExitPartyPickerMessage::GetType() const
 {
     if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -295,7 +296,7 @@ void ExitPartyPickerMessage::InitType()
 
 // From src/Messaging/0x00765590_UnselectPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00765590
-void *UnselectPartyMemberMessage::GetType() const
+Messages::ClassInfo *UnselectPartyMemberMessage::GetType() const
 {
     if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0)
     {
@@ -340,7 +341,7 @@ void UnselectPartyMemberMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x00765650
-void *ClearPartyPickerMessage::GetType() const
+Messages::ClassInfo *ClearPartyPickerMessage::GetType() const
 {
     if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -607,7 +608,7 @@ CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
     copy.SetSlotVariation(5, 0xff);
     unsigned char playerCharacter = src->charType;
     creature->SetIsPlayerCharacter(playerCharacter);
-    creature->LoadAppearance(reinterpret_cast<int>(&copy), 0, 0, 0);
+    creature->LoadAppearance(&copy, 0, 0, 0);
     creature->SetIsPlayerCharacter(0);
     LocString *loc = src->nameAttribute.GetValueAddress();
     const ECBase::ECString &text = *loc->GetText();
@@ -645,7 +646,7 @@ void GameModePartyPicker::SetOpeningPoses()
         StageEntry *entry = &GetStageEntry(entries, i);
         entry->RefreshTint();
         int transition;
-        void *treeName;
+        ECBase::ECString *treeName;
         if (entry->state == 1 || entry->state == 7)
         {
             const unsigned int animation = entry->addAnimation;
@@ -1042,8 +1043,8 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     end.floats = _mm_load_ps(&vB.x);
     query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
     Vector3::Normalized(&query.dir, &query.vD);
-    void *scene = static_cast<Graphics::ISceneInstance *>(stageScene)->GetPhysicsScene(0);
-    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, static_cast<Physics::IPhysicsScene *>(scene));
+    Physics::IPhysicsScene *scene = static_cast<Graphics::ISceneInstance *>(stageScene)->GetPhysicsScene(0);
+    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, scene);
     if (n <= 0)
         return 0;
     qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
@@ -1348,7 +1349,7 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
 }
 
 // FUNCTION: 0x0076BAB0
-GameModePartyPicker::GameModePartyPicker(int a, void *b)
+GameModePartyPicker::GameModePartyPicker(int a, CameraRig *b)
     : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f), savedCameraPosZ(0.0f),
       savedCameraOrientationX(0.0f), savedCameraOrientationY(0.0f), savedCameraOrientationZ(0.0f),
       savedCameraOrientationW(1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(),
@@ -1594,7 +1595,7 @@ void GameModePartyPicker::Update(float dt)
                 CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
                 if (creature)
                 {
-                    *mouseOverName.GetValueAddress() = *static_cast<ECBase::ECString *>(creature->GetNameText());
+                    *mouseOverName.GetValueAddress() = *creature->GetNameText();
                     mouseOverName.NotifyObservers();
                     ECBase::ECString label = *LocString(0x4f7b7U).GetText();
                     CCCreatureStats *stats = creature->stats.Get();

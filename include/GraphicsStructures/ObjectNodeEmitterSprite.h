@@ -9,6 +9,8 @@
 // need them complete).
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/Array.h"
+namespace Math { class Matrix4x4f; }
+namespace Physics { class IPhysicsScene; }
 
 namespace GraphicsStructures
 {
@@ -22,7 +24,7 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     ObjectNodeEmitterSprite(Object *owner, ObjectNodeBlueprint *blueprint); // 0x00552840 / 0x00552340
     virtual ~ObjectNodeEmitterSprite();                                     // 0x00550780 / 0x00551370
     virtual int GetKind();                                                  // 0x00550030
-    virtual void UpdateWorldTransform(void *, void *, void *);              // 0x00550040
+    virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);              // 0x00550040
     virtual void BakeWorldPlacement();                                      // 0x00552260
     virtual void GetMemoryFootprint(int *a, int *b);                        // 0x00550050
     virtual void Render(Renderer::RenderContext *context);                                     // 0x005500E0
@@ -37,9 +39,9 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     virtual bool InitializeDrawBatch();                      // 0x00553C90
     virtual void Update(bool presimulate,
                         float dt);                      // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
-    virtual void RegisterPhysics(void *physicsWorld);   // 0x00550370
-    virtual void UnregisterPhysics(void *physicsWorld); // 0x00550310
-    virtual void SpawnParticle(void *position, void *direction, void *updateContext,
+    virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld);   // 0x00550370
+    virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld); // 0x00550310
+    virtual void SpawnParticle(float *position, float *direction, float *updateContext,
                                bool directionGiven);             // 0x00552AF0
     virtual unsigned GetParticleCount();                         // 0x00550300
     virtual void UpdateParticles(void *updateContext, float dt); // 0x005528E0

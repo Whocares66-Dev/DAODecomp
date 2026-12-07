@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 
 class PlayMovieMessage : public Messages::Message
 {
@@ -8,7 +9,7 @@ class PlayMovieMessage : public Messages::Message
     PlayMovieMessage(const ECBase::ECString &text);
     PlayMovieMessage(const PlayMovieMessage &other);
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

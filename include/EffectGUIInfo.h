@@ -8,6 +8,7 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
 #include <stddef.h>
+class CGameEffect;
 
 class EffectGUIInfo : public SmartData::SmartObject
 {
@@ -19,7 +20,7 @@ class EffectGUIInfo : public SmartData::SmartObject
     // table) virtual ~EffectGUIInfo();  // override slot 0 of the table at +32,
     // 0x006A9C40 (not declared: secondary table)
     EffectGUIInfo();                   // 0x006A99F0
-    void SyncFromEffect(void *effect); // 0x006A4360
+    void SyncFromEffect(CGameEffect *effect); // 0x006A4360
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

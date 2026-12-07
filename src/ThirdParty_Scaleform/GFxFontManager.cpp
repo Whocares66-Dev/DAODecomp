@@ -461,7 +461,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         {
             GPtr<GFxFontResource> pfont = *GFxFontResource::CreateFontResource(
                 plookupFontName, lookupFlags, pfontProvider,
-                pDefImpl ? pDefImpl->GetWeakLib() : static_cast<GFxResourceWeakLib *>(pUnk18));
+                pDefImpl ? pDefImpl->GetWeakLib() : pUnk18);
             if (pfont)
             {
                 Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags, " found.");

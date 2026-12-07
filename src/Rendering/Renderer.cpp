@@ -36,6 +36,9 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
+namespace ECFileAccess { class ImageTextInfo; }
+namespace Graphics { class ICamera; }
+class SceneNode;
 
 
 namespace Graphics
@@ -90,7 +93,7 @@ void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
 void ReleaseDriverManagerObject();
-void *ResolveCamera(void *node);
+Graphics::ICamera *ResolveCamera(SceneNode *node);
 
 namespace ShadowMaps
 {
@@ -343,7 +346,7 @@ void Renderer::Renderer::PresentSurface()
 }
 
 // FUNCTION: 0x00459460
-void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, HWND__ *e)
+void Renderer::Renderer::PresentSurfaceRect(ECFileAccess::ImageTextInfo * a, ECFileAccess::ImageTextInfo * b, ECFileAccess::ImageTextInfo * c, ECFileAccess::ImageTextInfo * d, HWND__ *e)
 {
     if (surface0C != 0)
     {
@@ -379,12 +382,12 @@ void Renderer::Renderer::ResetDisplay()
 }
 
 // FUNCTION: 0x00459570
-bool Renderer::Renderer::AttachWindow(void *hwnd, int *width, int *height, int flag)
+bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, int flag)
 {
     Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
     g_graphics->WaitForRenderThread();
     surface0C = 0;
-    ShowWindow((HWND)hwnd, 1);
+    ShowWindow(hwnd, 1);
     if (flag46 == 0)
     {
         device->SetDisplayMode(width, height, *reinterpret_cast<bool *>(&flag));
@@ -392,7 +395,7 @@ bool Renderer::Renderer::AttachWindow(void *hwnd, int *width, int *height, int f
     }
     if (flag46 == 1)
     {
-        surface0C = device->CreateSwapChain((HWND__ *)hwnd, *width, *height, 1, 1, 0);
+        surface0C = device->CreateSwapChain(hwnd, *width, *height, 1, 1, 0);
     }
     else
     {
@@ -448,14 +451,14 @@ class SceneNode
     virtual void slot24();
     virtual void slot25();
     virtual int GetNodeKind();
-    void *camera; // 0x04
+    Graphics::ICamera *camera; // 0x04
 };
 
 // FUNCTION: 0x00459660
-void *__cdecl Renderer::ResolveCamera(void *node)
+Graphics::ICamera *__cdecl Renderer::ResolveCamera(SceneNode *node)
 {
-    SceneNode *n = (SceneNode *)node;
-    void *result = 0;
+    SceneNode *n = node;
+    Graphics::ICamera *result = 0;
     if (n != 0)
     {
         if (n->GetNodeKind() != 0 && n->GetNodeKind() != 1)
@@ -480,7 +483,7 @@ void Renderer::Renderer::SetClearColor(const ClearColor &rgba)
 }
 
 // FUNCTION: 0x004597D0
-void Renderer::Renderer::ApplyCamera(void *camera, void *viewState)
+void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 {
     ICameraInternal *cam = static_cast<ICameraInternal *>(camera);
     cam->ApplyViewport();
@@ -498,7 +501,7 @@ void Renderer::Renderer::ApplyCamera(void *camera, void *viewState)
 }
 
 // FUNCTION: 0x00459860
-void Renderer::Renderer::CollectResourceFootprint(int arg)
+void Renderer::Renderer::CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg)
 {
     if (synch14.target != 0)
     {
@@ -523,14 +526,14 @@ void Renderer::Renderer::Clear()
 }
 
 // FUNCTION: 0x004598F0
-void Renderer::Renderer::EndRender(void *camera)
+void Renderer::Renderer::EndRender(SceneNode *camera)
 {
     if (camera != 0)
     {
         g_currentFrameBufferEffects = savedFrameEffects;
         if (flag45 != 0)
         {
-            void *resolved = ResolveCamera(camera);
+            Graphics::ICamera *resolved = ResolveCamera(camera);
             ApplyCamera(resolved, GetViewState());
             DrawPhysicsDebug();
         }
@@ -547,11 +550,11 @@ void Renderer::Renderer::EndRender(void *camera)
 }
 
 // FUNCTION: 0x00459B00
-void Renderer::Renderer::BeginRender(void *camera)
+void Renderer::Renderer::BeginRender(SceneNode *camera)
 {
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
     g_rendererSceneEnabled = flag7C;
-    void *cam = ResolveCamera(camera);
+    Graphics::ICamera *cam = ResolveCamera(camera);
     if (surface0C != 0)
     {
         drv->BindSwapSurface(surface0C);
@@ -671,7 +674,7 @@ void Renderer::SaveQueuedScreenshots()
 } // namespace Renderer
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6,
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3, int a4, unsigned char a5, unsigned char a6,
                              unsigned char a7, unsigned char a8, bool a9)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
       flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
@@ -682,7 +685,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
     {
         if (flag46 == 1)
         {
-            surface0C = device->CreateSwapChain(reinterpret_cast<HWND>(a2), a3, a4, true, 1, a9);
+            surface0C = device->CreateSwapChain(a2, a3, a4, true, 1, a9);
         }
         else
         {
@@ -750,8 +753,8 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::Sync
 }
 
 // FUNCTION: 0x0045AB20
-Renderer::Renderer::Renderer(void *dev)
-    : driverManager(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0),
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev)
+    : driverManager(0), device(dev), synch14(0), unk1C(0), synch20(0),
       physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0),
       flag45(0), frameEffects((InitializeClearColor(clearColor), 3))
 {
@@ -761,7 +764,7 @@ Renderer::Renderer::Renderer(void *dev)
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     surface0C = device->CreateDefaultSwapChain(false);
     consoleFont = new GraphicsStructures::Font(device, r10->GetHeight(), r10->GetWidth());
-    static_cast<Console::Console *>(Console::Console::Get())->SetFont(consoleFont);
+    Console::Console::Get()->SetFont(consoleFont);
 }
 
 // FUNCTION: 0x0045AC70
@@ -789,10 +792,10 @@ inline Renderer::Renderer::~Renderer()
 }
 
 // FUNCTION: 0x0045AD90
-inline void *Renderer::Renderer::GetTargetTexture(void *out)
+inline Multithreading::SynchSafePointer<void> *Renderer::Renderer::GetTargetTexture(Multithreading::SynchSafePointer<void> *out)
 {
     volatile int dummy = 0;
-    Multithreading::SynchSafePointer<void> *p = (Multithreading::SynchSafePointer<void> *)out;
+    Multithreading::SynchSafePointer<void> *p = out;
     p->CopyFrom(synch14);
     return out;
 }
@@ -800,7 +803,7 @@ inline void *Renderer::Renderer::GetTargetTexture(void *out)
 namespace Renderer
 {
 // FUNCTION: 0x0045ADB0
-Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, void *window, void *name, int width, int height,
+Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *window, void *name, int width, int height,
                                  int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
 {
     Renderer *renderer =

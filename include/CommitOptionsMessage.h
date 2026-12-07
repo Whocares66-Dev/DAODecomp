@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
+namespace Messages { struct ClassInfo; }
 class CommitOptionsMessage : public Messages::GameMessage
 {
   public:
@@ -9,7 +10,7 @@ class CommitOptionsMessage : public Messages::GameMessage
     CommitOptionsMessage(const CommitOptionsMessage &other) : Messages::GameMessage(other)
     {
     }
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

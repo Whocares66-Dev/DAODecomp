@@ -77,7 +77,7 @@ class CProjectile : public CCObject
     void RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds);       // 0x007E89F0
     bool SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outHitObject, Math::Vector4f *from,
                         Math::Vector4f *to); // 0x007E8C10
-    void Arrive(void *position);             // 0x007E90B0
+    void Arrive(Math::Vector4f *position);             // 0x007E90B0
     void UpdateFlying(float step);           // 0x007E9170
 
     static Vector3f s_gravity; // 0x00C11840 (16-aligned)

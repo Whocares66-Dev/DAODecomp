@@ -5,6 +5,7 @@
 #include "Gff4/FlatFile.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <vector>
+namespace Graphics { class GraphicsDriver; }
 
 namespace GraphicsStructures
 {
@@ -23,7 +24,7 @@ class XMLBuilder;
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
 {
   public:
-    MeshBuilderXML2(XMLParser2::IXMLParser *parser, void *device); // 0x005831F0
+    MeshBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device); // 0x005831F0
     virtual ~MeshBuilderXML2();                                    // slot 0, 0x00582CB0 (scalar deleting), body
                                                                    // 0x00581550
     virtual void StartElement(unsigned short *name,
@@ -36,7 +37,7 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
                                                                  // constructor (0x00583291)
 
     Multithreading::SynchSafePointer<Mesh> field8; // +0x08: constructor 0x00534A70 (0x00583233)
-    void *device;                                  // +0x10: the constructor's second argument (0x0058323C)
+    Graphics::GraphicsDriver *device;                                  // +0x10: the constructor's second argument (0x0058323C)
     bool field14;                                  // +0x14: cleared at 0x00583248
     char pad15[7];                                 // +0x15
     ECBase::ECDynArray<XMLBuilder *> field1C;      // +0x1C: ECDynArray constructor 0x0040D610 (0x0058324B), 0x10

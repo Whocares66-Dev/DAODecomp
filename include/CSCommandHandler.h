@@ -20,13 +20,13 @@ class CSCommandHandler : public CCommandController
   public:
     virtual ~CSCommandHandler();                    // slot 0, 0x00745DD0
     virtual void Initialize();                      // override slot 1, 0x00747480
-    virtual int Start(void *object, void *command); // override slot 2, 0x00742DA0
-    virtual int End(void *object, void *command, int result,
+    virtual int Start(CCObject *object, Command *command); // override slot 2, 0x00742DA0
+    virtual int End(CCObject *object, Command *command, int result,
                     int extra); // override slot 3, 0x00742190
 
     CSCommandHandler();                                            // 0x00746840
     Command *NewCommand();                                         // 0x007468C0
-    int GetMovementMode(void *creature, unsigned int commandType); // 0x00745250
+    int GetMovementMode(CCCreature *creature, unsigned int commandType); // 0x00745250
     static bool IsValidAbilityTarget(int userId, int targetId,
                                      char flags);                 // 0x00742E00
     int GetAbilityAutoDraw(CCCreature *creature, int ability);    // 0x00742F20

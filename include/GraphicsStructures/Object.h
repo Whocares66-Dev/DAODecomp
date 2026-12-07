@@ -30,6 +30,9 @@ class MemoryFootprintTally;
 #include "Graphics/IBaseObject.h"
 #include "Physics/ISimulatable.h"
 #include "FacialAnimation/IFaceAnimatable.h"
+namespace Physics { class IPhysicsScene; }
+namespace GUI { class HeadPreset; }
+namespace Renderer { class LightState; }
 
 namespace Animation
 {
@@ -103,47 +106,47 @@ class Object : public Graphics::IAnimatable,
                                       animationTree);   // slot  6, 0x0054D230 (by value, ret 8:
                                                         // tests its target, Get, CreateInstance)
     virtual bool RemoveAnimationTree(const void *name); // slot  7, 0x0054D320
-    virtual bool PlayAnimationNode(void *treeName, void *nodeName, float speed,
+    virtual bool PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                    float startTime); // slot  8, 0x005486C0
-    virtual bool StopAnimationNode(const void *treeName,
+    virtual bool StopAnimationNode(const ECBase::ECString *treeName,
                                    const ECBase::ECString &nodeName); // slot  9, 0x00546EB0
-    virtual bool SetAnimationNodeSpeed(const void *treeName, const void *nodeName,
+    virtual bool SetAnimationNodeSpeed(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                        float speed);                   // slot 10, 0x00546F00
     virtual void SetAnimationScale(float scale);                       // slot 11, 0x00542680
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale); // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector();                            // slot 13, 0x0054F7E0
-    virtual bool SeekAnimationNode(const void *treeName, const void *nodeName, float time,
+    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float time,
                                    int flag); // slot 14, 0x00546F40
-    virtual float GetAnimationNodeTime(const void *treeName,
-                                       const void *nodeName); // slot 15, 0x00546F90
+    virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
+                                       const ECBase::ECString *nodeName); // slot 15, 0x00546F90
     virtual bool PlayAnimationNodes(ECBase::ECString *treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
                                     float speed,
                                     float startTime); // slot 16, 0x00548730 (ret 0x10)
-    virtual bool StopAnimationNodes(const void *treeName,
+    virtual bool StopAnimationNodes(const ECBase::ECString *treeName,
                                     const ECBase::ECDynArray<ECBase::ECString> *nodeNames); // slot 17, 0x00546FD0
-    virtual bool SetAnimationNodeWeight(const void *treeName, const ECBase::ECString &nodeName, float weight,
+    virtual bool SetAnimationNodeWeight(const ECBase::ECString *treeName, const ECBase::ECString &nodeName, float weight,
                                         float second); // slot 18, 0x00547090
-    virtual bool SetAnimationNodeWeightEased(const void *treeName, const void *nodeName, float weight,
+    virtual bool SetAnimationNodeWeightEased(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float weight,
                                              float second); // slot 19, 0x005470E0
-    virtual bool SetAnimationNodeWeightCurve(const void *treeName, const void *nodeName, unsigned int a,
+    virtual bool SetAnimationNodeWeightCurve(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float * a,
                                              unsigned int b); // slot 20, 0x00547130
-    virtual float GetAnimationNodeWeight(const void *treeName,
+    virtual float GetAnimationNodeWeight(const ECBase::ECString *treeName,
                                          const ECBase::ECString &nodeName); // slot 21, 0x005471C0
-    virtual bool SetAnimationNodeNotifyTime(const void *treeName, const void *nodeName,
+    virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                             float time); // slot 22, 0x00547170
-    virtual void *GetAnimationNodeClipName(void *treeName,
-                                           void *nodeName); // slot 23, 0x00549D80
+    virtual wchar_t *GetAnimationNodeClipName(ECBase::ECString *treeName,
+                                           ECBase::ECString *nodeName); // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees();                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase); // slot 25, 0x00546B90
-    virtual void *slot26();                                 // slot 26, 0x0052AE60 (rootNode)
+    virtual GraphicsStructures::ObjectNode *slot26();                                 // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(ECBase::ECString *name,
-                                const void *param); // slot 27, 0x00547210
-    virtual bool IsAnimationNodeAdditive(const void *clipName,
-                                         const void *treeName); // slot 28, 0x005472E0
-    virtual bool IsAnimationNodeOverride(const void *clipName,
-                                         const void *treeName); // slot 29, 0x005473C0
-    virtual unsigned char IsAnimationNodeLooping(const void *clipName,
-                                                 const void *treeName); // slot 30, 0x005474A0
+                                const ECBase::ECString *param); // slot 27, 0x00547210
+    virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
+                                         const ECBase::ECString *treeName); // slot 28, 0x005472E0
+    virtual bool IsAnimationNodeOverride(const ECBase::ECString *clipName,
+                                         const ECBase::ECString *treeName); // slot 29, 0x005473C0
+    virtual unsigned char IsAnimationNodeLooping(const ECBase::ECString *clipName,
+                                                 const ECBase::ECString *treeName); // slot 30, 0x005474A0
     virtual unsigned int slot31();                                      // slot 31, 0x004431A0 (unk30)
     virtual bool HasAnimationNode(const ECBase::ECString &treeName,
                                   const ECBase::ECString &nodeName); // slot 32, 0x00546C50
@@ -161,8 +164,8 @@ class Object : public Graphics::IAnimatable,
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (folded get address
                                                                          // 0x40, folded: lea eax,[ecx+0x40],
                                                                          // &blueprint)
-    virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
-    virtual ECBase::ECDynArray<Graphics::MaterialObjectInstance *> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
+    virtual void FindMaterialInstanceFromRoot(ECBase::ECString *argument);           // slot 44, 0x00542660
+    virtual ECBase::ECDynArray<Graphics::MaterialObjectInstance *> FindMaterialInstancesByName(ECBase::ECString *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
     virtual ECBase::ECDynArray<Object *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns
@@ -174,30 +177,30 @@ class Object : public Graphics::IAnimatable,
                                                            // its time)
     virtual void UpdateBoundsBoxAndExports(double unused); // slot 52, 0x005476A0
     virtual void SetByte_0xEF(const unsigned char *value); // slot 53, 0x0054F6E0
-    virtual void *GetModelNameCopy(void *outName);         // slot 54, 0x00543440
+    virtual ECBase::ECString *GetModelNameCopy(ECBase::ECString *outName);         // slot 54, 0x00543440
     virtual unsigned char GetByte_0xEF(); // slot 55, 0x0054F760 (mov al,[ecx+0xEF]: flagEF; the library
                                           // reads unsigned char)
     virtual float GetScale();             // slot 56, 0x0054F7B0 (folded get float 0x5C, folded)
     virtual Multithreading::SynchSafePointer<Morph> *GetMorphSafePointer(); // slot 57, 0x0054F7F0 (&morphRef)
     virtual void CacheSoundMaterial();                                      // slot 58, 0x00543E70
-    virtual const void *GetHeadBaseNodeName();                              // slot 59, 0x00543DE0
-    virtual const void *GetNeckNodeName();                                  // slot 60, 0x00543E00
-    virtual const void *GetMouthBaseNodeName();                             // slot 61, 0x00543DF0
-    virtual bool IntersectTriggerSegment(void *start, void *end, int *index, void *hit,
+    virtual const ECBase::ECString *GetHeadBaseNodeName();                              // slot 59, 0x00543DE0
+    virtual const ECBase::ECString *GetNeckNodeName();                                  // slot 60, 0x00543E00
+    virtual const ECBase::ECString *GetMouthBaseNodeName();                             // slot 61, 0x00543DF0
+    virtual bool IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index, void *hit,
                                          void *tolerance); // slot 62, 0x00546070
     virtual Graphics::MaterialObjectInstance *FindMaterialInstanceByNodeName(
         ObjectNode *node,
         const ECBase::ECString &nodeName); // slot 63, 0x005469C0
 
     // IBaseObject (this at +8): the slots not declared above
-    virtual void *slot02();                     // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
-    virtual const void *GetModelName();         // slot  3, 0x00542FC0
+    virtual ECBase::ECString *slot02();                     // slot  2, 0x00403C70 (folded get address 0xC: lea eax,[ecx+0xC])
+    virtual const ECBase::ECString *GetModelName();         // slot  3, 0x00542FC0
     virtual void SetPlaceXYZ(const float *xyz); // slot  5, 0x00543590
     virtual void SetPlaceTeleport(const Math::Vector4f *place);    // slot  6, 0x00547940
     virtual void SetTextureVariant(ECBase::ECString *variantName); // slot  8, 0x005459E0
     virtual bool GetTexturedMeshNames(wchar_t *out,
                                       unsigned int capacity); // slot  9, 0x00547AE0
-    virtual void SetLightmapOnMeshNodes(void *textures, const Math::VectorUA4f *offsetScale,
+    virtual void SetLightmapOnMeshNodes(wchar_t *textures, const Math::VectorUA4f *offsetScale,
                                         const wchar_t *meshName);                   // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(ECBase::ECDynArray<LightmapRecord> *records); // slot 11, 0x00548860
     virtual void vfunction12(int value);                                            // slot 12, 0x00545C20
@@ -225,13 +228,13 @@ class Object : public Graphics::IAnimatable,
     virtual bool HasNodeOfKind(int kind);                                                      // slot 29, 0x00545D20
     virtual ObjectNodeCrust *FindCrustHookNodeByName(int hookId,
                                                      const ECBase::ECString &name); // slot 30, 0x00547D60
-    virtual void *FindCrustHookNode(int hookId);                                    // slot 31, 0x00547D20
+    virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId);                                    // slot 31, 0x00547D20
     virtual bool slot32();               // slot 32, 0x0054F810 (mov al,[ecx+0x270])
     virtual unsigned char slot33();      // slot 33, 0x0054F820 (mov al,[ecx+0x271] on the +8 base: flag279)
     virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
     virtual void SetKinematic();         // slot 35, 0x005428B0
     virtual void SetDynamic();           // slot 36, 0x005428D0
-    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoom(char *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
@@ -242,34 +245,34 @@ class Object : public Graphics::IAnimatable,
                                                                  // slot 6, 0x00543010, ret 0x20)
     virtual void *slot45();                                      // slot 45, 0x00439320 (&lightNodes)
     virtual void *GetBoundsBoxInterface();                       // slot 46, 0x0054F860
-    virtual void *CreateCopy(void *arg);                         // slot 48, 0x0054FE20
+    virtual void *CreateCopy(ECBase::ECString *arg);                         // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,
                           bool highLod); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void *morphName,
                                   bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset);                       // slot 52, 0x0054EE40
+                                 GUI::HeadPreset *preset);                       // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                       // passes the attached object as IBaseObject)
-    virtual void UnbindEmittersFromPhysics(void *effectInterface);    // slot 54, 0x0054E0C0
-    virtual bool AttachEffectObject(void *effectObject);              // slot 55, 0x00543BD0
-    virtual void DetachEffectObject(void *effectObject);              // slot 56, 0x00543CC0
+    virtual void UnbindEmittersFromPhysics(GraphicsStructures::Object *effectInterface);    // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(Graphics::IBaseObject *effectObject);              // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(Graphics::IBaseObject *effectObject);              // slot 56, 0x00543CC0
     virtual void ReleaseDependents();                                 // slot 57, 0x00549690
     virtual void RebindDependents();                                  // slot 58, 0x00549740
-    virtual bool AttachToObjectNodeByHandle(unsigned int handle,
+    virtual bool AttachToObjectNodeByHandle(ECBase::ECString * handle,
                                             const ECBase::ECString *nodeName); // slot 59, 0x005427B0
     virtual bool AttachToObjectNode(Object *targetObject, ObjectNode *targetNode, const ECBase::ECString *nodeName,
                                     const Math::VectorUA4f *offsetTranslation,
                                     const Math::VectorUA4f *offsetRotation); // slot 60, 0x0054D860 (ret 0x14)
-    virtual bool DetachFromObjectNodeByHandle(unsigned int handle,
-                                              const void *nodeName); // slot 61, 0x00542810
+    virtual bool DetachFromObjectNodeByHandle(ECBase::ECString * handle,
+                                              const ECBase::ECString *nodeName); // slot 61, 0x00542810
     virtual bool DetachFromNode(ObjectNode *node);                   // slot 62, 0x0054A1A0
     virtual void TriggerEmitterBurst(const wchar_t *name);           // slot 64, 0x00549800
     // MSVC places overloaded virtuals in reverse declaration order: the handle
     // form (slot 66) is declared first.
     virtual bool AttachEmitterTargetToObjectNode(
-        const ECBase::ECString *emitterNodeName, unsigned int targetHandle,
+        const ECBase::ECString *emitterNodeName, ECBase::ECString * targetHandle,
         const ECBase::ECString *targetNodeName); // slot 66, 0x00542860 (ret 0xC)
     virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString *emitterNodeName, Object *targetObject,
                                                  ObjectNode *targetNode); // slot 65, 0x00543660 (ret 0xC)
@@ -285,7 +288,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetClothSimulationEnabled(bool enabled);                 // slot 77, 0x00543E10
     virtual void SetUserParametersOnNodes(void *parameters);              // slot 78, 0x005462F0
     virtual void OnObjectAttached(Graphics::IBaseObject *childInterface); // slot 79, 0x00549970
-    virtual void RemoveRemoteMaterial(void *material);                    // slot 80, 0x00546490
+    virtual void RemoveRemoteMaterial(Graphics::IBaseObject *material);                    // slot 80, 0x00546490
     virtual bool HasRemoteMaterial();                                     // slot 81, 0x0054F880
     virtual void SetEnvModelCutAwayOverride(bool override);               // slot 82, 0x00546650
     virtual void CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString> *outNames); // slot 83, 0x0054C170
@@ -333,7 +336,7 @@ class Object : public Graphics::IAnimatable,
     virtual Graphics::IAnimatable *GetAnimatable();   // slot 1, 0x0054F900 (adjustor{8})
     virtual void SetSimulatableUserData(void *value); // slot 2, 0x0054F5F0
     virtual void *GetSimulatableUserData();           // slot 3, 0x0054F600
-    virtual bool AttachToPhysicsScene(void *scene);   // slot 4, 0x0054E880
+    virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // slot 4, 0x0054E880
     virtual bool DetachFromPhysicsScene(void *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
     virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
@@ -341,7 +344,7 @@ class Object : public Graphics::IAnimatable,
     virtual void AddGroupsMaskBits(unsigned int bits); // slot 9, 0x005428F0
     virtual unsigned int GetColumnCount();             // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
     virtual void SetGroupsMask(unsigned int mask);     // slot 11, 0x00542920
-    virtual unsigned int GetPhysicsDescriptionNames(void *outNames); // slot 12, 0x0054DB60
+    virtual unsigned int GetPhysicsDescriptionNames(ECBase::ECDynArray<ECBase::ECString> *outNames); // slot 12, 0x0054DB60
 
     // An export copy record (12 bytes): UpdateBoundsBoxAndExports 0x005476A0
     // copies `size` bytes from source to destination for each one in exportCopies
@@ -373,11 +376,11 @@ class Object : public Graphics::IAnimatable,
     void ApplyRemoteMaterial(void *param);                   // 0x00546350
     void ApplyTintColor(Math::VectorUA4f *tint);                   // 0x005452C0
     void ClearAnimationArrays();                             // 0x0054CC40
-    void CreateTriggerSubObject(const void *points, const void *triangleCorners, unsigned int pointCount,
+    void CreateTriggerSubObject(const Math::Vector4f *points, const Math::Vector4f *triangleCorners, unsigned int pointCount,
                                 unsigned int cornerCount);    // 0x00545FD0 (ret 0x10; stores a new
                                                               // TriggerSubObject at +0x248)
     void CreateNodePhysicsActors();                           // 0x0054D730
-    void *DetachPhysicsObject();                              // 0x00542770
+    Physics::PhysicsObject *DetachPhysicsObject();                              // 0x00542770
     void EnsureTransformsUpdated();                           // 0x00542700
     int FindAnimationTreeIndex(ECBase::ECString *treeName);   // 0x00548650
     ExportValue *FindExportValueByTarget(const void *target); // 0x00547C10
@@ -385,11 +388,11 @@ class Object : public Graphics::IAnimatable,
     void *GetRemoteMaterialField(int channel, bool *unused);  // 0x00542A50
     bool GetSoundMaterial(int *outMaterial);                  // 0x005429C0
     unsigned char FindTriggerVertexNearSegment(
-        void *start, void *end, int *outVertexIndex,
+        Math::Vector4f *start, void *end, int *outVertexIndex,
         void *outHit);        // 0x00543910 (ret 0x10; IntersectTriggerSegment 0x005461AD)
     bool HasAnimationTrees(); // 0x00547910
     bool HasPhysicsNodes();   // 0x0054CD90
-    int IntersectTriggerPolygonSegment(void *start, void *endInOut, void *outHit, float unused,
+    int IntersectTriggerPolygonSegment(Math::Vector4f *start, void *endInOut, void *outHit, float unused,
                                        void *outNormal); // 0x00543AD0 (ret 0x14; reads triggerSubObject +0x248;
                                                          // IntersectTriggerSegment passes fld1/fstp as the fourth)
     void InvalidateDependencies();                       // 0x00548E50
@@ -409,11 +412,11 @@ class Object : public Graphics::IAnimatable,
                                                    // &exportValues, the entry's rows in clipKeyCursors); stores the row
                                                    // index in the ModelAnimationTree::Entry's clipId +0x2C)
     void RemoveDependency(Dependency *dependency); // 0x0054A280
-    void ResetClipKeyCursors(void *clipEntry);     // 0x00549580
-    void SetClothSimulationInTree(bool enable, void *node);       // 0x005429E0
+    void ResetClipKeyCursors(Animation::ModelAnimationTree::Entry *clipEntry);     // 0x00549580
+    void SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node);       // 0x005429E0
     void SetCrustFollowedObject(Object *target);                    // 0x00543D70
     void SetForceUpdate(bool force);                              // 0x00542960
-    void SetLightState(void *lightState);                         // 0x00542AA0
+    void SetLightState(Renderer::LightState *lightState);                         // 0x00542AA0
     void SetPhysicsObject(Physics::PhysicsObject *physicsObject); // 0x00542720
     void SyncUmbraProxyVisibility();                              // 0x00543B40
     void TakeOverFrom(Object *source, bool takePhysics,
@@ -496,7 +499,7 @@ class Object : public Graphics::IAnimatable,
     Object *boundsBox;                                             // +0x250
     void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
                                                  // it; class unknown)
-    void *room;                                  // +0x258
+    char *room;                                  // +0x258
     Graphics::ISceneInstance *scene;             // +0x25C
     unsigned int flags;                          // +0x260 (structs.csv: bits read by
                                                  // SyncUmbraProxyVisibility 0x00543B4E ...)
@@ -527,6 +530,6 @@ class Object : public Graphics::IAnimatable,
     void *umbraProxy; // +0x300
     int roomId1;      // +0x304
     int roomId2;      // +0x308
-    void *lightState; // +0x30C
+    Renderer::LightState *lightState; // +0x30C
 };
 } // namespace GraphicsStructures

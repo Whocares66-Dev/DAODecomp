@@ -33,8 +33,8 @@ typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
 
 __forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
 {
-    void *p = c->CCObject::GetCurrentModel();
-    return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
+    char *p = c->CCObject::GetCurrentModel();
+    return (Graphics::IBaseObject *)((p ? p - 8 : 0) + 8);
 }
 
 __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
@@ -435,7 +435,7 @@ static __forceinline void WriteAbilityList(TiXmlElement *root, CCCreatureStats *
 {
     TiXmlElement *list = new TiXmlElement(listName);
     root->LinkEndChild(list);
-    AbilityList *abilities = static_cast<AbilityList *>(stats->GetAbilityVector(abilityType));
+    AbilityList *abilities = stats->GetAbilityVector(abilityType);
     for (unsigned int i = 0; i < abilities->size(); ++i)
     {
         int id = 0;
@@ -726,12 +726,12 @@ namespace
 {
 template <class T> T ReadValueAt(void *data, unsigned int offset);
 
-template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
+template <> __forceinline int ReadValueAt<int>(char *data, unsigned int offset)
 {
     return static_cast<int>(Gff4::ReadDwordAt(data, offset));
 }
 
-template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
+template <> __forceinline float ReadValueAt<float>(char *data, unsigned int offset)
 {
     return Gff4::ReadFloat(data, offset);
 }
@@ -840,7 +840,7 @@ void *SetCameraPresetMessage::Create()
 // FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x007B1E10
-void *EquipmentChangedMessage::GetType() const
+Messages::ClassInfo *EquipmentChangedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -874,7 +874,7 @@ void *EquipmentChangedMessage::GetName()
 }
 
 // FUNCTION: 0x007B1F40
-void *SetCameraPresetMessage::GetType() const
+Messages::ClassInfo *SetCameraPresetMessage::GetType() const
 {
     if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -917,10 +917,10 @@ void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
 // FUNCTION: 0x007B2070
-CommandCreateCreature::CommandCreateCreature(int req, void *src, void *pd, bool a, bool b)
-    : request(req), pendingCreature(0), source((CCCreature *)src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
+CommandCreateCreature::CommandCreateCreature(int req, CCCreature *src, void *pd, bool a, bool b)
+    : request(req), pendingCreature(0), source(src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
 {
-    appearance.CopyFrom(((CCCreature *)src)->appearance);
+    appearance.CopyFrom(src->appearance);
 }
 
 // From
@@ -973,8 +973,8 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
     if (paperCreature.Get() != 0)
     {
         CCObject *obj = paperCreature.Get();
-        void *model = obj->CCObject::GetCurrentModel();
-        char *o = model ? (char *)model - 8 : 0;
+        char *model = obj->CCObject::GetCurrentModel();
+        char *o = model ? model - 8 : 0;
         ((Graphics::IBaseObject *)(o + 8))->SetOrientation(&creatureOrientation);
     }
 }
@@ -1079,9 +1079,9 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
 
 // From src/GUI/0x007B2730_PortraitSettings_CopyFrom.cpp
 // FUNCTION: 0x007B2730
-void PortraitSettings::CopyFrom(void *source)
+void PortraitSettings::CopyFrom(PortraitSettings *source)
 {
-    PortraitSettings *src = (PortraitSettings *)source;
+    PortraitSettings *src = source;
     lookUpDown = src->lookUpDown;
     turnLeftRight = src->turnLeftRight;
     cameraDistance = src->cameraDistance;
@@ -1212,10 +1212,10 @@ void GUI::GUIPaperdoll::UpdateCharacterPortrait()
             }
             if (screenshotPaperdoll != 0)
             {
-                ((Renderer::Renderer *)screenshotPaperdoll->p84->offscreenTarget)
+                screenshotPaperdoll->p84->offscreenTarget
                     ->QueueScreenshot(
                         Renderer::ShaderParameter(out, 4, 0, Renderer::ShaderParameter::Vec4I(), 0, 1, -1));
-                ((Renderer::Renderer *)screenshotPaperdoll->p84->offscreenTarget)->SaveQueuedScreenshots();
+                screenshotPaperdoll->p84->offscreenTarget->SaveQueuedScreenshots();
             }
         }
     }
@@ -1518,7 +1518,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
 }
 
 // FUNCTION: 0x007B4210
-void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
+void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
 {
     if (paperCreature.Get())
     {
@@ -1529,7 +1529,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             model->ClearMorph();
         }
         ResetMorphEditor();
-        Resources res = Resources::Find(*(ECBase::ECString *)fileName, DAT_00AF046C);
+        Resources res = Resources::Find(*fileName, DAT_00AF046C);
         if (!res.resource)
             return;
         {
@@ -1543,9 +1543,9 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
                 LoadHeadPresetFile(&head, false);
                 ECBase::ECString text = root.ReadWStringById(Gff4::FieldId::CharHeadName, ECBase::ECString());
                 int idx = GetHeroRaceGenderIndex();
-                void *cfg = CharGenMorphConfig::Get();
+                char *cfg = CharGenMorphConfig::Get();
                 ECBase::ECDynArray<ECBase::ECString> *vec =
-                    (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (idx + 1) * 16);
+                    (ECBase::ECDynArray<ECBase::ECString> *)(cfg + (idx + 1) * 16);
                 for (unsigned i = 0; i < vec->size(); ++i)
                 {
                     if ((*vec)[i] == text)
@@ -1957,9 +1957,9 @@ void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSy
             ResetMorphEditor();
             headPreset = 0.0f;
             int race = GetHeroRaceGenderIndex();
-            void *cfg = CharGenMorphConfig::Get();
+            char *cfg = CharGenMorphConfig::Get();
             ECBase::ECDynArray<ECBase::ECString> *presets =
-                (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (race + 1) * 16);
+                (ECBase::ECDynArray<ECBase::ECString> *)(cfg + (race + 1) * 16);
             ECBase::ECString *name = presets->At((unsigned int)headPreset);
             LoadHeadPresetByName(name);
             ReadSlidersFromRecipe();
@@ -1997,7 +1997,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
 
     paperCreature.Get()->SetUnavailableLevels(0xE);
     paperCreature.Get()->SetModelLodLevel(0);
-    paperCreature.Get()->LoadAppearance(reinterpret_cast<int>(appearance), false, false, true);
+    paperCreature.Get()->LoadAppearance(appearance, false, false, true);
 
     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
         paperCreature.Get()->CCObject::GetCurrentModel());
@@ -2269,9 +2269,9 @@ static __forceinline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::
 }
 
 // FUNCTION: 0x007BA7F0
-void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
+void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 {
-    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(fileName);
+    const ECBase::ECString &name = *fileName;
     Resources resource = Resources::Find(name, DAT_00AF046C);
     if (!resource.resource)
         return;
@@ -2722,8 +2722,8 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                     RemovePaperCreature();
                     paperCreature.Set(g_paperdollCreatures[i]);
                 }
-                void *obj = paperCreature.Get()->CCObject::GetCurrentModel();
-                GraphicsStructures::Object *model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
+                char *obj = paperCreature.Get()->CCObject::GetCurrentModel();
+                GraphicsStructures::Object *model = obj ? (GraphicsStructures::Object *)(obj - 8) : 0;
                 arg = (int)paperCreature.Get();
                 if (!(g_paperdollHeadMorphByCreature.GetOrDefault(*(unsigned int *)&arg) ==
                       *model->GetMorphSafePointer()))
@@ -2740,7 +2740,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                 else if (alreadySelected)
                     return;
                 obj = paperCreature.Get()->CCObject::GetCurrentModel();
-                model = obj ? (GraphicsStructures::Object *)((char *)obj - 8) : 0;
+                model = obj ? (GraphicsStructures::Object *)(obj - 8) : 0;
                 ((Physics::ISimulatable *)((char *)model + 0xC))->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
                 paperCreature.Get()->ResetFade();
                 paperCreature.Get()->AddToScene(p84);
@@ -2771,14 +2771,14 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
         }
     finish:
         paperCreature.Get()->SetTag(&g_paperCreatureTag);
-        void *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
+        ECBase::ECString *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
         if (name)
             paperCreature.Get()->GetAnimation()->SetBlendTreePriority(name, 0);
         paperCreature.Get()->Play(1, 1.0f, -1.0f, 1);
         if (paperdollMode == 1)
         {
-            void *o = paperCreature.Get()->CCObject::GetCurrentModel();
-            GraphicsStructures::Object *m = o ? (GraphicsStructures::Object *)((char *)o - 8) : 0;
+            char *o = paperCreature.Get()->CCObject::GetCurrentModel();
+            GraphicsStructures::Object *m = o ? (GraphicsStructures::Object *)(o - 8) : 0;
             ((Graphics::IBaseObject *)((char *)m + 8))->SetPlaceXYZ(&creaturePosition.x);
             ((Graphics::IBaseObject *)((char *)m + 8))->SetOrientation(&creatureOrientation);
         }
@@ -2792,14 +2792,14 @@ remove:
 }
 
 // FUNCTION: 0x007BC600
-void GUI::GUIPaperdoll::BindToMovie(void *movie)
+void GUI::GUIPaperdoll::BindToMovie(GuiMovie *movie)
 {
     if (movie == 0)
     {
         SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
         return;
     }
-    SetTextureHandle(((GuiMovie *)movie)->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
+    SetTextureHandle(movie->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
 }
 
 // FUNCTION: 0x007BC6C0
@@ -2810,8 +2810,8 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePortraitMessage &msg)
         if (paperCreature.Get() != 0)
         {
             CCObject *obj = paperCreature.Get();
-            void *m = obj->CCObject::GetCurrentModel();
-            GraphicsStructures::Object *edi = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
+            char *m = obj->CCObject::GetCurrentModel();
+            GraphicsStructures::Object *edi = m ? (GraphicsStructures::Object *)(m - 8) : 0;
             CCCreature *c = paperCreature.Get();
             CAppearance *ebx = c->appearance;
             ebx->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)edi->GetMorphSafePointer());
@@ -3199,7 +3199,7 @@ GUI::HeadPreset::HeadPreset()
 // FUNCTION: 0x007BFE10
 GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
     : sourceCreature(0), paperCreature((CCCreature *)0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0),
-      p84(0), sceneCamera(0), tokenObserver((void *)&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
+      p84(0), sceneCamera(0), tokenObserver(&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
                                             new EquipmentChangedMessage(), this),
       flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
       creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),
@@ -3345,8 +3345,8 @@ void ForScript_PreloadCharGen()
                 paperdoll.sourceCreature = 0;
                 if (creature->CCObject::GetCurrentModel() != 0 && !shared)
                 {
-                    void *m = creature->CCObject::GetCurrentModel();
-                    GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
+                    char *m = creature->CCObject::GetCurrentModel();
+                    GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)(m - 8) : 0;
                     const Multithreading::SynchSafePointer<void> *morph =
                         (const Multithreading::SynchSafePointer<void> *)model->GetMorphSafePointer();
                     Multithreading::SynchSafePointer<void> &slot =
@@ -3356,8 +3356,8 @@ void ForScript_PreloadCharGen()
             }
             if (creature->CCObject::GetCurrentModel() != 0)
             {
-                void *m = creature->CCObject::GetCurrentModel();
-                GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
+                char *m = creature->CCObject::GetCurrentModel();
+                GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)(m - 8) : 0;
                 ((Graphics::IBaseObject *)((char *)model + 8))->SetFlagBits(0x2000);
                 g_paperdollHeadMorphByCreature.Insert(*(unsigned int *)&creature, *model->GetMorphSafePointer());
             }
@@ -3412,7 +3412,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         m->SetOrientation(&paperdoll->creatureOrientation);
         pendingCreature->ForScript_SetSoundSet(&source->soundSetName, 0);
         pendingCreature->GetAnimation()->voiceAtListener = true;
-        void *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
+        ECBase::ECString *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
         if (tree)
             pendingCreature->GetAnimation()->SetBlendTreePriority(tree, 0);
         pendingCreature->Play(1, 1.0f, -1.0f, 1);
@@ -3429,7 +3429,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             GUIPaperdoll *portraitPaperdoll = paperdoll;
             if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)
             {
-                void *src = (void *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
+                PortraitSettings *src = (void *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
                 ((PortraitSettings *)pendingCreature->portraitProperties.Get())->CopyFrom(src);
                 pendingCreature->UpdatePortrait();
             }
@@ -3474,7 +3474,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         {
             ECBase::ECString name;
             if (pendingCreature)
-                name = *(ECBase::ECString *)pendingCreature->GetNameText();
+                name = *pendingCreature->GetNameText();
         }
     }
     else
@@ -3492,7 +3492,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             appearance.morphRef = *(const Multithreading::SynchSafePointer<void> *)&s_pendingHeadMorph;
             s_pendingHeadMorph = 0;
         }
-        pendingCreature->LoadAppearance((int)&appearance, 1, 0, 1);
+        pendingCreature->LoadAppearance(&appearance, 1, 0, 1);
         busy = true;
     }
 }
@@ -3574,8 +3574,8 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
     }
     if (this->paperdoll->paperdollMode == 1)
     {
-        void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetCurrentModel();
-        char *base = obj ? (char *)obj - 8 : 0;
+        char *obj = this->paperdoll->paperCreature.Get()->CCObject::GetCurrentModel();
+        char *base = obj ? obj - 8 : 0;
         Graphics::IBaseObject *ip = (Graphics::IBaseObject *)(base + 8);
         ip->SetPlaceXYZ(&this->paperdoll->creaturePosition.x);
         ip->SetOrientation(&this->paperdoll->creatureOrientation);

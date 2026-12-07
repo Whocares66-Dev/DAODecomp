@@ -1,6 +1,7 @@
 #pragma once
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/SearchEnvironment.h"
+#include <vector>
 namespace Pathfinding
 {
 class MapAbstractionSearchEnvironment : public SearchEnvironment
@@ -9,7 +10,7 @@ class MapAbstractionSearchEnvironment : public SearchEnvironment
     MapAbstractionSearchEnvironment(void *abstraction, void *grid);
     // throw(): callers store no EH state before calling it (Setup 0x00A4D8E0)
     virtual inline ~MapAbstractionSearchEnvironment() throw();
-    virtual void GetSuccessors(unsigned int node, void *out);
+    virtual void GetSuccessors(unsigned int node, std::vector<unsigned int> *out);
     virtual float Cost(unsigned int, unsigned int, unsigned int);
     virtual bool IsDoorCell(unsigned int);
     void SetRouteMask(std::vector<unsigned int> *route);

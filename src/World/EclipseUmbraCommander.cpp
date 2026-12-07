@@ -56,6 +56,7 @@ void SelectRenderThreadDriver(bool threaded);
 #include <math.h>
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+class SceneNode;
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -265,7 +266,7 @@ void Renderer::InitUmbra(bool toolset)
         Graphics::GraphicsCapabilitiesDriver *caps = driver->GetCapabilities();
         g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
-    static_cast<Console::Console *>(Console::Console::Get())->SetField_0x7C(reinterpret_cast<int>(&g_viewState));
+    Console::Console::Get()->SetField_0x7C(&g_viewState);
 }
 
 // FUNCTION: 0x0045BDB0
@@ -388,8 +389,8 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
         return;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    void *node = scene->GetCamera();
-    Graphics::ICamera *cam = (Graphics::ICamera *)::Renderer::ResolveCamera(node);
+    SceneNode *node = scene->GetCamera();
+    Graphics::ICamera *cam = ::Renderer::ResolveCamera(node);
     Math::Vector4f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -447,7 +448,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         return;
     case 0x90: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = getInstance()->getUserPointer();
         if (!g_umbraSkippedForMultiGpu || g_depthPassColorWrite)
         {
             if (p->node)
@@ -544,7 +545,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0x30: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = getInstance()->getUserPointer();
         if (p->node)
         {
             if (p->node->flags & 0x400)

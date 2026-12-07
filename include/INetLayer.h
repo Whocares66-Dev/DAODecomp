@@ -1,4 +1,7 @@
 #pragma once
+class CNetLayerPlayerInfo;
+class CNetLayerSessionListEntry;
+struct hostent;
 
 namespace ECBase
 {
@@ -16,7 +19,7 @@ class INetLayer
     virtual int Shutdown() = 0;
     virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
     virtual int CloseUdpSockets(int kind) = 0;
-    virtual int StartSession(void *sessionName, unsigned int maxPlayers) = 0;
+    virtual int StartSession(ECBase::ECString *sessionName, unsigned int maxPlayers) = 0;
     virtual int HasPlayerPassword() = 0;
     virtual void *GetPlayerPassword() = 0;
     virtual int SetPlayerPassword(const ECBase::ECString &password) = 0;
@@ -24,18 +27,18 @@ class INetLayer
     virtual int SetGameMasterPassword(const ECBase::ECString &password) = 0;
     virtual int EndSession() = 0;
     virtual int HasUsedConnection() = 0;
-    virtual void *GetPlayerInfo(unsigned int index) = 0;
-    virtual void *GetConnectionAddressString(int connectionId) = 0;
+    virtual CNetLayerPlayerInfo *GetPlayerInfo(unsigned int index) = 0;
+    virtual ECBase::ECString *GetConnectionAddressString(int connectionId) = 0;
     virtual int RemovePlayer(int playerId, int a2, int a3, int a4) = 0;
     virtual unsigned int GetStartMenuReturnArgument() = 0;
     virtual void SetStartMenuReturnArgument(unsigned int value) = 0;
     virtual int AllocateHostConnection() = 0;
-    virtual int BeginResolveHost(void *host, int seconds) = 0;
-    virtual int PollResolveHost(void *outAddress) = 0;
+    virtual int BeginResolveHost(ECBase::ECString *host, int seconds) = 0;
+    virtual int PollResolveHost(unsigned int *outAddress) = 0;
     virtual int EndResolveHost() = 0;
-    virtual int StartSessionListing(int pageSize, int kind, void *hostAddress, unsigned short hostPort, int value,
-                                    unsigned short countA, void *listA, unsigned short countB, void *listB,
-                                    unsigned short countC, void *listC) = 0;
+    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
+                                    unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB,
+                                    unsigned short countC, ECBase::ECString *listC) = 0;
     virtual int KeepHostEndpointAlive() = 0;
     virtual int RegisterListedHostEndpoints(int listKind) = 0;
     virtual int HasSessionListEntries() = 0;
@@ -58,7 +61,7 @@ class INetLayer
     virtual int GetLocalPort() = 0;
     virtual int GetSessionEntryPort(unsigned int index) = 0;
     virtual int FindOrAddEndpoint(int kind, void *address, int flags, unsigned int port) = 0;
-    virtual void *GetSessionListEntry(unsigned int index) = 0;
+    virtual CNetLayerSessionListEntry *GetSessionListEntry(unsigned int index) = 0;
     virtual int CancelJoin() = 0;
     virtual int GetJoinStatus() = 0;
     virtual int IsConnectedToHost() = 0;
@@ -85,14 +88,14 @@ class INetLayer
     virtual unsigned short vfunction68() = 0;
     virtual int GetPlayerEndpointId(int playerIndex, int *outEndpointId) = 0;
     virtual unsigned int HasQueuedOutgoing() = 0;
-    virtual int ConnectTcpSocket(int socketIndex, void *host, int port) = 0;
-    virtual int ReceiveTcpSocket(void *socketIndex, void *buffer, void *length) = 0;
-    virtual int SendTcpSocket(int socketIndex, void *data, int length) = 0;
+    virtual int ConnectTcpSocket(int socketIndex, ECBase::ECString *host, int port) = 0;
+    virtual int ReceiveTcpSocket(int *socketIndex, void *buffer, int *length) = 0;
+    virtual int SendTcpSocket(int socketIndex, char *data, int length) = 0;
     virtual int CloseTcpSocket(int socketIndex) = 0;
     virtual int FormatSessionEntryString(int index, void *buffer) = 0;
     virtual void *GetJoinedSessionInfo() = 0;
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4) = 0;
     virtual int CloseUdpSocketsIfInitialized(int kind) = 0;
     virtual int ReceiveDatagram(int kind, int socket, int unused, int consume) = 0;
-    virtual void SetResolvedHost(void *hostent) = 0;
+    virtual void SetResolvedHost(hostent *hostent) = 0;
 };

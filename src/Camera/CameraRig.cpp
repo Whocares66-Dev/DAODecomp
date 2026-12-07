@@ -130,7 +130,7 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 
 // From src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp
 // FUNCTION: 0x006C2320
-bool CameraRig::GetCutsceneCameraView(void *outPosition, void *outOrientation, float *outFov)
+bool CameraRig::GetCutsceneCameraView(void *outPosition, float *outOrientation, float *outFov)
 {
     if (cutscenePlayer->state == 3)
     {
@@ -410,7 +410,7 @@ void CameraRig::SetCollisionMode(int mode, bool clearPullIn)
 
 // From src/Camera/0x006C28B0_CameraRig_IsSphereClear.cpp
 // FUNCTION: 0x006C28B0
-bool CameraRig::IsSphereClear(void *position, bool wide)
+bool CameraRig::IsSphereClear(Math::Vector4f *position, bool wide)
 {
     static float s_wideRadiusScale = 10.0f;
     bool result = false;
@@ -441,9 +441,9 @@ void CameraRig::FlagControllerBlocked()
 
 // From src/Camera/0x006C2950_CameraRig_GetBehaviourCentre.cpp
 // FUNCTION: 0x006C2950
-void *CameraRig::GetBehaviourCentre(float *out, void *record)
+void *CameraRig::GetBehaviourCentre(float *out, CameraRigBehaviour *record)
 {
-    CameraRigBehaviour *r = static_cast<CameraRigBehaviour *>(record);
+    CameraRigBehaviour *r = record;
     out[0] = 0.0f;
     out[1] = 0.0f;
     out[2] = 0.0f;
@@ -594,7 +594,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     newMeasuredPitch = spherical.z;
     measuredRadius = spherical.x;
     const Math::Vector4f *offset =
-        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
+        Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
@@ -649,8 +649,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     {
         targetSpherical.y = newYaw;
     }
-    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
-        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
+    const Math::Vector4f *finalOffset = Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z);
     _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
     measuredYaw = newMeasuredYaw;
     yaw = newYaw;
@@ -663,9 +662,9 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
 
 // From src/Camera/0x006C3010_CameraRig_UpdateLookAt.cpp
 // FUNCTION: 0x006C3010
-bool CameraRig::UpdateLookAt(float dt, void *record)
+bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
 {
-    CameraRigBehaviour *rec = static_cast<CameraRigBehaviour *>(record);
+    CameraRigBehaviour *rec = record;
     __m128 base;
     {
         unsigned int id = rec->easeOrObject;
@@ -739,13 +738,13 @@ void CameraRig::UpdateTacticalCollision()
 
 // From src/Camera/0x006C31A0_CameraRig_GetOrbitCentre.cpp
 // FUNCTION: 0x006C31A0
-void *CameraRig::GetOrbitCentre(void *out)
+float *CameraRig::GetOrbitCentre(float *out)
 {
-    float *o = (float *)out;
+    float *o = out;
     o[0] = 0.0f;
     o[1] = 0.0f;
     o[2] = 0.0f;
-    void *record = FindBehaviour(2, 0);
+    CameraRigBehaviour *record = FindBehaviour(2, 0);
     if (record != 0)
     {
         struct Buf
@@ -759,7 +758,7 @@ void *CameraRig::GetOrbitCentre(void *out)
 }
 
 // FUNCTION: 0x006C31F0
-void *CameraRig::GetOrbitDirection(void *out)
+Math::Vector4f *CameraRig::GetOrbitDirection(Math::Vector4f *out)
 {
     Math::Float4 v;
     void *p = GetOrbitCentre(&v);
@@ -801,7 +800,7 @@ float *CameraRig::GetOrbitPlace(float *out)
     } local40, local30, local20;
     void *v = OrbitFarOffset(&local30);
     float *p = (float *)Vector3::FromSphericalVector(&local40, v);
-    float *q = (float *)GetOrbitCentre(&local20);
+    float *q = GetOrbitCentre(&local20);
     *(__m128 *)out = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
     return out;
 }
@@ -1382,7 +1381,7 @@ void CameraRig::Update(float dtSeconds)
     }
     float pull = pullIn;
     Math::Vector4f orbitDirection;
-    const Math::Vector4f *direction = static_cast<const Math::Vector4f *>(GetOrbitDirection(&orbitDirection));
+    const Math::Vector4f *direction = GetOrbitDirection(&orbitDirection);
     Math::Vector4f off;
     off.x = direction->x * pull;
     off.y = direction->y * pull;

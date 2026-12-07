@@ -668,7 +668,7 @@ void GFxMovieImageLoadTask::Execute()
     {
         GFxImageCreateInfo info(decoded, GFxResource::Use_None, pLoadStates->GetRenderConfig());
         info.ThreadedLoading = pLoadStates->IsThreadedLoading();
-        image = static_cast<GImageInfoBase *>(pLoadStates->pBindStates->pImageCreator->CreateImage(info));
+        image = pLoadStates->pBindStates->pImageCreator->CreateImage(info);
         if (image)
             imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);
     }

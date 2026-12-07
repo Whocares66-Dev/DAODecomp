@@ -1,5 +1,6 @@
 #pragma once
 #include "Graphics/MaterialParam.h"
+namespace ECBase { class ECString; }
 
 namespace Graphics
 {
@@ -14,8 +15,8 @@ class MaterialParamRef : public Graphics::MaterialParam
     } /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned size,
                           void *block); // override slot 8, matched, 0x00510000
-    MaterialParamRef(const void *name);
-    static void *Create(const void *name);
+    MaterialParamRef(const ECBase::ECString *name);
+    static void *Create(const ECBase::ECString *name);
     unsigned size;    // +0x24
     const void *data; // +0x28
 };

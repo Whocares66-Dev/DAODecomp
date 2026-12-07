@@ -6,6 +6,7 @@
 #include "Event.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+struct HWND__;
 
 namespace ECInput
 {
@@ -49,7 +50,7 @@ class IDirectInputDevice8
     virtual int __stdcall GetDeviceData(unsigned cbObjectData, void *rgdod, unsigned *pdwInOut, unsigned dwFlags);
     virtual int __stdcall SetDataFormat(const void *lpdf);
     virtual int __stdcall SetEventNotification(void *hEvent);
-    virtual int __stdcall SetCooperativeLevel(void *hwnd, unsigned dwFlags);
+    virtual int __stdcall SetCooperativeLevel(HWND__ *hwnd, unsigned dwFlags);
 };
 
 class IDirectInput8
@@ -77,7 +78,7 @@ class RawInputWin32 : public IRawInput
     void RefreshDeviceStates();
     bool IsScancodeDown(int *scancode);
     void QueryAxisState(InputWord *word, Input::StateAnswer *answer);
-    void SetHeldCursorPoint(void *point);
+    void SetHeldCursorPoint(int *point);
     int IsModifierScancode(int *scancode);
     unsigned int GetModifierMask();
     bool IsKeyDown(InputWord *word);

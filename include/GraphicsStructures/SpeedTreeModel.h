@@ -25,6 +25,7 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Float4.h"
+namespace CSpeedTreeRT { struct SMapBank; }
 namespace Graphics
 {
 class MaterialObjectInstance;
@@ -73,7 +74,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(void *, void *);             // 0x00530A20
+    void FillBillboardInstance(void *, Math::VectorUA4f *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
@@ -81,8 +82,8 @@ class SpeedTreeModel : public CSpeedTreeRT
     unsigned int GetVertexStride(int kind);                         // 0x0052C400
     unsigned int GetVertexCount(int kind);                          // 0x0052C460
     void ReleaseGeometry(unsigned int kind);                        // 0x0052C4C0
-    void FillLeafCardVertices(void *dest, const LeafLod *leaves);   // 0x0052C5B0
-    void FillLeafMeshVertices(void *dest, const LeafLod *geometry); // 0x0052C8E0
+    void FillLeafCardVertices(char *dest, const LeafLod *leaves);   // 0x0052C5B0
+    void FillLeafMeshVertices(char *dest, const LeafLod *geometry); // 0x0052C8E0
     void UpdateAlphaMultiplier();                                   // 0x0052CC60
     bool CreateMaterials();                                         // 0x0052D870
     void ReleaseAllGeometry();                                      // 0x0052DD20
@@ -90,18 +91,18 @@ class SpeedTreeModel : public CSpeedTreeRT
     void DrawLeafInstance(SpeedTreeInstance *instance,
                           Renderer::RenderContext *drawArg);      // 0x0052DE10
     void SetInstanceConstants(void *instance); // 0x0052DFA0
-    void SetBranchMaterialMaps(void *mapBank); // 0x0052F400
-    void SetFrondMaterialMaps(void *mapBank);  // 0x0052F6D0
+    void SetBranchMaterialMaps(CSpeedTreeRT::SMapBank *mapBank); // 0x0052F400
+    void SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank);  // 0x0052F6D0
     bool SetupMaterials();                     // 0x0052F9C0
     void CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
                                  unsigned int baseOffset);                                            // 0x00530960
     void AppendBillboardTexCoords(SpeedTreeLibrary *library);                                         // 0x00530B70
     void DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg);                                                 // 0x00530C20
     void UpdateShaderConstants();                                                                     // 0x00530DB0
-    void *CreateInstance();                                                                           // 0x00532830
+    GraphicsStructures::SpeedTreeInstance *CreateInstance();                                                                           // 0x00532830
     void BuildGeometry(int kind);                                                                     // 0x005339E0
-    void FillVertexBuffer(void *dest, int kind);                                                      // 0x005359F0
-    void WriteVertices(void *dest, const SGeometry::IndexedGeometry *geometry, KindGeometry *layout); // 0x00533F70
+    void FillVertexBuffer(char *dest, int kind);                                                      // 0x005359F0
+    void WriteVertices(char *dest, const SGeometry::IndexedGeometry *geometry, KindGeometry *layout); // 0x00533F70
     void CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
                                  unsigned int baseOffset); // 0x00535A80
     void BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers, unsigned int baseVertex,

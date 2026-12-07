@@ -1,6 +1,8 @@
 #include "PCH/AnimationPCH.h"
 #include "AnimBaseVFX.h"
 #include "AnimModelLods.h"
+namespace ECBase { class ECString; }
+namespace Graphics { class IBaseObject; }
 
 unsigned char g_vfxModelLoadInProgress;
 
@@ -18,7 +20,7 @@ AnimBaseVFX::~AnimBaseVFX()
 }
 
 // FUNCTION: 0x00A67860
-bool AnimBaseVFX::LoadModel(void *modelName, unsigned int a2, unsigned int a3, int zero, void *crustTarget,
+bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int a2, unsigned int a3, int zero, Graphics::IBaseObject *crustTarget,
                             bool useCrust)
 {
     bool result = false;
@@ -37,7 +39,7 @@ bool AnimBaseVFX::LoadModel(void *modelName, unsigned int a2, unsigned int a3, i
     }
     else
     {
-        result = modelLods->LoadModel(modelName, *static_cast<const ECBase::ECString *>(modelName), a2, a3, zero, 0);
+        result = modelLods->LoadModel(modelName, *modelName, a2, a3, zero, 0);
     }
     if (isGraphics)
     {

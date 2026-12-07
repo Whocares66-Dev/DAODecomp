@@ -1,5 +1,7 @@
 #pragma once
 #include "SmartData/Attribute.h"
+namespace Gff4 { class Template; }
+namespace Gff4 { class StructReader; }
 
 namespace Gff4
 {
@@ -76,7 +78,7 @@ class CGameObject
     // Store::markDown (+0x464)
     virtual Store *AsStore();
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);                             // new slot 21, matched, 0x00A582C0
-    virtual unsigned char LoadPlacementFromStruct(void *gff4Struct, int b); /* new slot 22, not yet matched, named after
+    virtual unsigned char LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, int b); /* new slot 22, not yet matched, named after
                                                                                CCObject::LoadPlacementFromStruct */
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // new slot 23, matched, 0x006042C0
@@ -91,7 +93,7 @@ class CGameObject
         : CGameObject_data(source.CGameObject_data), objectType(source.objectType)
     {
     }
-    static void DefineObjectIdField(void *saveTemplate, void *registry);
+    static void DefineObjectIdField(Gff4::Template *saveTemplate, void *registry);
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         CGameObject_data;

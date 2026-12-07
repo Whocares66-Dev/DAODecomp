@@ -2,6 +2,7 @@
 #define INC_GFXMORPHCHARACTER_H
 
 #include "GFxShapeCharacterDef.h"
+class GCompoundShape;
 
 class GFxMorphCharacterDef;
 
@@ -23,7 +24,7 @@ class GFxMorphCharacterDef : public GFxShapeCharacterDef
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
     virtual GRectF GetRectBoundsLocal() const;
     virtual void vf11_00948CD0(GRectF *out) const;       // 0x0095C640
-    virtual void vf12_0094C4A0(int value, Float amount); // 0x0095BB60
+    virtual void vf12_0094C4A0(GCompoundShape * value, Float amount); // 0x0095BB60
     virtual void vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
                                GFxScale9GridInfo *s9g); // 0x0095CF80
 

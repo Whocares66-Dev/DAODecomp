@@ -251,11 +251,11 @@ void *Graphics::MaterialTextureParamRef::GetValueReference()
 namespace Graphics
 {
 // FUNCTION: 0x0050FA80
-template <> TemplateShaderParam<float>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
+template <> TemplateShaderParam<float>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // From
@@ -311,11 +311,11 @@ namespace Graphics
 {
 // FUNCTION: 0x0050FBE0
 template <>
-TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
+TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // FUNCTION: 0x0050FC50
@@ -348,13 +348,13 @@ template <> unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetVal
 }
 
 // FUNCTION: 0x0050FCB0
-template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
 {
     MaterialParameterBlock *parameters = static_cast<MaterialParameterBlock *>(block);
     if (flag1C != 0)
     {
         Math::Matrix4x4f transposed;
-        const_cast<Math::Matrix4x4f *>(static_cast<const Math::Matrix4x4f *>(data))->Transpose(&transposed);
+        const_cast<Math::Matrix4x4f *>(data)->Transpose(&transposed);
         parameters->WriteParameter(this, &transposed, sizeof(transposed));
         return;
     }
@@ -368,12 +368,12 @@ template <> TemplateShaderParam<Math::Matrix4x4f>::~TemplateShaderParam()
 
 // FUNCTION: 0x0050FD10
 template <>
-TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const void *name, int usage)
+TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const ECBase::ECString *name, int usage)
     : MaterialParam(usage), value(0.0f, 0.0f, 0.0f, 1.0f)
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // From
@@ -398,11 +398,11 @@ template <> TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam()
 }
 
 // FUNCTION: 0x0050FDE0
-template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
+template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const ECBase::ECString *name, int usage) : MaterialParam(usage)
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // FUNCTION: 0x0050FE60
@@ -435,19 +435,19 @@ void Graphics::MaterialParameterBlock::WriteVector4Parameter(void *param, const 
 namespace Graphics
 {
 // FUNCTION: 0x0050FF50
-template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<float>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteFloatParameter(this, const_cast<void *>(data));
 }
 
 // FUNCTION: 0x0050FF70
-template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
-template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Color4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
 }
@@ -486,11 +486,11 @@ template <> void *TemplateShaderParam<Math::Color4f>::GetValueAddress()
 
 // From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
 // FUNCTION: 0x0050FF90
-Graphics::MaterialParamRef::MaterialParamRef(const void *name) : Graphics::MaterialParam(0)
+Graphics::MaterialParamRef::MaterialParamRef(const ECBase::ECString *name) : Graphics::MaterialParam(0)
 {
     this->size = 0;
     this->data = 0;
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
@@ -516,9 +516,9 @@ template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, P
 // From
 // src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
 // FUNCTION: 0x00510030
-Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
+Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const ECBase::ECString *name) : MaterialParam(0)
 {
-    SetName(static_cast<const ECBase::ECString *>(name));
+    SetName(name);
 }
 
 // From
@@ -532,13 +532,13 @@ void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned
 namespace Graphics
 {
 // FUNCTION: 0x005100B0
-template <> MaterialParam *TemplateShaderParam<float>::Create(const void *name)
+template <> MaterialParam *TemplateShaderParam<float>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParam<float>(name, 0);
 }
 
 // FUNCTION: 0x00510120
-template <> MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const void *name)
+template <> MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParam<Math::Vector4f>(name, 0);
 }
@@ -548,7 +548,7 @@ template <> MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const voi
 // From
 // src/Rendering/0x00510190_Graphics_MaterialParamVector4ArrayRef_Create.cpp
 // FUNCTION: 0x00510190
-void *Graphics::MaterialParamVector4ArrayRef::Create(const void *name)
+void *Graphics::MaterialParamVector4ArrayRef::Create(const ECBase::ECString *name)
 {
     return new MaterialParamVector4ArrayRef(name);
 }
@@ -560,7 +560,7 @@ int Graphics::MaterialParamVector4ArrayRef::GetType()
 
 // From src/Rendering/0x00510200_Graphics_MaterialParamVector4Array_Create.cpp
 // FUNCTION: 0x00510200
-void *Graphics::MaterialParamVector4Array::Create(const void *name)
+void *Graphics::MaterialParamVector4Array::Create(const ECBase::ECString *name)
 {
     return new MaterialParamVector4Array(name);
 }
@@ -585,13 +585,13 @@ void Graphics::MaterialParamVector4Array::SetValue(const void *data, unsigned in
 namespace Graphics
 {
 // FUNCTION: 0x00510270
-template <> MaterialParam *TemplateShaderParam<Math::Color4f>::Create(const void *name)
+template <> MaterialParam *TemplateShaderParam<Math::Color4f>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParam<Math::Color4f>(name, 0);
 }
 
 // FUNCTION: 0x005102E0
-template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const void *name)
+template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParam<Math::Matrix4x4f>(name, 0);
 }
@@ -606,7 +606,7 @@ bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *
 
 // From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp
 // FUNCTION: 0x00510350
-void *Graphics::MaterialParamRef::Create(const void *name)
+void *Graphics::MaterialParamRef::Create(const ECBase::ECString *name)
 {
     return new Graphics::MaterialParamRef(name);
 }
@@ -720,7 +720,7 @@ namespace Graphics
 {
 // From src/Rendering/0x00510760_Graphics_MaterialTextureParamRef_Create.cpp
 // FUNCTION: 0x00510760
-void *Graphics::MaterialTextureParamRef::Create(void *name, void *samplerName, unsigned short stage)
+void *Graphics::MaterialTextureParamRef::Create(ECBase::ECString *name, void *samplerName, unsigned short stage)
 {
     return new MaterialTextureParamRef(stage, name, samplerName);
 }

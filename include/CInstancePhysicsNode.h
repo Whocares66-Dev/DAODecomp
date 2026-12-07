@@ -21,7 +21,7 @@ class ISimulatable;
 class CInstancePhysicsNode : public Physics::ISimulatableNode
 {
   public:
-    CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, const void *q);
+    CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, const float *q);
     virtual void GetWorldMatrix(void *outMatrix);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();

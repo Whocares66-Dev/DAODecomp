@@ -28,6 +28,7 @@
 #include "TutorialControl.h"
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
+namespace AppearanceCache { class AppearanceEntry; }
 
 namespace ECBase
 {
@@ -359,7 +360,7 @@ int GetAbilityType(unsigned int ability, int hint)
 }
 
 // FUNCTION: 0x007199D0
-void *CCCreatureStats::GetAbilityVector(int abilityType)
+ECBase::ECDynArray<unsigned int> *CCCreatureStats::GetAbilityVector(int abilityType)
 {
     unsigned idx = abilityType - 1;
     if (idx < 4)
@@ -370,7 +371,7 @@ void *CCCreatureStats::GetAbilityVector(int abilityType)
 }
 
 // FUNCTION: 0x007199F0
-void *CCCreatureStats::GetAbilityList(int abilityType)
+ECBase::ECDynArray<unsigned int> *CCCreatureStats::GetAbilityList(int abilityType)
 {
     return GetAbilityVector(abilityType);
 }
@@ -408,7 +409,7 @@ void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
 }
 
 // FUNCTION: 0x00719A70
-void *CCCreatureStats::GetAbilityGuiInfo(int ability, int flag)
+AbilityInstance *CCCreatureStats::GetAbilityGuiInfo(int ability, int flag)
 {
     if (creatureAbilities != 0)
     {
@@ -461,7 +462,7 @@ void CCCreatureStats::ForScript_SetAutoLevelUp(int value)
 }
 
 // FUNCTION: 0x00719B30
-void CCCreatureStats::GuiAbilitiesAddIfNotOwner(unsigned int arg, void *creature)
+void CCCreatureStats::GuiAbilitiesAddIfNotOwner(unsigned int arg, CCCreature *creature)
 {
     if (this->creature != creature)
     {
@@ -474,7 +475,7 @@ void CCCreatureStats::GuiAbilitiesAddIfNotOwner(unsigned int arg, void *creature
 }
 
 // FUNCTION: 0x00719B50
-void CCCreatureStats::GuiAbilitiesRemoveIfOwner(int arg, void *creature)
+void CCCreatureStats::GuiAbilitiesRemoveIfOwner(int arg, CCCreature *creature)
 {
     if (this->creature == creature)
     {
@@ -660,8 +661,8 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 // FUNCTION: 0x0071A210
 unsigned int CCCreatureAppearance::GetRestrictionGroup()
 {
-    void *entry = g_appearanceCache.GetEntry(restrictionKey);
-    return static_cast<AppearanceCache::AppearanceEntry *>(entry)->i9C.v;
+    AppearanceCache::AppearanceEntry *entry = g_appearanceCache.GetEntry(restrictionKey);
+    return entry->i9C.v;
 }
 
 // FUNCTION: 0x0071A230
@@ -704,11 +705,11 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 
     if (guiType == 0)
     {
-        AbilityList *list = (AbilityList *)GetAbilityList(type);
+        AbilityList *list = GetAbilityList(type);
         return list->InlineSize();
     }
 
-    AbilityList &list = *(AbilityList *)GetAbilityList(type);
+    AbilityList &list = *GetAbilityList(type);
     for (unsigned int i = 0; i < list.size(); ++i)
     {
         Ability *record = GuiAbilityRecords::Find(list[i]);
@@ -1202,7 +1203,7 @@ int CCCreatureStats::ForScript_GetBackgroundDefaultsIndex()
 bool CCCreatureStats::HasAbility(unsigned int ability, int abilityType)
 {
     int t = GetAbilityType(ability, abilityType);
-    ECBase::ECDynArray<unsigned int> *v = (ECBase::ECDynArray<unsigned int> *)GetAbilityVector(t);
+    ECBase::ECDynArray<unsigned int> *v = GetAbilityVector(t);
     return v->VectorContains(ability);
 }
 
@@ -1248,7 +1249,7 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
 }
 
 // FUNCTION: 0x0071C0A0
-bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
+bool CCCreatureStats::HasAbilitySource(int ability, ECBase::ECString *a2, int a3)
 {
     if (creatureAbilities != 0)
     {
@@ -1598,7 +1599,7 @@ void CCCreatureStats::EnsureCreatureAbilities()
                 {
                     ECBase::ECString s;
                     const unsigned int &ab = (*v)[j];
-                    void *cd = Cooldowns()->Find(ab, &s);
+                    CooldownEntry *cd = Cooldowns()->Find(ab, &s);
                     const unsigned int &ability = (*v)[j];
                     unsigned int type = i + 1;
                     creatureAbilities->AddOrUpdateInstance(ability, type, 0, cd);
@@ -1612,9 +1613,9 @@ void CCCreatureStats::EnsureCreatureAbilities()
 }
 
 // FUNCTION: 0x0071CE60
-float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned int b)
+float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::ECString * b)
 {
-    CooldownEntry *found = Cooldowns()->Find(a, reinterpret_cast<ECBase::ECString *>(b));
+    CooldownEntry *found = Cooldowns()->Find(a, b);
     if (found != 0)
         return found->timeLeft.Get();
     return 0.0f;
@@ -1686,7 +1687,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, std::wstring 
         int r = ForScript_CanUseConditionedAbility(ability, 0x7fffffff, out);
         if (!r)
             return 0;
-        if (ForScript_GetRemainingCooldown(ability, (unsigned int)&s) > 0.0f)
+        if (ForScript_GetRemainingCooldown(ability, &s) > 0.0f)
             return 0;
         {
             Command *cmd = creature->GetCurrentCommand();
@@ -1884,12 +1885,12 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
     {
         if (type - 1 >= 4)
             return false;
-        out->append((const AbilityList *)GetAbilityList(type));
+        out->append(GetAbilityList(type));
     }
     else
     {
         for (unsigned int t = 1; t <= 3; ++t)
-            out->append((const AbilityList *)GetAbilityList(t));
+            out->append(GetAbilityList(t));
     }
 
     if (onlyCooling)
@@ -1899,7 +1900,7 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
             GetAbilityType((*out)[i], 0);
             ECBase::ECString tag;
             unsigned int cooldownAbility = (*out)[i];
-            float cooldown = ForScript_GetRemainingCooldown(cooldownAbility, (unsigned int)&tag);
+            float cooldown = ForScript_GetRemainingCooldown(cooldownAbility, &tag);
             if (cooldown <= 0.0f)
                 out->SwapRemoveAt(i);
         }
@@ -1976,9 +1977,9 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
 }
 
 // FUNCTION: 0x0071DCE0
-void CCCreatureStats::SetCooldown(int ability, float duration, void *tag)
+void CCCreatureStats::SetCooldown(int ability, float duration, ECBase::ECString *tag)
 {
-    Cooldowns()->SetCooldown(ability, (ECBase::ECString *)tag, duration);
+    Cooldowns()->SetCooldown(ability, tag, duration);
 }
 
 // FUNCTION: 0x0071DD10
@@ -1999,10 +2000,10 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(std::vector<unsigned int
 }
 
 // FUNCTION: 0x0071DDE0
-void __cdecl CCCreatureStats::SaveSchema_Fields(void *builder, void *file)
+void __cdecl CCCreatureStats::SaveSchema_Fields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
     CreatureProperties::RegisterSaveStructs(builder, file);
-    Gff4::Template *t = (Gff4::Template *)builder;
+    Gff4::Template *t = builder;
     t->AddField(0x3fb1, Gff4::FieldType(0x80000004));
     t->AddField(0x3fb2, Gff4::FieldType(0x80000004));
     t->AddField(0x3fb3, Gff4::FieldType(0x80000004));
@@ -2010,11 +2011,11 @@ void __cdecl CCCreatureStats::SaveSchema_Fields(void *builder, void *file)
 }
 
 // FUNCTION: 0x0071DE50
-unsigned int __cdecl CCCreatureStats::SaveSchema(void *builder)
+unsigned int __cdecl CCCreatureStats::SaveSchema(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31535243);
     CCCreatureStats::SaveSchema_Fields(&t, builder);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+    return builder->AddTemplate(&t);
 }
 
 // FUNCTION: 0x0071DEE0
@@ -2310,7 +2311,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
         else
         {
             int vecType = GetAbilityType(ab, abilityType);
-            ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)GetAbilityList(vecType);
+            ECBase::ECDynArray<unsigned int> *vec = GetAbilityList(vecType);
             vec->FindOrAppend(ability);
             CCCreature *cr = creature;
             unsigned int v = cr->CGameObject_data.Get();
@@ -2335,7 +2336,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
         {
             local2c = item->tagText;
         }
-        void *cooldown = Cooldowns()->FindOrCreate(ab, &local2c);
+        CooldownEntry *cooldown = Cooldowns()->FindOrCreate(ab, &local2c);
         if (creatureAbilities != 0)
         {
             creatureAbilities->AddOrUpdateInstance(ab, abilityType, itemId, cooldown);
@@ -2349,11 +2350,11 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
 }
 
 // FUNCTION: 0x0071ECD0
-void CCCreatureStats::LoadTemplateAbilityList(void *gff, void *structure, int type)
+void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *structure, int type)
 {
     char *label = 0;
     char *label_00 = 0;
-    CResGFF *g = (CResGFF *)gff;
+    CResGFF *g = gff;
     if (type == 2)
     {
         label = "SpellList";
@@ -2373,7 +2374,7 @@ void CCCreatureStats::LoadTemplateAbilityList(void *gff, void *structure, int ty
     char local_18[20];
     unsigned int local_20;
     int local_1c;
-    int iVar1 = g->GetList(local_18, (unsigned int *)structure, label);
+    int iVar1 = g->GetList(local_18, structure, label);
     if (iVar1 != 0)
     {
         unsigned int index = 0;
@@ -2472,7 +2473,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                     s = *tag;
                 Cooldowns()->Remove(ab, &s);
                 ECBase::ECDynArray<unsigned int> *vec =
-                    (ECBase::ECDynArray<unsigned int> *)GetAbilityList(GetAbilityType(ab, abilityType));
+                    GetAbilityList(GetAbilityType(ab, abilityType));
                 vec->RemoveValue(ability);
                 CCCreature *cr = creature;
                 unsigned int v = cr->CGameObject_data.Get();
@@ -2534,7 +2535,7 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
         if (i != 4)
         {
             ECBase::ECDynArray<unsigned int> *abilities =
-                static_cast<ECBase::ECDynArray<unsigned int> *>(GetAbilityList(i));
+                GetAbilityList(i);
             while (abilities->size() > 0)
                 RemoveAbility((*abilities)[0], i, 0, 1);
         }
@@ -2542,7 +2543,7 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
 }
 
 // FUNCTION: 0x0071F1F0
-void CCCreatureStats::LoadTemplateAbilityLists(void *gff, void *structure)
+void CCCreatureStats::LoadTemplateAbilityLists(CResGFF *gff, unsigned int *structure)
 {
     LoadTemplateAbilityList(gff, structure, 2);
     LoadTemplateAbilityList(gff, structure, 1);
@@ -2561,7 +2562,7 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
         {
             if (creature)
             {
-                CCItem *item = static_cast<CCItem *>(creature->FindAbilityItem(ability, &tag, false));
+                CCItem *item = creature->FindAbilityItem(ability, &tag, false);
                 if (item)
                     templ.SetFromWString(item->wsA);
             }

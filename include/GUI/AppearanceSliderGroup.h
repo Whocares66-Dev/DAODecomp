@@ -8,6 +8,7 @@
 #include "SmartData/SmartObject.h"
 #include "TlkString.h"
 #include <stddef.h>
+class LocString;
 
 namespace GUI
 {
@@ -21,7 +22,7 @@ class AppearanceSliderGroup : public SmartData::SmartObject
     // 0x00738330 (not declared: secondary table) virtual
     // ~AppearanceSliderGroup();  // override slot 0 of the table at +32,
     // 0x00738340 (not declared: secondary table)
-    AppearanceSliderGroup(void *name); // 0x007381D0
+    AppearanceSliderGroup(LocString *name); // 0x007381D0
 
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

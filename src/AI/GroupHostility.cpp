@@ -224,10 +224,10 @@ static __forceinline void AddFieldInline(Gff4::Template *parent, unsigned int id
 }
 
 // FUNCTION: 0x0064B900
-int GroupHostility::IsCreatureHostile(void *firstObject, void *secondObject)
+int GroupHostility::IsCreatureHostile(CCCreature *firstObject, CCCreature *secondObject)
 {
-    CCCreature *first = static_cast<CCCreature *>(firstObject);
-    CCCreature *second = static_cast<CCCreature *>(secondObject);
+    CCCreature *first = firstObject;
+    CCCreature *second = secondObject;
     if (!first || !second)
     {
         return 0;

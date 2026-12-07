@@ -314,11 +314,11 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
 }
 
 // FUNCTION: 0x00A45D10
-void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void *outNodes)
+void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
 {
     std::vector<SuperPair> nbrs;
     abstraction->SuperNeighbours(node >> 16, node & 0xffff, &nbrs);
-    std::vector<unsigned int> *out = (std::vector<unsigned int> *)outNodes;
+    std::vector<unsigned int> *out = outNodes;
     for (unsigned int i = 0; i < nbrs.size(); i++)
     {
         const SuperPair &v = nbrs[i];
@@ -349,9 +349,9 @@ Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
 }
 
 // FUNCTION: 0x00A45F20
-void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void *outNodes)
+void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
 {
-    std::vector<unsigned int> *out = static_cast<std::vector<unsigned int> *>(outNodes);
+    std::vector<unsigned int> *out = outNodes;
     std::vector<std::pair<unsigned short, unsigned short> > cand;
     MapAbstraction *abstraction = this->abstraction;
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
@@ -376,10 +376,10 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
 }
 
 // FUNCTION: 0x00A461A0
-void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, void *outNodes)
+void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, std::vector<unsigned int> *outNodes)
 {
 
-    std::vector<unsigned> *out = (std::vector<unsigned> *)outNodes;
+    std::vector<unsigned> *out = outNodes;
     int col = node >> 16;
     int row = node & 65535;
     int toRow, toCol;

@@ -102,7 +102,7 @@ class ShaderParamValue
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(void *v);
+    virtual void vf2C(int *v);
 };
 } // namespace Graphics
 
@@ -754,19 +754,19 @@ void Graphics::MaterialEffectParamTemp::Build()
         Renderer::ProcessFBEffectRequests();
         fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
     }
-    void *res = fb->FindResource(&resourceID);
+    int *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);
     if (res != 0)
     {
-        switch (*((int *)res + 1))
+        switch (*(res + 1))
         {
         case 0:
         case 1: {
             MaterialArtEffectTexture *tex = new MaterialArtEffectTexture();
-            art = (int)tex;
+            art = tex;
             tex->SetSamplerName(&samplerName);
-            ((Graphics::MaterialArtParameter *)art)->SetStage(stage);
-            ((Graphics::MaterialArtParameter *)art)->SetName(&name);
+            art->SetStage(stage);
+            art->SetName(&name);
             ((MaterialArtEffectTexture *)art)->SetEffectSource(&effectID, &resourceID);
             goto done;
         }
@@ -1659,7 +1659,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
         if (parent->GetKind() & 16)
         {
             MaterialParam *p = static_cast<MaterialEffectParamTemp *>(child)->GetParam();
-            MaterialArtParameter *q = (MaterialArtParameter *)((MaterialEffectParamTemp *)child)->art;
+            MaterialArtParameter *q = ((MaterialEffectParamTemp *)child)->art;
             if (p)
                 ((MaterialPassTemp *)parent)->AddInternalParam((MaterialParam *)p, false);
             if (q)

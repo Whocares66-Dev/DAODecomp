@@ -66,9 +66,9 @@ void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundSha
 }
 
 // FUNCTION: 0x0095BB60
-void GFxMorphCharacterDef::vf12_0094C4A0(int value, Float amount)
+void GFxMorphCharacterDef::vf12_0094C4A0(GCompoundShape * value, Float amount)
 {
-    GCompoundShape *compound = reinterpret_cast<GCompoundShape *>(value);
+    GCompoundShape *compound = value;
     compound->RemoveAll();
     compound->SetCurveTolerance(amount);
     const UPInt count = Paths.size();

@@ -1,5 +1,6 @@
 #pragma once
 #include "ExternalDeviceCaps.h"
+struct IDirect3D9;
 
 struct HWND__;
 
@@ -33,7 +34,7 @@ class GraphicsDriverManager
                                  // memory MiB at +0x8C, compared unsigned by AutoDetectVideoSettings
                                  // 0x004590B0
     ExternalDeviceCaps caps;
-    int direct3D9;
+    IDirect3D9 * direct3D9;
     int capabilitiesManager;
 };
 } // namespace Graphics

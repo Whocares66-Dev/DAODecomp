@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
+namespace Messages { struct ClassInfo; }
 namespace GUI
 {
 class StartDraggingMessage : public Messages::Message
@@ -9,7 +10,7 @@ class StartDraggingMessage : public Messages::Message
     StartDraggingMessage() : Messages::Message(), x(0.0f), y(0.0f)
     {
     }
-    virtual void *GetType() const
+    virtual Messages::ClassInfo *GetType() const
     {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0)

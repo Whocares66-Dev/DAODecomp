@@ -64,14 +64,14 @@ static inline double MaxD(double a, double b)
 }
 
 // FUNCTION: 0x00A62FD0
-void *MovementController::GetWaypoint(void *out, int index)
+void *MovementController::GetWaypoint(Math::Vector4f *out, int index)
 {
     path->GetWaypoint(out, index);
     return out;
 }
 
 // FUNCTION: 0x00A62FF0
-void *MovementController::GetNextWaypoint(void *out)
+void *MovementController::GetNextWaypoint(Math::Vector4f *out)
 {
     int index = path->NextWaypoint();
     path->GetWaypoint(out, index);
@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
+void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -378,7 +378,7 @@ void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
         v = *(__m128 *)&t;
     }
     *(__m128 *)&t = _mm_sub_ps(v, *(__m128 *)&input->position);
-    Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
+    Vector3::Normalized(out, (const Vector3 *)&t);
     return out;
 }
 

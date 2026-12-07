@@ -67,7 +67,7 @@ void *ScriptDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00709100
-void *ScriptDialogResultMessage::GetType() const
+Messages::ClassInfo *ScriptDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -109,11 +109,11 @@ void *ScriptDialogResultMessage::GetName()
 }
 
 // FUNCTION: 0x00709280
-void GUI::GUIPopupLayer::SetPopupData(void *popupData)
+void GUI::GUIPopupLayer::SetPopupData(PopupData *popupData)
 {
     ResetPopup();
     int count = 0;
-    PopupData *data = static_cast<PopupData *>(popupData);
+    PopupData *data = popupData;
     LocString *label = data->locs28;
     do
     {

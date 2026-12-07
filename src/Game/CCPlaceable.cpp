@@ -209,17 +209,17 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
 namespace Geometry
 {
-bool PointInPolygon2D(float *point, void *polygon);
+bool PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygon);
 
 }
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
-void __cdecl AddObjectNameField(void *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -391,7 +391,7 @@ __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
-    return p->LoadModel((void *)&name, (void *)param_2);
+    return p->LoadModel(&name, (void *)param_2);
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -511,7 +511,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -601,9 +601,9 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(void *a, int b, int c)
+int CCPlaceable::InitFromTemplate(ResRef *a, int b, ECBase::ECString * c)
 {
-    if (LoadTemplate((ResRef *)a, false, (ECBase::ECString *)c) != 0)
+    if (LoadTemplate(a, false, c) != 0)
     {
         FinishLoad((unsigned int)b);
         return 1;
@@ -752,7 +752,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType() const
+Messages::ClassInfo *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -826,7 +826,7 @@ static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 }
 
 // FUNCTION: 0x0074C110
-void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
+void CCPlaceable::PlayImpactSound(int weaponMaterial, Math::Vector4f * eventId)
 {
     ECBase::ECString w80;
     unsigned short app = appearance;
@@ -854,14 +854,14 @@ void CCPlaceable::PlayOpenContainerSound()
 }
 
 // FUNCTION: 0x0074C360
-bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
+bool CCPlaceable::OnAnimationEvent(int *eventPtr, bool skip)
 {
     enum AnimationEventType
     {
         AnimEventAnimationDone = 0xd,
         AnimEventPlaceableSound = 0x1b,
     };
-    int *event = (int *)eventPtr;
+    int *event = eventPtr;
     switch (event[0])
     {
     case AnimEventAnimationDone:
@@ -1126,9 +1126,9 @@ void CCPlaceable::UpdateTurn(float dt)
 }
 
 // FUNCTION: 0x0074CFA0
-void *CCPlaceable::FindItemByTag(void *tag)
+char *CCPlaceable::FindItemByTag(ECBase::ECString *tag)
 {
-    return inventory.Get()->FindByTag(*static_cast<const ECBase::ECString *>(tag));
+    return inventory.Get()->FindByTag(*tag);
 }
 
 // FUNCTION: 0x0074CFC0
@@ -1271,7 +1271,7 @@ template <>
 inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                                   SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void *owner = value;
+    ItemRepository *owner = value;
     if (owner != 0)
     {
         void *mem = ::operator new(0xc);
@@ -1279,7 +1279,7 @@ inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMem
         {
             ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)
                 ->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
-            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = (ItemRepository *)owner;
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = owner;
             ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->index = 0;
             return mem;
         }
@@ -1288,7 +1288,7 @@ inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMem
 }
 
 // FUNCTION: 0x0074D580
-Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, int unused)
+Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, unsigned int * unused)
 {
     out->x = position.x;
     out->y = position.y;
@@ -2013,7 +2013,7 @@ void CCPlaceable::InitFields()
 
 // FUNCTION: 0x0074EFE0
 unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
-                                               unsigned int param4, int param5)
+                                               unsigned int param4, ECBase::ECString * param5)
 {
     int success;
     ResRef templateRef;
@@ -2024,7 +2024,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
             .CopyLowered(reinterpret_cast<const CResRef &>(
                 gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef(""))));
         if (success)
-            result = LoadTemplate(&templateRef, false, (ECBase::ECString *)param5);
+            result = LoadTemplate(&templateRef, false, param5);
         if (CResRef(reinterpret_cast<const CResRef &>(gff->ref68)).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
@@ -2038,7 +2038,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         unsigned int defaultValue = 0;
         reinterpret_cast<CResRef &>(templateRef)
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
-        result = LoadTemplate(&templateRef, true, (ECBase::ECString *)param5);
+        result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }
 done:
@@ -2206,9 +2206,9 @@ static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::V
 }
 
 // FUNCTION: 0x0074F650
-void *CCPlaceable::GetNearestPointInList(void *out, void *query)
+void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
 {
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f *result = out;
     result->x = 0.0f;
     result->y = 0.0f;
     result->z = 0.0f;
@@ -2225,7 +2225,7 @@ void *CCPlaceable::GetNearestPointInList(void *out, void *query)
         Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
         __m128 vertexValue = vertex->v;
         Math::Vector4f delta;
-        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
+        delta.v = _mm_sub_ps(query->v, vertexValue);
         float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
         volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
         float distance = root;
@@ -2300,7 +2300,7 @@ void CCPlaceable::AddToScene(void *scene)
 }
 
 // FUNCTION: 0x0074F900
-void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
+void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, Math::Vector4f *position)
 {
     UnstampTrapPatch();
     CScriptEvent *ev = new CScriptEvent();
@@ -2309,7 +2309,7 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
         ev->type = ScriptConst::EVENT_TYPE_TRAP_TRIGGERED;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
-        ev->SetVector(0, (Math::Vector4f *)position);
+        ev->SetVector(0, position);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
                                                     ev);
     }
@@ -2531,7 +2531,7 @@ void CCPlaceable::RestoreState()
 }
 
 // FUNCTION: 0x007500E0
-bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
+bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
 {
     int success = 0;
     unsigned int appearanceId = gff->ReadFieldDWORD(ref, (char *)"Appearance", &success, 0);
@@ -2684,7 +2684,7 @@ short CCObject::GetAction(unsigned int)
     return 0;
 }
 
-void CCObject::PlayImpactSound(int, int)
+void CCObject::PlayImpactSound(int, Math::Vector4f *)
 {
 }
 
@@ -2806,10 +2806,10 @@ inline int *CCPlaceable::GetLocString_0x590()
 }
 
 // FUNCTION: 0x00750F00
-inline void CCPlaceable::SetLocString_0x590(void *record)
+inline void CCPlaceable::SetLocString_0x590(unsigned char *record)
 {
-    unsigned char *r = (unsigned char *)record;
-    locString590.resolved = *(unsigned char *)record;
+    unsigned char *r = record;
+    locString590.resolved = *record;
     locString590.stringId = *(int *)(r + 4);
     locString590.text = *(ECBase::ECString *)(r + 8);
     locString590.tlkFlag = *(r + 0x24);
@@ -3162,7 +3162,7 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
 }
 
 // FUNCTION: 0x00752600
-int CCPlaceable::LoadModel(void *param_1, void *param_2)
+int CCPlaceable::LoadModel(ECBase::ECString *param_1, void *param_2)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
@@ -3172,7 +3172,7 @@ int CCPlaceable::LoadModel(void *param_1, void *param_2)
     Graphics::IBaseObject *cur = lods->currentModel;
     if (cur != 0)
     {
-        if (((ECBase::ECString *)cur->GetModelName())->operator==(*(ECBase::ECString *)param_1))
+        if (cur->GetModelName()->operator==(*param_1))
         {
             return 1;
         }

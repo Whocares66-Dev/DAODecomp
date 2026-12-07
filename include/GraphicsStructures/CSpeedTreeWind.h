@@ -35,12 +35,13 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     struct Vector3;
 #define DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
 #include "CSpeedTreeWind/ClothParameters.h"
+namespace ECBase { class ECString; }
 #undef DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
     CSpeedTreeWind(int);
     virtual ~CSpeedTreeWind();
     virtual unsigned GetParam();
     virtual CSpeedTreeWind *GetWindInstance(unsigned);
-    virtual void Advance(float, void *, bool, bool);
+    virtual void Advance(float, float *, bool, bool);
     void SetResponseAndLimit(float, float);
     void SetMaxBendAngle(float);
     void SetGustDurationMinMax(float, float);
@@ -53,8 +54,8 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void SetStrengthAndDirection(float, void *, bool);
     void GetStrengthAndDirection(float *, void *);
     void SetNumWindMatricesAndLeafAngles(int, int);
-    static void *Create(void *);
-    bool LoadWnd(void *);
+    static GraphicsStructures::CSpeedTreeWind *Create(void *);
+    bool LoadWnd(ECBase::ECString *);
     void SetFloatPair_0x10(float, float);
     void SetFloat_0x20(float);
     void SetFloat2_0x24(float, float);

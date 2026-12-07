@@ -60,7 +60,7 @@ class Curve
     int GetVertexCount();
     float GetVertexTime(unsigned int index);
     float GetVertexValue(unsigned int index);
-    Curve(void *gff4Struct);
+    Curve(Gff4::StructReader *gff4Struct);
     float ValueAt(float time);
     float SlopeAt(float t);
     // inline where the exe tests the vertex list in place (ActionSound::Update

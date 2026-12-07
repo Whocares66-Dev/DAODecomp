@@ -13,6 +13,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
+namespace Multithreading { class Task; }
 
 namespace ECBase
 {
@@ -47,10 +48,10 @@ class ResourceSource
     ResourceSource(const ECBase::ECString &name, int priority,
                    unsigned char flag); // 0x004E6C50
     virtual ~ResourceSource();          // 0x004E6D10
-    virtual bool RequestRead(Resource *resource, unsigned int a, unsigned int b, bool wait) = 0;
-    virtual void *Find(void *name); // 0x004E6880
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait) = 0;
+    virtual Resource *Find(ECBase::ECString *name); // 0x004E6880
     virtual bool Empty(bool a, bool b) = 0;
-    virtual bool Add(void *resource, unsigned int a) = 0;
+    virtual bool Add(ECBase::ECString *resource, unsigned int a) = 0;
     virtual bool ListNames(NameList *names, ECBase::ECString *type, unsigned char loaded,
                            unsigned int unread); // 0x004E6A90
     virtual bool Decrypt(void *bytes, unsigned int size);
@@ -70,7 +71,7 @@ class ResourceSource
     // which this returns true.
     int ComesBefore(void *other); // 0x004E6660
     bool ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
-                              unsigned int c); // 0x004E6550
+                              unsigned char * c); // 0x004E6550
 
     ECBase::ECString name;                 // +0x04
     ResourceMap map;                       // +0x20

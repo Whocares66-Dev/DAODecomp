@@ -7,7 +7,7 @@
 namespace ECMemory
 {
 void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size); // 0x004136A0
-void *__cdecl AllocateSwapped(int poolId, unsigned int size);     // 0x004136D0
+char *__cdecl AllocateSwapped(int poolId, unsigned int size);     // 0x004136D0
 void *__cdecl AllocateInPool(unsigned int size, int poolId, const wchar_t *file,
                              int line); // 0x00413700
 // The pool ID stack uses thread-local storage. The push and pop operations
@@ -20,8 +20,8 @@ bool __cdecl EnsureInitialized();                            // 0x004B8DA0
 unsigned int __cdecl GetBlockSize(void *ptr);                // 0x004B90C0
 bool __cdecl Statistics(int *a, int *b, int *c, int poolId); // 0x004B9140
 void __cdecl FreeSubPool(unsigned int id);                   // 0x004B9220
-void *__cdecl Allocate(unsigned int size, int param2);       // 0x004B92C0
+char *__cdecl Allocate(unsigned int size, int param2);       // 0x004B92C0
 void *__cdecl Reallocate(void *ptr, unsigned int size);      // 0x004B9370
-bool __cdecl AllocateSubPools(int a, int b, void *idA, void *idB,
+bool __cdecl AllocateSubPools(int a, int b, int *idA, int *idB,
                               void *extra); // 0x00A28600
 } // namespace ECMemory

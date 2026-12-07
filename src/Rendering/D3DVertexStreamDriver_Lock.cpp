@@ -245,7 +245,7 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
         frequencyMode = 2;
     else if (p7 == true)
         frequencyMode = 1;
-    void *dst = ::operator new(size);
+    char *dst = ::operator new(size);
     shadowCopy = dst;
     if (init != 0)
     {
@@ -307,7 +307,7 @@ void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::Memory
 }
 
 // folded in the exe with Stub::GetDword_0x38 (0x00870300)
-void *D3DDriver::D3DVertexStreamDriver::GetShadowCopy()
+char *D3DDriver::D3DVertexStreamDriver::GetShadowCopy()
 {
     return shadowCopy;
 }

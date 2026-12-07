@@ -52,7 +52,7 @@ template <class A> class IndexedPointerMemberLookup
 {
   public:
     void *GetMemberName(A *array, unsigned int index);
-    int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
+    int GetMemberId(ECBase::ECString *name); // 0x007268E0: the name text as a signed number
 
     static __forceinline void *FindMemberPolicy(A *array, unsigned int index)
     {
@@ -80,9 +80,9 @@ template <class A> class IndexedPointerMemberLookup
     static void SetMemberNamePolicy(A *, void *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(A *, void *name)
+    static unsigned int GetMemberIdPolicy(A *, ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
     void *GetMemberNamePolicy(A *array, unsigned int index)
     {

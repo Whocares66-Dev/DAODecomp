@@ -10,6 +10,7 @@ extern CRules *g_rules;
 void operator delete(void *p) throw();
 
 #include "PooledList.h"
+namespace ECBase { class ECString; }
 
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
@@ -55,7 +56,7 @@ void CRules::Load()
 
 // From src/Game/0x00A2CC40_CRules_GetString.cpp
 // FUNCTION: 0x00A2CC40
-bool CRules::GetString(unsigned int tableId, unsigned int a, unsigned int b, void *c)
+bool CRules::GetString(unsigned int tableId, unsigned int a, unsigned int b, ECBase::ECString *c)
 {
     C2DASource *table = gdaStore->FindTable(tableId);
     if (table != 0)

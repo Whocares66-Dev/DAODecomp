@@ -5,14 +5,15 @@
 class ItemMove;
 class CCItem;
 #include "ItemLocation.h"
+namespace ECBase { class ECString; }
 
 class ItemPossessor
 {
   public:
     virtual ~ItemPossessor();
-    virtual void *FindItemByTag(void *tag) = 0;
-    virtual ItemMove TakeItemsByTag(void *tag, int count);
-    virtual int CountItemsByTag(void *tag);
+    virtual char *FindItemByTag(ECBase::ECString *tag) = 0;
+    virtual ItemMove TakeItemsByTag(ECBase::ECString *tag, int count);
+    virtual int CountItemsByTag(ECBase::ECString *tag);
     virtual void SendInventoryFullTelemetry(bool *added);
     virtual unsigned int GetOwnerId() = 0; // the possessor's object id
     virtual ItemLocation *GetItemLocation() = 0;

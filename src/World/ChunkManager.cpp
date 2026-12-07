@@ -81,7 +81,7 @@ void __cdecl SetAllocator();
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, void *name, bool layoutChunk, int *size, int *gpuSize);
+void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 
@@ -106,9 +106,9 @@ static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString
                                                           const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
-    return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(
+    return manager->CreateObjectFromArgs(
         const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
-        &g_emptyString, &g_emptyString));
+        &g_emptyString, &g_emptyString);
 }
 
 extern int g_graphicsDetailLevel;
@@ -456,7 +456,7 @@ void EC::ChunkManager::LoadWind()
             delete speedTreeWind;
         }
         GraphicsStructures::CSpeedTreeWind *w =
-            (GraphicsStructures::CSpeedTreeWind *)GraphicsStructures::CSpeedTreeWind::Create((void *)5);
+            GraphicsStructures::CSpeedTreeWind::Create((void *)5);
         bool ok = w->LoadWnd(&s2c);
         if (ok)
         {
@@ -536,7 +536,7 @@ void EC::ChunkManager::LoadTrees()
     {
         do
         {
-            ECBase::ECString *tree = static_cast<ECBase::ECString *>(GetTreeController(i));
+            ECBase::ECString *tree = GetTreeController(i);
             f534->AddTree(*tree, -1.0f, -1.0f);
             ++i;
         } while (i < (int)count);
@@ -547,11 +547,11 @@ void EC::ChunkManager::LoadTrees()
     float diffuseColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     float figure[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     unsigned char sunFlag;
-    void *mgr = scene->GetManager(1);
+    Renderer::LightManagerDefault *mgr = scene->GetManager(1);
     bool sunOk = false;
     if (mgr != 0)
     {
-        sunOk = static_cast<Renderer::LightManagerDefault *>(mgr)->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
+        sunOk = mgr->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
     }
     __declspec(align(16)) Math::VectorUA4f light;
     if (sunOk)
@@ -569,7 +569,7 @@ void EC::ChunkManager::LoadTrees()
 
 // From src/World/0x005C8C50_IAreaLayout_FindRoomById.cpp
 // FUNCTION: 0x005C8C50
-void *IAreaLayout::FindRoomById(int id)
+IRoomLayout *IAreaLayout::FindRoomById(int id)
 {
     unsigned int count = rooms.count;
     IRoomLayout **table = rooms.GetData();
@@ -675,7 +675,7 @@ void EC::ChunkManager::LoadInteriorRooms()
     {
         delete listener4E4;
     }
-    listener4E4 = (ILayoutPolicy *)ILayoutPolicy::Create(4, 20.0, 120.0);
+    listener4E4 = ILayoutPolicy::Create(4, 20.0, 120.0);
     unsigned int count = this->GetRoomCount();
     if (count > 0)
     {
@@ -751,10 +751,10 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *fil
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // FUNCTION: 0x005C92B0
-void EC::ChunkManager::RemovePendingRoom(void *room)
+void EC::ChunkManager::RemovePendingRoom(IRoomLayout *room)
 {
     mutex4B0.Lock(-1);
-    field4D0.RemoveValue(static_cast<IRoomLayout *>(room)->roomId);
+    field4D0.RemoveValue(room->roomId);
     mutex4B0.Unlock();
 }
 
@@ -867,10 +867,10 @@ static __forceinline void AppendPendingRoom(ECBase::ECDynArray<unsigned int> &pe
 }
 
 // FUNCTION: 0x005C9A50
-void EC::ChunkManager::AddPendingRoom(void *room)
+void EC::ChunkManager::AddPendingRoom(IRoomLayout *room)
 {
     mutex4B0.Lock(-1);
-    AppendPendingRoom(field4D0, static_cast<IRoomLayout *>(room)->roomId);
+    AppendPendingRoom(field4D0, room->roomId);
     mutex4B0.Unlock();
 }
 

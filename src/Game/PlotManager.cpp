@@ -97,10 +97,10 @@ ECBase::ECString Journal::GetStoryPlotResRef()
 }
 
 // FUNCTION: 0x0075CB30
-bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
+bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString *guidOut)
 {
-    ECBase::ECString *ref = static_cast<ECBase::ECString *>(resRef);
-    ECBase::ECString *out = static_cast<ECBase::ECString *>(guidOut);
+    ECBase::ECString *ref = resRef;
+    ECBase::ECString *out = guidOut;
     PlotMap::Cursor cur = plots.First();
     while (cur.second)
     {
@@ -424,9 +424,9 @@ static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
 }
 
 // FUNCTION: 0x0075E300
-void PlotManager::Load(void *saveStruct)
+void PlotManager::Load(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *save = saveStruct;
     if (!save->block)
         return;
 
@@ -508,9 +508,9 @@ void PlotManager::Load(void *saveStruct)
 }
 
 // FUNCTION: 0x0075E850
-void *PlotManager::FindPlot(void *key)
+PlotEntry *PlotManager::FindPlot(ECBase::ECString *key)
 {
-    ECBase::ECString *k = static_cast<ECBase::ECString *>(key);
+    ECBase::ECString *k = key;
     stdext::hash_map<ECBase::ECString, PlotEntry> &plotMap = plots.map;
     if (!plotMap.empty())
     {
@@ -544,9 +544,9 @@ PlotManager::~PlotManager()
 }
 
 // FUNCTION: 0x0075EA60
-bool PlotManager::GetPlotFlag(void *guid, int flag, char runScript, int owner)
+bool PlotManager::GetPlotFlag(ECBase::ECString *guid, int flag, char runScript, int owner)
 {
-    PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
+    PlotEntry *entry = FindPlot(guid);
     if (entry)
     {
         Plots *plotOps = AsPlots(this);
@@ -579,10 +579,10 @@ bool PlotManager::GetPlotFlag(void *guid, int flag, char runScript, int owner)
 }
 
 // FUNCTION: 0x0075ED50
-LocString PlotManager::GetPlotName(void *plotGuid)
+LocString PlotManager::GetPlotName(ECBase::ECString *plotGuid)
 {
     LocString name;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -593,10 +593,10 @@ LocString PlotManager::GetPlotName(void *plotGuid)
 }
 
 // FUNCTION: 0x0075EE60
-LocString PlotManager::GetRootPlotName(void *guid)
+LocString PlotManager::GetRootPlotName(ECBase::ECString *guid)
 {
     LocString name;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
+    PlotEntry *plot = FindPlot(guid);
     while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources resource(resources[plot->a0]);
@@ -607,16 +607,16 @@ LocString PlotManager::GetRootPlotName(void *guid)
             plots.GetPlotName(plot->a1).CopyTo(&name);
         }
         ECBase::ECString parent = plots.GetParentPlot(plot->a1);
-        plot = static_cast<PlotEntry *>(FindPlot(&parent));
+        plot = FindPlot(&parent);
     }
     return name;
 }
 
 // FUNCTION: 0x0075F070
-ECBase::ECString PlotManager::GetPlotResRef(void *plotGuid)
+ECBase::ECString PlotManager::GetPlotResRef(ECBase::ECString *plotGuid)
 {
     ECBase::ECString resRef;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -627,10 +627,10 @@ ECBase::ECString PlotManager::GetPlotResRef(void *plotGuid)
 }
 
 // FUNCTION: 0x0075F160
-ECBase::ECString PlotManager::GetRootPlotResRef(void *guid)
+ECBase::ECString PlotManager::GetRootPlotResRef(ECBase::ECString *guid)
 {
     ECBase::ECString result;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
+    PlotEntry *plot = FindPlot(guid);
     while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources resource(resources[plot->a0]);
@@ -642,16 +642,16 @@ ECBase::ECString PlotManager::GetRootPlotResRef(void *guid)
             result.Assign(ReadPlotString(plots.GetPlotStruct(index2), Gff4::FieldId::TemplateResRef, 0));
         }
         ECBase::ECString parent = plots.GetParentPlot(plot->a1);
-        plot = static_cast<PlotEntry *>(FindPlot(&parent));
+        plot = FindPlot(&parent);
     }
     return result;
 }
 
 // FUNCTION: 0x0075F350
-bool PlotManager::GetPlotAllowPausing(void *plotGuid)
+bool PlotManager::GetPlotAllowPausing(ECBase::ECString *plotGuid)
 {
     bool result = false;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -662,10 +662,10 @@ bool PlotManager::GetPlotAllowPausing(void *plotGuid)
 }
 
 // FUNCTION: 0x0075F420
-ECBase::ECString PlotManager::GetFlagName(void *plotGuid, int flagId)
+ECBase::ECString PlotManager::GetFlagName(ECBase::ECString *plotGuid, int flagId)
 {
     ECBase::ECString ret;
-    PlotEntry *p = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *p = FindPlot(plotGuid);
     unsigned int index;
     if (p != 0 && (index = static_cast<unsigned int>(p->a0)) != 0xffffffff)
     {
@@ -676,10 +676,10 @@ ECBase::ECString PlotManager::GetFlagName(void *plotGuid, int flagId)
 }
 
 // FUNCTION: 0x0075F520
-LocString PlotManager::GetFlagJournalText(void *plotGuid, int flagId)
+LocString PlotManager::GetFlagJournalText(ECBase::ECString *plotGuid, int flagId)
 {
     LocString text;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -690,10 +690,10 @@ LocString PlotManager::GetFlagJournalText(void *plotGuid, int flagId)
 }
 
 // FUNCTION: 0x0075F640
-bool PlotManager::HasFlag(void *plotGuid, int flag)
+bool PlotManager::HasFlag(ECBase::ECString *plotGuid, int flag)
 {
     bool result = false;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -704,10 +704,10 @@ bool PlotManager::HasFlag(void *plotGuid, int flag)
 }
 
 // FUNCTION: 0x0075F710
-int PlotManager::GetFlagRewardId(void *plotGuid, int flag)
+int PlotManager::GetFlagRewardId(ECBase::ECString *plotGuid, int flag)
 {
     int result = 0;
-    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    PlotEntry *plot = FindPlot(plotGuid);
     if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
@@ -718,11 +718,11 @@ int PlotManager::GetFlagRewardId(void *plotGuid, int flag)
 }
 
 // FUNCTION: 0x0075F7E0
-void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript, unsigned owner)
+void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool callScript, unsigned owner)
 {
     bool old;
     Journal *journal = g_clientExoApp->GetJournal();
-    PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
+    PlotEntry *entry = FindPlot(guid);
     if (!entry || static_cast<unsigned int>(entry->a0) == 0xffffffff)
         return;
     unsigned int index = static_cast<unsigned int>(entry->a0);
@@ -854,7 +854,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
             {
                 if (g_ClientOptions->attr98.Get())
                     ModuleTutorialControl(g_clientExoApp->GetModule())
-                        ->AddTutorial(*static_cast<ECBase::ECString *>(guid), flag);
+                        ->AddTutorial(*guid, flag);
                 if (HasFlag(guid, flag + 1))
                     SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
             }

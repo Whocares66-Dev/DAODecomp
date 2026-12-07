@@ -18,6 +18,7 @@
 #include "Gff4/StructReader.h"
 #include "HeroInfo.h"
 #include "SaveFileInfo.h"
+class LocString;
 
 class SaveFileInfo;
 class HeroInfo;
@@ -68,7 +69,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     // SaveGame::Read 0x00645650: ecx = g_clientExoApp->saveLoadProxy, ret 4;
     // the body reads g_ClientOptions, not this.
     void SetLastPlayedGame(ECBase::ECString *path); // 0x006CB8D0
-    bool CanOpenForRead(void *path);                // 0x006CB910
+    bool CanOpenForRead(ECBase::ECString *path);                // 0x006CB910
     unsigned char KeyFrameTimer(float dt);          // 0x006CB330
     void PublishSavingEnabled();                    // 0x006CB6F0
     void SetFlag_0x170(bool value);                 // 0x006CBA90
@@ -89,12 +90,12 @@ class SaveLoadProxy : public SmartData::SmartObject
                          const ECBase::ECString &screenshotPath); // 0x006CF550
     bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly,
                             bool refreshSaves);                   // 0x006D1850
-    void ReadMetaAreaName(Gff4::StructReader reader, void *dest); // 0x006CC130
-    void ReadMetaClass(Gff4::StructReader reader, void *destLocString,
+    void ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC130
+    void ReadMetaClass(Gff4::StructReader reader, LocString *destLocString,
                        unsigned int *volatile outClassId);          // 0x006CC300
-    void ReadMetaSaveName(Gff4::StructReader reader, void *dest);   // 0x006CC1D0
-    void ReadMetaStoryText(Gff4::StructReader reader, void *dest);  // 0x006CC270
-    void ReadMetaTimePlayed(Gff4::StructReader reader, void *dest); // 0x006CC040
+    void ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest);   // 0x006CC1D0
+    void ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest);  // 0x006CC270
+    void ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC040
     bool FindResumePath(ECBase::ECString *outPath);                 // 0x006CC8C0
     void FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                               unsigned __int64 *bestTime,

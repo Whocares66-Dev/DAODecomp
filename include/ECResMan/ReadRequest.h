@@ -6,14 +6,15 @@
 #undef Mutex
 #undef Multithreading
 #include "Multithreading/Mutex.h"
+class Resource;
 
 namespace ECResMan
 {
 class ReadRequest
 {
   public:
-    ReadRequest(void *resource);
-    void *resource;              // +0x0
+    ReadRequest(Resource *resource);
+    Resource *resource;              // +0x0
     int status;                  // +0x4
     Multithreading::Mutex mutex; // +0x8
 };

@@ -2,6 +2,7 @@
 // CCTriggerTrap : CCTrigger, 0x530 bytes (CCTrigger::Create: push 0x530, then
 // the constructor 0x0079B230).
 #include "CCTrigger.h"
+namespace Gff4 { class Template; }
 
 class CCTriggerTrap : public CCTrigger
 {
@@ -21,7 +22,7 @@ class CCTriggerTrap : public CCTrigger
     {
         return this;
     }
-    static void __cdecl DefineSaveStruct(void *templ,
+    static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          void *registry);   // 0x0079B8B0
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BAD0
     static int s_saveTemplate;                              // 0x00C389A0

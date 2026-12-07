@@ -69,7 +69,7 @@ void Resource::SetName(ECBase::ECString *n)
 
 // From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
-bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, unsigned int b, bool wait)
+bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait)
 {
     bool result = false;
     const bool locked = Lock(false);
@@ -80,10 +80,10 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             ECBase::ECString path = folder + resource->name;
             if (!closed && open)
             {
-                Multithreading::Task *task = reinterpret_cast<Multithreading::Task *>(b);
+                Multithreading::Task *task = b;
                 task = static_cast<Multithreading::Task *>(
-                    ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, reinterpret_cast<int>(task)));
-                Multithreading::Task *req = static_cast<Multithreading::Task *>(resource->GetReadRequest());
+                    ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task));
+                Multithreading::Task *req = resource->GetReadRequest();
                 if (wait)
                 {
                     task->statusTask = req;
@@ -207,11 +207,11 @@ void ECResMan::ResourceMap::Remove(ECBase::ECString *const &key)
 namespace ECResMan
 {
 // FUNCTION: 0x004CF010
-void *DirectorySource::Find(void *name)
+Resource *DirectorySource::Find(ECBase::ECString *name)
 {
     ECBase::ECString lowerName;
     ECBase::ECString *key;
-    static_cast<ECBase::ECString *>(name)->ToLowerAscii(lowerName);
+    name->ToLowerAscii(lowerName);
     key = &lowerName;
     Resource **slot = map.Find(key);
     Resource *result = *slot;
@@ -223,16 +223,16 @@ void *DirectorySource::Find(void *name)
 }
 
 // FUNCTION: 0x004CF0C0
-bool DirectorySource::Remove(void *name)
+bool DirectorySource::Remove(ECBase::ECString *name)
 {
     bool result = false;
-    Resource *entry = static_cast<Resource *>(Find(name));
+    Resource *entry = Find(name);
     if (entry != 0)
     {
         entry->markedForRemoval = 1;
         if (entry->referenceCount == 0)
         {
-            ECBase::ECString *key = static_cast<ECBase::ECString *>(name);
+            ECBase::ECString *key = name;
             map.Remove(key);
         }
         result = true;
@@ -527,9 +527,9 @@ DirectorySource *__stdcall DirectorySource::CreateTree(const ECBase::ECString &n
 }
 
 // FUNCTION: 0x004D01E0
-bool DirectorySource::Add(void *name, unsigned int size)
+bool DirectorySource::Add(ECBase::ECString *name, unsigned int size)
 {
-    ECBase::ECString *resName = static_cast<ECBase::ECString *>(name);
+    ECBase::ECString *resName = name;
     if (!IsValidResourceName(*resName, false))
     {
         return false;
@@ -546,7 +546,7 @@ bool DirectorySource::Add(void *name, unsigned int size)
                 fileSize = file.Size();
             }
         }
-        Resource *existing = static_cast<Resource *>(Find(resName));
+        Resource *existing = Find(resName);
         if (existing != 0)
         {
             ReplaceBufferIfValid(existing, fileSize, fileSize, 0);

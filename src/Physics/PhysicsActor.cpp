@@ -71,10 +71,11 @@ typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x3C ? 1 : -1];
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
 #include "ECBase/ECDynArrayOps.h"
+class NxQuat;
 
 namespace Physics
 {
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
 
 NxVec3 ToNxVec3(const float *v);
 
@@ -108,7 +109,7 @@ void __cdecl DestroyActorUserRecord(NxActor *actor);
 
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
-void *__cdecl ToNxQuat(void *out, void *in); // 0x00837A00
+NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in); // 0x00837A00
 
 unsigned int s_randomSeed; // 0x00C398A0
 
@@ -723,7 +724,7 @@ void Physics::PhysicsActor::SetGlobalOrientation(Quaternion *q)
     {
         NxActor *&actor = nxActors[i];
         NxQuat out;
-        const NxQuat *nq = (const NxQuat *)ToNxQuat(&out, q);
+        const NxQuat *nq = ToNxQuat(&out, q);
         scene->SetActorGlobalOrientation(actor, *nq);
     }
 }
@@ -813,9 +814,9 @@ void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index)
 }
 
 // FUNCTION: 0x0081EBB0
-Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(void *name)
+Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(ECBase::ECString *name)
 {
-    const ECBase::ECString &wanted = *(const ECBase::ECString *)name;
+    const ECBase::ECString &wanted = *name;
     ECBase::ECString s;
     if (wanted.size() > 0)
     {

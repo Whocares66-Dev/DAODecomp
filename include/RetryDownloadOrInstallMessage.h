@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class RetryDownloadOrInstallMessage : public Messages::Message
 {
   public:
@@ -7,7 +8,7 @@ class RetryDownloadOrInstallMessage : public Messages::Message
     {
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

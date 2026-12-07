@@ -7,6 +7,11 @@
 // where it has one (slots 12, 15, 16, 24, 45 and 61 are folded bodies shared
 // with other classes).
 #include "gfx/GRefCount.h"
+namespace Graphics { class IMoviePlayer; }
+namespace Renderer { class ShaderParameter; }
+class IExternalDeviceCaps;
+namespace Graphics { class ICamera; }
+#include <vector>
 struct HWND__;
 namespace ECBase
 {
@@ -40,7 +45,7 @@ class IGraphics
 {
   public:
     virtual void EnableGameRendering() = 0;
-    virtual bool StartRenderer(unsigned int a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
+    virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
     virtual bool ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen) = 0;
     virtual bool StopRenderer() = 0;
     virtual bool DestroyRegisteredObjects() = 0;
@@ -50,8 +55,8 @@ class IGraphics
     virtual void SetCurrentScene(Graphics::ISceneInstance *scene) = 0;
     virtual Graphics::ISceneInstance *GetCurrentScene() = 0;
     virtual void SetPlayerPosition(const Math::Vector4f *position) = 0;
-    virtual void *CreateSceneCamera(void *name) = 0;
-    virtual void vf30(void *object) = 0;
+    virtual void *CreateSceneCamera(ECBase::ECString *name) = 0;
+    virtual void vf30(Graphics::ICamera *object) = 0;
     virtual Graphics::ISceneInstance *CreateScene() = 0;
     virtual void DestroyScene(Graphics::ISceneInstance *scene) = 0;
     virtual int GetFrequency() = 0;
@@ -69,13 +74,13 @@ class IGraphics
     virtual void SetApplicationTimePaused(bool paused) = 0;
     virtual void RegisterObject(Graphics::IBaseObject *obj) = 0;
     virtual void UnregisterObject(Graphics::IBaseObject *obj) = 0;
-    virtual void *CreateDebugBox(void *min, void *max) = 0;
-    virtual void *CreateDebugMesh(void *points) = 0;
+    virtual Graphics::IBaseObject *CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max) = 0;
+    virtual void *CreateDebugMesh(std::vector<float> *points) = 0;
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5) = 0;
-    virtual void *CreateModelNodeFromNames(void *names, void *a2, int a3, int a4, int a5) = 0;
-    virtual void *CreateModelNodeFromFile(void *name, void *a2, void *a3, int a4, int a5, int a6) = 0;
-    virtual void RequestScreenshot(void *request, bool deferred, bool hideInterface) = 0;
+    virtual void *CreateModelNodeFromNames(void *names, ECBase::ECString *a2, int a3, int a4, int a5) = 0;
+    virtual void *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6) = 0;
+    virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface) = 0;
     virtual void SaveScreenshots() = 0;
     virtual void SetScreenshotSequence(const ECBase::ECString &name) = 0;
     virtual void SetWorldVisible(bool visible) = 0;
@@ -87,8 +92,8 @@ class IGraphics
     virtual void SetFlag_0xC7(bool value) = 0;
     virtual void SetIgnoreVoicePosition(unsigned char flag) = 0;
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value) = 0;
-    virtual void *GetDisplayEnumerator() = 0;
-    virtual void *GetMoviePlayer() = 0;
+    virtual IExternalDeviceCaps *GetDisplayEnumerator() = 0;
+    virtual Graphics::IMoviePlayer *GetMoviePlayer() = 0;
     virtual void ForwardToRenderers(void *x) = 0;
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer() = 0;
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,

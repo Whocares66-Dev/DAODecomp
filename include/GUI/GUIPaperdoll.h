@@ -26,6 +26,8 @@
 #include <stddef.h>
 #include <vector>
 #include "CCCreature.h"
+class GuiMovie;
+namespace Gff4 { class StructReader; }
 
 class CCCreature;
 class CharGenAssignAbilityMessage;
@@ -187,7 +189,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     class CommandCreateCreature : public Command
     {
       public:
-        CommandCreateCreature(int req, void *src, void *pd, bool a,
+        CommandCreateCreature(int req, CCCreature *src, void *pd, bool a,
                               bool b);    // 0x007B2070
         virtual ~CommandCreateCreature(); // slot 0, 0x007B2120
         virtual void Execute();           // slot 1, 0x007C0BF0
@@ -218,7 +220,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void SetOrientation(float *quaternion);                     // 0x007B22A0
     void UpdateCharacterPortrait();                             // 0x007B2AF0
     void SetModelParts3And4Flag(bool flag);                     // 0x007B2D80
-    void LoadHeadFromCharFile(void *fileName);                  // 0x007B4210
+    void LoadHeadFromCharFile(ECBase::ECString *fileName);                  // 0x007B4210
     void Update(float dt);                                      // 0x007B4BB0
     void Refresh(CCCreature *hero, bool loadPreset, bool noPoseSync); // 0x007B8470
     void RefreshSourceCreature();                               // 0x007B8870
@@ -231,7 +233,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr);                     // 0x007BBF80
     void SetMode(int mode);                                                                     // 0x007BBFF0
     void SetCreature(CCCreature *source, bool loadHeadPreset, bool useCachedCreature, int arg); // 0x007BC110
-    void BindToMovie(void *movie);                                                              // 0x007BC600
+    void BindToMovie(GuiMovie *movie);                                                              // 0x007BC600
     static void Shutdown();                                                                     // 0x007BC7B0
     void RegisterTokens();                                                                      // 0x007BD030
     void UpdateCharGenScreenshot();                                                             // 0x007C0190
@@ -240,10 +242,10 @@ class GUIPaperdoll : public SmartData::SmartObject
     // Unmatched helper methods called by matched methods:
     void UpdateCamera(int preset);
     void RefreshPaperCreature(CAppearance *appearance);
-    static void ReadCharFile(void *fileName, CharData *out);
-    void LoadHeadPresetFile(void *structReader, bool flag);
+    static void ReadCharFile(ECBase::ECString *fileName, CharData *out);
+    void LoadHeadPresetFile(Gff4::StructReader *structReader, bool flag);
     void ReadSlidersFromRecipe();                    // 0x00805F20
-    void ApplySliderValues(void *values, bool keep); // 0x00808510
+    void ApplySliderValues(float *values, bool keep); // 0x00808510
 
     // Morph / portrait getters & setters (0x007FDB40 .. 0x0080AD80)
     float GetEyeColor();                                     // 0x007FDB40

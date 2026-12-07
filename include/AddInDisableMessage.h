@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class AddInDisableMessage : public Messages::Message
 {
   public:
@@ -12,7 +13,7 @@ class AddInDisableMessage : public Messages::Message
         contentIndex = other.contentIndex;
     }
     static void *Create();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

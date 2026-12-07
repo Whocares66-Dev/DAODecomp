@@ -134,9 +134,9 @@ void CryptMD5Init(CryptMD5 *context)
 }
 
 // FUNCTION: 0x00450E70
-void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
+void CryptMD5Update(CryptMD5 *ctx, const unsigned char *input, int length)
 {
-    const unsigned char *data = (const unsigned char *)input;
+    const unsigned char *data = input;
     if (length < 0)
     {
         for (length = 0; data[length] != 0; ++length)
@@ -171,10 +171,10 @@ void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
 }
 
 // FUNCTION: 0x00450F20
-void CryptMD5Final(CryptMD5 *ctx, void *output, int length)
+void CryptMD5Final(CryptMD5 *ctx, unsigned char *output, int length)
 {
     unsigned int val = 0;
-    unsigned char *__restrict out = (unsigned char *)output;
+    unsigned char *__restrict out = output;
     int n = ctx->count & 63;
     ((unsigned char *)ctx->buffer)[n++] = 0x80;
     if (n > 56)

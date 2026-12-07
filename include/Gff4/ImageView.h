@@ -10,7 +10,7 @@ class ImageView
 {
   public:
     StructReader *GetRootStructReader(StructReader *out);
-    TemplateView *GetTemplateView(TemplateView *out, unsigned int index);
+    TemplateView *GetTemplateView(TemplateView *out, char * index);
     ImageView()
     {
     }

@@ -6,6 +6,7 @@
 #include "Renderer/SubmissionStage.h"
 #include <string>
 #include "dao_vc8_intrin.h"
+namespace Graphics { class IRenderableNode; }
 namespace Renderer
 {
 class ExclusionDirective
@@ -23,7 +24,7 @@ class SubmissionGroup : public ECBase::ECDynArray<void *>
     SubmissionGroup();
     ~SubmissionGroup();
     bool Classify(void *);
-    bool RemoveObject(void *);
+    bool RemoveObject(Graphics::IRenderableNode *);
     void ClearObjects();
     void Render(void *);
     void *FindClass(const wchar_t *);

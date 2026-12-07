@@ -15,7 +15,7 @@ class ISceneSubManager
     virtual ~ISceneSubManager();
     virtual void PrepareFrame();
     virtual void vf08();
-    virtual void BeginUpdate(void *unused1, void *unused2);
+    virtual void BeginUpdate(Graphics::ISceneInstance *unused1, void *unused2);
     virtual void WaitForUpdate();
     virtual void AddObject(void *object) = 0;
     virtual void vf18(int);

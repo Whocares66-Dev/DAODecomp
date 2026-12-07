@@ -21,6 +21,8 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+class GameModeData;
+class CameraRig;
 class Buf;
 class Conversation;
 class CutscenePlayer;
@@ -51,7 +53,7 @@ class GameModeDialog : public GameMode
     virtual void RegisterClass();                     // override slot 2, 0x0068F2A0
     virtual void RegisterMessageHandlers();           // override slot 3, 0x0068F280
     virtual ~GameModeDialog();                        // override slot 4, 0x0068FA50
-    virtual bool AcceptData(void *data);              // override slot 5, 0x0068FDA0
+    virtual bool AcceptData(GameModeData *data);              // override slot 5, 0x0068FDA0
     virtual void Enter();                             // override slot 6, 0x0068FE40
     virtual void Leave(int arg);                      // override slot 7, 0x006910D0
     virtual void Update(float dt);                    // override slot 8, 0x0068DDD0
@@ -65,7 +67,7 @@ class GameModeDialog : public GameMode
     void AddResponse(int reply_index);                // 0x00690810
     void DeactivateHostiles();                        // 0x0068F6B0
     void EndConversation(Conversation *conversation); // 0x0068F640
-    GameModeDialog(int arg1, void *camera);           // 0x00690E70
+    GameModeDialog(int arg1, CameraRig *camera);           // 0x00690E70
     GameModeDialog(const GameModeDialog &other);      // 0x006918F0
     CCCreature *GetCameraPartner();                         // 0x0068D270
     CCCreature *GetHeroCreature();                          // 0x0068CFA0

@@ -102,13 +102,13 @@ void Renderer::EmitterManager::RemoveObject(void *object)
 }
 
 // FUNCTION: 0x0046E040
-void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
+void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void *unused)
 {
     if (s_updateEnabled)
     {
         contacts.Clear(false);
         Physics::IPhysicsScene *physScene =
-            static_cast<Graphics::ISceneInstance *>(scene)->GetPhysicsScene(0);
+            scene->GetPhysicsScene(0);
         if (physScene)
         {
             physScene->GetFilteredContacts(&contacts);
@@ -117,14 +117,12 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
                 GraphicsStructures::PhysicsSpriteParticle *p = 0;
                 if (contacts[i].ownerA && static_cast<Physics::PhysicsActor *>(contacts[i].ownerA)->GetUnk48() == 6)
                 {
-                    p = static_cast<GraphicsStructures::PhysicsSpriteParticle *>(
-                        static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerA)->GetOwner());
+                    p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerA)->GetOwner();
                 }
                 else if (contacts[i].ownerB &&
                          static_cast<Physics::PhysicsActor *>(contacts[i].ownerB)->GetUnk48() == 6)
                 {
-                    p = static_cast<GraphicsStructures::PhysicsSpriteParticle *>(
-                        static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerB)->GetOwner());
+                    p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerB)->GetOwner();
                 }
                 else
                 {

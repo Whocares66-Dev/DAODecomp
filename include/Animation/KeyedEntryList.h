@@ -1,5 +1,6 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
+namespace Graphics { class IBaseObject; }
 
 class KeyedEntryList
 {
@@ -10,7 +11,7 @@ class KeyedEntryList
     void GetFirstAndLast(void *outFirst, void *outLast);
     void RemoveValue(void *value);
     static bool ReleaseIfListed(void *object);
-    static void *TakeByKey(unsigned key, unsigned *extra);
+    static Graphics::IBaseObject *TakeByKey(unsigned key, unsigned *extra);
     static void Replace(unsigned key, void *object, unsigned extra);
     static KeyedEntryList s_entries;
 

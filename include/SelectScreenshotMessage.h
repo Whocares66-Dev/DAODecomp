@@ -1,5 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
+namespace Messages { struct ClassInfo; }
 class SelectScreenshotMessage : public Messages::Message
 {
   public:
@@ -15,7 +16,7 @@ class SelectScreenshotMessage : public Messages::Message
     }
     static void *Create();
     virtual void *GetName();
-    virtual void *GetType() const;
+    virtual Messages::ClassInfo *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

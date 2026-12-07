@@ -38,11 +38,11 @@ class PartyTactics : public SmartData::SmartObject
     virtual ~PartyTactics();                     // slot 4, 0x007B0CC0 (body 0x007B08D0)
 
     void AddPresetId(int presetId);       // 0x007AF4E0
-    void *GetEntryAt(unsigned int index); // 0x007ADA40
+    PartyTacticEntry *GetEntryAt(unsigned int index); // 0x007ADA40
     int GetPresetId();                    // 0x007ADAB0
     void Load(Gff4::BlockRef *root);      // 0x007AFBF0
     void Save(Gff4::BlockRef *gffStruct); // 0x007ADF40
-    void ReadEntriesFromSave(void *saveBlock,
+    void ReadEntriesFromSave(Gff4::BlockRef *saveBlock,
                              ECBase::ECDynArray<PartyTacticEntry *> *entryVector); // 0x007AF420
     void RefreshAllItems(bool flag);                                               // 0x007AD070
     void SetNumTactics(unsigned count);                                            // 0x007AFB70
@@ -51,7 +51,7 @@ class PartyTactics : public SmartData::SmartObject
     // 0x007AD0D0: the creature's tactics (CCCreature::tactics,
     // SmartData::Attribute<PartyTactics*> at +0xC00, Get()), or 0
     static PartyTactics *Of(unsigned int id);
-    static void *EntryOf(int id, int index); // 0x007ADCF0
+    static PartyTacticEntry *EntryOf(int id, int index); // 0x007ADCF0
     static void CopyEntryValues(ECBase::ECDynArray<PartyTacticEntry *> *dst,
                                 ECBase::ECDynArray<PartyTacticEntry *> *src); // 0x007AE160
     static void DefineSaveStructs(Gff4::Template *builder,
@@ -59,15 +59,15 @@ class PartyTactics : public SmartData::SmartObject
     static bool __cdecl IsCommandValid(unsigned int creature, int target, int conditionBase, unsigned int command,
                                        unsigned int param,
                                        unsigned int item);                                              // 0x007B0040
-    static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase, void *out); // 0x007AED50
-    static bool __cdecl ListBaseConditions(int target, void *out);                                      // 0x007AF570
-    static bool __cdecl ListCommands(unsigned int creature, int target, int conditionBase, void *out);  // 0x007AFE80
+    static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out); // 0x007AED50
+    static bool __cdecl ListBaseConditions(int target, std::vector<unsigned int> *out);                                      // 0x007AF570
+    static bool __cdecl ListCommands(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out);  // 0x007AFE80
     static bool ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                std::vector<unsigned int> *objects); // 0x007AEB50
     static bool __cdecl ListItems(int target,
                                   ECBase::ECDynArray<int> *out); // 0x007AF6C0
     static bool __cdecl ListModalAbilities(unsigned int creature,
-                                           void *out); // 0x007AEF50
+                                           std::vector<unsigned int> *out); // 0x007AEF50
     static bool __cdecl ListTargets(unsigned int creature, std::vector<unsigned int> *ids,
                                     std::vector<unsigned int> *objects); // 0x007B0A80
     void ResizeEntries(ECBase::ECDynArray<PartyTacticEntry *> *entries,

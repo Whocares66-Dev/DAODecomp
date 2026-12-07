@@ -17,9 +17,9 @@ class Texture2D : public TextureInternal
     virtual int GetPool() = 0;   // slot 9
     virtual bool WriteLevel(void *src, int level,
                             int unused); // slot 12, 0x00554800
-    virtual bool ReadRect(int *rect, void *buffer, int level,
+    virtual bool ReadRect(int *rect, char *buffer, int level,
                           int unused); // slot 13, 0x005548C0
-    virtual bool WriteRect(int *rect, void *buffer, int level,
+    virtual bool WriteRect(int *rect, char *buffer, int level,
                            int unused); // slot 14, 0x00554A10
     virtual bool CopyRectFrom(Texture2D *source, int *sourceRect, int *destinationRect, int level,
                               int unused); // slot 15, 0x00554B10
@@ -32,7 +32,7 @@ class Texture2D : public TextureInternal
 
     void GetDynamicData(int level, int *rect, LockedRect *locked); // 0x00554510
 
-    void *systemCopy; // +0x24
+    char *systemCopy; // +0x24
     int lockedSpan;   // +0x28
 };
 } // namespace Graphics

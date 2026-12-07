@@ -2,6 +2,7 @@
 
 #include "EC/Cutscene/Actor.h"
 #include "EC/Cutscene/Curve.h"
+namespace ECBase { class ECString; }
 
 namespace EC
 {
@@ -22,7 +23,7 @@ class Actor::Action
     virtual void OnBind();
     float EvalCurve(int curveIndex, float tLocal);
     void LoadCurves(Gff4::StructReader *gffStruct);
-    float GetGroundDelta(void *placePosition);
+    float GetGroundDelta(ECBase::ECString *placePosition);
     float start, stop;
     unsigned char type, category;
     unsigned short pad0E;

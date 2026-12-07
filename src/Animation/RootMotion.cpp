@@ -45,12 +45,12 @@ RootMotion::RootMotion() : position(0.0f, 0.0f, 0.0f), baseOrientation(0.0f, 0.0
 
 // From src/Animation/0x00A65BD0_RootMotion_Start.cpp
 // FUNCTION: 0x00A65BD0
-void RootMotion::Start(void *clip, void *pos, void *orientation, float rate)
+void RootMotion::Start(AnimClip *clip, void *pos, void *orientation, float rate)
 {
     clipTimeMs = 0;
-    if (clip != 0 && ((AnimClip *)clip)->HasGobAnim())
+    if (clip != 0 && clip->HasGobAnim())
     {
-        this->clip = (AnimClip *)clip;
+        this->clip = clip;
     }
     else
     {

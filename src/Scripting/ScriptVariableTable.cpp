@@ -178,7 +178,7 @@ struct ValueBlock
     };
 };
 
-ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
+ECBase::ECString __cdecl ReadStringAt(unsigned int *base, unsigned int offset);
 
 } // namespace Gff4
 
@@ -192,9 +192,9 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
-bool ScriptVariableTable::SaveStructHasList(void *saveStruct)
+bool ScriptVariableTable::SaveStructHasList(Gff4::BlockRef *saveStruct)
 {
-    return static_cast<Gff4::BlockRef *>(saveStruct)->HasField(Gff4::FieldId::ScriptVarTable);
+    return saveStruct->HasField(Gff4::FieldId::ScriptVarTable);
 }
 
 // From src/Scripting/0x007024A0_ScriptVariableTable_GetSaveLabelForType.cpp
@@ -712,7 +712,7 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalEffect(const ScriptVariableK
 }
 
 // FUNCTION: 0x007032C0
-void *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVariableKey *key)
+CGameEffect *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVariableKey *key)
 {
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 11);
     if (var != 0)
@@ -983,7 +983,7 @@ void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key,
 }
 
 // FUNCTION: 0x00704160
-void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey *key, void *value, int create,
+void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey *key, CGameEffect *value, int create,
                                                          bool flag)
 {
     ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 11, create);
@@ -991,9 +991,9 @@ void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey
     {
         CGameEffect *current = static_cast<CGameEffect *>(var->value);
         if (current == 0)
-            var->value = new CGameEffect(*static_cast<CGameEffect *>(value));
+            var->value = new CGameEffect(*value);
         else
-            current->operator=(*static_cast<CGameEffect *>(value));
+            current->operator=(*value);
         if (flag)
             var->flag = 1;
     }
@@ -1013,7 +1013,7 @@ void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *ke
 }
 
 // FUNCTION: 0x00704240
-void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int create, bool flag)
+void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, int create, bool flag)
 {
     struct
     {
@@ -1042,7 +1042,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
         int success;
     } field;
 
-    if (gff->GetList(variables.list, reinterpret_cast<unsigned int *>(structRef), "VarTable"))
+    if (gff->GetList(variables.list, structRef, "VarTable"))
     {
         for (unsigned index = 0; index < gff->GetListCount(variables.list); ++index)
         {
@@ -1123,7 +1123,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
 
 // From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
 // FUNCTION: 0x007048D0
-void ScriptVariableTable::DefineSaveStruct(void *builder, void *registry)
+void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, void *registry)
 {
     Gff4::Template svi(0x31495653);
     AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
@@ -1150,7 +1150,7 @@ void ScriptVariableTable::DefineSaveStruct(void *builder, void *registry)
     AddFieldInline(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
     g_scriptVarTemplateSVR1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svr);
 
-    AddFieldInline(*(Gff4::Template *)builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
+    AddFieldInline(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
 }
 
 // From src/Scripting/0x00704BA0_ScriptVariableTable_WriteToSaveFixedList.cpp

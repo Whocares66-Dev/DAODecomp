@@ -89,7 +89,7 @@ namespace eastl
 
         void* allocate(size_t n, int flags = 0);
         void* allocate(size_t n, size_t alignment, size_t offset, int flags = 0);
-        void  deallocate(void* p, size_t n);
+        void  deallocate(char * p, size_t n);
 
         const char* get_name() const;
         void        set_name(const char* pName);
@@ -142,7 +142,7 @@ namespace eastl
     /// Implements a default allocfreemethod which uses the default global allocator.
     /// This version supports only default alignment.
     ///
-    inline void* default_allocfreemethod(size_t n, void* pBuffer, void* /*pContext*/)
+    inline void* default_allocfreemethod(size_t n, char * pBuffer, void* /*pContext*/)
     {
         EASTLAllocatorType* const pAllocator = EASTLAllocatorDefault();
 
@@ -294,9 +294,9 @@ namespace eastl
         }
 
 
-        inline void allocator::deallocate(void* p, size_t)
+        inline void allocator::deallocate(char * p, size_t)
         {
-            delete[] (char*)p;
+            delete[] p;
         }
 
 

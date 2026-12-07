@@ -303,7 +303,7 @@ inline __declspec(noinline) Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...
 
 // From src/Messaging/0x00619B50_DoLoginMessage_GetType.cpp
 // FUNCTION: 0x00619B50
-void *DoLoginMessage::GetType() const
+Messages::ClassInfo *DoLoginMessage::GetType() const
 {
     if ((DoLoginMessage::GetType::s_guard & 1) == 0)
     {
@@ -341,7 +341,7 @@ void *DoLoginMessage::GetName()
 
 // From src/Messaging/0x00619C80_DoLogoutMessage_GetType.cpp
 // FUNCTION: 0x00619C80
-void *DoLogoutMessage::GetType() const
+Messages::ClassInfo *DoLogoutMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -380,7 +380,7 @@ void *DoLogoutMessage::GetName()
 
 // From src/Messaging/0x00619DB0_DoCancelLoginMessage_GetType.cpp
 // FUNCTION: 0x00619DB0
-void *DoCancelLoginMessage::GetType() const
+Messages::ClassInfo *DoCancelLoginMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -418,7 +418,7 @@ void *DoCancelLoginMessage::GetName()
 
 // From src/Messaging/0x00619EE0_BeginAccountCreationFlowMessage_GetType.cpp
 // FUNCTION: 0x00619EE0
-void *BeginAccountCreationFlowMessage::GetType() const
+Messages::ClassInfo *BeginAccountCreationFlowMessage::GetType() const
 {
     if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -456,7 +456,7 @@ void *BeginAccountCreationFlowMessage::GetName()
 
 // From src/Messaging/0x0061A010_DoCreateAccountMessage_GetType.cpp
 // FUNCTION: 0x0061A010
-void *DoCreateAccountMessage::GetType() const
+Messages::ClassInfo *DoCreateAccountMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -494,7 +494,7 @@ void *DoCreateAccountMessage::GetName()
 
 // From src/Messaging/0x0061A140_CancelAccountCreationMessage_GetType.cpp
 // FUNCTION: 0x0061A140
-void *CancelAccountCreationMessage::GetType() const
+Messages::ClassInfo *CancelAccountCreationMessage::GetType() const
 {
     if ((CancelAccountCreationMessage::GetType::s_guard & 1) == 0)
     {
@@ -532,7 +532,7 @@ void *CancelAccountCreationMessage::GetName()
 
 // From src/Messaging/0x0061A270_ViewTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A270
-void *ViewTOSMessage::GetType() const
+Messages::ClassInfo *ViewTOSMessage::GetType() const
 {
     if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -570,7 +570,7 @@ void *ViewTOSMessage::GetName()
 
 // From src/Messaging/0x0061A3A0_CancelTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A3A0
-void *CancelTOSMessage::GetType() const
+Messages::ClassInfo *CancelTOSMessage::GetType() const
 {
     if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -608,7 +608,7 @@ void *CancelTOSMessage::GetName()
 
 // From src/Messaging/0x0061A4D0_AcceptTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A4D0
-void *AcceptTOSMessage::GetType() const
+Messages::ClassInfo *AcceptTOSMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -646,7 +646,7 @@ void *AcceptTOSMessage::GetName()
 
 // From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
-void *UpdateCountrySelectionMessage::GetType() const
+Messages::ClassInfo *UpdateCountrySelectionMessage::GetType() const
 {
     if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
     {
@@ -690,7 +690,7 @@ void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A730
-void *UpdateLanguageSelectionMessage::GetType() const
+Messages::ClassInfo *UpdateLanguageSelectionMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -734,7 +734,7 @@ void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860
-void *ErrorResultMessage::GetType() const
+Messages::ClassInfo *ErrorResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -779,7 +779,7 @@ void *ErrorResultMessage::GetName()
 
 // From src/Messaging/0x0061A9C0_HandleOptionChangesMessage_GetType.cpp
 // FUNCTION: 0x0061A9C0
-void *HandleOptionChangesMessage::GetType() const
+Messages::ClassInfo *HandleOptionChangesMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -817,7 +817,7 @@ void *HandleOptionChangesMessage::GetName()
 
 // From src/Messaging/0x0061AAF0_SetForwardingIdMessage_GetType.cpp
 // FUNCTION: 0x0061AAF0
-void *SetForwardingIdMessage::GetType() const
+Messages::ClassInfo *SetForwardingIdMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -1085,23 +1085,23 @@ bool GUI::GUILogin::StoreAccountCreationDetails()
 }
 
 // FUNCTION: 0x0061B760
-void GUI::GUILogin::SetTOSText(void *text)
+void GUI::GUILogin::SetTOSText(char *text)
 {
-    int len = GUTF8Util::GetLength((const char *)text, -1);
+    int len = GUTF8Util::GetLength(text, -1);
     ECBase::ECString s;
     s.resize(len);
-    GUTF8Util::DecodeString((wchar_t *)s.c_str(), (const char *)text, -1);
+    GUTF8Util::DecodeString((wchar_t *)s.c_str(), text, -1);
     s230.Set(s);
     b278.Set(true);
 }
 
 // FUNCTION: 0x0061BD50
-GUIISOEntry::GUIISOEntry(void *isoCode, void *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
+GUIISOEntry::GUIISOEntry(ECBase::ECString *isoCode, ECBase::ECString *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
 {
     AddNamedMember(L"ISOCode", &name);
     AddNamedMember(L"Name", &m80);
-    name.Set(*static_cast<const ECBase::ECString *>(isoCode));
-    m80.Set(*static_cast<const ECBase::ECString *>(displayName));
+    name.Set(*isoCode);
+    m80.Set(*displayName);
 }
 
 // FUNCTION: 0x0061BF10

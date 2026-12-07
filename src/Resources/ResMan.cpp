@@ -11,6 +11,8 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan.h"
 #include "Math/VectorUA4f.h"
+namespace Multithreading { class Task; }
+class Resource;
 
 namespace ECBase
 {
@@ -111,7 +113,7 @@ bool ECResMan::ResMan::Unlock()
 
 // From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
 // FUNCTION: 0x004C5400
-ECResMan::RIMLoadTask::RIMLoadTask(void *source, int a, int b) : Multithreading::Task(5)
+ECResMan::RIMLoadTask::RIMLoadTask(void *source, Multithreading::Task * a, int b) : Multithreading::Task(5)
 {
     this->source = source;
     this->a = a;
@@ -120,16 +122,16 @@ ECResMan::RIMLoadTask::RIMLoadTask(void *source, int a, int b) : Multithreading:
 
 // From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
 // FUNCTION: 0x004C5430
-ECResMan::DeleteSourceTask::DeleteSourceTask(void *source) : Multithreading::Task(7)
+ECResMan::DeleteSourceTask::DeleteSourceTask(Multithreading::Task *source) : Multithreading::Task(7)
 {
     unk18 = source;
 }
 
 // From src/Resources/0x004C5450_ECResMan_ResMan_ReleaseResource.cpp
 // FUNCTION: 0x004C5450
-void ECResMan::ResMan::ReleaseResource(void *resource)
+void ECResMan::ResMan::ReleaseResource(Resource *resource)
 {
-    Resource *r = (Resource *)resource;
+    Resource *r = resource;
     if (r)
     {
         ResourceSource *src = r->source;
@@ -171,7 +173,7 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, void *type, void *loaded,
+bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
                                  ECBase::ECString *filter)
 {
     // The virtual call forwards the stack slot, and the override reads its low
@@ -196,7 +198,7 @@ bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, void *type
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
                         result =
-                            source->ListNames(static_cast<NameList *>(names), static_cast<ECBase::ECString *>(type),
+                            source->ListNames(static_cast<NameList *>(names), type,
                                               (unsigned char)(size_t)loaded, matchName.argument);
                     }
                     if (matchName.match == true)
@@ -322,9 +324,9 @@ template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<
 }
 
 // FUNCTION: 0x004C5C80
-Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, void *arg3, bool wait)
+Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3, bool wait)
 {
-    void *loadArg = arg3;
+    Multithreading::Task *loadArg = arg3;
     ECBase::ECList<ResourceSource *>::Cursor cursor;
     Resource *resource = 0;
     ECBase::ECString lowered;
@@ -347,7 +349,7 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
             {
                 if (!source->closed)
                 {
-                    resource = static_cast<Resource *>(source->Find(&lowered));
+                    resource = source->Find(&lowered);
                     if (resource)
                     {
                         resource->AddReference();
@@ -409,11 +411,11 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
 
 // From src/Resources/0x004C5FA0_ECResMan_ResMan_GetRimLoadState.cpp
 // FUNCTION: 0x004C5FA0
-int ECResMan::ResMan::GetRimLoadState(void *name)
+int ECResMan::ResMan::GetRimLoadState(ECBase::ECString *name)
 {
     int result = 0;
     ECBase::ECString key;
-    ((ECBase::ECString *)name)->ToLowerAscii(key);
+    name->ToLowerAscii(key);
     if (rimMutex.Lock(-1) == true)
     {
         StringMap<RimEntry, ECBase::ECString>::Cursor r = rimMap.Find(key);
@@ -433,11 +435,11 @@ int ECResMan::ResMan::GetRimLoadState(void *name)
 
 // From src/Resources/0x004C6090_ECResMan_ResMan_GetRimSize.cpp
 // FUNCTION: 0x004C6090
-int ECResMan::ResMan::GetRimSize(void *name, bool zeroIfMissing)
+int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
 {
     int result = zeroIfMissing ? 0 : -1;
     ECBase::ECString lower;
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
@@ -451,10 +453,10 @@ int ECResMan::ResMan::GetRimSize(void *name, bool zeroIfMissing)
 
 // From src/Resources/0x004C6180_ECResMan_ResMan_SetRimState.cpp
 // FUNCTION: 0x004C6180
-void ECResMan::ResMan::SetRimState(void *name, int state)
+void ECResMan::ResMan::SetRimState(ECBase::ECString *name, int state)
 {
     ECBase::ECString lower;
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
@@ -472,11 +474,11 @@ void ECResMan::ResMan::SetRimState(void *name, int state)
 
 // From src/Resources/0x004C6270_ECResMan_ResMan_IsRimRegistered.cpp
 // FUNCTION: 0x004C6270
-bool ECResMan::ResMan::IsRimRegistered(void *name)
+bool ECResMan::ResMan::IsRimRegistered(ECBase::ECString *name)
 {
     bool found = false;
     ECBase::ECString lower;
-    ECBase::ECString *s = (ECBase::ECString *)name;
+    ECBase::ECString *s = name;
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
@@ -995,7 +997,7 @@ template __forceinline RimTable::value_type &RimTable::iterator::operator*() con
 template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
 
 // FUNCTION: 0x004C8190
-bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)
+bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int b)
 {
     volatile bool ok = false;
     RIMSource *rim = static_cast<RIMSource *>(source);
@@ -1081,7 +1083,7 @@ int ECResMan::RIMLoadTask::Execute(float)
 
 // From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
 // FUNCTION: 0x004C8550
-bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void *b, int offsetOverride, int c, int d)
+bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, void *b, int offsetOverride, int c, int d)
 {
     bool result = false;
     ECBase::ECString lower;

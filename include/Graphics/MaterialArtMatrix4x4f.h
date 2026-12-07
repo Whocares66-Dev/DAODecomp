@@ -15,7 +15,7 @@ class MaterialArtMatrix4x4f : public MaterialArtParameter
     virtual int GetType();
     virtual void SetDefault(ECBase::ECString *text);
     virtual bool Validate();
-    virtual void *GetValuePointer();
+    virtual float *GetValuePointer();
     float matrix[16]; // +0x10
     char pad50[0x10];
 };

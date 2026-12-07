@@ -1,5 +1,6 @@
 #pragma once
 #include "ECBase/ECString.h"
+struct HWND__;
 
 namespace Eclipse
 {
@@ -11,7 +12,7 @@ class IPlatform
     virtual bool IsWindowActive();
     virtual bool CreateMainWindow();
     virtual bool DestroyMainWindow();
-    virtual void *vf10(); // slot 4: the main window handle (HWND;
+    virtual HWND__ *vf10(); // slot 4: the main window handle (HWND;
                           // CTlkTable::CreateGlobal passes it to SetWindowTextW)
     virtual void CreateSplashScreen();
     virtual bool PumpSplashScreenMessages();

@@ -38,7 +38,7 @@ class GUISystem : public IGUISystem
     virtual SmartData::SmartObject *Clone();                            // slot 1
     virtual void RegisterClass();                                       // slot 2
     virtual void RegisterMessageHandlers();                             // slot 3
-    virtual bool Initialize(void *arg);                                 // slot 5
+    virtual bool Initialize(ECBase::ECString *arg);                                 // slot 5
     virtual bool vf18();                                                // slot 6
     virtual bool Shutdown();                                            // slot 7
     virtual void Update(float a, float b, bool paused);                 // slot 8
@@ -49,14 +49,14 @@ class GUISystem : public IGUISystem
     virtual void HideScreen(const ECBase::ECString &name);              // slot 19
     virtual void CacheScene(unsigned int id);                           // slot 20
     virtual void UncacheScene(unsigned int id);                         // slot 21
-    virtual void DisplayStatusMessage(void *text, unsigned int colour); // slot 23
+    virtual void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour); // slot 23
     virtual GUI::GUIScene *Scene(int key);                              // slot 24
     virtual void SetCursor(ECBase::ECString *name);                     // slot 68
     virtual void SetDefaultCursorName(const ECBase::ECString &name);    // slot 69
     virtual bool MouseOverInterface();                                  // slot 71
     virtual GraphicsStructures::SelectionBox *GetSelectionBox();                                      // slot 72
     virtual void PlayGUISound(int row, const ECBase::ECString &column); // slot 73
-    virtual void PlaySound(void *eventName);                            // slot 74
+    virtual void PlaySound(ECBase::ECString *eventName);                            // slot 74
     virtual void PlayOutroByName(const ECBase::ECString &name);     // slot 81 (0x00523C70: the argument goes unchanged
                                                                     // to SceneIdByName (slot 12, const ECString&))
     virtual void vf148();                                           // slot 82

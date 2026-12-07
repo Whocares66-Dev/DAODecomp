@@ -52,7 +52,7 @@ class IGUISystem : public SmartData::SmartObject
     {
     } // slot 4, 0x00401E20 (inline: GUISystem's destructor
       // 0x00524880 has its body in place)
-    virtual bool Initialize(void *arg)
+    virtual bool Initialize(ECBase::ECString *arg)
     {
         return false;
     } // slot 5
@@ -119,7 +119,7 @@ class IGUISystem : public SmartData::SmartObject
     virtual void InvokeOnScene(int sceneId, ECBase::ECString *function, ECBase::ECString *argument)
     {
     } // slot 22
-    virtual void DisplayStatusMessage(void *text, unsigned int colour)
+    virtual void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)
     {
     } // slot 23
     virtual GUI::GUIScene *Scene(int key)
@@ -265,7 +265,7 @@ class IGUISystem : public SmartData::SmartObject
     virtual void SetDefaultCursorName(const ECBase::ECString &name)
     {
     } // slot 69
-    virtual bool ShowAchievementUnlocked(void *a, void *b, void *icon, float d)
+    virtual bool ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon, float d)
     {
         return false;
     } // slot 70
@@ -284,7 +284,7 @@ class IGUISystem : public SmartData::SmartObject
     virtual void PlayGUISound(int row, const ECBase::ECString &column)
     {
     }
-    virtual void PlaySound(void *eventName)
+    virtual void PlaySound(ECBase::ECString *eventName)
     {
     } // slot 74
     virtual void vf12C()
@@ -296,14 +296,14 @@ class IGUISystem : public SmartData::SmartObject
     virtual void OnGameModeChanged()
     {
     } // slot 77
-    virtual void PrintMovieHierarchy(void *movieName)
+    virtual void PrintMovieHierarchy(ECBase::ECString *movieName)
     {
     } // slot 78
-    virtual bool IsMovieOnStage(const void *movieName, const void *name)
+    virtual bool IsMovieOnStage(const ECBase::ECString *movieName, const ECBase::ECString *name)
     {
         return false;
     } // slot 79
-    virtual void CallFunctionOnMovie(void *name, void *a, void *b)
+    virtual void CallFunctionOnMovie(ECBase::ECString *name, ECBase::ECString *a, ECBase::ECString *b)
     {
     } // slot 80
 };

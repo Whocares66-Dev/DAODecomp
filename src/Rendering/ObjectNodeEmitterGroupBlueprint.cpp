@@ -7,6 +7,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include <new>
+namespace GraphicsStructures { class ObjectNode; }
 
 // FUNCTION: 0x005B3260
 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ObjectNodeEmitterGroupBlueprint()
@@ -38,20 +39,20 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::GetMemoryFootprint(int
 }
 
 // FUNCTION: 0x005B3380
-void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(void *memory, void *a, void *b)
+void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(void *memory, GraphicsStructures::Object *a, GraphicsStructures::ObjectNodeBlueprint *b)
 {
     return new (memory)
-        ObjectNodeEmitterGroup((GraphicsStructures::Object *)(a), (GraphicsStructures::ObjectNodeBlueprint *)(b));
+        ObjectNodeEmitterGroup((a), (b));
 }
 
 // FUNCTION: 0x005B3400
-void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(void *a1, void *groupNode)
+void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(void *a1, GraphicsStructures::ObjectNode *groupNode)
 {
-    GraphicsStructures::ObjectNode *node = (GraphicsStructures::ObjectNode *)groupNode;
+    GraphicsStructures::ObjectNode *node = groupNode;
     unsigned int count = node->GetChildCount();
     for (unsigned int index = 0; index < count; ++index)
     {
-        GraphicsStructures::ObjectNode *child = static_cast<GraphicsStructures::ObjectNode *>(node->GetChild(index));
+        GraphicsStructures::ObjectNode *child = node->GetChild(index);
         Graphics::IRenderableNode *n = child->vf2C();
         if (n != 0 && ((n->GetKind() & 6) != 0 || (n->GetKind() & 7) != 0 || (n->GetKind() & 0x13) != 0 ||
                        (n->GetKind() & 0x14) != 0))
