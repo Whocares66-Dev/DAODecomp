@@ -1576,7 +1576,7 @@ int CCArea::ApplyEffectsAfterLoad()
     memcpy(&local.ref, (char *)this + 0x80, 0x41);
     ECBase::ECString name(((ResRef *)&local.ref)->ToCString());
     ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
-    ((CGameObject *)this)->vf64();
+    vf64();
     return 1;
 }
 
