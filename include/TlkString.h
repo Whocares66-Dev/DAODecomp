@@ -1,12 +1,20 @@
 #pragma once
 // TlkString: the talk-table string an attribute holds
 // (SmartData::Attribute<TlkString>, 0x34 bytes: the attribute's 0xC then the
-// string). It is a LocString (sizeof 0x28) with nothing of its own.
+// string). It adds no data to LocString (sizeof 0x28).
 #include "LocString.h"
 #include "SmartData/Attribute.h"
+
+namespace Gff4
+{
+class Block;
+}
+
 class TlkString : public LocString
 {
   public:
+    static LocString ReadFromStruct(Gff4::Block *reader, unsigned int offset); // 0x0062ED60
+
     __forceinline TlkString() : LocString()
     {
     }
