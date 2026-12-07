@@ -225,7 +225,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         local350 = *Math::Matrix4x4f::Multiply(&local290, (Math::Matrix4x4f *)renderContext, &local310);
         break;
     case 0x13:
-        local350 = *(Math::Matrix4x4f *)renderContext->GetCurrentShaderParam();
+        local350 = *static_cast<Math::Matrix4x4f *>(renderContext->GetCurrentShaderParam());
         break;
     default:
         return false;
@@ -338,7 +338,7 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContex
         break;
     case 0x13: {
         Renderer::RenderContext *rc = renderContext;
-        Renderer::FBFloat32Resource *res = (Renderer::FBFloat32Resource *)rc->GetCurrentShaderParam();
+        Renderer::FBFloat32Resource *res = static_cast<Renderer::FBFloat32Resource *>(rc->GetCurrentShaderParam());
         value = res->GetValue();
         break;
     }
@@ -357,16 +357,16 @@ bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *rende
     switch (usageId)
     {
     case 0x10: {
-        char *rc = (char *)renderContext;
-        *(int *)&v.x = *(int *)(rc + 0xd0);
-        *(int *)&v.y = *(int *)(rc + 0xd4);
-        *(int *)&v.z = *(int *)(rc + 0xd8);
-        *(int *)&v.w = *(int *)(rc + 0xdc);
+        const int *rc = reinterpret_cast<const int *>(&renderContext->externalColor);
+        *(int *)&v.x = rc[0];
+        *(int *)&v.y = rc[1];
+        *(int *)&v.z = rc[2];
+        *(int *)&v.w = rc[3];
         break;
     }
     case 0x13: {
         Renderer::RenderContext *rc = renderContext;
-        int *sp = (int *)rc->GetCurrentShaderParam();
+        int *sp = static_cast<int *>(rc->GetCurrentShaderParam());
         *(int *)&v.x = sp[0];
         *(int *)&v.y = sp[1];
         *(int *)&v.z = sp[2];
@@ -464,7 +464,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         *outSize = 0x90;
         return true;
     case 0x14: {
-        void *pvVar3 = (void *)renderContext->GetCurrentShaderParam();
+        void *pvVar3 = renderContext->GetCurrentShaderParam();
         *outData = pvVar3;
         return true;
     }
@@ -519,7 +519,7 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         pvVar1 = &static_cast<Renderer::ShadowMaps::Partition *>(pvVar1)->shadowTarget->textureHandle;
         break;
     case 0x14:
-        pvVar1 = (void *)renderContext->GetCurrentShaderParam();
+        pvVar1 = renderContext->GetCurrentShaderParam();
         break;
     case 0x31:
         pvVar1 = Renderer::GetPreallocatedResource(1);
@@ -564,11 +564,11 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
     switch (usageId)
     {
     case 0x28:
-        pfVar2 = (Math::Vector4f *)renderContext->GetCameraPosition();
+        pfVar2 = renderContext->GetCameraPosition();
         v = *pfVar2;
         break;
     case 0x13:
-        pfVar2 = (Math::Vector4f *)renderContext->GetCurrentShaderParam();
+        pfVar2 = static_cast<Math::Vector4f *>(renderContext->GetCurrentShaderParam());
         v = *pfVar2;
         break;
     case 0x30:
