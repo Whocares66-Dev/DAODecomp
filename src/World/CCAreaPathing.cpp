@@ -233,9 +233,9 @@ static inline float Magnitude(const Math::Vector4f &v)
 // not count).
 // FUNCTION: 0x0073D780
 bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
-                                       int testPushAside, unsigned int *outBlockerId, int testWalkTarget)
+                                       int testPushAside, void *outBlockerId, int testWalkTarget)
 {
-    unsigned int *blocker = outBlockerId;
+    unsigned int *blocker = static_cast<unsigned int *>(outBlockerId);
     const double epsilon = 0.0000009999999974752427;
     if (!(x1 + epsilon < x0) && x1 - epsilon <= x0 && !(y0 > y1 + epsilon) && y0 >= y1 - epsilon)
         return true;

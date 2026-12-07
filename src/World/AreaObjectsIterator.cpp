@@ -178,7 +178,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
             pt[0] = sx;
             pt[1] = sy;
             Math::Vector4f r;
-            return EclipseGame::Get()->GetClientRect(&r)->ContainsPointWithMargin(pt, marginX, marginY);
+            return ((Rect *)EclipseGame::Get()->GetClientRect(&r))->ContainsPointWithMargin(pt, marginX, marginY);
         }
     }
     return 0;
@@ -226,11 +226,11 @@ int TargetIterator::StepSortedTarget(int step)
 {
     ECBase::ECDynArray<CCObject *> cands(0);
     CollectCandidates(&cands);
-    void **last = (void **)cands.RawLast();
-    if ((void **)cands.RawFirst() > last)
+    CCObject **last = cands.RawLast();
+    if (cands.RawFirst() > last)
         _invalid_parameter_noinfo();
-    void **first = (void **)cands.RawFirst();
-    if (first > (void **)cands.RawLast())
+    CCObject **first = cands.RawFirst();
+    if (first > cands.RawLast())
         _invalid_parameter_noinfo();
     std::_Sort(first, last, last - first, AreaObjectsIterator::LessByScreenX);
     if (!cands.empty())

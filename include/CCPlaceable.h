@@ -71,7 +71,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                               int c);                                  // slot 50, 0x0074D030
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord); // slot 51, 0x0074D200
     virtual void PlayImpactSound(int weaponMaterial,
-                                 int eventId); // slot 54, 0x0074C110
+                                 Math::Vector4f *position); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
