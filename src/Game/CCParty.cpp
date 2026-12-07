@@ -574,7 +574,7 @@ int CCParty::EnsurePlotManager()
 }
 
 // FUNCTION: 0x0062EC60
-bool CCParty::HandleMessage_ToggleRunWalkMessage(void *message)
+bool CCParty::HandleMessage(const ToggleRunWalkMessage &message)
 {
     this->runWalk = (this->runWalk == false);
     return true;
@@ -761,21 +761,21 @@ void *FocusCameraOnObject::GetName()
 
 // From src/Game/0x0062F1F0_CCParty_HandleMessage_ToggleHoldPartyMessage.cpp
 // FUNCTION: 0x0062F1F0
-bool CCParty::HandleMessage_ToggleHoldPartyMessage(void *message)
+bool CCParty::HandleMessage(const ToggleHoldPartyMessage &message)
 {
     holdPositions.Set(!holdPositions.Get());
     return true;
 }
 
 // FUNCTION: 0x0062F220
-bool CCParty::HandleMessage_HideAlertMessage(HideAlertMessage *message)
+bool CCParty::HandleMessage(const HideAlertMessage &message)
 {
-    this->notifications.RemoveByType(message->alertType);
+    this->notifications.RemoveByType(message.alertType);
     return true;
 }
 
 // FUNCTION: 0x0062F240
-bool CCParty::HandleMessage_HideUberAlertMessage(void *msg)
+bool CCParty::HandleMessage(const HideUberAlertMessage &msg)
 {
     notifications.HideUberAlert();
     return true;
@@ -1357,38 +1357,6 @@ PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(Loc
     AddNamedMember(L"Desc", &desc);
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>
-    ToggleHoldPartyHandler;
-
-template <> inline ToggleHoldPartyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleHoldPartyMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>
-    HideAlertHandler;
-
-template <> inline HideAlertHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_HideAlertMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
-    HideUberAlertHandler;
-
-template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_HideUberAlertMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>
-    ToggleRunWalkHandler;
-
-template <> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleRunWalkMessage);
-}
-
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
 
 // FUNCTION: 0x00630810
@@ -1427,100 +1395,6 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
         return block->ReadTlkStringAt(blockOffset + GetBlockRefFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
-}
-
-// FUNCTION: 0x00630920
-void CCParty::RegisterHandler_ToggleHoldPartyMessage()
-{
-    ToggleHoldPartyHandler *h;
-    void *mem = ::operator new(sizeof(ToggleHoldPartyHandler));
-    if (mem != 0)
-    {
-        h = new (mem) ToggleHoldPartyHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(ToggleHoldPartyMessage::GetType::s_guard & 1))
-    {
-        ToggleHoldPartyMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleHoldPartyMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006309A0
-void CCParty::RegisterHandler_HideAlertMessage()
-{
-    HideAlertHandler *h;
-    void *mem = ::operator new(sizeof(HideAlertHandler));
-    if (mem != 0)
-    {
-        h = new (mem) HideAlertHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(HideAlertMessage::GetType::s_guard & 1))
-    {
-        HideAlertMessage::GetType::s_guard |= 1;
-        HideAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideAlertMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00630A00
-void CCParty::RegisterHandler_HideUberAlertMessage()
-{
-    HideUberAlertHandler *h;
-    void *mem = ::operator new(sizeof(HideUberAlertHandler));
-    if (mem != 0)
-    {
-        h = new (mem) HideUberAlertHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(HideUberAlertMessage::GetType::s_guard & 1))
-    {
-        HideUberAlertMessage::GetType::s_guard |= 1;
-        HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideUberAlertMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00630A60
-void CCParty::RegisterHandler_ToggleRunWalkMessage()
-{
-    ToggleRunWalkHandler *h;
-    void *mem = ::operator new(sizeof(ToggleRunWalkHandler));
-    if (mem != 0)
-    {
-        h = new (mem) ToggleRunWalkHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(ToggleRunWalkMessage::GetType::s_guard & 1))
-    {
-        ToggleRunWalkMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00630AE0
@@ -3290,13 +3164,13 @@ bool CCParty::CycleSelection(int step)
 }
 
 // FUNCTION: 0x00636E20
-bool CCParty::HandleMessage_SelectNextCharacterMessage(int message)
+bool CCParty::HandleMessage(const SelectNextCharacterMessage &message)
 {
     return CycleSelection(1);
 }
 
 // FUNCTION: 0x00636E30
-bool CCParty::HandleMessage_SelectPreviousCharacterMessage(void *message)
+bool CCParty::HandleMessage(const SelectPreviousCharacterMessage &message)
 {
     return CycleSelection(-1);
 }
@@ -3310,7 +3184,7 @@ static __forceinline float Distance2DSq(const Math::Vector4f &a, const Math::Vec
 }
 
 // FUNCTION: 0x00636E40
-bool CCParty::HandleMessage_ToggleFullPartySelectMessage(void *message)
+bool CCParty::HandleMessage(const ToggleFullPartySelectMessage &message)
 {
     int count = 0;
     unsigned int i = 0;
@@ -3342,7 +3216,7 @@ bool CCParty::HandleMessage_ToggleFullPartySelectMessage(void *message)
 }
 
 // FUNCTION: 0x00636F50
-bool CCParty::HandleMessage_ApplyPartyPickerChangesMessage(void *message)
+bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
 {
     CCModule *mod = g_clientExoApp->GetModule();
     unsigned int a3 = mod->CGameObject_data.Get();
@@ -4174,147 +4048,9 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
     }
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>
-    SelectNextCharacterHandler;
-
-template <> inline SelectNextCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectNextCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage,
-                                                        &CCParty::HandleMessage>
-    SelectPreviousCharacterHandler;
-
-template <> inline SelectPreviousCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPreviousCharacterMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>
-    ToggleFullPartySelectHandler;
-
-template <> inline ToggleFullPartySelectHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ToggleFullPartySelectMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ApplyPartyPickerChangesMessage,
-                                                        &CCParty::HandleMessage>
-    ApplyPartyPickerChangesHandler;
-
-template <> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_ApplyPartyPickerChangesMessage);
-}
-
 // FUNCTION: 0x00639530 MessageFactoryRegistry::RegisterText<HideAlertMessage>
 
 // FUNCTION: 0x006395F0 MessageFactoryRegistry::RegisterText<HideUberAlertMessage>
-
-// FUNCTION: 0x006396B0
-void CCParty::RegisterHandler_SelectNextCharacterMessage()
-{
-    SelectNextCharacterHandler *h;
-    void *mem = ::operator new(sizeof(SelectNextCharacterHandler));
-    if (mem != 0)
-    {
-        h = new (mem) SelectNextCharacterHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectNextCharacterMessage::GetType::s_guard & 1))
-    {
-        SelectNextCharacterMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00639730
-void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
-{
-    SelectPreviousCharacterHandler *h;
-    void *mem = ::operator new(0x10);
-    if (mem != 0)
-    {
-        h = new (mem) SelectPreviousCharacterHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectPreviousCharacterMessage::GetType::s_guard & 1))
-    {
-        SelectPreviousCharacterMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006397B0
-void CCParty::RegisterHandler_ToggleFullPartySelectMessage()
-{
-    ToggleFullPartySelectHandler *h;
-    void *mem = ::operator new(sizeof(ToggleFullPartySelectHandler));
-    if (mem != 0)
-    {
-        h = new (mem) ToggleFullPartySelectHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(ToggleFullPartySelectMessage::GetType::s_guard & 1))
-    {
-        ToggleFullPartySelectMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleFullPartySelectMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00639830
-void CCParty::RegisterHandler_ApplyPartyPickerChangesMessage()
-{
-    ApplyPartyPickerChangesHandler *h;
-    void *mem = ::operator new(sizeof(ApplyPartyPickerChangesHandler));
-    if (mem != 0)
-    {
-        h = new (mem) ApplyPartyPickerChangesHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(ApplyPartyPickerChangesMessage::GetType::s_guard & 1))
-    {
-        ApplyPartyPickerChangesMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ApplyPartyPickerChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ApplyPartyPickerChangesMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x006398B0
 CCParty::CCParty(const CCParty &)
@@ -4418,19 +4154,19 @@ template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
 // FUNCTION: 0x00639F90
-bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
+bool CCParty::HandleMessage(const SelectCharacterMessage &message)
 {
-    this->Select(message->characterId, false);
+    this->Select(message.characterId, false);
     return true;
 }
 
 // FUNCTION: 0x00639FB0
-bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
+bool CCParty::HandleMessage(const SelectPartyMemberIndexMessage &msg)
 {
-    unsigned short index = msg->partyMemberIndex;
+    unsigned short index = msg.partyMemberIndex;
     ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
     if (index < array->InlineSize())
-        Select((*array)[index], msg->toggleSelection);
+        Select((*array)[index], msg.toggleSelection);
     return true;
 }
 
@@ -4492,79 +4228,6 @@ int CCParty::AddToPool(unsigned int id, int state)
 CCParty *CCParty::Clone()
 {
     return new CCParty(*this);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>
-    SelectCharacterHandler;
-
-template <> inline SelectCharacterHandler::MemberFunctionMessageHandler();
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>
-    SelectPartyMemberIndexHandler;
-
-template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler();
-
-// FUNCTION: 0x0063A2B0
-void CCParty::RegisterHandler_SelectCharacterMessage()
-{
-    SelectCharacterHandler *h;
-    void *mem = ::operator new(sizeof(SelectCharacterHandler));
-    if (mem != 0)
-    {
-        h = new (mem) SelectCharacterHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectCharacterMessage::GetType::s_guard & 1))
-    {
-        SelectCharacterMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectCharacterMessage::s_classInfo, h);
-}
-
-// The compiler emits this covariant return adjuster for MessageReceiver::Clone.
-// FUNCTION: 0x0063A330
-void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
-{
-    SelectPartyMemberIndexHandler *h;
-    void *mem = ::operator new(sizeof(SelectPartyMemberIndexHandler));
-    if (mem != 0)
-    {
-        h = new (mem) SelectPartyMemberIndexHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(SelectPartyMemberIndexMessage::GetType::s_guard & 1))
-    {
-        SelectPartyMemberIndexMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
-}
-
-template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
-}
-
-template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
 }
 
 // FUNCTION: 0x0063A3B0 CCParty::Clone
@@ -4677,28 +4340,38 @@ CCParty::CCParty(int playerId, unsigned int objectId)
 }
 
 // FUNCTION: 0x0063B830
+// FUNCTION: 0x00630920 MessageRegistry::RegisterHandler<CCParty,ToggleHoldPartyMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x006309A0 MessageRegistry::RegisterHandler<CCParty,HideAlertMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00630A00 MessageRegistry::RegisterHandler<CCParty,HideUberAlertMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00630A60 MessageRegistry::RegisterHandler<CCParty,ToggleRunWalkMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x006396B0 MessageRegistry::RegisterHandler<CCParty,SelectNextCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00639730 MessageRegistry::RegisterHandler<CCParty,SelectPreviousCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x006397B0 MessageRegistry::RegisterHandler<CCParty,ToggleFullPartySelectMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00639830 MessageRegistry::RegisterHandler<CCParty,ApplyPartyPickerChangesMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x0063A2B0 MessageRegistry::RegisterHandler<CCParty,SelectCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x0063A330 MessageRegistry::RegisterHandler<CCParty,SelectPartyMemberIndexMessage,{CCParty::HandleMessage,0}>
+
 void CCParty::RegisterMessageHandlers()
 {
-    CCParty *self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_SelectCharacterMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberIndexMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleFullPartySelectMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleHoldPartyMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_HideAlertMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_HideUberAlertMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_ApplyPartyPickerChangesMessage();
-    self = (CCParty *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleRunWalkMessage();
+    MessageRegistry::Get()->RegisterHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, ApplyPartyPickerChangesMessage, &CCParty::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
 }
 
 static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)

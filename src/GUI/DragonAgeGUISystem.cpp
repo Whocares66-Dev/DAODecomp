@@ -280,22 +280,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SetFullScreenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    FullScreenHandler;
-
-template <> inline FullScreenHandler::MemberFunctionMessageHandler()
-{
-}
-
-__forceinline FullScreenHandler *ConstructHandler(
-    FullScreenHandler *h, bool (GUI::DragonAgeGUISystem::*callback)(const SetFullScreenGUIMessage &))
-{
-    h->FullScreenHandler::MemberFunctionMessageHandler();
-    h->SetHandlerFn(callback);
-    return h;
-}
-
 template __declspec(noinline) bool std::vector<int>::empty() const;
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
@@ -3599,835 +3583,12 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, 
 }
 
 } // namespace GUI
-// From
-// src/GUI/0x0060CB10_GUI_DragonAgeGUISystem_RegisterHandler_SetFullScreenGUIMessage.cpp
-// FUNCTION: 0x0060CB10
-void GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SetFullScreenGUIMessage,
-                                                            &GUI::DragonAgeGUISystem::HandleMessage>
-        Handler;
-    void *memory = ::operator new(sizeof(Handler));
-    Handler *h;
-    if (memory)
-    {
-        h = ConstructHandler(static_cast<Handler *>(memory), &GUI::DragonAgeGUISystem::HandleMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        SetFullScreenGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetFullScreenGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060CBC0_GUI_DragonAgeGUISystem_RegisterHandler_ToggleMainInterfaceMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, ToggleMainInterfaceMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060CBC0;
-
-template <> inline Handler_0x0060CBC0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const ToggleMainInterfaceMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060CBC0
-void GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage()
-{
-    Handler_0x0060CBC0 *h = new Handler_0x0060CBC0;
-    if ((ToggleMainInterfaceMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleMainInterfaceMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleMainInterfaceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleMainInterfaceMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060CC70_GUI_DragonAgeGUISystem_RegisterHandler_HideFullScreenGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, HideFullScreenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060CC70;
-
-template <> inline Handler_0x0060CC70::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const HideFullScreenGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060CC70
-void GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage()
-{
-    Handler_0x0060CC70 *h = new Handler_0x0060CC70;
-    if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        HideFullScreenGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideFullScreenGUIMessage::s_classInfo, h);
-}
 
 // From
 // src/GUI/0x0060CD20_GUI_DragonAgeGUISystem_RegisterHandler_DisplayContextMenuMessage.cpp
-// Retain the receiver inheritance needed here alongside the overload catalogue.
-
-typedef bool (GUI::DragonAgeGUISystem::*HandlerFn)(const DisplayContextMenuMessage &);
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, DisplayContextMenuMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    ContextMenuHandler;
-
-__forceinline void InitializeHandler(ContextMenuHandler *p, HandlerFn fp)
-{
-    p->ContextMenuHandler::MemberFunctionMessageHandler();
-    p->SetHandlerFn(fp);
-}
-
-__forceinline void InitDisplayContextMenuType()
-{
-    if ((DisplayContextMenuMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayContextMenuMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisplayContextMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-}
-
-// FUNCTION: 0x0060CD20
-void GUI::DragonAgeGUISystem::RegisterHandler_DisplayContextMenuMessage()
-{
-    void *storage = ::operator new(sizeof(ContextMenuHandler));
-    ContextMenuHandler *h;
-    if (storage)
-    {
-        InitializeHandler((ContextMenuHandler *)storage, &GUI::DragonAgeGUISystem::HandleMessage);
-        h = (ContextMenuHandler *)storage;
-    }
-    else
-    {
-        h = 0;
-    }
-    InitDisplayContextMenuType();
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayContextMenuMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060CDD0_GUI_DragonAgeGUISystem_RegisterHandler_HideContextMenuMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, HideContextMenuMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060CDD0;
-
-template <> inline Handler_0x0060CDD0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const HideContextMenuMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060CDD0
-void GUI::DragonAgeGUISystem::RegisterHandler_HideContextMenuMessage()
-{
-    Handler_0x0060CDD0 *h = new Handler_0x0060CDD0;
-    if ((HideContextMenuMessage::GetType::s_guard & 1) == 0)
-    {
-        HideContextMenuMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideContextMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideContextMenuMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060CE80_GUI_DragonAgeGUISystem_RegisterHandler_ShowInventoryGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowInventoryGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060CE80;
-
-template <> inline Handler_0x0060CE80::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ShowInventoryGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060CE80
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowInventoryGUIMessage()
-{
-    Handler_0x0060CE80 *h = new Handler_0x0060CE80;
-    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowInventoryGUIMessage::GetType::s_guard |= 1;
-        ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ShowInventoryGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060CF10_GUI_DragonAgeGUISystem_RegisterHandler_HideInventoryGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideInventoryGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060CF10;
-
-template <> inline Handler_0x0060CF10::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::HideInventoryGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060CF10
-void GUI::DragonAgeGUISystem::RegisterHandler_HideInventoryGUIMessage()
-{
-    Handler_0x0060CF10 *h = new Handler_0x0060CF10;
-    if ((GUI::HideInventoryGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideInventoryGUIMessage::GetType::s_guard |= 1;
-        GUI::HideInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::HideInventoryGUIMessage::s_classInfo, h);
-}
-
-namespace Messages
-{
-namespace Private
-{
-template <>
-inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowJournalGUIMessage,
-                                    &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler()
-{
-    bool (GUI::DragonAgeGUISystem::*fn)(const GUI::ShowJournalGUIMessage &) = &GUI::DragonAgeGUISystem::HandleMessage;
-    SetHandlerFn(fn);
-}
-
-} // namespace Private
-} // namespace Messages
-// FUNCTION: 0x0060CFA0
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowJournalGUIMessage()
-{
-    MessageRegistry *reg = (MessageRegistry *)this;
-    typedef Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem, ShowJournalGUIMessage,
-                                                            &DragonAgeGUISystem::HandleMessage>
-        Handler;
-    Handler *h = new Handler;
-    reg->Register(
-        StaticClassInfo(),
-        static_cast<Messages::ClassInfo *>(static_cast<ShowJournalGUIMessage *>(0)->ShowJournalGUIMessage::GetType()),
-        h);
-}
-
-namespace Messages
-{
-namespace Private
-{
-template <>
-inline MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideJournalGUIMessage,
-                                    &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler()
-{
-    bool (GUI::DragonAgeGUISystem::*fn)(const GUI::HideJournalGUIMessage &) = &GUI::DragonAgeGUISystem::HandleMessage;
-    SetHandlerFn(fn);
-}
-
-} // namespace Private
-} // namespace Messages
-// FUNCTION: 0x0060D030
-void GUI::DragonAgeGUISystem::RegisterHandler_HideJournalGUIMessage()
-{
-    MessageRegistry *reg = (MessageRegistry *)this;
-    typedef Messages::Private::MemberFunctionMessageHandler<DragonAgeGUISystem, HideJournalGUIMessage,
-                                                            &DragonAgeGUISystem::HandleMessage>
-        Handler;
-    Handler *h = new Handler;
-    reg->Register(
-        StaticClassInfo(),
-        static_cast<Messages::ClassInfo *>(static_cast<HideJournalGUIMessage *>(0)->HideJournalGUIMessage::GetType()),
-        h);
-}
-
-// From
-// src/GUI/0x0060D0C0_GUI_DragonAgeGUISystem_RegisterHandler_ShowCharGenGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowCharGenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D0C0;
-
-template <> inline Handler_0x0060D0C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ShowCharGenGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D0C0
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowCharGenGUIMessage()
-{
-    Handler_0x0060D0C0 *h = new Handler_0x0060D0C0;
-    if ((GUI::ShowCharGenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowCharGenGUIMessage::GetType::s_guard |= 1;
-        GUI::ShowCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::ShowCharGenGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D150_GUI_DragonAgeGUISystem_RegisterHandler_HideCharGenGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideCharGenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D150;
-
-template <> inline Handler_0x0060D150::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
-}
-
-// FUNCTION: 0x0060D150
-void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage()
-{
-    Handler_0x0060D150 *h = new Handler_0x0060D150();
-    if ((GUI::HideCharGenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::HideCharGenGUIMessage::GetType::s_guard |= 1;
-        GUI::HideCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::HideCharGenGUIMessage::s_classInfo, h);
-}
 
 // From
 // src/GUI/0x0060D1E0_GUI_DragonAgeGUISystem_RegisterHandler_ShowCraftingGUIMessage.cpp
-// The observer and registry headers describe different legacy vector
-// interfaces. The handler header supplies callback interfaces rather than
-// receiver layouts.
-
-template <>
-inline Messages::Private::MemberFunctionMessageHandler<
-    GUI::DragonAgeGUISystem, ShowCraftingGUIMessage,
-    &GUI::DragonAgeGUISystem::HandleMessage>::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const ShowCraftingGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D1E0
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, ShowCraftingGUIMessage,
-                                                            &GUI::DragonAgeGUISystem::HandleMessage>
-        Handler;
-    Handler *h = new Handler;
-    if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowCraftingGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowCraftingGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D290_GUI_DragonAgeGUISystem_RegisterHandler_HideCraftingGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, HideCraftingGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D290;
-
-template <> inline Handler_0x0060D290::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const HideCraftingGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D290
-void GUI::DragonAgeGUISystem::RegisterHandler_HideCraftingGUIMessage()
-{
-    Handler_0x0060D290 *h = new Handler_0x0060D290();
-    if ((HideCraftingGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        HideCraftingGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideCraftingGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D340_GUI_DragonAgeGUISystem_RegisterHandler_ShowContainerGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowContainerGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D340;
-
-template <> inline Handler_0x0060D340::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ShowContainerGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D340
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage()
-{
-    Handler_0x0060D340 *h = new Handler_0x0060D340;
-    if ((GUI::ShowContainerGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::ShowContainerGUIMessage::GetType::s_guard |= 1;
-        GUI::ShowContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::ShowContainerGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D3D0_GUI_DragonAgeGUISystem_RegisterHandler_HideContainerGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::HideContainerGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D3D0;
-
-template <> inline Handler_0x0060D3D0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::HideContainerGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D3D0
-void GUI::DragonAgeGUISystem::RegisterHandler_HideContainerGUIMessage()
-{
-    Handler_0x0060D3D0 *h = new Handler_0x0060D3D0;
-    if ((HideContainerGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        HideContainerGUIMessage::GetType::s_guard |= 1;
-        HideContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideContainerGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D460_GUI_DragonAgeGUISystem_RegisterHandler_UpdateFloatyLayerStageSizeMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::UpdateFloatyLayerStageSizeMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D460;
-
-template <> inline Handler_0x0060D460::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::UpdateFloatyLayerStageSizeMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D460
-void GUI::DragonAgeGUISystem::RegisterHandler_UpdateFloatyLayerStageSizeMessage()
-{
-    Handler_0x0060D460 *h = new Handler_0x0060D460;
-    if ((GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard |= 1;
-        GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D4F0_GUI_DragonAgeGUISystem_RegisterHandler_GoToQuestMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToQuestMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D4F0;
-
-namespace Messages
-{
-namespace Private
-{
-template <> __forceinline Handler_0x0060D4F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
-}
-
-} // namespace Private
-} // namespace Messages
-// FUNCTION: 0x0060D4F0
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
-{
-    void *storage = ::operator new(0x10);
-    Handler_0x0060D4F0 *h = storage ? new (storage) Handler_0x0060D4F0 : 0;
-    if ((GoToQuestMessage::GetType::s_guard & 1) == 0)
-    {
-        GoToQuestMessage::GetType::s_guard |= 1;
-        GoToQuestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GoToQuestMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D580_GUI_DragonAgeGUISystem_RegisterHandler_GoToCodexMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToCodexMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D580;
-
-template <> inline Handler_0x0060D580::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToCodexMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D580
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToCodexMessage()
-{
-    Handler_0x0060D580 *h = new Handler_0x0060D580;
-    if ((GUI::GoToCodexMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToCodexMessage::GetType::s_guard |= 1;
-        GUI::GoToCodexMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToCodexMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D610_GUI_DragonAgeGUISystem_RegisterHandler_GoToJournalPRCTabMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToJournalPRCTabMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D610;
-
-template <> inline Handler_0x0060D610::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
-}
-
-// FUNCTION: 0x0060D610
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage()
-{
-    Handler_0x0060D610 *h = new Handler_0x0060D610();
-    if ((GUI::GoToJournalPRCTabMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToJournalPRCTabMessage::GetType::s_guard |= 1;
-        GUI::GoToJournalPRCTabMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToJournalPRCTabMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D6A0_GUI_DragonAgeGUISystem_RegisterHandler_GoToItemMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToItemMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D6A0;
-
-template <> inline Handler_0x0060D6A0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToItemMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D6A0
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToItemMessage()
-{
-    Handler_0x0060D6A0 *h = new Handler_0x0060D6A0();
-    if ((GUI::GoToItemMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToItemMessage::GetType::s_guard = GUI::GoToItemMessage::GetType::s_guard | 1;
-        GUI::GoToItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToItemMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D730_GUI_DragonAgeGUISystem_RegisterHandler_GoToLevelUpMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToLevelUpMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D730;
-
-template <> inline Handler_0x0060D730::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToLevelUpMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D730
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
-{
-    Handler_0x0060D730 *h = new Handler_0x0060D730();
-    if ((GUI::GoToLevelUpMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
-        GUI::GoToLevelUpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToLevelUpMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D7C0_GUI_DragonAgeGUISystem_RegisterHandler_GoToGuiWithFollowerMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToGuiWithFollowerMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D7C0;
-
-template <> inline Handler_0x0060D7C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToGuiWithFollowerMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D7C0
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToGuiWithFollowerMessage()
-{
-    Handler_0x0060D7C0 *h = new Handler_0x0060D7C0;
-    if ((GUI::GoToGuiWithFollowerMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToGuiWithFollowerMessage::GetType::s_guard |= 1;
-        GUI::GoToGuiWithFollowerMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToGuiWithFollowerMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D850_GUI_DragonAgeGUISystem_RegisterHandler_GoToStoreMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToStoreMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D850;
-
-template <> inline Handler_0x0060D850::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToStoreMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D850
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToStoreMessage()
-{
-    Handler_0x0060D850 *h = new Handler_0x0060D850;
-    if ((GoToStoreMessage::GetType::s_guard & 1) == 0)
-    {
-        GoToStoreMessage::GetType::s_guard |= 1;
-        GoToStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToStoreMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D8E0_GUI_DragonAgeGUISystem_RegisterHandler_GoToForumsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToForumsMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D8E0;
-
-template <> inline Handler_0x0060D8E0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToForumsMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D8E0
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToForumsMessage()
-{
-    Handler_0x0060D8E0 *h = new Handler_0x0060D8E0;
-    if ((GUI::GoToForumsMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToForumsMessage::GetType::s_guard |= 1;
-        GUI::GoToForumsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToForumsMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060D970_GUI_DragonAgeGUISystem_RegisterHandler_GoToOnlineProfileMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToOnlineProfileMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060D970;
-
-template <> inline Handler_0x0060D970::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToOnlineProfileMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060D970
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToOnlineProfileMessage()
-{
-    Handler_0x0060D970 *h = new Handler_0x0060D970;
-    if ((GUI::GoToOnlineProfileMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::GoToOnlineProfileMessage::GetType::s_guard |= 1;
-        GUI::GoToOnlineProfileMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToOnlineProfileMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060DA00_GUI_DragonAgeGUISystem_RegisterHandler_GoToForgotPasswordMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::GoToForgotPasswordMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DA00;
-
-template <> inline Handler_0x0060DA00::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::GoToForgotPasswordMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DA00
-void GUI::DragonAgeGUISystem::RegisterHandler_GoToForgotPasswordMessage()
-{
-    Handler_0x0060DA00 *h = new Handler_0x0060DA00;
-    if ((GoToForgotPasswordMessage::GetType::s_guard & 1) == 0)
-    {
-        GoToForgotPasswordMessage::GetType::s_guard = GoToForgotPasswordMessage::GetType::s_guard | 1;
-        GoToForgotPasswordMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GoToForgotPasswordMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060DA90_GUI_DragonAgeGUISystem_RegisterHandler_ShowDialogBoxMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowDialogBoxMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DA90;
-
-template <> inline Handler_0x0060DA90::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ShowDialogBoxMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DA90
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowDialogBoxMessage()
-{
-    Handler_0x0060DA90 *h = new Handler_0x0060DA90;
-    if ((ShowDialogBoxMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowDialogBoxMessage::GetType::s_guard |= 1;
-        ShowDialogBoxMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowDialogBoxMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060DB20_GUI_DragonAgeGUISystem_RegisterHandler_ShowItemSplitDialogMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ShowItemSplitDialogMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DB20;
-
-template <> inline Handler_0x0060DB20::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ShowItemSplitDialogMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DB20
-void GUI::DragonAgeGUISystem::RegisterHandler_ShowItemSplitDialogMessage()
-{
-    Handler_0x0060DB20 *h = new Handler_0x0060DB20;
-    if ((ShowItemSplitDialogMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowItemSplitDialogMessage::GetType::s_guard |= 1;
-        ShowItemSplitDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ShowItemSplitDialogMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060DBB0_GUI_DragonAgeGUISystem_RegisterHandler_SetSoundSetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SetSoundSetMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DBB0;
-
-template <> inline Handler_0x0060DBB0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const SetSoundSetMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DBB0
-void GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage()
-{
-    Handler_0x0060DBB0 *h = new Handler_0x0060DBB0;
-    if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
-    {
-        SetSoundSetMessage::GetType::s_guard = SetSoundSetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetSoundSetMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060DC60_GUI_DragonAgeGUISystem_RegisterHandler_TestSoundSetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::TestSoundSetMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DC60;
-
-template <> inline Handler_0x0060DC60::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::TestSoundSetMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DC60
-void GUI::DragonAgeGUISystem::RegisterHandler_TestSoundSetMessage()
-{
-    Handler_0x0060DC60 *h = new Handler_0x0060DC60;
-    if ((GUI::TestSoundSetMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::TestSoundSetMessage::GetType::s_guard |= 1;
-        GUI::TestSoundSetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::TestSoundSetMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::ForceInventoryRefreshMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060DCF0;
-
-template <> inline Handler_0x0060DCF0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::ForceInventoryRefreshMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060DCF0
-void GUI::DragonAgeGUISystem::RegisterHandler_ForceInventoryRefreshMessage()
-{
-    Handler_0x0060DCF0 *p = (Handler_0x0060DCF0 *)::operator new(0x10);
-    Handler_0x0060DCF0 *h;
-    if (p != 0)
-    {
-        p->Handler_0x0060DCF0::MemberFunctionMessageHandler();
-        h = p;
-    }
-    else
-    {
-        h = 0;
-    }
-    MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(StaticClassInfo(),
-                  static_cast<Messages::ClassInfo *>(
-                      static_cast<ForceInventoryRefreshMessage *>(0)->ForceInventoryRefreshMessage::GetType()),
-                  h);
-}
 
 // From src/GUI/0x0060DD80_GUI_DragData_DragData.cpp
 // FUNCTION: 0x0060DD80
@@ -4619,33 +3780,6 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::InvokeCallbackMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F130;
-
-template <> inline Handler_0x0060F130::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::InvokeCallbackMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060F130
-void GUI::DragonAgeGUISystem::RegisterHandler_InvokeCallbackMessage()
-{
-    Handler_0x0060F130 *h = new Handler_0x0060F130;
-    if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::InvokeCallbackMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUI::InvokeCallbackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::InvokeCallbackMessage::s_classInfo, h);
-}
-
 static __forceinline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
     if (arr.InlineSize() != 0)
@@ -4801,167 +3935,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     return true;
 }
 
-// From
-// src/GUI/0x0060F6E0_GUI_DragonAgeGUISystem_RegisterHandler_PopGUIScreenMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, PopGUIScreenMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F6E0;
-
-template <> inline Handler_0x0060F6E0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const PopGUIScreenMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060F6E0
-void GUI::DragonAgeGUISystem::RegisterHandler_PopGUIScreenMessage()
-{
-    Handler_0x0060F6E0 *h = new Handler_0x0060F6E0;
-    if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PopGUIScreenMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PopGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PopGUIScreenMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060F790_GUI_DragonAgeGUISystem_RegisterHandler_ToggleFullScreenGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, ToggleFullScreenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F790;
-
-template <> inline Handler_0x0060F790::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const ToggleFullScreenGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060F790
-void GUI::DragonAgeGUISystem::RegisterHandler_ToggleFullScreenGUIMessage()
-{
-    Handler_0x0060F790 *h = new Handler_0x0060F790;
-    if ((ToggleFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleFullScreenGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleFullScreenGUIMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060F840_GUI_DragonAgeGUISystem_RegisterHandler_SelectNextCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SelectNextCharacterMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F840;
-
-template <> inline Handler_0x0060F840::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const SelectNextCharacterMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060F840
-void GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage()
-{
-    Handler_0x0060F840 *h = new Handler_0x0060F840;
-    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextCharacterMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060F8F0_GUI_DragonAgeGUISystem_RegisterHandler_SelectPreviousCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, SelectPreviousCharacterMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F8F0;
-
-template <> inline Handler_0x0060F8F0::MemberFunctionMessageHandler()
-{
-}
-
-__forceinline Handler_0x0060F8F0 *ConstructPreviousCharHandler(
-    Handler_0x0060F8F0 *h, bool (GUI::DragonAgeGUISystem::*callback)(const SelectPreviousCharacterMessage &))
-{
-    h->Handler_0x0060F8F0::MemberFunctionMessageHandler();
-    h->SetHandlerFn(callback);
-    return h;
-}
-
-// FUNCTION: 0x0060F8F0
-void GUI::DragonAgeGUISystem::RegisterHandler_SelectPreviousCharacterMessage()
-{
-    void *memory = ::operator new(sizeof(Handler_0x0060F8F0));
-    Handler_0x0060F8F0 *h;
-    if (memory)
-    {
-        h = ConstructPreviousCharHandler(static_cast<Handler_0x0060F8F0 *>(memory),
-                                         &GUI::DragonAgeGUISystem::HandleMessage);
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousCharacterMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::StartDraggingMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060F9A0;
-
-template <> inline Handler_0x0060F9A0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
-}
-
-// FUNCTION: 0x0060F9A0
-void GUI::DragonAgeGUISystem::RegisterHandler_StartDraggingMessage()
-{
-    Handler_0x0060F9A0 *h = new Handler_0x0060F9A0();
-    ((GUI::StartDraggingMessage *)0)->GUI::StartDraggingMessage::GetType();
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::StartDraggingMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060FA30_GUI_DragonAgeGUISystem_RegisterHandler_StopDraggingMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::StopDraggingMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060FA30;
-
-template <> inline Handler_0x0060FA30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::StopDraggingMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
 __forceinline void *StopDraggingType()
 {
     typedef struct GUI::StopDraggingMessage::GetType TypeGuard;
@@ -4971,14 +3944,6 @@ __forceinline void *StopDraggingType()
         GUI::StopDraggingMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &GUI::StopDraggingMessage::s_classInfo;
-}
-
-// FUNCTION: 0x0060FA30
-void GUI::DragonAgeGUISystem::RegisterHandler_StopDraggingMessage()
-{
-    Handler_0x0060FA30 *h = new Handler_0x0060FA30();
-    StopDraggingType();
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &StopDraggingMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x0060FAC0_GUI_DragonAgeGUISystem_HideAndUnstack.cpp
@@ -5089,57 +4054,6 @@ template <class T> bool PointerArrayMemberIteratorImpl<T>::IsValid()
 // FUNCTION: 0x0060FD50 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x0060FD70 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x0060FDA0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >::GetValue
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, HideGUIScreenMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060FEA0;
-
-template <> inline Handler_0x0060FEA0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const HideGUIScreenMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060FEA0
-void GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage()
-{
-    Handler_0x0060FEA0 *h = new Handler_0x0060FEA0;
-    if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        HideGUIScreenMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideGUIScreenMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x0060FF50_GUI_DragonAgeGUISystem_RegisterHandler_DialogBoxClosedMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, GUI::DialogBoxClosedMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x0060FF50;
-
-template <> inline Handler_0x0060FF50::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const GUI::DialogBoxClosedMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// FUNCTION: 0x0060FF50
-void GUI::DragonAgeGUISystem::RegisterHandler_DialogBoxClosedMessage()
-{
-    Handler_0x0060FF50 *h = new Handler_0x0060FF50;
-    if ((DialogBoxClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        DialogBoxClosedMessage::GetType::s_guard |= 1;
-        DialogBoxClosedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DialogBoxClosedMessage::s_classInfo, h);
-}
 
 // From
 // src/GUI/0x00610660_GUI_DragonAgeGUISystem_DragonAgeGUISystem_constGUI_DragonAgeGUISystem.cpp
@@ -5491,53 +4405,6 @@ GUI::DragonAgeGUISystem::~DragonAgeGUISystem()
     }
 }
 
-// From
-// src/GUI/0x00613820_GUI_DragonAgeGUISystem_RegisterHandler_DisplayLastFullScreenGUIMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, DisplayLastFullScreenGUIMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x00613820;
-
-template <> inline Handler_0x00613820::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const DisplayLastFullScreenGUIMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// From
-// src/GUI/0x006138D0_GUI_DragonAgeGUISystem_RegisterHandler_CycleFullScreenGUIRightMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, CycleFullScreenGUIRightMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x006138D0;
-
-template <> inline Handler_0x006138D0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const CycleFullScreenGUIRightMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// From
-// src/GUI/0x00613980_GUI_DragonAgeGUISystem_RegisterHandler_CycleFullScreenGUILeftMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, CycleFullScreenGUILeftMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x00613980;
-
-template <> inline Handler_0x00613980::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (GUI::DragonAgeGUISystem::*)(const CycleFullScreenGUILeftMessage &)>(
-        &GUI::DragonAgeGUISystem::HandleMessage));
-}
-
-// From
-// src/GUI/0x00611600_GUI_DragonAgeGUISystem_RegisterHandler_PushGUIScreenMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem, PushGUIScreenMessage,
-                                                        &GUI::DragonAgeGUISystem::HandleMessage>
-    Handler_0x00611600;
-
-template <> inline Handler_0x00611600::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::DragonAgeGUISystem::HandleMessage);
-}
-
 // From src/GUI/0x00610CE0_GUI_DragonAgeGUISystem_ShowAndPushScene.cpp
 // FUNCTION: 0x00610CE0
 void GUI::DragonAgeGUISystem::ShowAndPushScene(int sceneId)
@@ -5646,33 +4513,6 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
     timer = 0;
 }
 
-// FUNCTION: 0x00611600
-void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
-{
-    Handler_0x00611600 *raw = (Handler_0x00611600 *)::operator new(0x10);
-    Handler_0x00611600 *h;
-    if (raw)
-    {
-        raw->Handler_0x00611600::MemberFunctionMessageHandler();
-        h = raw;
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PushGUIScreenMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PushGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PushGUIScreenMessage::s_classInfo, h);
-}
-
 // From src/GUI/0x006116B0_GUI_DragonAgeGUISystem_Clone.cpp
 // FUNCTION: 0x006116B0
 SmartData::SmartObject *GUI::DragonAgeGUISystem::Clone()
@@ -5777,58 +4617,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUIRightMessa
 // FUNCTION: 0x006135E0 MessageFactoryRegistry::RegisterText<GUI::StopDraggingMessage>
 // FUNCTION: 0x006136A0 MessageFactoryRegistry::RegisterText<GUI::DialogBoxClosedMessage>
 // FUNCTION: 0x00613760 MessageFactoryRegistry::RegisterText<GUI::ForceInventoryRefreshMessage>
-
-// FUNCTION: 0x00613820
-void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
-{
-    Handler_0x00613820 *h = new Handler_0x00613820;
-    if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayLastFullScreenGUIMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisplayLastFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayLastFullScreenGUIMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006138D0
-void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
-{
-    Handler_0x006138D0 *h = new Handler_0x006138D0;
-    if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
-    {
-        CycleFullScreenGUIRightMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &CycleFullScreenGUIRightMessage::s_classInfo,
-                                                        h);
-}
-
-// FUNCTION: 0x00613980
-void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
-{
-    Handler_0x00613980 *h = new Handler_0x00613980;
-    if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
-    {
-        CycleFullScreenGUILeftMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CycleFullScreenGUILeftMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CycleFullScreenGUILeftMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x00613A30
 Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
@@ -6024,97 +4812,216 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
 }
 
 // From src/GUI/0x00616780_GUI_DragonAgeGUISystem_RegisterMessageHandlers.cpp
+// This message's class info is linked by its own inline GetType (a guarded local static), not by the shared helper.
+template <> inline void LinkMessageClassInfo<GUI::StartDraggingMessage>()
+{
+    ((GUI::StartDraggingMessage *)0)->GUI::StartDraggingMessage::GetType();
+}
+
 // FUNCTION: 0x00616780
+// FUNCTION: 0x0060CB10 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SetFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CBC0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ToggleMainInterfaceMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CC70 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,HideFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CD20 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,DisplayContextMenuMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CDD0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,HideContextMenuMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CE80 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ShowInventoryGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CF10 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::HideInventoryGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060CFA0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ShowJournalGUIMessage,{DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D030 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,HideJournalGUIMessage,{DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D0C0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ShowCharGenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D150 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::HideCharGenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D1E0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ShowCraftingGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D290 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,HideCraftingGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D340 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ShowContainerGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D3D0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::HideContainerGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D460 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::UpdateFloatyLayerStageSizeMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D4F0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToQuestMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D580 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToCodexMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D610 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToJournalPRCTabMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D6A0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToItemMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D730 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToLevelUpMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D7C0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToGuiWithFollowerMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D850 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToStoreMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D8E0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToForumsMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060D970 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToOnlineProfileMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DA00 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::GoToForgotPasswordMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DA90 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ShowDialogBoxMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DB20 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ShowItemSplitDialogMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DBB0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SetSoundSetMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DC60 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::TestSoundSetMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060DCF0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::ForceInventoryRefreshMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F130 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::InvokeCallbackMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F6E0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,PopGUIScreenMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F790 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ToggleFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F840 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SelectNextCharacterMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F8F0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SelectPreviousCharacterMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060F9A0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::StartDraggingMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060FA30 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::StopDraggingMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060FEA0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,HideGUIScreenMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x0060FF50 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,GUI::DialogBoxClosedMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x00611600 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,PushGUIScreenMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x00613820 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,DisplayLastFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x006138D0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,CycleFullScreenGUIRightMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x00613980 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,CycleFullScreenGUILeftMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
+
 void GUI::DragonAgeGUISystem::RegisterMessageHandlers()
 {
-    DragonAgeGUISystem *self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_InvokeCallbackMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideGUIScreenMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_PopGUIScreenMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_PushGUIScreenMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_SetFullScreenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleMainInterfaceMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideFullScreenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleFullScreenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_DisplayLastFullScreenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_CycleFullScreenGUIRightMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_CycleFullScreenGUILeftMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_DisplayContextMenuMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideContextMenuMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowInventoryGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideInventoryGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowJournalGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideJournalGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowCharGenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideCharGenGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowCraftingGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideCraftingGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowContainerGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_HideContainerGUIMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_UpdateFloatyLayerStageSizeMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToQuestMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToCodexMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToJournalPRCTabMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToItemMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToLevelUpMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToGuiWithFollowerMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToStoreMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToForumsMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToOnlineProfileMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_GoToForgotPasswordMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowDialogBoxMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ShowItemSplitDialogMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_SetSoundSetMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_TestSoundSetMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_StartDraggingMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_StopDraggingMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_DialogBoxClosedMessage();
-    self = (DragonAgeGUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_ForceInventoryRefreshMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::InvokeCallbackMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, HideGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, PopGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, PushGUIScreenMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, SetFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, ToggleMainInterfaceMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, HideFullScreenGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, ToggleFullScreenGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, DisplayLastFullScreenGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, CycleFullScreenGUIRightMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, CycleFullScreenGUILeftMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, DisplayContextMenuMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, HideContextMenuMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ShowInventoryGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::HideInventoryGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, ShowJournalGUIMessage, &DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, HideJournalGUIMessage, &DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ShowCharGenGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::HideCharGenGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, ShowCraftingGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, HideCraftingGUIMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ShowContainerGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::HideContainerGUIMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::UpdateFloatyLayerStageSizeMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToQuestMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToCodexMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToJournalPRCTabMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToItemMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToLevelUpMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToGuiWithFollowerMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToStoreMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToForumsMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToOnlineProfileMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::GoToForgotPasswordMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ShowDialogBoxMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ShowItemSplitDialogMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, SelectNextCharacterMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, SelectPreviousCharacterMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, SetSoundSetMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::TestSoundSetMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::StartDraggingMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::StopDraggingMessage, &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::DialogBoxClosedMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::DragonAgeGUISystem, GUI::ForceInventoryRefreshMessage,
+                          &GUI::DragonAgeGUISystem::HandleMessage>();
 }
 
 // From src/GUI/0x00616990_GUI_DragonAgeGUISystem_RegisterClass.cpp
