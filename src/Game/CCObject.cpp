@@ -3214,6 +3214,12 @@ static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Obj
     return reinterpret_cast<Graphics::IBaseObject *>(obj);
 }
 
+// The model lists hold each model's IBaseObject pointer under the Object* element type.
+static __forceinline GraphicsStructures::Object *AsModelListEntry(Graphics::IBaseObject *model)
+{
+    return reinterpret_cast<GraphicsStructures::Object *>(model);
+}
+
 // FUNCTION: 0x0069A110 CCObject::SetMouseOver
 
 // FUNCTION: 0x0069A130 CCObject::RunEventScript
@@ -3403,7 +3409,7 @@ void CCObject::ApplyShownInRoomFlag()
             AnimBase *anim = holder->GetAnimation();
             if (anim != 0)
             {
-                models.push_back(reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel));
+                models.push_back(AsModelListEntry(anim->modelLods->currentModel));
             }
         }
     }
@@ -3429,7 +3435,7 @@ void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *out
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
+        GraphicsStructures::Object *model = AsModelListEntry(CCObject::GetCurrentModel());
         outVector->push_back(model);
     }
 }
