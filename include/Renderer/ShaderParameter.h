@@ -33,7 +33,7 @@ class ShaderParameter
     // The string and screenshot save arguments are passed by value.
     ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13, bool a14,
                     int a15); // 0x005279D0, ret 0x40
-    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, bool a14,
+    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, ECFileAccess::ImageTextInfo *a13, bool a14,
                     int a15); // 0x005279D0, ret 0x40
 
     static inline void CopyCrop(Graphics::Rect &dst, const Graphics::Rect &src)
