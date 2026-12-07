@@ -465,7 +465,7 @@ FixedArray<int> *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRendera
         int id = renderable->lightSubsetId;
         if (l != 0 && id != -1)
         {
-            return l->subsets + id * 2;
+            return l->subsets + id;
         }
     }
     return 0;
@@ -591,8 +591,8 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     {
         if (!owner->GetWorldBoundingSphere(&c, &r))
         {
-            float *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
-            ((Math::Vector4f *)&c.x)->NormalizedW(src);
+            void *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
+            ((Math::Vector4f *)&c.x)->NormalizedW((float *)src);
         }
     }
     else
@@ -859,7 +859,7 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 
 
 // FUNCTION: 0x00463E40
-void Renderer::LightList::ChooseFor(Math::Vector4f *centre, float radius, void *groupStorage, bool layoutChanged,
+void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
                                     bool requireOwnerFlag, int room, int otherRoom, unsigned mask, FixedArray<int> *subsetStorage)
 {
     LightGroup *group = static_cast<LightGroup *>(groupStorage);
@@ -891,7 +891,7 @@ void Renderer::LightList::ChooseFor(Math::Vector4f *centre, float radius, void *
                 continue;
             }
         }
-        light->Score(centre, radius, room, otherRoom);
+        light->Score(static_cast<const Math::Vector4f *>(centre), radius, room, otherRoom);
     }
 
     unsigned chosenCount = 0;

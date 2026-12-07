@@ -32,6 +32,10 @@ namespace Graphics
 {
 class Batch;
 }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 namespace GraphicsStructures
 {
 class Object;

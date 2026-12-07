@@ -77,7 +77,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::PixelShader *CreatePixelShaderFromBytecode(void *bytecode);          // 0x00A21FA0
     virtual Graphics::VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                  const ECBase::ECString &c); // 0x00A21FD0
-    virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(unsigned long *bytecode);          // 0x00A21FC0
+    virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(void *bytecode);          // 0x00A21FC0
     virtual void DestroyShader(Graphics::Shader *shader);                                                // 0x00A22550
     virtual void SetPixelShader(Graphics::Shader *shader);                                               // 0x00A22F80
     virtual void SetVertexShader(Graphics::Shader *shader);                                              // 0x00A22FF0

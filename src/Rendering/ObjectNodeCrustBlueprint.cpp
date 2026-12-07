@@ -95,7 +95,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
 // FUNCTION: 0x005B3180
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(void **cursor, void *a2,
                                                                                               Object *owner,
-                                                                                              Object *target, void *a5,
+                                                                                              Object *target, ObjectBlueprint *a5,
                                                                                               Graphics::GraphicsDriver *a6)
 {
     ObjectNodeCrust *node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
@@ -107,7 +107,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     for (unsigned i = 0; i < childCount; ++i)
     {
         ObjectNode *child =
-            children[i]->Instantiate((char **)cursor, a2, owner, target, (ObjectBlueprint *)a5, a6);
+            children[i]->Instantiate((char **)cursor, a2, owner, target, a5, a6);
         if (child)
         {
             node->AddChild(child);
