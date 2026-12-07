@@ -467,5 +467,5 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 // FUNCTION: 0x00694180
 SmartData::SmartObject *TutorialControl::Clone()
 {
-    return (SmartData::SmartObject *)(new TutorialControl(*this));
+    return new TutorialControl(*this);
 }
