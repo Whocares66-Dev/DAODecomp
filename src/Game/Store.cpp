@@ -429,8 +429,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     }
     else
     {
-        CResRef defaultRef;
-        defaultRef.FromCString("");
+        CResRef defaultRef("");
         CResRef templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &result, defaultRef);
         if (result != 0)
         {

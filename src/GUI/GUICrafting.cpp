@@ -218,7 +218,8 @@ GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
 
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(&CResRef(name), attr74.GetValueAddress(), attr9C.GetValueAddress(), &description, &abilityId);
+    CResRef resource(name);
+    ItemTemplate::ReadDisplay(&resource, attr74.GetValueAddress(), attr9C.GetValueAddress(), &description, &abilityId);
 }
 
 // FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
@@ -403,7 +404,8 @@ GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *pro
     AddNamedMember(L"ProductAbilityID", &a16C);
     AddNamedMember(L"HaveAllIngredients", &a17C);
 
-    ItemTemplate::ReadDisplay(&CResRef(*static_cast<const ECBase::ECString *>(product)), aF4.GetValueAddress(),
+    CResRef resource(*static_cast<const ECBase::ECString *>(product));
+    ItemTemplate::ReadDisplay(&resource, aF4.GetValueAddress(),
                               a11C.GetValueAddress(), a144.GetValueAddress(), a16C.GetValueAddress());
 }
 

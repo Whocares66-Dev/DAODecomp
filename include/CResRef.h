@@ -22,7 +22,11 @@ class CResRef
     // 0x10 dwords and one byte.
     char pad_0000[0x20]; // +0x0
     unsigned char terminator; // +0x20
-    char name[0x20];     // +0x21
+    // +0x21; f is the same storage as the C-string accessor GetBuffer returns
+    union {
+        char name[0x20];
+        char f[1];
+    };
 
     // 0x00A29E50: zeroes the name (+0x21..+0x40); IRoomLayout::name is
     // constructed by it

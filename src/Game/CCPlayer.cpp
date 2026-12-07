@@ -288,9 +288,8 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(CResRef *templateName, CCCreatur
 // FUNCTION: 0x0069D910
 CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int arg3)
 {
-    CResRef tmpl;
+    CResRef tmpl(L"default_player");
     CCCreature *hero = 0;
-    tmpl.FromWideCString((unsigned short *)L"default_player");
     if (record->block != 0)
     {
         void *const defaultValue = 0;
