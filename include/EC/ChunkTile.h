@@ -62,7 +62,6 @@ class ChunkTile
     ModelPlacement records[2];
     union {
         Graphics::IBaseObject *detail[2];
-        unsigned int slots[2];
         struct
         {
             Graphics::IBaseObject *fineDetailModel;
@@ -94,14 +93,14 @@ class ChunkTile
     void SetBounds(const void *, float);
     static void __cdecl ReplaceModelResource(void *, void *);
     void RemoveOtherDetailModels(void *);
-    void SetModelOpacity(char *, float, bool);
+    void SetModelOpacity(Graphics::IBaseObject *, float, bool);
     void PlaceModel(Graphics::IBaseObject *, void *, bool);
     void SetDetail(int, void *, bool);
     void DropToCoarseDetail(void *);
     void ChooseDetail(void *, void *);
     void Update(float, void *, void *);
     ~ChunkTile();
-    void CollectModels(ECBase::ECDynArray<unsigned int> *);
+    void CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *);
     ChunkTile(EC::CExteriorChunk *);
 };
 } // namespace EC

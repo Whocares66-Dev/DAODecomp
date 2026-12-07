@@ -1429,9 +1429,9 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 }
 
 // FUNCTION: 0x0053A510
-void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, float *parent, void *placement)
+void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, void *placement)
 {
-    float *p = parent;
+    float *p = (float *)parent;
     float *q = (float *)placement;
     Math::Vector4f pos;
     pos.x = p[8];

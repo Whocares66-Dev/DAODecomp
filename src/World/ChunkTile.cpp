@@ -344,7 +344,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         Quaternion product;
                         orient = *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->orientation),
                                                        rotation);
-                        inst->SetPosition(&position);
+                        inst->SetPosition(&position.x);
                         inst->SetOrientation(&orient);
                         inst->SetScale(rec->scale);
                         inst->windMatrixOffset = static_cast<float>(rand() % 100);
@@ -352,7 +352,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         inst->SetDrawDistance(static_cast<signed char>(rec->drawDistance));
                         if (roomId != -3)
                         {
-                            void *scene = mgr->scene->GetPhysicsScene(0);
+                            Physics::IPhysicsScene *scene = mgr->scene->GetPhysicsScene(0);
                             inst->AttachToPhysicsScene(scene);
                         }
                         int ncol = modelPtr->GetNumCollisionObjects();
@@ -587,14 +587,14 @@ static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graph
 namespace EC
 {
 // FUNCTION: 0x005CC7D0
-void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
+void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, bool depthBias)
 {
     if (model == 0)
     {
         return;
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        reinterpret_cast<Graphics::IRenderable *>(static_cast<char *>(model) - 4)->GetRenderableNodes();
+        reinterpret_cast<Graphics::IRenderable *>(reinterpret_cast<char *>(model) - 4)->GetRenderableNodes();
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;
@@ -996,12 +996,12 @@ ChunkTile::~ChunkTile()
 }
 
 // FUNCTION: 0x005CD920
-void ChunkTile::CollectModels(void *outVector)
+void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *outVector)
 {
     if (!(distSq / radiusSq > 2500.0))
     {
-        ECBase::ECDynArray<unsigned int> *out = (ECBase::ECDynArray<unsigned int> *)outVector;
-        unsigned int *p = slots;
+        ECBase::ECDynArray<Graphics::IBaseObject *> *out = outVector;
+        Graphics::IBaseObject **p = detail;
         int i = 2;
         do
         {
@@ -1311,8 +1311,8 @@ EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
 
 // From src/World/0x005CE950_EC_ChunkTile_ChunkTile.cpp
 // FUNCTION: 0x005CE950
-EC::ChunkTile::ChunkTile(void *owner)
-    : ownerChunk((EC::CExteriorChunk *)owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
+EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
+    : ownerChunk(owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
       blockingDetailDistanceSq(0.0f), detailSwitchHysteresis(0.0f), unk2B4(0.0f), previousDetail(-1), currentDetail(-1),
       unk2E8(false), pendingModelJob(0), waitEvent(0, 0)
 {

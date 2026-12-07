@@ -541,7 +541,7 @@ void CRoom::Load(int index, void *layout, bool background)
                 loadState = 0;
                 int b = poolIds[index + 2];
                 int a = poolIds[index];
-                if (!mgr->LoadRim(&rimName, true, (void *)task, 0, -1, a, b))
+                if (!mgr->LoadRim(&rimName, true, task, 0, -1, a, b))
                 {
                     QueueObjectTasks();
                 }
@@ -570,7 +570,7 @@ void CRoom::Load(int index, void *layout, bool background)
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
                 {
-                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject((char *)placement + 0xb0));
+                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>((char *)placement + 0xb0)));
                 }
             }
             modelHandles = 0;
