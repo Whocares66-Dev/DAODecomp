@@ -470,7 +470,7 @@ Graphics::ICamera *__cdecl Renderer::ResolveCamera(SceneNode *node)
         }
         else
         {
-            result = n;
+            result = reinterpret_cast<Graphics::ICamera *>(n);
         }
     }
     return result;
@@ -807,7 +807,7 @@ Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *windo
                                  int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
 {
     Renderer *renderer =
-        new Renderer(driver, reinterpret_cast<int>(window), width, height, 1, offscreen, depth, stencil, flags);
+        new Renderer(driver, window, width, height, 1, offscreen, depth, stencil, flags);
     if (!renderer->IsValid())
     {
         delete renderer;
