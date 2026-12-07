@@ -23,7 +23,6 @@
 #include "ECResMan/ResMan.h"
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-namespace SoundEventInstance { struct MusicTrack; }
 namespace EclipsePrivate { struct ParamInfo; }
 struct HWND__;
 namespace FMOD { class Event; }
@@ -293,11 +292,11 @@ float SoundManager::VolumeSliderToDecibels(float slider)
 
 // From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
-bool SoundManager::SetCategory(ECBase::ECString *name, float *gain, float *volume, float *pitch)
+bool SoundManager::SetCategory(void *name, float *gain, float *volume, float *pitch)
 {
     if (renderer)
     {
-        return renderer->SetCategory(*name, gain, volume, pitch);
+        return renderer->SetCategory(*static_cast<ECBase::ECString *>(name), gain, volume, pitch);
     }
     return false;
 }
@@ -573,7 +572,7 @@ bool SoundEventInstance::SetParameter(ECBase::ECString *name, float value, bool 
 }
 
 // FUNCTION: 0x005B66E0
-ECBase::ECString * SoundEventInstance::GetParameterIndex(ECBase::ECString *name)
+int SoundEventInstance::GetParameterIndex(ECBase::ECString *name)
 {
     if (content != 0)
         return content->GetParameterIndex(name);
@@ -590,7 +589,7 @@ bool SoundEventInstance::GetProperty(ECBase::ECString *name, void *out)
 }
 
 // FUNCTION: 0x005B6720
-bool SoundEventInstance::GetParameterInfoByIndex(ECBase::ECString * index, EclipsePrivate::ParamInfo *info)
+bool SoundEventInstance::GetParameterInfoByIndex(int index, EclipsePrivate::ParamInfo *info)
 {
     if (content)
         return content->GetParameterInfoByIndex(index, info);
@@ -758,13 +757,13 @@ bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(EventProperties *block)
+bool SoundEventInstance::SetEventProperties(void *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *block;
+        *cachedProperties = *static_cast<EventProperties *>(block);
         return ApplyEventProperties();
     }
     return false;
@@ -1299,7 +1298,7 @@ bool SoundManager::SetReverbPreset(const ECBase::ECString &name, float unused, f
 {
     if (renderer != 0)
     {
-        bool ok = renderer->SetReverb(&name, unused, time);
+        bool ok = renderer->SetReverb(const_cast<ECBase::ECString *>(&name), unused, time);
         if (ok)
         {
             const ECBase::ECDynArray<SoundEventInstance *> &instances = liveInstances;

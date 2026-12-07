@@ -58,9 +58,9 @@ class SoundEventInstance
     bool Pause();                                                      // 0x005B6670
     bool Resume();                                                     // 0x005B6690
     bool SetParameter(ECBase::ECString *name, float value, bool arg);              // 0x005B66B0
-    ECBase::ECString * GetParameterIndex(ECBase::ECString *name);                                 // 0x005B66E0
+    int GetParameterIndex(ECBase::ECString *name);                                 // 0x005B66E0
     bool GetProperty(ECBase::ECString *name, void *out);               // 0x005B6700
-    bool GetParameterInfoByIndex(ECBase::ECString * index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
+    bool GetParameterInfoByIndex(int index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
     unsigned char SetParameterByIndex(int index, const void *info);    // 0x005B6740
     bool GetGroupName(ECBase::ECString *out);                                      // 0x005B6760
     void Set3DVelocity(const Math::Vector4f *velocity);                // 0x005B6780
@@ -77,7 +77,7 @@ class SoundEventInstance
     void SetOcclusion(float direct, float reverb);                  // 0x005B6A10
     void *GetEvent();                                               // 0x005B6A40
     bool GetEventProperties(void *out, bool fromEvent);             // 0x005B6A60
-    bool SetEventProperties(EventProperties *block);                           // 0x005B6AB0
+    bool SetEventProperties(void *block);                           // 0x005B6AB0
     bool ApplyMaxDistanceScale();                                   // 0x005B6AF0
     bool GetCategoryName(ECBase::ECString &outName);                // 0x005B6B30
     void SmoothOcclusion(float dt);                                 // 0x005B6EB0
@@ -108,7 +108,7 @@ class SoundEventInstance
     int maxPlaybacks;                                     // +0x14
     int is3D;                                             // +0x18
     int headRelative;                                     // +0x1C
-    ECBase::ECString * timeParamIndex;                                   // +0x20
+    int timeParamIndex;                                   // +0x20
     float occlusionDirectWanted;                          // +0x24
     float occlusionReverbWanted;                          // +0x28
     float occlusionDirectApplied;                         // +0x2C
