@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00837A00..0x00837C00.
 
-#include "PCH/PhysicsPCH.h"
+#ifndef WIN32
+#define WIN32
+#endif
 #ifndef WIN32
 #define WIN32
 #endif

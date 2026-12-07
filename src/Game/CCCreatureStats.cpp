@@ -1,7 +1,8 @@
 // The original translation unit of the object 0x00719990..0x0071F620 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include "CCParty.h"
+#include "CreatureAbilities.h"
 #define NOMINMAX
 #include "CCCreatureStats.h"
 #include "CCCreature.h"

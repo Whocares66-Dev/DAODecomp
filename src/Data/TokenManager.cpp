@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x005C5F70..0x005C81D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/DataPCH.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/MemberIterator.h"

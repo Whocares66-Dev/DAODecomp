@@ -1,4 +1,6 @@
-#include "PCH/PhysicsPCH.h"
+#ifndef WIN32
+#define WIN32
+#endif
 #include "Physics/MemoryStream.h"
 
 // From src/Physics/0x0082FF70_Physics_MemoryStream_storeByte.cpp

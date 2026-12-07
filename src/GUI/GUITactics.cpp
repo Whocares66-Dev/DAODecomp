@@ -1,4 +1,3 @@
-#include "PCH/GUIPCH.h"
 #undef GetClassInfo
 #undef RegisterClass
 #include "GUI/GUITactics.h"

@@ -1,4 +1,3 @@
-#include "PCH/GUIPCH.h"
 #include <xlocale>
 #include "ECBase/ECString.h"
 #include "Messages/InputStringDataStream.h"

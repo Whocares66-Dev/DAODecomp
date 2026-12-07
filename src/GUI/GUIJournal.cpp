@@ -1,4 +1,3 @@
-#include "PCH/GUIPCH.h"
 #include "GUI/GUIJournal.h"
 #include "CClientExoApp.h"
 #include "Journal.h"

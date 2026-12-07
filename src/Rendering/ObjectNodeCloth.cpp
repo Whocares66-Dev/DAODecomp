@@ -1,7 +1,10 @@
 // The original translation unit of the object 0x00563500..0x005657D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/PhysicsPCH.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>

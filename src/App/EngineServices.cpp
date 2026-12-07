@@ -1,7 +1,9 @@
 // The original translation unit of the object 0x004BFF10..0x004C0950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/AppPCH.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "ECFileAccess/Aliases.h"
 #include "BuildVersion.h"
 #include "RandomGenerator.h"
 #include "Clock.h"
