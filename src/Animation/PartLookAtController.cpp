@@ -7,7 +7,6 @@ __forceinline void *operator new(unsigned int, Quaternion *p)
     return p;
 }
 
-extern const double g_secondsPerAnimationFrame = 0.033333335f;
 
 static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
 {
@@ -19,7 +18,7 @@ static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECSt
 // FUNCTION: 0x007F53C0
 float PartLookAtController::NormalizedToClipTime(float u)
 {
-    return sweepLength * u + g_secondsPerAnimationFrame;
+    return sweepLength * u + 0.033333335071802139;
 }
 
 static __forceinline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
@@ -173,7 +172,7 @@ void PartLookAtController::StartClips()
     if (hasClips)
     {
         int len = host->GetNodeLengthById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
-        sweepLength = len * 0.0010000000474974513 - g_secondsPerAnimationFrame;
+        sweepLength = len * 0.0010000000474974513 - 0.033333335071802139;
         host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, 0.0, 0.0, 1.0, -1.0f, 0,
                                 true);
         host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow, 0.0, 0.0, 0.0, -1.0f, 0,

@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0052BE40..0x00537710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -14,6 +13,8 @@ static const float s_minLodSize = 2.0f;
 static const float s_maxLodSize = 30.0f;
 static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
 static const float s_farDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.004f};
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
