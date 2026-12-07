@@ -717,7 +717,7 @@ const wchar_t *Conversation::GetLineCutResRef(unsigned int line)
     // The line reader and the template view share one stack slot; the bytes keep the shared slot, and C++03 cannot
     // place both (they have constructors) in a union.
     const Gff4::GenericRef *value =
-        GetLine(static_cast<Gff4::StructReader *>(static_cast<void *>(&bufs.local10)), line)
+        GetLine((Gff4::StructReader *)&bufs.local10, line)
             ->GetValueRefById(&bufs.local20, Gff4::FieldId::ConversationLineCut);
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
