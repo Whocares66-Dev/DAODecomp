@@ -309,7 +309,7 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
 
 #include "CSAreaList.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
 #include "SharedCharacterStage.h"

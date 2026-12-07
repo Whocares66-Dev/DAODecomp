@@ -20,7 +20,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Physics/IPhysicsScene.h"
 #include "D3DDriver/D3DBatch.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/MaterialSemantic.h"

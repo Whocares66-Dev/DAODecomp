@@ -46,7 +46,7 @@
 #include <new>
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"

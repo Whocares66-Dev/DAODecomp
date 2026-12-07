@@ -1,7 +1,7 @@
 #include "PCH/AnimationPCH.h"
 #include "LeanController.h"
 #include "Math/Vector3f.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <math.h>
 
 // From src/Animation/0x00A6DDB0_LeanController_LeanController.cpp

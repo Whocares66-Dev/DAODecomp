@@ -44,7 +44,7 @@ bool IsLogSuppressed();
 #include "GFxMovieView.h"
 #include "GuiMovieRef.h"
 #include "Graphics/TextureInternal.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74

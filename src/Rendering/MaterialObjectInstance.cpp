@@ -9,7 +9,7 @@
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTechnique.h"

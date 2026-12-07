@@ -3,7 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "dao_vc8_intrin.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"

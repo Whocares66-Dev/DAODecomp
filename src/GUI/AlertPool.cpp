@@ -15,7 +15,7 @@
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 extern CRules *g_rules;
 

@@ -4,7 +4,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
 #include "dao_vc8_intrin.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <d3dx9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "CClientOptions.h"

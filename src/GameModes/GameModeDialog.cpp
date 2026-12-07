@@ -131,7 +131,7 @@ bool IsLogSuppressed();
 #include "ScriptVariableKey.h"
 #include "PlotManager.h"
 #include "CVirtualMachine.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <string>
 #include <cstring>
 #include "Scripting/VMOpcodes.h"

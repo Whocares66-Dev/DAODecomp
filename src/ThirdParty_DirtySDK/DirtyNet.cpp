@@ -1,6 +1,6 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/Socket.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 namespace DirtySDK
 {

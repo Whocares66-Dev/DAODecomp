@@ -17,7 +17,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
 #include "SmartData/Attribute.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 
 namespace Multithreading

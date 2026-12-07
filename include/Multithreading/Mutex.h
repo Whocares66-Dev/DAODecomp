@@ -1,11 +1,7 @@
 #pragma once
 
 #include "dao_vc8_intrin.h"
-#define _interlockedbittestandset sdk_bittestandset
-#define _interlockedbittestandreset sdk_bittestandreset
 #include <windows.h>
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 namespace Multithreading
 {

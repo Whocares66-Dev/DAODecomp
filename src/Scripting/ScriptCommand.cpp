@@ -16,8 +16,6 @@ template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
 
 #define LOCSTRING_ASSIGN
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 // Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
@@ -111,7 +109,7 @@ void *ECBase::ECDynArray<
 #include "Pathfinding/World.h"
 #include "MovementParameters.h"
 #include "MovementPath.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ECMemory/ECMemory.h"
 #include "CCSoundObject.h"
 #include "EffectList.h"
@@ -1283,8 +1281,6 @@ Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowPartyPickerMessage::GetType::s_guard;
 
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #undef LOCSTRING_ASSIGN
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);

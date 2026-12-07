@@ -7,7 +7,7 @@
 #include "Resources.h"
 #include "TexManager/TextureManager.h"
 #include "WideStringStream.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include "GraphicsStructures/ZeroVector4.h"
 

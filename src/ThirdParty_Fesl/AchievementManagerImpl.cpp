@@ -371,7 +371,7 @@ static void AssignText(char (&text)[32], const char *source)
         strncpy(text, source, sizeof(text));
 }
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Fesl/Collection.h"
 #include "Fesl/FeslUnknown_00438300.h"
 #include "Fesl/FeslUnknown_004384C0.h"

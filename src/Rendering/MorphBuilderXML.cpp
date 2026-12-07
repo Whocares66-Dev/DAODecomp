@@ -20,7 +20,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"

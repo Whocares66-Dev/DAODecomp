@@ -159,7 +159,7 @@ void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/ListenerList.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ErrorQueue.h"
 #include "Fesl/MemberCallback.h"
 

@@ -179,7 +179,7 @@ extern "C"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
 

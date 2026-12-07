@@ -6,7 +6,7 @@
 #endif
 #include <new>
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "VC8StringOperations.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/Object.h"

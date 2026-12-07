@@ -16,7 +16,7 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "EventListener.h"
 #include <string>
 #include <new>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "CGameObject.h"
 #include "CGameObjectArray.h"

@@ -3,7 +3,7 @@
 #include "OC3Ent/Face/FxLinkFn.h"
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxNullLinkFn.h"
 #include "OC3Ent/Face/FxLinearLinkFn.h"

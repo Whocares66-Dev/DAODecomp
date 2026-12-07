@@ -127,7 +127,7 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 #include "LocString.h"
 #include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 
 typedef std::wstring WideString;

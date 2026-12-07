@@ -5,7 +5,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <string.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <time.h>
 
 namespace DirtySDK
