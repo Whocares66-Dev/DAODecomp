@@ -6,7 +6,6 @@
 #include "Renderer/ICameraInternal.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
-#include "Renderer/ICameraInternal.h"
 
 namespace Graphics
 {
