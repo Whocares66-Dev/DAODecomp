@@ -6,7 +6,6 @@
 #include "CCPlaceable.h"
 #include "CClientExoApp.h"
 
-template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
 
 struct PhysicsCtrlUser
 {

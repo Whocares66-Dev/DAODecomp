@@ -689,7 +689,6 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 
 template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 
-template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
@@ -1024,7 +1023,6 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
 
-template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 
 template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 

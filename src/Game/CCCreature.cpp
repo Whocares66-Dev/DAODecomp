@@ -31,22 +31,10 @@
 #include "TlkString.h"
 class CreatureProperty;
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
-template <> __declspec(noalias) SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-template <> __declspec(noalias) SmartData::Attribute<bool>::Attribute(const bool &) throw();
-template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
-template <> __declspec(noalias) SmartData::Attribute<short>::Attribute(const short &) throw();
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
-template <> SmartData::Attribute<float>::~Attribute();
-template <> SmartData::Attribute<unsigned int>::~Attribute();
-template <> SmartData::Attribute<int>::~Attribute();
-template <> SmartData::Attribute<short>::~Attribute();
-template <> SmartData::Attribute<TlkString>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
 template <> void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int);
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
@@ -655,7 +643,6 @@ using GraphicsStructures::Morph;
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
-template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
 
 extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 

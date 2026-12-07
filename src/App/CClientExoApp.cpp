@@ -86,9 +86,6 @@
 
 // External COMDATs owned by GroupHostility.cpp, AIMaster.cpp, OfferManager.cpp,
 // and AddInsManager.cpp.
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::GetValueAddress();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
 template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(const ECBase::ECDynArray<PrereqItem> &);
 template <> ECBase::ECDynArray<SaveGame::AddInNames>::ECDynArray(unsigned int);

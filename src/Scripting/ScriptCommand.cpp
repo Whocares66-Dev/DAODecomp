@@ -6,9 +6,6 @@
 
 class CCCreature;
 
-template <> CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
-template <> bool SmartData::Attribute<bool>::Get() const throw();
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::Get() const;
 template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
     basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(

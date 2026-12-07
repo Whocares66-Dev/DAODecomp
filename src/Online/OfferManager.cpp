@@ -250,7 +250,6 @@ Offer &Offer::operator=(const Offer &other)
     return *this;
 }
 
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 // Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
 template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()

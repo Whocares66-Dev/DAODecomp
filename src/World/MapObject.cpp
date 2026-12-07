@@ -46,7 +46,6 @@
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText();
 
 namespace
 {
