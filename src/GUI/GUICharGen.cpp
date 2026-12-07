@@ -34,14 +34,6 @@ void __cdecl UploadCharacterInfo(bool silent);
 
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    ImportHeroHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenStartAppearanceHandler;
-
 #include "UpdateHeroAppearanceMessage.h"
 #include "ImportHeroMessage.h"
 #include "CharGenUpdateBeardMessage.h"
@@ -88,50 +80,6 @@ ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, 
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenStartHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectGenderMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenGenderHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectRaceMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenRaceHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectClassMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenClassHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectSpecializationMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenSpecHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectBackgroundMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenBgHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectNameMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenNameHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenUpdateBeardMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenBeardHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenUploadInfoMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenUploadHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSaveInfoMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenSaveHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenResetCreatureMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenResetHandler;
-
 namespace GUI
 {
 bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
@@ -169,14 +117,6 @@ __forceinline void CharGenBeardCall(GUI::AppearanceSliderGroup **g, int arg)
     sub->Set(arg != 0);
     sub->NotifyObservers();
 }
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    CharGenAppearanceAndSoundHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, UpdateHeroAppearanceMessage,
-                                                        &GUI::GUICharGen::HandleMessage>
-    UpdateHeroAppearanceHandler;
 
 Messages::ClassInfo CharGenResetCreatureMessage::s_classInfo = {-1, 0};
 
@@ -231,7 +171,7 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 // From
 // src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
 // FUNCTION: 0x00734390
-bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
 {
     if (paperdoll110 != 0)
     {
@@ -1660,7 +1600,7 @@ void CharGenResetCreatureMessage::vf20(int, int, int, int)
 
 // From src/GUI/0x00736680_GUI_GUICharGen_HandleMessage_CharGenStartMessage.cpp
 // FUNCTION: 0x00736680
-bool GUI::GUICharGen::HandleMessage_CharGenStartMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
 {
     if (paperdoll110 != 0)
     {
@@ -1674,9 +1614,9 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartMessage(int *msg)
     }
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = attr;
-    ev->SetObject(0, msg[1]);
+    ev->SetObject(0, message.creatureId);
     ev->type = 0x2c;
-    ev->SetInteger(0, msg[2]);
+    ev->SetInteger(0, message.isLevelUp);
     g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
     return true;
 }
@@ -1684,9 +1624,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartMessage(int *msg)
 // From
 // src/GUI/0x00736760_GUI_GUICharGen_HandleMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x00736760
-bool GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage(const void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
 {
-    const CharGenSelectGenderMessage &message = *static_cast<const CharGenSelectGenderMessage *>(msg);
     unsigned int value = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1713,9 +1652,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage(const void *msg)
 // From
 // src/GUI/0x00736860_GUI_GUICharGen_HandleMessage_CharGenSelectRaceMessage.cpp
 // FUNCTION: 0x00736860
-bool GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
 {
-    const CharGenSelectRaceMessage &message = *reinterpret_cast<const CharGenSelectRaceMessage *>(msg);
     unsigned int creator = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1756,9 +1694,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage(int *msg)
 // From
 // src/GUI/0x007369F0_GUI_GUICharGen_HandleMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x007369F0
-bool GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
 {
-    const CharGenSelectClassMessage &message = *reinterpret_cast<const CharGenSelectClassMessage *>(msg);
     unsigned int creator = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1800,9 +1737,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage(int *msg)
 // From
 // src/GUI/0x00736B80_GUI_GUICharGen_HandleMessage_CharGenSelectSpecializationMessage.cpp
 // FUNCTION: 0x00736B80
-bool GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage(const void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &message)
 {
-    const CharGenSelectSpecializationMessage &message = *static_cast<const CharGenSelectSpecializationMessage *>(msg);
     unsigned int creator = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1833,9 +1769,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage(const voi
 // From
 // src/GUI/0x00736C80_GUI_GUICharGen_HandleMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00736C80
-bool GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &message)
 {
-    const CharGenSelectBackgroundMessage &message = *reinterpret_cast<const CharGenSelectBackgroundMessage *>(msg);
     unsigned int creator = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1877,10 +1812,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage(int *msg)
 // From
 // src/GUI/0x00736E10_GUI_GUICharGen_HandleMessage_CharGenSelectAppearanceAndSoundSetMessage.cpp
 // FUNCTION: 0x00736E10
-bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(const void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage &message)
 {
-    const CharGenSelectAppearanceAndSoundSetMessage &message =
-        *static_cast<const CharGenSelectAppearanceAndSoundSetMessage *>(msg);
     unsigned int attr = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1904,9 +1837,8 @@ bool GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(co
 // From
 // src/GUI/0x00736F00_GUI_GUICharGen_HandleMessage_CharGenSelectNameMessage.cpp
 // FUNCTION: 0x00736F00
-bool GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage(const void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 {
-    const CharGenSelectNameMessage &message = *static_cast<const CharGenSelectNameMessage *>(msg);
     unsigned int pvVar4 = (unsigned int)-1;
     if (g_clientExoApp->GetModule() != 0)
     {
@@ -1950,7 +1882,7 @@ inline GUI::AppearanceSliderGroup *&ECBase::ECDynArray<GUI::AppearanceSliderGrou
 // From
 // src/GUI/0x00737050_GUI_GUICharGen_HandleMessage_CharGenUpdateBeardMessage.cpp
 // FUNCTION: 0x00737050
-bool GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage(const Messages::CharGenUpdateBeardMessage &msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
 {
     int idx = beardSliderIndex;
     if (idx >= 0)
@@ -1987,7 +1919,7 @@ bool GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage(const Messages::Ch
 // From
 // src/GUI/0x007371C0_GUI_GUICharGen_HandleMessage_CharGenSaveInfoMessage.cpp
 // FUNCTION: 0x007371C0
-bool GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage(void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
 {
     GameModeCharGen *charGen = (GameModeCharGen *)g_clientExoApp->GetGameModeController()->modes[11];
     if (charGen)
@@ -2080,283 +2012,6 @@ GUI::AppearanceSlider<float>::~AppearanceSlider()
 {
 }
 
-template <> inline CharGenStartHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartMessage);
-}
-
-template <> inline CharGenGenderHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage);
-}
-
-template <> inline CharGenRaceHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage);
-}
-
-template <> inline CharGenClassHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage);
-}
-
-template <> inline CharGenSpecHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage);
-}
-
-template <> inline CharGenBgHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage);
-}
-
-template <> inline CharGenAppearanceAndSoundHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage);
-}
-
-template <> inline CharGenNameHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage);
-}
-
-template <> inline CharGenBeardHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage);
-}
-
-template <> inline CharGenUploadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage);
-}
-
-template <> inline CharGenSaveHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage);
-}
-
-// From
-// src/GUI/0x00737910_GUI_GUICharGen_RegisterHandler_CharGenStartMessage.cpp
-// FUNCTION: 0x00737910
-void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
-{
-    CharGenStartHandler *h = new CharGenStartHandler;
-    if ((CharGenStartMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenStartMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenStartMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenStartMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x007379C0_GUI_GUICharGen_RegisterHandler_CharGenSelectGenderMessage.cpp
-// FUNCTION: 0x007379C0
-void GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage()
-{
-    CharGenGenderHandler *h = new CharGenGenderHandler;
-    if (!(CharGenSelectGenderMessage::GetType::s_guard & 1))
-    {
-        CharGenSelectGenderMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectGenderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectGenderMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737A70_GUI_GUICharGen_RegisterHandler_CharGenSelectRaceMessage.cpp
-// FUNCTION: 0x00737A70
-void GUI::GUICharGen::RegisterHandler_CharGenSelectRaceMessage()
-{
-    CharGenRaceHandler *h = new CharGenRaceHandler;
-    if ((CharGenSelectRaceMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectRaceMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectRaceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectRaceMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737B20_GUI_GUICharGen_RegisterHandler_CharGenSelectClassMessage.cpp
-// FUNCTION: 0x00737B20
-void GUI::GUICharGen::RegisterHandler_CharGenSelectClassMessage()
-{
-    CharGenClassHandler *h = new CharGenClassHandler;
-    if ((CharGenSelectClassMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectClassMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectClassMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectClassMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737BD0_GUI_GUICharGen_RegisterHandler_CharGenSelectSpecializationMessage.cpp
-// FUNCTION: 0x00737BD0
-void GUI::GUICharGen::RegisterHandler_CharGenSelectSpecializationMessage()
-{
-    CharGenSpecHandler *h = new CharGenSpecHandler;
-    if ((CharGenSelectSpecializationMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectSpecializationMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectSpecializationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectSpecializationMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737C80_GUI_GUICharGen_RegisterHandler_CharGenSelectBackgroundMessage.cpp
-// FUNCTION: 0x00737C80
-void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
-{
-    CharGenBgHandler *h = new CharGenBgHandler;
-    if ((CharGenSelectBackgroundMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectBackgroundMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectBackgroundMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&GUICharGen::s_classInfo,
-                                                        &CharGenSelectBackgroundMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737D30_GUI_GUICharGen_RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage.cpp
-// FUNCTION: 0x00737D30
-void GUI::GUICharGen::RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage()
-{
-    CharGenAppearanceAndSoundHandler *h = new CharGenAppearanceAndSoundHandler;
-    if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectAppearanceAndSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo,
-                                                        &CharGenSelectAppearanceAndSoundSetMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737DE0_GUI_GUICharGen_RegisterHandler_CharGenSelectNameMessage.cpp
-// FUNCTION: 0x00737DE0
-void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
-{
-    CharGenNameHandler *h = new CharGenNameHandler;
-    if (!(CharGenSelectNameMessage::GetType::s_guard & 1))
-    {
-        CharGenSelectNameMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSelectNameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenSelectNameMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737E90_GUI_GUICharGen_RegisterHandler_CharGenUpdateBeardMessage.cpp
-// FUNCTION: 0x00737E90
-void GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage()
-{
-    CharGenBeardHandler *h = new CharGenBeardHandler;
-    if (!(CharGenUpdateBeardMessage::GetType::s_guard & 1))
-    {
-        CharGenUpdateBeardMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenUpdateBeardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenUpdateBeardMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737F40_GUI_GUICharGen_RegisterHandler_CharGenUploadInfoMessage.cpp
-// FUNCTION: 0x00737F40
-void GUI::GUICharGen::RegisterHandler_CharGenUploadInfoMessage()
-{
-    CharGenUploadHandler *h = new CharGenUploadHandler;
-    if ((CharGenUploadInfoMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenUploadInfoMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenUploadInfoMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenUploadInfoMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00737FF0_GUI_GUICharGen_RegisterHandler_CharGenSaveInfoMessage.cpp
-// FUNCTION: 0x00737FF0
-void GUI::GUICharGen::RegisterHandler_CharGenSaveInfoMessage()
-{
-    CharGenSaveHandler *h = new CharGenSaveHandler;
-    if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenSaveInfoMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenSaveInfoMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSaveInfoMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007380A0
 template <>
 void *SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object,
@@ -2403,7 +2058,7 @@ GUI::AppearanceSliderGroup::~AppearanceSliderGroup()
 // From
 // src/GUI/0x00738410_GUI_GUICharGen_HandleMessage_CharGenResetCreatureMessage.cpp
 // FUNCTION: 0x00738410
-bool GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage(void *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message)
 {
     ClearToken(L"CharGenCreature");
     SmartData::SmartObject *object = 0;
@@ -2429,11 +2084,10 @@ bool GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage(void *msg)
 // From
 // src/GUI/0x00738550_GUI_GUICharGen_HandleMessage_UpdateHeroAppearanceMessage.cpp
 // FUNCTION: 0x00738550
-bool GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message)
 {
     ClearToken(L"CharGenCreature");
     SaveLoadProxy *slp = g_clientExoApp->saveLoadProxy;
-    const UpdateHeroAppearanceMessage &message = *reinterpret_cast<const UpdateHeroAppearanceMessage *>(msg);
     if (!slp->ImportHeroFromSave(message.heroIndex, message.saveIndex, true, message.refreshSaveList == 1))
     {
         return false;
@@ -2453,7 +2107,7 @@ bool GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage(int *msg)
 
 // From src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp
 // FUNCTION: 0x007386B0
-bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage &msg)
+bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
 {
     {
         ECBase::ECString key(L"CharGenCreature");
@@ -2461,7 +2115,7 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage &m
         manager->ClearObject(manager->tokens.GetMemberId((void *)&key));
     }
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-    if (!proxy->ImportHeroFromSave(msg.heroIndex, msg.saveIndex, false, true))
+    if (!proxy->ImportHeroFromSave(message.heroIndex, message.saveIndex, false, true))
     {
         return false;
     }
@@ -2539,80 +2193,6 @@ void GUI::GUICharGen::_purecall()
     {
         RefreshSliderAttr(&(*SliderAt(arr, i))->attr9c);
     }
-}
-
-template <> inline CharGenResetHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage);
-}
-
-template <> inline UpdateHeroAppearanceHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage);
-}
-
-template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
-}
-
-// From
-// src/GUI/0x007388C0_GUI_GUICharGen_RegisterHandler_CharGenResetCreatureMessage.cpp
-// FUNCTION: 0x007388C0
-void GUI::GUICharGen::RegisterHandler_CharGenResetCreatureMessage()
-{
-    CharGenResetHandler *h = new CharGenResetHandler;
-    if ((CharGenResetCreatureMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenResetCreatureMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenResetCreatureMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenResetCreatureMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00738970_GUI_GUICharGen_RegisterHandler_UpdateHeroAppearanceMessage.cpp
-// FUNCTION: 0x00738970
-void GUI::GUICharGen::RegisterHandler_UpdateHeroAppearanceMessage()
-{
-    UpdateHeroAppearanceHandler *h = new UpdateHeroAppearanceHandler;
-    if ((UpdateHeroAppearanceMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateHeroAppearanceMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UpdateHeroAppearanceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UpdateHeroAppearanceMessage::s_classInfo, h);
-}
-
-// From src/GUI/0x00738A20_GUI_GUICharGen_RegisterHandler_ImportHeroMessage.cpp
-// FUNCTION: 0x00738A20
-void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
-{
-    ImportHeroHandler *h = new ImportHeroHandler;
-    if ((ImportHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        ImportHeroMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ImportHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ImportHeroMessage::s_classInfo, h);
 }
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
@@ -2853,10 +2433,8 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderD
 // From
 // src/GUI/0x0073A560_GUI_GUICharGen_RegisterHandler_CharGenStartAppearanceSceneMessage.cpp
 // FUNCTION: 0x00739D20
-bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)
+bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &message)
 {
-    const CharGenStartAppearanceSceneMessage &message =
-        *reinterpret_cast<const CharGenStartAppearanceSceneMessage *>(msg);
     attr134.GetValueAddress()->DestroyAll(0);
     ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
     AppearanceSliderGroup **slot = &(*groups)[5];
@@ -2996,31 +2574,6 @@ bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)
     return true;
 }
 
-template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUICharGen::*cb)(int *) = &GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage;
-    SetHandlerFn(cb);
-}
-
-// FUNCTION: 0x0073A560
-void GUI::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage()
-{
-    CharGenStartAppearanceHandler *h = new CharGenStartAppearanceHandler;
-    if ((CharGenStartAppearanceSceneMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenStartAppearanceSceneMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenStartAppearanceSceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenStartAppearanceSceneMessage::s_classInfo,
-                                                        h);
-}
-
 // From src/GUI/0x0073A610_GUI_GUICharGen_Clone.cpp
 // FUNCTION: 0x0073A610
 SmartData::SmartObject *GUI::GUICharGen::Clone()
@@ -3074,41 +2627,71 @@ void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *o
 }
 } // namespace SmartData
 
+// FUNCTION: 0x00737910 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenStartMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x007379C0 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectGenderMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737A70 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectRaceMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737B20 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectClassMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737BD0 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectSpecializationMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737C80 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectBackgroundMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737D30 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectAppearanceAndSoundSetMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737DE0 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSelectNameMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737E90 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenUpdateBeardMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737F40 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenUploadInfoMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00737FF0 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenSaveInfoMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x007388C0 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenResetCreatureMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00738970 MessageRegistry::RegisterHandler<GUI::GUICharGen,UpdateHeroAppearanceMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00738A20 MessageRegistry::RegisterHandler<GUI::GUICharGen,ImportHeroMessage,{GUI::GUICharGen::HandleMessage,0}>
+
+// FUNCTION: 0x0073A560 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenStartAppearanceSceneMessage,{GUI::GUICharGen::HandleMessage,0}>
+
 // From src/GUI/0x0073B140_GUI_GUICharGen_RegisterMessageHandlers.cpp
 // FUNCTION: 0x0073B140
 void GUI::GUICharGen::RegisterMessageHandlers()
 {
     GUICharGenBase::RegisterMessageHandlers();
-    GUICharGen *self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenResetCreatureMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenStartMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectGenderMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectRaceMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectClassMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectSpecializationMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectBackgroundMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenStartAppearanceSceneMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSelectNameMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_UpdateHeroAppearanceMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_ImportHeroMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenUpdateBeardMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenUploadInfoMessage();
-    self = (GUICharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenSaveInfoMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenResetCreatureMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenStartMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectGenderMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectRaceMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectClassMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectSpecializationMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectBackgroundMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectNameMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, UpdateHeroAppearanceMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, ImportHeroMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenUpdateBeardMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenUploadInfoMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICharGen, CharGenSaveInfoMessage, &GUI::GUICharGen::HandleMessage>();
 }
 
 // FUNCTION: 0x0073B200
