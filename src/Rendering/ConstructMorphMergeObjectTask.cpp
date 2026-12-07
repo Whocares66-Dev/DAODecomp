@@ -1224,8 +1224,8 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
 // From
 // src/Rendering/0x00578260_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00578260
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c,
-                                                             void *name3, void *variant, ECBase::ECString * word, ECBase::ECString * pool)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
+                                                             void *name3, void *variant, const ECBase::ECString *word, const ECBase::ECString *pool)
     : ConstructTask(), unk1C(event)
 {
     unkAC = a;

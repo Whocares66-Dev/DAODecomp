@@ -59,7 +59,7 @@ class IAnimatable
     virtual void SetAnimationScale(float scale) = 0;                       // slot 11, 0x00542680
     virtual void SetAnimationScaleVector(const Math::Vector4f *scale) = 0; // slot 12, 0x0054F7C0
     virtual int *GetAnimationScaleVector() = 0;                            // slot 13, 0x0054F7E0
-    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const void *nodeName, float time,
+    virtual bool SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName, float time,
                                    int flag) = 0; // slot 14, 0x00546F40
     virtual float GetAnimationNodeTime(const ECBase::ECString *treeName,
                                        const ECBase::ECString *nodeName) = 0; // slot 15, 0x00546F90
@@ -84,7 +84,7 @@ class IAnimatable
     virtual void UpdatePhase(double t,
                              unsigned int phase) = 0; // slot 25, 0x00546B90
     virtual GraphicsStructures::ObjectNode *slot26() = 0;                       // slot 26, 0x0052AE60 (rootNode)
-    virtual float GetClipLength(ECBase::ECString *name,
+    virtual float GetClipLength(const ECBase::ECString *name,
                                 const ECBase::ECString *param) = 0; // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const ECBase::ECString *clipName,
                                          const ECBase::ECString *treeName) = 0; // slot 28, 0x005472E0
