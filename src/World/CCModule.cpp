@@ -591,7 +591,7 @@ struct SavePlacementString : private ECBase::ECString
                                       StringStorage &tagStorage)
         : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
-        CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->AsArea());
+        CCArea *area = obj->GetArea()->AsArea();
         tagStorage.Ptr()->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
         tagStorage.Ptr()->~SavePlacementString();
     }
@@ -1951,12 +1951,12 @@ int CCModule::Load()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-int CGameObject::AsArea()
+CCArea *CGameObject::AsArea()
 {
     return 0;
 }
 
-int CGameObject::AsItem()
+CCItem *CGameObject::AsItem()
 {
     return 0;
 }
@@ -1971,12 +1971,12 @@ MapObject *CGameObject::AsMapObject()
     return 0;
 }
 
-int CGameObject::AsProjectile()
+CProjectile *CGameObject::AsProjectile()
 {
     return 0;
 }
 
-int CGameObject::AsVisualEffect()
+CCVisualEffect *CGameObject::AsVisualEffect()
 {
     return 0;
 }
@@ -2026,9 +2026,9 @@ CCPlaceable *CGameObject::AsPlaceable()
     return 0;
 }
 
-int CCModule::AsModule()
+CCModule *CCModule::AsModule()
 {
-    return (int)this;
+    return this;
 }
 
 CCObject *CGameObject::AsObject()
@@ -2041,7 +2041,7 @@ CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
     return 0;
 }
 
-void *CGameObject::AsEffectsHolder()
+SEffectsHolder *CGameObject::AsEffectsHolder()
 {
     return 0;
 }

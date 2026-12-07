@@ -48,9 +48,9 @@ class CCItem : public CCObject, public CItem
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10
     virtual void *GetModelObject();   // slot 67, 0x00753E70
-    virtual int AsItem()              // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
+    virtual CCItem *AsItem()             // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
     {
-        return (int)this;
+        return this;
     }
     virtual void RestoreState()
     {

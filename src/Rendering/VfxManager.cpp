@@ -110,7 +110,7 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
                 }
                 else if (owner->AsArea() != 0)
                 {
-                    scene = reinterpret_cast<CCArea *>(owner->AsArea())->scene;
+                    scene = owner->AsArea()->scene;
                 }
             }
         }
@@ -826,7 +826,7 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
                 if (owner != 0)
                 {
                     CCObject *isObject = owner->AsObject();
-                    int isArea = owner->AsArea();
+                    CCArea *isArea = owner->AsArea();
                     if (isObject != 0 && isArea == 0)
                     {
                         SyncEffectToOwner(effect);

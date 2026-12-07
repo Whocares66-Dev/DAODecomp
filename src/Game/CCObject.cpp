@@ -484,7 +484,7 @@ CCArea *CCObject::Area()
     {
         // CGameObject slot 2: the object as an area (CCArea's is the folded
         // return-this 0x0079AF30)
-        return (CCArea *)static_cast<CGameObject *>(area)->AsArea();
+        return static_cast<CGameObject *>(area)->AsArea();
     }
     return 0;
 }
@@ -1186,7 +1186,7 @@ CCArea *CCObject::GetArea()
         arr->GetGameObject(areaId, reinterpret_cast<int *>(&obj));
         if (obj != 0)
         {
-            return (CCArea *)obj->AsArea();
+            return obj->AsArea();
         }
     }
     return 0;
@@ -2629,14 +2629,14 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                 }
                                 else if (obj->typeId == 4)
                                 {
-                                    CCArea *a = (CCArea *)obj->AsArea();
+                                    CCArea *a = obj->AsArea();
                                     a->redirectedEvent = ev;
                                     a->RunAreaEventScript(tmp);
                                     a->redirectedEvent = 0;
                                 }
                                 else if (obj->typeId == 3)
                                 {
-                                    CCModule *m = (CCModule *)obj->AsModule();
+                                    CCModule *m = obj->AsModule();
                                     m->redirectedEvent = ev;
                                     m->RunEventScripts(tmp);
                                     m->redirectedEvent = 0;
@@ -3930,7 +3930,9 @@ void CCObject::AddInteractiveEffect()
             if (effect != 0)
             {
                 effect->durationType = 5;
-                int creatorId = CGameObject_data.Get();
+                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                                       SmartData::ObserverNotification> *)((char *)this + 4))
+                                    ->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
             }

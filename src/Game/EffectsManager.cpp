@@ -623,7 +623,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0 && obj->AsVisualEffect() != 0)
     {
-        CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->AsVisualEffect());
+        CCVisualEffect *vis = obj->AsVisualEffect();
         bool stop1 = vis->GetStopMode() == 1;
         int mode = effect->durationType;
         if (mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
@@ -870,7 +870,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
     Math::Vector4f orientation;
     if (effect != 0 && owner != 0)
     {
-        area = reinterpret_cast<CCArea *>(owner->AsArea());
+        area = owner->AsArea();
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -1225,7 +1225,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
 skip:
     if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && effect->started)
     {
-        ObjectTimer *p = (ObjectTimer *)holder->GetObjectTimer();
+        ObjectTimer *p = holder->GetObjectTimer();
         if (p != 0 && effect->started)
         {
             effect->AddElapsed(p->deltaMilliseconds);

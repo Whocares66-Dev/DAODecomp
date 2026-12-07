@@ -2548,7 +2548,7 @@ void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Vector3 &b)
     {
         // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
         // this)
-        CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+        CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
         if (area != 0)
         {
             unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), (void *)a, (void *)&b);
@@ -2567,7 +2567,7 @@ void CCCreature::ReleaseAreaSlot()
         {
             // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
             // this)
-            CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+            CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
             if (area != 0)
             {
                 int key = CGameObject_data.Get();
@@ -9576,7 +9576,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.radius = 1e-06f;
     desc.height = 1e-06f;
     desc.position.z += controllerCenterY;
-    CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+    CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
     Graphics::ISceneInstance *instance = area->scene;
     Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));

@@ -3,6 +3,7 @@
 #include "CGameEffect.h"
 
 class AnimBase;
+class ObjectTimer;
 class SEffectsHolder : public EffectsHolder
 {
   public:
@@ -14,7 +15,7 @@ class SEffectsHolder : public EffectsHolder
     virtual unsigned int Get() = 0;
     virtual unsigned char GetObjectType() = 0;
     virtual void RunEventScript(int event_id) = 0;
-    virtual void *GetObjectTimer() = 0;
+    virtual ObjectTimer *GetObjectTimer() = 0;
     virtual void PlayAnimation(unsigned int animId); /* new slot 12, not yet matched, named
                                                         after CCObject::PlayAnimation */
     virtual void MarkEffectsDirty();                 /* new slot 13, not yet matched, named after

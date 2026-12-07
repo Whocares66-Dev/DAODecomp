@@ -156,16 +156,16 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     static void *__cdecl BuildSaveTemplate(void *definition_arg); // 0x00686490
     CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
-    virtual int AsArea()                                          // CGameObject slot 2, 0x0079AF30
+    virtual CCArea *AsArea()                                          // CGameObject slot 2, 0x0079AF30
     {
-        return reinterpret_cast<int>(this);
+        return this;
     }
-    virtual void *AsEffectsHolder();             // CGameObject slot 15
+    virtual SEffectsHolder *AsEffectsHolder();             // CGameObject slot 15
     virtual void GetDebugString(void *);         // CGameObject slot 24
     virtual EffectList *GetEffectList();         // EffectsHolder slot 2, 0x00689A90
     virtual unsigned int Get();                  // SEffectsHolder slot 8
     virtual void RunEventScript(int);            // SEffectsHolder slot 10
-    virtual void *GetObjectTimer();              // SEffectsHolder slot 11
+    virtual ObjectTimer *GetObjectTimer();              // SEffectsHolder slot 11
     virtual Messages::ClassInfo *GetClassInfo(); // SmartObject slot 0
     virtual void RegisterClass();                // SmartObject slot 2
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0

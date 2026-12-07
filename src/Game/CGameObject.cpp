@@ -184,7 +184,7 @@ void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
 }
 
 // Slot 7: not a module (0x004137B0, the shared "return 0").
-int CGameObject::AsModule()
+CCModule *CGameObject::AsModule()
 {
     return 0;
 }

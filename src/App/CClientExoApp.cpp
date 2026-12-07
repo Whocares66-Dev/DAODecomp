@@ -632,7 +632,7 @@ CCModule *CClientExoApp::GetModule()
         objectArray->GetGameObject(moduleId, (int *)&obj);
         if (obj != 0)
         {
-            return reinterpret_cast<CCModule *>(obj->AsModule());
+            return obj->AsModule();
         }
     }
     return 0;
@@ -909,7 +909,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
     unsigned char found = objectArray->GetGameObject(id, reinterpret_cast<int *>(&obj));
     if (found == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD)
     {
-        return (CCItem *)(obj->AsItem());
+        return obj->AsItem();
     }
     return (CCItem *)(0);
 }
@@ -935,7 +935,7 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FA)
     {
-        return reinterpret_cast<CCModule *>(obj->AsModule());
+        return obj->AsModule();
     }
     return 0;
 }
@@ -948,7 +948,7 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FB)
     {
-        return reinterpret_cast<CCArea *>(obj->AsArea());
+        return obj->AsArea();
     }
     return 0;
 }
@@ -1013,7 +1013,7 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FF)
     {
-        return reinterpret_cast<CProjectile *>(obj->AsProjectile());
+        return obj->AsProjectile();
     }
     return 0;
 }

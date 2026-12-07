@@ -52,7 +52,7 @@ class CCModule : public CGameObject, public CResIFO
     typedef WStringMap<int> AreaListEntry;
     CCModule(ECBase::ECString name); // 0x00604410
     virtual ~CCModule();             // slot 0, 0x00604380
-    virtual int AsModule();
+    virtual CCModule *AsModule();
     virtual void GetDebugString(void *outString);
     // matched methods not in the vtable listing above (exact signatures)
     void CreateAreaList(ResRef *name);                               // 0x005FE170

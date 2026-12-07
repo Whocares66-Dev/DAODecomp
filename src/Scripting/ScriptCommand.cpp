@@ -1299,11 +1299,6 @@ extern const unsigned char DAT_00B59403;
 
 extern const int g_invalidTeamId;
 
-__forceinline ScriptVariableTable *TableAt(int base, int offset)
-{
-    return (ScriptVariableTable *)(base + offset);
-}
-
 static __forceinline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
@@ -1738,16 +1733,6 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
     __declspec(align(16)) PositionCopy d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
     return d;
-}
-
-static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
-{
-    return &(reinterpret_cast<CCArea *>(object)->*member);
-}
-
-static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
-{
-    return &(reinterpret_cast<CCModule *>(object)->*member);
 }
 
 struct __declspec(align(16)) VectorStorage
@@ -5567,13 +5552,11 @@ int ScriptCommand::GETLOCALINT(int, int)
     {
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5621,13 +5604,11 @@ int ScriptCommand::SETLOCALINT(int, int)
         ScriptVariableTable *b = 0;
         if (go->objectType == 4)
         {
-            char *p = (char *)go->AsArea();
-            b = (ScriptVariableTable *)(p + 0x260);
+            b = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->objectType == 3)
         {
-            char *p = (char *)go->AsModule();
-            b = (ScriptVariableTable *)(p + 0x394);
+            b = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else if (go->AsObject() != 0)
         {
@@ -5668,13 +5649,11 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5765,12 +5744,12 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         ScriptVariableTable *sb;
         if (go->objectType == 4)
         {
-            CCArea *area = reinterpret_cast<CCArea *>(go->AsArea());
+            CCArea *area = go->AsArea();
             sb = &area->variableTable;
         }
         else if (go->objectType == 3)
         {
-            CCModule *module = reinterpret_cast<CCModule *>(go->AsModule());
+            CCModule *module = go->AsModule();
             sb = &module->variableTable;
         }
         else
@@ -5813,11 +5792,11 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            backend = TableAt(obj->AsArea(), 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            backend = TableAt(obj->AsModule(), 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5856,13 +5835,11 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5905,13 +5882,11 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int r = obj->AsArea();
-            backend = (ScriptVariableTable *)(r + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int r = obj->AsModule();
-            backend = (ScriptVariableTable *)(r + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6005,13 +5980,11 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     {
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            self = (ScriptVariableTable *)(base + 0x260);
+            self = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            self = (ScriptVariableTable *)(base + 0x394);
+            self = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6049,9 +6022,9 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     if (obj)
     {
         if (obj->objectType == 4)
-            backend = TableAt(obj->AsArea(), 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         else if (obj->objectType == 3)
-            backend = TableAt(obj->AsModule(), 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         else if (obj->AsObject())
             backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
     }
@@ -6093,15 +6066,11 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         ScriptVariableTable *sb;
         if (go->objectType == 4)
         {
-            char *p = (char *)go->AsArea();
-            p += 0x260;
-            sb = (ScriptVariableTable *)p;
+            sb = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->objectType == 3)
         {
-            char *p = (char *)go->AsModule();
-            p += 0x394;
-            sb = (ScriptVariableTable *)p;
+            sb = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6143,13 +6112,11 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6190,13 +6157,11 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6243,13 +6208,11 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     {
         if (go->typeId == 4)
         {
-            char *p = (char *)go->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->typeId == 3)
         {
-            char *p = (char *)go->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6288,13 +6251,11 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6335,13 +6296,11 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6390,13 +6349,11 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     else if (obj->typeId == 4)
     {
-        int base = obj->AsArea();
-        sb = (ScriptVariableTable *)(base + 0x260);
+        sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
     }
     else if (obj->typeId == 3)
     {
-        int base = obj->AsModule();
-        sb = (ScriptVariableTable *)(base + 0x394);
+        sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
     }
     else if (obj->AsObject() == 0)
     {
@@ -6437,13 +6394,11 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int r = (int)obj->AsArea();
-            backend = (ScriptVariableTable *)(r + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int r = (int)obj->AsModule();
-            backend = (ScriptVariableTable *)(r + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6614,13 +6569,13 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
         }
         else if (obj->objectType == 4)
         {
-            CCArea *p = (CCArea *)obj->AsArea();
+            CCArea *p = obj->AsArea();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
         else if (obj->objectType == 3)
         {
-            CCModule *p = (CCModule *)obj->AsModule();
+            CCModule *p = obj->AsModule();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
@@ -6795,7 +6750,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 4)
         {
-            CCArea *a = (CCArea *)obj->AsArea();
+            CCArea *a = obj->AsArea();
             if (script.size() == zero)
                 script = a->eventScriptName;
             a->RunEventScript(ev, &script);
@@ -6803,7 +6758,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             if (script.size() == zero)
                 script = m->eventScriptName;
             m->RunEventScript(ev, &script, true);
@@ -6842,7 +6797,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 4)
         {
-            CCArea *area = (CCArea *)o->AsArea();
+            CCArea *area = o->AsArea();
             if (s.size() == 0)
                 s = area->eventScriptName;
             area->RunEventScript(ev, &s);
@@ -6850,7 +6805,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 3)
         {
-            CCModule *module = (CCModule *)o->AsModule();
+            CCModule *module = o->AsModule();
             if (s.size() == 0)
                 s = module->eventScriptName;
             module->RunEventScript(ev, &s, true);
@@ -6909,12 +6864,12 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
         {
             if (obj->objectType == 4)
             {
-                CCArea *p = (CCArea *)obj->AsArea();
+                CCArea *p = obj->AsArea();
                 p->eventScriptName = script;
             }
             else if (obj->objectType == 3)
             {
-                CCModule *p = (CCModule *)obj->AsModule();
+                CCModule *p = obj->AsModule();
                 p->eventScriptName = script;
             }
         }
@@ -6953,13 +6908,13 @@ int ScriptCommand::ENABLEEVENT(int, int)
         }
         if (obj->objectType == 4)
         {
-            CCArea *area = (CCArea *)obj->AsArea();
+            CCArea *area = obj->AsArea();
             area->SetEventEnabled(event, enable);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             m->SetEventEnabled(event, enable);
         }
     }
@@ -6994,13 +6949,13 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
     }
     if (obj->objectType == 4)
     {
-        CCArea *a = reinterpret_cast<CCArea *>(obj->AsArea());
+        CCArea *a = obj->AsArea();
         a->RegisterEventListener(listener, eventType);
         return 0;
     }
     if (obj->objectType == 3)
     {
-        CCModule *m = reinterpret_cast<CCModule *>(obj->AsModule());
+        CCModule *m = obj->AsModule();
         m->RegisterEventListener(listener, eventType);
     }
     return 0;
@@ -7038,13 +6993,13 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
         }
         if (obj->objectType == 4)
         {
-            CCArea *ar = (CCArea *)obj->AsArea();
+            CCArea *ar = obj->AsArea();
             ar->UnregisterEventListener(b, c);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             m->UnregisterEventListener((void *)b, c);
         }
     }
@@ -7235,11 +7190,11 @@ int ScriptCommand::GETTAG(int, int)
         }
         else if (obj->objectType == 4)
         {
-            p = &((CCArea *)obj->AsArea())->tag;
+            p = &(obj->AsArea())->tag;
         }
         else if (obj->objectType == 3)
         {
-            p = &((CCModule *)obj->AsModule())->tag;
+            p = &(obj->AsModule())->tag;
         }
         else if (obj->objectType == 0x11)
         {
@@ -8983,7 +8938,7 @@ bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
         if (comp != 0)
             result = comp->GetArea() == area;
         else
-            result = reinterpret_cast<void *>(obj->AsArea()) == area;
+            result = obj->AsArea() == area;
     }
     return result;
 }
@@ -9381,7 +9336,7 @@ int ScriptCommand::ADDITEMVFX(int, int)
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
         if (obj != 0)
         {
-            CCItem *item = (CCItem *)obj->AsItem();
+            CCItem *item = obj->AsItem();
             if (item != 0)
             {
                 if (item->wearerId != -1)
@@ -10698,7 +10653,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
     {
         if (o->objectType == 4)
         {
-            CCArea *p = (CCArea *)o->AsArea();
+            CCArea *p = o->AsArea();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -10707,7 +10662,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
         {
             if (o->objectType != 3)
                 goto done;
-            CCModule *p = (CCModule *)o->AsModule();
+            CCModule *p = o->AsModule();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -10746,7 +10701,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     {
         if (obj->objectType == 4)
         {
-            CCArea *r = (CCArea *)obj->AsArea();
+            CCArea *r = obj->AsArea();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -10755,7 +10710,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
         {
             if (obj->objectType != 3)
                 return 0;
-            CCModule *r = (CCModule *)obj->AsModule();
+            CCModule *r = obj->AsModule();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -13746,11 +13701,11 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
     }
     else if (object->objectType == 4)
     {
-        *out = reinterpret_cast<CCArea *>(object->AsArea())->tag;
+        *out = object->AsArea()->tag;
     }
     else if (object->objectType == 3)
     {
-        *out = reinterpret_cast<CCModule *>(object->AsModule())->tag;
+        *out = object->AsModule()->tag;
     }
 }
 
@@ -14244,7 +14199,7 @@ int ScriptCommand::GetObjectProperty(int propertyId, int argc)
         goto push;
 
 slot14:
-    p = (CCItem *)obj->AsItem();
+    p = obj->AsItem();
     if (p != 0)
     {
         switch (propertyId)
@@ -15851,7 +15806,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 return 0;
             }
         }
-        CCItem *item = (CCItem *)obj->AsItem();
+        CCItem *item = obj->AsItem();
         if (item != 0)
         {
             switch (param_1)
@@ -17299,13 +17254,11 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         ScriptVariableTable *table;
         if (obj->objectType == 4)
         {
-            int sub = obj->AsArea();
-            table = (ScriptVariableTable *)(sub + 0x260);
+            table = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int sub = obj->AsModule();
-            table = (ScriptVariableTable *)(sub + 0x394);
+            table = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -19355,7 +19308,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj == 0)
         return 0;
-    EffectsHolder *holder = static_cast<EffectsHolder *>(obj->AsEffectsHolder());
+    EffectsHolder *holder = obj->AsEffectsHolder();
     if (holder == 0)
         return 0;
     EffectMatcherVector matchers(0);
@@ -19405,7 +19358,7 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        EffectsHolder *holder = static_cast<EffectsHolder *>(obj->AsEffectsHolder());
+        EffectsHolder *holder = obj->AsEffectsHolder();
         if (holder != 0)
         {
             EffectMatcherVector matchers(0);
@@ -19489,7 +19442,7 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
     CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
     EffectsHolder *holder = 0;
     if (go != 0)
-        holder = (EffectsHolder *)go->AsEffectsHolder();
+        holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
@@ -19529,7 +19482,7 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
     CCArea *area = 0;
     if (object->AsArea())
     {
-        area = reinterpret_cast<CCArea *>(object->AsArea());
+        area = object->AsArea();
     }
     else
     {
@@ -19547,7 +19500,7 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
         {
             const unsigned &id = ids[i];
             CGameObject *member = g_clientExoApp->GetGameObjectById(id);
-            EffectsHolder *holder = static_cast<EffectsHolder *>(member->AsEffectsHolder());
+            EffectsHolder *holder = member->AsEffectsHolder();
             if (holder)
                 holder->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
         }
@@ -19632,7 +19585,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objId);
-    EffectsHolder *h = (EffectsHolder *)go->AsEffectsHolder();
+    EffectsHolder *h = go->AsEffectsHolder();
     if (h != 0)
     {
         if (obj != 0)

@@ -301,12 +301,12 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
         }
         if (obj->objectType == 4)
         {
-            ((CCArea *)obj->AsArea())->HandleEvent(type, y, p, a4, a2);
+            (obj->AsArea())->HandleEvent(type, y, p, a4, a2);
             return;
         }
         if (obj->objectType == 3)
         {
-            ((CCModule *)obj->AsModule())->EventHandler(type, y, p, a4, a2);
+            (obj->AsModule())->EventHandler(type, y, p, a4, a2);
             return;
         }
     }

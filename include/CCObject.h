@@ -49,7 +49,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
     virtual void SetId(int id);      // slot 1, 0x00694CD0
     virtual CCObject *AsObject();    // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
-    virtual void *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
+    virtual SEffectsHolder *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
                                      // SEffectsHolder)
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x00697B50
@@ -65,7 +65,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned char GetObjectType();                    // 0x00699F20
     void GetOffscreenIndicatorPosition(int *outX, int *outY); // 0x006960C0
     virtual void RunEventScript(int event_id);                // slot 10, 0x0069A130 (through an adjustor{112} thunk)
-    virtual void *GetObjectTimer();                           // 0x0069A0C0
+    virtual ObjectTimer *GetObjectTimer();                           // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
     virtual int CreateVisualForEffect(void *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
@@ -500,7 +500,7 @@ typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
 typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
 
-inline void *CCObject::AsEffectsHolder()
+inline SEffectsHolder *CCObject::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
 }
@@ -586,7 +586,7 @@ inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, 
     return out;
 }
 
-inline void *CCObject::GetObjectTimer()
+inline ObjectTimer *CCObject::GetObjectTimer()
 {
     return objectTimer;
 }

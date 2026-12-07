@@ -6165,13 +6165,13 @@ inline unsigned char CCArea::GetObjectType()
 }
 
 // FUNCTION: 0x006898E0
-inline void *CCArea::GetObjectTimer()
+inline ObjectTimer *CCArea::GetObjectTimer()
 {
     return objectTimer;
 }
 
 // FUNCTION: 0x006898F0
-inline void *CCArea::AsEffectsHolder()
+inline SEffectsHolder *CCArea::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
 }
