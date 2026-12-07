@@ -21,7 +21,7 @@ class EffectList
     const ECBase::ECDynArray<CGameEffect *> &GetEffects(); // 0x006EF100 (folded Stub::GetAddress_0x4)
     CGameEffect *FindTopAnimationEffect();                 // 0x00A64640
     unsigned int GetEffectFlags();                         // 0x00A646E0
-    void RemoveEffect(void **effect);                      // 0x00A64840: deletes the effect and clears
+    void RemoveEffect(CGameEffect **effect);                      // 0x00A64840: deletes the effect and clears
                                                            // the caller's pointer
     void AddEffect(CGameEffect *effect);                   // 0x00A64900
     void CollectMatchingEffects(void *, int, unsigned char, int, int, int,

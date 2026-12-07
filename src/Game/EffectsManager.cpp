@@ -611,7 +611,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10
-void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f * flag)
+void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, int flag)
 {
     if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
         EffectsHolder::ShouldStartEffectVisual(effect, holder))
@@ -834,7 +834,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         {
             if (area != 0)
             {
-                StartEffectVisual(holder, effect, &position);
+                StartEffectVisual(holder, effect, (int)&position);
                 unsigned areaOfEffectId = effect->aoeObjectId;
                 CCAreaOfEffectObject *found =
                     static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId));
@@ -847,7 +847,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         }
         if (area != 0)
         {
-            StartEffectVisual(holder, effect, &position);
+            StartEffectVisual(holder, effect, (int)&position);
             CCAreaOfEffectObject *aoe = new CCAreaOfEffectObject(instanceId);
             aoe->SetCreatorId(effect->creatorId);
             int areaId = effect->GetInteger(0);

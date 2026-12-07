@@ -156,7 +156,7 @@ bool EffectMatcherVector::MatchesAll(CGameEffect *effect)
 }
 
 // FUNCTION: 0x00A64840
-void EffectList::RemoveEffect(void **effect)
+void EffectList::RemoveEffect(CGameEffect **effect)
 {
     if (*effect != 0)
     {

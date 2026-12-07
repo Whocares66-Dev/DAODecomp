@@ -41,7 +41,7 @@ class __single_inheritance EffectsManager
     void FitDurationToVisual(SEffectsHolder * holder, CGameEffect * effect,
                              unsigned char flag); // 0x0079FA70
     void StartEffectVisual(SEffectsHolder * holder, CGameEffect * effect,
-                           Math::Vector4f * flag); // 0x0079FC10
+                           int flag); // 0x0079FC10
     void RaiseApplyEffect(SEffectsHolder * holder,
                           CGameEffect * effect); // 0x0079FE90
     int RemoveVisualEffectKeep(SEffectsHolder * holder,

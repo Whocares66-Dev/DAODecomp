@@ -824,7 +824,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                         if (!alerted && !ends && !journal->IsInCompletedPlots(resref))
                         {
                             CCParty *party = g_clientExoApp->GetParty();
-                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(),
+                            party->notifications.AddJournalAlert(&resref, name.GetText(),
                                                                  false, 0);
                         }
                     }
@@ -833,7 +833,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                         if (journal->IsInPlotList(resref))
                         {
                             CCParty *party = g_clientExoApp->GetParty();
-                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(),
+                            party->notifications.AddJournalAlert(&resref, name.GetText(),
                                                                  group, 0);
                         }
                         journal->CompletePlot(resref, true);
