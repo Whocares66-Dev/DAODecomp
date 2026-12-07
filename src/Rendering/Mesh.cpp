@@ -1,6 +1,10 @@
 // The original translation unit of the object 0x005553D0..0x005557F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "Graphics/GraphicsDriver.h"
