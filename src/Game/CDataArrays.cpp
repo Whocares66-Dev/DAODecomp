@@ -554,7 +554,7 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             unsigned n = pe ? pe->size : 0;
             temporary.quaternions.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.quaternions.SetListElementVector4(i, &(*pe)[i]);
+                temporary.quaternions.SetListElementVector4(i, &(*pe)[i].x);
         }
         block->GetStructFieldRef(&temporary.vectors, 0x4106);
         GraphicsStructures::Array<Math::Vector4f> *pf = vectors;
@@ -954,7 +954,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
             for (unsigned int i = 0; i < count; ++i)
             {
                 Math::Vector4f result;
-                vectors->PushBack(*vectorList.GetListElementVector3(&result.x, i));
+                vectors->PushBack(*static_cast<Math::Vector4f *>(vectorList.GetListElementVector3(&result.x, i)));
             }
         }
 

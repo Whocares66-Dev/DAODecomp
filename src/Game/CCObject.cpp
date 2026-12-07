@@ -675,7 +675,7 @@ void CastRecord::Reset()
 }
 
 // FUNCTION: 0x00695470
-void Gff4::Block::WriteVector4At(unsigned int offset, float *q)
+void Gff4::Block::WriteVector4At(unsigned int offset, const float *q)
 {
     float *p = (float *)((unsigned char *)this->data + offset);
     p[0] = q[0];
@@ -2380,7 +2380,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         tag = g_emptyString;
     }
     out->SetStringById(Gff4::FieldId::SavegameObjectTag, &tag);
-    if (*reinterpret_cast<int *>(static_cast<char *>(g_clientExoApp->GetLoadingData()) + 0x70))
+    if (*reinterpret_cast<int *>((char *)g_clientExoApp->GetLoadingData() + 0x70))
     {
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);

@@ -114,7 +114,7 @@ PhysicsCtrlUser *__cdecl Physics::GetControllerUser(NxActor *actor)
     {
         if (actor->getGroup() == 4)
         {
-            return actor->userData;
+            return static_cast<PhysicsCtrlUser *>(actor->userData);
         }
     }
     return 0;

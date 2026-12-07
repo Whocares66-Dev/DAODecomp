@@ -41,6 +41,7 @@ typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x3C ? 1 : -1];
 } // namespace
 
 #include "Physics/PhysicsActor.h"
+#include "Quaternion.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsScene.h"
@@ -75,7 +76,7 @@ class NxQuat;
 
 namespace Physics
 {
-void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 
 NxVec3 ToNxVec3(const float *v);
 
@@ -724,7 +725,7 @@ void Physics::PhysicsActor::SetGlobalOrientation(Quaternion *q)
     {
         NxActor *&actor = nxActors[i];
         NxQuat out;
-        const NxQuat *nq = ToNxQuat(&out, q);
+        const NxQuat *nq = ToNxQuat(&out, &q->x);
         scene->SetActorGlobalOrientation(actor, *nq);
     }
 }

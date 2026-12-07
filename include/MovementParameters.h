@@ -28,7 +28,7 @@ class MovementParameters
     unsigned char stamped;         // +0x40
     char pad_0041[0x3];            // +0x41 unproven
     float stampedRadius;           // +0x44
-    unsigned char *stampRecord;             // +0x48
+    void *stampRecord;             // +0x48
     unsigned char stampRecordSize; // +0x4C
     unsigned char ghost;           // +0x4D
     unsigned char soft;            // +0x4E

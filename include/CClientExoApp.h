@@ -20,6 +20,7 @@
 #include "ModuleInfo.h"
 #include "NoWinClassMacros.h"
 class GameModeLoadingState;
+class CCAreaOfEffectObject;
 class MapLocation;
 class GameModeData;
 #ifdef CreateFile
@@ -146,7 +147,7 @@ class CClientExoApp : public SmartData::SmartObject
     CCTrigger *GetTriggerById(unsigned int id);           // 0x005D5AA0
     CProjectile *GetProjectileById(unsigned int id);      // 0x005D5AF0
     CCPlaceable *GetPlaceableById(unsigned int id);       // 0x005D5B40
-    CCObject *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
+    CCAreaOfEffectObject *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
     CCObject *GetObjectById(unsigned int id);             // 0x005D5BE0
     ItemPossessor *GetItemPossessorById(unsigned int id); // 0x005D5C20
     CCWayPoint *GetWayPointById(unsigned int id);           // 0x005D5C60

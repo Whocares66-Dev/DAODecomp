@@ -2307,7 +2307,7 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
         unsigned int flags = 4;
         if (placeable && placeable->HasLosMask())
             flags = 0x24;
-        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, (int)&p)->x, ignoreId, source->GetHeight(1),
+        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, &p)->x, ignoreId, source->GetHeight(1),
                                        0.0f, flags);
     }
     return false;
