@@ -506,7 +506,8 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
     if (terrainMesh.IsValid())
         terrainMesh.MakeWeak();
-    unsigned stride = GetVertexStride(static_cast<VertexElement *>(declaration));
+    VertexElement *elements = static_cast<VertexElement *>(declaration);
+    unsigned stride = GetVertexStride(elements);
     bool wide = vertexCount >= 0x10000;
     if (!wide && indexSize == 4)
         wide = true;
@@ -553,8 +554,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
     this->drawBatch =
-        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, static_cast<VertexElement *>(declaration), vertexCount,
-                           this->drawBatch);
+        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, elements, vertexCount, this->drawBatch);
     return true;
 }
 

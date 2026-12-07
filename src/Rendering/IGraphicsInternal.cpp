@@ -1013,9 +1013,9 @@ static __forceinline int PtrAsInt(const void *p)
 }
 
 // FUNCTION: 0x00527E90
-void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, void *e)
+void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, HWND__ *e)
 {
-    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), static_cast<HWND__ *>(e));
+    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), e);
 }
 
 // FUNCTION: 0x00527EA0
