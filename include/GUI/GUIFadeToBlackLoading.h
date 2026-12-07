@@ -28,8 +28,6 @@ class GUIFadeToBlackLoading : public GUI::GUIScene
     {
         fadeComplete = other.fadeComplete;
     }
-    bool HandleMessage_FadeCompleteMessage(const ::FadeCompleteMessage &message); // 0x007281B0
-    void RegisterHandler_FadeCompleteMessage();                                   // 0x007287C0
 
     bool fadeComplete;  // +0xC0
     char pad_00C1[0x3]; // +0xC1 to the end, nothing proves a field

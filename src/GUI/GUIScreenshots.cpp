@@ -132,36 +132,9 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, SelectNoneAllScreenshotsMessage,
-                                                        &GUI::GUIScreenshots::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage);
-}
-
 typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                                 SmartData::ObserverNotification> >
     StringArray;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, DeleteScreenshotsMessage,
-                                                        &GUI::GUIScreenshots::HandleMessage>
-    DeleteHandler;
-
-template <> inline DeleteHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, UploadScreenshotsMessage,
-                                                        &GUI::GUIScreenshots::HandleMessage>
-    UploadHandler;
-
-template <> inline UploadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage);
-}
 
 typedef ECBase::ECDynArray<
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >
@@ -361,7 +334,7 @@ void GUI::GUIScreenshots::SaveChangedDescriptions()
 }
 
 // FUNCTION: 0x00720F50
-bool GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage(const ::DeleteScreenshotsMessage &message)
+bool GUI::GUIScreenshots::HandleMessage(const ::DeleteScreenshotsMessage &message)
 {
     SaveChangedDescriptions();
     typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
@@ -389,7 +362,7 @@ bool GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage(const ::DeleteS
 }
 
 // FUNCTION: 0x007210E0
-bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScreenshotsMessage &m)
+bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
 {
     SaveChangedDescriptions();
     LockerUploadRequest req;
@@ -426,7 +399,7 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
 }
 
 // FUNCTION: 0x007213B0
-bool GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage(const SelectNoneAllScreenshotsMessage &m)
+bool GUI::GUIScreenshots::HandleMessage(const SelectNoneAllScreenshotsMessage &m)
 {
     unsigned i = 0;
     BoolArray *a = listC.GetValueAddress();
@@ -437,54 +410,21 @@ bool GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage(const Se
     return true;
 }
 
-// FUNCTION: 0x00721460
-void GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage()
-{
-    Handler *h = new Handler;
-    if ((SelectNoneAllScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNoneAllScreenshotsMessage::GetType::s_guard |= 1;
-        SelectNoneAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectNoneAllScreenshotsMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007214E0
-void GUI::GUIScreenshots::RegisterHandler_DeleteScreenshotsMessage()
-{
-    DeleteHandler *h = new DeleteHandler;
-    if ((DeleteScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        DeleteScreenshotsMessage::GetType::s_guard |= 1;
-        DeleteScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &DeleteScreenshotsMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00721560
-void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
-{
-    UploadHandler *h = new UploadHandler;
-    if ((UploadScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        UploadScreenshotsMessage::GetType::s_guard |= 1;
-        UploadScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UploadScreenshotsMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007215E0
+// FUNCTION: 0x00721460 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,SelectNoneAllScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
+
+// FUNCTION: 0x007214E0 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,DeleteScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
+
+// FUNCTION: 0x00721560 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,UploadScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
+
 void GUI::GUIScreenshots::RegisterMessageHandlers()
 {
-    GUIScreenshots *self = (GUIScreenshots *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNoneAllScreenshotsMessage();
-    self = (GUIScreenshots *)MessageRegistry::Get();
-    self->RegisterHandler_DeleteScreenshotsMessage();
-    self = (GUIScreenshots *)MessageRegistry::Get();
-    self->RegisterHandler_UploadScreenshotsMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIScreenshots, SelectNoneAllScreenshotsMessage, &GUI::GUIScreenshots::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIScreenshots, DeleteScreenshotsMessage, &GUI::GUIScreenshots::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIScreenshots, UploadScreenshotsMessage, &GUI::GUIScreenshots::HandleMessage>();
 }
 
 // FUNCTION: 0x00721610

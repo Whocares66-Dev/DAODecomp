@@ -35,12 +35,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimLoadedMessage, &CTlkTable::HandleMessage>
-    RimLoadedHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>
-    RimUnloadedHandler;
-
 struct HandlerPointer
 {
     void *address;
@@ -317,40 +311,12 @@ template <> void std::vector<CTlkTable::TlkEntry>::clear()
 }
 
 // FUNCTION: 0x004E4E50
-bool CTlkTable::HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &msg)
+bool CTlkTable::HandleMessage(const RimUnloadedMessage &msg)
 {
     return UnloadFile(*(const ECBase::ECString *)&msg.name);
 }
 
 // FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n
-
-template <> inline RimUnloadedHandler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (CTlkTable::*method)(const RimUnloadedMessage &);
-        void *address;
-    } fn;
-    fn.method = &CTlkTable::HandleMessage_RimUnloadedMessage;
-    HandlerPointer value = {fn.address, 0};
-    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
-}
-
-// FUNCTION: 0x004E5160
-void CTlkTable::RegisterHandler_RimUnloadedMessage()
-{
-    RimUnloadedHandler *h = new RimUnloadedHandler();
-    if ((RimUnloadedMessage::GetType::s_guard & 1) == 0)
-    {
-        RimUnloadedMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RimUnloadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(CTlkTable::StaticClassInfo(), &RimUnloadedMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x004E5210 CTlkTable::`scalar deleting destructor'
 
@@ -445,7 +411,7 @@ template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTab
 }
 
 // FUNCTION: 0x004E5770
-bool CTlkTable::HandleMessage_RimLoadedMessage(const RimLoadedMessage &msg)
+bool CTlkTable::HandleMessage(const RimLoadedMessage &msg)
 {
     TlkFile *f = ((TlkFile *)this)->Create(*(const ECBase::ECString *)&msg.rimName);
     if (f != 0)
@@ -530,34 +496,6 @@ void CTlkTable::SetGender(bool female)
     }
 }
 
-template <> inline RimLoadedHandler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (CTlkTable::*method)(const RimLoadedMessage &);
-        void *address;
-    } fn;
-    fn.method = &CTlkTable::HandleMessage_RimLoadedMessage;
-    HandlerPointer value = {fn.address, 0};
-    *reinterpret_cast<HandlerPointer *>(&handlerFn) = value;
-}
-
-// FUNCTION: 0x004E5E40
-void CTlkTable::RegisterHandler_RimLoadedMessage()
-{
-    RimLoadedHandler *h = new RimLoadedHandler();
-    if ((RimLoadedMessage::GetType::s_guard & 1) == 0)
-    {
-        RimLoadedMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RimLoadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(CTlkTable::StaticClassInfo(), &RimLoadedMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x004E5EF0
 CTlkTable::CTlkTable(const CTlkTable &other)
     : Messages::MessageObserver(other), tlkFlag(other.tlkFlag), reserved20(other.reserved20), entries(other.entries)
@@ -571,12 +509,14 @@ Messages::MessageObserver *CTlkTable::Clone()
 }
 
 // FUNCTION: 0x004E5FE0
+// FUNCTION: 0x004E5160 MessageRegistry::RegisterHandler<CTlkTable,RimUnloadedMessage,{CTlkTable::HandleMessage,0}>
+
+// FUNCTION: 0x004E5E40 MessageRegistry::RegisterHandler<CTlkTable,RimLoadedMessage,{CTlkTable::HandleMessage,0}>
+
 void CTlkTable::RegisterMessageHandlers()
 {
-    CTlkTable *self = (CTlkTable *)MessageRegistry::Get();
-    self->RegisterHandler_RimLoadedMessage();
-    self = (CTlkTable *)MessageRegistry::Get();
-    self->RegisterHandler_RimUnloadedMessage();
+    MessageRegistry::Get()->RegisterHandler<CTlkTable, RimLoadedMessage, &CTlkTable::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CTlkTable, RimUnloadedMessage, &CTlkTable::HandleMessage>();
 }
 
 // FUNCTION: 0x004E6000

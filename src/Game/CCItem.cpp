@@ -73,16 +73,6 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
     return this->value;
 }
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<SmartData::Attribute<int> > *SmartData::Attribute<
     ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup>::GetValueAddress()
@@ -186,29 +176,6 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 }
 
 } // namespace
-typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage>
-    RepairItemHandler;
-
-template <> inline RepairItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCItem::HandleMessage_RepairItemMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCItem, AttachRuneToItemMessage, &CCItem::HandleMessage>
-    AttachRuneHandler;
-
-template <> inline AttachRuneHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCItem::HandleMessage_AttachRuneToItemMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage>
-    DetachRuneHandler;
-
-template <> inline DetachRuneHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&CCItem::HandleMessage_DetachRuneFromItemMessage);
-}
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
 
@@ -337,7 +304,7 @@ void CCItem::ForScript_DestroyObject(int param_1)
 }
 
 // FUNCTION: 0x00752CD0
-bool CCItem::HandleMessage_RepairItemMessage(void *message)
+bool CCItem::HandleMessage(const RepairItemMessage &message)
 {
     {
         GUI::GUIManager::Get()->PlayGUISound(0x4d, L"Click");
@@ -822,23 +789,6 @@ void *CCItem::GetModelObject()
         return (void *)anim->GetWeapon(slot);
     }
     return creature->CCObject::GetCurrentModel();
-}
-
-// FUNCTION: 0x00753FA0
-void CCItem::RegisterHandler_RepairItemMessage()
-{
-    RepairItemHandler *h = new RepairItemHandler();
-    if ((RepairItemMessage::GetType::s_guard & 1) == 0)
-    {
-        RepairItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RepairItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RepairItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00754020
@@ -2494,16 +2444,16 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
 }
 
 // FUNCTION: 0x00759B00
-bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
+bool CCItem::HandleMessage(const AttachRuneToItemMessage &msg)
 {
-    unsigned int slot = msg->slotIndex;
+    unsigned int slot = msg.slotIndex;
     bool success = false;
     ECBase::ECDynArray<unsigned int> *slots = runeSlots.GetValueAddress();
     CCCreature *creature;
     GetWearer(wearerId, creature);
     if (slot < slots->size() && *&(*slots)[slot] == ~0u)
     {
-        CCItem *item = g_clientExoApp->GetItemById(msg->runeItemId);
+        CCItem *item = g_clientExoApp->GetItemById(msg.runeItemId);
         ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
         if (move.success == 1)
         {
@@ -2512,7 +2462,7 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
             {
                 RemoveCreatedEffects(c, 0xffffffff);
             }
-            *static_cast<unsigned int *>(slots->At(msg->slotIndex)) = msg->runeItemId;
+            *static_cast<unsigned int *>(slots->At(msg.slotIndex)) = msg.runeItemId;
             if (c != 0)
             {
                 ApplyProperties(c, this);
@@ -2527,16 +2477,16 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
 }
 
 // FUNCTION: 0x00759C60
-bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg)
+bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
 {
-    unsigned int slot = msg->slotIndex;
+    unsigned int slot = msg.slotIndex;
     bool result = false;
     CCCreature *creature;
     GetWearer(wearerId, creature);
     ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
     if (slot < runes->size() && *&(*runes)[slot] != ~0u)
     {
-        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg->slotIndex]);
+        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg.slotIndex]);
         if (item != 0)
         {
             CCParty *party = g_clientExoApp->GetParty();
@@ -2554,7 +2504,7 @@ bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *
                             {
                                 RemoveCreatedEffects(creature, 0xffffffff);
                             }
-                            *static_cast<unsigned int *>(runes->At(msg->slotIndex)) = 0xffffffff;
+                            *static_cast<unsigned int *>(runes->At(msg.slotIndex)) = 0xffffffff;
                             if (creature != 0)
                             {
                                 ApplyProperties(creature, this);
@@ -2572,58 +2522,18 @@ bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *
     return result;
 }
 
-// FUNCTION: 0x00759E50
-void CCItem::RegisterHandler_AttachRuneToItemMessage()
-{
-    AttachRuneHandler *h;
-    void *mem = ::operator new(0x10);
-    if (mem != 0)
-    {
-        h = new (mem) AttachRuneHandler;
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(AttachRuneToItemMessage::GetType::s_guard & 1))
-    {
-        AttachRuneToItemMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AttachRuneToItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AttachRuneToItemMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00759ED0
-void CCItem::RegisterHandler_DetachRuneFromItemMessage()
-{
-    DetachRuneHandler *h = new DetachRuneHandler();
-    if (!(DetachRuneFromItemMessage::GetType::s_guard & 1))
-    {
-        DetachRuneFromItemMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DetachRuneFromItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DetachRuneFromItemMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00759F50
+// FUNCTION: 0x00753FA0 MessageRegistry::RegisterHandler<CCItem,RepairItemMessage,{CCItem::HandleMessage,0}>
+
+// FUNCTION: 0x00759E50 MessageRegistry::RegisterHandler<CCItem,AttachRuneToItemMessage,{CCItem::HandleMessage,0}>
+
+// FUNCTION: 0x00759ED0 MessageRegistry::RegisterHandler<CCItem,DetachRuneFromItemMessage,{CCItem::HandleMessage,0}>
+
 void CCItem::RegisterMessageHandlers()
 {
-    CCItem *self = (CCItem *)MessageRegistry::Get();
-    self->RegisterHandler_RepairItemMessage();
-    self = (CCItem *)MessageRegistry::Get();
-    self->RegisterHandler_AttachRuneToItemMessage();
-    self = (CCItem *)MessageRegistry::Get();
-    self->RegisterHandler_DetachRuneFromItemMessage();
+    MessageRegistry::Get()->RegisterHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCItem, AttachRuneToItemMessage, &CCItem::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage>();
 }
 
 // FUNCTION: 0x00759F80

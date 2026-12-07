@@ -6,12 +6,6 @@
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
 
-namespace Renderer
-{
-class LightState;
-
-}
-
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 
 // From src/Core/0x005728B0_ECBase_ECDynArray_At.cpp
@@ -46,6 +40,3 @@ template <> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> 
         delete[] data;
     }
 }
-
-// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState* >::At
-template void *ECBase::ECDynArray<Renderer::LightState *>::At(unsigned int);

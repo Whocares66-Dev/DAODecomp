@@ -17,8 +17,8 @@
 #pragma pop_macro("HandleMessage")
 #include <Messages/Private/MessageHandler.h>
 #include "Messages/MessageReceiver.h"
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
+#include "Messages/GameMessage.h"
+#include "MessageRegistry.h"
 
 // Message types named by the executable template specializations.
 class AcceptChantersQuestMessage;
@@ -509,7 +509,6 @@ namespace GUI
 {
 class GUIPaperdoll;
 }
-#pragma pointers_to_members(full_generality, multiple_inheritance)
 class Journal;
 class OnlineFeatures;
 class PRCGUIShared;
@@ -529,32 +528,74 @@ class MemberFunctionMessageHandler : public MessageHandler
     MemberFunctionMessageHandler()
     {
     }
+    // The member is named where the handler is registered, not by the constructor: a constructor that refers to
+    // the receiver's function would be emitted (with the vftable) as soon as that function is.
+    explicit MemberFunctionMessageHandler(bool (Receiver::*function)(const MessageType &)) : fn(function)
+    {
+    }
     virtual ~MemberFunctionMessageHandler()
     {
     }
     virtual bool Handle(void *receiver, void *message);
 
+    // Only the units not yet moved to real HandleMessage overloads still name another member here.
+    void SetHandlerFn(bool (Receiver::*other)(const MessageType &))
+    {
+        fn = other;
+    }
+    template <class Fn> void SetHandlerFn(Fn other)
+    {
+        *reinterpret_cast<Fn *>(&fn) = other;
+    }
+
   private:
-    static __forceinline bool Dispatch(MessageHandler *self, GUI::ScaleformManager *, void *receiver, void *message)
-    {
-        return self->scaleformHandlerFn(receiver, message);
-    }
-    template <class OtherReceiver>
-    static __forceinline bool Dispatch(MessageHandler *self, OtherReceiver *, void *receiver, void *message)
-    {
-        OtherReceiver *object = static_cast<OtherReceiver *>(static_cast<MessageReceiver *>(receiver));
-        return (((Target *)((char *)object + self->adjust))->*self->handlerFn)(message);
-    }
+    bool (Receiver::*fn)(const MessageType &);
 };
 
 // The registry passes the receiver as its MessageReceiver: the handler converts it to the receiver class and calls
-// the member stored at registration. One body per offset of that base (the linker folds the rest): offset 0 is
-// MessageHandler::Handle's 0x0060C480, offset 8 0x004785A0; ScaleformManager uses the single-word member pointer
-// stored in scaleformHandlerFn (0x00511350).
+// the member stored at registration. One body per offset of that base and per member-pointer representation (the
+// linker folds the rest): 0x0060C480 (offset 0), 0x004785A0 (offset 8), 0x00511350 (ScaleformManager).
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
 bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *receiver, void *message)
 {
-    return Dispatch(this, static_cast<Receiver *>(0), receiver, message);
+    Receiver *object = static_cast<Receiver *>(static_cast<MessageReceiver *>(receiver));
+    return (object->*fn)(*static_cast<MessageType *>(message));
 }
 } // namespace Private
 } // namespace Messages
+
+// Links a message class's ClassInfo to its base's: the game-side base goes through its own guarded link to Message,
+// a message derived from Message directly links straight to it.
+template <class MessageType> inline void LinkClassInfoToBase(Messages::GameMessage *)
+{
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard |= 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+}
+
+// the game-side base itself: its guard is the one taken by the caller
+template <> inline void LinkClassInfoToBase<Messages::GameMessage>(Messages::GameMessage *)
+{
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+}
+
+template <class MessageType> inline void LinkClassInfoToBase(Messages::Message *)
+{
+    MessageType::s_classInfo.parent = &Messages::Message::s_classInfo;
+}
+
+template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
+void MessageRegistry::RegisterHandler()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
+    HandlerType *h = new HandlerType(Handler);
+    if ((MessageType::GetType::s_guard & 1) == 0)
+    {
+        MessageType::GetType::s_guard |= 1;
+        LinkClassInfoToBase<MessageType>(static_cast<MessageType *>(0));
+    }
+    Register(reinterpret_cast<Receiver *>(this)->StaticClassInfo(), &MessageType::s_classInfo, h);
+}

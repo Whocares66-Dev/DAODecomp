@@ -165,9 +165,9 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                           // in every slot that touches the arrays
     void *unitSphereDeviceMesh;           // +0xA8 (zeroed by the ctor; slot 24 fills it)
     void *unitBoxDeviceMesh;              // +0xAC (zeroed by the ctor; slot 25 fills it)
-    // +0xB0, 0x44 bytes: ChunkPool<Renderer::LightState>, built `push 500 (0x1F4); call
+    // +0xB0, 0x44 bytes: ChunkPool<Renderer::LightStateOwner>, built `push 500 (0x1F4); call
     // 0x005793F0` (two vectors, a count at +0x20, a Mutex at +0x24).
-    ChunkPool<Renderer::LightState> lightStatePool;
+    ChunkPool<Renderer::LightStateOwner> lightStatePool;
 };
 
 // The three free entry points of the manager (0x005557F0, 0x00555800, 0x00555810): each jumps to the static

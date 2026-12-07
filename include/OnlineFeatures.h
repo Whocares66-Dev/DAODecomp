@@ -168,7 +168,6 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     // Message handler overload (used by MemberFunctionMessageHandler) and named
     // implementation
     bool HandleMessage(const ::ReConnectMessage &message); // 0x00479610
-    void RegisterHandler_ReConnectMessage();               // 0x00479AD0
 
     // Non-virtual methods
     void BeginConnect();                                    // 0x004746C0

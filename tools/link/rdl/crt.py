@@ -28,29 +28,36 @@ sys.path.insert(0, str(ROOT / "tools"))
 from coff import Coff  # noqa: E402
 
 
-def rsp_objects(rsp):
-    """Our units in link order: plain .obj lines, plus the units the audit stages as one-member libraries
-    (stage_ulibs/<hash>_<File>.lib, pulled on demand): each resolves to its object in build/link/plain/objs, so
-    their .CRT$XCU slots are counted for the unit instead of reading as 0."""
+def rsp_objects(rsp, root=None):
+    """Objects of the link in order. A staged one-member archive (stage_ulibs/<digest>_<name>.lib, packed by
+    no_order_audit) stands for its object, found by name under <root>/build/link/plain/objs."""
     out = []
-    plain = None
+    byname = None
     for line in Path(rsp).read_text(encoding="utf-8", errors="replace").splitlines():
         s = line.strip().strip('"')
         if not s or s.startswith("/"):
             continue
         if s.lower().endswith(".obj"):
             out.append(s)
-        elif s.lower().endswith(".lib") and "stage_ulibs" in s.replace("\\", "/"):
-            if plain is None:
-                plain = defaultdict(list)
-                objroot = Path(rsp).resolve().parents[2] / "link" / "plain" / "objs"
-                for o in objroot.rglob("*.obj"):
-                    plain[o.name.lower()].append(str(o))
-            name = Path(s).name[:-4]  # <hash>_<File>.cpp
-            base = name.split("_", 1)[1] if "_" in name else name
-            cands = plain.get((base + ".obj").lower(), [])
-            if len(cands) == 1:
-                out.append(cands[0])
+        elif s.lower().endswith(".lib") and "stage_ulibs" in s and root is not None:
+            if byname is None:
+                byname = defaultdict(list)
+                for sub in (("link", "plain", "objs"), ("pure-exe", "libobjs")):
+                    for q in (Path(root) / "build" / Path(*sub)).rglob("*.obj"):
+                        byname[q.name].append(str(q))
+            name = Path(s).name.split("_", 1)[1][: -len(".lib")] + ".obj"
+            c = [x for x in byname.get(name, []) if x not in out]
+            if len(c) > 1:
+                # same file name in two directories: the one the link order lists next
+                order = Path(rsp).with_name("link-order.txt")
+                want = [
+                    str(Path(root) / "build" / "link" / "plain" / "objs" / (ln.strip() + ".obj"))
+                    for ln in order.read_text(encoding="utf-8").splitlines()
+                    if Path(ln.strip()).name + ".obj" == name
+                ]
+                c = [x for x in want if x in c] or c
+            if c:
+                out.append(c[0])
     return out
 
 
@@ -162,7 +169,7 @@ def main():
     for n in (".CRT$XCA", ".CRT$XCC", ".CRT$XCU", ".CRT$XCZ"):
         a, ln = grp[n]
         pslots[n] = [p.d(x) for x in range(a, a + ln, 4)]
-    objs = rsp_objects(pure_dir / "link.rsp")
+    objs = rsp_objects(pure_dir / "link.rsp", root)
     groups, per_obj = predict_pure(objs, set(mp.by_name))
     print("COMDAT initializers dropped by /OPT:REF:", len(per_dropped))
     # verify the prediction against the image
@@ -304,6 +311,85 @@ def main():
             if cands:
                 src, how = cands.most_common(1)[0][0], "reloc-pairs"
         gog_attr[idx] = (v, src, how)
+    # Live slots no data/relocation evidence reaches (initializers that only register an atexit destructor, or
+    # that touch no paired data): the link lays initializers out in object order in both images, so a run of
+    # unattributed GOG slots between two attributed ones belongs to the objects between them. Take the slots of
+    # our link between the two anchors and match the run to them by initializer code size, in order; accept
+    # only a unique match.
+    pl_idx = defaultdict(list)
+    for j, e in enumerate(pure_live):
+        pl_idx[e[1]].append(j)
+    psize = [pext(e[0]) - e[0] for e in pure_live]
+    slot_by_target = {}
+    for j, e in enumerate(pure_live):
+        if e[3]:
+            slot_by_target.setdefault(str(e[3]), j)
+    key_by_tail = {}
+    for k_ in pl_idx:
+        key_by_tail[k_.replace("\\", "/")] = k_
+
+    def objkey(o):
+        """The object path of an attribution (annotated owners are source-relative paths)."""
+        if o in pl_idx or o is None:
+            return o
+        t = "/" + o + ".obj"
+        for k_, v_ in key_by_tail.items():
+            if k_.endswith(t):
+                return v_
+        return o
+
+    # Relocation-pair attributions are the weakest evidence (a pair can land on a neighbouring function or a
+    # same-named static): the anchored size match gets to override them; they stand where it finds no unique match.
+    weak = {i: v for i, v in gog_attr.items() if v[2] == "reloc-pairs"}
+    for i, v in weak.items():
+        gog_attr[i] = (v[0], None, None)
+    order = sorted(gog_attr)
+    pos = 0
+    while pos < len(order):
+        if gog_attr[order[pos]][1]:
+            pos += 1
+            continue
+        end = pos
+        while end < len(order) and not gog_attr[order[end]][1]:
+            end += 1
+        run = order[pos:end]
+        prev = objkey(gog_attr[order[pos - 1]][1]) if pos else None
+        nxt = objkey(gog_attr[order[end]][1]) if end < len(order) else None
+        if prev in pl_idx and nxt in pl_idx:
+            want = [gext(gog_attr[i2][0]) - gog_attr[i2][0] for i2 in run]
+            lo = pl_idx[prev][-1] + 1
+            his = [pl_idx[nxt][0], pl_idx[nxt][-1] + 1]
+            # an anchor attributed through the static it constructs is an exact slot of ours, not just an object
+            nh = gog_attr[order[end]][2] or ""
+            if nh.startswith("data:") and nh[5:] in slot_by_target:
+                his.insert(0, slot_by_target[nh[5:]])
+            ph = gog_attr[order[pos - 1]][2] or ""
+            if ph.startswith("data:") and ph[5:] in slot_by_target:
+                lo = slot_by_target[ph[5:]] + 1
+            for hi in his:
+                sols = []
+
+                def walk(k, j, acc):
+                    if len(sols) > 1:
+                        return
+                    if k == len(want):
+                        sols.append(list(acc))
+                        return
+                    for j2 in range(j, hi):
+                        if psize[j2] == want[k]:
+                            acc.append(j2)
+                            walk(k + 1, j2 + 1, acc)
+                            acc.pop()
+
+                walk(0, lo, [])
+                if len(sols) == 1:
+                    for j2, i2 in zip(sols[0], run):
+                        gog_attr[i2] = (gog_attr[i2][0], pure_live[j2][1], "aligned")
+                    break
+        pos = end
+    for i, v in weak.items():
+        if not gog_attr[i][1]:
+            gog_attr[i] = v
     json.dump(
         dict(
             gslots=gslots,
