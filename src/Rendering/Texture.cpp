@@ -79,7 +79,7 @@ void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
 
 // From src/Rendering/0x0053C020_Graphics_Texture_CollectResourceFootprint.cpp
 // FUNCTION: 0x0053C020
-void Graphics::Texture::CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg)
+void Graphics::Texture::CollectResourceFootprint(int arg)
 {
     if (nativeTexture)
     {

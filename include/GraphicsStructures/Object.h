@@ -19,6 +19,7 @@ class MemoryFootprintTally;
 // - Members and offsets: DAOAddressLibrary data/structs.csv (instruction
 // evidence per member). Bytes no evidence
 //   names stay padding.
+#include "Animation/ModelAnimationTree.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
