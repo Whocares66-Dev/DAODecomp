@@ -156,7 +156,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -186,7 +186,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-::Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -233,7 +233,7 @@ void __cdecl GraphicsStructures::GraphicsStructuresManager::Destroy()
 // From
 // src/Rendering/0x00572530_GraphicsStructures_GraphicsStructuresManager_DestroyObject.cpp
 // FUNCTION: 0x00572530
-bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBaseObject *objectIface, int batched)
+bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBaseObject *objectIface, Graphics::ISceneInstance * batched)
 {
     if (objectIface != 0)
     {
@@ -257,9 +257,9 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // From
 // src/Rendering/0x00572590_GraphicsStructures_GraphicsStructuresManager_GetObject.cpp
 // FUNCTION: 0x00572590
-void *GraphicsStructures::GraphicsStructuresManager::GetObject(int handle)
+void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
+    Graphics::IBaseObject *p = FindByName((void *)handle);
     if (p != 0)
     {
         return static_cast<Object *>(p);
@@ -270,9 +270,9 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(int handle)
 // From
 // src/Rendering/0x005725B0_GraphicsStructures_GraphicsStructuresManager_GetRenderable.cpp
 // FUNCTION: 0x005725B0
-void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
+void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString * handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
+    Graphics::IBaseObject *p = FindByName((void *)handle);
     if (p != 0)
     {
         Object *object = static_cast<Object *>(p);

@@ -76,7 +76,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -113,7 +113,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-::Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -443,10 +443,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        char *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = (char *)pvVar3 + 0x40;
+            *outData = pvVar3 + 0x40;
             *outSize = 0x40;
             return true;
         }
