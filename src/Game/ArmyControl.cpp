@@ -225,9 +225,9 @@ ArmyInfo *ArmyControl::LookupArmyInfo(unsigned int id)
 }
 
 // FUNCTION: 0x006FCAE0
-void ArmyControl::WriteToSave(Gff4::BlockRef *saveStruct)
+void ArmyControl::WriteToSave(void *saveStruct)
 {
-    Gff4::BlockRef *blk = saveStruct;
+    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
     if (*(int *)blk != 0)
     {
         Gff4::BlockRef list;
@@ -250,7 +250,7 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-unsigned int Crc32Wide(const unsigned char *data, int length);
+unsigned int Crc32Wide(const void *data, int length);
 
 static inline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
                                                      SmartData::IAttribute *member)
@@ -336,9 +336,9 @@ int ArmyControl::ForScript_GetPlotActionCount(unsigned int id)
 }
 
 // FUNCTION: 0x006FD0B0
-void ArmyInfo::ReadFromSave(Gff4::BlockRef *saveStruct)
+void ArmyInfo::ReadFromSave(void *saveStruct)
 {
-    Gff4::BlockRef *block = saveStruct;
+    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
     register int zero = 0;
     if (block->block != 0)
     {
@@ -605,14 +605,14 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 
 // From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
-void *ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
+void *ArmyInfo::DefineSaveStruct(void *a)
 {
     SaveTemplate local(0x49415450);
     AddFieldInline(local, 0x41cc, 2);
     AddFieldInline(local, 0x41cd, 2);
     AddFieldInline(local, 0x41ce, 5);
     AddFieldInline(local, 0x41cf, 1);
-    return (void *)a->AddTemplate(&local);
+    return (void *)((Gff4::RootedFile *)a)->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60

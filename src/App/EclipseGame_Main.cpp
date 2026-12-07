@@ -369,7 +369,7 @@ extern CClientOptions *g_ClientOptions;
 #include "SmartData/Attribute.h"
 #include "SmartData/MapMemberIteratorImpl.h"
 
-unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
+unsigned int __cdecl Crc32Wide(const void *data, int length);
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
@@ -424,8 +424,6 @@ static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
 #include <sstream>
-class Rect;
-struct HWND__;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
@@ -939,7 +937,7 @@ const wchar_t *Eclipse::ShutdownTask::GetName()
 }
 
 // FUNCTION: 0x004027C0
-Rect *EclipseGame::GetClientRect(Rect *out)
+void *EclipseGame::GetClientRect(void *out)
 {
     platform->GetClientRect((int *)(out));
     return out;
@@ -972,14 +970,14 @@ bool EclipseGame::IsInputSuspended()
 }
 
 // FUNCTION: 0x004028C0
-void EclipseGame::SetCurrentScene(Graphics::ISceneInstance *scene)
+void EclipseGame::SetCurrentScene(void *scene)
 {
     if (scene == 0)
     {
         g_graphics->SetCurrentScene((Graphics::ISceneInstance *)mainScene);
         return;
     }
-    g_graphics->SetCurrentScene(scene);
+    g_graphics->SetCurrentScene((Graphics::ISceneInstance *)scene);
 }
 
 // FUNCTION: 0x004028F0
@@ -1071,7 +1069,7 @@ bool EclipseGame::InitializeSound()
 {
     if (!g_ClientOptions->soundDisabled.Get())
     {
-        HWND__ *h = platform->vf10();
+        void *h = platform->vf10();
         bool b = g_ClientOptions->useStereoSound.Get();
         if (SoundManager::Get()->Initialize(false, b, h))
         {
@@ -1082,7 +1080,7 @@ bool EclipseGame::InitializeSound()
             bool noAudio = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
             SoundManager::Get()->occlusionEnabled = noAudio;
             g_ClientOptions->ApplyAudioOptions();
-            Graphics::IMoviePlayer *moviePlayer = g_graphics->GetMoviePlayer();
+            Graphics::IMoviePlayer *moviePlayer = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
             if (moviePlayer != 0)
             {
                 void *output = SoundManager::Get()->GetOutputHandle();
@@ -1280,7 +1278,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         Renderer::SetFlag_0xC1E8B7(1);
         g_graphics->SetScreenshotSequence(path);
         f250 = 1;
-        Console::Console::Get()->SetDisabled(true);
+        static_cast<Console::Console *>(Console::Console::Get())->SetDisabled(true);
         captureFrameRate = 30.0f;
         f20a = 1;
         FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
@@ -1763,7 +1761,7 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
         if (arg2)
             camera->CreateGuiScene();
         else
-            camera->SetScene(guiScene);
+            camera->SetScene(static_cast<Graphics::ISceneInstance *>(guiScene));
         camera->SetFieldOfView(1.25f);
         camera->SetNearFar(0.15000000596046448f, 4000.0f);
         SetCameraViewport(camera, g_graphics);
@@ -1778,9 +1776,9 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
 
 // From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
-EclipseGame *EclipseGame::Create(Eclipse::PlatformWin32 *platform)
+void *EclipseGame::Create(void *platform)
 {
-    EclipseGame *p = new EclipseGame((platform));
+    EclipseGame *p = new EclipseGame((Eclipse::PlatformWin32 *)(platform));
     g_eclipseGame = p;
     return p;
 }
@@ -1923,7 +1921,7 @@ void EclipseGame::CreateScenes()
     s->SetName(L"MainScene");
     Graphics::ICamera *g = mainScene->GetCamera();
     guiScene = g->GetScene();
-    guiScene->SetName(L"GUIScene");
+    static_cast<Graphics::ISceneInstance *>(guiScene)->SetName(L"GUIScene");
     g_graphics->SetCurrentScene(mainScene);
 }
 
@@ -2257,9 +2255,9 @@ int Eclipse::InitializeTask::Execute(float dt)
 }
 
 // FUNCTION: 0x00410D30
-int EclipseGame::Run(ECBase::ECString *commandLine)
+int EclipseGame::Run(void *commandLine)
 {
-    ProcessCommandLine(commandLine, true);
+    ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), true);
     CClientOptions::CreateGlobals();
     SetUpFileAliases();
     if (EngineServices::Get() != 0)
@@ -2270,7 +2268,7 @@ int EclipseGame::Run(ECBase::ECString *commandLine)
     {
         SetGameLogFile(L"DragonAge");
     }
-    ProcessCommandLine(commandLine, false);
+    ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), false);
     ProcessCommandIni();
     Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
     unsigned char mode = singleCore;
@@ -2532,10 +2530,10 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00413550
 void *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(T *input)
+    SmartData::NamedMemberLookup>::Set(void *input)
 {
     const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *input;
+        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
     if (value != members)
     {
         value.Base::operator=(members);

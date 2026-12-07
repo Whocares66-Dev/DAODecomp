@@ -276,7 +276,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual Messages::Observable *GetObservable();
     // 0x00895130 copies the named member table.
     Attribute(const Attribute &other);
-    virtual void *Set(T *);
+    virtual void *Set(void *);
     // out of line: SetFromText 0x00413590 copies the map from the address it
     // returns (0x00403C70, this+0xC)
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *GetValueAddress();
@@ -302,8 +302,8 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
 
 void __cdecl ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value);
 void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
-void __cdecl ParseBoolFromWString(ECBase::ECString *text, bool *out);
-void __cdecl FormatBoolToWString(bool *value, ECBase::ECString *out);
+void __cdecl ParseBoolFromWString(void *text, bool *out);
+void __cdecl FormatBoolToWString(bool *value, void *out);
 void __cdecl IntegerToECString(int value, ECBase::ECString *out);
 class AbilityInstance;
 namespace String
@@ -376,9 +376,9 @@ template <> struct ValueTraits<int>
     {
         return static_cast<double>(v);
     }
-    static void FromText(ECBase::ECString *text, int *v)
+    static void FromText(void *text, int *v)
     {
-        String::TextToInt(*text, v);
+        String::TextToInt(*static_cast<const ECBase::ECString *>(text), v);
     }
     static void ToText(int *v, ECBase::ECString *out)
     {
@@ -392,9 +392,9 @@ template <> struct ValueTraits<unsigned int>
     {
         return static_cast<double>(v);
     }
-    static void FromText(ECBase::ECString *text, unsigned int *v)
+    static void FromText(void *text, unsigned int *v)
     {
-        ParseUIntFromWString(*text, v);
+        ParseUIntFromWString(*static_cast<const ECBase::ECString *>(text), v);
     }
     static void ToText(unsigned int *v, ECBase::ECString *out)
     {
@@ -408,9 +408,9 @@ template <> struct ValueTraits<float>
     {
         return static_cast<double>(v);
     }
-    static void FromText(ECBase::ECString *text, float *v)
+    static void FromText(void *text, float *v)
     {
-        String::ToFloat(*text, v);
+        String::ToFloat(*static_cast<const ECBase::ECString *>(text), v);
     }
     static void ToText(float *v, ECBase::ECString *out)
     {
@@ -424,9 +424,9 @@ template <> struct ValueTraits<short>
     {
         return static_cast<double>(v);
     }
-    static void FromText(ECBase::ECString *text, short *v)
+    static void FromText(void *text, short *v)
     {
-        SmartData::StringToValue<short>(*text, v);
+        SmartData::StringToValue<short>(*static_cast<const ECBase::ECString *>(text), v);
     }
     static void ToText(short *v, ECBase::ECString *out)
     {
@@ -440,9 +440,9 @@ template <> struct ValueTraits<unsigned short>
     {
         return static_cast<double>(v);
     }
-    static void FromText(ECBase::ECString *text, unsigned short *v)
+    static void FromText(void *text, unsigned short *v)
     {
-        Convert::StringToUint16(*text, v);
+        Convert::StringToUint16(*static_cast<const ECBase::ECString *>(text), v);
     }
     static void ToText(unsigned short *v, ECBase::ECString *out)
     {
@@ -472,7 +472,7 @@ template <> struct ValueTraits<bool>
     {
         return v ? 1.0 : 0.0;
     }
-    static void FromText(ECBase::ECString *text, bool *v)
+    static void FromText(void *text, bool *v)
     {
         ParseBoolFromWString(text, v);
     }
