@@ -11,9 +11,9 @@
 #include <hash_map>
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
-template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
     const unsigned int &);
-template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
 // From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp

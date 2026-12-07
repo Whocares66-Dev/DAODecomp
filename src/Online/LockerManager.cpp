@@ -1425,11 +1425,11 @@ class PopupStorage
 {
   public:
     char storage[sizeof(PopupData)];
-    __forceinline PopupStorage()
+    PopupStorage()
     {
         ((PopupData *)storage)->PopupData::PopupData();
     }
-    __forceinline ~PopupStorage()
+    ~PopupStorage()
     {
         ((PopupData *)storage)->~PopupData();
     }

@@ -37,7 +37,6 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 extern CRules *g_rules;
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count);
 
 namespace Messages
 {
@@ -51,13 +50,13 @@ PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
-__forceinline unsigned int Hash(const ECBase::ECString &s)
+inline unsigned int Hash(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
-__forceinline unsigned int HashLower(const ECBase::ECString &s)
+inline unsigned int HashLower(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
@@ -88,7 +87,7 @@ void ReplaceDesignerTags(ECBase::ECString *text);
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
 // GUIManager::PlaySound (declared void*) takes the event name by reference
-__forceinline void PlayEvent(const ECBase::ECString &eventName)
+inline void PlayEvent(const ECBase::ECString &eventName)
 {
     GUI::GUIManager::Get()->PlaySound((void *)&eventName);
 }
@@ -121,7 +120,7 @@ static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);
 }
 
-static __forceinline unsigned int GetObjectId(const GFxValue &arg)
+static unsigned int GetObjectId(const GFxValue &arg)
 {
     return (unsigned int)arg.GetNumber();
 }
@@ -291,12 +290,12 @@ void GuiFSCommand::HideGuiScene(int unused, const char *name)
 
 // LoadModule's add-in test and telemetry call take their strings by reference
 // (temporaries built at the call)
-__forceinline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
+inline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
 {
     return g_addInsManager.IsEnabled(const_cast<ECBase::ECString *>(&name));
 }
 
-__forceinline void LoadModule_SendTelemetry(unsigned int a, unsigned int b, const ECBase::ECString &s, bool d)
+inline void LoadModule_SendTelemetry(unsigned int a, unsigned int b, const ECBase::ECString &s, bool d)
 {
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
@@ -770,7 +769,7 @@ extern "C" void _ReadWriteBarrier();
 
 ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
 
-__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
+inline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
 {
     return s->find(L'>', i);
 }
@@ -1062,7 +1061,6 @@ void ReplaceDesignerTags(ECBase::ECString *param_1)
             }
             else
             {
-                _ReadWriteBarrier();
                 unsigned end = s->size();
                 ch = &(*s)[end];
             }

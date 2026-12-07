@@ -13,7 +13,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<ECInput::TypedCharacter> &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<ECInput::TypedCharacter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -315,7 +315,7 @@ inline __declspec(noinline) void ECBase::ECDynArray<ECInput::TypedCharacter>::Re
 }
 
 // FUNCTION: 0x0087EA20
-template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize(unsigned int n)
+template <> void ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize(unsigned int n)
 {
     if (n > this->InlineSize())
     {
@@ -324,9 +324,9 @@ template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::WindowKeyEvent
 }
 
 // FUNCTION: 0x0087EBD0 std::vector<ECInput::Event>::push_back
-template __declspec(noinline) void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
+template void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
 
-template __declspec(noinline) void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
+template void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
 
 // FUNCTION: 0x0087EC60
 void ECInput::RawInputWin32::AddTypedCharacter(TypedCharacter character)
@@ -992,7 +992,7 @@ void ECInput::RawInputWin32::Poll(void *arg)
 
 // Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
 // so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
 {
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)

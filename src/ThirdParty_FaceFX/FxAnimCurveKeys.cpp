@@ -6,7 +6,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other);
 
 // The executable shares this constructor body with NXU::NxJointLimitSoftDesc.
 // FUNCTION: 0x00A1C570

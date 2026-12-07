@@ -11,8 +11,6 @@
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
 typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
 
-template <> ParameterIdHash::iterator ParameterIdHash::_Mybase::lower_bound(const ECBase::ECString &);
-template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
 
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
 // FUNCTION: 0x00506730

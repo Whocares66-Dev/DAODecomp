@@ -11,7 +11,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDSMSConflict> &v, unsigned int n)
+template <> void ECDynArrayResizeDefault(std::vector<D3DDSMSConflict> &v, unsigned int n)
 {
     D3DDSMSConflict tmp;
     v.resize(n, tmp);
@@ -45,7 +45,7 @@ template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
 // first (3-way compare wrapped for std::sort, from DXUT's SortModesCallback)
 struct DisplayModeLess
 {
-    static __forceinline int Compare(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b)
+    static int Compare(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b)
     {
         if (a.Width > b.Width)
             return 1;
@@ -66,7 +66,7 @@ struct DisplayModeLess
         return 0;
     }
 
-    __forceinline bool operator()(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b) const
+    bool operator()(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b) const
     {
         return Compare(a, b) > 0;
     }

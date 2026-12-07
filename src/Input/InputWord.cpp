@@ -358,7 +358,7 @@ copy:
 }
 
 // FUNCTION: 0x00880FF0
-template <> inline __declspec(noinline) LocString &Map<int, LocString>::GetOrDefault(const int &key)
+template <> inline LocString &Map<int, LocString>::GetOrDefault(const int &key)
 {
     Tree::iterator found;
     found = entries.find(key);
@@ -836,14 +836,14 @@ ECBase::ECString InputWord::ToIniText() const
 }
 
 // FUNCTION: 0x00A12A40
-__declspec(noinline) InputWord *InputWord::CopyDword(const unsigned int *src)
+InputWord *InputWord::CopyDword(const unsigned int *src)
 {
     value = *src;
     return this;
 }
 
 // Folded with Stub::CopyDword (0x00A12A40) — used by InputRegisterActions.cpp.
-__declspec(noinline) InputWord::InputWord(const unsigned int &encoded)
+InputWord::InputWord(const unsigned int &encoded)
 {
     value = encoded;
 }

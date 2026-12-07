@@ -11,4 +11,9 @@ template <class T> class SynchSafePointerList : public virtual SynchSafePointerL
     SynchSafePointerList();
     virtual ~SynchSafePointerList();
 };
+
+template <class T> SynchSafePointerList<T>::SynchSafePointerList()
+{
+    strongCount = 0;
+}
 } // namespace Multithreading

@@ -53,14 +53,14 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
 
-template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+template std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 
 namespace ECBase
 {
-template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+template <class T> void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
 {
     v.resize(n, Gff4::StructReader(0, 0, 0));
 }
@@ -437,7 +437,7 @@ typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
 } // namespace D3DDriver
 // Out of line in the exe: find 0x00875690, operator[] 0x00876050.
 // FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
-template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+template D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
 
 namespace D3DDriver
@@ -535,7 +535,7 @@ IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
 
 // From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
 
-template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
+template IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
     const D3DDriver::ScratchTextureKey &key);
 
 // FUNCTION: 0x008761A0

@@ -495,25 +495,18 @@ DeathblowParams::DeathblowParams()
     reserved18 = 0.0f;
     partnerId = -1;
     isInitiator = 0;
-    _ReadWriteBarrier();
     tableId = 0;
-    _ReadWriteBarrier();
     rowId = 0;
-    _ReadWriteBarrier();
     reserved10 = 0;
     _ReadWriteBarrier();
     reserved20 = 0.0f;
-    _ReadWriteBarrier();
     reserved24 = 0.0f;
-    _ReadWriteBarrier();
     reserved28 = 0.0f;
     _ReadWriteBarrier();
     reserved30 = 0;
     _ReadWriteBarrier();
     blendTime = 0.0f;
-    _ReadWriteBarrier();
     reserved31 = 0;
-    _ReadWriteBarrier();
     reserved34 = 0;
 }
 

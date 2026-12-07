@@ -15,12 +15,6 @@ typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 
-template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
-
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
-
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
-
 // FUNCTION: 0x0099AD70
 GFxASCharacter *GASObjectInterface::ToASCharacter()
 {

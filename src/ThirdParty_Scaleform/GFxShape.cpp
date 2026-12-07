@@ -2172,11 +2172,6 @@ void GFxShapeBase::vf14_00455850(Float)
 {
 }
 
-template <> bool GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>::GetNext(StateInfo *pinfo);
-
-template <>
-GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>::GFxVirtualPathIterator(const GFxShapeBase *pdef);
-
 // FUNCTION: 0x00948CD0
 void GFxShapeCharacterDef::vf11_00948CD0(GRectF *out) const
 {

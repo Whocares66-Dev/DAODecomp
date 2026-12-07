@@ -95,7 +95,7 @@ void Renderer::GDynamicVertexStream::DrawLineStrip(int lineCount)
 }
 
 // FUNCTION: 0x00A26670
-void *Renderer::GDynamicVertexStream::LockVertices(volatile int count, int stride)
+void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
 {
     unsigned limit = vertexBufferSize;
     unsigned total = stride * count;
@@ -481,7 +481,7 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
             if (0 < n)
             {
                 float *s = (float *)bitmapDescs + (start + i) * 9 + 1;
-                volatile float *o = (volatile float *)verts + 7;
+                float *o = (float *)verts + 7;
                 do
                 {
                     if (i >= count)

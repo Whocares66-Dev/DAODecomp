@@ -33,7 +33,7 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 namespace ECBase
 {
 template <>
-__forceinline void ECDynArrayResizeDefault(
+inline void ECDynArrayResizeDefault(
     std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
 {
     v.resize(n);
@@ -41,7 +41,7 @@ __forceinline void ECDynArrayResizeDefault(
 
 } // namespace ECBase
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -53,13 +53,13 @@ typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::Interna
                              SmartData::ObserverNotification>
     BoolAttr;
 
-template <class Elem, class List> __forceinline void PushToList(List &list, const Elem &value)
+template <class Elem, class List> inline void PushToList(List &list, const Elem &value)
 {
     ECBase::ECDynArray<Elem> *values = list.GetValueAddress();
     values->push_back(value);
 }
 
-template __declspec(noinline) void std::vector<BoolAttr>::push_back(const BoolAttr &);
+template void std::vector<BoolAttr>::push_back(const BoolAttr &);
 
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
@@ -82,7 +82,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
 }
 
 template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
     Cursor *cursor)
 {
     if (cursor->second)

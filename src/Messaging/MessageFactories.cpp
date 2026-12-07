@@ -163,8 +163,6 @@
 
 Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 
-unsigned int SetGameModeMessage::GetType::s_guard;
-
 // From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
 // FUNCTION: 0x00779A10
 void *OpenConsoleMessage::Create()
@@ -513,8 +511,6 @@ void *MoveCharacterToLocationMessage::GetName()
 
 Messages::ClassInfo ToggleRunWalkMessage::s_classInfo = {-1, 0};
 
-unsigned int ToggleRunWalkMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771860_ToggleRunWalkMessage_GetType.cpp
 // FUNCTION: 0x00771860
 void *ToggleRunWalkMessage::GetType()
@@ -729,8 +725,6 @@ void PreMoveCharacterToLocationMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo NextPageMessage::s_classInfo = {-1, 0};
 
-unsigned int NextPageMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771A40_NextPageMessage_GetType.cpp
 // FUNCTION: 0x00771A40
 void *NextPageMessage::GetType()
@@ -785,8 +779,6 @@ void *NextPageMessage::GetName()
 }
 
 Messages::ClassInfo PrevPageMessage::s_classInfo = {-1, 0};
-
-unsigned int PrevPageMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771AE0_PrevPageMessage_GetType.cpp
 // FUNCTION: 0x00771AE0
@@ -863,8 +855,6 @@ void MoveCharacterToLocationMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorLeftButtonDownMessage::s_classInfo = {-1, 0};
 
-unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771B80_GUICursorLeftButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771B80
 void *GUICursorLeftButtonDownMessage::GetType()
@@ -919,8 +909,6 @@ void *GUICursorLeftButtonDownMessage::GetName()
 }
 
 Messages::ClassInfo GUICursorLeftButtonUpMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771C20_GUICursorLeftButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771C20
@@ -997,8 +985,6 @@ void ToggleRunWalkMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorLeftButtonDblClickMessage::s_classInfo = {-1, 0};
 
-unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0
 void *GUICursorLeftButtonDblClickMessage::GetType()
@@ -1053,8 +1039,6 @@ void *GUICursorLeftButtonDblClickMessage::GetName()
 }
 
 Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
@@ -1136,8 +1120,6 @@ void ToggleTacticalCameraMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
 
-unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771E00
 void *GUICursorMiddleButtonUpMessage::GetType()
@@ -1194,8 +1176,6 @@ void *GUICursorMiddleButtonUpMessage::GetName()
 }
 
 Messages::ClassInfo GUICursorMiddleButtonDblClickMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorMiddleButtonDblClickMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x00771EA0_GUICursorMiddleButtonDblClickMessage_GetType.cpp
@@ -1276,8 +1256,6 @@ void CursorMovedMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorRightButtonDownMessage::s_classInfo = {-1, 0};
 
-unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;
-
 // From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771F40
 void *GUICursorRightButtonDownMessage::GetType()
@@ -1332,8 +1310,6 @@ void *GUICursorRightButtonDownMessage::GetName()
 }
 
 Messages::ClassInfo GUICursorRightButtonUpMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorRightButtonUpMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771FE0_GUICursorRightButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771FE0
@@ -1409,8 +1385,6 @@ void NextPageMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo GUICursorRightButtonDblClickMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorRightButtonDblClickMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772080_GUICursorRightButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00772080
@@ -1546,8 +1520,6 @@ void PrevPageMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
 
-unsigned int GUICursorScrollUpMessage::GetType::s_guard;
-
 // From src/Messaging/0x007721C0_GUICursorScrollUpMessage_GetType.cpp
 // FUNCTION: 0x007721C0
 void *GUICursorScrollUpMessage::GetType()
@@ -1602,8 +1574,6 @@ void *GUICursorScrollUpMessage::GetName()
 }
 
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
-
-unsigned int GUICursorScrollDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260
@@ -1813,8 +1783,6 @@ void GUICursorLeftButtonUpMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo SkipDialogMessage::s_classInfo = {-1, 0};
-
-unsigned int SkipDialogMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp
 // FUNCTION: 0x00772440
@@ -3436,8 +3404,6 @@ void SkipDialogMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectResponseMessage::s_classInfo = {-1, 0};
 
-unsigned int SelectResponseMessage::GetType::s_guard;
-
 // From src/Messaging/0x00773550_UpdateHeroAppearanceMessage_Read.cpp
 // FUNCTION: 0x00773550
 void UpdateHeroAppearanceMessage::Read(void *stream)
@@ -4973,8 +4939,6 @@ void *ApplyPartyPickerChangesMessage::GetType()
 
 Messages::ClassInfo ToggleFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int ToggleFullScreenGUIMessage::GetType::s_guard;
-
 // From src/Messaging/0x00774450_ApplyPartyPickerChangesMessage_InitType.cpp
 // FUNCTION: 0x00774450
 void ApplyPartyPickerChangesMessage::InitType()
@@ -5121,8 +5085,6 @@ void ToggleFullScreenGUIMessage::Read(void *stream)
 
 Messages::ClassInfo DisplayLastFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-unsigned int DisplayLastFullScreenGUIMessage::GetType::s_guard;
-
 // From src/Messaging/0x007745F0_MarkCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x007745F0
 void MarkCodexAsReadMessage::InitType()
@@ -5240,8 +5202,6 @@ void DisplayLastFullScreenGUIMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ToggleMainInterfaceMessage::s_classInfo = {-1, 0};
-
-unsigned int ToggleMainInterfaceMessage::GetType::s_guard;
 
 // From src/Messaging/0x00774760_PauseMessage_GetType.cpp
 // FUNCTION: 0x00774760
@@ -5376,8 +5336,6 @@ void ToggleMainInterfaceMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo HideGUIScreenMessage::s_classInfo = {-1, 0};
 
-unsigned int HideGUIScreenMessage::GetType::s_guard;
-
 // From src/Messaging/0x007748A0_UserTogglePauseMessage_InitType.cpp
 // FUNCTION: 0x007748A0
 void UserTogglePauseMessage::InitType()
@@ -5466,8 +5424,6 @@ void PushGUIScreenMessage::Read(void *stream)
 
 Messages::ClassInfo PopGUIScreenMessage::s_classInfo = {-1, 0};
 
-unsigned int PopGUIScreenMessage::GetType::s_guard;
-
 // From src/Messaging/0x00774960_ShowCreditsMessage_InitType.cpp
 // FUNCTION: 0x00774960
 void ShowCreditsMessage::InitType()
@@ -5537,8 +5493,6 @@ void PopGUIScreenMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ConsumeTutorialMessage::s_classInfo = {-1, 0};
-
-unsigned int ConsumeTutorialMessage::GetType::s_guard;
 
 // From src/Messaging/0x00774A40_RimLoadedMessage_InitType.cpp
 // FUNCTION: 0x00774A40
@@ -5632,8 +5586,6 @@ void ConsumeTutorialMessage::Read(void *stream)
 }
 
 Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
-
-unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;
 
 // From src/Messaging/0x0077E500_RimUnloadedMessage_Clone.cpp
 // FUNCTION: 0x0077E500
@@ -5751,8 +5703,6 @@ void CycleFullScreenGUILeftMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo CycleFullScreenGUIRightMessage::s_classInfo = {-1, 0};
-
-unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x00774D00_PerformAbilityOnTargetUnderCursorMessage_InitType.cpp
@@ -5886,8 +5836,6 @@ void CycleFullScreenGUIRightMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo SetSaveLoadModeMessage::s_classInfo = {-1, 0};
-
-unsigned int SetSaveLoadModeMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x00774E40_PerformSecondaryActionOnTargetUnderCursorMessage_InitType.cpp
@@ -6031,8 +5979,6 @@ void SetSaveLoadModeMessage::Read(void *stream)
 
 Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
 
-unsigned int DeleteSaveGameMessage::GetType::s_guard;
-
 // From src/Messaging/0x00774F80_PerformAbilityOnPlayerMessage_InitType.cpp
 // FUNCTION: 0x00774F80
 void PerformAbilityOnPlayerMessage::InitType()
@@ -6161,8 +6107,6 @@ void DeleteSaveGameMessage::Read(void *stream)
 }
 
 Messages::ClassInfo SaveKeyFrameMessage::s_classInfo = {-1, 0};
-
-unsigned int SaveKeyFrameMessage::GetType::s_guard;
 
 // From src/Messaging/0x007750F0_HideFloatyMessage_GetType.cpp
 // FUNCTION: 0x007750F0
@@ -6477,8 +6421,6 @@ void *ShutDownToStartMenuMessage::GetName()
 }
 
 Messages::ClassInfo DeleteHeroMessage::s_classInfo = {-1, 0};
-
-unsigned int DeleteHeroMessage::GetType::s_guard;
 
 // From src/Messaging/0x007753F0_LeftThumbstickMessage_GetType.cpp
 // FUNCTION: 0x007753F0
@@ -6845,8 +6787,6 @@ void ImportHeroMessage::Read(void *stream)
 
 Messages::ClassInfo UsePlotActionMessage::s_classInfo = {-1, 0};
 
-unsigned int UsePlotActionMessage::GetType::s_guard;
-
 // From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
 // FUNCTION: 0x0077F680
 void *SetClientOptionMessage::Clone()
@@ -6952,8 +6892,6 @@ void UsePlotActionMessage::Read(void *stream)
 }
 
 Messages::ClassInfo AcquireItemMessage::s_classInfo = {-1, 0};
-
-unsigned int AcquireItemMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775960_CharGenGoBackMessage_InitType.cpp
 // FUNCTION: 0x00775960
@@ -7075,8 +7013,6 @@ void AcquireItemMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo AcquireAllItemsMessage::s_classInfo = {-1, 0};
-
-unsigned int AcquireAllItemsMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775A90_ShowAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x00775A90
@@ -7201,8 +7137,6 @@ void AcquireAllItemsMessage::Read(void *stream)
 
 Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
 
-unsigned int DropItemMessage::GetType::s_guard;
-
 // From src/Messaging/0x00775BB0_RawInputMessage_GetType.cpp
 // FUNCTION: 0x00775BB0
 void *RawInputMessage::GetType()
@@ -7293,8 +7227,6 @@ void DropItemMessage::Read(void *stream)
 }
 
 Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
-
-unsigned int EquipItemMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775CB0_EnableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775CB0
@@ -7393,8 +7325,6 @@ void EquipItemMessage::Read(void *stream)
 }
 
 Messages::ClassInfo UnequipItemMessage::s_classInfo = {-1, 0};
-
-unsigned int UnequipItemMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775DF0_DisableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775DF0
@@ -7520,8 +7450,6 @@ void UnequipItemMessage::Read(void *stream)
 }
 
 Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
-
-unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;
 
 // From src/Messaging/0x00775EF0_ClearPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x00775EF0
@@ -7652,8 +7580,6 @@ void SwitchWeaponSetNowMessage::Read(void *stream)
 
 Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
 
-unsigned int DisplayContextMenuMessage::GetType::s_guard;
-
 void FUN_00AD8230();
 
 // From src/Messaging/0x00776070_GiftItemMessage_Create.cpp
@@ -7711,8 +7637,6 @@ void DisplayContextMenuMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo HideContextMenuMessage::s_classInfo = {-1, 0};
-
-unsigned int HideContextMenuMessage::GetType::s_guard;
 
 // From src/Messaging/0x00776250_SelectCharacterMessage_Create.cpp
 // FUNCTION: 0x00776250
@@ -7881,8 +7805,6 @@ void InventoryClosedMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectCharacterMessage::s_classInfo = {-1, 0};
 
-unsigned int SelectCharacterMessage::GetType::s_guard;
-
 // From src/Messaging/0x007766D0_CenterOnObjectMessage_Create.cpp
 // FUNCTION: 0x007766D0
 void *CenterOnObjectMessage::Create()
@@ -7944,8 +7866,6 @@ void SelectCharacterMessage::Read(void *stream)
 
 Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
 
-unsigned int SelectNextCharacterMessage::GetType::s_guard;
-
 // From src/Messaging/0x007768B0_ApplyPartyPickerChangesMessage_Create.cpp
 // FUNCTION: 0x007768B0
 void *ApplyPartyPickerChangesMessage::Create()
@@ -8001,8 +7921,6 @@ void SelectNextCharacterMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPreviousCharacterMessage::s_classInfo = {-1, 0};
 
-unsigned int SelectPreviousCharacterMessage::GetType::s_guard;
-
 // From src/Messaging/0x00776A70_MarkCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776A70
 void *MarkCodexAsReadMessage::Create()
@@ -8054,8 +7972,6 @@ void SelectPreviousCharacterMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ToggleFullPartySelectMessage::s_classInfo = {-1, 0};
 
-unsigned int ToggleFullPartySelectMessage::GetType::s_guard;
-
 // From src/Messaging/0x00776C00_PreMoveCharacterToLocationMessage_Create.cpp
 // FUNCTION: 0x00776C00
 Messages::Message *PreMoveCharacterToLocationMessage::Create()
@@ -8105,8 +8021,6 @@ void ToggleFullPartySelectMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ToggleHoldPartyMessage::s_classInfo = {-1, 0};
-
-unsigned int ToggleHoldPartyMessage::GetType::s_guard;
 
 // From src/Messaging/0x00776D80_FocusCameraOnObject_Create.cpp
 // FUNCTION: 0x00776D80
@@ -8435,8 +8349,6 @@ void CenterOnObjectMessage::Read(void *stream)
 
 Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
 
-unsigned int AcceptChantersQuestMessage::GetType::s_guard;
-
 // From src/Messaging/0x007776D0_ToggleFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x007776D0
 void *ToggleFullScreenGUIMessage::Create()
@@ -8493,8 +8405,6 @@ void AcceptChantersQuestMessage::Read(void *stream)
 
 Messages::ClassInfo ClearChanterBoardMessage::s_classInfo = {-1, 0};
 
-unsigned int ClearChanterBoardMessage::GetType::s_guard;
-
 // From src/Messaging/0x00777860_HideGUIScreenMessage_Create.cpp
 // FUNCTION: 0x00777860
 void *HideGUIScreenMessage::Create()
@@ -8549,8 +8459,6 @@ void ClearChanterBoardMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ApplyPartyPickerChangesMessage::s_classInfo = {-1, 0};
-
-unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
 
 // From src/Messaging/0x00777A20_CycleFullScreenGUILeftMessage_Create.cpp
 // FUNCTION: 0x00777A20
@@ -8670,8 +8578,6 @@ void MakeDonationMessage::Read(void *stream)
 
 Messages::ClassInfo MarkCodexAsReadMessage::s_classInfo = {-1, 0};
 
-unsigned int MarkCodexAsReadMessage::GetType::s_guard;
-
 // From src/Messaging/0x00777DA0_SaveKeyFrameMessage_Create.cpp
 // FUNCTION: 0x00777DA0
 SaveKeyFrameMessage *SaveKeyFrameMessage::Create()
@@ -8747,8 +8653,6 @@ void MarkCodexAsReadMessage::Read(void *stream)
 
 Messages::ClassInfo MarkAllCodexAsReadMessage::s_classInfo = {-1, 0};
 
-unsigned int MarkAllCodexAsReadMessage::GetType::s_guard;
-
 // From src/Messaging/0x00778040_ImportHeroMessage_Create.cpp
 // FUNCTION: 0x00778040
 void *ImportHeroMessage::Create()
@@ -8804,8 +8708,6 @@ void MarkAllCodexAsReadMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PauseMessage::s_classInfo = {-1, 0};
 
-unsigned int PauseMessage::GetType::s_guard;
-
 // From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
 // FUNCTION: 0x00778210
 void *CameraZoomOutMessage::Create()
@@ -8858,8 +8760,6 @@ void PauseMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
 
-unsigned int UnpauseMessage::GetType::s_guard;
-
 // From src/Messaging/0x00778390_PerformAbilityOnPlayerMessage_Create.cpp
 // FUNCTION: 0x00778390
 void *PerformAbilityOnPlayerMessage::Create()
@@ -8911,8 +8811,6 @@ void UnpauseMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo UserTogglePauseMessage::s_classInfo = {-1, 0};
-
-unsigned int UserTogglePauseMessage::GetType::s_guard;
 
 // From src/Messaging/0x00778530_HideContextMenuMessage_Create.cpp
 // FUNCTION: 0x00778530
@@ -8976,8 +8874,6 @@ void UserTogglePauseMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo RimLoadedMessage::s_classInfo = {-1, 0};
 
-unsigned int RimLoadedMessage::GetType::s_guard;
-
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void RimLoadedMessage::Read(void *stream)
@@ -9028,8 +8924,6 @@ void *AcquireAllItemsMessage::Create()
 }
 
 Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
-
-unsigned int RimUnloadedMessage::GetType::s_guard;
 
 // From src/Messaging/0x00778970_DropItemMessage_Create.cpp
 // FUNCTION: 0x00778970
@@ -9347,8 +9241,6 @@ void PerformAbilityOnPlayerMessage::Read(void *stream)
 
 Messages::ClassInfo DisplayFloatyMessage::s_classInfo = {-1, 0};
 
-unsigned int DisplayFloatyMessage::GetType::s_guard;
-
 // From src/Messaging/0x00779470_TakeScreenshotMessage_Create.cpp
 // FUNCTION: 0x00779470
 void *TakeScreenshotMessage::Create()
@@ -9531,8 +9423,6 @@ void HideAllFloatiesMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SkipCutsceneMessage::s_classInfo = {-1, 0};
 
-unsigned int SkipCutsceneMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SkipCutsceneMessage::Read(void *)
 {
@@ -9559,8 +9449,6 @@ void SkipCutsceneMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo SkipMovieMessage::s_classInfo = {-1, 0};
-
-unsigned int SkipMovieMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SkipMovieMessage::Read(void *)
@@ -9700,8 +9588,6 @@ void ExitToStartMenuMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SetClientOptionMessage::s_classInfo = {-1, 0};
 
-unsigned int SetClientOptionMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SetClientOptionMessage::vf28(int)
 {
@@ -9723,8 +9609,6 @@ void SetClientOptionMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo RestoreDefaultsMessage::s_classInfo = {-1, 0};
-
-unsigned int RestoreDefaultsMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RestoreDefaultsMessage::vf28(int)
@@ -9783,8 +9667,6 @@ void CharGenGoBackMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo HideAbilityHeaderMessage::s_classInfo = {-1, 0};
 
-unsigned int HideAbilityHeaderMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void HideAbilityHeaderMessage::vf28(int)
 {
@@ -9806,8 +9688,6 @@ void HideAbilityHeaderMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ShowAbilityHeaderMessage::s_classInfo = {-1, 0};
-
-unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowAbilityHeaderMessage::vf28(int)
@@ -9868,8 +9748,6 @@ void ShowAllGuiLabelsMessage::Read(void *stream)
 }
 
 Messages::ClassInfo RawInputMessage::s_classInfo = {-1, 0};
-
-unsigned int RawInputMessage::GetType::s_guard;
 
 void *operator new(unsigned int size);
 
@@ -9985,8 +9863,6 @@ void SubmitPartyChangesMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo OpenConsoleMessage::s_classInfo = {-1, 0};
 
-unsigned int OpenConsoleMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void OpenConsoleMessage::Read(void *)
 {
@@ -10060,8 +9936,6 @@ void SelectHeroMessage::Read(void *stream)
 
 Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo = {-1, 0};
 
-unsigned int RefreshCreditEntriesMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RefreshCreditEntriesMessage::vf28(int)
 {
@@ -10083,8 +9957,6 @@ void RefreshCreditEntriesMessage::vf20(int, int, int, int)
 }
 
 Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
-
-unsigned int ShowCreditsMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowCreditsMessage::vf28(int)
@@ -10191,8 +10063,6 @@ void HideFloatyMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ShutDownToStartMenuMessage::s_classInfo = {-1, 0};
 
-unsigned int ShutDownToStartMenuMessage::GetType::s_guard;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShutDownToStartMenuMessage::vf28(int)
 {
@@ -10273,15 +10143,13 @@ void ClearPartyPickerMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPartyMemberIndexMessage::s_classInfo = {-1, 0};
 
-unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
-
 extern "C" int atexit(void(__cdecl *func)(void));
 
 void FUN_00AD7FC0();
 
 int __cdecl atexit(void(__cdecl *func)(void));
 
-__forceinline void LinkGameMessageParent()
+void LinkGameMessageParent()
 {
     if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
     {
@@ -10317,6 +10185,8 @@ unsigned int ExitPartyPickerMessage::GetType::s_guard;
 Messages::ClassInfo UnselectPartyMemberMessage::s_classInfo = {-1, 0};
 
 unsigned int UnselectPartyMemberMessage::GetType::s_guard;
+unsigned int SkipDialogMessage::GetType::s_guard;
+unsigned int SelectResponseMessage::GetType::s_guard;
 
 class MessageStream
 {

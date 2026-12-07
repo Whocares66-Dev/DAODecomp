@@ -3,10 +3,6 @@
 #include "gfx/Text/GFxSGMLElementDesc.h"
 
 template <>
-void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
-    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
-
-template <>
 inline __declspec(noinline) void GTL::garray_base<
     GFxStyledText::ParagraphPtrWrapper,
     GFxStyledText::ParagraphArrayType>::insert(UPInt index, const GFxStyledText::ParagraphPtrWrapper &paragraph)
@@ -17,10 +13,6 @@ inline __declspec(noinline) void GTL::garray_base<
         memmove((void *)(Buffer + index + 1), Buffer + index, sizeof(*Buffer) * (Size_ - 1 - index));
     new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
 }
-
-template <>
-void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
-    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
 
 // FUNCTION: 0x00984DB0 GFxTextHTMLImageTagDesc::operator==
 
@@ -1449,14 +1441,6 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
 // FUNCTION: 0x00987410 GFxSGMLParser<wchar_t>::SkipAttribute
 
 // FUNCTION: 0x00987570 GFxSGMLParser<wchar_t>::ParseName
-
-template <>
-void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
-    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
-
-template <>
-void GTL::garray_base<GRangeData<GPtr<GFxTextFormat> >, GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(
-    UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val);
 
 // FUNCTION: 0x0098A030
 GFxTextFormat *GFxTextParagraph::GetTextFormatPtr(UPInt startPosArg) const

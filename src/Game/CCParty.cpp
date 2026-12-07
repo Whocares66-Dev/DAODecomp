@@ -11,31 +11,13 @@ class CCCreature;
 namespace ECBase
 {
 // External COMDAT owned by GUIPaperdollScene.cpp.
-template <> ECDynArray<CCCreature *>::ECDynArray(unsigned int);
 } // namespace ECBase
 
 // External std::vector / Attribute / ECDynArray COMDATs owned by GUIScreenshots.cpp,
 // PartyTacticEntry.cpp, GroupHostility.cpp, AbilityGUIInfo.cpp, ClientAIMaster.cpp,
 // GUIPaperdollScene.cpp, and AIMaster.cpp.
 typedef SmartData::Attribute<bool, SmartData::NoMemberLookup> CCPartyBoolAttr;
-template <>
-void std::vector<CCPartyBoolAttr>::_Insert_n(std::vector<CCPartyBoolAttr>::iterator, size_type,
-                                             const CCPartyBoolAttr &);
 template <> std::vector<CCPartyBoolAttr> &std::vector<CCPartyBoolAttr>::operator=(const std::vector<CCPartyBoolAttr> &);
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
-    const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const LocString &);
-template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(const unsigned int &);
-template <> SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::Attribute(const int &);
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(const ECBase::ECString &);
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::~Attribute();
 
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -105,6 +87,13 @@ template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
+unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;
+unsigned int SelectCharacterMessage::GetType::s_guard;
+unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
+unsigned int ToggleFullPartySelectMessage::GetType::s_guard;
+unsigned int ToggleHoldPartyMessage::GetType::s_guard;
+unsigned int ToggleRunWalkMessage::GetType::s_guard;
+
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
@@ -130,10 +119,6 @@ float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
 
 template <>
-__declspec(noalias) SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Attribute(
-    CCCreature *const &) throw();
-
-template <>
 inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const
     throw()
 {
@@ -141,7 +126,6 @@ inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, Smart
 }
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 template <> Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
@@ -352,7 +336,6 @@ extern const unsigned char DAT_00B59405;
 // the empty path.
 template <class T> static __forceinline unsigned int BarrierCount(ECBase::ECDynArray<T> &a)
 {
-    _ReadWriteBarrier();
     if (!a.RawFirstRef())
         return 0;
     return (unsigned int)(a.RawLastRef() - a.RawFirstRef());
@@ -362,7 +345,6 @@ template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBa
 {
     if (!begin)
     {
-        _ReadWriteBarrier();
         return 0;
     }
     return (unsigned int)(a.RawLast() - begin);
@@ -444,10 +426,6 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
     to.slot = from.slot;
     to.weaponSet = from.set;
 }
-
-template <>
-ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
-    ECBase::ECDynArray<unsigned int> *exclude, ECBase::ECDynArray<unsigned int> *source);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
@@ -579,7 +557,6 @@ int CCParty::ForScript_ShowDeathScreen(bool show)
     // Read the Set slot before adjusting this to the attribute subobject.
     SetDeathState *methods = *reinterpret_cast<SetDeathState **>(&capturedOnDeath);
     SetDeathState set = methods[21];
-    _ReadWriteBarrier();
     return reinterpret_cast<int>(set(&capturedOnDeath, show));
 }
 
@@ -1238,7 +1215,6 @@ unsigned int CCParty::GetCommonEffectFlags()
             unsigned int *q;
             if (_Myfirst != 0 && i < (unsigned int)(v->_Mylast - _Myfirst))
             {
-                _ReadWriteBarrier();
                 q = v->_Myfirst;
                 _ReadWriteBarrier();
                 q += i;
@@ -3136,7 +3112,6 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
         {
             if (i < (p ? (unsigned int)(sel->RawLast() - p) : 0))
             {
-                _ReadWriteBarrier();
                 a = sel->RawFirst() + i;
             }
             else

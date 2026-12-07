@@ -12,8 +12,6 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
-extern const float g_cameraFarClipDistance;
-
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;

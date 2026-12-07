@@ -7,8 +7,6 @@
 #include "DirtySDK/ProtoHttp.h"
 #include <string.h>
 #include <stdlib.h>
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 #include <stddef.h>
 
 namespace DirtySDK
@@ -535,7 +533,6 @@ void ProtoHttpAbort(ProtoHttpRef *http)
         http->closeConn = false;
     }
     ProtoHttpResetRequest(http);
-    _ReadWriteBarrier();
 }
 
 // FUNCTION: 0x004474B0

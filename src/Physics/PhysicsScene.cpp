@@ -81,152 +81,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSe
 
 namespace Physics
 {
-template <class T> void VariableSetPool<T>::Release(T **item)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int index = items.IndexOf(*item);
-    if (index == 0xffffffff)
-        return;
-    if (index >= count)
-        return;
-    (*item)->~T();
-    --count;
-    items[index] = items[count];
-    items[count] = *item;
-    *item = 0;
-}
-
-template <class T> void VariableSetPool<T>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            T **item = i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<T *>::s_default;
-            Release(item);
-            ++i;
-        } while (i < count);
-    }
-    count = 0;
-}
-
-template <class T> VariableSetPool<T>::~VariableSetPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < blocks.size(); ++i)
-    {
-        ::operator delete(blocks[i]);
-    }
-}
-
-template <class T> bool VariableSetPool<T>::Grow(unsigned int count)
-{
-    unsigned int n = count;
-    if (count <= 1)
-    {
-        n = 1;
-    }
-    T *p = static_cast<T *>(::operator new(n * sizeof(T)));
-    if (p == 0)
-    {
-        return false;
-    }
-    blocks.push_back(p);
-    unsigned int used = items.InlineSize();
-    items.resize(used + n);
-    for (unsigned int i = 0; i < n; ++i)
-    {
-        items[used + i] = &p[i];
-    }
-    return true;
-}
-
-template <class T> T *VariableSetPool<T>::Allocate()
-{
-    T *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int size = items.InlineSize();
-        unsigned int idx = count;
-        if (idx < size)
-        {
-            count = idx + 1;
-            result = items[idx];
-        }
-        else
-        {
-            if (size <= 1)
-            {
-                size = 1;
-            }
-            if (Grow(size))
-            {
-                idx = count;
-                count = idx + 1;
-                result = *static_cast<T **>(items.At(idx));
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
-
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Release(PhysicsNxActorVariableSet<NxMat34> **);
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Release(PhysicsNxActorVariableSet<NxQuat> **);
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Release(PhysicsNxActorVariableSet<NxVec3> **);
-template <> void VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **);
-template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::Release(PhysicsNxClothVariableSet<float> **);
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::ReleaseAll();
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::ReleaseAll();
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll();
-template <> void VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::ReleaseAll();
-template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::~VariableSetPool();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::~VariableSetPool();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::~VariableSetPool();
-template <> VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::~VariableSetPool();
-template <> VariableSetPool<PhysicsNxClothVariableSet<float> >::~VariableSetPool();
-template <> bool VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Grow(unsigned int count);
-template <> PhysicsNxActorVariableSet<NxMat34> *VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Allocate();
-template <> bool VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Grow(unsigned int count);
-template <> PhysicsNxActorVariableSet<NxQuat> *VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Allocate();
-template <> bool VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Grow(unsigned int count);
-template <> PhysicsNxActorVariableSet<NxVec3> *VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Allocate();
-template <> bool VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Grow(unsigned int count);
-template <> bool VariableSetPool<PhysicsNxClothVariableSet<float> >::Grow(unsigned int count);
-template <> PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Allocate();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::VariableSetPool(unsigned int capacity);
-template <> PhysicsNxActorVariableSet<NxMat34> *VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Acquire();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool(unsigned int capacity);
-template <> PhysicsNxActorVariableSet<NxQuat> *VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Acquire();
-template <> VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool(unsigned int capacity);
-template <> PhysicsNxActorVariableSet<NxVec3> *VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::Acquire();
-template <> VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::VariableSetPool(unsigned int capacity);
-template <> VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(unsigned int capacity);
-template <> PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Acquire();
-
-template <class T> T *VariableSetPool<T>::Acquire()
-{
-    T *p = Allocate();
-    if (p != 0)
-    {
-        new (p) T();
-    }
-    return p;
-}
-
-template <class T>
-VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0), count(0), mutex(false, 0)
-{
-    if (capacity > 0)
-    {
-        Grow(capacity);
-    }
-}
-
 // Folded with Stub::GetDword_0x4 (0x00A222A0).
 template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
 {
@@ -1085,73 +939,28 @@ template <> inline Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~Ph
 {
 }
 
-#define DEFINE_VSP_RELEASE(T)                                                                                          \
-    template <> void VariableSetPool<T>::Release(T **item)                                                             \
-    {                                                                                                                  \
-        Multithreading::ScopedLock lock(&mutex, false);                                                                \
-        lock.Lock(-1);                                                                                                 \
-        unsigned int index = items.IndexOf(*item);                                                                     \
-        if (index == 0xffffffff)                                                                                       \
-            return;                                                                                                    \
-        if (index >= count)                                                                                            \
-            return;                                                                                                    \
-        (*item)->~T();                                                                                                 \
-        --count;                                                                                                       \
-        items[index] = items[count];                                                                                   \
-        items[count] = *item;                                                                                          \
-        *item = 0;                                                                                                     \
-    }
-
-#define DEFINE_VSP_RELEASE_ALL(T)                                                                                      \
-    template <> void VariableSetPool<T>::ReleaseAll()                                                                  \
-    {                                                                                                                  \
-        unsigned int i = 0;                                                                                            \
-        if (count > 0)                                                                                                 \
-        {                                                                                                              \
-            do                                                                                                         \
-            {                                                                                                          \
-                T **item = i < items.InlineSize() ? items.RawFirst() + i : &ECBase::ECDynArray<T *>::s_default;        \
-                Release(item);                                                                                         \
-                ++i;                                                                                                   \
-            } while (i < count);                                                                                       \
-        }                                                                                                              \
-        count = 0;                                                                                                     \
-    }
-
 namespace Physics
 {
-// FUNCTION: 0x00823460
-DEFINE_VSP_RELEASE(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x00823460 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Release
 
-// FUNCTION: 0x00823580
-DEFINE_VSP_RELEASE(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x00823580 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Release
 
-// FUNCTION: 0x008236A0
-DEFINE_VSP_RELEASE(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x008236A0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Release
 
-// FUNCTION: 0x008237C0
-DEFINE_VSP_RELEASE(PhysicsNxActorVariableSet_Unknown16)
+// FUNCTION: 0x008237C0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release
 
-// FUNCTION: 0x008238E0
-DEFINE_VSP_RELEASE(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x008238E0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Release
 
-// FUNCTION: 0x00823B90
-DEFINE_VSP_RELEASE_ALL(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x00823B90 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::ReleaseAll
 
-// FUNCTION: 0x00823BE0
-DEFINE_VSP_RELEASE_ALL(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x00823BE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::ReleaseAll
 
-// FUNCTION: 0x00823C30
-DEFINE_VSP_RELEASE_ALL(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x00823C30 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll
 
-// FUNCTION: 0x00823C80
-DEFINE_VSP_RELEASE_ALL(PhysicsNxActorVariableSet_Unknown16)
+// FUNCTION: 0x00823C80 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
 
-// FUNCTION: 0x00823CD0
-DEFINE_VSP_RELEASE_ALL(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x00823CD0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::ReleaseAll
 } // namespace Physics
-#undef DEFINE_VSP_RELEASE
-#undef DEFINE_VSP_RELEASE_ALL
 
 template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &value)
 {
@@ -1246,31 +1055,15 @@ template <> inline Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::~Physi
 {
 }
 
-#define DEFINE_VSP_DTOR(T)                                                                                             \
-    template <> Physics::VariableSetPool<T>::~VariableSetPool()                                                        \
-    {                                                                                                                  \
-        ReleaseAll();                                                                                                  \
-        for (unsigned int i = 0; i < blocks.size(); ++i)                                                               \
-        {                                                                                                              \
-            ::operator delete(blocks[i]);                                                                              \
-        }                                                                                                              \
-    }
+// FUNCTION: 0x008240A0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::~VariableSetPool
 
-// FUNCTION: 0x008240A0
-DEFINE_VSP_DTOR(Physics::PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x00824150 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::~VariableSetPool
 
-// FUNCTION: 0x00824150
-DEFINE_VSP_DTOR(Physics::PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x00824200 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::~VariableSetPool
 
-// FUNCTION: 0x00824200
-DEFINE_VSP_DTOR(Physics::PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x008242B0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::~VariableSetPool
 
-// FUNCTION: 0x008242B0
-DEFINE_VSP_DTOR(Physics::PhysicsNxActorVariableSet_Unknown16)
-
-// FUNCTION: 0x00824360
-DEFINE_VSP_DTOR(Physics::PhysicsNxClothVariableSet<float>)
-#undef DEFINE_VSP_DTOR
+// FUNCTION: 0x00824360 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::~VariableSetPool
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
@@ -1587,92 +1380,26 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRec
     }
 }
 
-#define DEFINE_VSP_GROW(T)                                                                                             \
-    template <> bool VariableSetPool<T>::Grow(unsigned int count)                                                      \
-    {                                                                                                                  \
-        unsigned int n = count;                                                                                        \
-        if (count <= 1)                                                                                                \
-        {                                                                                                              \
-            n = 1;                                                                                                     \
-        }                                                                                                              \
-        T *p = static_cast<T *>(::operator new(n * sizeof(T)));                                                        \
-        if (p == 0)                                                                                                    \
-        {                                                                                                              \
-            return false;                                                                                              \
-        }                                                                                                              \
-        blocks.push_back(p);                                                                                           \
-        unsigned int used = items.InlineSize();                                                                        \
-        items.resize(used + n);                                                                                        \
-        for (unsigned int i = 0; i < n; ++i)                                                                           \
-        {                                                                                                              \
-            items[used + i] = &p[i];                                                                                   \
-        }                                                                                                              \
-        return true;                                                                                                   \
-    }
-
-#define DEFINE_VSP_ALLOC(T)                                                                                            \
-    template <> T *VariableSetPool<T>::Allocate()                                                                      \
-    {                                                                                                                  \
-        T *result = 0;                                                                                                 \
-        Multithreading::ScopedLock lock(&mutex, false);                                                                \
-        if (lock.Lock(-1))                                                                                             \
-        {                                                                                                              \
-            unsigned int size = items.InlineSize();                                                                    \
-            unsigned int idx = count;                                                                                  \
-            if (idx < size)                                                                                            \
-            {                                                                                                          \
-                count = idx + 1;                                                                                       \
-                result = items[idx];                                                                                   \
-            }                                                                                                          \
-            else                                                                                                       \
-            {                                                                                                          \
-                if (size <= 1)                                                                                         \
-                {                                                                                                      \
-                    size = 1;                                                                                          \
-                }                                                                                                      \
-                if (Grow(size))                                                                                        \
-                {                                                                                                      \
-                    idx = count;                                                                                       \
-                    count = idx + 1;                                                                                   \
-                    result = *static_cast<T **>(items.At(idx));                                                        \
-                }                                                                                                      \
-            }                                                                                                          \
-            lock.Unlock();                                                                                             \
-        }                                                                                                              \
-        return result;                                                                                                 \
-    }
-
 namespace Physics
 {
-// FUNCTION: 0x00827C50
-DEFINE_VSP_GROW(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x00827C50 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Grow
 
-// FUNCTION: 0x00827D10
-DEFINE_VSP_ALLOC(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x00827D10 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Allocate
 
-// FUNCTION: 0x00827E00
-DEFINE_VSP_GROW(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x00827E00 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Grow
 
-// FUNCTION: 0x00827EC0
-DEFINE_VSP_ALLOC(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x00827EC0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Allocate
 
-// FUNCTION: 0x00827FB0
-DEFINE_VSP_GROW(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x00827FB0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Grow
 
-// FUNCTION: 0x00828060
-DEFINE_VSP_ALLOC(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x00828060 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Allocate
 
-// FUNCTION: 0x00828150
-DEFINE_VSP_GROW(PhysicsNxActorVariableSet_Unknown16)
+// FUNCTION: 0x00828150 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Grow
 
-// FUNCTION: 0x00828200
-DEFINE_VSP_GROW(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x00828200 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Grow
 
-// FUNCTION: 0x008282B0
-DEFINE_VSP_ALLOC(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x008282B0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Allocate
 } // namespace Physics
-#undef DEFINE_VSP_GROW
-#undef DEFINE_VSP_ALLOC
 
 // FUNCTION: 0x008283A0
 void Physics::PhysicsScene::RecordLoadedActor(NxActor *actor)
@@ -2528,27 +2255,6 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
     return result;
 }
 
-#define DEFINE_VSP_CTOR(T)                                                                                             \
-    template <>                                                                                                        \
-    VariableSetPool<T>::VariableSetPool(unsigned int capacity) : blocks(0), items(0), count(0), mutex(false, 0)        \
-    {                                                                                                                  \
-        if (capacity > 0)                                                                                              \
-        {                                                                                                              \
-            Grow(capacity);                                                                                            \
-        }                                                                                                              \
-    }
-
-#define DEFINE_VSP_ACQUIRE(T)                                                                                          \
-    template <> T *VariableSetPool<T>::Acquire()                                                                       \
-    {                                                                                                                  \
-        T *p = Allocate();                                                                                             \
-        if (p != 0)                                                                                                    \
-        {                                                                                                              \
-            new (p) T();                                                                                               \
-        }                                                                                                              \
-        return p;                                                                                                      \
-    }
-
 // The material table's operator[], out of line (CreateMaterial).
 // FUNCTION: 0x0082BC80
 template <> Physics::MaterialPrototype *&MaterialPrototypeHashMap::operator[](const unsigned int &key)
@@ -2572,35 +2278,24 @@ template <> void MaterialPrototypeHashMap::_Mybase::clear()
 
 namespace Physics
 {
-// FUNCTION: 0x0082BE50
-DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x0082BE50 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::VariableSetPool
 
-// FUNCTION: 0x0082BEE0
-DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxMat34>)
+// FUNCTION: 0x0082BEE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Acquire
 
-// FUNCTION: 0x0082BF30
-DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x0082BF30 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool
 
-// FUNCTION: 0x0082BFC0
-DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxQuat>)
+// FUNCTION: 0x0082BFC0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Acquire
 
-// FUNCTION: 0x0082BFE0
-DEFINE_VSP_CTOR(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x0082BFE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool
 
-// FUNCTION: 0x0082C070
-DEFINE_VSP_ACQUIRE(PhysicsNxActorVariableSet<NxVec3>)
+// FUNCTION: 0x0082C070 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Acquire
 
-// FUNCTION: 0x0082C090
-DEFINE_VSP_CTOR(PhysicsNxActorVariableSet_Unknown16)
+// FUNCTION: 0x0082C090 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::VariableSetPool
 
-// FUNCTION: 0x0082C120
-DEFINE_VSP_CTOR(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x0082C120 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::VariableSetPool
 
-// FUNCTION: 0x0082C1B0
-DEFINE_VSP_ACQUIRE(PhysicsNxClothVariableSet<float>)
+// FUNCTION: 0x0082C1B0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Acquire
 } // namespace Physics
-#undef DEFINE_VSP_CTOR
-#undef DEFINE_VSP_ACQUIRE
 
 // FUNCTION: 0x0082C1D0
 template <>

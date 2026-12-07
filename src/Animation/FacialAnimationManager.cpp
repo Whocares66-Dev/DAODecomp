@@ -38,8 +38,6 @@ typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
 
-template <> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString &);
-
 template <class T, class K>
 static __forceinline void BeginIter(StringMap<T, K> &map, typename StringMap<T, K>::Iterator &out)
 {
@@ -103,8 +101,6 @@ typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, BoneHashMap::key_co
 template <> __forceinline BoneHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
-
-template <> std::pair<BoneHashMap::iterator, bool> BoneHashMap::_Mybase::insert(const BoneHashMap::value_type &);
 
 // Visible COMDAT body: lets VC8 see that result does not escape, keeping its
 // container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex

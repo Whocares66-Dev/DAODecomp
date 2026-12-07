@@ -42,6 +42,11 @@ extern CRules *g_rules;
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 
+unsigned int DeleteHeroMessage::GetType::s_guard;
+unsigned int DeleteSaveGameMessage::GetType::s_guard;
+unsigned int SaveKeyFrameMessage::GetType::s_guard;
+unsigned int SetSaveLoadModeMessage::GetType::s_guard;
+
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
