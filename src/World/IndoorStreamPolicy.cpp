@@ -35,7 +35,7 @@ void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, IRoomLayout *c, i
         IFoo *f = a->holder4e0->obj68;
         if (f != 0)
         {
-            int arg = c->chunkId;
+            int arg = c->roomId;
             if (f->vf15(arg))
             {
                 *out = 4;
@@ -49,7 +49,7 @@ void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, IRoomLayout *c, i
     p.z = 0.0f;
     if (a != 0)
         *(__m128 *)&p = *(__m128 *)&a->vec550;
-    float d = c->box120.DistanceSquared((const Math::Vector4f *)&p);
+    float d = c->bounds.DistanceSquared((const Math::Vector4f *)&p);
     float lo = farInnerSq;
     float hi = farOuterSq;
     if (d < nearSq)
