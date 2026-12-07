@@ -5,9 +5,9 @@
 
 struct PooledListNode
 {
-    void *unk0;
-    void *unk4;
-    void *owner;
+    void *prev;
+    void *next;
+    void *value;
 };
 
 class PooledListNodePool

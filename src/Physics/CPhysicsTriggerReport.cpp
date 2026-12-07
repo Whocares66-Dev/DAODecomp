@@ -74,7 +74,7 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
                 if (pv != 0)
                 {
                     pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get(),
-                                                reinterpret_cast<Math::Vector4f *>(b->position));
+                                                b->position);
                 }
             }
             return;
