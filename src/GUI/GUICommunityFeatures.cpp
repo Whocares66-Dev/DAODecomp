@@ -2258,5 +2258,3 @@ void GUI::GUICommunityFeatures::RegisterClass()
         GUICommunityFeatures::RegisterMessageHandlers();
     }
 }
-
-// FUNCTION: 0x0068F840 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::DestroyAll

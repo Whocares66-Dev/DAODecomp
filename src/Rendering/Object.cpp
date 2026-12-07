@@ -2046,6 +2046,8 @@ void AnimationController::BlendTreeVector4(void *out, void *nodes, unsigned int 
         *(PlainVec4 *)out = n[count - 1].value;
 }
 
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::operator[]
+
 // FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 
 // From src/Animation/0x00544E20_Animation_UpdateVectorController.cpp
@@ -2817,6 +2819,8 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 }
 
 // FUNCTION: 0x00546850 ECBase::ECDynArray<GraphicsStructures::ExportValue>::GetSize
+
+// FUNCTION: 0x00546870 ECBase::ECDynArray<Animation::ClipContribution>::InlineSize
 
 // From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920

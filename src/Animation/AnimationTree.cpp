@@ -93,9 +93,6 @@ namespace Animation
 
 }
 
-// Non-AnimationTree COMDAT stray:
-// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
-
 // FUNCTION: 0x00811BD0
 unsigned short Animation::ModelAnimationTree::Entry::GetPlayhead()
 {

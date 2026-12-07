@@ -2002,15 +2002,6 @@ unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
 
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
-// Temporarily co-located with its sole caller (0x006502B0) until DAOAddressLibrary
-// renames 0x004C25D0 from std::basic_string::insert to ECBase::ECString::Insert.
-// FUNCTION: 0x004C25D0
-__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
-{
-    if (position <= size())
-        insert(position, value, 0, npos);
-}
-
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
 {

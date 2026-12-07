@@ -165,8 +165,6 @@ inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n
 
 extern CClientExoApp *g_clientExoApp;
 
-// FUNCTION: 0x00403C70 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetValueAddressForChange
-
 // FUNCTION: 0x00765360
 GameModePartyPicker::StageEntry::StageEntry()
 {

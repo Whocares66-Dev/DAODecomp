@@ -932,6 +932,8 @@ void ::Renderer::FrameBufferEffects::Sort()
     std::_Sort(firstp, lastp, (int)(lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
 }
 
+// FUNCTION: 0x004572A0 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ReserveIfAboveSize
+
 // FUNCTION: 0x004572D0
 ::Renderer::FrameBufferEffects::FrameBufferEffects(unsigned int reserve) : effects(0)
 {
@@ -1494,6 +1496,8 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
     g_areaColorCurveTexture = static_cast<void *>(0);
 }
 } // namespace Renderer
+
+// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<int> >::~WStringMap<Multithreading::SynchSafePointer<int> >
 
 // FUNCTION: 0x00458B10
 void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)

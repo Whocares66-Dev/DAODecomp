@@ -368,6 +368,13 @@ ECBase::ECString::ECString(const wchar_t *text, unsigned count)
     assign(text, count);
 }
 
+// FUNCTION: 0x004C25D0
+void ECBase::ECString::Insert(const ECString &value, unsigned position)
+{
+    if (position <= size())
+        insert(position, value, 0, npos);
+}
+
 // From src/Core/0x004C25F0_ECBase_ECString_Insert.cpp
 // FUNCTION: 0x004C25F0
 void ECBase::ECString::Insert(const wchar_t *value, unsigned position)

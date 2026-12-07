@@ -33,18 +33,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 DEFAULT_FILES = [
-    "src/Rendering/ValueRef.cpp",  # GraphicsPCH, bucket B (/Z7)
+    "src/Rendering/D3DResetable.cpp",  # GraphicsPCH, bucket B (/Z7)
     "src/Rendering/VertexPool.cpp",  # GraphicsPCH, bucket B (/Z7)
-    "src/Rendering/SoundPlayParams.cpp",  # GraphicsPCH, bucket A
+    "src/Rendering/GraphicsDriverManager.cpp",  # GraphicsPCH, bucket A
     "src/World/CCModule.cpp",  # WorldPCH, bucket A
     "src/World/CCTrigger.cpp",  # WorldPCH, bucket A
-    "src/World/ModelPlacementOverrides.cpp",  # WorldPCH, bucket B
-    "src/Core/CoreListIterator.cpp",  # CorePCH, bucket A
-    "src/Core/WStringPair.cpp",  # CorePCH, bucket B
-    "src/GUI/GUIPaperdollStl.cpp",  # GUIPCH, bucket A
-    "src/Game/MoveUpdateFrame.cpp",  # GamePCH, bucket A
-    "src/Physics/ClothMeshPrototype.cpp",  # PhysicsPCH, bucket B
-    "src/AI/AStarNodeMap.cpp",  # AIPCH, bucket B
+    "src/World/EclipseUmbraServices.cpp",  # WorldPCH, bucket B
+    "src/Core/Angle.cpp",  # CorePCH, bucket A
+    "src/Core/String.cpp",  # CorePCH, bucket B
+    "src/GUI/GUITooltips.cpp",  # GUIPCH, bucket A
+    "src/Game/DirtyFlaggable.cpp",  # GamePCH, bucket A
+    "src/Physics/MemoryReadStream.cpp",  # PhysicsPCH, bucket B
+    "src/AI/World.cpp",  # AIPCH, bucket B
 ]
 
 NO_WINDOW_LOW = 0x08000000 | 0x00004000

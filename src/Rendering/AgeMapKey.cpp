@@ -1077,6 +1077,7 @@ inline Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObj
 
 namespace ECBase
 {
+// FUNCTION: 0x00541980 ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator=
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
 // FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
 

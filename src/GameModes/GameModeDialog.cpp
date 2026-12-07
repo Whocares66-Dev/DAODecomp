@@ -1410,6 +1410,8 @@ void GameModeDialog::AddKeptCreature(unsigned int creatureId)
     keptCreatures.push_back(creatureId);
 }
 
+// FUNCTION: 0x0068F840 ECBase::ECDynArray<Response *>::DestroyAll
+
 // FUNCTION: 0x0068F950 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0068F9D0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

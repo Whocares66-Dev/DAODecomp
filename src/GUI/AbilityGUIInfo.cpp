@@ -1,10 +1,9 @@
-// The original translation unit of the object 0x0075AA50..0x0075BC40 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0075AA50..0x0075BC10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
 #include "Ability.h"
 #include "AbilityGUIInfo.h"
-#include "Journal.h"
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText();
@@ -79,10 +78,4 @@ AbilityGUIInfo::AbilityGUIInfo() : attr58(0), attr68(0), attr78(0), attr88(0), a
     RegisterMember(this, L"Column", &attr78);
     RegisterMember(this, L"DisplayState", &attr88);
     RegisterMember(this, L"AbilityInstance", &attr98);
-}
-
-// FUNCTION: 0x0075BC10
-ECBase::ECString Journal::GetStoryPlotResRef()
-{
-    return storyPlot;
 }

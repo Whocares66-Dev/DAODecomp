@@ -1777,8 +1777,4 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, 
     return text;
 }
 
-// FUNCTION: 0x00541980 ECBase::ECDynArray<int>::operator=
-
 // FUNCTION: 0x006AF070 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-
-// FUNCTION: 0x007267D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid

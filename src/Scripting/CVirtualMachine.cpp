@@ -38,9 +38,6 @@ template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 }
 
-// Stray COMDAT annotation (owned by earlier TU in exe):
-// FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At
-
 template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
 {
     return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));

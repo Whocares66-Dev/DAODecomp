@@ -62,6 +62,8 @@ Renderer::EmitterManager::~EmitterManager()
 // FUNCTION: 0x0046DBD0 ECBase::ECDynArray<Physics::Contact>::Clear
 template void ECBase::ECDynArray<Physics::Contact>::Clear(bool);
 
+// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<GraphicsStructures::ObjectNodeEmitter *>
+
 // FUNCTION: 0x0046DD80
 Renderer::EmitterManager::EmitterManager(void *owner)
     : Graphics::ISceneSubManager(2, owner), contacts(0), splatEmitters(0)

@@ -64,7 +64,6 @@ template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &po
     }
 }
 
-// FUNCTION: 0x005329D0
 template <> inline __declspec(noinline) bool ModelCollection::Contains(const int &key)
 {
     return entries.find(key) != entries.end();

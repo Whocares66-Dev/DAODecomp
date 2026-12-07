@@ -84,6 +84,8 @@ inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::ChampionshipScoreboard
 {
 }
 
+// FUNCTION: 0x0072C7E0 ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>::ReserveIfAboveSize
+
 // FUNCTION: 0x0072C810 SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0072C890

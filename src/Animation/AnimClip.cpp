@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00A38B60..0x00A39560 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00A38B50..0x00A39560 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
@@ -45,6 +45,11 @@ struct __declspec(align(16)) QuatCrossVec
 };
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
+
+// FUNCTION: 0x00A38B50
+AnimClip::~AnimClip()
+{
+}
 
 // FUNCTION: 0x00A38B60
 void *AnimClip::NextRotationKey(void *key)

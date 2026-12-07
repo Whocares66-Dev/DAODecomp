@@ -3307,6 +3307,8 @@ Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, f
     return result;
 }
 
+// FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float>::operator[]
+
 // FUNCTION: 0x0052E8F0
 void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 {
@@ -3765,6 +3767,8 @@ void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
     unk4 = wind;
     UpdateWindProxies();
 }
+
+// FUNCTION: 0x005329D0 Map<int,int>::Contains
 
 // FUNCTION: 0x00532A10
 void GraphicsStructures::SpeedTreeLibrary::UpdateModels()

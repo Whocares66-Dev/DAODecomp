@@ -18,10 +18,6 @@
 template <> void std::list<void *>::push_back(void *const &);
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
-// Non-AnimationManager COMDAT strays:
-// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >
-// FUNCTION: 0x0062ABC0 ECBase::ECList<void *>::erase
-
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);

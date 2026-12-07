@@ -90,6 +90,12 @@ static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsig
     t.AddField(id, Gff4::FieldType(word));
 }
 
+// FUNCTION: 0x0075BC10
+ECBase::ECString Journal::GetStoryPlotResRef()
+{
+    return storyPlot;
+}
+
 // FUNCTION: 0x0075CB30
 bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
 {

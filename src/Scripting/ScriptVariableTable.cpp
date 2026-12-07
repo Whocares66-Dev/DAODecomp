@@ -215,9 +215,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
 
-// FUNCTION: 0x00546870 ECBase::ECDynArray<ScriptVariable>::GetSize
-// FUNCTION: 0x0062A150 ECBase::ECDynArray<std::pair<unsigned int,unsigned int> >::IsEmpty
-
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
 bool ScriptVariableTable::SaveStructHasList(void *saveStruct)

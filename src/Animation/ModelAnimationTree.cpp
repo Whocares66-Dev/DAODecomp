@@ -68,9 +68,6 @@ static __forceinline GraphicsStructures::Object *ModelObject(int model)
 template <>
 Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
 
-// Non-ModelAnimationTree COMDAT stray (GOG copy lives in src/Rendering/Object.cpp):
-// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At
-
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const void *name)
 {

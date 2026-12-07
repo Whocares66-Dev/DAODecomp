@@ -1,6 +1,5 @@
 #include "PCH/AIPCH.h"
 #include "PartyFollow.h"
-#include "AnimClip.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
@@ -41,9 +40,4 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
         out->v = _mm_add_ps(o, buf.v);
     }
     return result;
-}
-
-// FUNCTION: 0x00A38B50
-AnimClip::~AnimClip()
-{
 }

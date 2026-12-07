@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005D2100..0x005D3EB0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005D1FA0..0x005D3EB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
@@ -144,6 +144,21 @@ inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Mu
 {
     poolA = reinterpret_cast<void *>(b);
     poolB = reinterpret_cast<void *>(a);
+}
+
+// FUNCTION: 0x005D1FA0
+void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject *value)
+{
+    modelHandles[index] = value;
+}
+
+// FUNCTION: 0x005D1FC0
+int FreeLODMemoryTask::Execute(float unused)
+{
+    ECMemory::FreeSubPool((unsigned int)this->poolA);
+    ECMemory::FreeSubPool((unsigned int)this->poolB);
+    delete this;
+    return 3;
 }
 
 namespace EC

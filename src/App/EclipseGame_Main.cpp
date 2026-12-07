@@ -621,6 +621,8 @@ void EclipseGame::SetTextureQuality(int level)
     }
 }
 
+// FUNCTION: 0x00403C70 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetValueAddress
+
 // FUNCTION: 0x00403DD0
 wchar_t ECBase::ECString::GetAt(unsigned index) const
 {

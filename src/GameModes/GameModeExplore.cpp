@@ -5484,5 +5484,3 @@ MapWithDescriptor DAT_00c35eec((LocString()));
 // FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
 // FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
 MapWithDescriptor DAT_00c35f24((LocString()));
-
-// FUNCTION: 0x0072C7E0 ECBase::ECDynArray<void *>::ReserveIfAboveSize

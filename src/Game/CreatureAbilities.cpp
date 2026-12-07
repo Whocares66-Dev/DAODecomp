@@ -191,6 +191,8 @@ template class Destroyer::DestroyerHelper<AbilityInstance>;
 
 // FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
+// FUNCTION: 0x0062A150 ECBase::ECDynArray<QueuedAbility>::IsEmpty
+
 // FUNCTION: 0x0062A180
 void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
 {
@@ -404,6 +406,8 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
     }
     return *defaultValue;
 }
+
+// FUNCTION: 0x0062ABC0 ECBase::ECList<Ability *>::erase
 
 // FUNCTION: 0x0062ACA0
 bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString *itemTag)

@@ -513,6 +513,18 @@ void CClientExoApp::DeleteSaveGame()
     }
 }
 
+// FUNCTION: 0x005D4840
+int CVirtualMachineCmdImplementer::GetWaitUntilDelay()
+{
+    return 500;
+}
+
+// FUNCTION: 0x005D4850
+int CVirtualMachineCmdImplementer::GetWaitUntilTimeout()
+{
+    return 30000;
+}
+
 // FUNCTION: 0x005D4880
 GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 {
@@ -1295,6 +1307,8 @@ void *LoadModuleSkipUnauthorizedMessage::GetName()
 // FUNCTION: 0x005D62F0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x005D6330 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
 // FUNCTION: 0x005D6400
 template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
