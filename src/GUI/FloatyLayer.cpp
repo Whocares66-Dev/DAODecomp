@@ -130,7 +130,7 @@ namespace
 
 // The growth loop keeps its byte offset in the stack slot used by push_back.
 template <class T>
-__forceinline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
+inline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
                                 const volatile unsigned int &byteOffset, T *&slot)
 {
     if (index < array.InlineSize())

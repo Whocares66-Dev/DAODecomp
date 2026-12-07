@@ -17,7 +17,7 @@ typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
 typedef stdext::_Hmap_traits<ECBase::ECString, void *, VoidPtrStringHash::key_compare,
                              VoidPtrStringHash::allocator_type, false>
     VoidPtrStringHashTraits;
-template <> __forceinline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
