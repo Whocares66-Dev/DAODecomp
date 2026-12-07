@@ -32,6 +32,7 @@ namespace GraphicsStructures { class Object; }
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
 #include "Physics/ISimulatable.h"
+#include "Animation/ModelAnimationTree.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 namespace Physics { class IPhysicsScene; }
 namespace GUI { class HeadPreset; }
