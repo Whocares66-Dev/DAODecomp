@@ -118,10 +118,11 @@ template <class Char> GFxCSSValue<Char> GFxCSSLexer<Char>::GetNextToken()
     {
         ++prevColumn;
         ++p;
+        unsigned *column = &prevColumn;
         while (p != end && *p != '"')
         {
             ++current.Length;
-            ++(volatile unsigned &)prevColumn; // HACK(0x009A8AC0)
+            ++*column;
             ++p;
         }
         ++prevColumn;
