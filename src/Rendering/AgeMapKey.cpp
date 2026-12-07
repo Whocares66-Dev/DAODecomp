@@ -108,8 +108,6 @@ float __cdecl FastSqrt(float x);
 
 }
 
-extern const double DAT_00ADE210;
-
 float __cdecl RandomUnitFloat();
 
 float __cdecl RandomSignedUnitFloat();
@@ -214,7 +212,7 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext,
 int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *movement, float dt)
 {
     int count = 0;
-    if (dt < DAT_00ADE210)
+    if (0.0 > dt)
     {
         dt = 0.0f;
     }

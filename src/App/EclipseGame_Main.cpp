@@ -885,7 +885,7 @@ void EclipseGame::FrameStep()
         return;
     float s = s_smoothedFps;
     s = s + frameDeltaSeconds * (1.0f / frameDeltaSeconds - s);
-    if (DAT_00ADE210 > (double)s)
+    if (0.0 > (double)s)
     {
         s_smoothedFps = 0.0f;
         return;
@@ -906,7 +906,7 @@ bool EclipseGame::UpdateRenderTimer()
     {
         tmp = g_framesPerSecond;
         tmp = tmp + renderDeltaSeconds * (1.0f / renderDeltaSeconds - tmp);
-        if (DAT_00ADE210 > tmp)
+        if (0.0 > tmp)
         {
             g_framesPerSecond = 0.0f;
         }

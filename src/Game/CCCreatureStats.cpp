@@ -237,8 +237,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
 
-extern const double DAT_00ADE210;
-
 static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
@@ -1823,7 +1821,7 @@ void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float dura
     {
         if (known.Contains(&value))
         {
-            if (duration < DAT_00ADE210)
+            if (0.0 > duration)
             {
                 duration = 0.0f;
             }
