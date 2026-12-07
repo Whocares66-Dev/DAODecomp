@@ -18,7 +18,6 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 
-template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
 
 template __declspec(noinline) InputMapper::MappingList &InputMapper::MappingList::operator=(
     const InputMapper::MappingList &);
@@ -27,9 +26,7 @@ template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
 namespace Messages
 {

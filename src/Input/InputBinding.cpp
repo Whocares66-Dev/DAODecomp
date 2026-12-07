@@ -16,9 +16,7 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 
-template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
 static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
                                                        const Input::BindingList::Cursor *__restrict cursor)

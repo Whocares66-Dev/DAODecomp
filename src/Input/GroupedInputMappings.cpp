@@ -42,7 +42,6 @@ typedef stdext::_Hash<
     stdext::_Hmap_traits<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int>,
                          std::allocator<std::pair<const unsigned int, SmartData::IAttribute *> >, false> >
     SmartAttrHash;
-template <> SmartAttrHash::_Hash(const SmartAttrHash &);
 
 using namespace ECBase;
 

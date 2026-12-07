@@ -6,30 +6,12 @@
 namespace ECBase
 {
 // External COMDATs owned by other TUs (AnimModelLods.cpp, CClientExoApp.cpp).
-template <> ECDynArray<ECString>::ECDynArray(unsigned int);
-template <> ECDynArray<ECString>::ECDynArray(const ECDynArray<ECString> &);
-template <> ECDynArray<ECString>::~ECDynArray();
 } // namespace ECBase
 
 // External std::vector COMDATs owned by AIMaster.cpp / AnimModelLods.cpp / AnimBase.cpp.
-template <> std::vector<unsigned int>::vector();
-template <> void std::vector<unsigned int>::_Xlen();
-template <> unsigned int *std::vector<unsigned int>::_Ufill(unsigned int *, size_type, const unsigned int &);
 namespace std
 {
-template <> unsigned int *_Checked_base<unsigned int *>(unsigned int *&);
-template <>
-unsigned int *_Uninit_copy<unsigned int *, unsigned int *, allocator<unsigned int> >(unsigned int *, unsigned int *,
-                                                                                     unsigned int *,
-                                                                                     allocator<unsigned int> &,
-                                                                                     _Scalar_ptr_iterator_tag,
-                                                                                     _Range_checked_iterator_tag);
 } // namespace std
-template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &);
-template <> std::vector<ECBase::ECString>::~vector();
-template <>
-std::vector<ECBase::ECString> &std::vector<ECBase::ECString>::operator=(const std::vector<ECBase::ECString> &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -39,15 +21,6 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
 // CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
-    const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(
-    const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> &);
 
 bool IsLogSuppressed();
 
@@ -1596,6 +1569,7 @@ MapWithDescriptor DAT_00c3297c((LocString()));
 MapWithDescriptor DAT_00c329b4((LocString()));
 
 MapWithDescriptor DAT_00c329ec((LocString()));
+
 
 template <>
 Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
