@@ -501,7 +501,7 @@ class Object : public Graphics::IAnimatable,
     Object *boundsBox;                                             // +0x250
     void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
                                                  // it; class unknown)
-    char *room;                                  // +0x258
+    void *room;                                  // +0x258
     Graphics::ISceneInstance *scene;             // +0x25C
     unsigned int flags;                          // +0x260 (structs.csv: bits read by
                                                  // SyncUmbraProxyVisibility 0x00543B4E ...)

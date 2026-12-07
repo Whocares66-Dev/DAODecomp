@@ -111,7 +111,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
             (void)meshes[0];
     }
     ObjectNode *objectRoot = object->rootNode;
-    int *reader = readerWord;
+    Graphics::GraphicsDriver *reader = readerWord;
     ObjectNodeBlueprint *root = rootNodeBlueprint;
     bool result = root->UpdateNodeTree(objectRoot, placement, object, this, reader);
 

@@ -463,7 +463,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(char **cursor, void *a2,
                                                                                             Object *owner, Object *a4,
                                                                                             ObjectBlueprint *a5,
-                                                                                            int *a6)
+                                                                                            Graphics::GraphicsDriver *a6)
 {
     if ((flags130 & 1) != 0)
     {
