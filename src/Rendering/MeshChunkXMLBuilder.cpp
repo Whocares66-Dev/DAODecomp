@@ -1322,12 +1322,12 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
 // FUNCTION: 0x00581A00
 void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
 {
-    Gff4::FlatRef *fr = (Gff4::FlatRef *)((char *)this + 0x78);
-    fr->SetStringField(2, (char *)meshChunk + 4);
+    Gff4::FlatRef *fr = &flatRef;
+    fr->SetStringField(2, &meshChunk->name);
 
     unsigned int value;
 
-    WriteDwordField(fr, 0x1f40, (const unsigned int *)((char *)meshChunk + 0x24));
+    WriteDwordField(fr, 0x1f40, &meshChunk->vertexSize);
     WriteDwordField(fr, 0x1f41, &vertexCount);
     WriteDwordField(fr, 0x1f42, &indexCount);
 
@@ -1341,8 +1341,8 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
     WriteDwordField(fr, 0x1f45, &value);
 
     WriteDwordField(fr, 0x1f46, &meshChunk->vertexByteOffset);
-    WriteDwordField(fr, 0x1f47, (const unsigned int *)((char *)meshChunk + 0x48));
-    WriteDwordField(fr, 0x1f48, (const unsigned int *)((char *)meshChunk + 0x4c));
+    WriteDwordField(fr, 0x1f47, &meshChunk->minVertexIndex);
+    WriteDwordField(fr, 0x1f48, &meshChunk->vertexCount);
     WriteDwordField(fr, 0x1f49, &meshChunk->startIndex);
 
     value = meshChunk->instanceCount;
