@@ -50,9 +50,9 @@ inline void CopyRotation(float *dest, const Math::Float4 &src)
     dest[3] = src.w;
 }
 
-inline Math::Vector4f *AsVec4(Math::Vector4f *v)
+inline Math::Vector4f *AsVec4(void *v)
 {
-    return v;
+    return static_cast<Math::Vector4f *>(v);
 }
 
 inline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
