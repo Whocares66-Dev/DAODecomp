@@ -70,7 +70,7 @@ class CCItem : public CCObject, public CItem
     // own slots
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tagInfo);            // slot 112, 0x00755820
-    virtual int LoadModel(void *modelName, int unused); // slot 113, 0x007539B0
+    virtual int LoadModel(ECBase::ECString *modelName, int unused); // slot 113, 0x007539B0
     virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
     virtual void SetStackSize(int size);                // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF *gff,

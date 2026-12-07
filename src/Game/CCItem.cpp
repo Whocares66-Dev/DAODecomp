@@ -615,14 +615,14 @@ fields:
 }
 
 // FUNCTION: 0x007539B0
-int CCItem::LoadModel(void *modelName, int unused)
+int CCItem::LoadModel(ECBase::ECString *modelName, int unused)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
     Graphics::IBaseObject *cur = anim->modelLods->currentModel;
     if (cur != 0)
     {
-        if (((ECBase::ECString *)cur->GetModelName())->operator==(*(const ECBase::ECString *)modelName))
+        if (((ECBase::ECString *)cur->GetModelName())->operator==(*modelName))
         {
             return 1;
         }

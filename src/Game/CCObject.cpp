@@ -675,7 +675,7 @@ void CastRecord::Reset()
 }
 
 // FUNCTION: 0x00695470
-void Gff4::Block::WriteVector4At(unsigned int offset, float *q)
+void Gff4::Block::WriteVector4At(unsigned int offset, const float *q)
 {
     float *p = (float *)((unsigned char *)this->data + offset);
     p[0] = q[0];
