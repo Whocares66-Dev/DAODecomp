@@ -24,6 +24,8 @@ see --self-test):
             function that references their vftable (declaration order); a deleting destructor never before its vftable.
             A virtual destructor defined `inline` out of class counts as in-class. Library classes explicitly
             specialised in a header (std::numeric_limits<float>) keep their members in place, as ordinary functions.
+  deleting  the scalar deleting destructor of a class without a vftable is listed right after its first user, which
+            waits a pass for it.
 
 usage:
   python tools/emit_order.py src/Core/Foo.cpp            ours vs model vs GOG, per function, plus suggestions
@@ -557,6 +559,10 @@ def build_list(unit, kinds, vft_of, pos, what=None):
             users = [u for u in unit.funcs if v and v in unit.vfts[u] and srcpos(u) is not None]
             p = min((srcpos(u) for u in users), default=None)
             key[f] = (0, p, 2, 0) if (p is not None and not dtor_implicit) else (1, big, 0, 0)
+            if v is None:  # no vftable (`delete p` of a class with a destructor): listed right after its first user
+                us = [srcpos(u) for u in first_ref.get(f, ()) if srcpos(u) is not None]
+                if us:
+                    key[f] = (0, min(us), 1, 0)  # right after it; the user waits a pass
             for r in unit.refs[f]:  # an in-class virtual destructor is generated with it, just before it
                 if kinds.get(r) == "vdt" and r not in key:
                     key[r] = key[f][:2] + (1.5, 0)
@@ -922,6 +928,9 @@ SELF_TESTS = {
     # a virtual destructor defined `inline` out of class is bundled with its vftable like an in-class body
     "inlinevdt.cpp": "extern void use(int);\nstruct T { virtual inline ~T(); virtual int a(); T(); int x; };\n"
     "inline T::~T() {}\nvoid m0() { use(1); }\nT::T() { x = 3; use(2); }\nint T::a() { return x; }\n",
+    # `delete p` of a class without a vftable: its deleting destructor is listed right after the first user, which waits
+    "delnovft.cpp": "extern void use(int);\nstruct G { G(); ~G(); int x; };\nvoid m0() { use(0); }\n"
+    "void p(G *g) { delete g; use(5); }\nvoid m1() { use(1); }\nvoid m2() { use(4); }\n",
     # cycles: the later caller decides which member of the cycle goes first
     "cycle.cpp": "void ext(int);\nvoid a(int);\nvoid b(int);\nvoid a(int n) { if (n) b(n - 1); ext(1); }\n"
     "void b(int n) { if (n) a(n - 1); ext(2); }\nvoid u(int n) { a(3); ext(5); }\n",
