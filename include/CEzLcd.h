@@ -71,12 +71,6 @@ class CEzLcd
     int ModifyControlsOnPage(int);
     int FUN_00897530(int);
     void Update();
-    __forceinline void AddPage(CLCDManager *const &entry, CEzLcdPage *p)
-    {
-        p->Initialize();
-        p->SetExpiration(-1);
-        ((std::vector<CLCDManager *> &)pages).push_back(entry);
-    }
     int AddNewPage();
     int Initialize(const wchar_t *, int, int, Pair *, int, int);
     // Additional operations called by CKeyboardLCD (0x008974F0, 0x00897600,
