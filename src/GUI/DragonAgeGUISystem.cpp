@@ -4434,7 +4434,6 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
         return;
     float &timer = field158;
     double delta = dt;
-    _ReadWriteBarrier();
     timer = (float)(delta + timer);
     if (!(timer >= 0.06666667014360428f) && sceneId == 42)
         return;

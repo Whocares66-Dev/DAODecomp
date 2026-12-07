@@ -1157,7 +1157,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMess
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsMessage &message)
 {
     unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
-    _ReadWriteBarrier();
     if (!allowed)
     {
         ShowUploadPopup(0x5cf9d);

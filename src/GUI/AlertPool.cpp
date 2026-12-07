@@ -86,7 +86,6 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     if (idx < a.size())
     {
         result = a.RawFirst();
-        _ReadWriteBarrier();
         result = (Alert **)((char *)result + off);
     }
     else
@@ -347,7 +346,6 @@ bool AlertPool::Grow(unsigned int n)
         {
             Alert **slot;
             SlotAtOffset(freeList, idx, n, slot);
-            _ReadWriteBarrier();
             n = n + 4;
             *slot = (Alert *)p;
             idx = idx + 1;

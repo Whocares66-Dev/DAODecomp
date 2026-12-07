@@ -136,7 +136,6 @@ inline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
     if (index < array.InlineSize())
     {
         slot = array.RawFirst();
-        _ReadWriteBarrier();
         slot = reinterpret_cast<T *>(reinterpret_cast<char *>(slot) + byteOffset);
     }
     else
@@ -229,7 +228,6 @@ template <class T> bool FloatyPool<T>::Grow(unsigned int n)
         {
             T **slot;
             SlotAtOffset(*list, index, n, slot);
-            _ReadWriteBarrier();
             n += sizeof(T *);
             *slot = reinterpret_cast<T *>(block);
             ++index;
