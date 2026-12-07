@@ -76,7 +76,7 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 namespace ECMemory
 {
-char *__cdecl AllocateSwapped(int poolId, unsigned int size);
+void *__cdecl AllocateSwapped(int poolId, unsigned int size);
 
 void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 

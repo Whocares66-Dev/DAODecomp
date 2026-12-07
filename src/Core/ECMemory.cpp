@@ -388,9 +388,9 @@ void __cdecl ECMemory::FreeSubPool(unsigned int id)
 }
 
 // FUNCTION: 0x004B92C0
-char *__cdecl ECMemory::Allocate(unsigned int size, int alignShift)
+void *__cdecl ECMemory::Allocate(unsigned int size, int alignShift)
 {
-    char *result = 0;
+    void *result = 0;
     if (g_memoryManager == 0)
     {
         if (!ECMemory::EnsureInitialized())

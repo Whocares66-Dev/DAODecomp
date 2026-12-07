@@ -316,14 +316,14 @@ void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, void *bui
 
 // From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
 // FUNCTION: 0x00A64D10
-void EffectsHolder::CollectMatchingEffects(EffectIndices *outEffects, int type, int creator, int field44, int effectId,
+void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creator, int field44, int effectId,
                                            int durationType)
 {
     EffectList *list = this->GetEffectList();
     if (list != 0)
     {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        EffectIndices *v = outEffects;
+        EffectIndices *v = static_cast<EffectIndices *>(outEffects);
         for (unsigned int i = 0; i < v->size(); ++i)
         {
             (*v)[i];

@@ -53,7 +53,7 @@ extern const wchar_t DAT_00af0ca0[];
 
 extern const wchar_t DAT_00af0ca4[];
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -124,7 +124,7 @@ float __cdecl Math::ReciprocalNR(float x)
 // FUNCTION: 0x004CB4D0
 void *Vector3::FromHomogeneous(void *v)
 {
-    float *p = static_cast<float *>(v);
+    float *p = (float *)v;
     float inv;
     if (p[3] != 0.0f)
     {

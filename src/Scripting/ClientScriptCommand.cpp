@@ -347,9 +347,9 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const ResRef *p)
+static __forceinline ResRef CopyResRef(const void *p)
 {
-    return *p;
+    return *static_cast<const ResRef *>(p);
 }
 
 bool IsLogSuppressed();
@@ -2563,12 +2563,12 @@ int ClientScriptCommand::GETRESREF(int, int)
             if (obj->objectType == 4)
             {
                 char *p = reinterpret_cast<char *>(obj->AsArea()) + 0x18;
-                result = CopyResRef(reinterpret_cast<const ResRef *>(p + 0x68)).GetBuffer();
+                result = CopyResRef(p + 0x68).GetBuffer();
             }
             else if (obj->objectType == 3)
             {
                 char *p = reinterpret_cast<char *>(obj->AsModule()) + 0x18;
-                result = CopyResRef(reinterpret_cast<const ResRef *>(p + 0x68)).GetBuffer();
+                result = CopyResRef(p + 0x68).GetBuffer();
             }
         }
     }
@@ -4316,7 +4316,7 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
         holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
-        holder->CollectMatchingEffects((EffectIndices *)vec, type, creator, flag, effectId, durationType);
+        holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
     if (effectType == kGetEffects)
     {
         ScriptArray *arr = new ScriptArray(ScriptType::Effect - ScriptType::EngineStructure, vec);

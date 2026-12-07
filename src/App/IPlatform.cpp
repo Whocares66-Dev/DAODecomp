@@ -68,9 +68,9 @@ void __cdecl operator delete[](void *memory) throw()
 
 // From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
-char *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
+void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
 {
-    char *p = ECMemory::Allocate(size, poolId);
+    void *p = ECMemory::Allocate(size, poolId);
     return p;
 }
 

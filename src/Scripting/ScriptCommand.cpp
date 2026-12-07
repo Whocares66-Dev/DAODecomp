@@ -4055,28 +4055,32 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
 {
     int kind = type;
     int buf[3];
-    gff->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
+    union {
+        int i;
+        unsigned int u;
+    } index;
+    gff->AddStructField(&index.i, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int *)&type);
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, &index.u);
     }
     if (kind == 1)
     {
-        return ((CScriptLocation *)structure)->WriteToGff(gff, (unsigned int *)&type);
+        return ((CScriptLocation *)structure)->WriteToGff(gff, &index.u);
     }
     if (kind == 2)
     {
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        return ((Command *)structure)->Write(gff, (unsigned int *)&type, *(Gff4::BlockRef *)buf);
+        return ((Command *)structure)->Write(gff, &index.u, *(Gff4::BlockRef *)buf);
     }
     if (kind == 3)
     {
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int *)&type, buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
         return kind - 2;
     }
     if (kind == 4)
@@ -4084,7 +4088,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int *)&type, buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
         return kind - 3;
     }
     if (kind == 5)
@@ -4101,18 +4105,22 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     Gff4::BlockRef b;
     int parent = (volatile int &)fieldId;
     CResGFF *gff = (CResGFF *)(void *volatile &)reader;
-    gff->GetStruct(&fieldId, (unsigned int *)parent, "GameDefinedStrct");
+    union {
+        int i;
+        unsigned int u;
+    } index;
+    gff->GetStruct(&index.i, (unsigned int *)parent, "GameDefinedStrct");
     if (type == 0)
     {
         CScriptEvent *p = new CScriptEvent();
         *out = p;
-        return p->ReadFromResGFF(gff, (unsigned int *)&fieldId);
+        return p->ReadFromResGFF(gff, &index.u);
     }
     if (type == 1)
     {
         CScriptLocation *p = new CScriptLocation();
         *out = p;
-        return p->ReadFromGff(gff, (unsigned int *)&fieldId);
+        return p->ReadFromGff(gff, &index.u);
     }
     if (type == 2)
     {
@@ -4125,7 +4133,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
             b.block = 0;
             b.blockOffset = 0;
             b.offset = 0;
-            reader = (void *)c->Read(gff, (unsigned int *)&fieldId, b);
+            reader = (void *)c->Read(gff, &index.u, b);
         }
         return (int)reader;
     }
@@ -4136,7 +4144,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, (unsigned int *)&fieldId, &b);
+        p->ReadFromSave(gff, &index.u, &b);
         return 1;
     }
     else if (type == 4)
@@ -4147,7 +4155,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, (unsigned int *)&fieldId, &b);
+        p->ReadFromSave(gff, &index.u, &b);
         return 1;
     }
     else if (type == 5)
@@ -19256,7 +19264,7 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
         holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
-        holder->CollectMatchingEffects((EffectIndices *)vec, type, creator, flag, effectId, durationType);
+        holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
     if (effectType == 0x2c8)
     {
         ScriptArray *arr = new ScriptArray(3, vec);
@@ -19313,9 +19321,9 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
             CGameObject *member = g_clientExoApp->GetGameObjectById(id);
             EffectsHolder *holder = member->AsEffectsHolder();
             if (holder)
-                holder->CollectMatchingEffects((EffectIndices *)effects, effectType, creatorId, abilityId, -1, 0);
+                holder->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
         }
-        area->CollectMatchingEffects((EffectIndices *)effects, effectType, creatorId, abilityId, -1, 0);
+        area->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
     }
     ScriptArray *array = new ScriptArray(3, effects);
     if (!g_pVirtualMachine->StackPushArray(array))

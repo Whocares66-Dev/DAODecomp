@@ -96,7 +96,7 @@ bool ECPrivate::StringPool::FormatArena()
 }
 
 // FUNCTION: 0x004BAE70
-char *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned int, int)
+void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned int, int)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -113,7 +113,7 @@ char *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
     int m32 = alignment;
     m32 = m32 - 1;
     __int64 mask = m32;
-    return (char *)((unsigned int)(mask + (int)block + 0x10) & ~(unsigned int)mask);
+    return (void *)((unsigned int)(mask + (int)block + 0x10) & ~(unsigned int)mask);
 }
 
 // From src/Core/0x004BAF80_ECPrivate_StringPool_Reallocate.cpp
