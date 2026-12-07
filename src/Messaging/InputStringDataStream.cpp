@@ -60,9 +60,9 @@ void InputStringDataStream::ReadInt4(void *out)
 
 // From src/Messaging/0x004EA490_Messages_InputStringDataStream_ReadFloat4.cpp
 // FUNCTION: 0x004EA490
-void InputStringDataStream::ReadFloat4(void *out)
+void InputStringDataStream::ReadFloat4(float *out)
 {
-    StreamReadFloat4(&InputStringDataStream_data, static_cast<float *>(out));
+    StreamReadFloat4(&InputStringDataStream_data, out);
 }
 } // namespace Messages
 
