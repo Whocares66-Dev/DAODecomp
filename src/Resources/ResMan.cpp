@@ -487,6 +487,27 @@ bool ECResMan::ResMan::IsRimRegistered(void *name)
     return found;
 }
 
+// From src/Resources/0x004C6330_ECResMan_ResMan_UnindexSourceByType.cpp
+// FUNCTION: 0x004C6330
+void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
+{
+    if (source != 0 && source->open != 0)
+    {
+        unsigned count = source->list.InlineSize();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            const ECBase::ECString *name = i < source->list.InlineSize()
+                                               ? static_cast<const ECBase::ECString *>(source->list.RawFirst() + i)
+                                               : &ECBase::ECDynArray<ResourceType>::s_default;
+            StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.Find(*name);
+            if (r.second)
+            {
+                r.first->second->ListRemoveValue(&source);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
 template <>
 __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
@@ -560,27 +581,6 @@ bool ECResMan::ResMan::SweepClosedSources(bool flag)
         Unlock();
     }
     return result;
-}
-
-// From src/Resources/0x004C6330_ECResMan_ResMan_UnindexSourceByType.cpp
-// FUNCTION: 0x004C6330
-void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
-{
-    if (source != 0 && source->open != 0)
-    {
-        unsigned count = source->list.InlineSize();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            const ECBase::ECString *name = i < source->list.InlineSize()
-                                               ? static_cast<const ECBase::ECString *>(source->list.RawFirst() + i)
-                                               : &ECBase::ECDynArray<ResourceType>::s_default;
-            StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.Find(*name);
-            if (r.second)
-            {
-                r.first->second->ListRemoveValue(&source);
-            }
-        }
-    }
 }
 
 // FUNCTION: 0x004C65F0

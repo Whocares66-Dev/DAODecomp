@@ -2,7 +2,9 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "Math/Float4.h"
 #include <dao_x87.h>
+#include <xmmintrin.h>
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -45,6 +47,16 @@ float Vector3::LengthSquared2D(float *vec)
     t.z = 0.0f;
     float r = Len2(t);
     return r;
+}
+
+// FUNCTION: 0x004EADF0
+float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
+{
+    __m128 va = _mm_load_ps(a);
+    __m128 vb = _mm_load_ps(b);
+    __m128 d = _mm_sub_ps(va, vb);
+    float zz = 0.0f;
+    return d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1] + zz * zz;
 }
 
 // From src/Core/0x004EAE30_Vector3_FromAngle.cpp

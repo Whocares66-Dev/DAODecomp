@@ -258,17 +258,6 @@ Graphics::MaterialShaderManager::~MaterialShaderManager()
 {
 }
 
-// FUNCTION: 0x004FD940
-template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
-
-template ECBase::ECDynArray<PixelShaderPointer>::ECDynArray(unsigned int);
-
 // The vertex loader copies the lookup result before the temporary is released.
 static __forceinline const Resources &ResourceReference(const Resources &resource)
 {
@@ -304,6 +293,17 @@ void Graphics::MaterialShaderManager::PurgeReleased()
         }
     }
 }
+
+// FUNCTION: 0x004FD940
+template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
+template ECBase::ECDynArray<PixelShaderPointer>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> >::ECDynArray
 template ECBase::ECDynArray<VertexShaderPointer>::ECDynArray(unsigned int);

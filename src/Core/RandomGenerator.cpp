@@ -84,21 +84,6 @@ void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, un
     Next();
 }
 
-// From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
-// FUNCTION: 0x004E71D0
-void RandomGenerator::AddEntropy(void *data, size_t count)
-{
-    if ((int)(entropyFill + count) < 0x80)
-    {
-        memcpy((char *)entropyBuffer + entropyFill, data, count);
-        entropyFill = (unsigned short)(entropyFill + count);
-        return;
-    }
-    memcpy((char *)entropyBuffer + entropyFill, data, 0x80 - entropyFill);
-    memcpy(entropyBuffer, (char *)data + (0x80 - entropyFill), entropyFill + count - 0x80);
-    entropyFill = (unsigned short)(entropyFill + count - 0x80);
-}
-
 // From src/Core/0x004E7250_RandomGenerator_GenerateEntropyString.cpp
 // FUNCTION: 0x004E7250
 ECBase::ECString RandomGenerator::GenerateEntropyString(unsigned short count)
@@ -188,6 +173,21 @@ void RandomGenerator::AddSystemEntropy()
     }
     GetSystemInfo(&info);
     AddEntropy(&info, 0x24);
+}
+
+// From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
+// FUNCTION: 0x004E71D0
+void RandomGenerator::AddEntropy(void *data, size_t count)
+{
+    if ((int)(entropyFill + count) < 0x80)
+    {
+        memcpy((char *)entropyBuffer + entropyFill, data, count);
+        entropyFill = (unsigned short)(entropyFill + count);
+        return;
+    }
+    memcpy((char *)entropyBuffer + entropyFill, data, 0x80 - entropyFill);
+    memcpy(entropyBuffer, (char *)data + (0x80 - entropyFill), entropyFill + count - 0x80);
+    entropyFill = (unsigned short)(entropyFill + count - 0x80);
 }
 
 // From src/Core/0x004E7510_RandomGenerator_RandomGenerator.cpp
