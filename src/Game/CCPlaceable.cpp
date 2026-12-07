@@ -1288,7 +1288,7 @@ inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMem
 }
 
 // FUNCTION: 0x0074D580
-Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, int unused)
+Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *unused)
 {
     out->x = position.x;
     out->y = position.y;

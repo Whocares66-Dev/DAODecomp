@@ -197,7 +197,7 @@ class CCCreature : public CCObject, public ItemPossessor
     }
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
-    virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
+    virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from);
     virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
