@@ -1,9 +1,10 @@
-// The original translation unit of the object 0x00525170..0x00525E30 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00524FB0..0x00526430 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include "Messages/MessageFactoryRegistry.h"
 #include "GUI/PrintToConsoleMessage.h"
 #include "GUI/PrintToLogMessage.h"
 #include "GUI/PrintToLogWindowMessage.h"
@@ -16,15 +17,50 @@ extern ECBase::ECString g_emptyString;
 
 Messages::ClassInfo GUI::SetCursorMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::PrintToConsoleMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo GUI::PrintToLogMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::SetCursorMessage::GetType::s_guard;
 unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
+unsigned int GUI::PrintToLogMessage::GetType::s_guard;
 unsigned int GUI::RunConsoleCommandMessage::GetType::s_guard;
 unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
 unsigned int GUI::RunScriptMessage::GetType::s_guard;
+
+// From src/GUI/0x00524FB0_GUI_PrintToConsoleMessage_PrintToConsoleMessage.cpp
+// FUNCTION: 0x00524FB0
+GUI::PrintToConsoleMessage::PrintToConsoleMessage(const ECBase::ECString &text, int kind, float seconds) : text(text)
+{
+    this->kind = kind;
+    this->seconds = seconds;
+}
+
+// From
+// src/GUI/0x00525020_GUI_PrintToConsoleMessage_PrintToConsoleMessage_constPrintToConsoleMessage.cpp
+// FUNCTION: 0x00525020
+GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &other)
+    : GUI::GUIMessage(other), text(other.text)
+{
+    this->kind = other.kind;
+    this->seconds = other.seconds;
+}
+
+// From src/GUI/0x00525090_GUI_PrintToLogMessage_PrintToLogMessage.cpp
+// FUNCTION: 0x00525090
+GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short level)
+    : GUI::GUIMessage(), PrintToLogMessage_data(text), level(level)
+{
+}
+
+// From
+// src/GUI/0x00525100_GUI_PrintToLogMessage_PrintToLogMessage_constPrintToLogMessage.cpp
+// FUNCTION: 0x00525100
+GUI::PrintToLogMessage::PrintToLogMessage(const PrintToLogMessage &other)
+    : GUI::GUIMessage(other), PrintToLogMessage_data(other.PrintToLogMessage_data), level(other.level)
+{
+}
 
 // From
 // src/GUI/0x00525170_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
@@ -405,3 +441,76 @@ void GUI::RunScriptMessage::InitType()
         GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void GUI::SetCursorMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+}
+
+// From src/GUI/0x00525E30_GUI_SetCursorMessage_GetType.cpp
+// FUNCTION: 0x00525E30
+void *GUI::SetCursorMessage::GetType()
+{
+    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
+    {
+        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &GUI::SetCursorMessage::s_classInfo;
+}
+
+// From src/GUI/0x00525E60_GUI_SetCursorMessage_Clone.cpp
+// FUNCTION: 0x00525E60
+void *GUI::SetCursorMessage::Clone()
+{
+    return new SetCursorMessage(*this);
+}
+
+// From src/GUI/0x00525ED0_GUI_SetCursorMessage_InitType.cpp
+// FUNCTION: 0x00525ED0
+void GUI::SetCursorMessage::InitType()
+{
+    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
+    {
+        GUI::SetCursorMessage::GetType::s_guard = GUI::SetCursorMessage::GetType::s_guard | 1;
+        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
+// FUNCTION: 0x00525FB0 MessageFactoryRegistry::RegisterText<GUI::PrintToLogMessage>
+// FUNCTION: 0x00526070 MessageFactoryRegistry::RegisterText<GUI::PrintToLogWindowMessage>
+// FUNCTION: 0x00526130 MessageFactoryRegistry::RegisterText<GUI::RunConsoleCommandMessage>
+// FUNCTION: 0x005261F0 MessageFactoryRegistry::RegisterText<GUI::RunClientScriptMessage>
+// FUNCTION: 0x005262B0 MessageFactoryRegistry::RegisterText<GUI::RunScriptMessage>
+// FUNCTION: 0x00526370 MessageFactoryRegistry::RegisterText<GUI::SetCursorMessage>
+
+namespace GUI
+{
+// FUNCTION: 0x00526430
+void RegisterMessageFactories()
+{
+    {
+        MessageFactoryRegistry::Get()->RegisterText<PrintToConsoleMessage>(L"PrintToConsoleMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<PrintToLogMessage>(L"PrintToLogMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<PrintToLogWindowMessage>(L"PrintToLogWindowMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<RunConsoleCommandMessage>(L"RunConsoleCommandMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<RunClientScriptMessage>(L"RunClientScriptMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<RunScriptMessage>(L"RunScriptMessage");
+    }
+    {
+        MessageFactoryRegistry::Get()->RegisterText<SetCursorMessage>(L"SetCursorMessage");
+    }
+}
+} // namespace GUI
