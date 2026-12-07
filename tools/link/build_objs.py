@@ -41,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import daocheck  # noqa: E402
+import daodb  # noqa: E402
 import extract_keys  # noqa: E402
 import nonmatching  # noqa: E402
 import pch_build  # noqa: E402
@@ -339,7 +340,7 @@ def plan(kind, manifest, only=None, force=False):
     src_files = [
         f
         for f in sorted((ROOT / "src").rglob("*.cpp"))
-        if not pch_build.is_pch_source(f, ROOT)
+        if not pch_build.is_pch_source(f, ROOT) and daodb.unity_owner(f) is None
     ]
     files = src_files + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
