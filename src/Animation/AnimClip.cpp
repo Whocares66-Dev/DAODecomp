@@ -6,11 +6,12 @@
 #include "AnimClip.h"
 #include "Math/Vector3f.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/ListRef.h"
 #include "Gff4/StructReader.h"
 
 namespace
 {
+typedef Gff4::StructReader::ListPointer ListPointer;
+
 __forceinline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
 {
     return Math::Vector4f(vector.x * scale, vector.y * scale, vector.z * scale);
@@ -155,7 +156,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
     {
         union {
             Gff4::TemplateView templateView;
-            Gff4::ListRef listPointer;
+            ListPointer listPointer;
         };
         Gff4::StructReader root;
         Gff4::ListReader list;
@@ -185,12 +186,12 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
             if (!base)
                 return false;
             unsigned int offset = locals.listPointer.offset;
-            if (offset != -1 && *Gff4::ListRef::HeaderAt(base, offset) != 0)
+            if (offset != -1 && *ListPointer::HeaderAt(base, offset) != 0)
             {
                 _ReadWriteBarrier();
                 float t = (float)((double)timeMs / 1000.0);
-                float *pf = SampleRotationKeys(locals.rotation, Gff4::ListRef::EntriesAt<RotationKey>(base, offset),
-                                               *Gff4::ListRef::HeaderAt(base, offset) / 5, t);
+                float *pf = SampleRotationKeys(locals.rotation, ListPointer::EntriesAt<RotationKey>(base, offset),
+                                               *ListPointer::HeaderAt(base, offset) / 5, t);
                 out->x = pf[0];
                 out->y = pf[1];
                 out->z = pf[2];
@@ -227,23 +228,24 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
                 continue;
         }
 
-        Gff4::ListRef keys;
+        ListPointer keys;
         {
-            Gff4::ListRef listPointer;
+            ListPointer listPointer;
             Gff4::TemplateView trackView;
             track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
             if (!listPointer.data || listPointer.offset == ~0u)
                 return false;
-            if (*Gff4::ListRef::HeaderAt(listPointer.data, listPointer.offset) == 0)
+            if (*ListPointer::HeaderAt(listPointer.data, listPointer.offset) == 0)
                 return false;
             keys = listPointer;
         }
 
-        unsigned int count = *Gff4::ListRef::HeaderAt(keys.data, keys.offset) / 4;
+        unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / 4;
         {
             Math::Vector4f sample;
             float *result =
-                SampleVectorKeys(&sample.x, Gff4::ListRef::EntriesAt<VectorKey>(keys.data, keys.offset), count, static_cast<float>(timeMs / 1000.0));
+                SampleVectorKeys(&sample.x, ListPointer::EntriesAt<VectorKey>(keys.data, keys.offset), count,
+                                static_cast<float>(timeMs / 1000.0));
             *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
         }
         return true;
