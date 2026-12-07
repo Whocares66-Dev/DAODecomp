@@ -16,7 +16,7 @@ class PooledListNodePool
     void FreeNode(void **node);
     ~PooledListNodePool();
     void FreeAll();
-    PooledListNode *AllocateSlot();
+    void *AllocateSlot();
     void *AllocateNode();
     bool Grow(unsigned int nodeCount);
     PooledListNodePool(unsigned int initialNodes);

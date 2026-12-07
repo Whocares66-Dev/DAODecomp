@@ -203,9 +203,9 @@ bool PooledListNodePool::Grow(unsigned int nodeCount)
 
 // From src/Core/0x00A38290_PooledListNodePool_AllocateSlot.cpp
 // FUNCTION: 0x00A38290
-PooledListNode *PooledListNodePool::AllocateSlot()
+void *PooledListNodePool::AllocateSlot()
 {
-    PooledListNode *result = 0;
+    void *result = 0;
     Multithreading::ScopedLock sl(&lock, false);
     if (sl.Lock(-1))
     {
@@ -248,12 +248,12 @@ PooledListNodePool::PooledListNodePool(unsigned int initialNodes) : nodes(0), fr
 // FUNCTION: 0x00A38410
 void *PooledListNodePool::AllocateNode()
 {
-    PooledListNode *p = AllocateSlot();
+    int *p = (int *)AllocateSlot();
     if (p != 0)
     {
-        p->owner = 0;
-        p->unk4 = 0;
-        p->unk0 = 0;
+        p[2] = 0;
+        p[1] = 0;
+        p[0] = 0;
     }
     return p;
 }

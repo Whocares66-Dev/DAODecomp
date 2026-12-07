@@ -904,7 +904,7 @@ ECPrivate::Block *ECPrivate::Pool::SplitBlock(Block *block, unsigned int newSize
 }
 
 // FUNCTION: 0x004BA880
-char *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
+void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -935,7 +935,7 @@ char *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
         Block *aligned = AlignBlock(block, alignShift);
         Block::Footer *footer = GetFooter(aligned);
         footer->tag = size;
-        return static_cast<char *>(PoolAlignAddress(aligned + 1, alignShift));
+        return PoolAlignAddress(aligned + 1, alignShift);
     }
     return 0;
 }

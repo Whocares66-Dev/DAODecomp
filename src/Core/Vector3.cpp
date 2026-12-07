@@ -11,7 +11,7 @@ static inline float Len2(Vector3 v)
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -20,7 +20,7 @@ inline void Multiply(volatile float &out, const volatile float &a, float b)
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
 void *Vector3::Scale3(void *out, const float *v, float s)
 {
-    float *o = out;
+    float *o = static_cast<float *>(out);
     o[0] = v[0] * s;
     o[1] = v[1] * s;
     o[2] = v[2] * s;

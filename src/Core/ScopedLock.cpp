@@ -3,14 +3,13 @@
 
 #include "PCH/CorePCH.h"
 #include "Multithreading/ScopedLock.h"
-namespace Multithreading { class Mutex; }
 
 // From src/Core/0x004C4D00_Multithreading_ScopedLock_ScopedLock.cpp
 // FUNCTION: 0x004C4D00
 Multithreading::ScopedLock::ScopedLock(void *mutex, bool lockNow)
 {
     unk0 = 0;
-    this->mutex = mutex;
+    this->mutex = (Multithreading::Mutex *)mutex;
     if (lockNow == true)
     {
         if (this->mutex->Lock(-1) == true)

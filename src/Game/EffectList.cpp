@@ -323,7 +323,7 @@ void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creat
     if (list != 0)
     {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        EffectIndices *v = (EffectIndices *)outEffects;
+        EffectIndices *v = static_cast<EffectIndices *>(outEffects);
         for (unsigned int i = 0; i < v->size(); ++i)
         {
             (*v)[i];

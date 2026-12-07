@@ -1331,7 +1331,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
             pool = 0;
         }
 
-        char *allocation = ECMemory::AllocateSwapped(pool, newSize + prefix);
+        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
         char *payload = allocation + prefix;
         memset(allocation, 0xff, newSize + prefix);
         memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
