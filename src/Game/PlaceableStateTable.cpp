@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00A3B9F0..0x00A3C030 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
-#include "TypedEventList.h"
+#include "AIEventList.h"
 #include "PlaceableStateTable.h"
 #include "PlaceableStateTable/Row.h"
 #include "PooledList.h"
@@ -215,12 +215,12 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
 // FUNCTION: 0x00A3BE40
 PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
 {
-    TypedEventList<PlaceableStateTable> *list = reinterpret_cast<TypedEventList<PlaceableStateTable> *>(this);
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
     void *node = list->GetFrontNode();
     PlaceableStateTable *t = 0;
     while (node != 0)
     {
-        t = list->GetNodeValue(node);
+        t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
         if (t != 0 && const_cast<ECBase::ECString *>(tableName)->operator==(t->name))
         {
             return FinishAcquire(t);
@@ -246,11 +246,11 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
 // FUNCTION: 0x00A3BF20
 void PlaceableStateTableCache::PurgeUnused()
 {
-    TypedEventList<PlaceableStateTable> *list = reinterpret_cast<TypedEventList<PlaceableStateTable> *>(this);
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
     void *node = list->GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = list->GetNodeValue(node);
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
         if (t == 0 || t->useCount != 0)
         {
             list->StepForward(&node);
@@ -267,11 +267,11 @@ void PlaceableStateTableCache::PurgeUnused()
 // FUNCTION: 0x00A3BF90
 PlaceableStateTableCache::~PlaceableStateTableCache()
 {
-    TypedEventList<PlaceableStateTable> *list = reinterpret_cast<TypedEventList<PlaceableStateTable> *>(this);
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
     void *node = list->GetFrontNode();
     while (node != 0)
     {
-        PlaceableStateTable *t = list->GetNodeValue(node);
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
         if (t != 0)
         {
             delete t;

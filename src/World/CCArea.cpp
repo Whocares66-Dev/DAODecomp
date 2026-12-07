@@ -185,7 +185,7 @@ void ProfileLoadTag(int);
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "GroupHostility.h"
-#include "TypedEventList.h"
+#include "AIEventList.h"
 #include "ClientAIMaster.h"
 #include "CProjectileManager.h"
 #include "Quaternion.h"
@@ -4339,13 +4339,13 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    TypedEventList<ExpansionEntry> *events = &expansions;
+    AIEventList *events = &expansions;
     int empty;
     if (!events->IsEmpty())
     {
         do
         {
-            ExpansionEntry *entry = events->PopFront();
+            ExpansionEntry *entry = static_cast<ExpansionEntry *>(events->PopFront());
             delete entry;
             empty = events->IsEmpty();
         } while (empty == 0);

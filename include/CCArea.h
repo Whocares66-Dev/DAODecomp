@@ -40,9 +40,7 @@
 #include "ECBase/ECString.h"
 #include "Core/ListQueue.h"
 #include "LocString.h"
-#include "TypedEventList.h"
-
-struct ExpansionEntry;
+#include "AIEventList.h"
 #include "ScriptVariableTable.h"
 #include "Resources.h"
 
@@ -395,7 +393,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECString tag;                                       // +0x180
     void *idInfo;                                               // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
-    TypedEventList<ExpansionEntry> expansions;                  // +0x1BC
+    AIEventList expansions;                                     // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0 (structs.csv):
                                                                 // GetAreasOfEffectAffecting 0x0073EFE0 walks
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation

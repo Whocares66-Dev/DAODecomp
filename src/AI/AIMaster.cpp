@@ -5,7 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "AIMaster.h"
 #include "AIMaster/LevelList.h"
-#include "TypedEventList.h"
+#include "AIEventList.h"
 #include "CClientExoApp.h"
 #include "CGameObject.h"
 #include "CCObject.h"
@@ -176,9 +176,9 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     void *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
     {
-        CAIEvent *pv = eventQueue.GetNodeValue(it);
-        int b = pv->dueMilliseconds;
-        int a = pv->dueDay;
+        int *pv = (int *)eventQueue.GetNodeValue(it);
+        int b = pv[2];
+        int a = pv[1];
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
         if (wt->CompareTimes(a, b, param_1, param_2) == 1)
         {
@@ -214,7 +214,7 @@ int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int par
         {
             if (inserted)
                 break;
-            CAIEvent *ev = eventQueue.GetNodeValue(back);
+            CAIEvent *ev = (CAIEvent *)eventQueue.GetNodeValue(back);
             int ms1 = ev->dueMilliseconds;
             int day1 = ev->dueDay;
             EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -244,9 +244,9 @@ int AIMaster::EventPending(int param_1, int param_2)
     {
         return 0;
     }
-    CAIEvent *pv = eventQueue.GetFrontValue();
-    int b = pv->dueMilliseconds;
-    int a = pv->dueDay;
+    int *pv = (int *)eventQueue.GetFrontValue();
+    int b = pv[2];
+    int a = pv[1];
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
     int r = wt->CompareTimes(a, b, param_1, param_2);
     return r <= 0;
@@ -254,7 +254,7 @@ int AIMaster::EventPending(int param_1, int param_2)
 
 // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
 // FUNCTION: 0x0064A8A0
-CAIEvent *AIMaster::PopEvent()
+void *AIMaster::PopEvent()
 {
     if (eventQueue.IsEmpty() == 1)
     {
@@ -325,7 +325,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
     elem[0] = 0;
     if (list.block != 0)
     {
-        TypedEventList<CAIEvent> *q = &eventQueue;
+        AIEventList *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
         rec.typeWord = 0;
@@ -334,7 +334,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
         node = q->GetFrontNode();
         while (node != 0)
         {
-            CAIEvent *ev = q->GetNodeValue(node);
+            CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
             int *ep = (int *)list.GetGenericListElement(out, index);
             elem[0] = ep[0];
             elem[1] = ep[1];
@@ -429,10 +429,10 @@ CCObject *AIMaster::LevelList::NextObject()
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
 {
-    TypedEventList<CAIEvent> *q = &eventQueue;
+    AIEventList *q = &eventQueue;
     while (!q->IsEmpty())
     {
-        CAIEvent *e = q->PopFront();
+        CAIEvent *e = (CAIEvent *)q->PopFront();
         int type = e->kind;
         CAIEvent *ev = e;
         if (type == 0xb)
@@ -525,7 +525,7 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
                 return;
             }
         }
-        CAIEvent *ev = PopEvent();
+        CAIEvent *ev = static_cast<CAIEvent *>(PopEvent());
         ProcessEvent(&ev);
         bVar1 = false;
         iVar4 = EventPending(param_1, param_2);
