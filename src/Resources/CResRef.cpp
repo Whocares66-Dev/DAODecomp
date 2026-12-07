@@ -56,7 +56,7 @@ void CResRef::ToString(ECBase::ECString *outString) const
 // FUNCTION: 0x00A29F30
 char *CResRef::GetBuffer()
 {
-    return f;
+    return name;
 }
 
 // From src/Resources/0x00A29F40_CResRef_ToCString.cpp
