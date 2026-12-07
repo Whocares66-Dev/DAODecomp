@@ -48,7 +48,6 @@
 #endif
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include "CreatureAbilities.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GameModeController.h"
 #include "CCPlayer.h"
@@ -81,8 +80,6 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
-#include "Gff4/FlatFile.h"
-#include "Journal.h"
 
 // External COMDATs owned by GroupHostility.cpp, AIMaster.cpp, OfferManager.cpp,
 // and AddInsManager.cpp.
