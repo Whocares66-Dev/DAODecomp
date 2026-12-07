@@ -81,10 +81,10 @@ class GUIPaperdoll : public SmartData::SmartObject
         TattooEntry() : component(0)
         {
         }
-        __forceinline TattooEntry(const ECBase::ECString &value, int part) : name(value), component(part)
+        TattooEntry(const ECBase::ECString &value, int part) : name(value), component(part)
         {
         }
-        __forceinline TattooEntry(const wchar_t *value, int part) : name(value), component(part)
+        TattooEntry(const wchar_t *value, int part) : name(value), component(part)
         {
         }
         ECBase::ECString name; // +0x0
@@ -549,15 +549,15 @@ class GUI::GUIPaperdoll::SliderEntry
   public:
     typedef void (GUIPaperdoll::*Setter)(float);
     typedef float (GUIPaperdoll::*Getter)();
-    __forceinline SliderEntry()
+    SliderEntry()
     {
     }
-    __forceinline SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo,
+    SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo,
                               float hi)
         : id(morphId), text(textId), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)
     {
     }
-    __forceinline SliderEntry(int morphId, const wchar_t *text, Setter set, Getter get, bool integral, float lo,
+    SliderEntry(int morphId, const wchar_t *text, Setter set, Getter get, bool integral, float lo,
                               float hi)
         : id(morphId), text(text), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)
     {
@@ -565,10 +565,10 @@ class GUI::GUIPaperdoll::SliderEntry
     union SetterSlot {
         __int64 align_;
         Setter fn;
-        __forceinline SetterSlot()
+        SetterSlot()
         {
         }
-        __forceinline SetterSlot(Setter f) : fn(f)
+        SetterSlot(Setter f) : fn(f)
         {
         }
     };
