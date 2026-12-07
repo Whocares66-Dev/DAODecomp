@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "Rect.h"
 #include "Math/MathEpsilon.h"
 #include "GameModeFlyCam.h"
 #include "CClientExoApp.h"
@@ -69,10 +70,7 @@ struct __declspec(align(16)) AlignedVector
 struct __declspec(align(16)) FlyCamLookFrame
 {
     Quaternion q;
-    struct
-    {
-        int left, top, right, bottom;
-    } rect;
+    Rect rect;
     FlyCamLookFrame()
     {
     }

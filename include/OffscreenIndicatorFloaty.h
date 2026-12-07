@@ -10,7 +10,7 @@ class OffscreenIndicatorFloaty : public Floaty
     virtual void Init(bool announce, void *obj, unsigned int id);
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
-    virtual void OnSignalDamage(CCCreature *creature);
+    virtual void OnSignalDamage(void *creature);
     int pad4C;
     int lastScreenX;
     int lastScreenY;

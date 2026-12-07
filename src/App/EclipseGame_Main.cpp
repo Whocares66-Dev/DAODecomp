@@ -2503,10 +2503,10 @@ inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(co
 
 // FUNCTION: 0x00413400
 template <>
-inline void *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(void *out)
+inline ECBase::ECString *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
 {
     int value = Get();
-    String::IntToText(&value, (ECBase::ECString *)out);
+    String::IntToText(&value, out);
     return out;
 }
 
@@ -2532,10 +2532,10 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00413550
 void *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *input)
+    SmartData::NamedMemberLookup>::Set(void *input)
 {
     const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
-        *input;
+        *static_cast<const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *>(input);
     if (value != members)
     {
         value.Base::operator=(members);
