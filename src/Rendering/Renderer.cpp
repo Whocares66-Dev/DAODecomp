@@ -1,5 +1,6 @@
 // Original translation unit of Renderer.obj (0x00458E90..0x0045AFC0).
 
+#include "GraphicsStructures/SceneCamera.h"
 #include "PCH/GraphicsPCH.h"
 #include <limits>
 #include <windows.h>
@@ -38,7 +39,6 @@
 #include "Renderer/Renderer.h"
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class ICamera; }
-class SceneNode;
 
 
 namespace Graphics
@@ -93,7 +93,7 @@ void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
 void ReleaseDriverManagerObject();
-Graphics::ICamera *ResolveCamera(void *node);
+Graphics::ICamera *ResolveCamera(Graphics::ICamera *node);
 
 namespace ShadowMaps
 {
@@ -421,51 +421,18 @@ void Renderer::Renderer::DrawPhysicsDebug()
     }
 }
 
-class SceneNode
-{
-  public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual void slot25();
-    virtual int GetNodeKind();
-    Graphics::ICamera *camera; // 0x04
-};
-
 // FUNCTION: 0x00459660
-Graphics::ICamera *__cdecl Renderer::ResolveCamera(void *node)
+Graphics::ICamera *__cdecl Renderer::ResolveCamera(Graphics::ICamera *node)
 {
-    SceneNode *n = (SceneNode *)node;
+    Graphics::ICamera *n = node;
     Graphics::ICamera *result = 0;
     if (n != 0)
     {
-        if (n->GetNodeKind() != 0 && n->GetNodeKind() != 1)
+        if (n->vf68() != 0 && n->vf68() != 1)
         {
-            if (n->GetNodeKind() == 2)
+            if (n->vf68() == 2)
             {
-                result = n->camera;
+                result = static_cast<GraphicsStructures::SceneCamera *>(n)->innerCamera;
             }
         }
         else
@@ -526,7 +493,7 @@ void Renderer::Renderer::Clear()
 }
 
 // FUNCTION: 0x004598F0
-void Renderer::Renderer::EndRender(void *camera)
+void Renderer::Renderer::EndRender(Graphics::ICamera *camera)
 {
     if (camera != 0)
     {
@@ -550,7 +517,7 @@ void Renderer::Renderer::EndRender(void *camera)
 }
 
 // FUNCTION: 0x00459B00
-void Renderer::Renderer::BeginRender(void *camera)
+void Renderer::Renderer::BeginRender(Graphics::ICamera *camera)
 {
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
     g_rendererSceneEnabled = flag7C;
@@ -807,7 +774,7 @@ Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *windo
                                  int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
 {
     Renderer *renderer =
-        new Renderer(driver, reinterpret_cast<int>(window), width, height, 1, offscreen, depth, stencil, flags);
+        new Renderer(driver, window, width, height, 1, offscreen, depth, stencil, flags);
     if (!renderer->IsValid())
     {
         delete renderer;

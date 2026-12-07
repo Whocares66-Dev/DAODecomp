@@ -41,7 +41,7 @@ namespace Graphics { class ICamera; }
 namespace Renderer
 {
 class Renderer;
-Graphics::ICamera *ResolveCamera(void *);
+Graphics::ICamera *ResolveCamera(Graphics::ICamera *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;

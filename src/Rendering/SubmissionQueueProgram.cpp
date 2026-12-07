@@ -116,9 +116,9 @@ void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *o
 // FUNCTION: 0x0046C900
 void Renderer::SubmissionQueueProgram::Remove(void *objects)
 {
-    std::vector<void *> &list = *(std::vector<void *> *)objects;
+    std::vector<Graphics::IRenderableNode *> &list = *(std::vector<Graphics::IRenderableNode *> *)objects;
     unsigned count = list.size();
-    void **base = VectorData(list);
+    Graphics::IRenderableNode **base = VectorData(list);
     for (unsigned i = 0; i < count; ++i)
     {
         RemoveObject(base[i]);
