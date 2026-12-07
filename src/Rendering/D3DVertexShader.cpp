@@ -16,7 +16,7 @@ inline D3DDriver::ShaderParameter::~ShaderParameter()
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
 
-template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
+template void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);

@@ -26,9 +26,8 @@ double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
 template <> D3DDISPLAYMODE ECBase::ECDynArray<D3DDISPLAYMODE>::s_default = D3DDISPLAYMODE();
 
-template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
 
-template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(
+template __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(
     const DisplayModeEntry &);
 
 extern "C" const GUID IID_IDirectDraw7; // <ddraw.h>, defined by dxguid.lib
@@ -391,9 +390,9 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.BackBufferWidth = *width;
     cp.adapter = 0;
     cp.pp.BackBufferHeight = *height;
-    cp.type = *(volatile bool *)&vsync ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
+    cp.type = *(bool *)&vsync ? D3DDEVTYPE_HAL : D3DDEVTYPE_REF;
     cp.pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
-    *(volatile UINT *)&cp.pp.PresentationInterval = 0x80000000;
+    *(UINT *)&cp.pp.PresentationInterval = 0x80000000;
     if (depth)
     {
         cp.pp.EnableAutoDepthStencil = 1;
@@ -931,7 +930,6 @@ D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
 }
 
 } // namespace D3DDriver
-template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release);
 
 template <> inline __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const
 {
