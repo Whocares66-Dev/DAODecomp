@@ -648,7 +648,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
 namespace Pathfinding
 {
 // FUNCTION: 0x00A473A0
-float World::GetCellHeight(int areaId, void *position)
+float World::GetCellHeight(int areaId, const float *position)
 {
     int *entry = (int *)areaGrids->Find(areaId);
     if (entry != 0)
@@ -656,8 +656,8 @@ float World::GetCellHeight(int areaId, void *position)
         Grid *grid = (Grid *)*entry;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
-            int row = grid->RowOfPoint((float *)position);
-            int column = grid->ColumnOfPoint((float *)position);
+            int row = grid->RowOfPoint(position);
+            int column = grid->ColumnOfPoint(position);
             return grid->CellHeight(row, column);
         }
     }

@@ -40,7 +40,7 @@ class World
     void StampPlaceablePatch(int a1, int areaId, void *position, void *orientation, void *patch, int mode);
     bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, float *p0, void *p1, void *p2);
-    float GetCellHeight(int areaId, void *position);
+    float GetCellHeight(int areaId, const float *position);
     int Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
     union {
         AreaGridMap *areaGrids;

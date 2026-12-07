@@ -1270,13 +1270,6 @@ class CCObject;
 
 void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
 
-struct __declspec(align(16)) Vec3
-{
-    float x;
-    float y;
-    float z;
-};
-
 extern const float g_lineOfSightEyeHeight;
 
 Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
@@ -5471,8 +5464,8 @@ int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
 // FUNCTION: 0x00655CA0
 int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
 {
-    Vec3 from;
-    Vec3 to;
+    Math::Vector4f from;
+    Math::Vector4f to;
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
@@ -5480,9 +5473,9 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     to.y = 0.0f;
     to.z = 0.0f;
     int value = 0;
-    if (g_pVirtualMachine->StackPopVector((float *)&from) == 0)
+    if (g_pVirtualMachine->StackPopVector(&from.x) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
+    if (g_pVirtualMachine->StackPopVector(&to.x) == 0)
         return VMError::StackUnderflow;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0)
@@ -17100,10 +17093,6 @@ __declspec(align(16)) struct LosVec4
         *(__m128 *)&r.x = _mm_sub_ps(*(__m128 *)&x, *(__m128 *)&o.x);
         return r;
     }
-};
-
-class EventListenerEntry : public EventListener
-{
 };
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,

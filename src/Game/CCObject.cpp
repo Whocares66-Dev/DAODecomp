@@ -798,11 +798,6 @@ unsigned char CCObject::IsRootMotionClipHeld()
     return 0;
 }
 
-static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
-{
-    return reinterpret_cast<EventListener *>(entry);
-}
-
 // From src/Game/0x00695690_CCObject_GetAnimBaseField_0xBC.cpp
 // FUNCTION: 0x00695690
 int CCObject::GetAnimBaseField_0xBC()
@@ -1272,7 +1267,7 @@ int CCObject::CreateVisualForEffect(void *effect)
     int out;
     // GetVisualParams does not use its this; the exe passes the SEffectsHolder
     // (+0x70) pointer it was called with, with no null test
-    reinterpret_cast<CGameObject *>(reinterpret_cast<char *>(this) + 0x70)->GetVisualParams(e, &p, &out);
+    GetVisualParams(e, &p, &out);
     int h = e->vfxHandle;
     return CreateVisual((int)&p, h, out, 0, 0);
 }
@@ -1908,14 +1903,14 @@ void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, void *script)
     currentScriptEvent = prev;
 }
 
-// From src/Game/0x00697350_CCObject_FindEventEntry.cpp
+// From src/Game/0x00697350_CCObject_FindEventListener.cpp
 // FUNCTION: 0x00697350
-EventListenerEntry *CCObject::FindEventEntry(int eventType)
+EventListener *CCObject::FindEventListener(int eventType)
 {
     for (unsigned i = 0; i < eventListeners.size(); ++i)
     {
-        EventListenerEntry *e = eventListeners[i];
-        if (e && AsEventListener(e)->eventType == eventType)
+        EventListener *e = eventListeners[i];
+        if (e && e->eventType == eventType)
             return e;
     }
     return 0;
@@ -2471,7 +2466,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
 {
-    void *entry = FindEventEntry(eventType);
+    void *entry = FindEventListener(eventType);
     if (entry != 0)
     {
         void *id = (void *)listenerId;
@@ -2602,7 +2597,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             g_pVirtualMachine->RunScript(name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
-            void *entry = FindEventEntry(listenerType);
+            void *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
                 ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)((char *)entry + 4);
@@ -3312,8 +3307,8 @@ CCObject::~CCObject()
     SetSceneControlled(0);
 }
 
-static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListenerEntry *> &listeners, EventListener *reader,
-                                            EventListenerEntry *const &entry, CResGFF *gff, unsigned *item)
+static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListener *> &listeners, EventListener *reader,
+                                            EventListener *const &entry, CResGFF *gff, unsigned *item)
 {
     reader->ReadFromGff3(gff, item);
     listeners.push_back(entry);
@@ -3580,7 +3575,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     {
         gff->GetListElement(&item, &list, i);
         EventListener *listener = new EventListener;
-        ReadEventListener(eventListeners, listener, reinterpret_cast<EventListenerEntry *>(listener), gff, &item);
+        ReadEventListener(eventListeners, listener, listener, gff, &item);
     }
     lastHostileActor = gff->ReadFieldDWORD(handle, "LastHostileActor", &success, lastHostileActor);
     reactionOverrideSet = gff->ReadFieldBYTE(handle, "GroupOverridden", &success, (unsigned char)reactionOverrideSet);
@@ -3612,16 +3607,16 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
 // FUNCTION: 0x0069B270
 void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
 {
-    EventListenerEntry *entry = FindEventEntry(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (!entry)
     {
-        entry = (EventListenerEntry *)new EventListener();
-        AsEventListener(entry)->eventType = eventType;
+        entry = new EventListener();
+        entry->eventType = eventType;
         bool inserted = false;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = *eventListeners.GetOrDefault(i);
-            if (cur && eventType < AsEventListener(cur)->eventType)
+            EventListener *cur = *eventListeners.GetOrDefault(i);
+            if (cur && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 inserted = true;
@@ -3633,7 +3628,7 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
             eventListeners.push_back(entry);
         }
     }
-    AsEventListener(entry)->objects.push_back((int)listenerId);
+    entry->objects.push_back((int)listenerId);
 }
 
 // FUNCTION: 0x0069B3D0

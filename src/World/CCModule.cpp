@@ -104,16 +104,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<TagIndexEntry
 }
 } // namespace ECBase
 
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
-                                                                                    unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 // The exe inlines the release (PreloadCifResources 0x00602780).
 inline Resources::~Resources()
 {
@@ -445,11 +435,6 @@ void CCModule::RunEventScript(CScriptEvent *ev, void *script, bool fire)
     currentEvent = prev;
 }
 
-static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
-{
-    return reinterpret_cast<EventListener *>(entry);
-}
-
 static __forceinline CResRef *AsCResRef(ResRef &resRef)
 {
     return reinterpret_cast<CResRef *>(&resRef);
@@ -457,14 +442,14 @@ static __forceinline CResRef *AsCResRef(ResRef &resRef)
 
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
-EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
+EventListener *CCModule::FindEventListener(unsigned int eventId)
 {
     for (unsigned int i = 0;; ++i)
     {
         if (!(i < eventListeners.size()))
             return 0;
-        EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
-        if (e && AsEventListener(e)->eventType == (int)eventId)
+        EventListener *e = (*eventListeners.GetOrDefault(i));
+        if (e && e->eventType == (int)eventId)
             return e;
     }
 }
@@ -1065,15 +1050,15 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListRea
 // FUNCTION: 0x00601D00
 void CCModule::RegisterEventListener(unsigned int listener, int eventType)
 {
-    EventListenerEntry *entry = FindEventListener(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (entry == 0)
     {
-        entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-        AsEventListener(entry)->eventType = eventType;
+        entry = new EventListener();
+        entry->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = eventListeners[i];
-            if (cur != 0 && eventType < AsEventListener(cur)->eventType)
+            EventListener *cur = eventListeners[i];
+            if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 goto done;
@@ -1082,7 +1067,7 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
         eventListeners.push_back(entry);
     }
 done:
-    AsEventListener(entry)->objects.push_back(listener);
+    entry->objects.push_back(listener);
 }
 
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)

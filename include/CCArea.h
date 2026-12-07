@@ -45,6 +45,7 @@
 #include "Resources.h"
 
 class IKDNode;
+class EventListener;
 class CCObject;
 class CCPlayer;
 class MovementPath;
@@ -55,7 +56,6 @@ struct CreatureTreeEntry
     class CCCreature *creature; // +0x00
     int flags;                  // +0x04
 };
-class EventListenerEntry;
 struct HitInfo;
 class KDCreatureList;
 class KDCreatureNode;
@@ -194,7 +194,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void DestroyOwnedObjects();                // 0x0067F5F0
     bool FanSearch(const Math::Vector4f *start, const Vector3 *direction, float maxDistance, MovementPath *path,
                    Math::Vector4f *result);                           // 0x0073DF70
-    EventListenerEntry *FindEventListenerEntry(unsigned int eventId); // 0x0067C010
+    EventListener *FindEventListener(unsigned int eventId); // 0x0067C010
     // the index in objectIds (sorted by x) to insert an object at x; 0 to append
     // (AddToObjectLists 0x006824AB: the out pointer and the float pushed, ecx =
     // this)
@@ -210,16 +210,16 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int GetFirstObjectId(unsigned int *outId);                // 0x0067CC00
     float GetGridCellSize();                                  // 0x0073DE50
     float GetGridClearance(int unused);                       // 0x0067C950
-    float GetGridHeightAt(void *position);                    // 0x0073DE20
+    float GetGridHeightAt(const Math::Vector4f *position);                    // 0x0073DE20
     float GetGroundHeight(const float *position);             // 0x0073D520
-    float GroundHeight(void *position, void *found,
+    float GroundHeight(const Math::Vector4f *position, bool *found,
                        void *outPoint);       // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                               // arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int *outId); // 0x0067CC80
     IRoomLayout *GetRoomById(int id);                // 0x0067B430
     IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
     unsigned int GetRoomCount();              // 0x0067B4B0
-    int GetRoomIdAt(void *point);             // 0x0067B3D0
+    int GetRoomIdAt(const Math::Vector4f *point);             // 0x0067B3D0
     void *GetTeam(int teamId, int teamType);  // 0x0066E3D0
     // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
@@ -252,13 +252,13 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int IsEventTypeEnabled(int eventType);  // 0x006800F0
     int IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2,
                        bool param_3);          // 0x0073DE70
-    bool IsSegmentClear(void *from, void *to); // 0x0067C530
+    bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
     bool IsSegmentClearExceptMover(void *from, void *to, void *controller,
                                    bool excludeCreatures); // 0x0067CFA0
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
                                    int testPushAside, void *outBlockerId,
                                    int testWalkTarget);                                            // 0x0073D780
-    unsigned char LineOfSight(void *from, void *to, Math::Vector4f *out, int ignoreId, int flags); // 0x0067C3F0
+    unsigned char LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags); // 0x0067C3F0
     bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
                            unsigned int flags);            // 0x0067C610
     int Load();                                            // 0x0068B1B0
@@ -307,7 +307,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // match DAOAddressLibrary.
     void RestorePreviousActive(); // 0x00707020
     void ResumeAfterCutscene();   // 0x0067CAD0
-    int RoomAt(void *point);      // 0x0067B3A0
+    int RoomAt(const Math::Vector4f *point);      // 0x0067B3A0
     // 0x00687EC0: its first argument is a room (it calls slot 21,
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);
@@ -431,7 +431,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECString eventScriptName;                         // +0x38C (ScriptCommand::HANDLEEVENT_STRING 0x006589F5:
                                                               // ECString::operator= 0x004C2AB0 from it)
     std::set<int> disabledEvents;                             // +0x3A8
-    ECBase::ECDynArray<EventListenerEntry *> eventListeners;  // +0x3B4
+    ECBase::ECDynArray<EventListener *> eventListeners;  // +0x3B4
     CScriptEvent *currentEvent;                               // +0x3C4
     CScriptEvent *redirectedEvent;                            // +0x3C8
     int unk3CC;                                               // +0x3CC

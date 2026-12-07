@@ -537,10 +537,6 @@ __declspec(align(16)) struct LosVec4
     }
 };
 
-class EventListenerEntry : public EventListener
-{
-};
-
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            void *field, const ECBase::ECString &name);
 
@@ -1585,7 +1581,7 @@ int CCArea::CreateVisualForEffect(void *effect)
 {
     ScopedVisualEffectParams p;
     CGameEffect *obj = (CGameEffect *)effect;
-    reinterpret_cast<CGameObject *>((char *)this + 0xCC)->GetVisualParams(obj, &p, (int *)&effect);
+    GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
     return CreateVisual((int)&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }
@@ -1860,18 +1856,18 @@ void CCArea::UnloadRooms()
 }
 
 // FUNCTION: 0x0067B3A0
-int CCArea::RoomAt(void *point)
+int CCArea::RoomAt(const Math::Vector4f *point)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
     {
-        return (int)cm->RoomAt(scene, static_cast<const Math::Vector4f *>(point));
+        return (int)cm->RoomAt(scene, point);
     }
     return 0;
 }
 
 // FUNCTION: 0x0067B3D0
-int CCArea::GetRoomIdAt(void *point)
+int CCArea::GetRoomIdAt(const Math::Vector4f *point)
 {
     int room = RoomAt(point);
     if (room != 0)
@@ -2205,23 +2201,23 @@ void CCArea::RunEventScript(CScriptEvent *event, void *script)
     currentEvent = prev;
 }
 
-inline EventListenerEntry **EventListenerAt(ECBase::ECDynArray<EventListenerEntry *> &arr, unsigned int n)
+inline EventListener **EventListenerAt(ECBase::ECDynArray<EventListener *> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.InlineSize())
     {
         return &arr.CheckedAt(n);
     }
-    return &ECBase::ECDynArray<EventListenerEntry *>::s_default;
+    return &ECBase::ECDynArray<EventListener *>::s_default;
 }
 
 // FUNCTION: 0x0067C010
-EventListenerEntry *CCArea::FindEventListenerEntry(unsigned int eventId)
+EventListener *CCArea::FindEventListener(unsigned int eventId)
 {
     for (unsigned int i = 0;; ++i)
     {
         if (!(i < eventListeners.InlineSize()))
             return 0;
-        EventListenerEntry *e = *EventListenerAt(eventListeners, i);
+        EventListener *e = *EventListenerAt(eventListeners, i);
         if (e && e->eventType == static_cast<int>(eventId))
             return e;
     }
@@ -2345,7 +2341,7 @@ template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsS
 }
 
 // FUNCTION: 0x0067C3F0
-unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int ignoreId, int flags)
+unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags)
 {
     int result = 0;
     if (scene != 0)
@@ -2392,7 +2388,7 @@ unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int
 }
 
 // FUNCTION: 0x0067C530
-bool CCArea::IsSegmentClear(void *from, void *to)
+bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to)
 {
     if (scene != 0)
     {
@@ -2428,7 +2424,7 @@ bool CCArea::LineOfSightRaised(float *from, float *to, int mask, float fromRaise
     b.z = to[2];
     b.z += toRaise;
     bool hit;
-    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight((void *)&a, (void *)&b, (Math::Vector4f *)&out, mask, flags);
+    *reinterpret_cast<unsigned char *>(&hit) = LineOfSight((const Math::Vector4f *)&a, (const Math::Vector4f *)&b, (Math::Vector4f *)&out, mask, flags);
     out = out - *(LosVec4 *)to;
     float d = out.x * out.x + out.y * out.y + out.z * out.z;
     float dist = (float)sqrt((double)d);
@@ -3465,7 +3461,7 @@ void CCArea::RegisterMessageHandlers()
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
 {
-    void *pvVar1 = FindEventListenerEntry(event_id);
+    void *pvVar1 = FindEventListener(event_id);
     if (pvVar1 != 0)
     {
         event_id = listener_id;
@@ -3797,30 +3793,19 @@ ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::Get
     return linkedMiniMaps;
 }
 
-// Out of line in the exe (0x006F1340, 0x006CE860); their bodies are visible
-// here, as in the original unit.
-template <>
-inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
 
 // FUNCTION: 0x00682930
 void CCArea::RegisterEventListener(unsigned int listener, int eventType)
 {
-    EventListenerEntry *entry = FindEventListenerEntry(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (entry == 0)
     {
-        entry = static_cast<EventListenerEntry *>(new EventListener());
+        entry = new EventListener();
         entry->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
-            EventListenerEntry *cur = eventListeners[i];
+            EventListener *cur = eventListeners[i];
             if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
@@ -4708,10 +4693,10 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 }
 
 // FUNCTION: 0x00685430
-float CCArea::GroundHeight(void *position, void *found, void *outPoint)
+float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *outPoint)
 {
-    const Vector3 &pos = *static_cast<const Vector3 *>(position);
-    bool *hasGround = static_cast<bool *>(found);
+    const Math::Vector4f &pos = *position;
+    bool *hasGround = found;
     float result = pos.z;
     if (hasGround)
         *hasGround = false;
@@ -4807,7 +4792,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
     SegPoint firstHit;
     SegPoint hit;
     SegPoint pos;
-    SegPoint target;
+    Math::Vector4f target;
     float clearance;
     int done = 0;
     bool found = done != 0;
@@ -5174,7 +5159,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
     {
         r->RestoreState();
         float y = position->y, x = position->x;
-        float z = GroundHeight((void *)position, 0, 0);
+        float z = GroundHeight(position, 0, 0);
         Math::Vector4f v;
         v.x = x;
         v.y = y;
@@ -5856,11 +5841,10 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     CResGFF::GetList(&list, &saveStruct, "EventListeners");
     for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
     {
-        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
         CResGFF::GetListElement(&elem, &list.handle, idx);
         EventListener *listener = new EventListener();
         listener->ReadFromGff3(this, &elem);
-        listeners->push_back(listener);
+        eventListeners.push_back(listener);
     }
 
     Gff4::BlockRef *saveStructPtr = save;

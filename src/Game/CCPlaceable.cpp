@@ -7,7 +7,6 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 class ItemRepository;
-struct EventListenerEntry;
 struct AnimationRequest;
 struct Command;
 

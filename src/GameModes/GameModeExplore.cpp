@@ -2387,7 +2387,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
         World::RaycastHit *hit = &hits[i];
         if (hit->type == 1)
         {
-            int *room = (int *)area->RoomAt(hit);
+            int *room = (int *)area->RoomAt(&hit->position);
             if (room && room[0x40] == 0)
             {
                 if (above && !hit->isWalkable)

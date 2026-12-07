@@ -24,7 +24,6 @@ class AnimationRequest;
 class EffectList;
 class CRoom;
 class CurrentActionQueue;
-class EventListenerEntry;
 namespace Gff4
 {
 class Template;
@@ -38,6 +37,7 @@ namespace GraphicsStructures
 class Object;
 }
 class CCCreature;
+class EventListener;
 class CCArea;
 class SubActionProgress;
 class SubAction;
@@ -266,7 +266,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void DeliverEventScript(CScriptEvent *&ev,
                             ECBase::ECString *name);   // 0x006985F0
     void DispatchAnimationEvents(bool soundOnly);      // 0x0069A600
-    EventListenerEntry *FindEventEntry(int eventType); // 0x00697350
+    EventListener *FindEventListener(int eventType); // 0x00697350
     int FindNearestByTag(ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
                          unsigned char *found);                  // 0x006973B0
     int ForScript_IsDead();                                      // 0x00695300
@@ -427,8 +427,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk28A;
     unsigned char unk28B;
     std::set<int> disabledEvents;                            // +0x28C
-    ECBase::ECDynArray<EventListenerEntry *> eventListeners; // +0x298: FindEventEntry 0x00697350 reads an out-of-range
-                                                             // index as ECDynArray<EventListenerEntry*>::s_default
+    ECBase::ECDynArray<EventListener *> eventListeners; // +0x298: FindEventListener 0x00697350 reads an out-of-range
+                                                             // index as ECDynArray<EventListener*>::s_default
                                                              // 0x00C330E0
     CScriptEvent *currentScriptEvent;                        // +0x2A8
     CScriptEvent *redirectedEvent;                           // +0x2AC

@@ -31,10 +31,10 @@ class TagIndexEntry
     int objectId;       // +0x84
 };
 class ArmyControl;
-class EventListenerEntry;
 class Journal;
 class TutorialControl;
 class WorldMap;
+class EventListener;
 class CCArea;
 class CSAreaList;
 class CScriptEvent;
@@ -59,7 +59,7 @@ class CCModule : public CGameObject, public CResIFO
     CCArea *CurrentArea();                                           // 0x005FE470
     void DropAreaList();                                             // 0x005FE140
     void EventHandler(int type, int a2, void *p, int a4, int a5);   // 0x005FF850
-    EventListenerEntry *FindEventListener(unsigned int eventId);     // 0x005FE8A0
+    EventListener *FindEventListener(unsigned int eventId);     // 0x005FE8A0
     unsigned int FindTagIndex(const wchar_t *tag);                   // 0x005FF370
     bool ForScript_DoAreaTransition(ArrivalPoint *arrival);          // 0x00600A40
     ECBase::ECString ForScript_GetName();                            // 0x0051B370
@@ -111,7 +111,7 @@ class CCModule : public CGameObject, public CResIFO
     bool hasCampaignCif;  // +0x174 (CCArea::LoadLayout 0x0067F290)
     unsigned char unk175[0x3];
     std::set<int> disabledEvents;                            // +0x178
-    ECBase::ECDynArray<EventListenerEntry *> eventListeners; // +0x184
+    ECBase::ECDynArray<EventListener *> eventListeners; // +0x184
     unsigned char flag194;                                   // +0x194
     unsigned char unk195;                                    // +0x195
     unsigned char xpScale;                                   // +0x196

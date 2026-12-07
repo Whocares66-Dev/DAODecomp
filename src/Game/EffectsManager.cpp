@@ -456,7 +456,7 @@ int SEffectsHolder::SyncPartner(CGameEffect *effect)
 }
 
 // FUNCTION: 0x0079F540
-void CGameObject::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
+void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
 {
     CDataArrays *a = &self->engineParams;
     if (a->GetInteger(4) != 0)
@@ -682,7 +682,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
     {
         ScopedEffectVisualParams lp;
         int out;
-        ((CGameObject *)holder)->GetVisualParams(effect, &lp, &out);
+        holder->GetVisualParams(effect, &lp, &out);
         int h = effect->vfxHandle;
         effect->vfxHandle = holder->CreateVisual((int)&lp, h, out, flag, 0);
         SelectTopEffectVisual(holder, effect, true);

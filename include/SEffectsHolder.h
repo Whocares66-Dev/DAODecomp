@@ -3,6 +3,7 @@
 #include "CGameEffect.h"
 
 class AnimBase;
+class VisualEffectParams;
 class ObjectTimer;
 class SEffectsHolder : public EffectsHolder
 {
@@ -82,4 +83,5 @@ CCObject::GetModelLodLevel */
     bool IsHolderCreator(CGameEffect *effect); // 0x0079F4F0 (thiscall on the
                                                // SEffectsHolder subobject)
     int SyncPartner(CGameEffect *effect);      // 0x0079F510
+    void GetVisualParams(CGameEffect *effect, VisualEffectParams *params, int *out); // 0x0079F540 (this unread)
 };
