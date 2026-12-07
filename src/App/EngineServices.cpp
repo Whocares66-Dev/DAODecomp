@@ -65,25 +65,25 @@ RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
 
 // From src/App/0x004BFFA0_EngineServices_GetBuildVersion.cpp
 // FUNCTION: 0x004BFFA0
-int EngineServices::GetBuildVersion()
+BuildVersion *EngineServices::GetBuildVersion()
 {
     if (g_services != 0)
     {
-        return reinterpret_cast<int>(g_services->GetBuildVersionInstance());
+        return g_services->GetBuildVersionInstance();
     }
     return 0;
 }
 
 // From src/App/0x004BFFC0_EngineServices_Get.cpp
 // FUNCTION: 0x004BFFC0
-void *EngineServices::Get()
+EngineServices *EngineServices::Get()
 {
     return g_services;
 }
 
 // From src/App/0x004BFFD0_EngineServices_GetLog.cpp
 // FUNCTION: 0x004BFFD0
-void *EngineServices::GetLog()
+ECLog *EngineServices::GetLog()
 {
     if (g_services != 0)
     {
@@ -113,7 +113,7 @@ ECFileAccess::Aliases *ECFileAccess::Aliases::Get()
 
 // From src/Network/0x004C0030_EngineServices_GetRandomGenerator.cpp
 // FUNCTION: 0x004C0030
-void *EngineServices::GetRandomGenerator()
+RandomGenerator *EngineServices::GetRandomGenerator()
 {
     if (g_services != 0)
         return g_services->GetRandomGeneratorInstance();

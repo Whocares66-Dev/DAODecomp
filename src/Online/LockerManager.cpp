@@ -216,7 +216,7 @@ LockerUploadRequest::~LockerUploadRequest()
 {
     if (buffer != 0)
     {
-        ::operator delete((void *)buffer);
+        ::operator delete(buffer);
         buffer = 0;
     }
 }
@@ -267,9 +267,9 @@ bool LockerManager::AcquireLockerUrl()
 // FUNCTION: 0x004916B0
 void LockerManager::DeleteFileById(int id)
 {
-    if (lockerApi != 0)
+    if (transfer.api != 0)
     {
-        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
+        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
         if (obj != 0 && obj->numFiles > 0)
         {
             for (int i = 0; i < obj->numFiles; ++i)
@@ -277,7 +277,7 @@ void LockerManager::DeleteFileById(int id)
                 ECBase::ECString s(obj->files[i].entry.identifier);
                 if (s.WideToLongSigned() == id)
                 {
-                    DirtySDK::FUN_00A1DD60(lockerApi, i);
+                    DirtySDK::FUN_00A1DD60(transfer.api, i);
                     break;
                 }
             }
@@ -286,10 +286,10 @@ void LockerManager::DeleteFileById(int id)
 }
 
 // FUNCTION: 0x004917A0
-void LockerManager::UpdateDirectoryStats(void *event)
+void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
 {
     LockerDirectory *obj =
-        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*static_cast<DirtySDK::LockerApiRef **>(event)));
+        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(event->api));
     int i = 0;
     if (obj != 0)
     {
@@ -363,13 +363,12 @@ inline LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadReq
 }
 
 // FUNCTION: 0x00491960
-int LockerManager::ReadChunk(void *transfer, int count)
+int LockerManager::ReadChunk(LockerTransfer *transfer, int count)
 {
-    char *t = (char *)transfer;
-    *(int *)(t + 0x28cc) += count;
-    int pos = *(int *)(t + 0x28cc);
+    transfer->received += count;
+    int pos = transfer->received;
     int n = 0x1000;
-    int end = *(int *)(t + 0x28d0);
+    int end = transfer->total;
     if (!(pos + 0x1000 <= end))
     {
         n = end - pos;
@@ -386,39 +385,31 @@ int LockerManager::ReadChunk(void *transfer, int count)
     {
         return 0;
     }
-    memcpy(t + *(int *)(t + 0x28c8) * 0x1000 + 0x8c8, (char *)uploadBuffer + pos, n);
+    memcpy(transfer->buffers[transfer->bufferIndex], uploadBuffer + pos, n);
     return n;
 }
 
 // FUNCTION: 0x004919D0
-bool LockerManager::WriteChunk(void *transfer, int count)
+bool LockerManager::WriteChunk(LockerTransfer *transfer, int count)
 {
     ECFileAccess::FileAccess *fa = transferFile;
     if (fa != 0 && fa->handle != (void *)-1)
     {
-        char *t = (char *)transfer;
-        unsigned int n = fa->Write(t + *(int *)(t + 0x28c8) * 0x1000 + 0x8c8, count, 1);
+        unsigned int n = fa->Write(transfer->buffers[transfer->bufferIndex], count, 1);
         if (n != (unsigned int)count)
         {
             OnlineDebugOutput(0, "WriteChunk FAILED! Failed to write data.\n");
             return false;
         }
-        *(int *)(t + 0x28cc) += count;
+        transfer->received += count;
         return true;
     }
     OnlineDebugOutput(0, "WriteChunk FAILED! Invalid file handle.\n");
     return false;
 }
 
-struct LockerTransferCounters
-{
-    char pad0[0x28cc];
-    int received;
-    int total;
-};
-
 // FUNCTION: 0x00491A40
-void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned char show)
+void LockerManager::ShowTransferProgress(LockerTransfer *transfer, DirtySDK::LockerFile *unused, unsigned char show)
 {
     if (show == 1)
     {
@@ -428,8 +419,8 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
             GUI::GUICommunityFeatures *obj = static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38));
             if (obj != 0)
             {
-                float v = (float)static_cast<LockerTransferCounters *>(transfer)->received /
-                          (float)static_cast<LockerTransferCounters *>(transfer)->total;
+                float v = (float)transfer->received /
+                          (float)transfer->total;
                 obj->attr144.Set(v);
             }
         }
@@ -447,7 +438,7 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
+    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
     if (obj != 0 && obj->numFiles > 0)
     {
         LockerDirectoryEntry *entryPtr = obj->files;
@@ -541,7 +532,7 @@ bool LockerManager::StartDownload()
     }
 
     LockerDownloadRequest request(*static_cast<LockerDownloadRequest *>(downloadQueue.At(0)));
-    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
+    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
     if (directory == 0)
     {
         OnlineDebugOutput(0, "StartDownload() failed! No Directory");
@@ -581,12 +572,12 @@ bool LockerManager::StartDownload()
     }
 
     currentOperation = 3;
-    transferSize = directory->files[request.state].entry.fileSize;
-    transferStartTime = GetTickCount();
-    DirtySDK::LockerApiStartDownload(lockerApi, request.state);
+    transfer.total = directory->files[request.state].entry.fileSize;
+    transfer.startTime = GetTickCount();
+    DirtySDK::LockerApiStartDownload(transfer.api, request.state);
     ECBase::ECString message, name;
     name.AssignUtf8(directory->files[request.state].entry.fileName);
-    ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), bytesTransferred, transferSize);
+    ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), transfer.received, transfer.total);
     OnlineDebugOutput(0, message.ToNarrow().c_str());
     return true;
 }
@@ -595,7 +586,7 @@ bool LockerManager::StartDownload()
 LockerManager *g_lockerManager;
 
 // FUNCTION: 0x00493850
-void LockerManager::FinishDownload(void *locker, int result)
+void LockerManager::FinishDownload(LockerTransfer *locker, int result)
 {
     if (transferFile != 0)
     {
@@ -603,10 +594,9 @@ void LockerManager::FinishDownload(void *locker, int result)
         transferFile = 0;
     }
     downloadQueue.RemoveAt(0);
-    LockerManager *lm = static_cast<LockerManager *>(locker);
-    lm->transferBytesReceived = 0;
-    lm->transferBytesTotal = 0;
-    lm->transferResult = 0;
+    locker->received = 0;
+    locker->total = 0;
+    locker->startTime = 0;
     currentOperation = 0;
 }
 
@@ -640,7 +630,7 @@ LockerManager::LockerManager()
 {
     download2924 = new Fesl::TxnPacket();
     download2928 = new Fesl::TxnPacket();
-    lockerApi = 0;
+    transfer.api = 0;
     transferFile = 0;
     uploadBuffer = 0;
     maxBufferedUploads = 2;
@@ -661,7 +651,7 @@ void LockerManager::ClearQueues()
         {
             if (FirstUpload(uploadQueue).buffer)
             {
-                ECMemory::Free((void *)FirstUpload(uploadQueue).buffer);
+                ECMemory::Free(FirstUpload(uploadQueue).buffer);
                 FirstUpload(uploadQueue).buffer = 0;
             }
             uploadQueue.RemoveAt(0);
@@ -700,7 +690,7 @@ bool LockerManager::QueueUpload(LockerUploadRequest req)
     {
         if (req.buffer != 0)
         {
-            ::operator delete((void *)req.buffer);
+            ::operator delete(req.buffer);
             req.buffer = 0;
         }
         req.bufferSize = 0;
@@ -739,7 +729,7 @@ bool LockerManager::StartUpload()
         return false;
     }
 
-    if (lockerApi == 0)
+    if (transfer.api == 0)
     {
         if (req.silent == 0)
         {
@@ -766,7 +756,7 @@ bool LockerManager::StartUpload()
     currentOperation = 4;
     if (uploadBuffer != 0)
     {
-        ::operator delete((void *)uploadBuffer);
+        ::operator delete(uploadBuffer);
         uploadBuffer = 0;
     }
 
@@ -776,9 +766,9 @@ bool LockerManager::StartUpload()
     ECBase::ECString category((long)req.category, (const wchar_t *)0);
     ECBase::ECString ext;
     int overwrite = req.overwrite;
-    bytesTransferred = 0;
-    transferStartTime = 0;
-    unk28e8 = 0;
+    transfer.received = 0;
+    transfer.startTime = 0;
+    transfer.bufferIndex = 0;
 
     DirectoryEntry entry;
     strncpy(entry.gameName, game.ToNarrow().c_str(), 0x40);
@@ -852,9 +842,9 @@ bool LockerManager::StartUpload()
 
     if (req.buffer != 0 && req.bufferSize > 0)
     {
-        transferSize = req.bufferSize;
+        transfer.total = req.bufferSize;
         entry.fileSize = req.bufferSize;
-        uploadBuffer = req.buffer;
+        uploadBuffer = static_cast<char *>(req.buffer);
         entry.localSize = req.bufferSize + 100;
     }
     else
@@ -874,11 +864,11 @@ bool LockerManager::StartUpload()
         if (transferFile != 0 && transferFile->handle != (void *)-1 && transferFile->Size() > 0)
         {
             unsigned int sz = transferFile->Size();
-            transferSize = sz;
+            transfer.total = sz;
             entry.fileSize = sz;
             entry.localSize = sz + 100;
-            uploadBuffer = (int)::operator new(transferFile->Size());
-            if (transferFile->Read((void *)uploadBuffer, transferFile->Size(), 1) != transferFile->Size())
+            uploadBuffer = (char *)::operator new(transferFile->Size());
+            if (transferFile->Read(uploadBuffer, transferFile->Size(), 1) != transferFile->Size())
             {
                 if (req.silent == 0)
                 {
@@ -896,7 +886,7 @@ bool LockerManager::StartUpload()
                 }
                 if (uploadBuffer != 0)
                 {
-                    ::operator delete((void *)uploadBuffer);
+                    ::operator delete(uploadBuffer);
                     uploadBuffer = 0;
                 }
                 if (transferFile != 0)
@@ -935,7 +925,7 @@ bool LockerManager::StartUpload()
             }
             if (uploadBuffer != 0)
             {
-                ::operator delete((void *)uploadBuffer);
+                ::operator delete(uploadBuffer);
                 uploadBuffer = 0;
             }
             if (transferFile != 0)
@@ -949,7 +939,7 @@ bool LockerManager::StartUpload()
         }
     }
 
-    ReadChunk(&lockerApi, 0);
+    ReadChunk(&transfer, 0);
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
@@ -959,8 +949,8 @@ bool LockerManager::StartUpload()
             cf->pendingUploadFileName = req.fileName;
         }
     }
-    transferStartTime = GetTickCount();
-    DirtySDK::LockerApiStartUpload(lockerApi, &entry, (int)pad_0024, overwrite, 0);
+    transfer.startTime = GetTickCount();
+    DirtySDK::LockerApiStartUpload(transfer.api, &entry, (int)transfer.name24, overwrite, 0);
     return true;
 }
 
@@ -1059,10 +1049,10 @@ ECFileAccess::JPGFileAccess::~JPGFileAccess()
 void LockerManager::Disconnect()
 {
     ClearQueues();
-    if (lockerApi != 0)
+    if (transfer.api != 0)
     {
-        DirtySDK::FUN_00A1D850(lockerApi);
-        lockerApi = 0;
+        DirtySDK::FUN_00A1D850(transfer.api);
+        transfer.api = 0;
     }
     if (download2924 != 0)
     {
@@ -1081,7 +1071,7 @@ void LockerManager::Disconnect()
     }
     if (uploadBuffer != 0)
     {
-        ::operator delete((void *)uploadBuffer);
+        ::operator delete(uploadBuffer);
         uploadBuffer = 0;
     }
 }
@@ -1089,9 +1079,9 @@ void LockerManager::Disconnect()
 // FUNCTION: 0x00495AD0
 void LockerManager::Update()
 {
-    if (currentOperation == 0 && lockerApi != 0)
+    if (currentOperation == 0 && transfer.api != 0)
     {
-        if (DirtySDK::FUN_00A1DF70(lockerApi) != 0)
+        if (DirtySDK::FUN_00A1DF70(transfer.api) != 0)
         {
             unsigned int n;
             {
@@ -1122,11 +1112,11 @@ void LockerManager::Update()
 }
 
 // FUNCTION: 0x00495BD0
-void LockerManager::FinishUpload(void *locker, int result)
+void LockerManager::FinishUpload(LockerTransfer *locker, int result)
 {
     if (uploadBuffer != 0)
     {
-        ::operator delete((void *)uploadBuffer);
+        ::operator delete(uploadBuffer);
         uploadBuffer = 0;
     }
 
@@ -1142,10 +1132,9 @@ void LockerManager::FinishUpload(void *locker, int result)
         }
     }
 
-    LockerManager *lm = (LockerManager *)locker;
-    lm->transferBytesReceived = 0;
-    lm->transferBytesTotal = 0;
-    lm->transferResult = 0;
+    locker->received = 0;
+    locker->total = 0;
+    locker->startTime = 0;
     currentOperation = 0;
 
     if (result != -1)
@@ -1177,9 +1166,8 @@ void LockerManager::FinishUpload(void *locker, int result)
 
 // FUNCTION: 0x00495F10
 void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
-                                   void *locker)
+                                   LockerTransfer *locker)
 {
-    char *t = (char *)locker;
     ECBase::ECString text;
     ECBase::ECString message;
     ECBase::ECString::Format(&message, L"LockerCallback: Called with eEvent = %d", event);
@@ -1307,7 +1295,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         if (!cleanupQueued)
         {
             cleanupQueued = true;
-            QueueCleanup(static_cast<DirtySDK::LockerApiRef **>(locker));
+            QueueCleanup(&locker->api);
         }
         if (currentOperation == 4)
         {
@@ -1319,29 +1307,29 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         }
         break;
     case 2: {
-        int count = DirtySDK::LockerApiWrite(*(DirtySDK::LockerApiRef **)t, t + *(int *)(t + 0x28c8) * 0x1000 + 0x8c8);
+        int count = DirtySDK::LockerApiWrite(locker->api, locker->buffers[locker->bufferIndex]);
         if (count > 0)
         {
-            *(int *)(t + 0x28c8) = *(int *)(t + 0x28c8) == 0;
+            locker->bufferIndex = locker->bufferIndex == 0;
             int result = ReadChunk(locker, count);
             if (result == 0)
             {
                 ECBase::ECString name;
                 name.AssignUtf8((const char *)fileName);
                 ECBase::ECString progress;
-                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
-                                         *(int *)(t + 0x28d0));
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), locker->received,
+                                         locker->total);
                 OnlineDebugOutput(0, progress.ToNarrow().c_str());
                 OnlineDebugOutput(0, "locker: Last file chunk copied for upload.\n");
-                ShowTransferProgress(locker, (int)fileName, 1);
+                ShowTransferProgress(locker, fileName, 1);
             }
             else if (result < 0)
             {
                 ECBase::ECString name;
                 name.AssignUtf8((const char *)fileName);
                 ECBase::ECString progress;
-                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
-                                         *(int *)(t + 0x28d0));
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), locker->received,
+                                         locker->total);
                 OnlineDebugOutput(0, progress.ToNarrow().c_str());
                 OnlineDebugOutput(0, "locker: operation terminated due to memory read error.\n");
                 bool show = true;
@@ -1352,7 +1340,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                         show = false;
                     }
                 }
-                DirtySDK::LockerApiAbort(*(DirtySDK::LockerApiRef **)t);
+                DirtySDK::LockerApiAbort(locker->api);
                 FinishUpload(locker, 2);
                 if (show)
                 {
@@ -1374,39 +1362,39 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                 ECBase::ECString name;
                 name.AssignUtf8((const char *)fileName);
                 ECBase::ECString progress;
-                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
-                                         *(int *)(t + 0x28d0));
+                ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), locker->received,
+                                         locker->total);
                 OnlineDebugOutput(0, progress.ToNarrow().c_str());
-                ShowTransferProgress(locker, (int)fileName, 1);
+                ShowTransferProgress(locker, fileName, 1);
             }
         }
         break;
     }
     case 3: {
-        int count = DirtySDK::LockerApiRead(*(DirtySDK::LockerApiRef **)t, t + *(int *)(t + 0x28c8) * 0x1000 + 0x8c8);
+        int count = DirtySDK::LockerApiRead(locker->api, locker->buffers[locker->bufferIndex]);
         if (count > 0)
         {
             if (!WriteChunk(locker, count))
             {
-                ShowTransferProgress(locker, (int)fileName, 0);
+                ShowTransferProgress(locker, fileName, 0);
                 FinishDownload(locker, 3);
-                DirtySDK::LockerApiAbort(*(DirtySDK::LockerApiRef **)t);
+                DirtySDK::LockerApiAbort(locker->api);
             }
             else
             {
                 ECBase::ECString name;
                 name.AssignUtf8((const char *)fileName);
                 ECBase::ECString progress;
-                ECBase::ECString::Format(&progress, L"Downloading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
-                                         *(int *)(t + 0x28d0));
+                ECBase::ECString::Format(&progress, L"Downloading File %s : %d/%d", name.c_str(), locker->received,
+                                         locker->total);
                 OnlineDebugOutput(0, progress.ToNarrow().c_str());
-                if (*(int *)(t + 0x28cc) == *(int *)(t + 0x28d0))
+                if (locker->received == locker->total)
                 {
                     OnlineDebugOutput(0, "locker: Last file chunk copied for download.\n");
                 }
-                ShowTransferProgress(locker, (int)fileName, 0);
+                ShowTransferProgress(locker, fileName, 0);
             }
-            *(int *)(t + 0x28c8) = *(int *)(t + 0x28c8) == 0;
+            locker->bufferIndex = locker->bufferIndex == 0;
         }
         break;
     }
@@ -1471,7 +1459,7 @@ void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
 void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
                                                  DirtySDK::LockerFile *fileName, void *locker)
 {
-    g_lockerManager->LockerCallback(handle, event, fileName, locker);
+    g_lockerManager->LockerCallback(handle, event, fileName, static_cast<LockerTransfer *>(locker));
 }
 
 float DAT_00c2afbc = std::numeric_limits<float>::infinity();
@@ -1515,7 +1503,7 @@ LockerManager::~LockerManager()
 bool LockerManager::Connect()
 {
     char buf[100];
-    if (lockerApi != 0)
+    if (transfer.api != 0)
     {
         return false;
     }
@@ -1538,8 +1526,8 @@ bool LockerManager::Connect()
     }
     char *name = (char *)AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
     reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
-    strncpy(host64, FUN_0041E260()->vf26(), 0x80);
-    strncpy(name24, name, 0x40);
+    strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
+    strncpy(transfer.name24, name, 0x40);
     void *pv;
     if (wname4.capacity() >= 8)
     {
@@ -1550,13 +1538,13 @@ bool LockerManager::Connect()
         pv = (char *)&wname4 + 4;
     }
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
-    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);
-    lockerApi = h;
-    unk8e4 = -1;
-    DirtySDK::FUN_00A1D890(h, host64, name24);
+    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
+    transfer.api = h;
+    transfer.currentFile = -1;
+    DirtySDK::FUN_00A1D890(h, transfer.host64, transfer.name24);
     deleteQueue.Clear(false);
     directoryReceived = false;
     cleanupQueued = false;
-    DirtySDK::FUN_00A1D8D0(lockerApi, name24, buf);
+    DirtySDK::FUN_00A1D8D0(transfer.api, transfer.name24, buf);
     return true;
 }

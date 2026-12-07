@@ -2782,7 +2782,7 @@ bool CClientExoApp::Initialize()
     Animation::InitializeLookAtThresholds();
     SmartData::TokenManager::Get()->RegisterToken(L"Client", this);
     ECBase::ECString::Format(attr74.GetValueAddress(), L"v%d",
-                             reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber());
+                             EngineServices::GetBuildVersion()->GetBuildNumber());
     attr74.NotifyObservers();
     timeScale.from = 1.0f;
     timeScale.active = false;

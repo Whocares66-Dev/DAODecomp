@@ -520,7 +520,7 @@ int UpdateSplashScreenTask::Execute(float dt)
 // and 0x00403DD0..0x00403E30 in Pass 3, matching GOG COFF order.
 // From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
 // FUNCTION: 0x00402C30
-void *Input::DeviceStates::Get()
+Input::DeviceStates *Input::DeviceStates::Get()
 {
     static Input::DeviceStates s_instance;
     return &s_instance;
@@ -2141,7 +2141,7 @@ void EclipseGame::SetUpFileAliases()
             }
             else if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
+                ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
                            L"Could not find a valid folder for the VO language setting %s (as "
                            L"specified in DragonAge.ini) in path %s",
                            g_ClientOptions->attr140.GetValueAddress()->c_str(), voDir.c_str());
@@ -2174,7 +2174,7 @@ void EclipseGame::SetUpFileAliases()
         }
         else if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
                        L"Could not find a valid file for the Locale language (Talk Tables) "
                        L"setting %s (as specified in DragonAge.ini) in path %s",
                        g_ClientOptions->attr118.GetValueAddress()->c_str(), tlkDir.c_str());
@@ -2242,7 +2242,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     if (EclipseGame::Get()->Initialize() == true)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
                        L"Initialize - Initialization Complete");
         Multithreading::Task *task = new Eclipse::UpdateTask();
         Multithreading::ThreadManager::Get()->QueueTask(task, 0);
@@ -2254,7 +2254,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     else
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
                        L"Failed to Initialize Eclipse");
         Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
