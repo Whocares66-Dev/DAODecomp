@@ -273,7 +273,7 @@ void CCModule::DropAreaList()
 
 // From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
-void CCModule::CreateAreaList(CResRef *name)
+void CCModule::CreateAreaList(const CResRef *name)
 {
     if (areaList == 0)
     {

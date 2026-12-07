@@ -1555,8 +1555,7 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {
-    CResRef local = ref68;
-    ECBase::ECString name(local.ToCString());
+    ECBase::ECString name(CResRef(ref68).ToCString());
     ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
     ((CGameObject *)this)->vf64();
     return 1;
@@ -1725,8 +1724,7 @@ void CCArea::GetDebugString(void *outString)
 {
     ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
     CGameObject::GetDebugString(text);
-    CResRef r = ref68;
-    *text = (*text + L" ResRef:") + ECBase::ECString(r.ToCString());
+    *text = (*text + L" ResRef:") + ECBase::ECString(CResRef(ref68).ToCString());
 }
 
 // FUNCTION: 0x0067AFD0

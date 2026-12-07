@@ -7283,13 +7283,26 @@ int ScriptCommand::GETOBJECTBYTAG(int, int)
     return 0;
 }
 
+struct CreatePoolLocals
+{
+    char pad[3];
+    char name[0x41];
+    ECBase::ECString s;
+    __forceinline CreatePoolLocals()
+    {
+    }
+    __forceinline ~CreatePoolLocals()
+    {
+    }
+};
+
 // From src/Scripting/0x006598D0_ScriptCommand_CREATEPOOL.cpp
 // FUNCTION: 0x006598D0
 int ScriptCommand::CREATEPOOL(int, int)
 {
-    ECBase::ECString resource;
+    CreatePoolLocals locals;
     bool created = false;
-    if (g_pVirtualMachine->StackPopResource(&resource) == 0)
+    if (g_pVirtualMachine->StackPopResource(&locals.s) == 0)
         return Scripting::VMError::StackUnderflow;
     int size = 0;
     if (g_pVirtualMachine->StackPopInteger(&size) == 0)
@@ -7297,8 +7310,8 @@ int ScriptCommand::CREATEPOOL(int, int)
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        CResRef name(resource);
-        created = area->CreatePool(&name, size);
+        new (locals.name, CResRefPlace()) CResRef(locals.s);
+        created = area->CreatePool((const CResRef *)locals.name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return Scripting::VMError::StackOverflow;
@@ -19297,7 +19310,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            if (CCItem::CreateItemsFromTemplate(&CResRef(resName), &tag, args[0], &bc))
+            if (CCItem::CreateItemsFromTemplate(&static_cast<const CResRef &>(resName), &tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {
