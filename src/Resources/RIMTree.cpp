@@ -57,7 +57,7 @@ RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 
 // From src/Resources/0x00A583F0_RIMTreeManager_SendRimLoaded.cpp
 // FUNCTION: 0x00A583F0
-void RIMTreeManager::SendRimLoaded(ECBase::ECString *rimName)
+void RIMTreeManager::SendRimLoaded(const ECBase::ECString *rimName)
 {
     RimLoadedMessage msg(*rimName);
     NotifyObservers(&msg);
@@ -152,8 +152,7 @@ bool RIMTree::Load()
                 result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
                 if (!result)
                     break;
-                manager->SendRimLoaded(const_cast<ECBase::ECString *>(
-                    &(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]));
+                manager->SendRimLoaded(&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
             }
         } while (++i < count);
     }
