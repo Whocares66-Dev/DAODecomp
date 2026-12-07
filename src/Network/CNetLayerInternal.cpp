@@ -44,14 +44,6 @@ extern const int DAT_00B58E2C;
 
 extern "C" void _ReadWriteBarrier();
 
-struct SockAddrIn
-{
-    unsigned short family;
-    unsigned short port;
-    unsigned int addr;
-    char zero[8];
-};
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned char DAT_00B58DF0;

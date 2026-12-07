@@ -121,22 +121,6 @@ extern const int DAT_00B2B4C0;
 
 namespace TexManager
 {
-struct TGAHdr
-{
-    int prefix[3];
-    unsigned short width;
-    unsigned short height;
-    unsigned char bpp;
-    unsigned char desc;
-};
-
-struct TGAFmt
-{
-    int srcBpp;
-    int dstBpp;
-    int format;
-};
-
 } // namespace TexManager
 
 namespace
