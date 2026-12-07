@@ -49,9 +49,6 @@
 #include "SmartData/TokenManager.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
-#include "Eclipse/IPlatformFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "GUI/ScaleformManagerFunctions.h"
 class GFxMovieView;
 #include <vector>
 
@@ -79,11 +76,14 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 namespace ECMemory
 {
+void *__cdecl AllocateSwapped(int poolId, unsigned int size);
 
+void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 
 } // namespace ECMemory
 extern GUI::ScaleformManager *g_scaleformManager;
 
+void __cdecl ProfileLoadTag(int) throw();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
