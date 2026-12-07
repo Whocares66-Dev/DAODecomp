@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 

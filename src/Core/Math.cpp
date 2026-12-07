@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/MathEpsilon.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AudioPCH.h"
+#include "Math/MathEpsilon.h"
 #ifndef WIN32
 #define WIN32
 #endif

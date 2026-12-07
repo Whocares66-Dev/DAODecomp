@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "CCCombatData.h"
 #include "CCParty.h"
 #include "CClientOptions.h"

@@ -1,4 +1,5 @@
 #include "PCH/AnimationPCH.h"
+#include "Math/MathEpsilon.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif

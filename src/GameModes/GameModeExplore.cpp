@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0070A9B0..0x00713F00 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

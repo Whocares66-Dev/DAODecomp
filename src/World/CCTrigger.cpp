@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();

@@ -2,6 +2,7 @@
 // MaterialArtEffectTexture, MaterialBuilderXML2 and its element builders (the
 // Temp classes), in the exe's order.
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
 #include <wchar.h>

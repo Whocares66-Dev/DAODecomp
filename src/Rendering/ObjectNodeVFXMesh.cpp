@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Math/MathEpsilon.h"
 #define centerX this->center.x
 #define centerY this->center.y
 #define centerZ this->center.z

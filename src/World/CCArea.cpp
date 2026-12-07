@@ -6,6 +6,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ScriptVariableTable.h"
+#include "Math/MathEpsilon.h"
 #include "StringMap.h"
 
 // Out-of-line STL / ECDynArray specializations matching the exe's call
@@ -4022,7 +4023,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                             float x = ReadFieldFLOAT(&handle, "XPosition", &success, 0.0f);
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
                             float placeableX = placeable->position.x;
-                            if (!(x + 9.999999974752427e-07 < placeableX) && x - 9.999999974752427e-07 <= placeableX &&
+                            if (!(x + Math::EPSILON < placeableX) && x - Math::EPSILON <= placeableX &&
                                 (unsigned char)Math::IsWithinTolerance(y, placeable->position.y,
                                                                        9.999999974752427e-07f))
                             {

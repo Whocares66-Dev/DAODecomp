@@ -67,6 +67,7 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "EffectVectorStorage.h"
 #include "Graphics/IRenderableNode.h"
 #include "CCCreature.h"
+#include "Math/MathEpsilon.h"
 #include "GdaTables.h"
 #include "FloatyLayer.h"
 #include "Physics/PhysicsControllerCapsule.h"
@@ -1933,7 +1934,7 @@ bool SyncAlign::IsRatePositive()
 {
     if (record != 0)
     {
-        return record->rate > 9.999999974752427e-07f ? 1 : 0;
+        return record->rate > Math::EPSILON ? 1 : 0;
     }
     return false;
 }
@@ -5903,7 +5904,7 @@ void CCCreature::UpdateBodyTilt(float dt)
     roll = Quaternion::Roll(q);
     float newPitch;
     float diff = TiltAbs(bodyTiltA - pitch);
-    if (diff < 1e-6f || applyAtOnce)
+    if (diff < Math::EPSILON || applyAtOnce)
         newPitch = bodyTiltA;
     else
     {
@@ -8273,7 +8274,7 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
         item->GetRequirement(index, &prop, &local, this);
         CCCreatureStats *s = stats.Get();
         float total = s->properties.GetTotal(prop);
-        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (total < 1e-6f) ||
+        result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (total < Math::EPSILON) ||
                  (local <= total);
     }
     return result;
@@ -9617,14 +9618,14 @@ void CCCreature::UpdateControllerExtents()
                 {
                     pc->SetRadius(acceptedRadius);
                     float d = fabsf(controllerRadius - acceptedRadius);
-                    if (d <= 1e-06f)
+                    if (d <= Math::EPSILON)
                         controllerRadius = -1.0f;
                 }
                 if (initialHeight != acceptedHeight)
                 {
                     pc->SetHeight(acceptedHeight);
                     float d = fabsf(controllerHeight - acceptedHeight);
-                    if (d <= 1e-06f)
+                    if (d <= Math::EPSILON)
                         controllerHeight = -1.0f;
                 }
             }
@@ -9892,7 +9893,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
             radius = DAT_00B0F284; // 0.35f
     }
     float body = (float)(radius * 0.6000000238418579);
-    float slope = (float)cos(1.0471967458724976) + 1e-06f;
+    float slope = (float)cos(1.0471967458724976) + Math::EPSILON;
     radius = body < 0.1f ? 0.1f : body;
     controllerRadius = radius;
     double minHeight = radius + 0.1f;

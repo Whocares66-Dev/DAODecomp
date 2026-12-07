@@ -45,6 +45,7 @@ template <> std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int
 #undef GetObject
 #endif
 #include "CCPlaceable.h"
+#include "Math/MathEpsilon.h"
 #include "CCObject.h"
 #include "CGameObject.h"
 #include "CCArea.h"
@@ -347,7 +348,7 @@ __forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference cr
     const float pointDistance = Length3(toPoint);
     const bool creatureIsCloser = creatureDistance <= pointDistance;
 
-    return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < 1.0e-6f);
+    return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < Math::EPSILON);
 }
 
 __forceinline void ApplyMask(Physics::PhysicsObject *obj, int mask)
@@ -1220,7 +1221,7 @@ void CCPlaceable::UpdateTurn(float dt)
         float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
         float newFacing = target;
         float magnitude = (float)fabs((double)signedDelta);
-        if (!(magnitude > 0.000001f) || !(turnRate > 0.0f))
+        if (!(magnitude > Math::EPSILON) || !(turnRate > 0.0f))
         {
             turning = 0;
         }
@@ -1535,7 +1536,7 @@ void CCPlaceable::AIUpdate(float dt)
             if (ownRoom != 0)
             {
                 float darkness = ownRoom->GetDarknessLevel();
-                if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, 0.000001f))
+                if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON))
                 {
                     roomDarkness = darkness;
                     Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();

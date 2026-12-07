@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/MathEpsilon.h"
 #include "CProjectile.h"
 #include "CCArea.h"
 #include "CClientExoApp.h"

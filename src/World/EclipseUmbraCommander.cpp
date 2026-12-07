@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "Math/MathEpsilon.h"
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Renderer/EclipseUmbraCommander.h"
