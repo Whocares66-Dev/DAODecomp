@@ -183,8 +183,6 @@ void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern int g_primitiveSegments;
 
 extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -676,7 +674,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *nam
         s_task.SetParameters(&s_doneEvent, *static_cast<const ECBase::ECString *>(name),
                              *static_cast<const ECBase::ECString *>(name2), target, GetMaxInt(),
                              ECMemory::GetCurrentPoolId(), a4, a5, a6);
-        static_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(&s_task, 0);
+        Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }

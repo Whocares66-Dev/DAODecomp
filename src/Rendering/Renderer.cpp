@@ -343,7 +343,7 @@ void Renderer::Renderer::PresentSurface()
 }
 
 // FUNCTION: 0x00459460
-void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e)
+void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, HWND__ *e)
 {
     if (surface0C != 0)
     {

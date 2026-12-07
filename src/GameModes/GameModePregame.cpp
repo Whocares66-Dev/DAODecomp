@@ -45,13 +45,13 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
+    InputModes::Get()->Activate(&slot, name);
 }
 
 static __forceinline void DeactivateInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
-    static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
+    InputModes::Get()->Deactivate(&slot, name);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;

@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // Graphics::MaterialObject, from the exe (dev/2026-11-24-cluster-SP.md, SP5):
 // 0x158 bytes, RTTI: the SynchSafePointerList base (virtual, its base at
 // +0x120, vftable 0x00AF41C4) and IMemoryFootprint (vftable 0x00AF41D0). Fields
@@ -40,7 +44,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     MaterialObject(void *resourceContext);                           // 0x00502220
     virtual ~MaterialObject();                                       // 0x00502430
     virtual void GetMemoryFootprint(int *, int *);                   // 0x004FF470
-    virtual void CollectResourceFootprint(void *);                   // 0x004FEFD0
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);                   // 0x004FEFD0
     Multithreading::SynchSafePointer<Material> *GetMaterialHandle(); // 0x004F9390
     void Load();                                                     // 0x00502CD0
     void ClearParameters();                                          // 0x00501A50

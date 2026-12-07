@@ -493,9 +493,9 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
 }
 
 // FUNCTION: 0x00563F80
-void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned int saved = tally->flags;
     tally->flags = 0x10;
     ObjectNode::CollectResourceFootprint(visitor);

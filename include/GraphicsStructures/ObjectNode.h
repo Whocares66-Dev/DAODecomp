@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNode. Its math and support types come from their
 // own headers; classes it only points at are declared.
 #include "Math/Vector4f.h"
@@ -123,7 +127,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void AttachToObject();
     virtual void ClearAttachDependency();
     virtual void DeleteAttachDependency();
-    virtual void CollectResourceFootprint(void *);
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
     virtual void GetWorldTranslationXYZ(float *);
     virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();

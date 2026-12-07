@@ -33,15 +33,15 @@ template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::res
 
 namespace
 {
-class ScopedVisualEffectParams : public VisualEffectParams
+class ProjectileVisualParams : public VisualEffectParams
 {
   public:
-    __forceinline ScopedVisualEffectParams()
+    __forceinline ProjectileVisualParams()
     {
         scale = 1.0f;
         tint = 0;
     }
-    __forceinline ~ScopedVisualEffectParams()
+    __forceinline ~ProjectileVisualParams()
     {
         ReleaseTint();
     }
@@ -561,7 +561,7 @@ void CProjectile::AttachToHoldNode()
 LAB_skip:
     if (attachedVfxRow != 0)
     {
-        ScopedVisualEffectParams s;
+        ProjectileVisualParams s;
         s.f0 = attachedVfxRow;
         s.owner = CGameObject_data.Get();
         attachedVfxHandle = VfxManager::Get()->Place(&s, -1, 0, 0, 0, 0);

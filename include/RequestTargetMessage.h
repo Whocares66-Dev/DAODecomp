@@ -6,7 +6,7 @@
 class RequestTargetMessage : public Messages::GameMessage
 {
   public:
-    __forceinline RequestTargetMessage()
+    RequestTargetMessage()
     {
         targetType = 0;
         targetFlags = 0;

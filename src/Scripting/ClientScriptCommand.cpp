@@ -1839,9 +1839,9 @@ int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
          local.tag == ScriptType::EngineStructureArray + 4 || local.tag == ScriptType::EngineStructureArray + 5 ||
          local.tag == ScriptType::EngineStructureArray + 6 || local.tag == ScriptType::EngineStructureArray + 7 ||
          local.tag == ScriptType::EngineStructureArray + 8 || local.tag == ScriptType::EngineStructureArray + 9) &&
-        local.value != 0)
+        local.value.p != 0)
     {
-        value = ((ScriptArray *)local.value)->Size();
+        value = local.value.array->Size();
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -2079,7 +2079,8 @@ int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 {
-    // ScriptVariableKey_wstring initializes the key in place.
+    // The key is built in the slot the float result also uses (the exe stores the float and the key at
+    // the same stack address).
     struct
     {
         union {
@@ -2121,7 +2122,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
@@ -2132,7 +2133,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             locals.fval = backend->ForScript_GetLocalFloat(&key);
         }
         if (g_VirtualMachine->StackPushFloat(locals.fval) == 0)
@@ -2143,7 +2144,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }
         if (g_VirtualMachine->StackPushString(&result) == 0)
@@ -2151,15 +2152,6 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     }
     return 0;
 }
-
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
 
 // FUNCTION: 0x006D6500
 int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
@@ -2215,9 +2207,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
@@ -2225,17 +2215,13 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        RawScriptVariableKey keyStorage;
-        ScriptVariableKey &key = keyStorage.ref();
-        key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
     return 0;
@@ -3671,7 +3657,7 @@ void CClientVirtualMachineCommands::LogScriptOutput(void *message, int logChanne
     IsLogSuppressed();
     if (EngineServices::Get() != 0)
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
+        ECLog::Log(EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
                    text.c_str());
     }
 }
@@ -4030,21 +4016,21 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
                             if ((!filter ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->baseItemRow == filter) &&
+                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->tagText == tag))
+                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
                 if (mode != 2)
@@ -4052,21 +4038,21 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->inventory.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
                             if ((!filter ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->baseItemRow == filter) &&
+                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->tagText == tag))
+                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
             }
@@ -4079,15 +4065,15 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                    if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                         break;
-                    if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                    if (it.handle ? it.handle->Current() : 0)
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }

@@ -1,6 +1,10 @@
 #pragma once
 namespace Graphics
 {
+class MemoryFootprintTally;
+}
+namespace Graphics
+{
 class IRenderableNode;
 }
 // GraphicsStructures::ObjectNodeEmitterGroup: a node holding several emitters
@@ -31,7 +35,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     {
         return 22;
     }                                                        // folded return twenty two
-    virtual void CollectResourceFootprint(void *);           // folded no-op (ret 4)
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);           // folded no-op (ret 4)
     virtual bool vf84(void *);                               // 33, folded return false 4
     virtual bool vf88(void *);                               // 34, folded return false 4
     virtual void GetMemoryFootprint(int *bytes, int *extra); // 0x0053D4E0

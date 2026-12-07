@@ -78,32 +78,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-class EffectIndices : public std::vector<unsigned>
-{
-  public:
-    unsigned &operator[](unsigned i)
-    {
-        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
-        if (i < count)
-            _ReadWriteBarrier();
-        else
-            _ReadWriteBarrier();
-        return _Myfirst[i];
-    }
-};
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
-    {
-        m.fn = f;
-        m.arg = a;
-        m.flag = b;
-        push_back(m);
-    }
-};
-
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
@@ -128,46 +102,6 @@ typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1
 typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
 
 } // namespace
-
-struct VisualEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline VisualEffectMatchers() : matchers(0)
-    {
-        EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
-        matcher.arg = 0;
-        matcher.flag = false;
-        matchers.push_back(matcher);
-    }
-    ~VisualEffectMatchers()
-    {
-    }
-};
-
-struct DeathEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline DeathEffectMatchers() : matchers(0)
-    {
-        EffectMatcher desc;
-        desc.fn = (void *)EffectMatcher::DurationTypeIs;
-        desc.arg = 6;
-        desc.flag = 0;
-        matchers.push_back(desc);
-    }
-    ~DeathEffectMatchers() throw()
-    {
-    }
-};
-
-struct IdMatchers : public EffectMatcherVector
-{
-    __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
-    {
-        push_back(EffectMatcher(effectId));
-    }
-};
 
 #include "Gff4/RootedFile.h"
 #undef GetObject

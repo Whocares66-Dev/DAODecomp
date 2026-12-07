@@ -17,7 +17,7 @@ class Font : public Graphics::IFont
   public:
     Font(void *, int, int);
     virtual ~Font();
-    virtual void DrawText(void *, int, int, unsigned int);
+    virtual void DrawText(const ECBase::ECString *, int, int, const float *);
     virtual void LockVertexBuffer();
     virtual void Flush(Renderer::RenderContext *);
     virtual void SetGlyphRects(float *);

@@ -210,7 +210,7 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterGroup::GetName()
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-void GraphicsStructures::ObjectNodeEmitterGroup::CollectResourceFootprint(void *)
+void GraphicsStructures::ObjectNodeEmitterGroup::CollectResourceFootprint(Graphics::MemoryFootprintTally *)
 {
 }
 

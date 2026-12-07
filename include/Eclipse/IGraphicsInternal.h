@@ -52,7 +52,7 @@ class IGraphicsInternal : public IGraphics
     virtual void UpdateFrame(bool stepWorld);
     virtual void RenderFrame(bool present);
     virtual void EndFrame(bool present);
-    virtual void PresentRect(void *a, void *b, void *c, void *d, void *e);
+    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e);
     virtual Renderer::Renderer *GetRenderer();
     virtual void AdvanceApplicationTime(float dt);
     virtual void SetSceneTime(double time);

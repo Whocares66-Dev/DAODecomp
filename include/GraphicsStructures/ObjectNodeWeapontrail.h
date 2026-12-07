@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // ObjectNodeWeapontrail is 0x1E0 bytes, with IRenderableNode at +0x180.
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -22,7 +26,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     {
         return 21;
     } // 0x005B0EF0
-    virtual void CollectResourceFootprint(void *visitor);    // 0x005B0D50
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);    // 0x005B0D50
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B0CD0
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0

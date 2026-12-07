@@ -50,11 +50,7 @@ class GameMode : public SmartData::SmartObject
     GameMode(const GameMode &other);                             // 0x0064D260
     GameMode(int arg1, void *camera);                            // 0x00694210
     bool HandleMessage(const ::ShowPartyPickerMessage &message); // 0x007183A0
-    bool HandleMessage_NextPageMessage(void *message);           // 0x00722AE0 (folded Stub::ReturnTrue_4)
-    bool HandleMessage_PrevPageMessage(void *message);           // 0x00722AE0 (folded Stub::ReturnTrue_4)
     void ProcessGUIRequest();                                    // 0x006949A0
-    void RegisterHandler_NextPageMessage();                      // 0x006949E0
-    void RegisterHandler_PrevPageMessage();                      // 0x00694A60
     static void ResetTimeInModes();                              // 0x00694340
     static void SendTimeInModesTelemetry();                      // 0x00694390
     static unsigned int s_timeInModes[13];                       // 0x00C35140 (bss)

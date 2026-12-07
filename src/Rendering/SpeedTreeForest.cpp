@@ -1524,11 +1524,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 extern ECBase::ECString g_emptyString;
 
 struct Matrix44
@@ -1546,40 +1541,8 @@ class IRenderable
 
 void __cdecl _invalid_parameter_noinfo();
 
-class EyeTarget
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void SetEye(Vector3 *eye);
-};
-
 namespace Renderer
 {
-class ISortable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
-
 namespace ShadowMaps
 {
 void StartPartition(void *partition);
@@ -1649,38 +1612,6 @@ using ECBase::ECString;
 
 extern unsigned int DAT_00c33ae4;
 
-
-struct Driver
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void DestroyBatch(void *b);
-};
 
 struct __declspec(align(16)) LightDirVectorStorage
 {
@@ -2779,7 +2710,8 @@ bool SpeedTreeModel::SetupMaterials()
 }
 
 // FUNCTION: 0x00530960
-void SpeedTreeModel::CreateLeafCardLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -4296,7 +4228,7 @@ namespace GraphicsStructures
 {
 static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
 {
-    return static_cast<const VertexElement *>(geom.vertexElements)[index];
+    return geom.vertexElements[index];
 }
 
 static __forceinline void WriteWindAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom,
@@ -4894,7 +4826,8 @@ void SpeedTreeModel::FillVertexBuffer(void *dest, int kind)
 }
 
 // FUNCTION: 0x00535A80
-void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -4918,10 +4851,11 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
                 }
                 if (n != 0)
                 {
-                    mesh = driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(mesh));
+                    Graphics::IndexRenderStream *indexStream =
+                        driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                    indexBufferHandles.push_back(indexStream);
                     mesh =
-                        driver->CreateIndexedBatch(mesh, buffer, n, 0, baseOffset, 0, 0,
+                        driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
                                                    leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
                 }
             }
@@ -5287,7 +5221,8 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00536E80
-void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex, unsigned int kind)
+void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers,
+                                       unsigned int baseVertex, unsigned int kind)
 {
     if ((kindMask & kind) == 0)
     {
@@ -5329,8 +5264,8 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
             if (lists->stripCounts[i] != 0)
             {
                 int n = lists->stripLengths[i][0];
-                void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
-                indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(buf));
+                Graphics::IndexRenderStream *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
+                indexBufferHandles.push_back(buf);
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);

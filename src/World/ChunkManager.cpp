@@ -1128,13 +1128,6 @@ void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
 }
 
 // Reuse aligned storage across the vector and view phases.
-struct __declspec(align(16)) AtmosphereReadWorkspace
-{
-    Math::Float4 a;
-    Math::Float4 b;
-    int view[4];
-};
-
 // folded in the exe with Stub::GetDword_0x84 (0x005CF910)
 unsigned int EC::ChunkManager::GetTreeControllerCount()
 {

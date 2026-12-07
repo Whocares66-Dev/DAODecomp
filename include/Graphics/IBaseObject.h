@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // Graphics::IBaseObject: GraphicsStructures::Object's third base (RTTI: at +8,
 // derived from IMemoryFootprint, which shares its vftable pointer). Slots 2-94
 // from Object's table for this base (0x00AF8434), named by the address library.
@@ -176,7 +180,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void ReloadEmitterParameters() = 0;                                             // slot 86, 0x005483B0
     virtual void ResetRemoteMaterial() = 0;                                                 // slot 87, 0x00543EB0
     virtual void SetVfxMeshColorOnNodes(void *color) = 0;                                   // slot 88, 0x005465F0
-    virtual void CollectResourceFootprint(void *visitor) = 0;                               // slot 89, 0x00543E30
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor) = 0;                               // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount() = 0;                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts() = 0;                                          // slot 91, 0x00546210
     virtual int SumNodeBatchVertexCounts() = 0;                                             // slot 92, 0x00546280

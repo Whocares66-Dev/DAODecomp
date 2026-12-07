@@ -91,10 +91,6 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "Messages/DataStream.h"
 #include <windows.h>
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -1538,10 +1534,8 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             return;
         {
             unsigned sz = res.Size();
-            Gff4::ImageView iv;
-            iv.data = res.Data();
-            iv.size = sz;
-            if (iv.data && sz > 0x1c && *(int *)iv.data == 0x20464647 && ((int *)iv.data)[1] == 0x302e3456)
+            Gff4::ImageView iv(res.Data(), sz);
+            if (iv.IsValid())
             {
                 Gff4::StructReader root;
                 iv.GetRootStructReader(&root);
@@ -1621,10 +1615,10 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
         if (offset != -1)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader.image;
+            Gff4::FileHeader *image = reader.image;
             unsigned size = reader.imageSize;
             unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataBase + offset;
+            unsigned address = base + image->dataOffset + offset;
             return Gff4::ListReader(address, base, size, type);
         }
     }
@@ -2363,7 +2357,7 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
     return result;
 }
 
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -2372,7 +2366,7 @@ inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const
     }
 }
 
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
 {
     if (fieldRef != 0)
     {
@@ -3168,17 +3162,11 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
 
     ECDynArray<float> portrait(0);
     portrait.push_back(GetPortraitLookUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitTurnLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitCameraDistance());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveLeftRight());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveUpDown());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitBackground());
-    _ReadWriteBarrier();
     portrait.push_back(GetPortraitExpression());
     SetOffset(appearanceRef, Gff4::FieldId::CharPortrait, file.AppendArray(portrait.size(), &portrait[0]));
 

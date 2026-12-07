@@ -707,7 +707,7 @@ void Eclipse::GroupedInputMappings::ClearKeys()
 
 // The member names reach GetMemberId as const references, each a temporary
 // built from its literal.
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
+static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
     attr->RemoveMember(attr->GetMemberId((void *)&name));
 }
@@ -735,7 +735,7 @@ namespace ECBase
 // the default element is left as the stack has it
 
 template <>
-__forceinline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
+inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
 {
     Eclipse::GroupedInputMappings::Mapping element;
     v.resize(n, element);
@@ -813,7 +813,7 @@ void Eclipse::GroupedInputMappings::AddAction(const ECBase::ECString &key, const
 
 // The lookup by id goes through the slot-0 vcall thunk (a pointer to the
 // member), not the attribute's own call.
-static __forceinline void *FindMemberOf(SmartData::IAttribute *attr, unsigned int id)
+static inline void *FindMemberOf(SmartData::IAttribute *attr, unsigned int id)
 {
     return attr->CallVirtualSlot0(id);
 }
@@ -831,7 +831,7 @@ Eclipse::GroupedInputMappings::GroupedInputs *Eclipse::GroupedInputMappings::Get
 }
 
 // FUNCTION: 0x00894710
-void *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
+ECBase::ECString *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
 {
     GroupedInputs *g = GetAction(name);
     ECBase::ECString *p = g->primaryMappedKey.GetValueAddress();
@@ -877,18 +877,18 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
     return true;
 }
 
-static __forceinline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
+static inline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
 
-static __forceinline Eclipse::GroupedInputMappings *RegistrySelf()
+static inline Eclipse::GroupedInputMappings *RegistrySelf()
 {
     return reinterpret_cast<Eclipse::GroupedInputMappings *>(MessageRegistry::Get());
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));

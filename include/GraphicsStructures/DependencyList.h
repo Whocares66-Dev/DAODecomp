@@ -22,7 +22,7 @@
 // is {0, -1}).
 struct DependencyEntry
 {
-    const char *data;    // +0x0
+    char *data;          // +0x0
     unsigned int offset; // +0x4
     DependencyEntry() : data(0), offset(0xFFFFFFFF)
     {

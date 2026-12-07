@@ -97,7 +97,7 @@ struct ShotArrayBounds
 {
     GUI::GUIScreenshotInfo **first;
     GUI::GUIScreenshotInfo **last;
-    __forceinline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
+    inline ShotArrayBounds(const ShotArrayBounds &other) : first(other.first)
     {
         if (first)
         {
@@ -133,29 +133,29 @@ class ScopedECString
     ScopedECString &operator=(const ScopedECString &);
 
   public:
-    __forceinline ScopedECString(const wchar_t *text)
+    inline ScopedECString(const wchar_t *text)
     {
         ptr()->ECBase::ECString::ECString(text);
     }
-    __forceinline ScopedECString(ECBase::ECString &source, unsigned int count)
+    inline ScopedECString(ECBase::ECString &source, unsigned int count)
     {
         reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(source.Left(count));
     }
-    __forceinline ~ScopedECString()
+    inline ~ScopedECString()
     {
         ptr()->ECBase::ECString::~ECString();
     }
-    __forceinline ECBase::ECString &get()
+    inline ECBase::ECString &get()
     {
         return *ptr();
     }
-    __forceinline ECBase::ECString *ptr()
+    inline ECBase::ECString *ptr()
     {
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
+static MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }
@@ -218,7 +218,7 @@ static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBa
 
 namespace
 {
-__forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
+inline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
                              const ECBase::ECString &title, const ECBase::ECString &description,
                              const ECBase::ECString &date, const ECBase::ECString &hero,
                              const ECBase::ECString &heroClassID, const ECBase::ECString &status,
@@ -229,25 +229,6 @@ __forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::E
 }
 
 } // namespace
-
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9(void *p);
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-};
 
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
 
@@ -1157,7 +1138,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMess
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsMessage &message)
 {
     unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
-    _ReadWriteBarrier();
     if (!allowed)
     {
         ShowUploadPopup(0x5cf9d);
@@ -1356,7 +1336,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -1364,7 +1344,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -1591,7 +1571,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &defaultValue;
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 

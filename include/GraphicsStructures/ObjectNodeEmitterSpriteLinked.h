@@ -21,7 +21,7 @@ template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitte
     virtual unsigned GetParticleCount();                         // 0x00584760
     virtual void UpdateParticles(void *updateContext, float dt); // 0x00584FC0
     virtual void Clear();                                        // 0x00584DB0
-    virtual bool CreateDrawBatch(void *vertexDeclaration);       // 0x005861A0
+    virtual bool CreateDrawBatch(VertexElement *vertexDeclaration);       // 0x005861A0
     virtual void Fill();                                         // 0x005850E0
     virtual void RemoveOldestParticle(unsigned int index);       // 0x00584F80
     unsigned int NextRingIndex(unsigned int index);              // 0x00584920 (both instances share it)

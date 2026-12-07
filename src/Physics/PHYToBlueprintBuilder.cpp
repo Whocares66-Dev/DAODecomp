@@ -31,8 +31,6 @@
 #include "Math/Vector3.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);

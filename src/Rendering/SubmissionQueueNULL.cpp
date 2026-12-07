@@ -15,8 +15,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
 
-extern "C" void _ReadWriteBarrier();
-
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
 

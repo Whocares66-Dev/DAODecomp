@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/MemoryFootprintTally.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -68,6 +69,9 @@ template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
@@ -154,15 +158,6 @@ extern unsigned int ParticleRandomSeedSpread;
 
 extern unsigned g_randomState;
 
-namespace Renderer
-{
-struct VertexStream
-{
-    unsigned int index, offset, baseVertex, stride;
-};
-
-} // namespace Renderer
-
 namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int);
@@ -173,17 +168,16 @@ typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 
 // Preserve the executable's out-of-line library calls.
 // FUNCTION: 0x0053EB80
-void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void *context)
+void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::MemoryFootprintTally *context)
 {
-    int *ctx = static_cast<int *>(context);
-    int saved = ctx[9];
-    ctx[9] = 4;
+    unsigned int saved = context->flags;
+    context->flags = 4;
     ObjectNode::CollectResourceFootprint(context);
     if (emitterBlueprint)
     {
         emitterBlueprint->CollectResourceFootprint(context);
     }
-    ctx[9] = saved;
+    context->flags = saved;
 }
 
 // FUNCTION: 0x0053EBC0
@@ -1106,12 +1100,12 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
     materialInstance = mgr->CreateInstance(unused);
     vertexPool =
         new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
-    Renderer::VertexStream stride;
-    stride.index = vertexPool->vertexBuffer;
-    stride.offset = 0;
-    stride.baseVertex = 0;
+    Renderer::VertexStreamEntry stride;
+    stride.stream = vertexPool->vertexBuffer;
+    stride.number = 0;
+    stride.byteOffset = 0;
     stride.stride = 32;
-    ECBase::ECDynArray<Renderer::VertexStream> verts(0);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> verts(0);
     verts.push_back(stride);
     VertexElement elems[4];
     elems[0].stream = 0;
@@ -1133,7 +1127,7 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
     elems[2].offset = elems[1].offset + D3DDriver::VertexElementSizeOf(elems[1].type);
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    void *indices = reinterpret_cast<void *>(vertexPool->indexBuffer);
+    Graphics::IndexRenderStream *indices = vertexPool->indexBuffer;
     drawBatch =
         driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, 0, 0, 0, 0, elems, w * h * d, 0, 1);
 }

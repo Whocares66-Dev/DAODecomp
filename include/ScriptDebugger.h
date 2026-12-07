@@ -56,7 +56,7 @@ class ScriptDebugger
     int *programCounter;                       // +0x04
     unsigned char *buf08;                      // +0x08
     int receiveLength;                         // +0x0C
-    char *buf10;                               // +0x10
+    unsigned char *buf10;                      // +0x10
     int sendLength;                            // +0x14
     int sourceFileCount;                       // +0x18
     ECBase::ECString *sourceFileNames;         // +0x1C

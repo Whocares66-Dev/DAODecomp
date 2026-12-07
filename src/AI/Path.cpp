@@ -76,7 +76,6 @@ void PathFollower::Reset()
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
 
-#pragma inline_depth(0)
 
 void *Pathfinding::Path::GetWaypoint(int index)
 {
@@ -95,7 +94,6 @@ void *Pathfinding::Path::GetWaypoint(int index)
     return const_cast<Vector3 *>(&Vector3::Zero());
 }
 
-#pragma inline_depth()
 
 // From src/AI/0x00A47660_Pathfinding_Path_SetWaypoint.cpp
 // FUNCTION: 0x00A47660

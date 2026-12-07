@@ -14,7 +14,6 @@ using namespace Animation;
 #include "Animation/BlendNode.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-#pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
@@ -46,46 +45,45 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 
-__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
 {
     if (field != 0)
     {
-        unsigned int buf[2];
-        int *p = *(int **)GetQword_0x0(buf);
-        int *base = (int *)(p[6] + (int)p);
-        int offset = (int)dataPtr + ((int *)field)[2] - (int)base;
+        Gff4::ImageView buf;
+        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
+        char *base = (char *)p + p->dataOffset;
+        int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(void **)defaultValue;
+    return *(const wchar_t **)defaultValue;
 }
 
-__declspec(noinline) inline void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+__declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
 {
-    Gff4::ListReader *out = (Gff4::ListReader *)field;
-    if (valueRef != 0)
+    if (field != 0)
     {
-        int idx = *(int *)(dataPtr + ((Gff4::Field *)valueRef)->offset);
+        int idx = *(int *)(dataPtr + field->offset);
         if (idx != -1)
         {
-            unsigned int count = (unsigned short)((Gff4::Field *)valueRef)->typeWord;
+            unsigned int count = (unsigned short)field->typeWord;
             unsigned int *img = (unsigned int *)image;
             unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + ((Gff4::ImageHeader *)img)->dataBase;
+            out->listAddress = (unsigned int)img + idx + ((Gff4::FileHeader *)img)->dataOffset;
             out->elementType = count;
             out->imageAddress = (unsigned int)img;
             out->imageSize = size;
-            return field;
+            return out;
         }
     }
     out->listAddress = 0;
     out->imageAddress = 0;
     out->imageSize = 0;
     out->elementType = (unsigned int)-1;
-    return field;
+    return out;
 }
 
 namespace Animation
@@ -219,7 +217,7 @@ void *Animation::AnimationTree::GetNodeName(unsigned int index)
     {
         return 0;
     }
-    return (char *)nameBase + 4 + value;
+    return nameBase + 4 + value;
 }
 
 // From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp
@@ -231,7 +229,7 @@ void *Animation::AnimationTree::GetNodeClipName(unsigned int index)
     {
         return 0;
     }
-    return (char *)nameBase + 4 + value;
+    return nameBase + 4 + value;
 }
 
 // From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp
@@ -366,9 +364,10 @@ static __forceinline void AssignAnimation(Multithreading::SynchSafePointer<Anima
 // through a hidden result slot.
 struct QwordResult
 {
-    unsigned int w[2];
-    QwordResult()
+    Gff4::ImageView view;
+    Gff4::ImageView *Get()
     {
+        return &view;
     }
 };
 
@@ -382,18 +381,19 @@ void Animation::AnimationTree::Load(void *gff)
         Gff4::TemplateView tv;
         Gff4::StructReader *reader = (Gff4::StructReader *)gff;
 
-        int blk = *reader->GetQword_0x0(QwordResult().w);
-        int offset = *(int *)(blk + 0x18);
+        Gff4::FileHeader *header = reader->GetQword_0x0(QwordResult().Get())->data;
+        char *blk = (char *)header;
+        int offset = header->dataOffset;
         _ReadWriteBarrier();
         blk += offset;
         nameBase = blk;
 
         scratch = 0;
-        void *f = ((Gff4::TemplateView *)reader->GetTemplateView(&tv))->FindFieldById(0xfb6);
-        treeName = static_cast<const wchar_t *>(reader->ReadStringPtr(f, &scratch));
+        Gff4::Field *f = reader->GetTemplateView(&tv)->FindFieldById(0xfb6);
+        treeName = reader->ReadStringPtr(f, &scratch);
         _ReadWriteBarrier();
 
-        void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&tv))->FindFieldById(0xfb5);
+        Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);
         reader->ReadList(&list, field);
         nodes = (Node *)((char *)list.first + 4);
         unsigned int count = list.first != 0 ? *(unsigned int *)list.first : 0;

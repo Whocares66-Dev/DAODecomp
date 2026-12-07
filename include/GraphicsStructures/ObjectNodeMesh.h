@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 #include "ECBase/ECDynArray.h"
 // GraphicsStructures::ObjectNodeMesh, from the exe: ObjectNode (+0), the
 // renderable-node interface at +0x180 and the mesh interface IObjectNodeMesh at
@@ -31,7 +35,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual void UpdateWorldTransform(void *, void *, void *); // 0x0055A450
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();             // 0x0055AD80
-    virtual void CollectResourceFootprint(void *); // 0x0055A900
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // 0x0055A900
     virtual void GetMemoryFootprint(int *, int *); // 0x00559EB0
     virtual void *LockVertexBuffer(void **, unsigned int *);
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *);
@@ -81,8 +85,8 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
     static void *Construct(void *where, void *owner,
                            void *blueprint); // 0x0057CB20
-    void *MergeVertexDeclarations(VertexElement *declA,
-                                  VertexElement *declB);       // 0x0055A7C0
+    VertexElement *MergeVertexDeclarations(VertexElement *declA,
+                                           VertexElement *declB); // 0x0055A7C0
     void CreateMaterialInstance(const ECBase::ECString *name); // 0x0055A050
     void ApplyTextureVariant();                                // 0x0055AB10 (no arguments, plain ret;
                                                                // Object::SetTextureVariant 0x005459E0 calls it

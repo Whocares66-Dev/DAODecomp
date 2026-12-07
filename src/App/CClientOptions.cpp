@@ -705,13 +705,13 @@ void CClientOptions::ApplyChangedOptions()
         if (attr250.Get())
         {
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x470, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\coptions.cpp", 0x470, 0x2e,
                            L"EnableOnlineFeatures enabled.");
         }
         else
         {
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x474, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\coptions.cpp", 0x474, 0x2e,
                            L"EnableOnlineFeatures disabled.");
         }
     }
@@ -1444,7 +1444,7 @@ CClientOptions::CClientOptions()
     }
     str550 = str550 + L"BioWare\\Dragon Age\\Settings\\";
     ECFileAccess::CreateDirectory(str550, true);
-    static_cast<ECLog *>(EngineServices::GetLog())->SetIniPath(str550 + L"DragonAge.ini");
+    EngineServices::GetLog()->SetIniPath(str550 + L"DragonAge.ini");
 }
 
 // FUNCTION: 0x005EC7A0

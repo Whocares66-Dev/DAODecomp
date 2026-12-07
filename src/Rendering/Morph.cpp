@@ -229,11 +229,6 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct FlatRefLocal
-{
-    int v[4];
-};
-
 void _invalid_parameter_noinfo();
 
 #include <wchar.h>
@@ -473,10 +468,6 @@ struct Color4f;
 
 } // namespace Math
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 
@@ -511,23 +502,6 @@ void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file
 
 namespace Graphics
 {
-class ShaderParamValue
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void *v);
-};
-
 } // namespace Graphics
 
 namespace GraphicsStructures
@@ -561,12 +535,12 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 }
 
 // FUNCTION: 0x00569110
-void Morph::NodeInfo::VisitResources(void *visitor)
+void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     if (vertexStream)
     {
         static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
-            ->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(visitor));
+            ->CollectResourceFootprint(visitor);
     }
 }
 
@@ -591,7 +565,7 @@ void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
 
 // From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
 // FUNCTION: 0x005691A0
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -602,7 +576,7 @@ inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const
 
 // From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
 // FUNCTION: 0x005691C0
-inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
 {
     if (field != 0)
     {
@@ -682,7 +656,7 @@ void Morph::NodeInfo::Release(void *manager)
 }
 
 // FUNCTION: 0x00569680
-void Morph::VisitResources(void *visitor)
+void Morph::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     NodeMap::Cursor pos = nodes.First();
     while (pos.second)
@@ -1156,7 +1130,7 @@ void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
 
 namespace Gff4
 {
-static __forceinline void *FindField(FlatRef &ref, unsigned id)
+static __forceinline Field *FindField(FlatRef &ref, unsigned id)
 {
     TemplateView view;
     return ref.GetTemplateView(&view)->FindFieldById(id);

@@ -10,7 +10,7 @@
 #include "Gff4/ImageView.h"
 #include <float.h>
 
-inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
 {
     TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -19,15 +19,14 @@ inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *ou
 }
 
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const void *fieldRef,
+                                                                                 const Gff4::Field *field,
                                                                                  const Math::Vector4f &fallback)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
-        unsigned int imageInfo[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
-        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
+        Gff4::ImageView imageInfo;
+        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }
@@ -46,7 +45,7 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
@@ -102,26 +101,23 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
 
 // From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
 // FUNCTION: 0x00A485A0
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *valueRef, Field *result)
 {
-    unsigned int local_8[2];
+    Gff4::ImageView local_8;
     if (result != 0)
     {
-        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->offset + (unsigned int)dataPtr);
+        unsigned int idx = *(unsigned int *)((char *)result->offset + (unsigned int)dataPtr);
         if (idx != 0xffffffff)
         {
-            char *base = *(char **)GetQword_0x0(local_8);
-            unsigned int off = *(unsigned int *)(base + 0x18);
-            char *data = base + off;
-            ListPointer *vr = static_cast<ListPointer *>(valueRef);
-            vr->offset = idx;
-            vr->data = data;
+            Gff4::FileHeader *header = GetQword_0x0(&local_8)->data;
+            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
+            valueRef->offset = idx;
+            valueRef->data = data;
             return valueRef;
         }
     }
-    unsigned int *vr = (unsigned int *)valueRef;
-    vr[0] = 0;
-    vr[1] = 0xffffffff;
+    valueRef->data = 0;
+    valueRef->offset = 0xffffffff;
     return valueRef;
 }
 

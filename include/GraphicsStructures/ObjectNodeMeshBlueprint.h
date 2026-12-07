@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeMeshBlueprint: an ObjectNodeBlueprint (0x130)
 // for mesh / VFX mesh nodes. Size 0x1D0 (16-aligned; constructor 0x0057D7D0,
 // destructor 0x0057CDB0, Instantiate 0x0057D010). Vftable 0x00AFA65C.
@@ -38,7 +42,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
                             char apply);                                 // 0x0057D940
     virtual void CollectMaterialNames(std::vector<std::wstring> *names); // 0x0057CF30
     virtual unsigned char GetUseVariationTint();                         // 0x0057CF00
-    virtual void CollectResourceFootprint(void *collector);              // 0x0057CC70
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);              // 0x0057CC70
     virtual bool IsMesh() // slot 12: the exe's folded return true (0x004137C0)
     {
         return true;

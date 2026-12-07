@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/MemoryFootprintTally.h"
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
@@ -101,13 +102,6 @@ class VSlots
     virtual void vf68();
     virtual void vf6C();
     virtual void vf70(void *visitor);
-};
-
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
 };
 
 } // namespace GraphicsStructures
@@ -393,18 +387,9 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
         animationTranslation.simd = other->animationTranslation.simd;
         faceTranslation.simd = other->faceTranslation.simd;
         localTranslationSum.simd = other->localTranslationSum.simd;
-        objectWorldMatrix.row[0] = other->objectWorldMatrix.row[0];
-        objectWorldMatrix.row[1] = other->objectWorldMatrix.row[1];
-        objectWorldMatrix.row[2] = other->objectWorldMatrix.row[2];
-        objectWorldMatrix.row[3] = other->objectWorldMatrix.row[3];
-        worldMatrix.row[0] = other->worldMatrix.row[0];
-        worldMatrix.row[1] = other->worldMatrix.row[1];
-        worldMatrix.row[2] = other->worldMatrix.row[2];
-        worldMatrix.row[3] = other->worldMatrix.row[3];
-        modelSpaceMatrix.row[0] = other->modelSpaceMatrix.row[0];
-        modelSpaceMatrix.row[1] = other->modelSpaceMatrix.row[1];
-        modelSpaceMatrix.row[2] = other->modelSpaceMatrix.row[2];
-        modelSpaceMatrix.row[3] = other->modelSpaceMatrix.row[3];
+        objectWorldMatrix = other->objectWorldMatrix;
+        worldMatrix = other->worldMatrix;
+        modelSpaceMatrix = other->modelSpaceMatrix;
     }
 }
 
@@ -579,9 +564,9 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void *arg)
 }
 
 // FUNCTION: 0x0055E4E0
-void GraphicsStructures::ObjectNode::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Visitor *v = (Visitor *)visitor;
+    Graphics::MemoryFootprintTally *v = visitor;
     unsigned saved = v->flags;
     if (baked != 0)
     {

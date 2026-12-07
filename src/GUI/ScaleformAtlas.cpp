@@ -8,7 +8,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, GUI::AtlasEntry, AtlasEntryTable:
                              AtlasEntryTable::allocator_type, false>
     AtlasEntryTraits;
 
-template <> __forceinline AtlasEntryTraits::_Hmap_traits(const key_compare &) : comp()
+template <> inline AtlasEntryTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 

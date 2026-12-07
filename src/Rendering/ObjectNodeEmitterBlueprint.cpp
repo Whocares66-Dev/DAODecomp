@@ -131,9 +131,9 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model,
 }
 
 // FUNCTION: 0x005603B0
-void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(void *context)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *context)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(context);
+    Graphics::MemoryFootprintTally *tally = context;
     unsigned int saved = tally->flags;
     tally->flags = 4;
     if (meshParticleModel)

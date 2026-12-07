@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -167,8 +168,6 @@ extern CRules *g_rules;
 
 extern CTlkTable *g_tlkTable;
 
-extern unsigned int g_inventoryFlags;
-
 extern ECBase::ECString g_partyPickerName;
 
 extern const bool DAT_00AF1110;
@@ -218,7 +217,7 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if (static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool())
+        if (it.handle->IsValidBool())
             return true;
     }
     return false;
@@ -226,32 +225,19 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
+    return it.handle ? it.handle->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        static_cast<ItemIteratorImpl *>(it.handle)->Next();
+        it.handle->Next();
 }
 
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? (unsigned int)static_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
+    return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
 }
-
-struct InventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 0x100;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
 {
@@ -355,7 +341,7 @@ static __forceinline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if ((unsigned char)static_cast<ItemIteratorImpl *>(it.handle)->IsValid())
+        if ((unsigned char)it.handle->IsValid())
             return true;
     }
     return false;
@@ -429,19 +415,6 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-struct InventoryFlagsLoadGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsLoadGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsLoadGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
@@ -1516,9 +1489,9 @@ void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &
 }
 
 // FUNCTION: 0x006313A0
-void CCParty::OnItemAdded(void *item)
+void CCParty::OnItemAdded(CCItem *item)
 {
-    CCItem *it = (CCItem *)item;
+    CCItem *it = item;
     ItemPossessor::OnItemAdded(item);
 
     Backpack *loc = *this->inventory->backpack.GetValueAddress();
@@ -1567,7 +1540,7 @@ void CCParty::OnItemAdded(void *item)
 }
 
 // FUNCTION: 0x00631470
-void CCParty::OnItemRemoved(void *item)
+void CCParty::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     unsigned int id;
@@ -1584,10 +1557,10 @@ void CCParty::OnItemRemoved(void *item)
     {
         static_cast<ItemPossessor *>(creature)->RaiseInventoryRemovedEvent(item);
     }
-    unsigned int ability = ((CCItem *)item)->abilityId.Get();
+    unsigned int ability = item->abilityId.Get();
     if (ability != 200000)
     {
-        this->RemoveItemAbilityFromMembers((CCItem *)item);
+        this->RemoveItemAbilityFromMembers(item);
     }
 }
 
@@ -3613,7 +3586,7 @@ void CCParty::Load()
 
         if (inventory)
         {
-            InventoryFlagsLoadGuard guard;
+            InventoryFlagsGuard guard(2);
             inventory->Load(&root);
         }
 
@@ -3940,7 +3913,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         inventory->backpack.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -3972,7 +3945,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         follower->equipment.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -4006,7 +3979,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         for (unsigned int i = 0; i < items.size(); ++i)
         {
             ItemLocation::MoveItemFindingPlace(items[i], dst);

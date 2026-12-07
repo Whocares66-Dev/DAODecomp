@@ -177,24 +177,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
-                                                        &GameModeDialog::HandleMessage>
-    SelectResponseHandler;
-
-template <> inline SelectResponseHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
-                                                        &GameModeDialog::HandleMessage>
-    Handler_0x0068F1F0;
-
-template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
-}
-
 static __forceinline void AssignLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
@@ -258,9 +240,10 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
 inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
-    int out1[4], out2[4];
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(out1, line));
-    void *field = reader->GetTemplateView(out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    Gff4::StructReader out1;
+    Gff4::TemplateView out2;
+    Gff4::StructReader *reader = dlg->GetLine(&out1, line);
+    Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
 
@@ -279,10 +262,6 @@ inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value
 {
     return v.VectorContains(value);
 }
-
-typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
-                                                        &ConversationData::HandleMessage>
-    ConversationSelectResponseHandler;
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
@@ -498,13 +477,13 @@ CCCreature *GameModeDialog::GetHeroCreature()
 
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
 // FUNCTION: 0x0068CFD0
-void *Conversation::GetVOBank()
+const wchar_t *Conversation::GetVOBank()
 {
     void *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);
-    void *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
+    Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
     return root.ReadStringPtr(field, &defaultValue);
 }
 
@@ -520,7 +499,7 @@ bool GameModeDialog::QueueReply(unsigned int index)
 }
 
 // FUNCTION: 0x0068D050
-bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message)
+bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
@@ -543,9 +522,9 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
 }
 
 // FUNCTION: 0x0068D260
-bool ConversationData::HandleMessage_SelectResponseMessage(const SelectResponseMessage &message)
+bool ConversationData::HandleMessage(const SelectResponseMessage &message)
 {
-    return owner->HandleMessage_SelectResponseMessage(message);
+    return owner->HandleMessage(message);
 }
 
 // FUNCTION: 0x0068D270
@@ -688,21 +667,26 @@ void GameModeDialog::MarkFinished()
 
 // From src/Conversation/0x0068D840_Conversation_GetLine.cpp
 // FUNCTION: 0x0068D840
-void *Conversation::GetLine(void *out, unsigned int index)
+Gff4::StructReader *Conversation::GetLine(Gff4::StructReader *out, unsigned int index)
 {
     Gff4::StructReader root;
-    int buf[3];
+    Gff4::ListPtr buf;
     reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
-    int *list = (int *)root.GetListPtrById(buf, Gff4::FieldId::ConversationLineList);
+    Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    int ref2[4] = {list[1], list[2], 0, 0};
-    char *item = (char *)list[0] + index * 8;
-    int v = *(int *)(item + 8);
-    ref.block = (Gff4::Block *)ref2[0];
-    ref.typeIndex = *(unsigned short *)(item + 4);
+    struct
+    {
+        Gff4::Block *block;
+        unsigned int imageSize;
+        int pad[2];
+    } ref2 = {list->block, list->imageSize, {0, 0}};
+    const char *item = (const char *)list->list + index * 8;
+    int v = *(const int *)(item + 8);
+    ref.block = ref2.block;
+    ref.typeIndex = *(const unsigned short *)(item + 4);
     ref.a = v;
-    ref.imageSize = ref2[1];
-    ref.GetStructReader((unsigned int *)out);
+    ref.imageSize = ref2.imageSize;
+    ref.GetStructReader(out);
     return out;
 }
 
@@ -711,12 +695,11 @@ void *Conversation::GetLine(void *out, unsigned int index)
 bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 {
     unsigned char flag = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
-        (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
-                      ->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
+        reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(&local20, lineIndex);
+    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
 }
@@ -790,7 +773,7 @@ bool GameModeDialog::TakeReply(int index)
         if (offeredReplies[index] == -1)
         {
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x307, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x307, 0x2b,
                            L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(), L"");
         }
         else
@@ -798,7 +781,7 @@ bool GameModeDialog::TakeReply(int index)
             if (IsLogSuppressed())
             {
                 ECLog::Log(
-                    static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x310, 0x2b,
+                    EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b,
                     L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
                     conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
             }
@@ -817,7 +800,7 @@ bool GameModeDialog::TakeReply(int index)
 }
 
 // FUNCTION: 0x0068DC10
-bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &message)
+bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
@@ -1121,7 +1104,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                 }
                 speakerName = *object->nameAttribute.GetValueAddress()->GetText();
                 ECBase::ECString faceAnim, faceGroup, eventPath;
-                ECBase::ECString bank((const wchar_t *)conversation->GetVOBank());
+                ECBase::ECString bank(conversation->GetVOBank());
                 faceAnim = bank;
                 Conversation::BuildVoiceOverName(text.stringId, bank, &eventPath, &faceGroup);
                 faceAnim = faceGroup;
@@ -1171,7 +1154,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             display = *text.GetText();
             SetNPCLine(display, hasVoice);
             if (IsLogSuppressed())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
                            L"RESREF: %ls STATEMENT (%ls): %ls", conversation->GetResRef().c_str(), tag.c_str(),
                            text.GetText()->c_str());
         }
@@ -1235,47 +1218,15 @@ inline Messages::ClassInfo *GameModeDialog::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x0068F0F0
-inline void GameModeDialog::RegisterHandler_SelectResponseMessage()
-{
-    SelectResponseHandler *h = new SelectResponseHandler();
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F0F0 MessageRegistry::RegisterHandler<GameModeDialog,SelectResponseMessage,{GameModeDialog::HandleMessage,0}>
 
-// FUNCTION: 0x0068F1F0
-inline void GameModeDialog::RegisterHandler_SkipDialogMessage()
-{
-    Handler_0x0068F1F0 *h = new Handler_0x0068F1F0();
-    if ((SkipDialogMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipDialogMessage::s_classInfo, h);
-}
+// FUNCTION: 0x0068F1F0 MessageRegistry::RegisterHandler<GameModeDialog,SkipDialogMessage,{GameModeDialog::HandleMessage,0}>
 
 // FUNCTION: 0x0068F280
 inline void GameModeDialog::RegisterMessageHandlers()
 {
-    GameModeDialog *self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
-    self = (GameModeDialog *)MessageRegistry::Get();
-    self->RegisterHandler_SkipDialogMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
 }
 
 // FUNCTION: 0x0068F2A0
@@ -1289,8 +1240,8 @@ inline void GameModeDialog::RegisterClass()
             SmartData::SmartObject::RegisterClass();
             GameMode::RegisterMessageHandlers();
         }
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
-        ((GameModeDialog *)MessageRegistry::Get())->RegisterHandler_SkipDialogMessage();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
     }
 }
 
@@ -1567,39 +1518,12 @@ inline Messages::ClassInfo *ConversationData::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00690310
-inline void ConversationData::RegisterHandler_SelectResponseMessage()
-{
-    ConversationSelectResponseHandler *handler =
-        (ConversationSelectResponseHandler *)::operator new(sizeof(ConversationSelectResponseHandler));
-    if (handler)
-    {
-        handler->ConversationSelectResponseHandler::MemberFunctionMessageHandler();
-        handler->SetHandlerFn(&ConversationData::HandleMessage_SelectResponseMessage);
-    }
-    else
-    {
-        handler = 0;
-    }
-    if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectResponseMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo,
-                                                        handler);
-}
+// FUNCTION: 0x00690310 MessageRegistry::RegisterHandler<ConversationData,SelectResponseMessage,{ConversationData::HandleMessage,0}>
 
 // FUNCTION: 0x00690390
 inline void ConversationData::RegisterMessageHandlers()
 {
-    ConversationData *self = (ConversationData *)MessageRegistry::Get();
-    self->RegisterHandler_SelectResponseMessage();
+    MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
 }
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
@@ -1610,7 +1534,7 @@ inline void ConversationData::RegisterClass()
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
-        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
+        MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
     }
 }
 
@@ -1661,7 +1585,7 @@ void GameModeDialog::AddResponse(int reply_index)
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
         if (IsLogSuppressed())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
                        L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
     }
     else if (continueWaitsForClick)
@@ -1676,7 +1600,7 @@ void GameModeDialog::AddResponse(int reply_index)
 }
 
 // A list element's reference, built in place as the call's temporary.
-static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHeader *image, unsigned int size,
+static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
                                          int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
@@ -1684,7 +1608,7 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHea
     ref.imageSize = size;
     ref.a = offset;
     ref.typeIndex = type;
-    ref.GetStructReader((unsigned int *)out);
+    ref.GetStructReader(out);
 }
 
 // FUNCTION: 0x00690B70
@@ -1716,7 +1640,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
             const unsigned int *entries;
-            Gff4::ImageHeader *gImage;
+            Gff4::FileHeader *gImage;
             unsigned int gSize;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
@@ -1726,7 +1650,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             }
             else
             {
-                const int dataBase = root.image->dataBase;
+                const int dataBase = root.image->dataOffset;
                 entries =
                     reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + ofs + dataBase);
                 gImage = root.image;

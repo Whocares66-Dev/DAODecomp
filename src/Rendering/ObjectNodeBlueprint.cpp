@@ -68,11 +68,11 @@ void __cdecl PushPoolId(unsigned int id);
 void __cdecl PopPoolId(unsigned int id) throw();
 
 // FUNCTION: 0x00571520
-void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void *collector)
+void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
     if (drawBatch)
     {
-        drawBatch->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(collector));
+        drawBatch->CollectResourceFootprint(collector);
     }
 }
 

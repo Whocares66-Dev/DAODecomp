@@ -252,7 +252,7 @@ void ScriptVariableNames::RegisterWellKnown()
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-__declspec(noinline) void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int modeArg)
+void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int modeArg)
 {
     ScriptVariableKey *key = this;
     int length = wcslen(name);
@@ -304,11 +304,10 @@ __declspec(noinline) void ScriptVariableKey::Init(ScriptVariableNames *tableArg,
 }
 
 // FUNCTION: 0x004E8960
-void *ScriptVariableKey::ScriptVariableKey_wstring(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode)
+ScriptVariableKey::ScriptVariableKey(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode)
 {
     wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
     Init(table, name, mode);
-    return this;
 }
 
 // FUNCTION: 0x004E8EC0 ECBase::ECDynArray<ScriptVariableNames::Slot>::operator=

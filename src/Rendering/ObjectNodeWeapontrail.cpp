@@ -100,9 +100,9 @@ void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
 }
 
 // FUNCTION: 0x005B0D50
-void ObjectNodeWeapontrail::CollectResourceFootprint(void *visitor)
+void ObjectNodeWeapontrail::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     ObjectNode::CollectResourceFootprint(visitor);
     if (positionStream != 0)
     {

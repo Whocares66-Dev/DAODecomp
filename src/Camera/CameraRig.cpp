@@ -15,8 +15,6 @@
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)

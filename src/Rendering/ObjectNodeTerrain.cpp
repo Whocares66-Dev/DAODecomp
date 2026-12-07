@@ -194,9 +194,9 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
 }
 
 // FUNCTION: 0x005B2210
-void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned int saved = tally->flags;
     if (baked != 0)
         tally->flags = saved | 1;
@@ -485,7 +485,7 @@ unsigned int GetVertexStride(VertexElement *declaration);
 
 static __forceinline Graphics::Batch *CreateTerrainBatch(
     Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, void *volatile &declaration,
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, GraphicsStructures::VertexElement *declaration,
     volatile unsigned &vertexCount, Graphics::Batch *previous)
 {
     if (previous)
@@ -506,7 +506,8 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
     if (terrainMesh.IsValid())
         terrainMesh.MakeWeak();
-    unsigned stride = GetVertexStride(static_cast<VertexElement *>(declaration));
+    VertexElement *elements = static_cast<VertexElement *>(declaration);
+    unsigned stride = GetVertexStride(elements);
     bool wide = vertexCount >= 0x10000;
     if (!wide && indexSize == 4)
         wide = true;
@@ -553,7 +554,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
     this->drawBatch =
-        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, declaration, vertexCount, this->drawBatch);
+        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, elements, vertexCount, this->drawBatch);
     return true;
 }
 

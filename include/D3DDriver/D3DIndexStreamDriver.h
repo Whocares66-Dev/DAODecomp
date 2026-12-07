@@ -5,8 +5,6 @@
 #include "Graphics/MemoryFootprintTally.h"
 #include <string.h>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace Graphics
 {
 class IndexRenderStream : public RenderStream

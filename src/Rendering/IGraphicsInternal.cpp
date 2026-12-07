@@ -37,6 +37,8 @@ bool IsLogSuppressed();
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "ResourceHandle.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
@@ -79,7 +81,7 @@ void __cdecl SelectDepthPath();
 
 void __cdecl BindMainRenderTarget(unsigned char flag);
 
-void __cdecl SetRenderTarget(void *, unsigned int);
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 
 void ShutdownUmbra();
 
@@ -221,11 +223,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -333,11 +330,6 @@ __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned 
         return name.textref()[i];
     return 0;
 }
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
@@ -1010,9 +1002,9 @@ static __forceinline int PtrAsInt(const void *p)
 }
 
 // FUNCTION: 0x00527E90
-void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, void *e)
+void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, HWND__ *e)
 {
-    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), PtrAsInt(e));
+    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), e);
 }
 
 // FUNCTION: 0x00527EA0

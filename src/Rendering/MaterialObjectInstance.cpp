@@ -374,7 +374,7 @@ bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity)
 }
 
 // FUNCTION: 0x004F2C50
-void Graphics::MaterialObjectInstance::VisitResources(void *sink)
+void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintTally *sink)
 {
     if (materialObject.target)
         materialObject.Get()->CollectResourceFootprint(sink);

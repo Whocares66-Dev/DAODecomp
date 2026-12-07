@@ -1,6 +1,10 @@
 #pragma once
 namespace Graphics
 {
+class MemoryFootprintTally;
+}
+namespace Graphics
+{
 class IRenderableNode;
 }
 // GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode
@@ -58,7 +62,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual int GetKind() = 0;
     virtual void *GetExportValue(int tag,
                                  unsigned char *isObjectLevel); // 0x0053DAD0
-    virtual void CollectResourceFootprint(void *context);       // 0x0053EB80
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *context);       // 0x0053EB80
     virtual void GetMemoryFootprint(int *total,
                                     int *other) = 0; // +0xC vftable slot 1, pure virtual
     virtual bool InitializeDrawBatch() = 0;          // 33
