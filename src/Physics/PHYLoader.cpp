@@ -235,7 +235,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
 
 static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
 {
-    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
+    ref.GetStructReader(&out);
 }
 
 // FUNCTION: 0x00589DB0

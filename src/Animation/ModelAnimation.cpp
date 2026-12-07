@@ -462,7 +462,7 @@ void Animation::ModelAnimation::Load()
                 reinterpret_cast<ModelAnimation *>(&item)->MakeTrackRef(
                     &ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 Gff4::StructReader track;
-                ref.GetStructReader(reinterpret_cast<unsigned int *>(&track));
+                ref.GetStructReader(&track);
                 unsigned int *keys =
                     ResolveList(track, track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData)).first;
                 unsigned int keyCount = keys ? *keys : 0;

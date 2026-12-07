@@ -68,11 +68,6 @@ struct ChildRef : Gff4::GenericRef
     }
 };
 
-static __forceinline unsigned int *StructReaderWords(Gff4::StructReader &reader)
-{
-    return reinterpret_cast<unsigned int *>(&reader);
-}
-
 static __forceinline unsigned int ReadUInt32At(const char *base, unsigned int offset)
 {
     return *reinterpret_cast<const unsigned int *>(base + offset);
@@ -949,7 +944,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
         ref.imageSize = list.imageSize;
         ref.a = offset;
         Gff4::StructReader entry;
-        ref.GetStructReader(reinterpret_cast<unsigned int *>(&entry));
+        ref.GetStructReader(&entry);
         Gff4::TemplateView label;
         if (entry.GetTemplateView(&label)->GetLabel() == 'tame')
         {
@@ -1010,7 +1005,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
             ref.a = dataOffset;
             ref.typeIndex = static_cast<unsigned short>(entry[0]);
 
-            ref.GetStructReader(StructReaderWords(elementReader));
+            ref.GetStructReader(&elementReader);
             Gff4::TemplateView view;
             if (elementReader.GetTemplateView(&view)->GetLabel() == 'lema')
             {
@@ -1372,7 +1367,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1473,7 +1468,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1644,7 +1639,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
                     int dataOffset = *(int *)(e + 2);
                     _ReadBarrier();
                     Gff4::StructReader sub;
-                    ChildRef(list.block, list.imageSize, dataOffset, *e).GetStructReader((unsigned int *)&sub);
+                    ChildRef(list.block, list.imageSize, dataOffset, *e).GetStructReader(&sub);
                     int label = sub.GetTemplateView().GetLabel();
                     switch (label)
                     {
@@ -1728,7 +1723,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
             _ReadBarrier();
             Gff4::StructReader child;
             ChildRef(block, imageSize, dataOffset, static_cast<unsigned short>(element[0]))
-                .GetStructReader(StructReaderWords(child));
+                .GetStructReader(&child);
             if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
                 ReadSpawnVolumeMeshData(&child, mesh);
             element += 2;
@@ -1769,7 +1764,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
             ref.imageSize = imageSize;
             ref.typeIndex = type;
             Gff4::StructReader child;
-            ref.GetStructReader(StructReaderWords(child));
+            ref.GetStructReader(&child);
             if (child.GetTemplateView().GetLabel() == ' tta')
                 ReadClothAttachment(&child, cloth);
             entry += 2;
@@ -1811,7 +1806,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1913,7 +1908,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2016,7 +2011,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         do
         {
             Gff4::StructReader sub;
-            list.GetElement(p).GetStructReader(StructReaderWords(sub));
+            list.GetElement(p).GetStructReader(&sub);
             unsigned int label = sub.GetTemplateView().GetLabel();
             switch (label)
             {
@@ -2434,7 +2429,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 
         Gff4::StructReader sub;
         ClothChildRef_5918A0(list.block, list.imageSize, dataOffset, static_cast<unsigned short>(entry[0]))
-            .GetStructReader(StructReaderWords(sub));
+            .GetStructReader(&sub);
 
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
@@ -2536,7 +2531,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         do
         {
             Gff4::StructReader sub;
-            list.GetElement(p, imageSize).GetStructReader(StructReaderWords(sub));
+            list.GetElement(p, imageSize).GetStructReader(&sub);
             unsigned int label = sub.GetTemplateView().GetLabel();
             switch (label)
             {
@@ -2735,7 +2730,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             ref.typeIndex = static_cast<unsigned short>(type);
             ref.imageSize = list.imageSize;
             ref.a = offset;
-            ref.GetStructReader(reinterpret_cast<unsigned *>(&childReader));
+            ref.GetStructReader(&childReader);
         }
         unsigned label = childReader.GetTemplateView().GetLabel();
         switch (label)
@@ -2839,7 +2834,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         do
         {
             Gff4::StructReader sub;
-            list.GetElement(p).GetStructReader(StructReaderWords(sub));
+            list.GetElement(p).GetStructReader(&sub);
             unsigned int label = sub.GetTemplateView().GetLabel();
             switch (label)
             {
@@ -2966,7 +2961,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const unsigned *entry = list.list + 1 + 2 * i;
         Gff4::StructReader sub;
-        AmbientChildRef(list, entry).GetStructReader(StructReaderWords(sub));
+        AmbientChildRef(list, entry).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3143,7 +3138,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         ChildListEntry *entry = (ChildListEntry *)(list.data + 1) + i;
         Gff4::StructReader sub;
-        PointLightChildRef_5946F0(list.block, list.imageSize, entry).GetStructReader((unsigned int *)&sub);
+        PointLightChildRef_5946F0(list.block, list.imageSize, entry).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3310,7 +3305,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const unsigned *offsetWord = list.list + 2 + 2 * i;
         Gff4::StructReader sub;
-        MeshChildRef(list, offsetWord).GetStructReader(StructReaderWords(sub));
+        MeshChildRef(list, offsetWord).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3423,7 +3418,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3524,7 +3519,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
-        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader((unsigned int *)&sub);
+        ChildRef(list.block, list.imageSize, dataOffset, entry->type).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -3742,7 +3737,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     {
         const unsigned *offsetWord = children.list + 2 + 2 * i;
         Gff4::StructReader child;
-        ObjectChildRef_595E90(children, offsetWord).GetStructReader(StructReaderWords(child));
+        ObjectChildRef_595E90(children, offsetWord).GetStructReader(&child);
         unsigned label = child.GetTemplateView().GetLabel();
         // GFF stores the four-character labels in little-endian order.
         switch (label)

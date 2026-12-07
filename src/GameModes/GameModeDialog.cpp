@@ -706,7 +706,7 @@ void *Conversation::GetLine(void *out, unsigned int index)
     ref.typeIndex = *(unsigned short *)(item + 4);
     ref.a = v;
     ref.imageSize = ref2[1];
-    ref.GetStructReader((unsigned int *)out);
+    ref.GetStructReader(static_cast<Gff4::StructReader *>(out));
     return out;
 }
 
@@ -1688,7 +1688,7 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHea
     ref.imageSize = size;
     ref.a = offset;
     ref.typeIndex = type;
-    ref.GetStructReader((unsigned int *)out);
+    ref.GetStructReader(out);
 }
 
 // FUNCTION: 0x00690B70

@@ -276,7 +276,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
         typedef Gff4::GenericRef (Gff4::ListReader::*ReadElement)(unsigned int);
         ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructReader);
         Gff4::StructReader chunkReader;
-        (chunkList.*readElement)(i).GetStructReader(reinterpret_cast<unsigned int *>(&chunkReader));
+        (chunkList.*readElement)(i).GetStructReader(&chunkReader);
         MeshChunk *chunk = new MeshChunk;
         builder->mesh.Get()->chunks.push_back(chunk);
         if (!builder->ReadMeshChunk(chunkReader, chunk))

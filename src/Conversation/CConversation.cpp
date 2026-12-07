@@ -110,7 +110,7 @@ static __forceinline Gff4::ImageView *AsImageView(Conversation *conv)
 
 static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
 {
-    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
+    ref.GetStructReader(&out);
 }
 
 __forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)

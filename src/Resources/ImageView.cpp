@@ -213,35 +213,35 @@ Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned
 }
 
 // FUNCTION: 0x004D53E0
-unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
+Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
 {
     int size = a;
     if (size != -1)
     {
         const FileHeader *header = (const FileHeader *)block;
         unsigned int lo = imageSize;
-        out[2] = typeIndex;
+        out->typeIndex = typeIndex;
         unsigned int end = (unsigned int)(header->dataOffset + size);
-        out[1] = lo;
+        out->imageSize = lo;
         end += (unsigned int)header;
-        out[0] = (unsigned int)header;
-        out[3] = end;
+        out->image = (ImageHeader *)header;
+        out->dataPtr = (char *)end;
         lo += (unsigned int)header;
         if ((end > lo) || (end <= (unsigned int)header))
         {
-            volatile unsigned int *v = out;
-            v[3] = 0;
-            v[1] = 0;
-            v[0] = 0;
+            volatile StructReader *v = out;
+            v->dataPtr = 0;
+            v->imageSize = 0;
+            v->image = 0;
         }
     }
     else
     {
-        volatile unsigned int *v = out;
-        v[2] = 0;
-        v[3] = 0;
-        v[1] = 0;
-        v[0] = 0;
+        volatile StructReader *v = out;
+        v->typeIndex = 0;
+        v->dataPtr = 0;
+        v->imageSize = 0;
+        v->image = 0;
     }
     return out;
 }

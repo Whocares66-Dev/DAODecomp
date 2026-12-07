@@ -7074,7 +7074,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
             locals.ref.imageSize = locals.list[2];
             locals.ref.a = offset;
             locals.ref.typeIndex = *(unsigned short *)entry;
-            locals.ref.GetStructReader((unsigned *)&action);
+            locals.ref.GetStructReader(&action);
             if (action.dataPtr)
                 AddAction(&action);
         }
@@ -7082,9 +7082,9 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
 }
 
 // FUNCTION: 0x007DEAC0
-void *EC::Cutscene::Actor::AddAction(void *reader)
+void *EC::Cutscene::Actor::AddAction(Gff4::StructReader *reader)
 {
-    Action *action = CreateAction(static_cast<Gff4::StructReader *>(reader));
+    Action *action = CreateAction(reader);
     if (action != 0)
     {
         actions.push_back(action);
@@ -7176,10 +7176,10 @@ void CutscenePlayer::ApplyHenchmanActions()
             ref.typeIndex = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
             ref.imageSize = image.offset;
             ref.a = value;
-            unsigned int reader[4];
-            ref.GetStructReader(reader);
-            if (reader[3])
-                henchmanActor->AddAction(reader);
+            Gff4::StructReader reader;
+            ref.GetStructReader(&reader);
+            if (reader.dataPtr)
+                henchmanActor->AddAction(&reader);
         }
         for (unsigned int j = 0; j < actors.size(); ++j)
         {
