@@ -6034,8 +6034,8 @@ static __forceinline SaveGame *CurrentSave()
 // FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
 
 // FUNCTION: 0x00688CB0
-CCArea::CCArea(ResRef resref, int unused, unsigned id)
-    : CGameObject(4, id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(),
+CCArea::CCArea(CResRef resref, int unused, unsigned id)
+    : CGameObject(4, id), CResARE(static_cast<const ResRef *>(&resref)), SEffectsHolder(), SmartData::SmartObject(),
       reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
       minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
       minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),
@@ -6080,7 +6080,7 @@ CCArea::CCArea(ResRef resref, int unused, unsigned id)
         Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
         physics->SetTriggerReport((int)physicsTriggerReport);
         ECBase::ECString text;
-        resref.ToString(&text);
+        static_cast<const ResRef *>(&resref)->ToString(&text);
         scene->SetName(text.c_str());
     }
     roomsSeenDirty = 1;
