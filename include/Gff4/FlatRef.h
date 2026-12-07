@@ -57,7 +57,7 @@ class FlatRef
     TemplateView GetTemplateView();
     void SetOffsetField(void *, unsigned int);
     void SetOffsetFieldById(int, unsigned int);
-    void *Set(FlatFile *, unsigned int, unsigned char *);
+    void *Set(FlatFile *, unsigned int, unsigned int);
     void *GetStructListElement(void *, unsigned int);
     void SetVector4FieldById(unsigned int, const float *);
     void SetStringElement(unsigned int, void *);
@@ -88,7 +88,7 @@ class FlatRef
     void *GetFieldRef(void *, void *);
     void *GetDataPtr();
     void SetGenericRef(void *, unsigned int, unsigned int);
-    void SetGenericRef(unsigned int *, TypeWord, unsigned int);
+    void SetGenericRef(void *, TypeWord, unsigned int);
     void SetStructRefField(FieldRef *, FlatRef *);
 };
 } // namespace Gff4
