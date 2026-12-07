@@ -86,7 +86,7 @@ template <> inline Fesl::TextStore::Strings::~vector()
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/StateHandler.h"
 
-__forceinline Fesl::StateHandler::~StateHandler()
+Fesl::StateHandler::~StateHandler()
 {
 }
 
@@ -204,12 +204,12 @@ typedef void (ConnectionListener::*ListenerStatus3)(int, int, int);
 // The header declares the DirtySDK entry point without the (unused) parameter its callers push.
 
 // The session settings' status, read once.
-static __forceinline unsigned LoadStatus(const int *status)
+static unsigned LoadStatus(const int *status)
 {
     return *(volatile unsigned *)status;
 }
 
-static __forceinline ListenerList *ActiveListeners(ConnectionStateMachine *owner)
+static ListenerList *ActiveListeners(ConnectionStateMachine *owner)
 {
     return owner->overrideListeners ? owner->overrideListeners : &owner->listeners;
 }
@@ -394,7 +394,7 @@ inline Fesl::AccountInfo::~AccountInfo()
 {
 }
 
-static __forceinline void CopyText(char *destination, const char *source, size_t size)
+static void CopyText(char *destination, const char *source, size_t size)
 {
     if (!source)
         *destination = 0;
@@ -404,7 +404,7 @@ static __forceinline void CopyText(char *destination, const char *source, size_t
 
 // Copies a bounded string, or empties the field when there is none. The constructor selects each destination
 // through the null test, as the original did.
-static __forceinline void CopyTextIfSet(char *destination, const char *source, unsigned size)
+static void CopyTextIfSet(char *destination, const char *source, unsigned size)
 {
     if (source)
         strncpy(destination, source, size);
@@ -479,7 +479,7 @@ void NameRequest::SetStrings(const char **source, int count)
     }
 }
 
-__forceinline void NameRequest::CopyFrom(const NameRequest *source)
+void NameRequest::CopyFrom(const NameRequest *source)
 {
     if (!source)
         name[0] = 0;
@@ -489,12 +489,12 @@ __forceinline void NameRequest::CopyFrom(const NameRequest *source)
     SetStrings(const_cast<const char **>(source->strings), source->stringCount);
 }
 
-__forceinline NameRequest::NameRequest(const NameRequest *source) : strings(0), stringCount(0), flag(0)
+NameRequest::NameRequest(const NameRequest *source) : strings(0), stringCount(0), flag(0)
 {
     CopyFrom(source);
 }
 
-__forceinline ConnectionState12::~ConnectionState12()
+ConnectionState12::~ConnectionState12()
 {
     if (record)
     {
@@ -503,7 +503,7 @@ __forceinline ConnectionState12::~ConnectionState12()
     }
 }
 
-__forceinline ConnectionState13::~ConnectionState13()
+ConnectionState13::~ConnectionState13()
 {
     if (record)
     {
@@ -1017,7 +1017,7 @@ void ConnectionStateHandler::vf50()
 // Constructing the states emits their scalar deleting destructors here (the 0x10-byte states share 0x004322C0,
 // the 0x14-byte ones 0x00432DF0).
 // FUNCTION: 0x004322C0 Fesl::ConnectionState0::`scalar deleting destructor'
-__forceinline ConnectionState0::ConnectionState0(StateMachine *owner) : ConnectionStateHandler(owner)
+ConnectionState0::ConnectionState0(StateMachine *owner) : ConnectionStateHandler(owner)
 {
 }
 
@@ -1379,13 +1379,13 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
 namespace Fesl
 {
 // FUNCTION: 0x00432860 Fesl::ConnectionState7::`scalar deleting destructor'
-__forceinline ConnectionState7::ConnectionState7(StateMachine *owner)
+ConnectionState7::ConnectionState7(StateMachine *owner)
     : ConnectionStateHandler(owner), pendingRequestId(0)
 {
 }
 
 // FUNCTION: 0x00432890 Fesl::ConnectionState8::`scalar deleting destructor'
-__forceinline ConnectionState8::ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
+ConnectionState8::ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
 {
 }
 
@@ -1487,7 +1487,7 @@ void Fesl::ConnectionState10::vf50()
 namespace Fesl
 {
 // FUNCTION: 0x00432B50 Fesl::ConnectionState11::`scalar deleting destructor'
-__forceinline ConnectionState11::ConnectionState11(StateMachine *owner) : ConnectionStateHandler(owner)
+ConnectionState11::ConnectionState11(StateMachine *owner) : ConnectionStateHandler(owner)
 {
     pendingRequestId = 0;
     createFlags = 0;
@@ -1597,7 +1597,7 @@ inline ConnectionState14::ConnectionState14(StateMachine *owner) : ConnectionSta
 }
 
 // FUNCTION: 0x00432CE0 Fesl::ConnectionState16::`scalar deleting destructor'
-__forceinline ConnectionState16::ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
+ConnectionState16::ConnectionState16(StateMachine *owner) : ConnectionStateHandler(owner)
 {
     reason = 0;
     pending = false;
@@ -1617,7 +1617,7 @@ void ConnectionState16::OnActivate(const void *value)
 }
 
 // FUNCTION: 0x00432D50 Fesl::ConnectionState18::`scalar deleting destructor'
-__forceinline ConnectionState18::ConnectionState18(StateMachine *owner) : ConnectionStateHandler(owner)
+ConnectionState18::ConnectionState18(StateMachine *owner) : ConnectionStateHandler(owner)
 {
     active = false;
 }
@@ -1642,7 +1642,7 @@ inline void ConnectionState18::OnActivate(const void *value)
 }
 
 // FUNCTION: 0x00432DF0 Fesl::ConnectionState3::`scalar deleting destructor'
-__forceinline ConnectionState3::ConnectionState3(StateMachine *owner) : ConnectionStateHandler(owner)
+ConnectionState3::ConnectionState3(StateMachine *owner) : ConnectionStateHandler(owner)
 {
     connected = false;
 }
@@ -2346,7 +2346,7 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     return 0x15;
 }
 
-static __forceinline Fesl::ListenerList *ListenersOf(Fesl::ConnectionStateMachine *owner)
+static Fesl::ListenerList *ListenersOf(Fesl::ConnectionStateMachine *owner)
 {
     return owner->overrideListeners ? owner->overrideListeners : &owner->listeners;
 }
@@ -2470,32 +2470,32 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     }
 }
 
-static __forceinline void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
+static void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->Notify3(&Fesl::ConnectionListener::OnAuthFailed, code, 0, 0);
 }
 
-static __forceinline void NotifyTermsOfServiceError(Fesl::ConnectionStateMachine *owner, int code)
+static void NotifyTermsOfServiceError(Fesl::ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceError, code);
 }
 
-static __forceinline void NotifyTermsOfServiceReceived(Fesl::ConnectionStateMachine *owner, char *text)
+static void NotifyTermsOfServiceReceived(Fesl::ConnectionStateMachine *owner, char *text)
 {
     ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, static_cast<void *>(text));
 }
 
-static __forceinline void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code)
+static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->Notify3(&Fesl::ConnectionListener::OnLoginFailed, code, 0, 0);
 }
 
-static __forceinline void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int count, void *errors)
+static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int count, void *errors)
 {
     ListenersOf(owner)->Notify3(&Fesl::ConnectionListener::OnLoginFailed, code, count, reinterpret_cast<int>(errors));
 }
 
-static __forceinline void NotifyAccountNeedsParent(Fesl::ConnectionStateMachine *owner, int account)
+static void NotifyAccountNeedsParent(Fesl::ConnectionStateMachine *owner, int account)
 {
     ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::vf4C, account);
 }
@@ -2672,7 +2672,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     owner->GetListeners()->Notify1(&ConnectionListener::OnPersonaListFailed, code);
 }
 
-static __forceinline void NotifyLoginError(Fesl::ConnectionStateMachine *owner, int code)
+static void NotifyLoginError(Fesl::ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnLoginError, code);
 }
@@ -2825,7 +2825,7 @@ void Fesl::ConnectionState15::vf0C()
     }
 }
 
-static __forceinline void NotifyAccountCreated(Fesl::ConnectionStateMachine *owner, int account)
+static void NotifyAccountCreated(Fesl::ConnectionStateMachine *owner, int account)
 {
     ListenersOf(owner)->Notify1(&Fesl::ConnectionListener::OnAccountCreated, account);
 }
@@ -2896,13 +2896,13 @@ void Fesl::PtrVector::Reserve(unsigned count)
     }
 }
 
-static __forceinline int *CopyElements(const int *first, const int *last, int *dest)
+static int *CopyElements(const int *first, const int *last, int *dest)
 {
     ptrdiff_t bytes = reinterpret_cast<const char *>(last) - reinterpret_cast<const char *>(first);
     return static_cast<int *>(memmove(dest, first, bytes)) + (bytes >> 2);
 }
 
-static __forceinline void MoveElementsBackward(const int *first, const int *last, int *dest)
+static void MoveElementsBackward(const int *first, const int *last, int *dest)
 {
     ptrdiff_t count = last - first;
     memmove(dest - count, first, reinterpret_cast<const char *>(last) - reinterpret_cast<const char *>(first));
