@@ -1255,9 +1255,9 @@ fail:
 }
 
 // FUNCTION: 0x00755CB0
-int CCItem::CanStack(void *other)
+int CCItem::CanStack(CCItem *other)
 {
-    CCItem *o = (CCItem *)other;
+    CCItem *o = other;
     if (o->IsStackable())
     {
         if (IsStackable())
@@ -1562,7 +1562,7 @@ CCItem::CCItem(const CCItem &other)
 }
 
 // FUNCTION: 0x007570F0
-void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
+void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
     CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
     CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);

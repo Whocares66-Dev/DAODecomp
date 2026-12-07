@@ -765,7 +765,7 @@ extern int g_timeBeforeDecay;
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float level);
 
-void __cdecl ApplyGhostVfxToItem(void *item);
+void __cdecl ApplyGhostVfxToItem(CCItem *item);
 
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
@@ -1449,15 +1449,15 @@ CastRecord &CastRecord::operator=(const CastRecord &other)
 }
 
 // FUNCTION: 0x0069EC40
-void CCItem::RemoveAllEffectsCallback(void *item)
+void CCItem::RemoveAllEffectsCallback(CCItem *item)
 {
-    static_cast<CCItem *>(item)->RemoveAllEffects();
+    item->RemoveAllEffects();
 }
 
 // FUNCTION: 0x0069EC50
-void CCItem::ApplyAllEffectsCallback(void *item)
+void CCItem::ApplyAllEffectsCallback(CCItem *item)
 {
-    static_cast<CCItem *>(item)->ApplyAllEffects(0);
+    item->ApplyAllEffects(0);
 }
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames
@@ -2650,13 +2650,13 @@ static const unsigned int s_handSlots[3] = {0, 1, 2};
 
 // From src/Game/0x006A0ED0_CCCreature_ForEachHandSlotItem.cpp
 // FUNCTION: 0x006A0ED0
-void CCCreature::ForEachHandSlotItem(void(__cdecl *callback)(void *))
+void CCCreature::ForEachHandSlotItem(void(__cdecl *callback)(CCItem *))
 {
     for (unsigned int i = 0; i < 3; ++i)
     {
         unsigned int slot = s_handSlots[i];
         Equipment *eq = equipment.Get();
-        void *item = eq->slots.ItemIn(slot);
+        CCItem *item = eq->slots.ItemIn(slot);
         if (item != 0)
         {
             callback(item);
@@ -5353,7 +5353,7 @@ void CCCreature::RefreshWieldedWeapons(int slot)
 }
 
 // FUNCTION: 0x006A6690
-void __cdecl ApplyGhostVfxToItem(void *item)
+void __cdecl ApplyGhostVfxToItem(CCItem *item)
 {
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
@@ -5361,9 +5361,9 @@ void __cdecl ApplyGhostVfxToItem(void *item)
         effect->durationType = 4;
         effect->SetInteger(0, 0xbbf);
         effect->abilityId = 0x249f4;
-        int creatorId = static_cast<CCItem *>(item)->CGameObject_data.Get();
+        int creatorId = item->CGameObject_data.Get();
         CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-        static_cast<CCItem *>(item)->AddEffect(effect);
+        item->AddEffect(effect);
     }
 }
 
@@ -12688,9 +12688,9 @@ void CCCreature::RefreshPoolMemberState()
 }
 
 // FUNCTION: 0x006BBF10
-void CCCreature::RemoveItemGhostEffect(void *item)
+void CCCreature::RemoveItemGhostEffect(CCItem *item)
 {
-    CCItem *self = static_cast<CCItem *>(item);
+    CCItem *self = item;
     EffectMatcherVector matchers(0);
     EffectMatcher m;
     m.fn = (void *)&EffectMatcher::DurationTypeIs;
@@ -12806,27 +12806,27 @@ void CCCreature::RemoveItemStealthEffect(void *item)
 }
 
 // FUNCTION: 0x006BC340
-void CCCreature::ClearHandItemStealth(void *item)
+void CCCreature::ClearHandItemStealth(CCItem *item)
 {
     RemoveItemStealthEffect(item);
-    static_cast<CCItem *>(item)->ApplyLastOnHitPropertyVfx(static_cast<CCItem *>(item));
+    item->ApplyLastOnHitPropertyVfx(item);
 }
 
 volatile int CCCreature::s_stealthCrustVfxId = 90284;
 
 // FUNCTION: 0x006BC360
-void CCCreature::ApplyHandItemStealth(void *item)
+void CCCreature::ApplyHandItemStealth(CCItem *item)
 {
     RemoveItemStealthEffect(item);
-    static_cast<CCItem *>(item)->RemovePropertyVfx(static_cast<CCItem *>(item));
+    item->RemovePropertyVfx(item);
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
         static_cast<volatile int &>(effect->durationType) = 4;
         effect->SetInteger(0, s_stealthCrustVfxId);
         effect->abilityId = 0x186eb;
-        CGameEffect::SetCreatorFromObjectId(effect, static_cast<CCItem *>(item)->CGameObject_data.Get());
-        static_cast<CCItem *>(item)->AddEffect(effect);
+        CGameEffect::SetCreatorFromObjectId(effect, item->CGameObject_data.Get());
+        item->AddEffect(effect);
     }
 }
 
