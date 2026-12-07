@@ -82,7 +82,7 @@ class CCItem : public CCObject, public CItem
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    void *arg2); // 0x007570F0
     static CCItem *CreateFromTemplate(void *resref,
-                                      ECBase::ECString *tagStruct); // 0x00757EB0
+                                      void *tagStruct); // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(void *item);                             // 0x0069EC40

@@ -206,7 +206,7 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 
 __forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate((void *)&rr, const_cast<ECBase::ECString *>(&empty));
+    return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
 }
 
 using ECBase::ECString;
@@ -1805,12 +1805,12 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(void *resref, ECBase::ECString *tagStruct)
+CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
     {
-        if (tagStruct->size() != 0)
+        if (static_cast<ECBase::ECString *>(tagStruct)->size() != 0)
         {
             int attr;
             CCModule *module = g_clientExoApp->GetModule();
@@ -1818,7 +1818,7 @@ CCItem *CCItem::CreateFromTemplate(void *resref, ECBase::ECString *tagStruct)
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(tagStruct);
+            obj->SetTag(static_cast<ECBase::ECString *>(tagStruct));
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);

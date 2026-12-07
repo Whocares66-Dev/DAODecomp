@@ -169,7 +169,7 @@ bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const E
                 ev->SetInteger(4, flag > 0x7f);
                 ev->SetInteger(5, entryType);
                 ev->SetObject(0, ownerId);
-                obj->RunScriptWithEvent(ev, const_cast<ECBase::ECString *>(&script));
+                obj->RunScriptWithEvent(ev, (void *)&script);
                 int outType;
                 int value;
                 if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)

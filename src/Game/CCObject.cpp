@@ -1899,11 +1899,11 @@ CastRecord *AttackRecordList::GetCastRecord()
 }
 
 // FUNCTION: 0x00697310
-void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script)
+void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, void *script)
 {
     CScriptEvent *prev = currentScriptEvent;
     currentScriptEvent = scriptEvent;
-    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1,
+    g_pVirtualMachine->RunScript((ECBase::ECString *)(script), CGameObject_data.Get(), 1,
                                  scriptEvent->type);
     currentScriptEvent = prev;
 }
