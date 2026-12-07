@@ -897,7 +897,7 @@ ProtoUpnpRef *ProtoUpnpCreate()
         return 0;
     }
     ProtoHttpControl(p->http, 0x7370616d, 0, 0, 0);
-    *(int *)&p->multicastAddr.sin_addr = 0;
+    p->multicastAddr.sin_addr.s_addr = 0;
     ((unsigned char *)&p->multicastAddr.sin_addr)[2] = 0xff;
     ((unsigned char *)&p->multicastAddr.sin_addr)[1] = 0xff;
     p->multicastAddr.sin_port = 0;
