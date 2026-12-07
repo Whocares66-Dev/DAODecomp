@@ -2531,7 +2531,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x00413550
 void *SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup>::Set(T *input)
+    SmartData::NamedMemberLookup>::Set(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > *input)
 {
     const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &members =
         *input;
