@@ -475,7 +475,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
+            unsigned int id = cm->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
@@ -521,7 +521,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
+            unsigned int id = cm->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
@@ -572,7 +572,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         if (online->contentManager != 0)
         {
-            id = ((GUIContentManager *)online->contentManager)->ContentIdAt(message.contentIndex);
+            id = online->contentManager->ContentIdAt(message.contentIndex);
         }
     }
     int choice = message.dialogChoice;
@@ -605,7 +605,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GoToRedeemCodeMessage &messag
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-        GUIContentManager *cm = (GUIContentManager *)online->contentManager;
+        ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
             cm->OpenRedeemCodePage();

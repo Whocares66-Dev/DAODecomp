@@ -235,7 +235,7 @@ void ContentManager::SetWalletBalance(int value)
 }
 
 // FUNCTION: 0x004A9570
-bool GUI::GUIContentManager::OpenRedeemCodePage()
+bool ContentManager::OpenRedeemCodePage()
 {
     ECBase::ECString url(*LocString(0x5b996).GetText());
     ECBase::ECString token(L"");
@@ -520,10 +520,10 @@ void *SmartData::IAttribute::FindMember(unsigned int token)
 }
 
 // FUNCTION: 0x004AAA40
-unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
+unsigned ContentManager::ContentIdAt(unsigned index)
 {
     unsigned result = 0;
-    ContentArray *a = reinterpret_cast<ContentManager *>(this)->field_0x88.GetValueAddress();
+    ContentArray *a = field_0x88.GetValueAddress();
     if (index < a->InlineSize())
     {
         if (index < a->InlineSize())

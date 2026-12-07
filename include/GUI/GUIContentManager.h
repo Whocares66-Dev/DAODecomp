@@ -37,12 +37,10 @@ class GUIContentManager : public GUI::GUIScene
     virtual void OnShow();                       // override slot 5, 0x00722AC0
     virtual void Close();                        // override slot 6, 0x0072DB00
     virtual void RefreshData();                  // override slot 20 of the table at +28, 0x00723590
-    unsigned ContentIdAt(unsigned index);        // 0x004AAA40
     GUIContentManager();                         // 0x007243C0
     GUIContentManager(const GUIContentManager &other) : GUIScene(other)
     {
     } // inline only: expanded in Clone
-    bool OpenRedeemCodePage(); // 0x004A9570
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
