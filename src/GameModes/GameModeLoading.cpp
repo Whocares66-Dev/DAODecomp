@@ -1414,9 +1414,9 @@ inline EC::ITimer *GetGameClock(EclipseGame *g)
     return g->timerB4;
 }
 
-inline bool SetCurrentTreeStr(ModuleResourceManager *m, const ECBase::ECString &s)
+inline bool SetCurrentTreeStr(ModuleResourceManager *m, ECBase::ECString *s)
 {
-    return m->SetCurrentTree(&s);
+    return m->SetCurrentTree(s);
 }
 
 inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
@@ -2083,7 +2083,7 @@ void GameModeLoading::UpdateAreaListSwap()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            SetCurrentTreeStr(m, LoadingTreeName(arrivalPoint.areaTag.c_str()));
+            SetCurrentTreeStr(m, &LoadingTreeName(arrivalPoint.areaTag.c_str()));
             loadingState->SetListSwapStep(ListSwapUpdateResourceTree);
         }
         else
