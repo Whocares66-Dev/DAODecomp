@@ -1,4 +1,4 @@
-// MorphBuilderXML.cpp: the original translation unit 0x00587D50..0x00589C6F (tools/tu_map.py),
+// MorphBuilderXML.cpp: the original translation unit 0x00587D50..0x00589CAF (tools/tu_map.py),
 // functions in exe order (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
@@ -1052,4 +1052,17 @@ void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
     {
         morph->name = morph->name.Left(pos);
     }
+}
+
+// FUNCTION: 0x00589C70
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
+{
+    morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
+}
+
+// FUNCTION: 0x00589C90
+void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
+{
+    typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
+    morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
 }

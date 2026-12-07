@@ -457,6 +457,18 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     view->SetViewport(p);
 }
 
+namespace Messages
+{
+namespace Private
+{
+// FUNCTION: 0x00511350
+bool MessageHandler::Handle_ScaleformManagerReceiver(void *receiver, void *message)
+{
+    return scaleformHandlerFn(receiver, message);
+}
+} // namespace Private
+} // namespace Messages
+
 // From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0
 GFile *EclipseGFxFileOpener::OpenFile(const char *file)

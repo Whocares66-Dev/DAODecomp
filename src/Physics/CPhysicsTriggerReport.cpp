@@ -1,10 +1,9 @@
-// The original translation unit of the object 0x007E96B0..0x007E9860 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007E96B0..0x007E9840 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
 #include "CPhysicsTriggerReport.h"
 #include "CCPlaceable.h"
-#include "VisualEffectParams.h"
 #include "CClientExoApp.h"
 
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
@@ -121,15 +120,5 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
             return;
         unsigned int id = ((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get();
         pl->RaisePlaceableCollisionEvent(id);
-    }
-}
-
-// FUNCTION: 0x007E9840
-void VisualEffectParams::ReleaseTint()
-{
-    if (tint)
-    {
-        operator delete(tint);
-        tint = 0;
     }
 }

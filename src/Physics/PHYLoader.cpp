@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00589C70..0x0058C080 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00589CB0..0x0058C080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
@@ -134,23 +134,6 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 #include <xmmintrin.h>
 
 typedef std::wstring WideString;
-
-// From
-// src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
-// FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
-{
-    morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
-}
-
-// From
-// src/Rendering/0x00589C90_GraphicsStructures_MorphNodeXMLBuilder_ReadAttributes.cpp
-// FUNCTION: 0x00589C90
-void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
-{
-    typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
-    morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
-}
 
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 

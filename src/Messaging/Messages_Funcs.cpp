@@ -1,5 +1,6 @@
 #include "PCH/GUIPCH.h"
 #include <istream>
+#include "Endian.h"
 
 namespace Messages
 {
@@ -20,7 +21,25 @@ void *StreamReadInt4(std::wistream *stream, int *values)
     *stream >> values[3];
     return stream;
 }
+} // namespace Messages
 
+// FUNCTION: 0x004EDD00
+void Endian::SwapColorArray(void *p, int count)
+{
+    if ((unsigned)count > 0)
+    {
+        Endian *e = (Endian *)p;
+        do
+        {
+            e->SwapVector4();
+            e = (Endian *)((char *)e + 0x10);
+            count = count - 1;
+        } while (count != 0);
+    }
+}
+
+namespace Messages
+{
 // FUNCTION: 0x004EDD30
 void *StreamReadFloat4(std::wistream *stream, float *value)
 {

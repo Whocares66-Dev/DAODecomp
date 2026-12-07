@@ -739,6 +739,14 @@ void Gff4::FlatRef::SetFloat4Field(void *field, const float *src)
     }
 }
 
+// FUNCTION: 0x00597B00
+void Physics::ClothMeshPrototype::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0;
+    *extra = 0;
+    *size += 0x38;
+}
+
 // FUNCTION: 0x00597B20
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,
                                                                              std::vector<unsigned int> *vertexMasses,

@@ -12,6 +12,8 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "RimLoadedMessage.h"
+#include "RimUnloadedMessage.h"
 #include "CClientOptions.h"
 
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
@@ -50,6 +52,40 @@ void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTable::TlkEntry
 template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int index);
 
 typedef std::vector<CTlkTable::TlkEntry> TlkEntries;
+
+// FUNCTION: 0x004E4230
+void *RimLoadedMessage::GetType()
+{
+    if ((RimLoadedMessage::GetType::s_guard & 1) == 0)
+    {
+        RimLoadedMessage::GetType::s_guard = RimLoadedMessage::GetType::s_guard | 1;
+        {
+            if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+            {
+                Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+                Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+            }
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x004E4270
+void *RimUnloadedMessage::GetType()
+{
+    if ((RimUnloadedMessage::GetType::s_guard & 1) == 0)
+    {
+        RimUnloadedMessage::GetType::s_guard = RimUnloadedMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
 
 // FUNCTION: 0x004E4300
 inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)

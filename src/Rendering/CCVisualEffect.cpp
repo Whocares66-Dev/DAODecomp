@@ -1,7 +1,4 @@
-// The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// The original translation unit of the object 0x007E9860..0x007EAE20 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007E9840..0x007EAE20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
@@ -63,6 +60,16 @@ __forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
 }
 
 } // namespace
+
+// FUNCTION: 0x007E9840
+void VisualEffectParams::ReleaseTint()
+{
+    if (tint)
+    {
+        operator delete(tint);
+        tint = 0;
+    }
+}
 
 // FUNCTION: 0x007E9860
 CCVisualEffect::CCVisualEffect(unsigned int ownerId) : CCObject(0x12, ownerId), owner(ownerId), crustTarget(-1)

@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007B1740..0x007C1550 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007B1650..0x007C1550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -86,6 +86,9 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "Gff4/TemplateView.h"
 #include "CharGen.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Messages/DataStream.h"
+#include <windows.h>
 
 extern "C" void _ReadBarrier();
 
@@ -117,6 +120,12 @@ ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 
 Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
     Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
+
+Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
+unsigned int EquipmentChangedMessage::GetType::s_guard;
+
+Messages::ClassInfo SetCameraPresetMessage::s_classInfo = {-1, 0};
+unsigned int SetCameraPresetMessage::GetType::s_guard;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -821,6 +830,55 @@ template <> inline UpdatePortraitHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GUI::GUIPaperdoll::HandleMessage_UpdatePortraitMessage);
 }
 
+// FUNCTION: 0x007B1650 GUI::GUIPaperdoll::Command::~Command
+void ForceCommandDestructor(GUI::GUIPaperdoll::Command *c)
+{
+    c->GUI::GUIPaperdoll::Command::~Command();
+}
+
+// FUNCTION: 0x007B1680
+void GUI::GUIPaperdoll::CommandCreateCreature::Finish()
+{
+    if (busy)
+    {
+        AnimBase *a = pendingCreature->GetAnimation();
+        if (a->HasAnyLodSlot())
+        {
+            do
+            {
+                Sleep(10);
+                g_lodManager.Update(0.0f);
+                a = pendingCreature->GetAnimation();
+            } while (a->HasAnyLodSlot());
+        }
+        Execute();
+        busy = false;
+    }
+}
+
+// FUNCTION: 0x007B16F0
+void GUI::GUIPaperdoll::CommandCreateMorph::Finish()
+{
+    if (busy != 0)
+    {
+        owner->done.Wait(0xffffffff);
+        Execute();
+        busy = 0;
+    }
+}
+
+// FUNCTION: 0x007B1720
+void GUI::GUIPaperdoll::RefreshTokens()
+{
+    tokenObserver.Refresh();
+}
+
+// FUNCTION: 0x007B1730
+GraphicsStructures::GraphicsStructuresManager *GetGraphicsStructures()
+{
+    return GraphicsStructures::GetManager();
+}
+
 // FUNCTION: 0x007B1740
 void CharGen::PreloadRims()
 {
@@ -861,11 +919,92 @@ void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
     return out;
 }
 
+// FUNCTION: 0x007B1970
+void *SetCameraPresetMessage::Create()
+{
+    return new SetCameraPresetMessage();
+}
+
 // FUNCTION: 0x007B19F0 GUI::HeadPreset::MaterialValue::MaterialValue
 // FUNCTION: 0x007B1A60 GUI::HeadPreset::MaterialVector::MaterialVector
 // FUNCTION: 0x007B1AE0 GUI::HeadPreset::Texture::Texture
 
 // FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+
+// FUNCTION: 0x007B1E10
+void *EquipmentChangedMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x007B1E40
+void *EquipmentChangedMessage::Clone()
+{
+    return new EquipmentChangedMessage(*this);
+}
+
+// FUNCTION: 0x007B1EB0
+void EquipmentChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x007B1ED0
+void *EquipmentChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"EquipmentChangedMessage");
+    return &s_name;
+}
+
+// FUNCTION: 0x007B1F40
+void *SetCameraPresetMessage::GetType()
+{
+    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
+    {
+        SetCameraPresetMessage::GetType::s_guard = SetCameraPresetMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x007B1F70
+void *SetCameraPresetMessage::Clone()
+{
+    return new SetCameraPresetMessage(*this);
+}
+
+typedef struct SetCameraPresetMessage::GetType GetTypeGuard;
+// FUNCTION: 0x007B1FE0
+void SetCameraPresetMessage::InitType()
+{
+    if ((GetTypeGuard::s_guard & 1) == 0)
+    {
+        GetTypeGuard::s_guard = GetTypeGuard::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x007B2000
+void *SetCameraPresetMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetCameraPresetMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void SetCameraPresetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&cameraPreset);
+}
 
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp

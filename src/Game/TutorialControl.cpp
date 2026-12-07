@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00692E00..0x00694210 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00692DF0..0x00694210 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -16,6 +16,7 @@
 #include "MessageRegistry.h"
 #include "ConsumeTutorialMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/MessageReceiver.h"
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
 
@@ -57,6 +58,12 @@ typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, Consume
 template <> inline TutorialHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&TutorialControl::HandleMessage_ConsumeTutorialMessage);
+}
+
+// FUNCTION: 0x00692DF0
+void Messages::MessageReceiver::CallInitMessageReceiver()
+{
+    RegisterClass();
 }
 
 // FUNCTION: 0x00692E00

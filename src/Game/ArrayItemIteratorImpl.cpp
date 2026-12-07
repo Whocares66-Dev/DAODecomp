@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00764200..0x00764550 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00764200..0x00764500 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
@@ -7,7 +7,6 @@
 #include "ItemIteratorImpl.h"
 #include "MapItemIteratorImpl.h"
 #include "SmartData/Attribute.h"
-#include "Math/Vector3.h"
 
 namespace
 {
@@ -145,19 +144,6 @@ ArrayItemIteratorImpl::ArrayItemIteratorImpl(void *itemArray)
     : items(*static_cast<ECBase::ECDynArray<CCItem *> *>(itemArray))
 {
     index = 0;
-}
-
-// From src/Core/0x00764500_Vector3_NotEquals3.cpp
-// FUNCTION: 0x00764500
-bool Vector3::NotEquals3(void *other)
-{
-    Vector3 *o = (Vector3 *)other;
-    int eq;
-    if (x == o->x && y == o->y && z == o->z)
-        eq = 1;
-    else
-        eq = 0;
-    return !(unsigned char)eq;
 }
 
 // folded in the exe with Stub::GetByte_0x10 (0x004FE920)

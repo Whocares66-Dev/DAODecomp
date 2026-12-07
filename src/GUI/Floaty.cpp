@@ -17,6 +17,7 @@
 #include "World.h"
 
 #include "OffscreenIndicatorFloaty.h"
+#include "Math/Vector3.h"
 
 // The executable calls the VC8 string constructor and destructor out of line.
 // Declare specializations only; their implementations belong to the library.
@@ -87,6 +88,18 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 
 // Non-GUI COMDAT stray (GOG copy lives in src/Rendering/ObjectNodeLight.cpp):
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
+
+// FUNCTION: 0x00764500
+bool Vector3::NotEquals3(void *other)
+{
+    Vector3 *o = (Vector3 *)other;
+    int eq;
+    if (x == o->x && y == o->y && z == o->z)
+        eq = 1;
+    else
+        eq = 0;
+    return !(unsigned char)eq;
+}
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
