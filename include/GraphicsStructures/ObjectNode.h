@@ -139,14 +139,14 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float *, const float *, int);
-    virtual ECBase::ECDynArray<Math::Float4> *GetOrCreateVector4ArrayParameter(
+    virtual ECBase::ECDynArray<Math::VectorUA4f> *GetOrCreateVector4ArrayParameter(
         const ECBase::ECString &name); // 0x0055F080
-    virtual void *SetVector4ArrayParameter(void *name,
-                                           void *values); // 0x0055DCB0
+    virtual ECBase::ECDynArray<Math::VectorUA4f> *SetVector4ArrayParameter(
+        const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *values); // 0x0055DCB0
     virtual void GetMemoryFootprint(int *, int *);
     void ReleaseDrawBatch();
     void SetPhysicsActor(void *);
-    void *GetDrawBatch();
+    Graphics::Batch *GetDrawBatch();
     void UpdateUmbraObjectBounds(void **);
     void *GetChild(unsigned);
     int GetChildCount();

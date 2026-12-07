@@ -533,7 +533,7 @@ class ShaderParamValue
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090
-ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
+ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(const ECBase::ECString *name)
 {
     if (!material)
         return 0;
@@ -703,10 +703,10 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         TextureParameterIterator it;
         for (BeginTextureParameters(m, it); it.valid; NextTextureParameter(m, it))
         {
-            void *name = names->GetName(TextureParameterKey(m, it));
+            ECBase::ECString *name = names->GetName(TextureParameterKey(m, it));
             if (!remove && TextureParameterValue(m, it).target)
                 instance->SetTextureParameter(
-                    *static_cast<const ECBase::ECString *>(name),
+                    *name,
                     TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
             else
                 instance->RemoveTextureParameter(name);
@@ -717,7 +717,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
@@ -730,11 +730,11 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         Map<unsigned, Math::Float4>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4Parameter(name);
             else
-                instance->SetParameter(name, const_cast<Math::Float4 *>(&m.Value(it)), false);
+                instance->SetParameter(*name, *reinterpret_cast<const Math::VectorUA4f *>(&m.Value(it)), false);
         }
     }
     {
@@ -742,7 +742,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         Map<unsigned, float>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveFloatParameter(name);
             else
@@ -754,11 +754,11 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         Map<unsigned, void *>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveMatrixParameter(name);
             else
-                instance->SetMatrixParameter(name, m.Value(it), false);
+                instance->SetMatrixParameter(name, static_cast<const float *>(m.Value(it)), false);
         }
     }
 }

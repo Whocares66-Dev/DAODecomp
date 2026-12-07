@@ -31,7 +31,7 @@ ECBase::ECString s_defaultFontFace(L"Arial");
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
 // FUNCTION: 0x0053C380
-void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
+void GraphicsStructures::Font::CreateMaterialInstance(const ECBase::ECString *materialName)
 {
     if (material != 0)
     {
@@ -114,7 +114,7 @@ struct FontBuilderStorage
 
 // From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
 // FUNCTION: 0x0053C4D0
-void GraphicsStructures::Font::Flush(void *context)
+void GraphicsStructures::Font::Flush(Renderer::RenderContext *context)
 {
     glyphBatch->UnlockVertexBuffer();
     if (glyphBatch->GetVertexCount() != 0)

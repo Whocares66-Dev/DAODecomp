@@ -45,7 +45,7 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
 
             if (f8 != -1)
             {
-                void *material;
+                Graphics::MaterialSemantic *material;
                 union {
                     unsigned __int64 value;
                     struct

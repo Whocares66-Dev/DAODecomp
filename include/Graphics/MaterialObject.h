@@ -11,6 +11,7 @@
 #include "Multithreading/SynchSafePointerList.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
+#include "Math/Matrix4x4f.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
@@ -28,6 +29,7 @@ namespace Graphics
 {
 class Material;
 class MaterialArtParameter;
+class MaterialSemantic;
 class MaterialParam;
 // ResolveParameters creates requests with the MaterialParam factories.
 typedef MaterialParam ParameterRequest;
@@ -50,31 +52,31 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
                            const ECBase::ECString &resource_name); // 0x00500DF0
     void SetOverride(const ECBase::ECString &name);                // 0x004FE930
     void SetMaterial(const ECBase::ECString &name);                // 0x00501540
-    void SetSemantic(void *semantic);                              // 0x004FE940
+    void SetSemantic(MaterialSemantic *semantic);                              // 0x004FE940
     unsigned int GetSemantic();                                    // 0x0042F940 (the folded getter of +0x74;
                                 // MaterialObjectInstance::SetMaterialObject 0x004F4A41)
     bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
-    float *FindFloatParameter(void *name);     // 0x004FF250
-    void *FindVector4Parameter(void *name);    // 0x004FF2C0
-    bool HasVector4Parameter(void *name);      // 0x004FF370
-    bool HasVector4ArrayParameter(void *name); // 0x004FF3B0
-    bool HasFloatParameter(void *name);        // 0x004FF3F0
-    bool HasMatrixParameter(void *name);       // 0x004FF430
-    ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(void *name); // 0x004FF730
-    void SetFloatParameter(void *name, float value);                             // 0x00500FD0
-    void SetSoundTypeParameter(void *name, unsigned int value);                  // 0x00501010
-    void SetMatrixParameter(void *name, void *matrix);                           // 0x00501050
-    void SetVector4Parameter(void *name,
+    float *FindFloatParameter(const ECBase::ECString *name);     // 0x004FF250
+    void *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
+    bool HasVector4Parameter(const ECBase::ECString *name);      // 0x004FF370
+    bool HasVector4ArrayParameter(const ECBase::ECString *name); // 0x004FF3B0
+    bool HasFloatParameter(const ECBase::ECString *name);        // 0x004FF3F0
+    bool HasMatrixParameter(const ECBase::ECString *name);       // 0x004FF430
+    ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(const ECBase::ECString *name); // 0x004FF730
+    void SetFloatParameter(const ECBase::ECString *name, float value);                             // 0x00500FD0
+    void SetSoundTypeParameter(const ECBase::ECString *name, unsigned int value);                  // 0x00501010
+    void SetMatrixParameter(const ECBase::ECString *name, const float *matrix);                           // 0x00501050
+    void SetVector4Parameter(const ECBase::ECString *name,
                              const Math::Float4 &vector);                                               // 0x005015D0
-    bool HasTextureParameter(void *name);                                                               // 0x004FF330
+    bool HasTextureParameter(const ECBase::ECString *name);                                                               // 0x004FF330
     const Multithreading::SynchSafePointer<Texture> &GetTextureParameter(const ECBase::ECString *name); // 0x004FF220
     void SetTextureParameter(const ECBase::ECString *name,
                              const Multithreading::SynchSafePointer<Texture> &texture); // 0x00502800
-    void SetTextureParameterByName(void *name, void *resourceName);                     // 0x00502840
+    void SetTextureParameterByName(const ECBase::ECString *name, ECBase::ECString *resourceName);                     // 0x00502840
     bool ApplyParamDefaults(ECBase::ECDynArray<MaterialArtParameter *> &params);        // 0x005028C0
     bool ApplyMaterialDefaults();                                                       // 0x00502BB0
-    void SetVector4ArrayParameter(void *name, void *array);                             // 0x00502770
+    void SetVector4ArrayParameter(const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array);                             // 0x00502770
     void ProvideParameter(ParameterRequest *request,
                           void *passBlock); // 0x004FF7A0
                                             // (MaterialObjectInstance::ApplyPassParameters

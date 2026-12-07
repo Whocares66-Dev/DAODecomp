@@ -47,7 +47,7 @@ class IRenderableNode
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)
     virtual int GetKind() = 0;                // 0x1C
     virtual unsigned char slot08();           // 0x20, base: ReturnFalse
-    virtual bool SetTintColor(void *color);   // 0x24
+    virtual bool SetTintColor(Math::VectorUA4f *color);   // 0x24
     virtual void SetClearColor(void *)
     {
     } // slot 0x28, NoOp_4 in the base
@@ -62,7 +62,7 @@ class IRenderableNode
     virtual bool slot0F();                                     // 0x3C, ReturnFalse
     virtual void UpdateBonePalette();                          // 0x40
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);         // 0x44, NoOp_12
-    virtual bool SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix); // 0x48
+    virtual bool SetMatrixParameter(ECBase::ECString *name, const float *matrix); // 0x48
     virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array);                // 0x00559F20 (slot 0x4C)
     virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x00559EF0 (slot 0x50)
     virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value);  // 0x00559F50 (slot 0x54)

@@ -396,7 +396,7 @@ void AnimBaseWield::SetTintColor(const Vector3 *color, bool skipCompare)
                 Graphics::IBaseObject *model = (*p)->currentModel;
                 if (model != 0)
                 {
-                    model->SetTintColor((void *)color);
+                    model->SetTintColor(color);
                 }
             }
             ++p;

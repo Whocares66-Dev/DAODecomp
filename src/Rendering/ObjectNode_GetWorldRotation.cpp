@@ -306,7 +306,8 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
 }
 
 // FUNCTION: 0x0055DCB0
-void *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(void *name, void *values)
+ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(
+    const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
     if (materialInstance == 0)
     {
@@ -317,7 +318,7 @@ void *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(void *name, void 
 }
 
 // FUNCTION: 0x0055DCF0
-void *GraphicsStructures::ObjectNode::GetDrawBatch()
+Graphics::Batch *GraphicsStructures::ObjectNode::GetDrawBatch()
 {
     if (drawBatch != 0)
     {
@@ -943,19 +944,20 @@ void GraphicsStructures::ObjectNode::AddChild(ObjectNode *child)
 }
 
 // FUNCTION: 0x0055F080
-ECBase::ECDynArray<Math::Float4> *GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(
+ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(
     const ECBase::ECString &name)
 {
     if (!materialInstance)
         return 0;
 
-    if (!materialInstance->GetVector4ArrayParameter((void *)&name))
+    if (!materialInstance->GetVector4ArrayParameter(&name))
     {
         ECBase::ECDynArray<Math::Float4> values(0);
         values.push_back(*Math::Float4::Zero());
-        materialInstance->SetVector4ArrayParameter((void *)&name, &values, false);
+        materialInstance->SetVector4ArrayParameter(&name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values),
+                                                   false);
     }
-    return static_cast<ECBase::ECDynArray<Math::Float4> *>(materialInstance->GetVector4ArrayParameter((void *)&name));
+    return materialInstance->GetVector4ArrayParameter(&name);
 }
 
 template <>

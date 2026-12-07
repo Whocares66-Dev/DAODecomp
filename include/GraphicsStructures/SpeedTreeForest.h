@@ -60,11 +60,11 @@ class SpeedTreeForest : public Graphics::IRenderableNode
                                                               // AddInstance calls it on this)
     bool Cull(Renderer::ICuller *culler);                     // 0x00536200
     void DeleteAllInstances();                                // 0x00535E60
-    void DrawBillboards(void *context, bool perFrame);        // 0x00532A50
-    void DrawModelGroup(void *context, ModelGroup *group,
+    void DrawBillboards(Renderer::RenderContext *context, bool perFrame);        // 0x00532A50
+    void DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group,
                         int kind);                            // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes
                                                               // this in ecx, the body does not read it)
-    void DrawModels(void *context);                           // 0x005333D0
+    void DrawModels(Renderer::RenderContext *context);                           // 0x005333D0
     void FillStaticBillboards(void *vertices, void *indices); // 0x00532C70
     ModelGroup *GetModelGroup(SpeedTreeModel *model);         // 0x00535ED0
     ModelGroup *GetModelGroupAt(unsigned index);              // 0x005320D0
@@ -73,7 +73,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     bool HasNoInstances();                                    // 0x005328A0
     void SetStaticBillboards(bool enable);                    // 0x00533080
     void BuildBillboards(bool all);                           // 0x00534230
-    bool TryDrawStaticBillboards(void *context);              // 0x00533360
+    bool TryDrawStaticBillboards(Renderer::RenderContext *context);              // 0x00533360
     void UpdateCameraMoved();                                 // 0x0052E520
     void UpdateLightProbe();                                  // 0x00531FA0
     void UpdateGroupLods(ModelGroup *group);                  // 0x00536010

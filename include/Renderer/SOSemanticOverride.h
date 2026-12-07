@@ -16,7 +16,7 @@ class SOSemanticOverride : public ISubmissionOperation
     virtual void ExecuteOnObject(void *object);
     virtual int Get();
     int semanticSlot;
-    int overrideMaterial;
+    Graphics::MaterialSemantic *overrideMaterial;
     int semanticId;
 };
 } // namespace Renderer

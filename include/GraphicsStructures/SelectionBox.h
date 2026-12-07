@@ -8,6 +8,7 @@
 namespace Graphics
 {
 class MaterialObjectInstance;
+class Batch;
 }
 namespace GraphicsStructures
 {
@@ -40,7 +41,7 @@ class SelectionBox : public IGameRenderOperation
     SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
     SelectionBoxVertex vertices[5]; // +0x8
     Graphics::MaterialObjectInstance *materialInstance; // +0x6C
-    void *drawBatch;                // +0x70
+    Graphics::Batch *drawBatch;                // +0x70
     void *vertexBuffer;             // +0x74
     bool visible;                   // +0x78
     char pad_0079[0x3];             // +0x79 to the end, unproven

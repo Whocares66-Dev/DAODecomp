@@ -57,13 +57,13 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual Renderer::LightState *GetLightState();        // 0x005B2470
     // IObjectNodeTerrain's own slots (unnamed there): bodies take the interface
     // pointer as "this".
-    virtual bool SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix); // 0x005B1F20
+    virtual bool SetMatrixParameter(ECBase::ECString *name, const float *matrix); // 0x005B1F20
     virtual void *LockVertexBuffer(unsigned int flags);        // 0x005B2050
     virtual void *LockIndexBuffer(unsigned int flags);         // 0x005B2090
     virtual void UnlockVertexBuffer();                         // 0x005B20D0
     virtual void UnlockIndexBuffer();                          // 0x005B2100
     virtual void SetTransform(void *sphere);                   // 0x005B2130
-    virtual void SetMaskTexture(void *name,
+    virtual void SetMaskTexture(const ECBase::ECString *name,
                                 Multithreading::SynchSafePointer<Graphics::Texture> texture); // 0x005B2690
     // The interface's overrides (the table at +0x180; "this" there is the
     // interface): Render 0x005B2010, GetLightState 0x005B2470, SetFloatParameter
@@ -74,8 +74,8 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     // UnlockIndexBuffer 0x005B2100, SetTransform 0x005B2130, CreateMaskTextures
     // 0x005B24A0, SetMaskTexture 0x005B2690, LockMaskTextures 0x005B2CC0,
     // UnlockMaskTextures 0x005B2E40, GetRoomId 0x00564950.
-    virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA,
-                                    void *nameA2); // 0x005B24A0
+    virtual bool CreateMaskTextures(int width, int height, const ECBase::ECString *nameV, const ECBase::ECString *nameA,
+                                    const ECBase::ECString *nameA2); // 0x005B24A0
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
                             void *vertexDeclaration, int indexSize,
                             int unread); // slot 35, 0x005B2860

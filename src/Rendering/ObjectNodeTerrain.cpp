@@ -66,7 +66,7 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(ECBase::
     Graphics::MaterialObjectInstance *inst = materialInstance;
     if (inst == 0)
         return false;
-    inst->SetParameter(name, value, 0);
+    inst->SetParameter(*name, *value, false);
     return true;
 }
 
@@ -81,7 +81,7 @@ bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECS
 }
 
 // FUNCTION: 0x005B1F20
-bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix)
+bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(ECBase::ECString *name, const float *matrix)
 {
     Graphics::MaterialObjectInstance *inst = this->materialInstance;
     if (inst == 0)
@@ -334,7 +334,7 @@ bool Graphics::IRenderableNode::RemoveTextureParameter(ECBase::ECString *)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool Graphics::IRenderableNode::SetTintColor(void *)
+bool Graphics::IRenderableNode::SetTintColor(Math::VectorUA4f *)
 {
     return 0;
 }
@@ -358,7 +358,7 @@ unsigned char Graphics::IRenderableNode::SetFloatParameter(ECBase::ECString *, f
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool Graphics::IRenderableNode::SetMatrixParameter(ECBase::ECString *, Math::Matrix4x4f *)
+bool Graphics::IRenderableNode::SetMatrixParameter(ECBase::ECString *, const float *)
 {
     return 0;
 }
@@ -428,8 +428,9 @@ Renderer::LightState *GraphicsStructures::ObjectNodeTerrain::GetLightState()
 #pragma inline_depth(0)
 
 // FUNCTION: 0x005B24A0
-bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, void *nameV, void *nameA,
-                                                               void *nameA2)
+bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, const ECBase::ECString *nameV,
+                                                               const ECBase::ECString *nameA,
+                                                               const ECBase::ECString *nameA2)
 {
     ObjectNodeTerrain *terrain = this;
     if (terrain->materialInstance != 0)
@@ -449,9 +450,9 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
         terrain->materialInstance->SetTextureParameterFromHandle(nameV, &hV);
         terrain->materialInstance->SetTextureParameterFromHandle(nameA, &hA);
         terrain->materialInstance->SetTextureParameterFromHandle(nameA2, &hA2);
-        terrain->maskNameV = *(const ECBase::ECString *)nameV;
-        terrain->maskNameA = *(const ECBase::ECString *)nameA;
-        terrain->maskNameA2 = *(const ECBase::ECString *)nameA2;
+        terrain->maskNameV = *nameV;
+        terrain->maskNameA = *nameA;
+        terrain->maskNameA2 = *nameA2;
         return true;
     }
     return false;
@@ -460,7 +461,7 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
 #pragma inline_depth()
 
 // FUNCTION: 0x005B2690
-void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(void *name,
+void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(const ECBase::ECString *name,
                                                            Multithreading::SynchSafePointer<Graphics::Texture> texture)
 {
     if (texture.target != 0)

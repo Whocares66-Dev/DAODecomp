@@ -269,7 +269,7 @@ class Object : public Graphics::IAnimatable,
         const ECBase::ECString *targetNodeName); // slot 66, 0x00542860 (ret 0xC)
     virtual bool AttachEmitterTargetToObjectNode(const ECBase::ECString *emitterNodeName, Object *targetObject,
                                                  ObjectNode *targetNode); // slot 65, 0x00543660 (ret 0xC)
-    virtual void SetTintColor(void *src);                                 // slot 67, 0x00546920
+    virtual void SetTintColor(const Vector3 *src);                                 // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha);                        // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint);                      // slot 69, 0x00546700
     virtual void slot70(int);                                             // slot 70, 0x00455850 (signature not settled)
@@ -367,7 +367,7 @@ class Object : public Graphics::IAnimatable,
                                                              // renderableNodes +0x60; CreateStandardEmitter 0x005609E0
                                                              // passes static_cast<IRenderableNode*>(node))
     void ApplyRemoteMaterial(void *param);                   // 0x00546350
-    void ApplyTintColor(const void *tint);                   // 0x005452C0
+    void ApplyTintColor(Math::VectorUA4f *tint);                   // 0x005452C0
     void ClearAnimationArrays();                             // 0x0054CC40
     void CreateTriggerSubObject(const void *points, const void *triangleCorners, unsigned int pointCount,
                                 unsigned int cornerCount);    // 0x00545FD0 (ret 0x10; stores a new

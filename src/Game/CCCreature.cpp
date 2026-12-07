@@ -2706,11 +2706,10 @@ void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void 
         static_cast<const ECBase::ECString *>(name));
     if (node != 0)
     {
-        void *v = node->GetMaterialInstance()
-                      ->GetVector4Parameter((void *)&s_facialHairColourParamName);
+        Math::VectorUA4f *v = node->GetMaterialInstance()->GetVector4Parameter(&s_facialHairColourParamName);
         if (v != 0)
         {
-            ((Math::VectorUA4f *)v)->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
+            v->Math::VectorUA4f::VectorUA4f(&static_cast<TintBlock *>(block)->Colour(3));
             return;
         }
         node->GetMaterialInstance()
@@ -9433,7 +9432,7 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                                 float *value)
 {
-    mo->SetFloatParameter((void *)&name, value, false);
+    mo->SetFloatParameter(&name, value, false);
 }
 
 // FUNCTION: 0x006B19B0

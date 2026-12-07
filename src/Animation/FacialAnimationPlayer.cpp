@@ -373,16 +373,15 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     {
         if (poseStore != 0)
         {
-            PoseWeights *weights = reinterpret_cast<PoseWeights *>(
-                static_cast<IFaceAnimatableNode *>(poseStore)->GetOrCreateVector4ArrayParameter(poseStoreKey));
+            PoseWeights *weights =
+                static_cast<IFaceAnimatableNode *>(poseStore)->GetOrCreateVector4ArrayParameter(poseStoreKey);
             if (weights != 0)
             {
                 if (weights->size() < 2)
                 {
                     weights->Resize(2, Math::VectorUA4f(Math::Float4::Zero()));
-                    weights = static_cast<PoseWeights *>(
-                        static_cast<IFaceAnimatableNode *>(poseStore)->SetVector4ArrayParameter(&poseStoreKey,
-                                                                                                weights));
+                    weights = static_cast<IFaceAnimatableNode *>(poseStore)->SetVector4ArrayParameter(&poseStoreKey,
+                                                                                                      weights);
                 }
                 if (resetPose)
                 {

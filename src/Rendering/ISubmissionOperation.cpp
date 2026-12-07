@@ -39,7 +39,8 @@ struct SOMaterialSortNodes
     SQObject **last;
 };
 
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 
 } // namespace Renderer
 
@@ -220,9 +221,9 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
         if (cur == -1 || cur != slot)
         {
             this->semanticSlot = slot;
-            this->overrideMaterial = (int)r->FindMaterialById(this->semanticId);
+            this->overrideMaterial = r->FindMaterialById(this->semanticId);
         }
-        void *m = (void *)this->overrideMaterial;
+        Graphics::MaterialSemantic *m = this->overrideMaterial;
         if (m != 0)
         {
             r->SetSemanticOverride(m, 1);

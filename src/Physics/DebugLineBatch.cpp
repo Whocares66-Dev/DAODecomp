@@ -26,7 +26,7 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned count);
 
 static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
 {
-    return m->SelectSemantic((void *)&name);
+    return m->SelectSemantic(&name);
 }
 
 namespace GraphicsStructures

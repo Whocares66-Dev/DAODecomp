@@ -503,7 +503,7 @@ void Console::Console::DrawStrings()
                                                            reinterpret_cast<unsigned int>(str->GetColor()));
         }
     }
-    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
+    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<Renderer::RenderContext *>(unk7C));
 }
 
 // FUNCTION: 0x00841FD0

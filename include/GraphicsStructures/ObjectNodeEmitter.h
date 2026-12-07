@@ -108,7 +108,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     void ResolveAttachPose(Object *parentObject);           // 0x005422D0
     bool BindToPhysicsShapes(void *actor, bool spawnOnSurface,
                              bool useNormalForVelocity);    // 0x005420F0
-    void SubmitSplats(void *drawContext);                   // 0x0053EE60
+    void SubmitSplats(Renderer::RenderContext *drawContext);                   // 0x0053EE60
     void UpdateDistanceFade(float dt);                      // 0x0053F070
     void UpdateMotionFrames(bool resetPrevious);            // 0x00542440
     void UpdateParentTransform();                           // 0x00540300

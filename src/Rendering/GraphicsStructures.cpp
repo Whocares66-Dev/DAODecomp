@@ -239,7 +239,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     ObjectNode *n = node;
     if (n->materialInstance != 0)
     {
-        n->materialInstance->SetFloatParameter((void *)&name, &value, false);
+        n->materialInstance->SetFloatParameter(&name, &value, false);
     }
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
@@ -268,11 +268,11 @@ void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 }
 
 // FUNCTION: 0x00555ED0
-void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value)
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value)
 {
     ObjectNode *n = node;
     if (n->materialInstance != 0)
-        n->materialInstance->SetParameter(name, value, 0);
+        n->materialInstance->SetParameter(*name, *value, false);
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
         SetNodeTreeParameter(n->children[i], name, value);
@@ -287,10 +287,10 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
+    SetNodeTreeParameter(owner->rootNode, &name, value);
 }
 
 // From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
@@ -328,13 +328,13 @@ void __cdecl SetPrimitiveMaterialFlags(bool wireframe, bool flagB)
 }
 
 // FUNCTION: 0x00556170
-void __cdecl SetColor(Graphics::IBaseObject *object, void *color)
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color)
 {
     SetNamedParameter("color", object, color);
 }
 
 // FUNCTION: 0x00556250
-void __cdecl SetNodeTreeMaterial(void *node, void *materialName)
+void __cdecl SetNodeTreeMaterial(void *node, const ECBase::ECString *materialName)
 {
     ObjectNode *n = static_cast<ObjectNode *>(node);
     Graphics::MaterialObjectInstance *mat = n->materialInstance;

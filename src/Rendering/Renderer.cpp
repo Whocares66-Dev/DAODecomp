@@ -80,7 +80,8 @@ void __cdecl SetGraphicsDetailLevel(int level);
 
 namespace Renderer
 {
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();

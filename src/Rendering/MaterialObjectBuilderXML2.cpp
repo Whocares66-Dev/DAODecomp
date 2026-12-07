@@ -296,7 +296,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                     in >> v.y;
                     in >> v.z;
                     in >> v.w;
-                    v0c0.push_back(*(Math::Float4 *)&v);
+                    v0c0.push_back(v);
                 }
                 f25 = 1;
             }

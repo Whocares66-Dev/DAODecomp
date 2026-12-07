@@ -72,7 +72,8 @@ unsigned int GetCurrentThreadId();
 
 namespace Renderer
 {
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 void __cdecl SelectDepthPath();
 
@@ -924,17 +925,17 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     }
     if (objE != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(objE));
+        submitDriver->DestroyBatch(objE);
         objE = 0;
     }
     if (objD != 0)
     {
-        delete static_cast<Graphics::MaterialObjectInstance *>(objD);
+        delete objD;
         objD = 0;
     }
     if (vignetteMesh != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(vignetteMesh));
+        submitDriver->DestroyBatch(vignetteMesh);
         vignetteMesh = 0;
     }
     if (vignetteMaterial != 0)
@@ -1111,7 +1112,7 @@ void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
                                        ->Get(),
                                    0);
 
-    static_cast<Graphics::MaterialObjectInstance *>(objD)->Render(objE, Renderer::GetViewState(), 1);
+    objD->Render(objE, Renderer::GetViewState(), 1);
     renderThreadDriver->SetTexture(0, 0);
 }
 
@@ -1568,7 +1569,7 @@ void Eclipse::IGraphicsInternal::AddOffscreenScene(Graphics::ISceneInstance *val
 void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 {
     if (objE != 0)
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(objE));
+        submitDriver->DestroyBatch(objE);
 
     GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[3];
     elems[2].stream = -1;
@@ -1635,7 +1636,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
 {
     if (vignetteMesh != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(vignetteMesh));
+        submitDriver->DestroyBatch(vignetteMesh);
     }
 
     GraphicsStructures::VertexElement *elements = new GraphicsStructures::VertexElement[3];
@@ -1794,7 +1795,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
         fieldF0 = new Renderer::ScaleformRenderer();
 
         if (objD)
-            delete static_cast<Graphics::MaterialObjectInstance *>(objD);
+            delete objD;
         Graphics::MaterialObjectManager *mom = Graphics::MaterialObjectManager::Get();
         objD = CreateMaterial(mom, L"MixGUI");
 

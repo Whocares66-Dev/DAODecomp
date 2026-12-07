@@ -114,7 +114,8 @@ void SetDetailLevel(int level);
 
 } // namespace ShadowMaps
 
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 

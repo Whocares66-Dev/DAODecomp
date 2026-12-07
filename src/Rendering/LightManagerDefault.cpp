@@ -208,7 +208,8 @@ void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
 class ObjectNodeLightReference;
 
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 

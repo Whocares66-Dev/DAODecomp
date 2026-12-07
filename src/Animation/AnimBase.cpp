@@ -53,10 +53,10 @@ static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self
     return r;
 }
 
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
+static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
+                                          ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
-    node->GetMaterialInstance()
-        ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
+    node->GetMaterialInstance()->SetVector4ArrayParameter(&name, values, false);
 }
 
 extern CRules *g_rules;
@@ -812,7 +812,7 @@ void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
-        model->SetTintColor((void *)color);
+        model->SetTintColor(color);
     }
 }
 
@@ -2278,7 +2278,7 @@ bool AnimBase::SetHeraldryMap(unsigned char index, void *texture)
 static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
                                            float *value)
 {
-    mo->SetFloatParameter((void *)&name, value, false);
+    mo->SetFloatParameter(&name, value, false);
 }
 
 // FUNCTION: 0x00A60E50

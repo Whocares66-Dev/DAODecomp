@@ -104,7 +104,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
 {
     if (physicsCloth != 0)
     {
-        Graphics::Batch *batch = static_cast<Graphics::Batch *>(GetDrawBatch());
+        Graphics::Batch *batch = GetDrawBatch();
         batch->SetElementCount(*static_cast<Physics::MeshFootprint *>(physicsCloth->meshData)->numIndicesPtr);
     }
 }
@@ -216,7 +216,7 @@ void GraphicsStructures::ObjectNodeCloth::FreeVertexDeclaration()
 }
 
 // FUNCTION: 0x00563740
-bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialName)
+bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::ECString *materialName)
 {
     if (materialInstance != 0)
     {
@@ -251,7 +251,7 @@ using namespace Graphics;
 // FUNCTION: 0x00563790
 int ObjectNodeMesh::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -873,7 +873,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeCloth::GetOwnerObject()
 
 int GraphicsStructures::ObjectNodeCloth::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -889,7 +889,7 @@ Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeCloth::GetMateri
 
 int GraphicsStructures::ObjectNodeCloth::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {

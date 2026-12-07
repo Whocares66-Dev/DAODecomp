@@ -26,8 +26,13 @@
 namespace Graphics
 {
 class MaterialObjectInstance;
+class MaterialSemantic;
 class RenderStream;
 } // namespace Graphics
+namespace Renderer
+{
+class RenderContext;
+}
 class CSpeedWind;
 
 namespace GraphicsStructures
@@ -81,7 +86,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     void ReleaseAllGeometry();                                      // 0x0052DD20
     bool SelectKind(int kind);                                      // 0x0052DD60
     void DrawLeafInstance(SpeedTreeInstance *instance,
-                          void *drawArg);      // 0x0052DE10
+                          Renderer::RenderContext *drawArg);      // 0x0052DE10
     void SetInstanceConstants(void *instance); // 0x0052DFA0
     void SetBranchMaterialMaps(void *mapBank); // 0x0052F400
     void SetFrondMaterialMaps(void *mapBank);  // 0x0052F6D0
@@ -89,7 +94,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     void CreateLeafCardLodMeshes(void *buffer,
                                  unsigned int baseOffset);                                            // 0x00530960
     void AppendBillboardTexCoords(SpeedTreeLibrary *library);                                         // 0x00530B70
-    void DrawInstance(void *instance, void *drawArg);                                                 // 0x00530C20
+    void DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg);                                                 // 0x00530C20
     void UpdateShaderConstants();                                                                     // 0x00530DB0
     void *CreateInstance();                                                                           // 0x00532830
     void BuildGeometry(int kind);                                                                     // 0x005339E0
@@ -218,11 +223,11 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // constructor does not run VectorUA4f())
     float windMatrixOffset;                                // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
                                                            // g_fWindMatrixOffset
-    void *field_0xD14;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
-    void *field_0xD18;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
-    void *field_0xD1C;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
-    void *field_0xD20;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
-    void *field_0xD24;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
+    Graphics::MaterialSemantic *field_0xD14;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
+    Graphics::MaterialSemantic *field_0xD18;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
+    Graphics::MaterialSemantic *field_0xD1C;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
+    Graphics::MaterialSemantic *field_0xD20;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
+    Graphics::MaterialSemantic *field_0xD24;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
     Graphics::MaterialObjectInstance *branchMaterial;      // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
     Graphics::MaterialObjectInstance *frondMaterial;       // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
     Graphics::MaterialObjectInstance *leafCardMaterial;    // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]

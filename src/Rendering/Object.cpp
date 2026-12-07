@@ -2204,12 +2204,12 @@ void AnimationController::UpdateVector4Controller(void *p1, unsigned int p2, voi
 
 // From src/Rendering/0x005452C0_GraphicsStructures_Object_ApplyTintColor.cpp
 // FUNCTION: 0x005452C0
-void GraphicsStructures::Object::ApplyTintColor(const void *tint)
+void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
 {
     unsigned count = renderableNodes.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        NodeAt(renderableNodes, i)->SetTintColor(const_cast<void *>(tint));
+        NodeAt(renderableNodes, i)->SetTintColor(tint);
     }
     tintColor.Math::VectorUA4f::VectorUA4f(tint);
 }
@@ -2800,7 +2800,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
                     Graphics::MaterialObjectInstance *material = mesh->materialInstance;
                     if (material != 0)
                     {
-                        material->SetParameter(&name, &tintValue, 1);
+                        material->SetParameter(name, tintValue, true);
                     }
                 }
             }
@@ -2814,7 +2814,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 
 // From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920
-void GraphicsStructures::Object::SetTintColor(void *src)
+void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
     __declspec(align(16)) Vector3 local30;
     Math::Vector4f local20;
@@ -2822,7 +2822,7 @@ void GraphicsStructures::Object::SetTintColor(void *src)
     // 0x004D4E90 is named on VectorUA4f by the address library (one folded body);
     // the frame is 16-aligned and builds no VectorUA4f, so the local is a
     // Vector4f
-    void *tint = reinterpret_cast<Math::VectorUA4f *>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
+    Math::VectorUA4f *tint = reinterpret_cast<Math::VectorUA4f *>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
     ApplyTintColor(tint);
 }
 

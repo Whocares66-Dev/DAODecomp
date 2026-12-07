@@ -15,6 +15,7 @@ namespace Graphics
 {
 class GraphicsDriver;
 class MaterialObjectInstance;
+class Batch;
 } // namespace Graphics
 namespace Renderer
 {
@@ -159,10 +160,10 @@ class IGraphicsInternal : public IGraphics
     char padEE[2];
     Renderer::ScaleformRenderer *fieldF0;               // +0xF0
     DefaultSet<GuiMovieEntry> guiMovies;                // +0xF4
-    void *objD;                                         // +0x104
-    void *objE;                                         // +0x108
+    Graphics::MaterialObjectInstance *objD;                                         // +0x104
+    Graphics::Batch *objE;                                         // +0x108
     Graphics::MaterialObjectInstance *vignetteMaterial; // +0x10C
-    void *vignetteMesh;                                 // +0x110
+    Graphics::Batch *vignetteMesh;                                 // +0x110
     bool gameRenderingFlag;                             // +0x114
     bool f_115;                                         // +0x115
     char pad116[2];

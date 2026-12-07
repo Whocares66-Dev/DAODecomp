@@ -213,10 +213,10 @@ void GUI::GUIMap::CreateMaskResources()
     static_cast<D3DDriver::D3DViewport *>(maskViewport)->Set(0, 0, 256, 256, 0.0f, 1.0f);
     visibilityBrushMaterial =
         Graphics::MaterialObjectManager::Get()->CreateInstance(
-            (void *)&static_cast<const ECBase::ECString &>(L"mapvisbrush"));
+            &static_cast<const ECBase::ECString &>(L"mapvisbrush"));
     fogBrushMaterial =
         Graphics::MaterialObjectManager::Get()->CreateInstance(
-            (void *)&static_cast<const ECBase::ECString &>(L"mapfogbrush"));
+            &static_cast<const ECBase::ECString &>(L"mapfogbrush"));
     holder = TexManager::TextureManager::Get()->CreateRenderTarget(&static_cast<const ECBase::ECString &>(s_maskName),
                                                                    256, 256, 1, 3, 1, 0, 0);
     brushRenderContext = new Renderer::RenderContext();

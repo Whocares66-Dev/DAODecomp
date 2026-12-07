@@ -1592,7 +1592,8 @@ void BlurPartition(void *partition);
 void BindBackbuffer();
 
 } // namespace ShadowMaps
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 
 } // namespace Renderer
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
@@ -1937,7 +1938,7 @@ static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
 
 // From src/Rendering/0x0052DE10_GraphicsStructures_SpeedTreeModel_DrawLeafInstance.cpp
 // FUNCTION: 0x0052DE10
-void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg)
+void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg)
 {
     if (g_inUmbraDepthPass)
     {
@@ -1954,7 +1955,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
     }
     if (level > -1)
     {
-        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
         if (value != 0)
         {
             if (field_0xD50 != 0)
@@ -1978,7 +1979,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
     }
     if (level > -1)
     {
-        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
         if (value != 0)
         {
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
@@ -2894,7 +2895,7 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
             const char *dataBytes = reinterpret_cast<const char *>(billboardGeometry.sdkGeometry.billboardData);
             const float *data = reinterpret_cast<const float *>(dataBytes + inputOffset);
             coords.u0 = data[4];
-            Math::Float4 *begin = billboards->billboardTexCoords.RawFirst();
+            Math::VectorUA4f *begin = billboards->billboardTexCoords.RawFirst();
             coords.v0 = data[5];
             coords.u1 = data[0];
             coords.v1 = data[1];
@@ -2921,15 +2922,15 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 // From
 // src/Rendering/0x00530C20_GraphicsStructures_SpeedTreeModel_DrawInstance.cpp
 // FUNCTION: 0x00530C20
-void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *drawArg)
+void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg)
 {
-    void *drawArg_00 = drawArg;
-    void *pvVar4 = instance;
+    Renderer::RenderContext *drawArg_00 = drawArg;
+    SpeedTreeInstance *pvVar4 = instance;
     if (g_inUmbraDepthPass && g_cutoffFade < 1.0f)
     {
         return;
     }
-    static_cast<Renderer::RenderContext *>(drawArg_00)->speedTreeInstance = static_cast<SpeedTreeInstance *>(pvVar4);
+    drawArg_00->speedTreeInstance = pvVar4;
     if (currentGeometry == 0)
     {
         return;
@@ -2938,7 +2939,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     int kind = selectedKind;
     if (kind == 4 || kind == 8)
     {
-        DrawLeafInstance((SpeedTreeInstance *)instance, drawArg);
+        DrawLeafInstance(instance, drawArg);
         return;
     }
     float alpha = 0.0f;
@@ -2952,8 +2953,8 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     }
     if ((float)level >= 0.0f)
     {
-        void **mesh = static_cast<void **>(GetLodMeshes(geom).GetAt(level));
-        void *meshVal = *mesh;
+        Graphics::Batch **mesh = static_cast<Graphics::Batch **>(GetLodMeshes(geom).GetAt(level));
+        Graphics::Batch *meshVal = *mesh;
         if (meshVal != 0)
         {
             if ((flags & 0x20000000) == 0)
@@ -2962,7 +2963,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
             }
             if (g_inUmbraDepthPass)
             {
-                void *ov = (selectedKind == 1) ? field_0xD20 : field_0xD24;
+                Graphics::MaterialSemantic *ov = (selectedKind == 1) ? field_0xD20 : field_0xD24;
                 if (ov == 0)
                 {
                     return;
@@ -3749,7 +3750,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00532A50
-__declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool perFrame)
+__declspec(noinline) void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perFrame)
 {
     if (g_captureMovie)
     {
@@ -3843,7 +3844,7 @@ namespace GraphicsStructures
 using namespace Graphics;
 
 // FUNCTION: 0x00533360
-bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
+bool SpeedTreeForest::TryDrawStaticBillboards(Renderer::RenderContext *context)
 {
     if (g_captureMovie != 0 || this->drawDisabled != 0)
         return false;
@@ -3859,7 +3860,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
 }
 
 // FUNCTION: 0x005333D0
-void SpeedTreeForest::DrawModels(void *context)
+void SpeedTreeForest::DrawModels(Renderer::RenderContext *context)
 {
     UpdateLightProbe();
     if (!(g_cutoffFade < 1.0f && isPlainForest == 0))
@@ -3993,7 +3994,7 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 // From
 // src/Rendering/0x00533140_GraphicsStructures_SpeedTreeForest_DrawModelGroup.cpp
 // FUNCTION: 0x00533140
-void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void *context, ModelGroup *group, int kind)
+void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group, int kind)
 {
     if (group != 0 && static_cast<SpeedTreeModel *>(group->model)->IsEnabled())
     {
@@ -4415,9 +4416,9 @@ void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeomet
     }
 }
 
-static __forceinline void *ParameterName(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString *ParameterName(const ECBase::ECString &name)
 {
-    return const_cast<ECBase::ECString *>(&name);
+    return &name;
 }
 
 // FUNCTION: 0x00534230
@@ -4496,7 +4497,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
     billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_v360TexCoords"), &model->library->billboardTexCoords,
                                                 true);
-    void *irradiance = &modelGroups[0]->model->irradianceParams;
+    ECBase::ECDynArray<Math::VectorUA4f> *irradiance = &modelGroups[0]->model->irradianceParams;
     billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), irradiance, true);
     CSpeedTreeRT::SMapBank maps;
     first->model->GetMapBank(maps);
@@ -4593,7 +4594,7 @@ GraphicsStructures::SpeedTreeForest::ModelGroup::ModelGroup() : model(0)
 }
 
 // FUNCTION: 0x00534CF0
-void __cdecl SpeedTree::DrawFadedInstances(void *renderContext)
+void __cdecl SpeedTree::DrawFadedInstances(Renderer::RenderContext *renderContext)
 {
     __declspec(align(16)) FartherFromPoint pred;
     pred.x = g_speedTreeCameraPosition.x;

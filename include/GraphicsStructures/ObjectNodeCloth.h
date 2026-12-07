@@ -87,7 +87,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
                              ECBase::ECDynArray<VertexRange> *ranges); // 0x005651F0
     bool CopyParentVertexData();                                       // 0x005641B0
     bool CreateDrawBatch(Physics::MeshFootprint *meshData);            // 0x005650E0
-    bool CreateMaterialInstance(void *materialName);                   // 0x00563740
+    bool CreateMaterialInstance(const ECBase::ECString *materialName);                   // 0x00563740
     Physics::MeshFootprint *CreateMeshData();                          // 0x005653A0
     bool CreateRenderBuffers(Physics::MeshFootprint *meshData);        // 0x00563D60
     void DisableSimulation();                                          // 0x00563590

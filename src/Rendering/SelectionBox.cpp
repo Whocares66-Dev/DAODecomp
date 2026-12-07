@@ -17,7 +17,8 @@
 
 namespace Renderer
 {
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 }
 
 namespace GraphicsStructures
@@ -59,7 +60,7 @@ struct LiteralWString
 void GraphicsStructures::SelectionBox::ReleaseGraphics()
 {
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyBatch((Graphics::Batch *)this->drawBatch);
+    driver->DestroyBatch(this->drawBatch);
     this->drawBatch = 0;
 }
 

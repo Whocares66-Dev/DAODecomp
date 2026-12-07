@@ -79,7 +79,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,
                       const ECBase::ECString &name);                                 // 0x0056B500
-        ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(void *name); // 0x00569090
+        ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(const ECBase::ECString *name); // 0x00569090
         Vector3 translation;                                                         // +0x04
         Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         VertexElement *vertexDeclaration;           // +0x14

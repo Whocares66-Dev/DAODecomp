@@ -69,7 +69,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610
     virtual void Render(Renderer::RenderContext *context);                                  // 0x00559D80
     virtual int GetKind();                                        // both bases' slot (the +0x180 thunk 0x0055B480)
-    virtual bool SetTintColor(void *);                            // 0x0055A970
+    virtual bool SetTintColor(Math::VectorUA4f *);                            // 0x0055A970
     virtual void UpdateBonePalette();                             // 0x0055B180
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);            // 0x00559DD0
     virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50

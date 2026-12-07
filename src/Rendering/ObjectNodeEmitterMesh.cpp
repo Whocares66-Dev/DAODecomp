@@ -521,7 +521,7 @@ unsigned char GraphicsStructures::ObjectNodeEmitter::SetVectorParameter(ECBase::
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetParameter(name, value, 0);
+        instance->SetParameter(*name, *value, false);
         return 1;
     }
     return 0;
@@ -562,7 +562,7 @@ bool GraphicsStructures::ObjectNodeEmitter::SetTextureParameter(ECBase::ECString
 
 int GraphicsStructures::ObjectNodeEmitter::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -627,7 +627,7 @@ Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitter::GetMate
 
 int GraphicsStructures::ObjectNodeEmitter::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {

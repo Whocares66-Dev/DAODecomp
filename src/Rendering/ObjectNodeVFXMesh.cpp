@@ -173,7 +173,7 @@ unsigned char ObjectNodeMesh::SetVectorParameter(ECBase::ECString *name, Math::V
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetParameter(name, value, 0);
+        instance->SetParameter(*name, *value, false);
         return 1;
     }
     return 0;
@@ -218,7 +218,7 @@ bool ObjectNodeMesh::SetTextureParameter(ECBase::ECString *name, ECBase::ECStrin
 // FUNCTION: 0x00559FA0
 int ObjectNodeMesh::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -519,26 +519,25 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
 // From
 // src/Rendering/0x0055A970_GraphicsStructures_ObjectNodeMesh_SetTintColor.cpp
 // FUNCTION: 0x0055A970
-bool GraphicsStructures::ObjectNodeMesh::SetTintColor(void *tintPtr)
+bool GraphicsStructures::ObjectNodeMesh::SetTintColor(Math::VectorUA4f *tint)
 {
-    float *tint = (float *)tintPtr;
     // FUNCTION: 0x00AD5E60 `dynamic atexit destructor for 's_tintColorName''
     static ECBase::ECString s_tintColorName(L"mml_vTintColor");
-    if (tint[0] >= 1.0f)
+    if (tint->x >= 1.0f)
     {
-        tint[0] = 0.98f;
+        tint->x = 0.98f;
     }
-    if (tint[1] >= 1.0f)
+    if (tint->y >= 1.0f)
     {
-        tint[1] = 0.98f;
+        tint->y = 0.98f;
     }
-    if (tint[2] >= 1.0f)
+    if (tint->z >= 1.0f)
     {
-        tint[2] = 0.98f;
+        tint->z = 0.98f;
     }
     if (materialInstance != 0)
     {
-        materialInstance->SetParameter(&s_tintColorName, tint, 0);
+        materialInstance->SetParameter(s_tintColorName, *tint, false);
         return true;
     }
     return false;
