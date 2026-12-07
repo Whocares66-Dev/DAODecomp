@@ -343,7 +343,7 @@ static __forceinline char *ImageDataAt(Gff4::FileHeader *image, unsigned int raw
     return reinterpret_cast<char *>(image) + image->dataOffset + raw;
 }
 
-static __forceinline char * ImageAddr(Gff4::FileHeader *image)
+static __forceinline unsigned int ImageAddr(Gff4::FileHeader *image)
 {
     return reinterpret_cast<unsigned int>(image);
 }
