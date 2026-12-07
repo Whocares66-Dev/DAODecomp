@@ -836,7 +836,6 @@ int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
     return 3;
 }
 
-template __declspec(noinline) const unsigned &std::vector<unsigned>::operator[](size_type) const;
 
 // FUNCTION: 0x00A4D1F0
 int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)

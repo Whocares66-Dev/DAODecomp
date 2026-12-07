@@ -46,7 +46,6 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 
 } // namespace
 
-template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
 
 // FUNCTION: 0x00764200
 void ArrayItemIteratorImpl::Next()
