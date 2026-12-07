@@ -30,23 +30,23 @@ template __declspec(noinline) void std::vector<void *>::push_back(void *const &v
 
 static __forceinline bool IterValid(const ItemIteratorHandle &it)
 {
-    return it.handle && static_cast<unsigned char>(static_cast<ItemIteratorImpl *>(it)->IsValid());
+    return it.handle && static_cast<unsigned char>(it.handle->IsValid());
 }
 
 static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+    return it.handle ? it.handle->Current() : 0;
 }
 
 static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it)->CurrentId() : -1;
+    return it.handle ? it.handle->CurrentId() : -1;
 }
 
 static __forceinline void IterNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        static_cast<ItemIteratorImpl *>(it)->Next();
+        it.handle->Next();
 }
 
 // Sets bits of g_inventoryFlags for the scope.
@@ -372,7 +372,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
                 if (a->tagText == tag)
                 {
                     if (iter.handle)
-                        static_cast<ItemIteratorImpl *>(iter)->Current();
+                        iter.handle->Current();
                     CCItem *item = IterCurrent(iter);
                     ItemMove m = Remove(item, remaining);
                     if (m.success)
@@ -407,7 +407,7 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
                 {
                     if (it.handle == 0)
                         break;
-                    CCItem *item = static_cast<ItemIteratorImpl *>(it)->Current();
+                    CCItem *item = it.handle->Current();
                     if (item != 0)
                     {
                         if (!item->defaultAmmo.Get())
@@ -417,7 +417,7 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
                     }
                     if (it.handle == 0)
                         break;
-                    static_cast<ItemIteratorImpl *>(it)->Next();
+                    it.handle->Next();
                 }
             }
             list.ResizeList(items.InlineSize());
@@ -439,13 +439,12 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
 }
 
 // FUNCTION: 0x00761EC0
-void ItemLocation::LoadItemsFromTemplate(void *gff_struct, int template_index)
+void ItemLocation::LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandle)
 {
-    CResGFF *gff = (CResGFF *)gff_struct;
     char list[20];
     unsigned int elem;
 
-    if (gff->GetList(list, (unsigned int *)template_index, "ItemList") == 1)
+    if (gff->GetList(list, structHandle, "ItemList") == 1)
     {
         unsigned int index = 0;
         if (gff->GetListCount(list) > 0)
@@ -562,7 +561,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
                 ItemIteratorHandle it(this);
                 while (IterValid(it))
                 {
-                    CCItem *current = it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+                    CCItem *current = it.handle ? it.handle->Current() : 0;
                     if (current)
                     {
                         int id = IterCurrentId(it);

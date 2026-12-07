@@ -27,7 +27,7 @@ class SlotItemLocation : public ItemLocation
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x007F5170 (named GetItemAt)
     virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x007F5080
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x007F4F00
-    virtual void *CreateIterator();                                                // slot 23, 0x007F4DE0
+    virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x007F4DE0
     virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position);                    // slot 24, 0x00797420
     virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
                                       const ItemLocationKey *location); // slot 25, 0x00797490

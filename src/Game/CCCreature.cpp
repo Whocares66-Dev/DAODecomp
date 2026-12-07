@@ -769,18 +769,18 @@ void __cdecl ApplyGhostVfxToItem(void *item);
 
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
-    return it.handle && static_cast<ItemIteratorImpl *>(it)->IsValidBool();
+    return it.handle && it.handle->IsValidBool();
 }
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+    return it.handle ? it.handle->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        static_cast<ItemIteratorImpl *>(it)->Next();
+        it.handle->Next();
 }
 
 // Helper for 0x006957A0 AnimationStepLength
@@ -1976,16 +1976,16 @@ int ItemRepository::CountItemsIf(unsigned char (*predicate)(CCItem *))
     int count = 0;
     ItemIteratorHandle handle(this);
 
-    while (handle.handle ? static_cast<ItemIteratorImpl *>(handle.handle)->IsValidBool() : false)
+    while (handle.handle ? handle.handle->IsValidBool() : false)
     {
         if (!handle.handle)
             break;
-        CCItem *item = static_cast<CCItem *>(static_cast<ItemIteratorImpl *>(handle.handle)->Current());
+        CCItem *item = static_cast<CCItem *>(handle.handle->Current());
         if (item && predicate(item))
             ++count;
         if (!handle.handle)
             break;
-        static_cast<ItemIteratorImpl *>(handle.handle)->Next();
+        handle.handle->Next();
     }
     return count;
 }
@@ -13094,7 +13094,7 @@ void CCCreature::LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct, bool r
         {
             if (inventory.Get() != 0)
             {
-                (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, (int)gffStruct);
+                (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, gffStruct);
             }
         }
     }

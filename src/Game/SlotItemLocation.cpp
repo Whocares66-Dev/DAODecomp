@@ -52,7 +52,7 @@ bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocatio
 }
 
 // FUNCTION: 0x007F4DE0
-void *SlotItemLocation::CreateIterator()
+ItemIteratorImpl *SlotItemLocation::CreateIterator()
 {
     return new SlotItemIteratorImpl(&slots);
 }

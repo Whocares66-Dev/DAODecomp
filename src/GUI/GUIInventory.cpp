@@ -86,19 +86,19 @@ static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &nam
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        return static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool();
+        return it.handle->IsValidBool();
     return false;
 }
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
+    return it.handle ? it.handle->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        static_cast<ItemIteratorImpl *>(it.handle)->Next();
+        it.handle->Next();
 }
 
 static __forceinline Backpack *GetBackpack(Inventory *inventory)

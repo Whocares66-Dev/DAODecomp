@@ -35,6 +35,7 @@ namespace Gff4
 {
 class Template;
 class BlockRef;
+class RootedFile;
 } // namespace Gff4
 namespace Math
 {
@@ -129,7 +130,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
 
     static Messages::ClassInfo s_classInfo;
     static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0
-    static unsigned int BuildSaveTemplate(void *registry); // 0x00751C30
+    static unsigned int BuildSaveTemplate(Gff4::RootedFile *registry); // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId,
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670

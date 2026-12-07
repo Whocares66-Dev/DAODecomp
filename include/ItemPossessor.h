@@ -22,7 +22,7 @@ class ItemPossessor
     void RaiseInventoryAddedEvent(CCItem *item);
     void RaiseInventoryRemovedEvent(CCItem *item);
     ItemMove MoveItemIn(CCItem *item);
-    ItemMove MoveItemListIn(void *items);
+    ItemMove MoveItemListIn(ECBase::ECDynArray<CCItem *> *items);
     ItemMove MoveAllItemsIn(unsigned int sourceId);
     // 0x00763040 ItemPossessor::RemoveItemFromItsLocation: thiscall (ecx is the
     // possessor, object+0x440 for the callers; the body ignores it), the record

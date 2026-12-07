@@ -18,9 +18,9 @@ inline DirtyFlaggable::~DirtyFlaggable()
 }
 
 // FUNCTION: 0x0080CFB0
-void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
+void __cdecl Inventory::DeclarePlotItemsField(Gff4::Template *schema, Gff4::RootedFile *file)
 {
-    ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, Gff4::FieldId::SavegamePlotItems);
+    ItemLocation::AddItemListToSchema(schema, file, Gff4::FieldId::SavegamePlotItems);
 }
 
 // From src/Game/0x0080CFD0_PlotItems_Save.cpp

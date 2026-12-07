@@ -611,7 +611,7 @@ unsigned int __cdecl MakeAOE1Template(void *a);
 
 void *__cdecl MakeWPT1Template(void *a);
 
-unsigned int __cdecl MakeSTO1Template(void *a);
+unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
@@ -1063,20 +1063,20 @@ __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, i
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
+    return it.handle && (unsigned char)it.handle->IsValid();
 }
 
 __forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
-        return ((ItemIteratorImpl *)it.handle)->Current();
+        return it.handle->Current();
     return 0;
 }
 
 __forceinline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
-        ((ItemIteratorImpl *)it.handle)->Next();
+        it.handle->Next();
 }
 
 __declspec(align(16)) struct Quat4
@@ -5203,7 +5203,7 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 }
 
 // FUNCTION: 0x00686490
-void *__cdecl CCArea::BuildSaveTemplate(void *definition_arg)
+void *__cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
 {
     Gff4::Template local(0x31455241);
     AddFieldInline(local, Gff4::FieldId::Tag, 0xe);

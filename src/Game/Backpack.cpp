@@ -15,9 +15,9 @@ inline DirtyFlaggable::~DirtyFlaggable() throw()
 
 // From src/Game/0x0080D120_Backpack_SaveSchema.cpp
 // FUNCTION: 0x0080D120
-void __cdecl Backpack::SaveSchema(void *schema, void *arg2)
+void __cdecl Backpack::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)
 {
-    ListItemLocation::AddSaveFieldsToSchema(schema, (unsigned int)arg2, 0x3f52);
+    ListItemLocation::AddSaveFieldsToSchema(schema, file, 0x3f52);
 }
 
 // From src/Game/0x0080D140_Backpack_Save.cpp

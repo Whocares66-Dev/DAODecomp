@@ -18,6 +18,6 @@ class Backpack : public ListItemLocation, public DirtyFlaggable
     // (not declared: secondary table)
     Backpack(unsigned int owner, unsigned int arg2,
              unsigned int arg3);                              // 0x0080D220
-    static void __cdecl SaveSchema(void *schema, void *arg2); // 0x0080D120
+    static void __cdecl SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080D120
 };
 typedef char Backpack_size[sizeof(Backpack) == 0x50 ? 1 : -1];

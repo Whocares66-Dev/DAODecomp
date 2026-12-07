@@ -40,7 +40,7 @@ class Equipment : public ItemLocation, public DirtyFlaggable
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x00797EC0
     virtual void OnItemAdded(ItemMove *event);                                          // slot 21, 0x00797D10
     virtual void OnItemRemoved(ItemMove *event);                                        // slot 22, 0x00797E20
-    virtual void *CreateIterator();                                                // slot 23, 0x00797740
+    virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x00797740
     virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position); // slot 24, 0x00797420 (SlotItemLocation's body)
     virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
                                       const ItemLocationKey *location); // slot 25, 0x00797490

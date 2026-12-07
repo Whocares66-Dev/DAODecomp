@@ -17223,7 +17223,7 @@ unsigned int __cdecl MakeAOE1Template(void *a);
 
 void *__cdecl MakeWPT1Template(void *a);
 
-unsigned int __cdecl MakeSTO1Template(void *a);
+unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 
@@ -18910,22 +18910,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                        if (!(it.handle ? it.handle->IsValidBool() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
-                            if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                            if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                     ->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText ==
+                                 ((it.handle ? it.handle->Current() : 0))->tagText ==
                                      tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
                 if (mode != 2)
@@ -18941,22 +18941,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 ->Get());
                         for (;;)
                         {
-                            if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                            if (!(it.handle ? it.handle->IsValidBool() : false))
                                 break;
-                            if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                            if (it.handle ? it.handle->Current() : 0)
                             {
-                                if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                         ->baseItemRow == filter) &&
                                     (!tag.size() ||
-                                     ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                     ((it.handle ? it.handle->Current() : 0))
                                              ->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                     items.push_back(id);
                                 }
                             }
                             if (it.handle)
-                                ((ItemIteratorImpl *)it.handle)->Next();
+                                it.handle->Next();
                         }
                     }
                     else
@@ -18964,22 +18964,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                         ItemIteratorHandle it(equipment);
                         for (;;)
                         {
-                            if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                            if (!(it.handle ? it.handle->IsValidBool() : false))
                                 break;
-                            if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                            if (it.handle ? it.handle->Current() : 0)
                             {
-                                if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                         ->baseItemRow == filter) &&
                                     (!tag.size() ||
-                                     ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                     ((it.handle ? it.handle->Current() : 0))
                                              ->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                     items.push_back(id);
                                 }
                             }
                             if (it.handle)
-                                ((ItemIteratorImpl *)it.handle)->Next();
+                                it.handle->Next();
                         }
                     }
                 }
@@ -18993,17 +18993,17 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                    if (!(it.handle ? it.handle->IsValidBool() : false))
                         break;
-                    if ((it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0) &&
+                    if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() ||
-                         ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText == tag))
+                         ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }
@@ -19015,17 +19015,17 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                    if (!(it.handle ? it.handle->IsValidBool() : false))
                         break;
-                    if ((it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0) &&
+                    if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() ||
-                         ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText == tag))
+                         ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }

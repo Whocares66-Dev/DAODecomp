@@ -44,7 +44,7 @@ void ListItemLocation::SetMaxInventorySize(int maxSize)
 
 // From src/Game/0x007CA500_ListItemLocation_CreateIterator.cpp
 // FUNCTION: 0x007CA500
-void *ListItemLocation::CreateIterator()
+ItemIteratorImpl *ListItemLocation::CreateIterator()
 {
     return new ListItemIteratorImpl(&items);
 }
@@ -257,10 +257,10 @@ void ListItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x007CAC90
-void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int listLabel, unsigned int unused)
+void __cdecl ListItemLocation::AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4::RootedFile *file, unsigned int listId)
 {
-    ItemLocation::AddItemListToSchema((Gff4::Template *)tmpl, (Gff4::RootedFile *)listLabel, unused);
-    ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
+    ItemLocation::AddItemListToSchema(tmpl, file, listId);
+    tmpl->AddField(0x3f62, Gff4::FieldType(5));
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

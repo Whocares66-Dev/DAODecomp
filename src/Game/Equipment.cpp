@@ -24,7 +24,7 @@ class IteratorAccess : public ItemIteratorHandle
 {
     __forceinline ItemIteratorImpl *Impl() const
     {
-        return reinterpret_cast<ItemIteratorImpl *>(handle);
+        return handle;
     }
 
   public:
@@ -430,7 +430,7 @@ void Equipment::Save(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x00797740
-void *Equipment::CreateIterator()
+ItemIteratorImpl *Equipment::CreateIterator()
 {
     return new EquipmentItemIteratorImpl(this);
 }

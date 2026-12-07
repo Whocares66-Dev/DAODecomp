@@ -32,14 +32,14 @@ class ListItemLocation : public ItemLocation
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x007CA940 (named GetItemAt)
     virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x007CAA00
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x007CA5E0
-    virtual void *CreateIterator();                                                // slot 23, 0x007CA500
+    virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x007CA500
     virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position);                    // slot 24, 0x007CA6C0
     virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
                                       const ItemLocationKey *location); // slot 25, 0x007CA730
 
     void SetMaxInventorySize(int maxSize); // 0x007CA4F0
-    static void __cdecl AddSaveFieldsToSchema(void *tmpl, unsigned int listLabel,
-                                              unsigned int unused); // 0x007CAC90
+    static void __cdecl AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4::RootedFile *file,
+                                              unsigned int listId); // 0x007CAC90
 
     ECBase::ECDynArray<CCItem *> items;  // +0x8: the items; owned, deleted through their vftable
     SmartData::Attribute<int> itemCount; // +0x18

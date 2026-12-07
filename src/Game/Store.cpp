@@ -95,19 +95,19 @@ struct InventoryFlagGuard
 // the implementation interface.
 __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     return handle && handle->IsValidBool();
 }
 
 __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     return handle ? handle->Current() : 0;
 }
 
 __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     if (handle)
         handle->Next();
 }
@@ -590,7 +590,7 @@ int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
                 do
                 {
                     gff->GetListElement(&locals.itemStruct, lists.storeList, i);
-                    (*repository)->LoadItemsFromTemplate(gff, reinterpret_cast<int>(&locals.itemStruct));
+                    (*repository)->LoadItemsFromTemplate(gff, &locals.itemStruct);
                     ++i;
                 } while (i < gff->GetListCount(lists.storeList));
             }
@@ -705,7 +705,7 @@ Store::Store(const Store &source)
 }
 
 // FUNCTION: 0x007EC600
-unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
+unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
 {
     Gff4::Template tmpl(0x314f5453);
     CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
@@ -717,8 +717,8 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
     AddField(&tmpl, 0x3f19, 5);
     AddField(&tmpl, 0x3f1a, 0x80000004);
     AddField(&tmpl, 0x3f1b, 0x80000004);
-    ListItemLocation::AddSaveFieldsToSchema(&tmpl, (unsigned int)schema, 0x3f1c);
-    return ((Gff4::RootedFile *)schema)->AddTemplate(&tmpl);
+    ListItemLocation::AddSaveFieldsToSchema(&tmpl, schema, 0x3f1c);
+    return schema->AddTemplate(&tmpl);
 }
 
 // FUNCTION: 0x007EC740

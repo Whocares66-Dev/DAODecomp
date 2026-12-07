@@ -13,7 +13,9 @@ class ECString;
 template <class T> class ECDynArray;
 } // namespace ECBase
 class ItemMove;
+class ItemIteratorImpl;
 class CCItem;
+class CResGFF;
 namespace Math
 {
 class Vector4f;
@@ -66,7 +68,7 @@ class ItemLocation
     virtual ItemLocationKey FindLocationFor(CCItem *item) = 0;   // slot 20
     virtual void OnItemAdded(ItemMove *event);                        // slot 21 (NoOp_4 here; Equipment 0x00797D10)
     virtual void OnItemRemoved(ItemMove *event);                      // slot 22 (NoOp_4 here; Equipment 0x00797E20)
-    virtual void *CreateIterator() = 0;                          // slot 23
+    virtual ItemIteratorImpl *CreateIterator() = 0;                          // slot 23
     virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position);  // slot 24, 0x00761560
     virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
                                       const ItemLocationKey *location); // slot 25, 0x007615A0
@@ -85,7 +87,7 @@ class ItemLocation
     void AppendItemsTo(void *outVector);                            // 0x00761870
     void DestroyAllItems();                                         // 0x00761720
     ItemMove AddItemFindingPlace(CCItem *item);                     // 0x00761940
-    void LoadItemsFromTemplate(void *gffStruct, int templateIndex); // 0x00761EC0
+    void LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandle); // 0x00761EC0
     static ItemMove __cdecl TryAddItem(CCItem *item, ItemLocation *dest,
                                        const ItemLocationKey &location); // 0x00762010
     static ItemMove RemoveItemFromItsLocation(CCItem *item,

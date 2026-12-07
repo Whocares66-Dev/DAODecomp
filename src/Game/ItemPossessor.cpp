@@ -143,13 +143,13 @@ ItemMove ItemPossessor::MoveItemIn(CCItem *item)
 
 // From src/Game/0x007634B0_ItemPossessor_MoveItemListIn.cpp
 // FUNCTION: 0x007634B0
-ItemMove ItemPossessor::MoveItemListIn(void *items)
+ItemMove ItemPossessor::MoveItemListIn(ECBase::ECDynArray<CCItem *> *items)
 {
     ItemMove r;
     ItemLocation *loc = GetItemLocation();
     if (loc != 0)
     {
-        r = ItemLocation::MoveItemList(*static_cast<ECBase::ECDynArray<CCItem *> *>(items), loc);
+        r = ItemLocation::MoveItemList(*items, loc);
     }
     return r;
 }

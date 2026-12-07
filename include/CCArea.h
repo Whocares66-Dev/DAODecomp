@@ -44,6 +44,10 @@
 #include "ScriptVariableTable.h"
 #include "Resources.h"
 
+namespace Gff4
+{
+class RootedFile;
+}
 class IKDNode;
 class CCObject;
 class CCPlayer;
@@ -153,7 +157,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void ApplyReverbPreset(float fadeTime);                // 0x0067A080
     static KDCreatureBranch *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
                                                    int flag);     // 0x00685D20
-    static void *__cdecl BuildSaveTemplate(void *definition_arg); // 0x00686490
+    static void *__cdecl BuildSaveTemplate(Gff4::RootedFile *definition_arg); // 0x00686490
     CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
     virtual int AsArea()                                          // CGameObject slot 2, 0x0079AF30
