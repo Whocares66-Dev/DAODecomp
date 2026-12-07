@@ -1942,7 +1942,7 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
-void *AutoLevelUpMessage::GetType() const
+Messages::ClassInfo *AutoLevelUpMessage::GetType() const
 {
     if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -1987,7 +1987,7 @@ void *AutoLevelUpMessage::Clone()
 
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
-void *OpenStoreMessage::GetType() const
+Messages::ClassInfo *OpenStoreMessage::GetType() const
 {
     if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
     {
@@ -2072,7 +2072,7 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
 
 // From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
-void *ShowPartyPickerMessage::GetType() const
+Messages::ClassInfo *ShowPartyPickerMessage::GetType() const
 {
     if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -2736,7 +2736,7 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 
 // From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
 // FUNCTION: 0x0064F650
-void *DisplayFloatyMessage::GetType() const
+Messages::ClassInfo *DisplayFloatyMessage::GetType() const
 {
     if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -3242,7 +3242,7 @@ TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideIn
 
 // From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
-void *TakeScreenshotMessage::GetType() const
+Messages::ClassInfo *TakeScreenshotMessage::GetType() const
 {
     if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
     {

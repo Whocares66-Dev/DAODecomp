@@ -1316,7 +1316,7 @@ CResARE::CResARE(const ResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 
 // From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
-void *OnMinimapScaleChangedMessage::GetType() const
+Messages::ClassInfo *OnMinimapScaleChangedMessage::GetType() const
 {
     if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
     {
