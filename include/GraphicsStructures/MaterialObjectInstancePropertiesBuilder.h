@@ -4,7 +4,6 @@
 #include <hash_map>
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-struct AttrList;
 namespace Graphics { class MaterialObject; }
 namespace Graphics { class GraphicsDriver; }
 
@@ -16,9 +15,9 @@ class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBui
   public:
     MaterialObjectInstancePropertiesBuilder(Graphics::GraphicsDriver *makeMaterialObject); // 0x00587C30
     virtual ~MaterialObjectInstancePropertiesBuilder();                // 0x00587E30
-    virtual void ReadAttributes(AttrList *attributeMap);                   // 0x00587CD0
+    virtual void ReadAttributes(void *attributeMap);                   // 0x00587CD0
     virtual void *StartChildElement(const wchar_t *name,
-                                    AttrList *attributeMap); // 0x005882D0
+                                    void *attributeMap); // 0x005882D0
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     virtual void EndElement(const wchar_t *name); // 0x00587CF0
 

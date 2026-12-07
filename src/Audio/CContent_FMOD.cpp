@@ -181,8 +181,8 @@ static inline bool FmodSucceeded(int result)
 
 void __cdecl operator delete(void *) throw();
 
-FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, int *param2,
-                                         EclipsePrivate::CContent_FMOD *userdata);
+FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
+                                         void *userdata);
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *posMs);
 
@@ -359,10 +359,10 @@ FMODFileHandle::~FMODFileHandle()
 }
 
 // FUNCTION: 0x005BE2D0
-FMOD_RESULT F_CALLBACK FMODFileReadCallback(FMODFileHandle *handle, void *buf, unsigned int count, unsigned int *read,
+FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
                                             void *userdata)
 {
-    FMODFileHandle *s = handle;
+    FMODFileHandle *s = static_cast<FMODFileHandle *>(handle);
     if (s == 0)
         return FMOD_ERR_INVALID_PARAM;
     if (read != 0)
@@ -405,9 +405,9 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(FMODFileHandle *handle, void *buf, u
 }
 
 // FUNCTION: 0x005BE390
-FMOD_RESULT F_CALLBACK FMODFileSeekCallback(FMODFileHandle *handle, unsigned int pos, void *userdata)
+FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata)
 {
-    FMODFileHandle *h = handle;
+    FMODFileHandle *h = (FMODFileHandle *)handle;
     if (h == 0)
     {
         return FMOD_ERR_INVALID_PARAM;
@@ -892,22 +892,22 @@ void EclipsePrivate::CContent_FMOD::SetReverbPresetName(const ECBase::ECString &
 
 // From src/Audio/0x005BEFF0_EclipsePrivate_CContent_FMOD_GetEvent.cpp
 // FUNCTION: 0x005BEFF0
-FMOD::Event * EclipsePrivate::CContent_FMOD::GetEvent()
+FMOD::Event *EclipsePrivate::CContent_FMOD::GetEvent()
 {
     return event;
 }
 
 // FUNCTION: 0x005BF000
-FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, int *param2,
-                                         EclipsePrivate::CContent_FMOD *userdata)
+FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
+                                         void *userdata)
 {
-    EclipsePrivate::CContent_FMOD *content = userdata;
+    EclipsePrivate::CContent_FMOD *content = (EclipsePrivate::CContent_FMOD *)userdata;
     if (content != 0 && type == FMOD_EVENT_CALLBACKTYPE_SOUNDDEF_SELECTINDEX)
     {
         int index = -1;
         ECBase::ECString name;
         content->GetSoundDefIndex(&index, name);
-        *param2 = index;
+        *(int *)param2 = index;
     }
     return FMOD_OK;
 }
@@ -1696,9 +1696,9 @@ EclipsePrivate::CContent *EclipsePrivate::CContentRenderer_FMOD::CreateContent()
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
 
 // FUNCTION: 0x005C02D0
-FMOD_RESULT F_CALLBACK FMODFileCloseCallback(FMODFileHandle *handle, void *userData)
+FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
 {
-    FMODFileHandle *h = handle;
+    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
     if (h == 0)
     {
         return (FMOD_RESULT)((int)h + FMOD_ERR_INVALID_PARAM);
@@ -3960,12 +3960,12 @@ void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type);
 FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsigned int *filesize, void **handle,
                                             void **userdata);
 
-FMOD_RESULT F_CALLBACK FMODFileCloseCallback(FMODFileHandle *handle, void *userdata);
+FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userdata);
 
-FMOD_RESULT F_CALLBACK FMODFileReadCallback(FMODFileHandle *handle, void *buffer, unsigned int sizebytes, unsigned int *bytesread,
+FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buffer, unsigned int sizebytes, unsigned int *bytesread,
                                             void *userdata);
 
-FMOD_RESULT F_CALLBACK FMODFileSeekCallback(FMODFileHandle *handle, unsigned int pos, void *userdata);
+FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata);
 
 extern FMOD::System *g_fmodSystem;
 

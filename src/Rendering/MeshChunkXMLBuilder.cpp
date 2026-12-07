@@ -205,8 +205,6 @@ static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, con
 } // namespace Gff4
 
 #include "WideStringStream.h"
-struct AttrList;
-namespace Graphics { class RenderStream; }
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 // External COMDATs owned by EclipseGame_Main.cpp, WideStringStream.cpp, ScaleformAtlasReader.cpp,
@@ -317,7 +315,7 @@ static inline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIte
 // From
 // src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
 // FUNCTION: 0x0057F410
-void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, AttrList *attrs)
+void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, void *attrs)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
@@ -1030,7 +1028,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *a1,
 // From
 // src/Rendering/0x00580BE0_GraphicsStructures_MeshChunkXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00580BE0
-void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(AttrList *attributeMap)
+void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void *attributeMap)
 {
     AttributeMap &map = *(AttributeMap *)attributeMap;
     ECBase::ECString value;

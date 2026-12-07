@@ -15,7 +15,7 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     virtual ~SplatObjectVertexPool();        // override slot 0, 0x00562DE0
     virtual void Lock();                     // override slot 1, 0x005624D0
     virtual bool Unlock();                   // override slot 2, 0x00562640
-    float *AllocateSlot(unsigned int *outId); // 0x00562B40
+    void *AllocateSlot(unsigned int *outId); // 0x00562B40
     unsigned int GetFirstIndex();            // 0x005626A0
     unsigned int GetFirstVertex();           // 0x00562680
     unsigned int GetIndexCount();            // 0x005626B0

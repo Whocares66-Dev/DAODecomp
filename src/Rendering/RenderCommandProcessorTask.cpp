@@ -287,7 +287,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
         D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         unsigned a2 = Read<unsigned>(ring);
-        a0->SetParameterData(a1, ring->readCursor, a2);
+        a0->SetParameterData(a1, static_cast<const unsigned int *>(ring->readCursor), a2);
         ring->SkipBytes(a2);
         break;
     }
@@ -314,23 +314,23 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroySwapChain: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroySwapChain((Graphics::SwapChain *)a0);
+        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->DestroySwapChain(a0);
         break;
     }
     case CmdDestroyViewport: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyViewport((Graphics::IViewport *)a0);
+        Graphics::IViewport *a0 = Read<Graphics::IViewport *>(ring);
+        wrappedDriver->DestroyViewport(a0);
         break;
     }
     case CmdDestroyStream: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyStream((Graphics::RenderStream *)a0);
+        Graphics::RenderStream *a0 = Read<Graphics::RenderStream *>(ring);
+        wrappedDriver->DestroyStream(a0);
         break;
     }
     case CmdDestroyBatch: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyBatch((Graphics::Batch *)a0);
+        Graphics::Batch *a0 = Read<Graphics::Batch *>(ring);
+        wrappedDriver->DestroyBatch(a0);
         break;
     }
     case CmdDestroyShader: {
@@ -344,8 +344,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroyRenderTarget: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyRenderTarget((Graphics::RenderTarget *)a0);
+        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
+        wrappedDriver->DestroyRenderTarget(a0);
         break;
     }
     case CmdDestroyFontGlyphBatch: {

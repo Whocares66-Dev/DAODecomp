@@ -9,6 +9,7 @@ namespace FMOD { class Event; }
 #include "Multithreading/Mutex.h"
 #include "WStringMap.h"
 #include "AnimWeightRequests.h"
+class IRoomLayout;
 #include <map>
 #include <vector>
 #include "Multithreading/SynchSafePointer.h"
@@ -79,7 +80,7 @@ class AnimBase
     // 0x00A5CB30 (ret 8): a member: ForwardModel37 0x00A5D870 keeps this in ecx
     // for the call (loads the lods into edx); model is
     // AnimModelLods::currentModel ([lods+4]), whose slot 37 (+0x94) it calls
-    void CallModelSlot37(Graphics::IBaseObject *model, int arg);
+    void CallModelSlot37(Graphics::IBaseObject *model, IRoomLayout *arg);
     void FadeInTreeIfSilent(ECBase::ECString *tree, float blend); // 0x00A5F250
     float *FindBlendCurve(int idA, int idB, ECBase::ECString *treeA,
                          ECBase::ECString *treeB);                           // 0x00A5F350
@@ -166,7 +167,7 @@ class AnimBase
     virtual void ForwardModel134(bool arg);
     virtual unsigned int GetModelStateBits();
     virtual bool SetFlaggedMeshValue(int v);
-    virtual void ForwardModel37(unsigned int arg);
+    virtual void ForwardModel37(IRoomLayout *arg);
     virtual void UpdateModelLoads();
     virtual char LodLevelFromBand(int level, bool band);
     virtual void ReleaseModelLod(int lod);

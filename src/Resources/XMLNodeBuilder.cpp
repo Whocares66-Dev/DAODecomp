@@ -7,7 +7,6 @@
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 #include "ECMemory/ECMemory.h"
-struct AttrList;
 
 // From src/Resources/0x00852730_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852730
@@ -65,7 +64,7 @@ XMLParser3000::XMLNodeBuilder::~XMLNodeBuilder()
     XMLNodeBuilder_data.Release();
 }
 
-void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, AttrList *)
+void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, void *)
 {
     return 0;
 }
@@ -76,6 +75,6 @@ void XMLParser3000::XMLNodeBuilder::EndElement(wchar_t const *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void XMLParser3000::XMLNodeBuilder::ReadAttributes(AttrList *)
+void XMLParser3000::XMLNodeBuilder::ReadAttributes(void *)
 {
 }

@@ -167,7 +167,7 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInsta
 // From
 // src/Rendering/0x00587CD0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00587CD0
-void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes(AttrList *attributeMap)
+void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes(void *attributeMap)
 {
     StartChildElement(L"MaterialObject", attributeMap);
 }
@@ -247,7 +247,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
         Gff4::FileHeader *header = GetQword_0x0(&local)->data;
         int base = (int)header + header->dataOffset;
         int offset = (int)dataPtr + valueRef->offset - base;
-        CopyFloatVector3(&outVector3->x, (const void *)base, offset);
+        CopyFloatVector3(&outVector3->x, (const char *)base, offset);
         return outVector3;
     }
     outVector3->x = defaultValue[0];
@@ -328,7 +328,7 @@ extern __declspec(selectany) Math::Vector4f *(Gff4::StructReader::*const g_emit_
 // src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
 // FUNCTION: 0x005882D0
 void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
-                                                                                     AttrList *attributeMap)
+                                                                                     void *attributeMap)
 {
     if (materialObject != 0)
     {
@@ -699,7 +699,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
 }
 
 // FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, AttrList *attributeMap)
+void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {
@@ -749,7 +749,7 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 }
 
 // FUNCTION: 0x005892C0
-void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, AttrList *attributeMap)
+void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, void *attributeMap)
 {
     XMLParser3000::XMLNodeBuilder *obj = 0;
     if (_wcsicmp(name, L"Data") == 0)
@@ -1036,7 +1036,7 @@ bool GraphicsStructures::MorphBuilderXML::Load(const Resources *resourceHandle)
 // From
 // src/Rendering/0x00589B70_GraphicsStructures_MorphBuilderXML_ReadAttributes.cpp
 // FUNCTION: 0x00589B70
-void GraphicsStructures::MorphBuilderXML::ReadAttributes(AttrList *attributeMap)
+void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
 {
     morph = new GraphicsStructures::Morph(owner);
     if (morph == 0)
@@ -1054,13 +1054,13 @@ void GraphicsStructures::MorphBuilderXML::ReadAttributes(AttrList *attributeMap)
 }
 
 // FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttrList *attributeMap)
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
 {
     morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
 }
 
 // FUNCTION: 0x00589C90
-void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(AttrList *attributeMap)
+void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
 {
     typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
     morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
