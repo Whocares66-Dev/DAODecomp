@@ -6,7 +6,7 @@ class CCObject;
 class StatsFloaty : public Floaty
 {
   public:
-    virtual void Init(bool announce, CCObject *obj,
+    virtual void Init(bool announce, void *obj,
                       unsigned int id); // override slot 1, 0x00764A40
     virtual bool IsKind(int kind);      // override slot 2, 0x007645D0
     virtual void Update(float dt);      // override slot 4, 0x00764E40
