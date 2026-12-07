@@ -3058,7 +3058,7 @@ void GameModeExplore::MarkAimedArea()
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
     Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
-    IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
+    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
     if (!room)
         return;
 

@@ -776,9 +776,9 @@ void *GDebugAllocator::Alloc(UPInt size, int a, const char *b, int c, const char
 }
 
 // FUNCTION: 0x0041B670
-void *GDebugAllocator::Realloc(int *ptr, UPInt size, int a, const char *b, int c, const char *d)
+void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int c, const char *d)
 {
-    int *p = ptr;
+    int *p = (int *)ptr;
     if (!g_pGDebugSysAlloc)
         g_pGDebugSysAlloc = GMemory::GetAllocator();
     if (!p)

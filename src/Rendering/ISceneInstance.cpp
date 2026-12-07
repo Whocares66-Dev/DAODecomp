@@ -492,8 +492,8 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    SceneNode *node = (SceneNode *)this->GetCamera();
-    Graphics::ICamera *camera = Renderer::ResolveCamera(node);
+    void *node = this->GetCamera();
+    void *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
@@ -996,13 +996,13 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    EC::ChunkManager *owner = layout;
+    void *owner = layout;
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
-        Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera((SceneNode *)GetCamera());
+        Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
@@ -1019,7 +1019,7 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1102,7 +1102,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->dirty = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
