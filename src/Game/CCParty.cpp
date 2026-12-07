@@ -2705,7 +2705,7 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 
 // FUNCTION: 0x006354E0
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(void *text)
+void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(const ECBase::ECString *text)
 {
     ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
     SmartData::ArrayFromText(text, &local);

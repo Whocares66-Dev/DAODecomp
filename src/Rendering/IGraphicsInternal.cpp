@@ -800,7 +800,7 @@ bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 // FUNCTION: 0x005279D0
-Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, int a13, bool a14, int a15)
+Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
     : name(n)
 {
     crop.x = c.x;
@@ -809,7 +809,7 @@ Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, V
     crop.height = c.w;
     imageFormat = a7;
     captureMode = a8;
-    imageInfo = reinterpret_cast<ECFileAccess::ImageTextInfo *>(a13);
+    imageInfo = a13;
     saveAsynchronously = a14;
     unk3C = a15;
 }
@@ -990,11 +990,6 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     scene58 = old;
 }
 
-static inline int PtrAsInt(const void *p)
-{
-    return reinterpret_cast<int>(p);
-}
-
 // FUNCTION: 0x00527E90
 void Eclipse::IGraphicsInternal::PresentRect(int a, int b, int c, int d, HWND__ *e)
 {
@@ -1044,7 +1039,7 @@ void Eclipse::IGraphicsInternal::RequestScreenshot(Renderer::ShaderParameter *re
         screenshotName = screenshot.name;
         f148 = screenshot.imageFormat;
         f14C = screenshot.captureMode;
-        f150 = PtrAsInt(screenshot.imageInfo);
+        f150 = screenshot.imageInfo;
         hideInterface = hideInterfaceArg;
     }
     else
@@ -1494,28 +1489,6 @@ void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance *
     offscreenScenes.RemoveValue(scene);
 }
 
-// Raw pointer elements stored as unsigned int (FlushDeferredDeletes, 0x00843090).
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
-{
-    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
-    size_t count = items.size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        void *item = items[i];
-        ::operator delete(item);
-    }
-    if (release)
-    {
-        items.clear();
-        std::vector<void *> empty;
-        empty.swap(items);
-    }
-    else
-    {
-        items.resize(0, 0);
-    }
-}
-
 // FUNCTION: 0x00529040 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::_Erase
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
 
@@ -1713,7 +1686,7 @@ inline void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
 }
 
 // FUNCTION: 0x00529C00
-void Eclipse::IGraphicsInternal::DeferDelete(unsigned int obj)
+void Eclipse::IGraphicsInternal::DeferDelete(Math::Float4 *obj)
 {
     deferredDeletes.push_back(obj);
 }

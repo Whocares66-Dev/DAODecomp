@@ -68,7 +68,7 @@ void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, Int
                 ObserverNotification>::GetMemberName(unsigned int);
 template <>
 void Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
-               ObserverNotification>::SetFromText(void *);
+               ObserverNotification>::SetFromText(const ECBase::ECString *);
 template <>
 void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
                 ObserverNotification>::CreateMemberIterator();

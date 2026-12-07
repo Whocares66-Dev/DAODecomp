@@ -381,7 +381,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     switch (usage)
     {
     case 0x12:
-        *outData = (void *)static_cast<GraphicsStructures::ObjectNodeMesh *>(
+        *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(
                        renderContext->drawnObject)
                        ->ptr1B0;
         *outSize = (unsigned int)static_cast<GraphicsStructures::ObjectNodeMesh *>(

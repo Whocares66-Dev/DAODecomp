@@ -2494,10 +2494,10 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // of this object (the vftables of NullGUISystem 0x00ADDF3C and Attribute<int> 0x00ADE4D0 are emitted here).
 // FUNCTION: 0x004133C0
 template <>
-inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text)
+inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(const ECBase::ECString *text)
 {
     int value = Get();
-    String::TextToInt(*static_cast<const ECBase::ECString *>(text), &value);
+    String::TextToInt(*text, &value);
     Set(value);
 }
 
@@ -2522,7 +2522,7 @@ template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup
 // FUNCTION: 0x004134C0
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
                           SmartData::NamedMemberLookup>::
-    MembersFromString(void *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
+    MembersFromString(const ECBase::ECString *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
 {
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members;
     // Copy the table contents and preserve the destination map's defaults.
@@ -2546,7 +2546,7 @@ void *SmartData::Attribute<
 
 // FUNCTION: 0x00413590
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                          SmartData::NamedMemberLookup>::SetFromText(void *text)
+                          SmartData::NamedMemberLookup>::SetFromText(const ECBase::ECString *text)
 {
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members(*GetValueAddress());
     MembersFromString(text, &members);

@@ -636,9 +636,6 @@ template <class T> void __cdecl ECDynArray<T>::Reset(int first, void *vec)
 
 namespace ECBase
 {
-// Defined out of line in src/Core/ECDynArray.cpp (frees raw pointer elements stored as unsigned int; 0x00843090).
-template <> void ECDynArray<unsigned int>::DeleteAll(bool release);
-
 // Defined out of line in src/Core/ECDynArray.cpp (0x0076B540); keeps callers from
 // emitting an aux copy whose push_back target (0x006F1340) differs from 0x0049D170.
 template <> int ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value);

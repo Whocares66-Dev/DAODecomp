@@ -841,7 +841,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         }
         else
         {
-            void *p = (void *)ptr1B0;
+            void *p = ptr1B0;
             ::operator delete(p);
         }
         ptr1B0 = 0;

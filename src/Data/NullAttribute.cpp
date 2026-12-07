@@ -80,7 +80,7 @@ void SmartData::NullAttribute::RemoveMember(unsigned int)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SmartData::NullAttribute::SetFromText(void *)
+void SmartData::NullAttribute::SetFromText(const ECBase::ECString *)
 {
 }
 
