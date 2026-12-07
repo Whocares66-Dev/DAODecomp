@@ -427,18 +427,18 @@ CSpeedTreeAllocator *CSpeedTreeAllocator::DeletingDestructor(unsigned char flags
 }
 
 // FUNCTION: 0x0052BE60
-void __cdecl SpeedTree::PackVec3ToHalf4(unsigned short *dst, float *src, int count)
+void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, void *src, int count)
 {
     if (count > 0)
     {
         do
         {
             float v[4];
-            v[0] = src[0];
-            v[1] = src[1];
-            v[2] = src[2];
+            v[0] = ((float *)src)[0];
+            v[1] = ((float *)src)[1];
+            v[2] = ((float *)src)[2];
             v[3] = 1.0f;
-            Math::FloatsToHalfFloats(dst, v, 4);
+            Math::FloatsToHalfFloats((unsigned short *)dst, v, 4);
             dst = (char *)dst + 8;
             src = (char *)src + 12;
         } while (--count != 0);
@@ -1098,9 +1098,9 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // FUNCTION: 0x0052CE50
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(float *vertices)
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {
-    float *v = vertices;
+    float *v = static_cast<float *>(vertices);
     v[0x1C / 4] = billboardFade;
     v[0x6C / 4] = billboardFade;
     v[0xBC / 4] = billboardFade;
@@ -1413,14 +1413,14 @@ inline bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInst
 
 // From src/Physics/0x0052D5E0_CInstancePhysicsNode_CInstancePhysicsNode.cpp
 // FUNCTION: 0x0052D5E0
-CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, const float *q)
+CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, float *q)
     : unk4(0), owner(owner)
 {
     __declspec(align(16)) Math::Vector3f v;
     v.x = p.x;
     v.y = p.y;
     v.z = p.z;
-    Math::Matrix4x4f::;
+    Math::Matrix4x4f::FromQuaternionTranslation(&worldRows[0], q, &v);
 }
 
 // From src/Physics/0x0052D670_CInstancePhysicsNode_GetWorldMatrix.cpp
@@ -2120,7 +2120,7 @@ void SpeedTreeWorld::Update()
         v.x = pos[0];
         v.y = pos[1];
         v.z = pos[2];
-        windWorld->Advance(now, &v, true, true);
+        windWorld->Advance(now, &v.x, true, true);
         unk8 = now;
     }
 }
@@ -2129,11 +2129,11 @@ void SpeedTreeWorld::Update()
 // From
 // src/Rendering/0x0052E630_GraphicsStructures_SpeedTreeWorld_WindProxy_WindProxy.cpp
 // FUNCTION: 0x0052E630
-GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::SpeedTreeWorld *world, float *position)
+GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::SpeedTreeWorld *world, void *position)
 {
     this->world = world;
     wind = 0;
-    float *p = position;
+    float *p = static_cast<float *>(position);
     this->position[0] = p[0];
     this->position[1] = p[1];
     this->position[2] = p[2];
@@ -2748,7 +2748,7 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::Vertex
 
 } // namespace GraphicsStructures
 // FUNCTION: 0x00530A20
-void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr, Math::VectorUA4f *outPtr)
+void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr, void *outPtr)
 {
     SpeedTreeModel *model = this;
     SpeedTreeInstance *instance = static_cast<SpeedTreeInstance *>(instancePtr);
@@ -2773,7 +2773,7 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
     unsigned int i = 0;
     do
     {
-        Math::VectorUA4f *out = outPtr;
+        Math::VectorUA4f *out = static_cast<Math::VectorUA4f *>(outPtr);
         // The vertical billboard block starts at 0xC8 in the SDK geometry.
         const CSpeedTreeRT::SGeometry &billboard = model->billboardGeometry.sdkGeometry;
         float corner = static_cast<float>(i);
@@ -3117,7 +3117,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             p.z = position.z;
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2);
+            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
             Physics::PhysicsObject *object = physicsObject;
             CSpeedTreeRT *tree = model;
             const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);
@@ -3303,7 +3303,7 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 // From
 // src/Rendering/0x005318E0_GraphicsStructures_SpeedTreeInstance_BuildBillboardData.cpp
 // FUNCTION: 0x005318E0
-void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(Math::VectorUA4f *out, unsigned short id)
+void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
 {
     billboardId = id;
     model->FillBillboardInstance(this, out);
@@ -4247,13 +4247,13 @@ static __forceinline void WriteWindAttribute(char *dest, const SpeedTreeModel::K
     }
 }
 
-static __forceinline void CopyAttribute(char *dest, const SpeedTreeModel::KindGeometry &geom, const char *source,
+static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom, const void *source,
                                         unsigned int size, int e)
 {
     for (unsigned int i = 0; i < geom.vertexCount; ++i)
     {
-        memcpy(dest + (ElementAt(geom, e).offset + geom.vertexSize * i),
-               source + size * i, size);
+        memcpy(static_cast<char *>(dest) + (ElementAt(geom, e).offset + geom.vertexSize * i),
+               static_cast<const char *>(source) + size * i, size);
     }
 }
 
@@ -4284,7 +4284,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         {
             break;
         }
-        const char *source;
+        const void *source;
         unsigned int size;
         switch (ElementAt(*geom, e).usage)
         {
@@ -5084,7 +5084,7 @@ GraphicsStructures::SpeedTreeWorld::~SpeedTreeWorld()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00536570
-Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(float *position)
+Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(void *position)
 {
     void *mem = ::operator new(0x30);
     WindProxy *proxy = mem ? ::new (mem, inPlace) WindProxy(this, position) : 0;

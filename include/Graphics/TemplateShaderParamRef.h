@@ -13,11 +13,11 @@ namespace Graphics
 template <class T> class TemplateShaderParamRef : public TemplateShaderParam<T>
 {
   public:
-    TemplateShaderParamRef(const void *name) : TemplateShaderParam<T>(name, 0)
+    TemplateShaderParamRef(const ECBase::ECString *name) : TemplateShaderParam<T>(name, 0)
     {
         ref = 0;
     }
-    static void *Create(const void *name); // 0x005104B0 (float)
+    static void *Create(const ECBase::ECString *name); // 0x005104B0 (float)
 
     virtual ~TemplateShaderParamRef()
     {

@@ -1114,7 +1114,7 @@ GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
 }
 
 // FUNCTION: 0x00528170
-void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, ECBase::ECString *a2, int a3, int a4, int a5)
+void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5)
 {
     ECBase::ECDynArray<ECBase::ECString> *nameList = (ECBase::ECDynArray<ECBase::ECString> *)names;
     if (IsLogSuppressed())

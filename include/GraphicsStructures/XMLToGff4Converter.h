@@ -93,7 +93,7 @@ class XMLToGff4Converter
     // ret 0xC; the library calls it ObjectNodeClothBlueprint::CookClothMesh, but
     // its only caller ReadXMLNodeCloth (0x005A3F95) passes the converter in ecx
     // and the body reads meshChunk +0xB8 from it.
-    Physics::MemoryStream *CookClothMesh(MeshChunk *meshChunk, std::vector<unsigned int> *vertexMasses,
+    Physics::MemoryStream *CookClothMesh(MeshChunk *meshChunk, std::vector<float> *vertexMasses,
                                          std::vector<unsigned int> *vertexFlags); // 0x00597B20
     Physics::MemoryStream *CookPHYMeshShape(std::vector<float> *vertices, std::vector<unsigned int> *indices, bool convex, int axis,
                                             float extent);           // 0x005996E0
@@ -158,9 +158,9 @@ class XMLToGff4Converter
     ECBase::ECString s08;                      // +0x8
     ECBase::ECString s24;                      // +0x24
     ECBase::ECString s40;                      // +0x40
-    std::vector<unsigned int> v05c;            // +0x5C (storage freed at +0x60 in ~XMLToGff4Converter 0x0057A550)
+    std::vector<float> v05c;                   // +0x5C (storage freed at +0x60 in ~XMLToGff4Converter 0x0057A550)
     std::vector<unsigned int> v06c;            // +0x6C (storage freed at +0x70 in ~XMLToGff4Converter 0x0057A550)
-    std::vector<unsigned int> clothPoints;     // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
+    std::vector<float> clothPoints;            // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
     std::vector<unsigned int> clothIndices;    // +0x8C (cleared in ReadXMLNodeCloth 0x005A28B0)
     bool f9c;                                  // +0x9C structs.csv
     bool f9d;                                  // +0x9D structs.csv

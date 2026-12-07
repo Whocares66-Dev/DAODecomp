@@ -492,11 +492,11 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
 // From
 // src/Rendering/0x00A566C0_GraphicsStructures_CSpeedTreeWind_GetWindInstance.cpp
 // FUNCTION: 0x00A566C0
-GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::GetWindInstance(unsigned int index)
+Graphics::IWindInstance *GraphicsStructures::CSpeedTreeWind::GetWindInstance(unsigned int index)
 {
     WindInstance **slot = (index >= windInstances.count) ? &ECBase::ECDynArray<WindInstance *>::s_default
                                                          : &((WindInstance **)windInstances.data)[index];
-    return (CSpeedTreeWind *)*slot;
+    return *slot;
 }
 
 // From

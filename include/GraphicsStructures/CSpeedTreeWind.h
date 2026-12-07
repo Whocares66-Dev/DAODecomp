@@ -40,7 +40,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     CSpeedTreeWind(int);
     virtual ~CSpeedTreeWind();
     virtual unsigned GetParam();
-    virtual CSpeedTreeWind *GetWindInstance(unsigned);
+    virtual Graphics::IWindInstance *GetWindInstance(unsigned);
     virtual void Advance(float, float *, bool, bool);
     void SetResponseAndLimit(float, float);
     void SetMaxBendAngle(float);

@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 class MemoryFootprintTally;

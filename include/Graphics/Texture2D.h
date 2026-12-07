@@ -32,7 +32,7 @@ class Texture2D : public TextureInternal
 
     void GetDynamicData(int level, int *rect, LockedRect *locked); // 0x00554510
 
-    char *systemCopy; // +0x24
+    void *systemCopy; // +0x24
     int lockedSpan;   // +0x28
 };
 } // namespace Graphics

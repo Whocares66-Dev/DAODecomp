@@ -73,7 +73,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(void *, Math::VectorUA4f *);             // 0x00530A20
+    void FillBillboardInstance(void *, void *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
