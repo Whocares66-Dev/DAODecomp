@@ -14,7 +14,7 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
-__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
+static inline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
 {
     wcsncpy(obj->name, a2->c_str(), 20);
     list->push_back(obj);
@@ -22,7 +22,7 @@ __forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureP
 
 // The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
 // const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
-__forceinline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
+static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
@@ -83,7 +83,7 @@ enum InPlace
 
 } // namespace
 
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -103,18 +103,15 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
 
 } // namespace ECBase
 
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
-
-extern const double DAT_00ADE210;
 
 static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
@@ -123,7 +120,7 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
     return *static_cast<CreatureProperty **>(properties.At(index));
@@ -244,8 +241,8 @@ void CreatureProperties::ResetToDefaults()
     {
         do
         {
-            float v1 = ((*this)[i]->minimum < DAT_00ADE210 ? 0.0f : (*this)[i]->minimum);
-            float v = v1 < (*this)[i]->maximum ? ((*this)[i]->minimum < DAT_00ADE210 ? 0.0f : (*this)[i]->minimum)
+            float v1 = (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum);
+            float v = v1 < (*this)[i]->maximum ? (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum)
                                                : (*this)[i]->maximum;
             (*this)[i]->SetBase(v);
             (*this)[i]->SetCurrent(v);
@@ -648,7 +645,7 @@ struct CreaturePropertySaveList
     Gff4::Handle resolved;
     __declspec(align(8)) ECBase::ECDynArray<unsigned short> pending;
 
-    __forceinline CreaturePropertySaveList(Gff4::BlockRef *list, unsigned int &oldCount)
+    CreaturePropertySaveList(Gff4::BlockRef *list, unsigned int &oldCount)
         : target(0, 0, 0), pending((oldCount = list->GetListCount(), 0))
     {
     }

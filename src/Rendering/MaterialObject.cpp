@@ -538,11 +538,7 @@ template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Floa
 {
 }
 
-// FUNCTION: 0x005014C0
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x005014C0 Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList
 
 // FUNCTION: 0x00501540
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)

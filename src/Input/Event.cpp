@@ -27,7 +27,7 @@ ECInput::Event::Event() : timestamp(0), sequence(0)
 
 // Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
 // so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
 {
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)

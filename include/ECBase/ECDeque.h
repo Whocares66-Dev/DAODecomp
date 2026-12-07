@@ -12,4 +12,6 @@ template <class T> class ECDeque : public std::deque<T>
     T PopFront();
     static T s_default;
 };
+
+template <class T> T ECDeque<T>::s_default;
 } // namespace ECBase

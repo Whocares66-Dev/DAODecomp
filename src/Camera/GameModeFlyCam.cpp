@@ -17,8 +17,6 @@ const float GameModeFlyCam::s_fastSpeedFactor = 22.0f;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern const float g_cameraFarClipDistance;
-
 Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
@@ -141,7 +139,7 @@ void GameModeFlyCam::Enter()
     }
     cameraRig->SetCollisionMode(0, true);
     Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(0.01f, g_cameraFarClipDistance);
+    camera->SetNearFar(0.01f, 4000.0f);
 }
 
 // From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
@@ -152,7 +150,7 @@ void GameModeFlyCam::Leave(int arg)
         DeactivateInputMode(0, L"GameModeFlyCam");
     }
     Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(0.25f, g_cameraFarClipDistance);
+    camera->SetNearFar(0.25f, 4000.0f);
     GameMode::Leave(arg);
 }
 

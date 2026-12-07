@@ -251,7 +251,7 @@ void ScreenFade::CreateEffects()
     }
 }
 
-__declspec(noinline) ScreenFade::~ScreenFade()
+ScreenFade::~ScreenFade()
 {
 }
 

@@ -78,9 +78,6 @@ template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshPa
 {
 }
 
-template <>
-GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh(
-    Object *owner, ObjectNodeBlueprint *blueprint);
 
 namespace Renderer
 {

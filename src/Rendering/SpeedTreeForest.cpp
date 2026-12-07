@@ -112,7 +112,6 @@ extern "C"
 #include "Graphics/MaterialTextureDeclaration.h"
 
 // The executable calls this VC8 vector member out of line.
-template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
@@ -1678,13 +1677,10 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // The executable calls these VC8 vector members out of line.
-template <> std::vector<ECString>::~vector();
 
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
 
 extern unsigned int DAT_00c33ae4;
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 struct Driver
 {
@@ -4134,7 +4130,6 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindMo
 // External COMDAT owned by CContentBank.cpp.
 typedef std::_Tree<std::_Tmap_traits<int, int, std::less<int>, std::allocator<std::pair<const int, int> >, false> >
     IntIntTree;
-template <> IntIntTree::iterator IntIntTree::erase(IntIntTree::iterator, IntIntTree::iterator);
 
 // FUNCTION: 0x00533880
 template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
