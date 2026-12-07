@@ -21,8 +21,8 @@ class PerformUseObjectMessage : public Messages::GameMessage
     virtual void vf24(int, int);           // slot 9, Stub::NoOp_8
     virtual void vf28(int);                // slot 10, Stub::NoOp_4; vftable 0x00B1E544 has 11 slots
     static Messages::ClassInfo s_classInfo;
-    int actorId;
-    int targetId;
+    unsigned int actorId;
+    unsigned int targetId;
     int actionType;
     struct GetType
     {

@@ -23,5 +23,5 @@ class ShowFloatyMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::GameMessage *Create();
-    int floatyId;
+    unsigned int floatyId;
 };

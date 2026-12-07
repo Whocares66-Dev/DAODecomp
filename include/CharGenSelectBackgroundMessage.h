@@ -22,7 +22,7 @@ class CharGenSelectBackgroundMessage : public Messages::GameMessage
     };
     static void *Create();
     unsigned int creatureId;
-    int previousBackgroundId;
-    int backgroundId;
-    int rebuildPaperdoll;
+    unsigned int previousBackgroundId;
+    unsigned int backgroundId;
+    unsigned int rebuildPaperdoll;
 };

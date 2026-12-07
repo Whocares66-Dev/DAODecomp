@@ -25,5 +25,5 @@ class ShowAllFloatiesMessage : public Messages::GameMessage
     {
         static int s_guard;
     };
-    int showFloaties;
+    unsigned int showFloaties;
 };
