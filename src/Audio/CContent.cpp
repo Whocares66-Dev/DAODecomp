@@ -9,7 +9,6 @@
 #include <fmod.hpp>
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContent.h"
-struct HWND__;
 
 // File-scope math constant in .rdata (0x00AFF07C) preceding CContentRenderer::vftable.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -145,7 +144,7 @@ bool EclipsePrivate::CContent::vf3C(int, int, int)
 }
 
 // the exe folds this trivial body with bytes 83c8ffc20400 (0x00401E40)
-int EclipsePrivate::CContent::GetParameterIndex(ECBase::ECString *)
+int EclipsePrivate::CContent::GetParameterIndex(void *)
 {
     return -1;
 }
@@ -163,7 +162,7 @@ bool EclipsePrivate::CContent::GetInfo(float *, int *, int *)
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
-bool EclipsePrivate::CContent::SetParameter(ECBase::ECString *, float, bool)
+bool EclipsePrivate::CContent::SetParameter(void *, float, bool)
 {
     return 0;
 }
@@ -242,7 +241,7 @@ void EclipsePrivate::CContent::SetSoundDefIndex(int, ECBase::ECString const &)
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::GetGroupName(ECBase::ECString *)
+bool EclipsePrivate::CContent::GetGroupName(void *)
 {
     return 0;
 }
@@ -308,7 +307,7 @@ bool EclipsePrivate::CContent::GetLengthMs(unsigned __int64 *, bool)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetParameterInfoByIndex(int , EclipsePrivate::ParamInfo *)
+bool EclipsePrivate::CContent::GetParameterInfoByIndex(int, EclipsePrivate::ParamInfo *)
 {
     return 0;
 }
@@ -348,7 +347,7 @@ bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
     return 0;
 }
 
-bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, HWND__ *)
+bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, void *)
 {
     return false;
 }

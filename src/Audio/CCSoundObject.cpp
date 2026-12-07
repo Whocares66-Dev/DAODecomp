@@ -298,10 +298,10 @@ CCSoundObject::~CCSoundObject()
 }
 
 // FUNCTION: 0x007C2880
-int CCSoundObject::LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct)
+int CCSoundObject::LoadFromAreaStruct(void *gff, void *gffStruct)
 {
     ResRef res;
-    int r = ReadFields(gff, gffStruct, 2);
+    int r = ReadFields((CResGFF *)gff, (unsigned int *)gffStruct, 2);
     int b = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);
     ECBase::ECString text;
@@ -318,7 +318,7 @@ void CCSoundObject::SaveToStruct(Gff4::BlockRef *saveStruct)
     CCObject::SaveToStruct(saveStruct);
     blk->SetStringById(0x4204, &tagText);
     scratch = (void *)(unsigned int)active;
-    blk->SetInt32(0x4205, (unsigned int *)&scratch);
+    blk->SetInt32(0x4205, &scratch);
     blk->SetStringById(0x4206, &sound);
     blk->SetFloat(0x4207, &position.x);
     blk->SetFloat(0x4208, &position.y);
@@ -330,15 +330,15 @@ void CCSoundObject::SaveToStruct(Gff4::BlockRef *saveStruct)
     blk->SetFloat(0x420d, (float *)&scratch);
     blk->SetFloat(0x420e, &volume);
     blk->SetFloat(0x420f, &pitch);
-    blk->SetInt32(0x4210, (unsigned int *)&fadeInMs);
-    blk->SetInt32(0x4211, (unsigned int *)&fadeOutMs);
+    blk->SetInt32(0x4210, &fadeInMs);
+    blk->SetInt32(0x4211, &fadeOutMs);
     blk->SetFloat(0x4212, &maxDistanceMult);
     blk->SetFloat(0x4213, &coneInside);
     blk->SetFloat(0x4214, &coneOutside);
     blk->SetFloat(0x4215, &coneVolume);
-    blk->SetInt32(0x4216, (unsigned int *)&priority);
+    blk->SetInt32(0x4216, &priority);
     scratch = (void *)(unsigned int)occludable;
-    blk->SetInt32(0x4217, (unsigned int *)&scratch);
+    blk->SetInt32(0x4217, &scratch);
 }
 
 // FUNCTION: 0x007C2B20
@@ -352,28 +352,28 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     positionUpdateTimer = 0.0f;
 }
 
-static inline const ECBase::ECString &ZeroStringRef(Gff4::BlockRef *&zeroSlot)
+static inline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
 {
     zeroSlot = 0;
     return *reinterpret_cast<const ECBase::ECString *>(&zeroSlot);
 }
 
-static inline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, Gff4::BlockRef *&zeroSlot)
+static inline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
 {
     zeroSlot = 0;
     return blk->GetRawDword(id, reinterpret_cast<unsigned int *>(&zeroSlot));
 }
 
-static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, Gff4::BlockRef *&zeroSlot)
+static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
 {
     zeroSlot = 0;
     return blk->GetFloat(id, *reinterpret_cast<const float *>(&zeroSlot));
 }
 
 // FUNCTION: 0x007C2BE0
-int CCSoundObject::LoadFromSaveStruct(Gff4::BlockRef *saveStruct)
+int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
 {
-    Gff4::BlockRef *blk = saveStruct;
+    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
     int ok = CCObject::LoadFromStruct(blk);
 
     ok |= 1;
@@ -464,11 +464,11 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
 }
 
 // FUNCTION: 0x007C3110
-void CCSoundObject::AddToArea(CCArea *area)
+void CCSoundObject::AddToArea(void *area)
 {
-    CCObject::SetLocation(area, &position, 0);
+    CCObject::SetLocation((CCArea *)area, &position, 0);
     unsigned int id = CGameObject_data.Get();
-    ECBase::ECDynArray<unsigned int> &list = area->soundObjectIds;
+    ECBase::ECDynArray<unsigned int> &list = ((CCArea *)area)->soundObjectIds;
     if (list.IndexOf(id) == -1)
     {
         list.push_back(id);

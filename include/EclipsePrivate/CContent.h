@@ -85,9 +85,9 @@ class CContent
     virtual bool SetParameterByIndex(int index,
                                      const void *param);           /* new slot 30, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetParameterByIndex */
-    virtual bool SetParameter(ECBase::ECString *name, float value, bool seek); /* new slot 31, not yet matched, named after
+    virtual bool SetParameter(void *name, float value, bool seek); /* new slot 31, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetParameter */
-    virtual int GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
+    virtual int GetParameterIndex(void *name);                     /* new slot 32, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetParameterIndex */
     virtual bool GetProperty(ECBase::ECString *name, void *value); /* new slot 33, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetProperty */
@@ -101,7 +101,7 @@ class CContent
                                                                       EclipsePrivate::CContent_FMOD::GetEventProperties */
     virtual bool SetEventProperties(const PropArgs *a);            /* new slot 37, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetEventProperties */
-    virtual bool GetGroupName(ECBase::ECString *outName);                      /* new slot 38, not yet matched, named after
+    virtual bool GetGroupName(void *outName);                      /* new slot 38, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetGroupName */
     virtual void GetCategoryName(ECBase::ECString &outName) const; /* new slot 39, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetCategoryName */
