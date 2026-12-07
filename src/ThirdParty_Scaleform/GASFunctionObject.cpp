@@ -175,8 +175,6 @@ bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
     return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
 }
 
-template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
-
 // === COMDATs from GWeakPtr.cpp ===
 // FUNCTION: 0x00980F50 GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>
 
