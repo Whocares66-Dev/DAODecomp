@@ -111,9 +111,9 @@ class ScaleformRenderer : public GRenderer
     virtual void SetCxform(const Cxform &cx);    // slot 9, 0x00A1FC00
     virtual void PushBlendMode(BlendType mode);  // slot 10, 0x00A215E0
     virtual void PopBlendMode();                 // slot 11, 0x00A21630
-    virtual void SetVertexData(const char *vertices, int count, VertexFormat format,
+    virtual void SetVertexData(const void *vertices, int count, VertexFormat format,
                                CacheProvider *cache = 0); // slot 14, 0x00A207D0
-    virtual void SetIndexData(const unsigned short *indices, int count, IndexFormat format,
+    virtual void SetIndexData(const void *indices, int count, IndexFormat format,
                               CacheProvider *cache = 0); // slot 15, 0x00A208E0
     virtual void ReleaseCachedData(CachedData *data,
                                    CachedDataType type); // slot 16, 0x00A204D0
@@ -151,7 +151,7 @@ class ScaleformRenderer : public GRenderer
                                             // passes its Cxform at +0xC)
     void ApplyColor(GColor color);          // 0x00A203C0 (ret 4; FillStyle::Apply 0x00A20B83
                                             // copy-constructs the GColor in the argument slot)
-    void ApplyMatrix(GMatrix2D *matrix);         // 0x00A20680 (ret 4)
+    void ApplyMatrix(const GMatrix2D *matrix);         // 0x00A20680 (ret 4)
     void RefreshTextureHandles();           // 0x00A20550
     void ReleaseShaders();                  // 0x00A21800
     bool LoadShaders();                     // 0x00A21860
