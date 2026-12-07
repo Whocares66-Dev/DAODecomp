@@ -3728,7 +3728,7 @@ Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(con
     {
         do
         {
-            wchar_t *name = (*it)->GetTreeName();
+            const wchar_t *name = (*it)->GetTreeName();
             if (key->EqualsNoCase(name) == 1)
             {
                 return *it;
@@ -3753,7 +3753,7 @@ int GraphicsStructures::Object::FindAnimationTreeIndex(ECBase::ECString *treeNam
     {
         do
         {
-            wchar_t *name = (*it)->GetTreeName();
+            const wchar_t *name = (*it)->GetTreeName();
             char r = treeName->EqualsNoCase(name);
             if (r == 1)
             {

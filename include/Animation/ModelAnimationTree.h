@@ -82,7 +82,7 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual bool SetNotifyTime(wchar_t *name, float seconds); // slot 8, 0x008138D0
     virtual void Advance(double dt, bool fireEvents);      // slot 9, 0x00814260
     virtual void UpdateWeights();                          // slot 10, 0x00814340
-    virtual wchar_t * GetTreeName();                             // slot 11, 0x00813710
+    virtual const wchar_t *GetTreeName();                             // slot 11, 0x00813710
     virtual bool PlayNode(wchar_t *node, float speed,
                           float startTime);         // slot 12, 0x00813D70
     virtual bool StopNode(wchar_t *name);              // slot 13, 0x00813A00
