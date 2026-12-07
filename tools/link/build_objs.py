@@ -475,6 +475,10 @@ def build(kind, jobs, only, force, use_cache=True):
             # Bucket B (/Z7 or /Zi) consumer objects embed the exact path and build signature
             # of <Name>PCH.obj; include both in the shared objcache key to prevent LNK4206.
             cache_extra = "|pchobj:" + pch_obj_id(pch_info)
+        # VC8's output depends on the length of the checkout's path (cl gets absolute paths; the order of some
+        # COMDATs, e.g. adjustor thunks, follows its heap layout): one unit compiled in checkouts whose paths
+        # differ in length gives different objects. Only share objects between checkouts of equal path length.
+        cache_extra += "|rootlen:%d" % len(str(ROOT))
         key = (
             hashlib.sha1((h + "|" + stamp + cache_extra).encode()).hexdigest()
             if cdir
