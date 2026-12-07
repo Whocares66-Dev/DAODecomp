@@ -338,7 +338,7 @@ bool GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage(const ShowAllGuiLabelsMe
 // From
 // src/GameModes/0x007183A0_GameMode_HandleMessage_ShowPartyPickerMessage.cpp
 // FUNCTION: 0x007183A0
-bool GameMode::HandleMessage_ShowPartyPickerMessage(void *message)
+bool GameMode::HandleMessage(const ShowPartyPickerMessage &)
 {
     g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
     return true;
@@ -669,7 +669,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowPartyPi
 
 template <> inline Handler_0x00718D30::MemberFunctionMessageHandler()
 {
-    SetHandlerFn(&GameMode::HandleMessage_ShowPartyPickerMessage);
+    SetHandlerFn(static_cast<bool (GameMode::*)(const ShowPartyPickerMessage &)>(&GameMode::HandleMessage));
 }
 
 // FUNCTION: 0x00718D30

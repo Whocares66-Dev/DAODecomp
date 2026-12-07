@@ -577,6 +577,12 @@ template <class MessageType> inline void LinkClassInfoToBase(Messages::GameMessa
     MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
 }
 
+// the game-side base itself: its guard is the one taken by the caller
+template <> inline void LinkClassInfoToBase<Messages::GameMessage>(Messages::GameMessage *)
+{
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+}
+
 template <class MessageType> inline void LinkClassInfoToBase(Messages::Message *)
 {
     MessageType::s_classInfo.parent = &Messages::Message::s_classInfo;
