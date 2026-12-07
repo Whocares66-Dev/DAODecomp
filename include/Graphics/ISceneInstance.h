@@ -46,20 +46,12 @@ Graphics::ICamera *ResolveCamera(SceneNode *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;
-class Renderer;
 } // namespace Renderer
 #include "Renderer/SubmissionQueue.h"
 #include "Graphics/ICamera.h"
 namespace Graphics
 {
 class ISceneSubManager;
-} // namespace Graphics
-namespace Renderer
-{
-class Renderer;
-} // namespace Renderer
-namespace Graphics
-{
 }
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"

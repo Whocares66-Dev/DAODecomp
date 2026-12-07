@@ -76,7 +76,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-char *__cdecl GetCurrentPartition();
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -443,10 +443,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                          outData, outSize);
         return true;
     case 0x16: {
-        char *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
+        void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
         if (pvVar3 != 0)
         {
-            *outData = pvVar3 + 0x40;
+            *outData = (char *)pvVar3 + 0x40;
             *outSize = 0x40;
             return true;
         }

@@ -256,7 +256,7 @@ inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
     centerX = c[0];
     centerY = c[1];
     centerZ = c[2];
-    this->radius = *radius;
+    this->radius = *(const float *)radius;
 }
 
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
@@ -711,11 +711,11 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
         delete oldSphere;
         boundSphere = 0;
     }
-    Math::Sphere *mem = ::operator new(0x30);
+    void *mem = ::operator new(0x30);
     Math::Sphere *ns;
     if (mem != 0)
     {
-        ns = mem;
+        ns = (Math::Sphere *)mem;
         float radius = sph->radius;
         ns->Math::Sphere::Sphere(&v, &radius);
     }
