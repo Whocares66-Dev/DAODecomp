@@ -300,15 +300,15 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(void *texture, int sampler)
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
 int ::Renderer::ThreadedGraphicsDriver::vfunction69(
-    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+    Graphics::Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     return wrappedDriver->vfunction69(shader, name);
 }
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp
 // FUNCTION: 0x00A22160
-int ::Renderer::ThreadedGraphicsDriver::vfunction70(
-    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+D3DDriver::ShaderParameter *::Renderer::ThreadedGraphicsDriver::vfunction70(
+    Graphics::Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     return wrappedDriver->vfunction70(shader, name);
 }
@@ -1332,7 +1332,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetTexture(void *texture, int stage)
 // From
 // src/Rendering/0x00A236C0_Renderer_ThreadedGraphicsDriver_SetShaderParameterData.cpp
 // FUNCTION: 0x00A236C0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *param, int index, const void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data, int size)
 {
     GraphicsCommandRing *ring = commandRing;
     int total = size + 0x10;
@@ -1346,10 +1346,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
     *(int *)ring->writeCursor = 0x16;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
+    *(void **)ring->writeCursor = shader;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
+    *(D3DDriver::ShaderParameter **)ring->writeCursor = parameter;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
     *(int *)ring->writeCursor = size;
@@ -1398,15 +1398,15 @@ skip:;
 // From
 // src/Rendering/0x00A23850_Renderer_ThreadedGraphicsDriver_SetShaderParameterScalar.cpp
 // FUNCTION: 0x00A23850
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shader *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 4);
+    ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 4);
 }
 
 // From
 // src/Rendering/0x00A23870_Renderer_ThreadedGraphicsDriver_SetShaderParameterFloat4.cpp
 // FUNCTION: 0x00A23870
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *param, int index, float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, float *data)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes += -0x1c;
@@ -1419,10 +1419,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shad
     *(int *)ring->writeCursor = 0x18;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
+    *(void **)ring->writeCursor = shader;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
+    *(D3DDriver::ShaderParameter **)ring->writeCursor = parameter;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
     *(float *)ring->writeCursor = data[0];
@@ -1442,23 +1442,23 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shad
 // From
 // src/Rendering/0x00A23960_Renderer_ThreadedGraphicsDriver_SetShaderParameterVector.cpp
 // FUNCTION: 0x00A23960
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shader *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x10);
+    ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 0x10);
 }
 
 // From
 // src/Rendering/0x00A23980_Renderer_ThreadedGraphicsDriver_SetShaderParameterMatrix.cpp
 // FUNCTION: 0x00A23980
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shader *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x40);
+    ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 0x40);
 }
 
 // From
 // src/Rendering/0x00A239A0_Renderer_ThreadedGraphicsDriver_SetShaderParameterBool.cpp
 // FUNCTION: 0x00A239A0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *param, int index, bool value)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, bool value)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 16;
@@ -1472,10 +1472,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader
     *(unsigned int *)ring->writeCursor = 0x22;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
+    *(void **)ring->writeCursor = shader;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
+    *(D3DDriver::ShaderParameter **)ring->writeCursor = parameter;
     ring->writeCursor = (char *)ring->writeCursor + 4;
     ring = commandRing;
     *(unsigned int *)ring->writeCursor = (unsigned int)(value != false);
@@ -1486,9 +1486,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader
 // From
 // src/Rendering/0x00A23A40_Renderer_ThreadedGraphicsDriver_SetShaderParameterData_Thunk.cpp
 // FUNCTION: 0x00A23A40
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *param, int index, void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
 {
-    SetShaderParameterData(param, index, (const void *)data, size);
+    SetShaderParameterData(shader, parameter, (const void *)data, size);
 }
 
 // From

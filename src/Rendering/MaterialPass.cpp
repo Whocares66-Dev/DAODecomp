@@ -860,8 +860,8 @@ void Graphics::MaterialPass::ResolveParameters()
             }
             else
             {
-                unsigned int vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
-                unsigned int psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
                 param->vertexShaderHandle = vsHandle;
                 param->pixelShaderHandle = psHandle;
                 if (paramType == 1 || paramType == 2 || paramType == 3 || paramType == 4 || paramType == 5 ||
@@ -938,8 +938,8 @@ void Graphics::MaterialPass::ResolveParameters()
         MaterialArtParameter *artParam = artParameters[i];
         int artType = artParam->GetType();
         MaterialParam *created = 0;
-        unsigned int vsHandle = 0;
-        unsigned int psHandle = 0;
+        D3DDriver::ShaderParameter *vsHandle = 0;
+        D3DDriver::ShaderParameter *psHandle = 0;
 
         if (artType == 0)
         {

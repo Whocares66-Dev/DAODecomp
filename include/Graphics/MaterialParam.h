@@ -3,6 +3,10 @@
 
 #include "ECBase/ECString.h"
 
+namespace D3DDriver
+{
+class ShaderParameter;
+}
 namespace Graphics
 {
 class GraphicsDriver;
@@ -31,8 +35,8 @@ class MaterialParam : public Graphics::IMemoryFootprint
     void *GetName();
     MaterialParam(int kind);
     unsigned int nameId;                // +0x4
-    unsigned int vertexShaderHandle;    // +0x08
-    unsigned int pixelShaderHandle;     // +0x0C
+    D3DDriver::ShaderParameter *vertexShaderHandle; // +0x08
+    D3DDriver::ShaderParameter *pixelShaderHandle;  // +0x0C
     unsigned short s10;                 // +0x10
     unsigned short vertexRegister;      // +0x12
     unsigned short vertexRegisterCount; // +0x14

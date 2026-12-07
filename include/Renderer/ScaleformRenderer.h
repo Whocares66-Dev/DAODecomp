@@ -22,6 +22,10 @@ class MaterialShader;
 class Shader;
 } // namespace Graphics
 
+namespace D3DDriver
+{
+class ShaderParameter;
+}
 namespace Renderer
 {
 class ScaleformRenderer : public GRenderer
@@ -37,20 +41,20 @@ class ScaleformRenderer : public GRenderer
         inline ~ShaderRecord();                                            // 0x00A216B0
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
         Graphics::Shader *shader;                                          // +0x08
-        int primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
+        D3DDriver::ShaderParameter *primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
     };
 
     struct PixelShaderRecord : public ShaderRecord
     {
-        int colorAddParam; // +0x10 ("cadd")
-        int texture0;      // +0x14
-        int texture1;      // +0x18
+        D3DDriver::ShaderParameter *colorAddParam; // +0x10 ("cadd")
+        D3DDriver::ShaderParameter *texture0;      // +0x14
+        D3DDriver::ShaderParameter *texture1;      // +0x18
     };
 
     struct VertexShaderRecord : public ShaderRecord
     {
-        int texgenX[2]; // +0x10: LoadShaders binds texgenx0 and texgenx1
-        int texgenY[2]; // +0x18: LoadShaders binds texgeny0 and texgeny1
+        D3DDriver::ShaderParameter *texgenX[2]; // +0x10: LoadShaders binds texgenx0 and texgenx1
+        D3DDriver::ShaderParameter *texgenY[2]; // +0x18: LoadShaders binds texgeny0 and texgeny1
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of

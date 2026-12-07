@@ -51,7 +51,7 @@ class Shader : public General::Token
     virtual int vf04() = 0;
 
     void GetMemoryFootprint(MemoryFootprintTally *tally); // 0x00872820
-    void *GetParameterByName(const std::string &name);    // 0x008740A0
+    D3DDriver::ShaderParameter *GetParameterByName(const ECBase::PoolCharString &name); // 0x008740A0
     bool IsValid() const;                                 // 0x008740B0
 };
 } // namespace Graphics

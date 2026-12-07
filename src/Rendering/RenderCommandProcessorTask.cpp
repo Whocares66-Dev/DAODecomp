@@ -267,7 +267,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdSetShaderParameterFloat4: {
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         Graphics::CommandVector v;
         v.x = Read<float>(ring);
         v.y = Read<float>(ring);
@@ -278,7 +278,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdSetShaderParameterBool: {
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         unsigned a2 = Read<unsigned>(ring);
         a0->SetParameterBool(a1, a2 != 0);
         break;

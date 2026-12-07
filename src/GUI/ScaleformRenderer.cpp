@@ -306,7 +306,7 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     driver->SetTexture(native, stage);
     int pixelIndex = currentPixelShader;
-    int atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
+    D3DDriver::ShaderParameter *atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
     if (atlasParameter)
     {
         float bounds[4];
@@ -337,7 +337,8 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     SetTexgenRow(row, fill->TextureMatrix.M_[0], invWidth);
     shaderDriver->SetShaderParameterData(shaderSlotsB[shaderIndex].shader,
-                                         static_cast<const volatile int &>(shaderSlotsB[shaderIndex].texgenX[stage]),
+                                         static_cast<D3DDriver::ShaderParameter *const volatile &>(
+                                             shaderSlotsB[shaderIndex].texgenX[stage]),
                                          row, sizeof(row));
 
     row[0] = invHeight * fill->TextureMatrix.M_[1][0];
@@ -669,7 +670,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         ApplyCxform(&cxform);
         driver->SetTexture(tex->d3dTexture, 0);
         int idx = currentPixelShader;
-        int v = vertexShaders[idx].texture0;
+        D3DDriver::ShaderParameter *v = vertexShaders[idx].texture0;
         if (v != 0)
         {
             float r[4];

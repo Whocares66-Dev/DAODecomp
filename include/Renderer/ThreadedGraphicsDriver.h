@@ -131,10 +131,9 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
     virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
     virtual int vfunction69(
-        void *shader,
+        Graphics::Shader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
-    virtual int vfunction70(
-        void *shader,
+    virtual D3DDriver::ShaderParameter *vfunction70(Graphics::Shader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160
     virtual void SetTexture(void *texture, int stage);                                                  // 0x00A23630
     virtual void vfunction72(void *texture, int sampler);                                               // 0x00A22140
@@ -142,19 +141,19 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                     bool isFloat); // 0x00A23AD0 (one jmp to the overload below)
     void SetShaderConstants(int startRegister, const void *data, int count, bool vertex,
                             bool isFloat); // 0x00A23780: writes the command
-    virtual void SetShaderParameterBool(Graphics::Shader *param, int index,
+    virtual void SetShaderParameterBool(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter,
                                         bool value); // 0x00A239A0
-    virtual void SetShaderParameterMatrix(Graphics::Shader *param, int index,
+    virtual void SetShaderParameterMatrix(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x00A23980
-    virtual void SetShaderParameterVector(Graphics::Shader *param, int index,
+    virtual void SetShaderParameterVector(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x00A23960
-    virtual void SetShaderParameterFloat4(Graphics::Shader *param, int index,
+    virtual void SetShaderParameterFloat4(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           float *data); // 0x00A23870
-    virtual void SetShaderParameterScalar(Graphics::Shader *param, int index,
+    virtual void SetShaderParameterScalar(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x00A23850
-    virtual void SetShaderParameterData(Graphics::Shader *param, int index, void *data,
+    virtual void SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
                                         int size); // 0x00A23A40 (one jmp to the overload below)
-    void SetShaderParameterData(Graphics::Shader *param, int index, const void *data,
+    void SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data,
                                 int size); // 0x00A236C0: writes the command
     virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
                                                int count); // 0x00A23A50

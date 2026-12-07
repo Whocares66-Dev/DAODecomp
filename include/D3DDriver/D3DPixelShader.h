@@ -34,15 +34,15 @@ class PixelShader : public Shader
     {
     }
     virtual int vf04();
-    virtual void *GetParameterByName(const char *) = 0;
+    virtual D3DDriver::ShaderParameter *GetParameterByName(const ECBase::PoolCharString &) = 0;
     virtual void SetParameterData(D3DDriver::ShaderParameter *, const void *, unsigned int) = 0;
-    virtual void SetParameterBool(unsigned, bool) = 0;
-    virtual void SetParameterMatrix(int, int) = 0;
-    virtual void SetParameterVector(unsigned, const float *) = 0;
-    virtual void SetParameterVector2(unsigned, float *) = 0;
-    virtual void SetParameterScalar(int, int) = 0;
+    virtual void SetParameterBool(D3DDriver::ShaderParameter *, bool) = 0;
+    virtual void SetParameterMatrix(D3DDriver::ShaderParameter *, int) = 0;
+    virtual void SetParameterVector(D3DDriver::ShaderParameter *, const float *) = 0;
+    virtual void SetParameterVector2(D3DDriver::ShaderParameter *, float *) = 0;
+    virtual void SetParameterScalar(D3DDriver::ShaderParameter *, int) = 0;
     virtual bool IsValid() = 0;
-    virtual int GetParameterRegisterByName(const std::string &) = 0;
+    virtual int GetParameterRegisterByName(const ECBase::PoolCharString &) = 0;
     virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual int *GetConstants() = 0;
 };
@@ -57,15 +57,15 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     D3DPixelShader(const void *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DPixelShader();
     virtual int vf04();
-    virtual void *GetParameterByName(const char *);
+    virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
     virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
-    virtual void SetParameterBool(unsigned, bool);
-    virtual void SetParameterMatrix(int, int);
-    virtual void SetParameterVector(unsigned, const float *);
-    virtual void SetParameterVector2(unsigned, float *);
-    virtual void SetParameterScalar(int, int);
+    virtual void SetParameterBool(ShaderParameter *, bool);
+    virtual void SetParameterMatrix(ShaderParameter *, int);
+    virtual void SetParameterVector(ShaderParameter *, const float *);
+    virtual void SetParameterVector2(ShaderParameter *, float *);
+    virtual void SetParameterScalar(ShaderParameter *, int);
     virtual bool IsValid();
-    virtual int GetParameterRegisterByName(const std::string &);
+    virtual int GetParameterRegisterByName(const ECBase::PoolCharString &);
     virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual int *GetConstants();
     virtual int GetParameterRegister(const D3DPixelShader *);

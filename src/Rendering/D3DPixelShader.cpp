@@ -118,11 +118,6 @@ static __forceinline unsigned int PtrToUInt(const void *p)
     return reinterpret_cast<unsigned int>(p);
 }
 
-static __forceinline D3DDriver::ShaderParameter *ParameterHandle(unsigned int reg)
-{
-    return reinterpret_cast<D3DDriver::ShaderParameter *>(reg);
-}
-
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
@@ -163,7 +158,7 @@ int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader *param)
 // From
 // src/Rendering/0x00871450_D3DDriver_D3DPixelShader_GetParameterRegisterByName.cpp
 // FUNCTION: 0x00871450
-int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const std::string &name)
+int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const ECBase::PoolCharString &name)
 {
     ShaderParameter *parameter = ParameterTable(parameters)->FindParameterByName(name);
     if (parameter == 0)
@@ -192,9 +187,9 @@ int *D3DDriver::D3DPixelShader::GetConstants()
 
 // From src/Rendering/0x008714F0_D3DDriver_D3DPixelShader_SetParameterBool.cpp
 // FUNCTION: 0x008714F0
-void D3DDriver::D3DPixelShader::SetParameterBool(unsigned reg, bool value)
+void D3DDriver::D3DPixelShader::SetParameterBool(ShaderParameter *parameter, bool value)
 {
-    SetBoolConstant(ParameterHandle(reg), &value, 1u);
+    SetBoolConstant(parameter, &value, 1u);
 }
 
 // FUNCTION: 0x00871690
@@ -254,9 +249,9 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, unsigned 
 
 // From src/Rendering/0x00871880_D3DDriver_D3DPixelShader_SetParameterScalar.cpp
 // FUNCTION: 0x00871880
-void D3DDriver::D3DPixelShader::SetParameterScalar(int a, int b)
+void D3DDriver::D3DPixelShader::SetParameterScalar(ShaderParameter *parameter, int b)
 {
-    this->SetFloatConstant(ParameterHandle(static_cast<unsigned int>(a)), static_cast<unsigned int>(b), 4u);
+    this->SetFloatConstant(parameter, static_cast<unsigned int>(b), 4u);
 }
 
 // From src/Rendering/0x008718A0_D3DDriver_D3DPixelShader_SetParameterData.cpp
@@ -282,16 +277,16 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 
 // From src/Rendering/0x00871900_D3DDriver_D3DPixelShader_SetParameterVector.cpp
 // FUNCTION: 0x00871900
-void D3DDriver::D3DPixelShader::SetParameterVector(unsigned int reg, const float *data)
+void D3DDriver::D3DPixelShader::SetParameterVector(ShaderParameter *parameter, const float *data)
 {
-    SetFloatConstant(ParameterHandle(reg), PtrToUInt(data), 0x10u);
+    SetFloatConstant(parameter, PtrToUInt(data), 0x10u);
 }
 
 // From src/Rendering/0x00871920_D3DDriver_D3DPixelShader_SetParameterMatrix.cpp
 // FUNCTION: 0x00871920
-void D3DDriver::D3DPixelShader::SetParameterMatrix(int param1, int param2)
+void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, int param2)
 {
-    SetFloatConstant(ParameterHandle(static_cast<unsigned int>(param1)), static_cast<unsigned int>(param2), 0x40u);
+    SetFloatConstant(parameter, static_cast<unsigned int>(param2), 0x40u);
 }
 
 // FUNCTION: 0x00871CA0
@@ -458,15 +453,15 @@ int Graphics::PixelShader::vf04()
 }
 
 // folded in the exe with D3DPixelShader::SetParameterVector (0x00871900)
-void D3DDriver::D3DPixelShader::SetParameterVector2(unsigned reg, float *data)
+void D3DDriver::D3DPixelShader::SetParameterVector2(ShaderParameter *parameter, float *data)
 {
-    SetFloatConstant(ParameterHandle(reg), PtrToUInt(data), 0x10u);
+    SetFloatConstant(parameter, PtrToUInt(data), 0x10u);
 }
 
 // folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
-void *D3DDriver::D3DPixelShader::GetParameterByName(const char *name)
+D3DDriver::ShaderParameter *D3DDriver::D3DPixelShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
-    return ParameterTable(parameters)->FindParameterByName(*reinterpret_cast<const std::string *>(name));
+    return ParameterTable(parameters)->FindParameterByName(name);
 }
 
 // folded in the exe with Graphics::Shader::IsValid (0x008740B0)

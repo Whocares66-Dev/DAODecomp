@@ -37,13 +37,13 @@ class VertexShader : public Shader
     {
     }
     virtual int vf04();
-    virtual void *GetParameterByName(const char *) = 0;
+    virtual D3DDriver::ShaderParameter *GetParameterByName(const ECBase::PoolCharString &) = 0;
     virtual void SetParameterData(D3DDriver::ShaderParameter *, unsigned int, unsigned int) = 0;
-    virtual void SetParameterBool(unsigned int, int) = 0;
-    virtual void SetParameterMatrix(int, int) = 0;
-    virtual void SetParameterVector(unsigned int, unsigned int) = 0;
-    virtual void SetParameterVector2(unsigned int, int) = 0;
-    virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
+    virtual void SetParameterBool(D3DDriver::ShaderParameter *, int) = 0;
+    virtual void SetParameterMatrix(D3DDriver::ShaderParameter *, int) = 0;
+    virtual void SetParameterVector(D3DDriver::ShaderParameter *, unsigned int) = 0;
+    virtual void SetParameterVector2(D3DDriver::ShaderParameter *, int) = 0;
+    virtual void SetParameterScalar(D3DDriver::ShaderParameter *, unsigned int) = 0;
     virtual bool IsValid() const = 0;
     virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
@@ -59,13 +59,13 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
                     D3DGraphicsDriver *);
     D3DVertexShader(const unsigned long *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DVertexShader();
-    virtual void *GetParameterByName(const char *);
+    virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
     virtual void SetParameterData(ShaderParameter *, unsigned int, unsigned int);
-    virtual void SetParameterBool(unsigned int, int);
-    virtual void SetParameterMatrix(int, int);
-    virtual void SetParameterVector(unsigned int, unsigned int);
-    virtual void SetParameterVector2(unsigned int, int);
-    virtual void SetParameterScalar(unsigned int, unsigned int);
+    virtual void SetParameterBool(ShaderParameter *, int);
+    virtual void SetParameterMatrix(ShaderParameter *, int);
+    virtual void SetParameterVector(ShaderParameter *, unsigned int);
+    virtual void SetParameterVector2(ShaderParameter *, int);
+    virtual void SetParameterScalar(ShaderParameter *, unsigned int);
     virtual bool IsValid() const;
     virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();

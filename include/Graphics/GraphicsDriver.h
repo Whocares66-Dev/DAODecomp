@@ -6,6 +6,10 @@
 
 struct HWND__;
 struct tagRECT;
+namespace D3DDriver
+{
+class ShaderParameter;
+}
 namespace GraphicsStructures
 {
 class FontGlyphBatch;
@@ -172,27 +176,27 @@ class GraphicsDriver
     // (0x004D7540 keeps the results as sampler and constant handles).
     // ThreadedGraphicsDriver forwards both to the wrapped driver unqueued
     // (0x00A22150, 0x00A22160), unlike its texture setters.
-    virtual int vfunction69(void *shader,
+    virtual int vfunction69(Shader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name); // 0x114 (0x0053A830)
-    virtual int vfunction70(void *shader,
+    virtual D3DDriver::ShaderParameter *vfunction70(Shader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name);                // 0x118 (0x0053A870, one body with slot 72)
     virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
-    virtual void SetShaderParameterBool(Shader *param, int index,
+    virtual void SetShaderParameterBool(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                         bool value); // 0x128 (0x0053A910)
-    virtual void SetShaderParameterMatrix(Shader *param, int index,
+    virtual void SetShaderParameterMatrix(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x12C (0x0053A8F0)
-    virtual void SetShaderParameterVector(Shader *param, int index,
+    virtual void SetShaderParameterVector(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x130 (0x0053A8D0)
-    virtual void SetShaderParameterFloat4(Shader *param, int index,
+    virtual void SetShaderParameterFloat4(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           float *data); // 0x134 (0x0053A8B0)
-    virtual void SetShaderParameterScalar(Shader *param, int index,
+    virtual void SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x138 (0x0053A890)
-    virtual void SetShaderParameterData(Shader *param, int index, void *data,
+    virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
                                         int size); // 0x13C (0x0053A930)
     virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
                                                int count) = 0; // 0x140

@@ -44,9 +44,9 @@ struct BinkVertex
 
 namespace BinkVideo
 {
-int s_alphaPsAlpha;
+D3DDriver::ShaderParameter *s_alphaPsAlpha;
 
-int s_vsAdjustParam;
+D3DDriver::ShaderParameter *s_vsAdjustParam;
 
 int s_alphaPsYplane;
 
@@ -56,7 +56,7 @@ int s_alphaPsCbplane;
 
 int s_alphaPsAplane;
 
-int s_noAlphaPsAlpha;
+D3DDriver::ShaderParameter *s_noAlphaPsAlpha;
 
 int s_noAlphaPsYplane;
 
