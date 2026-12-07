@@ -155,6 +155,7 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "World/HitResult.h"
 #include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "CRoom.h"
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
@@ -3060,7 +3061,7 @@ void GameModeExplore::MarkAimedArea()
     if (!room)
         return;
 
-    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(&room->masks, &sphere);
     const unsigned count = entries->size();
     const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
     for (unsigned i = 0; i < count; ++i)

@@ -84,10 +84,10 @@ class IRoomLayout
     virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
     virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
-    virtual bool LoadRml(const ResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
+    virtual bool LoadRml(const ResRef &filename, EC::ChunkManager *owner) = 0; // slot 3 (CRoom 0x005D3750)
     virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
-    virtual void Load(int index, void *layout,
+    virtual void Load(int index, IAreaLayout *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)

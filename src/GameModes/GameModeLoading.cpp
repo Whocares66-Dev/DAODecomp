@@ -103,6 +103,7 @@ bool IsLogSuppressed();
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
+#include "CRoom.h"
 class GameModeData;
 
 namespace

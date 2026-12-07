@@ -4506,7 +4506,7 @@ void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventor
 // FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006A4860
-void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
+void Gff4::BlockRef::SetSint16(unsigned int fieldId, unsigned short *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -4525,7 +4525,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 3)
             return;
-        block->WriteUInt16(GetFieldOffset(field) + blockOffset, (unsigned short *)value);
+        block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
     }
 }
 
@@ -9724,7 +9724,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 static_cast<const Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned int value = static_cast<unsigned short>(headers[i].Get());
+            unsigned short value = static_cast<unsigned short>(headers[i].Get());
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
         }
     }
@@ -9741,7 +9741,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 static_cast<const Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned int value = static_cast<unsigned short>(headers[i].Get());
+            unsigned short value = static_cast<unsigned short>(headers[i].Get());
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
         }
     }
@@ -10805,7 +10805,7 @@ void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int f
         CCArea *a = Area();
         if (a != 0)
         {
-            void *room = (void *)a->RoomAt(&this->position);
+            IRoomLayout *room = a->RoomAt(&this->position);
             a->SetFocusObject(room);
         }
     }
@@ -11583,7 +11583,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
 
     Math::Sphere sphere(&position, &range);
 
-    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
     unsigned count = results->size();
     query.entries = results->size() ? &*results->begin() : 0;
     struct
