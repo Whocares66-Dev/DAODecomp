@@ -125,10 +125,10 @@ float *AnimationController::GetNeutralFloat()
 
 // From src/Core/0x00810EA0_Math_VectorUA4f_Add.cpp
 // FUNCTION: 0x00810EA0
-inline __declspec(noinline) void *Math::VectorUA4f::Add(void *out, float *other)
+inline __declspec(noinline) void *Math::VectorUA4f::Add(void *out, void *other)
 {
     float *o = (float *)out;
-    float *b = other;
+    float *b = (float *)other;
     o[0] = b[0] + x;
     o[1] = b[1] + y;
     o[2] = b[2] + z;
@@ -171,7 +171,7 @@ void AnimationController::AccumulateWeightedVector4(void *accum, Math::Vector4f 
     *tw = divisor;
     Math::Vector4f *d = Math::Vector4f::Scaled_cdecl(AsVec4(b), weight, sample)
                   ->DividedByScalar(AsVec4(a), divisor);
-    void *t = static_cast<Math::VectorUA4f *>(accum)->Add(c, &d->x);
+    void *t = static_cast<Math::VectorUA4f *>(accum)->Add(c, d);
     memcpy(accum, t, sizeof(Math::Float4));
 }
 
@@ -181,7 +181,7 @@ void AnimationController::AddScaledVector4(void *dest, Math::Vector4f *vec, floa
     float local_20[4];
     int local_10[4];
     Math::Vector4f *other = Math::Vector4f::Scaled_cdecl(AsVec4(local_20), scale, vec);
-    int *puVar1 = static_cast<int *>(static_cast<Math::VectorUA4f *>(dest)->Add(local_10, &other->x));
+    int *puVar1 = static_cast<int *>(static_cast<Math::VectorUA4f *>(dest)->Add(local_10, other));
     int *d = static_cast<int *>(dest);
     d[0] = puVar1[0];
     d[1] = puVar1[1];
@@ -549,6 +549,6 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     w.b.z = key1.z;
     w.b.w = key1.w;
     Math::Vector4f *other = ScaleFloat4(AsVec4(&w.b), &w.tmp, *(float *)&cache);
-    reinterpret_cast<Math::VectorUA4f *>(ScaleFloat4(AsVec4(&w.a), &w.b, 1.0f - *(float *)&cache))->Add(out, &other->x);
+    reinterpret_cast<Math::VectorUA4f *>(ScaleFloat4(AsVec4(&w.a), &w.b, 1.0f - *(float *)&cache))->Add(out, other);
     return out;
 }
