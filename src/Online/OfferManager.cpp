@@ -322,8 +322,6 @@ static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr,
 wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {

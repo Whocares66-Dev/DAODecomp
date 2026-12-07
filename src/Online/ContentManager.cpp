@@ -35,7 +35,6 @@ extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
 
 // Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
 template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
@@ -269,14 +268,8 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
-template <> unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const throw();
 
-template <>
-bool SmartData::operator==
-    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
-        const ECStringAttribute &a, const ECStringAttribute &b);
 
-template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
 
 namespace
 {

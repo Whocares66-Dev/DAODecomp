@@ -53,9 +53,6 @@ bool IsLogSuppressed();
 
 // Out-of-line COMDATs defined by other units (0x004AC7F0 in ContentManager.cpp,
 // 0x004A68B0 in GuiMovie.cpp, and ModuleInfo* DeleteAll in CClientExoApp.cpp / AddInsManager.cpp).
-template <> void ECBase::ECDynArray<ModuleInfo *>::DeleteAll(bool release);
-template <> void ECBase::ECDynArray<PRCDownloadingContent *>::DeleteAll(bool release);
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool release);
 
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -89,7 +86,6 @@ extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
 // Defined in src/Core/ECDynArray.cpp (0x00498490).
-template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // From src/Online/0x004A49B0_DADM_PacketBuffer_PacketBuffer.cpp
 // FUNCTION: 0x004A49B0
@@ -1969,7 +1965,6 @@ double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
 // FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''
 
-template <> unsigned int ECBase::ECDeque<unsigned int>::s_default;
 
 // From src/Online/0x004A8F70_DADM_HandleOfferResponses.cpp
 // FUNCTION: 0x004A8F70
