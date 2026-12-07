@@ -22,6 +22,8 @@ see --self-test):
               explicit instantiation definitions and hidden friends of class templates are instances.
   vftables  in-class virtual bodies and implicit virtual destructors are emitted right after the first EMITTED
             function that references their vftable (declaration order); a deleting destructor never before its vftable.
+            A virtual destructor defined `inline` out of class counts as in-class. Library classes explicitly
+            specialised in a header (std::numeric_limits<float>) keep their members in place, as ordinary functions.
 
 usage:
   python tools/emit_order.py src/Core/Foo.cpp            ours vs model vs GOG, per function, plus suggestions
