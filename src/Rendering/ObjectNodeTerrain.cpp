@@ -382,7 +382,7 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(ECBase::ECString *, 
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-Graphics::IRenderableNode::Head::Head() throw() : partitionMask(0)
+__declspec(noinline) Graphics::IRenderableNode::Head::Head() throw() : partitionMask(0)
 {
 }
 

@@ -32,7 +32,7 @@ IdMap<ECBase::ECString, unsigned int>::Cursor IdMap<ECBase::ECString, unsigned i
 // Keep its body visible so VC8 can keep the iterator fields across validation
 // calls.
 template <>
-inline StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
+inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
     unsigned int, ECBase::ECString>::Find(const ECBase::ECString &name)
 {
     Cursor result;

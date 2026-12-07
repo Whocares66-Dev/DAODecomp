@@ -16,7 +16,7 @@
 // From
 // src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 
-inline void *operator new(unsigned int, Math::Vector4f *storage)
+__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }

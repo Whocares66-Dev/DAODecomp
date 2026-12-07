@@ -512,7 +512,7 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     memset(&flags130, 0, 3);
 }
 
-template <> inline int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
+template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
 {
     std::vector<unsigned int>::iterator it = std::find(this->begin(), this->end(), value);
     if (it == this->end())
@@ -522,7 +522,7 @@ template <> inline int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned 
     return (int)(it - this->begin());
 }
 
-template <> inline int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
+template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
 {
     int index = IndexOf(value);
     if (index != -1)
@@ -534,7 +534,7 @@ template <> inline int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsi
     return result;
 }
 
-inline Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
+inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)

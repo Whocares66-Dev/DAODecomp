@@ -28,7 +28,7 @@
 #include "Gff4/FlatFile.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
+template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
@@ -457,17 +457,17 @@ namespace GraphicsStructures
 unsigned GetVertexStride(VertexElement *);
 typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
-static float *PositionAt(void *buffer, unsigned offset)
+static __forceinline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static float *PositionAt2(unsigned offset, void *buffer)
+static __forceinline float *PositionAt2(unsigned offset, void *buffer)
 {
     offset += reinterpret_cast<unsigned>(buffer);
     return reinterpret_cast<float *>(offset);
 }
-static VertexElement *FindPosition(VertexElement *element)
+static __forceinline VertexElement *FindPosition(VertexElement *element)
 {
     while (element->stream != -1)
     {
@@ -477,23 +477,23 @@ static VertexElement *FindPosition(VertexElement *element)
     }
     return 0;
 }
-static ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
+static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<GUI::HeadPreset::ModelWeight &>(weight).handle.Get();
 }
-static Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
+static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
     const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(weight.handle);
 }
 
-static bool EqualComponent(const float &input, const float &previous)
+static __forceinline bool EqualComponent(const float &input, const float &previous)
 {
     return previous == input;
 }
 
 template <bool copyPositions>
-static int PreparePositions(ByteBuffer &duplicates, int count, MeshChunk *const &chunk, void *source,
+static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, MeshChunk *const &chunk, void *source,
                                           const VertexElement *position, void *data, const VertexElement *elements,
                                           unsigned stride, float (&previous)[3], float initial)
 {

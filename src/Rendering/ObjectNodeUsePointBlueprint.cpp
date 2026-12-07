@@ -21,7 +21,7 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 
-template <> inline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
+template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
 }
 

@@ -388,7 +388,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
     }
 }
 
-template <class T> int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexStride()
+template <class T> __declspec(noinline) int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexStride()
 {
     int stride = 0;
     switch (unk510)
@@ -698,7 +698,7 @@ static __forceinline float TouchedWorld(const PhysicsSpriteParticle &particle)
 }
 
 // The physics particles' actors follow the size their quads are drawn with.
-static void SetActorRadius(SpriteParticle &, float)
+static __forceinline void SetActorRadius(SpriteParticle &, float)
 {
 }
 

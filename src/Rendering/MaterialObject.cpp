@@ -75,7 +75,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-inline bool validateMaterial(Graphics::Material *m)
+__forceinline bool validateMaterial(Graphics::Material *m)
 {
     int count = m->semantics.size();
     if (count == 0)
@@ -102,7 +102,7 @@ inline bool validateMaterial(Graphics::Material *m)
 
 
 template <>
-inline Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
     ECBase::ECDynArray<Math::VectorUA4f> value)
 {
     defaultValue = value;
@@ -139,7 +139,7 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K
 }
 
 template <>
-inline __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
+inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
 {
     Iterator result;
     Tree::iterator found = entries.find(key);
