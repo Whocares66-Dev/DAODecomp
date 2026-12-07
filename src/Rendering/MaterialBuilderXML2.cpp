@@ -1,7 +1,6 @@
-// The material builder's source file (0x00508D50..0x0050D8F0):
-// MaterialBuilderXML2 and its element builders (the Temp classes), in the exe's
-// order. Their functions are interleaved in the exe, so they were one
-// translation unit.
+// The material builder's source file (0x00508C10..0x0050D8F0):
+// MaterialArtEffectTexture, MaterialBuilderXML2 and its element builders (the
+// Temp classes), in the exe's order.
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
@@ -106,6 +105,30 @@ class ShaderParamValue
     virtual void vf2C(void *v);
 };
 } // namespace Graphics
+
+// FUNCTION: 0x00508C10
+Graphics::MaterialArtEffectTexture::MaterialArtEffectTexture()
+{
+}
+
+// FUNCTION: 0x00508C80
+Graphics::MaterialArtEffectTexture::~MaterialArtEffectTexture()
+{
+}
+
+// FUNCTION: 0x00508CF0
+void Graphics::MaterialArtEffectTexture::GetMemoryFootprint(int *bytes, int *extra)
+{
+    *bytes = 0x6c;
+}
+
+// FUNCTION: 0x00508D00
+void Graphics::MaterialArtEffectTexture::SetEffectSource(const ECBase::ECString *effectName,
+                                                         const ECBase::ECString *resourceName)
+{
+    this->effectName = *effectName;
+    this->resourceName = *resourceName;
+}
 
 // FUNCTION: 0x00508D50 Graphics::MaterialBuilderTemp::~MaterialBuilderTemp
 
@@ -2002,4 +2025,10 @@ ECBase::ECString *Graphics::MaterialSemanticTemp::vf14()
 Graphics::MaterialSemantic *Graphics::MaterialSemanticTemp::GetSemantic()
 {
     return semantic;
+}
+
+// FUNCTION: 0x0096CDA0
+Graphics::MaterialParam *Graphics::MaterialEffectParamTemp::GetParam()
+{
+    return reinterpret_cast<MaterialParam *>(param);
 }

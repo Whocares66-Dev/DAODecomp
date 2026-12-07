@@ -1,9 +1,11 @@
-// MaterialObjectInstance.cpp: the original translation unit 0x004F2810..0x004F665F (tools/tu_map.py),
+// MaterialObjectInstance.cpp: the original translation unit 0x004F2510..0x004F665F (tools/tu_map.py),
 // functions in exe order (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
+#include "Renderer/ShaderControlBooleans.h"
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
@@ -117,6 +119,135 @@ static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMater
 // FUNCTION: 0x00AD5970 `dynamic atexit destructor for 'ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default''
 // FUNCTION: 0x00ACEFC0 `dynamic initializer for 'FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default''
 // FUNCTION: 0x00AD5980 `dynamic atexit destructor for 'FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default''
+
+// FUNCTION: 0x004F2510
+unsigned long long Graphics::MaterialObjectInstance::GetCategories()
+{
+    if (this->semantic != 0)
+        return this->semantic->GetCategories();
+    return 0;
+}
+
+// FUNCTION: 0x004F2530
+void Renderer::ShaderControlBooleans::GetData(void **outData, unsigned int *outSize)
+{
+    *outData = values;
+    *outSize = 0x18;
+}
+
+// FUNCTION: 0x004F2550
+void Renderer::ShaderControlBooleans::SetBoolean(unsigned int index, bool asFloat, bool value)
+{
+    if (asFloat)
+    {
+        float f;
+        if (value)
+        {
+            f = 1.0f;
+        }
+        else
+        {
+            f = 0.0f;
+        }
+        *(float *)&values[index] = f;
+        return;
+    }
+    values[index] = (value != false) ? 1u : 0u;
+}
+
+// FUNCTION: 0x004F25A0
+void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
+{
+    instance = owner;
+}
+
+// FUNCTION: 0x004F25B0
+unsigned char Graphics::MaterialStateOverride::IsIdle()
+{
+    return mode == 6;
+}
+
+// FUNCTION: 0x004F25C0 Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider
+template Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider();
+
+// FUNCTION: 0x004F25D0 Graphics::MaterialObjectInstance::IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f>>::~IParameterValueProvider
+template Graphics::MaterialObjectInstance::IParameterValueProvider<
+    ECBase::ECDynArray<Math::VectorUA4f> >::~IParameterValueProvider();
+
+// FUNCTION: 0x004F26B0 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
+
+// FUNCTION: 0x004F2710
+void *MaterialObjectRef::GetName()
+{
+    Graphics::MaterialObject *p =
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    return const_cast<ECBase::ECString *>(&p->GetName());
+}
+
+// FUNCTION: 0x004F2720
+void *MaterialObjectRef::GetShaderPointer()
+{
+    return reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)
+        ->Get()
+        ->GetMaterialHandle();
+}
+
+// FUNCTION: 0x004F2730
+void MaterialObjectRef::CallShaderSlot3()
+{
+    Graphics::MaterialObject *a =
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
+    b->Get()->GetSerial();
+}
+
+// FUNCTION: 0x004F2750
+bool MaterialObjectRef::SelectSemantic(void *name)
+{
+    Graphics::MaterialObject *a =
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
+    void *r = b->Get()->FindSemanticByName(name);
+    if (r != 0)
+    {
+        unkResult = r;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x004F2790
+void MaterialObjectRef::CallShaderSlot4()
+{
+    Graphics::MaterialObject *a =
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
+    b->Get()->GetSemantics();
+}
+
+// FUNCTION: 0x004F27B0
+Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const ECBase::ECString &name)
+{
+    MaterialObject *a = materialObject.Get();
+    Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
+    return reinterpret_cast<Graphics::MaterialSemantic *>(
+        b->Get()->FindSemanticByName(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x004F27D0
+void *MaterialObjectRef::FindMaterialById(int id)
+{
+    Graphics::MaterialObject *a =
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+    Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
+    return b->Get()->FindSemanticById(id);
+}
+
+// FUNCTION: 0x004F2800
+bool MaterialObjectRef::IsValid() const
+{
+    return unk4 != 0;
+}
 
 // FUNCTION: 0x004F2810
 void Graphics::MaterialObjectInstance::SetSemanticOverride(void *mat, int clear)

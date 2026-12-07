@@ -173,6 +173,12 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 extern const unsigned int DAT_00AF046C;
 
+// From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
+// FUNCTION: 0x004F7FF0
+Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
+{
+}
+
 // From src/Rendering/0x004F8060_Graphics_MaterialManager_ReleaseAll.cpp
 // FUNCTION: 0x004F8060
 void Graphics::MaterialManager::ReleaseAll()
@@ -190,10 +196,11 @@ Graphics::MaterialManager *Graphics::MaterialManager::Get()
     return &s_instance;
 }
 
-// From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
-// FUNCTION: 0x004F7FF0
-Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
+// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
+// FUNCTION: 0x004F80F0
+void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 {
+    materials.push_back(handle);
 }
 
 // FUNCTION: 0x004F8150
@@ -284,11 +291,4 @@ void Graphics::MaterialManager::LoadStandardMaterials()
             ++p;
         }
     } while (!done);
-}
-
-// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
-// FUNCTION: 0x004F80F0
-void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
-{
-    materials.push_back(handle);
 }

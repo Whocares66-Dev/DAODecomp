@@ -821,30 +821,6 @@ void Graphics::MaterialState::AddDeviceStatePair(void *pair)
     deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
 }
 
-// From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
-// FUNCTION: 0x004FA8C0
-bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
-{
-    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
-    ShaderPointer *candidate = static_cast<ShaderPointer *>(safePointer);
-    driver = GetCurrentDriver();
-    if (driver == 0 || !candidate->IsValid())
-    {
-        return false;
-    }
-    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
-    if (!shader.IsValid() || reinterpret_cast<G2DA *>(shader.Get())->G2DA::GetColumnCount() !=
-                                 reinterpret_cast<G2DA *>(candidate->Get())->G2DA::GetColumnCount())
-    {
-        shader = *candidate;
-        shader.MakeWeak();
-        CreateDeviceStates(safePointer);
-    }
-    static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
-    s_stateManager->SetState(&self);
-    return true;
-}
-
 // FUNCTION: 0x004FA490
 void Graphics::MaterialState::CreateDeviceStates(void *material)
 {
@@ -903,6 +879,30 @@ template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~Sync
 
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
 
+// From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
+// FUNCTION: 0x004FA8C0
+bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
+{
+    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
+    ShaderPointer *candidate = static_cast<ShaderPointer *>(safePointer);
+    driver = GetCurrentDriver();
+    if (driver == 0 || !candidate->IsValid())
+    {
+        return false;
+    }
+    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
+    if (!shader.IsValid() || reinterpret_cast<G2DA *>(shader.Get())->G2DA::GetColumnCount() !=
+                                 reinterpret_cast<G2DA *>(candidate->Get())->G2DA::GetColumnCount())
+    {
+        shader = *candidate;
+        shader.MakeWeak();
+        CreateDeviceStates(safePointer);
+    }
+    static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
+    s_stateManager->SetState(&self);
+    return true;
+}
+
 // FUNCTION: 0x004FB520
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count)
@@ -923,27 +923,6 @@ __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned 
 ECBase::ECString *Graphics::MaterialState::GetName()
 {
     return &name;
-}
-
-// From src/Rendering/0x004FB7E0_Graphics_MaterialState_MaterialState.cpp
-// FUNCTION: 0x004FB7E0
-Graphics::MaterialState::~MaterialState()
-{
-    deviceStates.Clear(false);
-    samplerStates.Clear(false);
-}
-
-// FUNCTION: 0x004FBA20
-void Graphics::MaterialState::Clone(void *into)
-{
-    Multithreading::SynchSafePointer<MaterialState> &copy =
-        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
-    GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    copy = new MaterialState(driver);
-    copy.Get()->SetName(name);
-    copy.Get()->deviceStates = deviceStates;
-    copy.Get()->samplerStates = samplerStates;
-    copy.Get()->self.MakeWeak();
 }
 
 // From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
@@ -972,6 +951,14 @@ void Graphics::MaterialState::Finalize()
 {
 }
 
+// From src/Rendering/0x004FB7E0_Graphics_MaterialState_MaterialState.cpp
+// FUNCTION: 0x004FB7E0
+Graphics::MaterialState::~MaterialState()
+{
+    deviceStates.Clear(false);
+    samplerStates.Clear(false);
+}
+
 // FUNCTION: 0x004FB8B0
 void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
                                               const ECBase::ECString &texture)
@@ -993,4 +980,17 @@ void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString 
     entry.samplerStateValue = ParseSamplerStateValue(value);
     if (entry.samplerState != -1 && entry.samplerStage != -1)
         samplerStates.push_back(entry);
+}
+
+// FUNCTION: 0x004FBA20
+void Graphics::MaterialState::Clone(void *into)
+{
+    Multithreading::SynchSafePointer<MaterialState> &copy =
+        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    copy = new MaterialState(driver);
+    copy.Get()->SetName(name);
+    copy.Get()->deviceStates = deviceStates;
+    copy.Get()->samplerStates = samplerStates;
+    copy.Get()->self.MakeWeak();
 }

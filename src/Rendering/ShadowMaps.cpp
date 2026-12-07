@@ -50,11 +50,6 @@ static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/FBIRunSemantic.h"
 
-// FUNCTION: 0x00451CA0 Math::Plane::~Plane
-inline Math::Plane::~Plane()
-{
-}
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -511,6 +506,11 @@ int Math::CollisionObject::vf08()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Math::CollisionObject::vf04(void *)
+{
+}
+
+// FUNCTION: 0x00451CA0 Math::Plane::~Plane
+inline Math::Plane::~Plane()
 {
 }
 

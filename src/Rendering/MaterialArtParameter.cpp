@@ -340,15 +340,6 @@ bool Graphics::MaterialArtVector4f::Validate()
     return result;
 }
 
-// `lea eax,[ecx+0x14]; ret`: a tiny body the linker folded far from the art
-// parameters' unit (0x0050F070..); the library names this address for the
-// vector parameter's slot 9.
-// FUNCTION: 0x00920030
-void *Graphics::MaterialArtVector4f::GetValuePointer()
-{
-    return &values;
-}
-
 // FUNCTION: 0x0050F670
 void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
 {
@@ -374,4 +365,13 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
         ss.stream >> matrix[15];
         this->flag4 = true;
     }
+}
+
+// `lea eax,[ecx+0x14]; ret`: a tiny body the linker folded far from the art
+// parameters' unit (0x0050F070..); the library names this address for the
+// vector parameter's slot 9.
+// FUNCTION: 0x00920030
+void *Graphics::MaterialArtVector4f::GetValuePointer()
+{
+    return &values;
 }

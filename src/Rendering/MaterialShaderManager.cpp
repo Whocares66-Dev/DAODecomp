@@ -264,6 +264,15 @@ static __forceinline const Resources &ResourceReference(const Resources &resourc
     return resource;
 }
 
+// FUNCTION: 0x004FD940
+template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
+}
+
 // FUNCTION: 0x004FDA20
 void Graphics::MaterialShaderManager::PurgeReleased()
 {
@@ -291,15 +300,6 @@ void Graphics::MaterialShaderManager::PurgeReleased()
         {
             vShaders->RemoveAt(count);
         }
-    }
-}
-
-// FUNCTION: 0x004FD940
-template <> inline __declspec(noinline) void ECBase::ECDynArray<PixelShaderPointer>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
     }
 }
 

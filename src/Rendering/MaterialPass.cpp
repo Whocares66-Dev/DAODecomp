@@ -823,43 +823,6 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
     }
 }
 
-// FUNCTION: 0x005063B0
-void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
-{
-    block->Reset();
-    block->Allocate(registers);
-    block->owner = this;
-
-    unsigned n = fieldF4.InlineSize();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        ParamRange *r = &fieldF4[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
-    }
-    n = field104.InlineSize();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        ParamRange *r = &field104[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
-    }
-}
-
-// FUNCTION: 0x005064B0
-Graphics::MaterialEffectPass::MaterialEffectPass() : effect(0)
-{
-    valid = false;
-}
-
-// FUNCTION: 0x00506520
-bool Graphics::MaterialPass::Load()
-{
-    bool vertexLoaded = LoadVertexShader();
-    bool pixelLoaded = LoadPixelShader();
-    if (vertexLoaded && pixelLoaded)
-        ResolveParameters();
-    return vertexLoaded && pixelLoaded;
-}
-
 // FUNCTION: 0x00505150
 void Graphics::MaterialPass::ResolveParameters()
 {
@@ -1344,6 +1307,43 @@ void Graphics::MaterialPass::LoadStateBlock(const std::wstring &name)
         }
         state = local;
     }
+}
+
+// FUNCTION: 0x005063B0
+void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
+{
+    block->Reset();
+    block->Allocate(registers);
+    block->owner = this;
+
+    unsigned n = fieldF4.InlineSize();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        ParamRange *r = &fieldF4[i];
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
+    }
+    n = field104.InlineSize();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        ParamRange *r = &field104[i];
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
+    }
+}
+
+// FUNCTION: 0x005064B0
+Graphics::MaterialEffectPass::MaterialEffectPass() : effect(0)
+{
+    valid = false;
+}
+
+// FUNCTION: 0x00506520
+bool Graphics::MaterialPass::Load()
+{
+    bool vertexLoaded = LoadVertexShader();
+    bool pixelLoaded = LoadPixelShader();
+    if (vertexLoaded && pixelLoaded)
+        ResolveParameters();
+    return vertexLoaded && pixelLoaded;
 }
 
 // FUNCTION: 0x00506550
