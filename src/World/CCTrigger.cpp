@@ -508,13 +508,13 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct,
 }
 
 // FUNCTION: 0x00799B90
-void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
+void CCTriggerAudioVolume::WriteSoundListToSave(Gff4::BlockRef *blockRef)
 {
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
     unsigned int index;
 
-    ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
+    blockRef->GetStructListField(&list, 0x3eef);
     if (list.block != 0)
     {
         list.ResizeList(sounds.count);
@@ -1325,7 +1325,7 @@ int CCTriggerAreaTransition::LoadFromStruct(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x0079B840
-void CCTrigger::DefineSaveStruct(void *templ, void *registry)
+void CCTrigger::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
     CCObject::SaveSchema_Orientation(templ, (int)registry);
@@ -1343,7 +1343,7 @@ void CCTrigger::DefineSaveStruct(void *templ, void *registry)
 
 // From src/World/0x0079B8B0_CCTriggerTrap_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B8B0
-void CCTriggerTrap::DefineSaveStruct(void *templ, void *registry)
+void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     Gff4::Template *t = (Gff4::Template *)templ;
@@ -1360,7 +1360,7 @@ void CCTriggerTrap::DefineSaveStruct(void *templ, void *registry)
 
 // From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B930
-void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void *templ, void *registry)
+void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     static_cast<Gff4::Template *>(templ)->AddField(0x3eee, Gff4::FieldType(5));
@@ -1368,7 +1368,7 @@ void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void *templ, void *regist
 
 // From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B960
-void CCTriggerAudioReverb::DefineSaveStruct(void *templ, void *registry)
+void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     ((Gff4::Template *)templ)->AddField(0x3eec, Gff4::FieldType(0xe));
@@ -1376,7 +1376,7 @@ void CCTriggerAudioReverb::DefineSaveStruct(void *templ, void *registry)
 
 // From src/Audio/0x0079B990_CCTriggerAudioMusicVolume_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B990
-void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(void *templ, void *registry)
+void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
     ((Gff4::Template *)templ)->AddField(0x3ef1, Gff4::FieldType(5));
@@ -1386,7 +1386,7 @@ void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(void *templ, void *regi
 }
 
 // FUNCTION: 0x0079BA00
-void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void *templ, void *registry)
+void __cdecl CCTriggerAudioVolume::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     CCTriggerAudioReverb::DefineSaveStruct(templ, registry);
     ((Gff4::Template *)templ)->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
