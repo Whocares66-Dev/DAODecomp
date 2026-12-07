@@ -96,7 +96,7 @@ class AnimationManager : public IAnimationManager
     virtual void *PopEvent(unsigned char which);               // 0x0080E8C0
     virtual void AddEvent(void *event, unsigned char targets); // 0x0080EFF0
     virtual void TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
-                               void *which);                            // 0x0080F380; which: bit 0 selects listA0 (the
+                               AnimationEvent *which);                            // 0x0080F380; which: bit 0 selects listA0 (the
                                                                         // exe reuses the slot for the event cursor)
     virtual void ClearEvents(unsigned char which);                      // 0x0080E3A0
     virtual float GetAnimationLength(const ECBase::ECString &name);     // 0x0080FDF0

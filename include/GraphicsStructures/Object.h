@@ -32,6 +32,7 @@ namespace GraphicsStructures { class Object; }
 #include "Graphics/IBaseObject.h"
 #include "Physics/ISimulatable.h"
 #include "FacialAnimation/IFaceAnimatable.h"
+class IRoomLayout;
 namespace Physics { class IPhysicsScene; }
 namespace GUI { class HeadPreset; }
 namespace Renderer { class LightState; }
@@ -236,7 +237,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
     virtual void SetKinematic();         // slot 35, 0x005428B0
     virtual void SetDynamic();           // slot 36, 0x005428D0
-    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoom(IRoomLayout *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
@@ -254,7 +255,7 @@ class Object : public Graphics::IAnimatable,
                                   bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset);                       // slot 52, 0x0054EE40
+                                 GUI::HeadPreset *preset);                       // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                       // passes the attached object as IBaseObject)
     virtual void UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface);    // slot 54, 0x0054E0C0
@@ -281,7 +282,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetTintColor(const Vector3 *src);                                 // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha);                        // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint);                      // slot 69, 0x00546700
-    virtual void slot70(int);                                             // slot 70, 0x00455850 (signature not settled)
+    virtual void slot70(float *);                                             // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount();                               // slot 71, 0x0054BAC0
     virtual void GetSnapToPointRotation(float *out, unsigned int index);  // slot 73, 0x00547EF0
     virtual unsigned int GetUsePointCount();                              // slot 74, 0x0054BBC0
@@ -339,7 +340,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetSimulatableUserData(void *value); // slot 2, 0x0054F5F0
     virtual void *GetSimulatableUserData();           // slot 3, 0x0054F600
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // slot 4, 0x0054E880
-    virtual bool DetachFromPhysicsScene(void *scene); // slot 5, 0x00547780
+    virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
     virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
     virtual unsigned int vf20();                     // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
@@ -390,7 +391,7 @@ class Object : public Graphics::IAnimatable,
     void *GetRemoteMaterialField(int channel, bool *unused);  // 0x00542A50
     bool GetSoundMaterial(int *outMaterial);                  // 0x005429C0
     unsigned char FindTriggerVertexNearSegment(
-        Math::Vector4f *start, void *end, int *outVertexIndex,
+        Math::Vector4f *start, Math::Vector4f *end, int *outVertexIndex,
         void *outHit);        // 0x00543910 (ret 0x10; IntersectTriggerSegment 0x005461AD)
     bool HasAnimationTrees(); // 0x00547910
     bool HasPhysicsNodes();   // 0x0054CD90
@@ -501,7 +502,7 @@ class Object : public Graphics::IAnimatable,
     Object *boundsBox;                                             // +0x250
     void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
                                                  // it; class unknown)
-    void *room;                                  // +0x258
+    IRoomLayout *room;                                  // +0x258
     Graphics::ISceneInstance *scene;             // +0x25C
     unsigned int flags;                          // +0x260 (structs.csv: bits read by
                                                  // SyncUmbraProxyVisibility 0x00543B4E ...)

@@ -81,7 +81,7 @@ class ISceneInstance
     ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
-    void SetFocusObject(unsigned);
+    void SetFocusObject(IRoomLayout *);
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
@@ -127,7 +127,7 @@ class ISceneInstance
     int pad2c[2];
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
-    void *layout;
+    EC::ChunkManager *layout;
     IRoomLayout *focusObject;
     int pad6c;
     PlayerPosition playerPosition;

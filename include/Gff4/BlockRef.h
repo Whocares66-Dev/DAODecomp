@@ -76,7 +76,7 @@ class BlockRef
     // scalar fields by id
     void SetUInt8(unsigned int fieldId, void *value);                                              // 0x00478340
     void SetInt8(unsigned int fieldId, char *value);                                               // 0x0062A090
-    void SetSint16(unsigned int fieldId, void *value);                                             // 0x006A4860
+    void SetSint16(unsigned int fieldId, unsigned short *value);                                             // 0x006A4860
     void SetUInt16(unsigned int label, unsigned short *value);                                     // 0x006EB250
     void SetInt32(unsigned int fieldId, void *value);                                              // 0x004783B0
     void SetUInt32(unsigned int fieldId, void *value);                                             // 0x00478420
@@ -148,7 +148,7 @@ class BlockRef
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
                                const float *vec3);               // 0x00799C30
-    void *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
+    Math::Vector4f *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
                                const float *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330

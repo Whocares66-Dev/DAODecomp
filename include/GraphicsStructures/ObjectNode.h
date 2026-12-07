@@ -83,6 +83,7 @@ struct Name
 
 #include "FacialAnimation/IFaceAnimatableNode.h"
 #include "GraphicsStructures/Object.h"
+class IRoomLayout;
 
 // The Object view below stays until the ObjectNode cluster moves its
 // Object-method units onto Object.h.
@@ -115,10 +116,10 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual ECBase::ECString *GetName();
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
-    virtual void SetRoom(void *);
+    virtual void SetRoom(IRoomLayout *);
     virtual int GetAssignedRoomId(); // 0x0086B4D0, slot 16 returns roomId
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);
-    virtual void UpdateBindPose(void *);
+    virtual void UpdateBindPose(Math::Matrix4x4f *);
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);
