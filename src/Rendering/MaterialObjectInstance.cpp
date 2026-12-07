@@ -865,7 +865,7 @@ void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool fl
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back(id);
+    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
     if (strongCount == 0)
     {
         if (flag)
@@ -1233,11 +1233,11 @@ void Graphics::MaterialStateOverride::Apply()
             }
         }
         unsigned n = passBindings.count;
-        unsigned int *base = passBindings.GetDword_0x0();
+        void *base = passBindings.GetDword_0x0();
         _ReadWriteBarrier();
         if (n > 0)
         {
-            unsigned *p = base;
+            unsigned *p = (unsigned *)base;
             do
             {
                 ((MaterialPass *)*p)->SetStateOverride(p + 1);
@@ -1553,7 +1553,7 @@ __declspec(noinline) Multithreading::SynchSafePointer<Graphics::MaterialObject> 
 }
 
 // folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-unsigned int *Graphics::MaterialPassStateArray::GetDword_0x0()
+void *Graphics::MaterialPassStateArray::GetDword_0x0()
 {
     return data;
 }
