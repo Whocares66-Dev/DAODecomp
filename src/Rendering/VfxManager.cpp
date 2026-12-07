@@ -391,7 +391,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
                     }
                     else
                     {
-                        model->UnbindEmittersFromPhysics(static_cast<GraphicsStructures::Object *>(effectModel));
+                        model->UnbindEmittersFromPhysics(effectModel);
                     }
                 }
             }
