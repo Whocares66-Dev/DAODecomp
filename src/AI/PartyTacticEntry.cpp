@@ -99,7 +99,6 @@ template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int
 
 template <> ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other);
 
-// FUNCTION: 0x004D9100
 template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
 {
     if (count > 0)

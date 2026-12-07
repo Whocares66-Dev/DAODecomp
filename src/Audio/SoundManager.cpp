@@ -1121,6 +1121,15 @@ void MusicController::SetVolume(float volume)
     }
 }
 
+typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
+
+// SyncProjects uses the same array element and default at 0x00C324BC.
+// FUNCTION: 0x005B7170
+template <> void *ECBase::ECDynArray<ProjectPair>::At(unsigned int index)
+{
+    return GetOrDefault(index);
+}
+
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 {
@@ -1483,6 +1492,9 @@ unsigned char SoundManager::UnloadProject(void *name, unsigned char force)
     }
     return r;
 }
+
+// Emitted by SoundProjectMap's constructor at 0x005B8B40.
+// FUNCTION: 0x005B8710 WStringMap<EclipsePrivate::CContentBank *>::WStringMap
 
 // From src/Audio/0x005B8890_SoundManager_PickRandomSoundSetEntry.cpp
 // FUNCTION: 0x005B8890
@@ -2427,8 +2439,6 @@ void SoundEventInstance::PinProject(bool pin)
 static const unsigned int projectNameColumn = 0xb49ca166;
 
 static const unsigned int precacheColumn = 0x0c64ddba;
-
-typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 
 typedef ECBase::ECDynArray<ProjectPair> ProjectList;
 

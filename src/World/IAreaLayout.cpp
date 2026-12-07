@@ -285,6 +285,15 @@ void EC::ChunkManager::ResetAtmosphere()
     SetAtmosphere(&this->areaAtmosphere);
 }
 
+// RoomAt uses the same inlined lookup and default at 0x00BF9CB0.
+// FUNCTION: 0x005CFC70
+template <> void *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int index)
+{
+    if (index < InlineSize())
+        return &CheckedAt(index);
+    return &s_default;
+}
+
 // From src/World/0x005CFCB0_EC_RoomBounds_RoomBounds.cpp
 // FUNCTION: 0x005CFCB0
 EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)

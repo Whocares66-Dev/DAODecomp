@@ -176,6 +176,9 @@ void MessageRegistry::Post(const Messages::PostedMessage &message)
     posted.push_back(message);
 }
 
+// MessageRegistry's constructor calls the row vector constructor at 0x004D9100.
+// FUNCTION: 0x004D9100 std::vector<std::vector<Messages::Private::MessageHandler *>>::vector
+
 // FUNCTION: 0x004D9170
 MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 {

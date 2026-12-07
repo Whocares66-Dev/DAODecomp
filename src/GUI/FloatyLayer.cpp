@@ -491,6 +491,9 @@ unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type)
     return count;
 }
 
+// The pool Release methods share this IndexOf body across pointer element types.
+// FUNCTION: 0x0063C4B0 ECBase::ECDynArray<StatsFloaty *>::IndexOf
+
 // FUNCTION: 0x0063C540 GUI::FloatyPool<StatsFloaty>::Release
 // FUNCTION: 0x0063C660 GUI::FloatyPool<MessageFloaty>::Release
 // FUNCTION: 0x0063C780 GUI::FloatyPool<IconFloaty>::Release
