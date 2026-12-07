@@ -7723,7 +7723,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     cutsceneResource = Resources::Find(resourceName, DAT_00AF046C);
     if (!cutsceneResource.resource)
     {
-        *(int *)&state = 6;
+        state = 6;
         return;
     }
     unsigned int size = cutsceneResource.Size();
