@@ -463,7 +463,7 @@ void Graphics::ISceneInstance::UpdateWind()
 }
 
 // FUNCTION: 0x00537D60
-Physics::PhysicsScene *Graphics::ISceneInstance::GetPhysicsScene(int unused)
+Physics::IPhysicsScene *Graphics::ISceneInstance::GetPhysicsScene(int unused)
 {
     return physicsScene;
 }

@@ -24,7 +24,7 @@ class ISceneInstance;
 }
 #include "GraphicsStructures/Object.h"
 #include "Physics/ISimulatable.h"
-#include "Physics/PhysicsScene.h"
+#include "Physics/IPhysicsScene.h"
 
 namespace Physics
 {
@@ -65,7 +65,7 @@ class ISceneInstance
     void SetCamera(ICamera *, bool, unsigned char);
     void EnableSpeedTreeWorld(bool);
     void UpdateWind();
-    Physics::PhysicsScene *GetPhysicsScene(int);
+    Physics::IPhysicsScene *GetPhysicsScene(int);
     void CreatePhysicsScene();
     void SetPhysicsSimulationEnabled(bool);
     bool IsPhysicsSimulationEnabled();

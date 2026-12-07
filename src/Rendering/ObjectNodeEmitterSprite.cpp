@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
@@ -1474,7 +1475,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
               directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
-            p->CreatePhysicsActor(owner->GetScene()->GetPhysicsScene(0), this);
+            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
                            emitterBlueprint->initialRollRange, &worldRotation);
@@ -1678,7 +1679,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
-                owner->GetScene()->GetPhysicsScene(0), this);
+                static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->initialRollBase,
                            emitterBlueprint->initialRollRange, &worldRotation);
