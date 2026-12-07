@@ -54,7 +54,7 @@ GraphicsStructures::VertexElement &GraphicsStructures::VertexElement::operator=(
 bool __cdecl GraphicsStructures::GetVertexElementMasks(void *declaration, unsigned int *usageMask,
                                                        unsigned int *texcoordMask, unsigned char *colorMask)
 {
-    static const unsigned int s_usageMask[11] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024};
+    static const unsigned int s_usageMask[14] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192};
     const VertexElement *elements = static_cast<const VertexElement *>(declaration);
     *usageMask = 0;
     *texcoordMask = 0;

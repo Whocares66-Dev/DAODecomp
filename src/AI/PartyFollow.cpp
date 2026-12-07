@@ -538,3 +538,5 @@ template <> SubAction *&ECBase::ECList<SubAction *>::front()
     Cursor cursor;
     return *GetFirst(&cursor);
 }
+
+extern const double DAT_00B1BD60 = 2.5;

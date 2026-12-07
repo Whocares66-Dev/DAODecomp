@@ -6111,3 +6111,5 @@ static inline void RemoveAnimationTreeAtSwap(ECBase::ECDynArray<Animation::Model
 {
     trees.RemoveAtSwap(index);
 }
+
+const float GraphicsStructures::Object::s_triggerSegmentTolerance = 0.5f;

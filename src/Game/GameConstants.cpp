@@ -1,14 +1,7 @@
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
 // not fold them).
 extern const double DAT_00AE7118 = 0.0010000000474974513;
-extern const bool DAT_00AF1111 = true;
-extern const float DAT_00B03B08 = 2.5f;
-extern const double DAT_00B1BD60 = 2.5;
 extern const float DAT_00B21168 = 1e-06f;
-extern const double DAT_00B0FEE0 = 1.426f;
-extern const float DAT_00B0F280 = 1.426f;
-extern const double DAT_00B0FED8 = 0.35f;
-extern const float DAT_00B0F284 = 0.35f;
 extern const float DAT_00B23A50 = 0.75f;
 extern const float DAT_00B596AC = 1.0f;
 extern const int g_invalidTeamId = -1;
