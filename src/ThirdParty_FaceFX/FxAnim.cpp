@@ -180,8 +180,8 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc.operator<<(version);
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -524,8 +524,9 @@ void FxAnim::Serialize(FxArchive &archive)
         }
         if (version < 5)
         {
-            unsigned a = 0, b = 0;
-            ar->operator<<(reinterpret_cast<unsigned short &>(a)).operator<<(b);
+            unsigned short a = 0;
+            unsigned b = 0;
+            ar->operator<<(a).operator<<(b);
         }
         ar->operator<<(fadeInTime).operator<<(fadeOutTime);
         if (version >= 2)
