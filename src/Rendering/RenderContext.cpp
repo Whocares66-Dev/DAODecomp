@@ -27,14 +27,14 @@ void Renderer::RenderContext::SetCurrentShaderParam(void *param)
 // From
 // src/Rendering/0x00465F40_Renderer_RenderContext_GetCurrentShaderParam.cpp
 // FUNCTION: 0x00465F40
-int Renderer::RenderContext::GetCurrentShaderParam()
+void *Renderer::RenderContext::GetCurrentShaderParam()
 {
-    return reinterpret_cast<int>(currentShaderParam);
+    return currentShaderParam;
 }
 
 // From src/Rendering/0x00465F50_Renderer_RenderContext_GetCameraPosition.cpp
 // FUNCTION: 0x00465F50
-void *Renderer::RenderContext::GetCameraPosition()
+Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
 {
     if (!cameraPositionValid)
     {

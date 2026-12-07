@@ -94,7 +94,7 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 }
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "CRules.h"
 #include "Gff4/Field.h"
 #include "Gff4/RootedFile.h"

@@ -67,7 +67,7 @@ void __cdecl ReloadChangedResources(bool flag);
 } // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
+    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
 
 inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
 {
@@ -232,9 +232,9 @@ void DADM::ShutdownHeartBeat()
     if (state == 2)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35e, 0xe, L"Received DADM HeartBeat!");
+            ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x35e, 0xe, L"Received DADM HeartBeat!");
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35f, 0xe, L"Shutting Down DADM HeartBeat!");
+            ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x35f, 0xe, L"Shutting Down DADM HeartBeat!");
         CloseHeartBeatSocket();
         state = 3;
     }
@@ -601,7 +601,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
             if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x168, 0xe, L"Service was started!");
+                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x168, 0xe, L"Service was started!");
             }
         }
         else
@@ -609,7 +609,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
             if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe,
+                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe,
                                L"Service was not started!");
             }
             connectFailureCount++;
@@ -622,7 +622,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
                 if (EngineServices::Get())
                 {
                     int err = WSAGetLastError();
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x176, 0xe, L"WSAStarup failed! [%d]",
+                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x176, 0xe, L"WSAStarup failed! [%d]",
                                err);
                 }
             }
@@ -963,7 +963,7 @@ void DADM::HandleDisconnect()
     disconnectCount = disconnectCount + 1;
     if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
+        ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
                    L"Disconnected from DADM Control Server!");
     }
     CloseControlSocket();
@@ -1185,7 +1185,7 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
         return true;
     }
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
+        ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
                    L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
     return false;
 }

@@ -582,7 +582,7 @@ bool Renderer::SubmissionStage::AcceptsNode(void *item)
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            if (first[i]->Matches(item))
+            if (first[i]->Matches(static_cast<Graphics::IRenderableNode *>(item)))
                 return true;
         }
     }

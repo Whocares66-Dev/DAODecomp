@@ -16,7 +16,7 @@
 #include "Graphics/Texture.h"
 #include "Math/Float4.h"
 
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include <string.h>
 #include "ChunkPool.h"

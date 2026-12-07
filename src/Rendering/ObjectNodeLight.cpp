@@ -82,31 +82,31 @@ void *GraphicsStructures::ObjectNodePointLight::GetExportValue(int tag, unsigned
 // FUNCTION: 0x0053C8D0
 bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
 {
-    return ((ObjectNodePointLightBlueprint *)blueprint)->isStatic;
+    return static_cast<ObjectNodePointLightBlueprint *>(blueprint)->isStatic;
 }
 
 // FUNCTION: 0x0053C8E0
 void *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
 {
-    return (char *)blueprint + 0x14c;
+    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->envMapHandle;
 }
 
 // FUNCTION: 0x0053C8F0
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
 {
-    return (float *)((char *)this->blueprint + 0x160);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed.m;
 }
 
 // FUNCTION: 0x0053C900
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
 {
-    return (float *)((char *)this->blueprint + 0x1a0);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen.m;
 }
 
 // FUNCTION: 0x0053C910
 float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
 {
-    return (float *)((char *)this->blueprint + 0x1e0);
+    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue.m;
 }
 
 // FUNCTION: 0x0053C920
@@ -139,13 +139,14 @@ void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1c0;
-    ((GraphicsStructures::ObjectNode *)this)
-        ->GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9A0
@@ -153,13 +154,14 @@ void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(int *nodeBytes
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1a0;
-    reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(this))
-        ->ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9E0
@@ -167,12 +169,14 @@ void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeByt
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1b0;
-    GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053CA20

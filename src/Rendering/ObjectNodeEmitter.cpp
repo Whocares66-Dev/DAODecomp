@@ -14,9 +14,6 @@
 // From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
-// MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
-#define _interlockedbittestandset msvc8_interlockedbittestandset
-#define _interlockedbittestandreset msvc8_interlockedbittestandreset
 #include "GraphicsStructures/EmitterFlipbook.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include <windows.h>
@@ -50,7 +47,6 @@
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include <new>
-#include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialManager.h"
 #include "Math/Matrix4x4f.h"
@@ -99,8 +95,6 @@ __forceinline bool IsExpired(const Splat &splat)
 } // namespace GraphicsStructures
 
 // Preserve the executable's out-of-line library calls.
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 namespace Renderer
 {

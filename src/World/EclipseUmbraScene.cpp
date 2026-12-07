@@ -27,7 +27,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"
 #pragma intrinsic(_ReadWriteBarrier)
 

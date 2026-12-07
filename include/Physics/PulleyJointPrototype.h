@@ -18,7 +18,7 @@ class PulleyJointPrototype : public JointPrototype
     virtual PulleyJointPrototype *Clone();                  // 0x00833250
     unsigned int GetFlags() const;                          // 0x00830D40
 
-  private:
+  public:
     struct Motor
     {
         float velocity;

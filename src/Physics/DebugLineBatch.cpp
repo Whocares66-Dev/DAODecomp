@@ -7,18 +7,15 @@
 #include "ECBase/ECString.h"
 #include <string.h>
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/Batch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <windows.h>
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include "dao_x87.h"
-
-typedef void *(__thiscall *MapFn)(void *self, void *vb, unsigned offset, unsigned size, unsigned flags);
-
-typedef void(__thiscall *UnmapFn)(void *self, void *vb);
-
-typedef void(__thiscall *SizeFn)(void *self, unsigned n);
 
 typedef void(__thiscall *DrawFn)(void *self, void *decl, void *context, int flags);
 
@@ -67,12 +64,12 @@ void Physics::DebugLineBatch::Draw(void *materialInstance, void *context)
     if (usedLines != 0)
     {
         unsigned int count = vertexStride * usedLines * 2;
-        void *dst = ((MapFn)(*(int **)device)[0x158 / 4])(device, vertexBuffer, 0, count, 1);
+        void *dst = device->LockBuffer(vertexBuffer, 0, count, 1);
         memcpy(dst, cpuBuffer, count);
-        ((UnmapFn)(*(int **)device)[0x15c / 4])(device, vertexBuffer);
+        device->UnlockBuffer(vertexBuffer);
         unsigned int lines = usedLines * 2;
         SelectSemanticNamed((Graphics::MaterialObjectInstance *)materialInstance, L"Default");
-        ((SizeFn)(*(int **)vertexDeclaration)[2])(vertexDeclaration, lines);
+        vertexDeclaration->SetElementCount(lines);
         ((DrawFn)(*(int **)materialInstance)[2])(materialInstance, vertexDeclaration, context, 1);
     }
 }
@@ -134,7 +131,7 @@ Physics::DebugLineBatch *Physics::DebugLineBatch::Get()
 }
 
 // FUNCTION: 0x0053BDB0
-void Physics::DebugLineBatch::AddLines(unsigned int lineCount, void *vertices, void *colours)
+void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertices, unsigned int *colours)
 {
     if (lineCount != 0)
     {
@@ -143,8 +140,8 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, void *vertices, v
         {
             GrowBuffer(total);
             Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-            drv->DestroyBatch(reinterpret_cast<Graphics::Batch *>(vertexDeclaration));
-            drv->DestroyStream(reinterpret_cast<Graphics::RenderStream *>(vertexBuffer));
+            drv->DestroyBatch(vertexDeclaration);
+            drv->DestroyStream(vertexBuffer);
             vertexDeclaration = 0;
             vertexBuffer = 0;
             vertexBuffer = device->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
@@ -156,10 +153,9 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, void *vertices, v
             int count = DAO_FloatToInt((float)((float)((usedLines + lineCount) * 2) * 1.4140000343322754));
             vertexDeclaration = device->CreateBatchWithPrimitive(&streams, count, 3, 0, 0, elems, 1);
         }
-        const Math::Vector4f *verts = reinterpret_cast<const Math::Vector4f *>(vertices);
-        const unsigned int *cols = reinterpret_cast<const unsigned int *>(colours);
-        unsigned int *out =
-            reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(cpuBuffer) + usedLines * vertexStride * 2);
+        const Vector3f *verts = vertices;
+        const unsigned int *cols = colours;
+        unsigned int *out = (unsigned int *)((char *)cpuBuffer + usedLines * vertexStride * 2);
         for (unsigned int i = 0; i < lineCount * 2; ++i)
         {
             memcpy(out, verts, 3 * sizeof(float));

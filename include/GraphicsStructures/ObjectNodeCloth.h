@@ -61,7 +61,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual void Render(Renderer::RenderContext *context);              // 0x00564700
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();             // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject(); // 0x00541610
-    virtual bool slot0F();                           // 0x004137C0
+    virtual bool IsMultiPass();                           // 0x004137C0
     // 0x00563510 is indexed as UpdateDrawIndexCount; it overrides IRenderableNode
     // slot 16.
     virtual void UpdateBonePalette();

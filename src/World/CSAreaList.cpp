@@ -69,7 +69,7 @@ void CSAreaList::RunPRCScripts()
         ECBase::ECString *s;
         if (i < (unsigned)prcScripts.size())
         {
-            s = (ECBase::ECString *)&prcScripts.RawFirst()[i];
+            s = &prcScripts.RawFirst()[i];
         }
         else
         {
@@ -146,7 +146,7 @@ int CSAreaList::UpdateStep()
     {
         CClientExoApp *app = g_clientExoApp;
         CSAreaList::Entry *e = entries.At(index);
-        CCArea *area = (CCArea *)app->GetAreaById(e->id);
+        CCArea *area = app->GetAreaById(e->id);
         if (area != 0)
         {
             area->UpdateTimerAndEffects();
@@ -185,7 +185,7 @@ CCArea *CSAreaList::GetAreaById(unsigned areaId)
 
 // From src/World/0x006FA8B0_CSAreaList_GetAreaByIndex.cpp
 // FUNCTION: 0x006FA8B0
-void *CSAreaList::GetAreaByIndex(int index)
+CCArea *CSAreaList::GetAreaByIndex(int index)
 {
     CClientExoApp *app = g_clientExoApp;
     if (index >= 0)
@@ -193,7 +193,7 @@ void *CSAreaList::GetAreaByIndex(int index)
         if (index < (int)entries.size())
         {
             CSAreaList::Entry *e = entries.At(index);
-            return (void *)app->GetAreaById(e->id);
+            return app->GetAreaById(e->id);
         }
     }
     return 0;
@@ -269,7 +269,7 @@ int CSAreaList::LoadAreas()
     {
         id = block.GetRawDword(0x17, &defaultId);
     }
-    CCArea *area = (CCArea *)g_clientExoApp->GetAreaById(id);
+    CCArea *area = g_clientExoApp->GetAreaById(id);
     if (area != 0)
     {
         ECBase::ECString msg;
@@ -496,7 +496,7 @@ CSAreaList::~CSAreaList()
     CClientExoApp *app = g_clientExoApp;
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        CCArea *area = (CCArea *)app->GetAreaById(entries[i].id);
+        CCArea *area = app->GetAreaById(entries[i].id);
         if (area)
         {
             area->DestroyContents();

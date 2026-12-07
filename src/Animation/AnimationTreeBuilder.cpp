@@ -4,7 +4,7 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Gff4/FlatRef.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
     unsigned int, Animation::AnimationTreeBuilder::Node);

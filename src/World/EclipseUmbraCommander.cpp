@@ -297,7 +297,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         lights->BeginUpdate(scene, view);
         v2.GetRange(&begin, &end);
         for (Graphics::IRenderableNode **it = begin; it < end; ++it)
-            lights->ChooseLightsOf(reinterpret_cast<LightSourceObject *>(*it));
+            lights->ChooseLightsOf(*it);
         if (ShadowMaps::IsEnabled())
             ShadowMaps::CollectCasters(&v2);
 

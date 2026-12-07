@@ -78,7 +78,7 @@ void GameModeMovie::Leave(int arg)
 
 // From src/Messaging/0x006DBEB0_SkipMovieMessage_GetType.cpp
 // FUNCTION: 0x006DBEB0
-void *SkipMovieMessage::GetType()
+void *SkipMovieMessage::GetType() const
 {
     if ((SkipMovieMessage::GetType::s_guard & 1) == 0)
     {

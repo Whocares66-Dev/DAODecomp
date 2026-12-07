@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "dao_vc8_intrin.h"
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"

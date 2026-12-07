@@ -247,11 +247,6 @@ enum AIEventKind
 
 } // namespace
 
-namespace Messages
-{
-bool Send(Message *message, MessageReceiver *receiver);
-
-} // namespace Messages
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
@@ -287,7 +282,7 @@ template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 #include "GameModeExplore.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
@@ -525,7 +520,7 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 
 // From src/Messaging/0x00605C40_RotatePaperdollLeftMessage_GetType.cpp
 // FUNCTION: 0x00605C40
-void *RotatePaperdollLeftMessage::GetType()
+void *RotatePaperdollLeftMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -548,7 +543,7 @@ void RotatePaperdollLeftMessage::InitType()
 
 // From src/Messaging/0x00605C90_RotatePaperdollRightMessage_GetType.cpp
 // FUNCTION: 0x00605C90
-void *RotatePaperdollRightMessage::GetType()
+void *RotatePaperdollRightMessage::GetType() const
 {
     if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
     {
@@ -571,7 +566,7 @@ void RotatePaperdollRightMessage::InitType()
 
 // From src/Messaging/0x00605CE0_RotatePaperdollCameraMessage_GetType.cpp
 // FUNCTION: 0x00605CE0
-void *RotatePaperdollCameraMessage::GetType()
+void *RotatePaperdollCameraMessage::GetType() const
 {
     if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
     {
@@ -593,24 +588,22 @@ void RotatePaperdollCameraMessage::InitType()
 }
 
 // the exe folds this body with 0x00605D30
-void RotatePaperdollCameraMessage::Read(void *stream)
+void RotatePaperdollCameraMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadFloat(&yawDelta);
     input->ReadFloat(&pitchDelta);
 }
 
 // FUNCTION: 0x00605D30
-void GUI::StartDraggingMessage::Read(void *stream)
+void GUI::StartDraggingMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadFloat(&x);
     input->ReadFloat(&y);
 }
 
 // From src/Messaging/0x00605D60_UpdatePortraitMessage_GetType.cpp
 // FUNCTION: 0x00605D60
-void *UpdatePortraitMessage::GetType()
+void *UpdatePortraitMessage::GetType() const
 {
     if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
@@ -640,7 +633,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString &n) : Me
 
 // From src/Messaging/0x00605E10_SetFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605E10
-void *SetFullScreenGUIMessage::GetType()
+void *SetFullScreenGUIMessage::GetType() const
 {
     if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -689,7 +682,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
-void *ToggleFullScreenGUIMessage::GetType()
+void *ToggleFullScreenGUIMessage::GetType() const
 {
     if ((ToggleFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -706,7 +699,7 @@ void *ToggleFullScreenGUIMessage::GetType()
 
 // From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F60
-void *HideFullScreenGUIMessage::GetType()
+void *HideFullScreenGUIMessage::GetType() const
 {
     if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -744,7 +737,7 @@ void HideFullScreenGUIMessage::InitType()
 
 // From src/Messaging/0x00606000_PopGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x00606000
-void *PopGUIScreenMessage::GetType()
+void *PopGUIScreenMessage::GetType() const
 {
     if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -761,7 +754,7 @@ void *PopGUIScreenMessage::GetType()
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x00606040
-void *ShowCraftingGUIMessage::GetType()
+void *ShowCraftingGUIMessage::GetType() const
 {
     if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -799,7 +792,7 @@ void ShowCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x006060E0_HideCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x006060E0
-void *HideCraftingGUIMessage::GetType()
+void *HideCraftingGUIMessage::GetType() const
 {
     if ((HideCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -840,7 +833,7 @@ void HideCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x00606180_CycleFullScreenGUILeftMessage_GetType.cpp
 // FUNCTION: 0x00606180
-void *CycleFullScreenGUILeftMessage::GetType()
+void *CycleFullScreenGUILeftMessage::GetType() const
 {
     if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
     {
@@ -857,7 +850,7 @@ void *CycleFullScreenGUILeftMessage::GetType()
 
 // From src/Messaging/0x006061C0_RepairItemMessage_GetType.cpp
 // FUNCTION: 0x006061C0
-void *RepairItemMessage::GetType()
+void *RepairItemMessage::GetType() const
 {
     if ((RepairItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -895,7 +888,7 @@ void RepairItemMessage::InitType()
 
 // From src/Messaging/0x00606260_AttachRuneToItemMessage_GetType.cpp
 // FUNCTION: 0x00606260
-void *AttachRuneToItemMessage::GetType()
+void *AttachRuneToItemMessage::GetType() const
 {
     if ((AttachRuneToItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -933,7 +926,7 @@ void AttachRuneToItemMessage::InitType()
 
 // From src/Messaging/0x00606300_DetachRuneFromItemMessage_GetType.cpp
 // FUNCTION: 0x00606300
-void *DetachRuneFromItemMessage::GetType()
+void *DetachRuneFromItemMessage::GetType() const
 {
     if ((DetachRuneFromItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -980,7 +973,7 @@ SetSoundSetMessage::SetSoundSetMessage()
 
 // From src/Messaging/0x00606400_SetSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00606400
-void *SetSoundSetMessage::GetType()
+void *SetSoundSetMessage::GetType() const
 {
     if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1025,7 +1018,7 @@ SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messag
 
 // From src/Messaging/0x00606510_PlaySoundSetEntryMessage_GetType.cpp
 // FUNCTION: 0x00606510
-void *PlaySoundSetEntryMessage::GetType()
+void *PlaySoundSetEntryMessage::GetType() const
 {
     if ((PlaySoundSetEntryMessage::GetType::s_guard & 1) == 0)
     {
@@ -1220,7 +1213,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideCharGenGUIMessage &
 // FUNCTION: 0x006067C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideContainerGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     GUI::HideInventoryGUIMessage msg;
     return HandleMessage(msg);
 }
@@ -1251,7 +1243,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
     {
         journal->GoToQuest(message.text, message.flag);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1265,7 +1257,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
     {
         journal->GoToCodex(message.text);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1279,7 +1271,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
     {
         journal->GoToJournalPRCTab(message.name);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1288,7 +1280,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &message)
 {
-    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), this);
     return true;
 }
 
@@ -1333,11 +1325,10 @@ bool GUI::DragonAgeGUISystem::ShowPopup(void *popupData)
 // FUNCTION: 0x00606C40
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ForceInventoryRefreshMessage &message_)
 {
-    void *message = (void *)&message_;
-    void *p = Scene(ScriptConst::GUI_INVENTORY);
+    GUI::GUIScene *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
-        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message_, p);
     }
     return true;
 }
@@ -1405,25 +1396,25 @@ void GUI::DragonAgeGUISystem::HideHud()
 // FUNCTION: 0x00606DB0
 int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 {
-    if (((GUIScene *)Scene(ScriptConst::GUI_CHARACTER_RECORD))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_LEVEL_UP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_INVENTORY))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_JOURNAL))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SPELLS_TALENTS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SKILLS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_WORLD_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CHANTERS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_TACTICS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_STORE))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CRAFTING))->shown == false)
+    if (Scene(ScriptConst::GUI_CHARACTER_RECORD)->shown == false &&
+        Scene(ScriptConst::GUI_LEVEL_UP)->shown == false &&
+        Scene(ScriptConst::GUI_INVENTORY)->shown == false &&
+        Scene(ScriptConst::GUI_JOURNAL)->shown == false &&
+        Scene(ScriptConst::GUI_SPELLS_TALENTS)->shown == false &&
+        Scene(ScriptConst::GUI_SKILLS)->shown == false &&
+        Scene(ScriptConst::GUI_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_WORLD_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_CHANTERS)->shown == false &&
+        Scene(ScriptConst::GUI_TACTICS)->shown == false &&
+        Scene(ScriptConst::GUI_STORE)->shown == false &&
+        Scene(ScriptConst::GUI_CRAFTING)->shown == false)
         return 0;
     return 1;
 }
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
-inline void *GUI::ForceInventoryRefreshMessage::GetType()
+inline void *GUI::ForceInventoryRefreshMessage::GetType() const
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
@@ -1450,7 +1441,7 @@ void GUI::ForceInventoryRefreshMessage::InitType()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUI::ForceInventoryRefreshMessage::Read(void *)
+void GUI::ForceInventoryRefreshMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -1752,7 +1743,7 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage()
 
 // From src/GUI/0x006080C0_GUI_InvokeCallbackMessage_GetType.cpp
 // FUNCTION: 0x006080C0
-void *GUI::InvokeCallbackMessage::GetType()
+void *GUI::InvokeCallbackMessage::GetType() const
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
     {
@@ -1790,11 +1781,11 @@ void GUI::InvokeCallbackMessage::InitType()
 
 // From src/GUI/0x00608160_GUI_InvokeCallbackMessage_Read.cpp
 // FUNCTION: 0x00608160
-void GUI::InvokeCallbackMessage::Read(void *ar)
+void GUI::InvokeCallbackMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->movieName);
-    ((Messages::DataStream *)ar)->ReadString(&this->functionName);
-    ((Messages::DataStream *)ar)->ReadString(&this->argument);
+    ar->ReadString(&this->movieName);
+    ar->ReadString(&this->functionName);
+    ar->ReadString(&this->argument);
 }
 
 // From src/GUI/0x006081A0_GUI_InvokeCallbackMessage_GetName.cpp
@@ -1860,11 +1851,11 @@ void GUI::InvokeCallbackMessage::vf20(int, int, int, int)
 
 // From src/GUI/0x006083F0_GUI_ShowInventoryGUIMessage_Read.cpp
 // FUNCTION: 0x006083F0
-void GUI::ShowInventoryGUIMessage::Read(void *ar)
+void GUI::ShowInventoryGUIMessage::Read(Messages::DataStream *ar)
 {
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->showContainer);
-    static_cast<Messages::DataStream *>(ar)->ReadUInt32(&this->containerId);
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->canAddItemsToContainer);
+    ar->ReadBool(&this->showContainer);
+    ar->ReadUInt32(&this->containerId);
+    ar->ReadBool(&this->canAddItemsToContainer);
 }
 
 // From src/GUI/0x00608430_GUI_ShowInventoryGUIMessage_GetName.cpp
@@ -1895,7 +1886,7 @@ void GUI::ShowInventoryGUIMessage::Read(void *ar)
 // FUNCTION: 0x00608690 GUI::ShowJournalGUIMessage::GetName
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUI::ShowJournalGUIMessage::Read(void *)
+void GUI::ShowJournalGUIMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -1948,9 +1939,9 @@ void GUI::ShowJournalGUIMessage::Read(void *)
 // FUNCTION: 0x00608B50 GUI::ShowCharGenGUIMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void GUI::ShowCharGenGUIMessage::Read(void *stream)
+void GUI::ShowCharGenGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&mode);
+    stream->ReadInt32(&mode);
 }
 
 // From src/GUI/0x00608BC0_GUI_HideCharGenGUIMessage_GetType.cpp
@@ -1966,15 +1957,15 @@ void GUI::ShowCharGenGUIMessage::Read(void *stream)
 // FUNCTION: 0x00608C80 GUI::HideCharGenGUIMessage::GetName
 
 // the exe folds this body with GUI::GoToLevelUpMessage::Read (0x00609680)
-void GUI::ShowContainerGUIMessage::Read(void *stream)
+void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadUInt32(&container);
-    ((Messages::DataStream *)stream)->ReadBool(reinterpret_cast<bool *>(&canAddItems));
+    stream->ReadUInt32(&container);
+    stream->ReadBool(reinterpret_cast<bool *>(&canAddItems));
 }
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
 // FUNCTION: 0x00608CF0
-void *GUI::ShowContainerGUIMessage::GetType()
+void *GUI::ShowContainerGUIMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2033,10 +2024,10 @@ void *GUI::ShowContainerGUIMessage::GetName()
 
 // From src/GUI/0x00609010_GUI_UpdateFloatyLayerStageSizeMessage_Read.cpp
 // FUNCTION: 0x00609010
-void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
+void GUI::UpdateFloatyLayerStageSizeMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadInt32(&width);
-    ((Messages::DataStream *)ar)->ReadInt32(&height);
+    ar->ReadInt32(&width);
+    ar->ReadInt32(&height);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp
@@ -2044,9 +2035,8 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
 
 // the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
 
-void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
+void GUI::GoToGuiWithFollowerMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadString(&name);
     input->ReadUInt32(reinterpret_cast<unsigned int *>(&followerId));
 }
@@ -2062,10 +2052,10 @@ void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
 
 // From src/GUI/0x00609170_GUI_GoToQuestMessage_Read.cpp
 // FUNCTION: 0x00609170
-void GUI::GoToQuestMessage::Read(void *ar)
+void GUI::GoToQuestMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->text);
-    ((Messages::DataStream *)ar)->ReadBool(&this->flag);
+    ar->ReadString(&this->text);
+    ar->ReadBool(&this->flag);
 }
 
 // From src/GUI/0x006091A0_GUI_GoToQuestMessage_GetName.cpp
@@ -2082,9 +2072,9 @@ void GUI::GoToQuestMessage::Read(void *ar)
 
 // From src/GUI/0x006092D0_GUI_GoToCodexMessage_Read.cpp
 // FUNCTION: 0x006092D0
-void GUI::GoToCodexMessage::Read(void *ar)
+void GUI::GoToCodexMessage::Read(Messages::DataStream *ar)
 {
-    static_cast<Messages::DataStream *>(ar)->ReadString(&text);
+    ar->ReadString(&text);
 }
 
 // From src/GUI/0x006092F0_GUI_GoToCodexMessage_GetName.cpp
@@ -2092,7 +2082,7 @@ void GUI::GoToCodexMessage::Read(void *ar)
 
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
-void *GUI::GoToJournalPRCTabMessage::GetType()
+void *GUI::GoToJournalPRCTabMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2129,9 +2119,9 @@ void *GUI::GoToJournalPRCTabMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void GUI::GoToJournalPRCTabMessage::Read(void *stream)
+void GUI::GoToJournalPRCTabMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/GUI/0x00609490_GUI_GoToItemMessage_GetType.cpp
@@ -2147,9 +2137,9 @@ void GUI::GoToJournalPRCTabMessage::Read(void *stream)
 // FUNCTION: 0x00609550 GUI::GoToItemMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void GUI::GoToItemMessage::Read(void *stream)
+void GUI::GoToItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 // From src/GUI/0x006095C0_GUI_GoToLevelUpMessage_GetType.cpp
@@ -2163,10 +2153,10 @@ void GUI::GoToItemMessage::Read(void *stream)
 
 // From src/GUI/0x00609680_GUI_GoToLevelUpMessage_Read.cpp
 // FUNCTION: 0x00609680
-void GUI::GoToLevelUpMessage::Read(void *ar)
+void GUI::GoToLevelUpMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadUInt32(&this->creatureId);
-    ((Messages::DataStream *)ar)->ReadBool(&this->preferControlledCreature);
+    ar->ReadUInt32(&this->creatureId);
+    ar->ReadBool(&this->preferControlledCreature);
 }
 
 // From src/GUI/0x006096B0_GUI_GoToLevelUpMessage_GetName.cpp
@@ -2270,9 +2260,9 @@ void GUI::GoToGuiWithFollowerMessage::vf0C()
 // FUNCTION: 0x0060A030 GUI::TestSoundSetMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void GUI::TestSoundSetMessage::Read(void *stream)
+void GUI::TestSoundSetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&soundSetId);
+    stream->ReadUInt32(&soundSetId);
 }
 
 // From src/GUI/0x0060A0A0_GUI_StartDraggingMessage_GetType.cpp
@@ -2301,9 +2291,9 @@ void GUI::TestSoundSetMessage::Read(void *stream)
 
 // the exe folds this body with Messages::Message::Read_Bool (0x00774030)
 
-void GUI::StopDraggingMessage::Read(void *stream)
+void GUI::StopDraggingMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(reinterpret_cast<bool *>(&cancelled));
+    stream->ReadBool(reinterpret_cast<bool *>(&cancelled));
 }
 
 // From src/Messaging/0x0060A300_RotatePaperdollLeftMessage_Clone.cpp
@@ -2322,9 +2312,9 @@ void *RotatePaperdollLeftMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void RotatePaperdollLeftMessage::Read(void *stream)
+void RotatePaperdollLeftMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&angle);
+    stream->ReadFloat(&angle);
 }
 
 // From src/Messaging/0x0060A3E0_RotatePaperdollRightMessage_Clone.cpp
@@ -2343,9 +2333,9 @@ void *RotatePaperdollRightMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void RotatePaperdollRightMessage::Read(void *stream)
+void RotatePaperdollRightMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&angle);
+    stream->ReadFloat(&angle);
 }
 
 // From src/Messaging/0x0060A4C0_RotatePaperdollCameraMessage_Clone.cpp
@@ -2414,9 +2404,9 @@ void SetFullScreenGUIMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetFullScreenGUIMessage::Read(void *stream)
+void SetFullScreenGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/Messaging/0x0060A760_HideFullScreenGUIMessage_Clone.cpp
@@ -2496,9 +2486,9 @@ void ShowCraftingGUIMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ShowCraftingGUIMessage::Read(void *stream)
+void ShowCraftingGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&craftingSkillId);
+    stream->ReadUInt32(&craftingSkillId);
 }
 
 // From src/Messaging/0x0060A920_HideCraftingGUIMessage_Clone.cpp
@@ -2607,9 +2597,8 @@ void AttachRuneToItemMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void AttachRuneToItemMessage::Read(void *stream)
+void AttachRuneToItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&runeItemId);
     input->ReadUInt32(&slotIndex);
 }
@@ -2650,9 +2639,9 @@ void DetachRuneFromItemMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void DetachRuneFromItemMessage::Read(void *stream)
+void DetachRuneFromItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&slotIndex);
+    stream->ReadUInt32(&slotIndex);
 }
 
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
@@ -2691,9 +2680,9 @@ void SetSoundSetMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetSoundSetMessage::Read(void *stream)
+void SetSoundSetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/Messaging/0x0060AD80_PlaySoundSetEntryMessage_Clone.cpp
@@ -2739,9 +2728,9 @@ void PlaySoundSetEntryMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void PlaySoundSetEntryMessage::Read(void *stream)
+void PlaySoundSetEntryMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&soundSetId);
+    stream->ReadUInt32(&soundSetId);
 }
 
 // From src/GUI/0x0060AE60_GUI_DragonAgeGUISystem_Initialize.cpp
@@ -2941,7 +2930,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ShowCraftingGUIMessage &mess
 // FUNCTION: 0x0060B3C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideCraftingGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     HideFullScreenGUIMessage local;
     HandleMessage(local);
     return true;
@@ -2955,7 +2943,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMess
     if (g_clientExoApp->GetParty()->IsInPartyPool(message_.followerId))
     {
         SetFollowerForGui(message_.followerId);
-        Messages::Send(&SetFullScreenGUIMessage(message_.name), static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
     }
     return true;
 }
@@ -3094,7 +3082,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
                 gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
-        Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&msg, this);
     }
     return result;
 }
@@ -3280,7 +3268,7 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
     unsigned int id = Get();
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
-        return static_cast<IAttribute *>(object)->HasMember(key);
+        return object->HasMember(key);
     return false;
 }
 
@@ -3290,7 +3278,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMe
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+        object->AddMember(id, static_cast<void *const volatile &>(member));
     }
     NotifyObservers();
 }
@@ -4636,10 +4624,6 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 
 namespace Messages
 {
-// "Receiver.Path MessageName args": the receiver the token path names and the
-// message the rest of the text builds.
-PostedMessage FromCallbackText(const ECBase::ECString &text);
-
 BindingTextRegistry *GetBindingTextRegistry();
 
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);

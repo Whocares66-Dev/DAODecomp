@@ -35,7 +35,7 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"
@@ -796,7 +796,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
             {
                 if (EngineServices::Get() != 0)
                 {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
                                L"Wallet balance received (%d).", value);
                 }
             }
@@ -807,7 +807,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
                        L"Wallet balance error.");
         }
     }
@@ -1464,7 +1464,7 @@ bool OfferManager::RequestWalletBalance()
                 {
                     if (EngineServices::Get() != 0)
                     {
-                        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x5d4, 0x2e,
+                        ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x5d4, 0x2e,
                                    L"Wallet balance requested.");
                     }
                 }
@@ -1529,7 +1529,7 @@ bool OfferManager::RequestEntitlements()
             {
                 if (EngineServices::Get() != 0)
                 {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x674, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x674, 0x2e,
                                L"Entitlements requested.");
                 }
             }

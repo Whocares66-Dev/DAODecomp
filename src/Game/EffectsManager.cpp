@@ -413,7 +413,7 @@ SEffectsHolder::SEffectsHolder()
 
 // From src/Game/0x0079F480_EffectsManager_Get.cpp
 // FUNCTION: 0x0079F480
-void *EffectsManager::Get()
+EffectsManager *EffectsManager::Get()
 {
     AIMaster *ai = g_clientExoApp->aiMaster;
     if (ai != 0)
@@ -513,7 +513,7 @@ bool SEffectsHolder::HasEffectOfType(int type)
     ECBase::ECDynArray<void *> pattern(0);
     if (this->GetEffectList() != 0)
     {
-        ((EffectList *)this->GetEffectList())->CollectEffectsMatchingPattern(&pattern, &matchers);
+        this->GetEffectList()->CollectEffectsMatchingPattern(&pattern, &matchers);
     }
     return pattern.InlineSize() > 0;
 }
@@ -695,7 +695,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
 // FUNCTION: 0x0079FD00
 void SEffectsHolder::StartHeldVisualEffect(int effectId)
 {
-    EffectsManager *manager = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *manager = EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -1050,7 +1050,7 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
 // FUNCTION: 0x007A0750
 void SEffectsHolder::StopAllEffectVisuals()
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -1070,7 +1070,7 @@ void SEffectsHolder::StopAllEffectVisuals()
 // FUNCTION: 0x007A07F0
 void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     // VC8 merges the two compiler barriers while keeping this in ESI across
     // Get().
     if (this)
@@ -1290,7 +1290,7 @@ int EffectsManager::RemoveEffectKeep(SEffectsHolder *holder, CGameEffect *effect
 // FUNCTION: 0x007A0C90
 void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bool includeProtected)
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (this)
     {
         _ReadWriteBarrier();
@@ -1575,7 +1575,7 @@ void EffectsManager::ApplyAllEffects(SEffectsHolder *holder)
 // FUNCTION: 0x007A16F0
 void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (mgr != 0)
     {
         notify = 0;
@@ -1588,7 +1588,7 @@ void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 // FUNCTION: 0x007A1710
 void SEffectsHolder::RemoveAllEffects()
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (mgr != 0)
     {
         immediate = 1;
@@ -1611,7 +1611,7 @@ void SEffectsHolder::RemoveEffectById(int effectId)
 // FUNCTION: 0x007A17D0
 void SEffectsHolder::ApplyAllEffects(unsigned char param_1)
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (mgr != 0)
     {
         notify = param_1;
@@ -1624,7 +1624,7 @@ void SEffectsHolder::ApplyAllEffects(unsigned char param_1)
 // FUNCTION: 0x007A1800
 void SEffectsHolder::UpdateEffects()
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (mgr)
     {
         mgr->Update(this);
@@ -1710,7 +1710,7 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
 // FUNCTION: 0x007A1A20
 int SEffectsHolder::AddEffect(void *effect)
 {
-    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    EffectsManager *mgr = EffectsManager::Get();
     if (mgr != 0)
     {
         return mgr->AddEffect(this, (CGameEffect **)&effect);

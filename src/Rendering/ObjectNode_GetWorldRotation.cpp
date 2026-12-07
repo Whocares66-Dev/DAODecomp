@@ -250,15 +250,15 @@ void GraphicsStructures::ObjectNode::MarkPhysicsMoved()
 }
 
 // FUNCTION: 0x0055DBA0
-void GraphicsStructures::ObjectNode::SetPhysicsActor(void *actor)
+void GraphicsStructures::ObjectNode::SetPhysicsActor(Physics::PhysicsActor *actor)
 {
     if (physicsActor != 0)
     {
         owner->ReleaseNodePhysicsActor(physicsActor);
-        physicsActor = (Physics::PhysicsActor *)actor;
+        physicsActor = actor;
         return;
     }
-    physicsActor = (Physics::PhysicsActor *)actor;
+    physicsActor = actor;
 }
 
 // FUNCTION: 0x0055DBE0
@@ -278,23 +278,23 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
         result = &this->localScale;
         break;
     case 4:
-        result = (char *)owner + 0x120;
+        result = &owner->orientation;
         flag = 1;
         break;
     case 5:
-        result = (char *)owner + 0x100;
+        result = &owner->place;
         flag = 1;
         break;
     case 0x1a:
-        result = (char *)owner + 0x5c;
+        result = &owner->scale;
         flag = 1;
         break;
     case 2:
-        result = (char *)owner + 0x140;
+        result = &owner->boundsMin;
         flag = 1;
         break;
     case 3:
-        result = (char *)owner + 0x150;
+        result = &owner->boundsMax;
         flag = 1;
         break;
     }
@@ -376,37 +376,35 @@ void GraphicsStructures::ObjectNode::UpdateAndGetWorldTranslation(float *pos4)
 }
 
 // FUNCTION: 0x0055DE60
-void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const void *other)
+void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *other)
 {
     if (other != 0)
     {
-        const char *s = (const char *)other;
-        char *d = (char *)this;
-        *(float *)(d + 0xe0) = *(const float *)(s + 0xe0);
-        *(float *)(d + 0xe4) = *(const float *)(s + 0xe4);
-        *(float *)(d + 0xe8) = *(const float *)(s + 0xe8);
-        *(float *)(d + 0xec) = *(const float *)(s + 0xec);
-        *(float *)(d + 0xf0) = *(const float *)(s + 0xf0);
-        *(float *)(d + 0xf4) = *(const float *)(s + 0xf4);
-        *(float *)(d + 0xf8) = *(const float *)(s + 0xf8);
-        *(float *)(d + 0xfc) = *(const float *)(s + 0xfc);
-        *(__m128 *)(d + 0x100) = *(const __m128 *)(s + 0x100);
-        *(__m128 *)(d + 0x110) = *(const __m128 *)(s + 0x110);
-        *(__m128 *)(d + 0x120) = *(const __m128 *)(s + 0x120);
-        *(__m128 *)(d + 0x130) = *(const __m128 *)(s + 0x130);
-        *(__m128 *)(d + 0x140) = *(const __m128 *)(s + 0x140);
-        *(__m128 *)(d + 0x20) = *(const __m128 *)(s + 0x20);
-        *(__m128 *)(d + 0x30) = *(const __m128 *)(s + 0x30);
-        *(__m128 *)(d + 0x40) = *(const __m128 *)(s + 0x40);
-        *(__m128 *)(d + 0x50) = *(const __m128 *)(s + 0x50);
-        *(__m128 *)(d + 0x60) = *(const __m128 *)(s + 0x60);
-        *(__m128 *)(d + 0x70) = *(const __m128 *)(s + 0x70);
-        *(__m128 *)(d + 0x80) = *(const __m128 *)(s + 0x80);
-        *(__m128 *)(d + 0x90) = *(const __m128 *)(s + 0x90);
-        *(__m128 *)(d + 0xa0) = *(const __m128 *)(s + 0xa0);
-        *(__m128 *)(d + 0xb0) = *(const __m128 *)(s + 0xb0);
-        *(__m128 *)(d + 0xc0) = *(const __m128 *)(s + 0xc0);
-        *(__m128 *)(d + 0xd0) = *(const __m128 *)(s + 0xd0);
+        localRotation.x = other->localRotation.x;
+        localRotation.y = other->localRotation.y;
+        localRotation.z = other->localRotation.z;
+        localRotation.w = other->localRotation.w;
+        faceRotation.x = other->faceRotation.x;
+        faceRotation.y = other->faceRotation.y;
+        faceRotation.z = other->faceRotation.z;
+        faceRotation.w = other->faceRotation.w;
+        restTranslation.v = other->restTranslation.v;
+        localScale.v = other->localScale.v;
+        animationTranslation.simd = other->animationTranslation.simd;
+        faceTranslation.simd = other->faceTranslation.simd;
+        localTranslationSum.simd = other->localTranslationSum.simd;
+        objectWorldMatrix.row[0] = other->objectWorldMatrix.row[0];
+        objectWorldMatrix.row[1] = other->objectWorldMatrix.row[1];
+        objectWorldMatrix.row[2] = other->objectWorldMatrix.row[2];
+        objectWorldMatrix.row[3] = other->objectWorldMatrix.row[3];
+        worldMatrix.row[0] = other->worldMatrix.row[0];
+        worldMatrix.row[1] = other->worldMatrix.row[1];
+        worldMatrix.row[2] = other->worldMatrix.row[2];
+        worldMatrix.row[3] = other->worldMatrix.row[3];
+        modelSpaceMatrix.row[0] = other->modelSpaceMatrix.row[0];
+        modelSpaceMatrix.row[1] = other->modelSpaceMatrix.row[1];
+        modelSpaceMatrix.row[2] = other->modelSpaceMatrix.row[2];
+        modelSpaceMatrix.row[3] = other->modelSpaceMatrix.row[3];
     }
 }
 
@@ -537,8 +535,7 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(Physics::PhysicsObject 
         unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
         Physics::PhysicsObject *scene = physicsScene;
         bool flag = (flags & 0x40) > 0;
-        void *actor = scene->CreateActor(blueprint->physicsDescription,
-                                         *GetName(), flag);
+        Physics::PhysicsActor *actor = scene->CreateActor(blueprint->physicsDescription, *GetName(), flag);
         SetPhysicsActor(actor);
     }
 }
@@ -556,12 +553,11 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject 
     Physics::RigidBodyPrototype *description = blueprint->physicsDescription;
     if (description)
     {
-        void *actor =
-            physicsScene->FindActorByLooseName(description->GetName());
+        Physics::PhysicsActor *actor = physicsScene->FindActorByLooseName(description->GetName());
         if (actor != 0)
         {
             SetPhysicsActor(actor);
-            ((Physics::PhysicsActor *)actor)->SetUnk1C(static_cast<Physics::ISimulatableNode *>(this));
+            actor->SetUnk1C(static_cast<Physics::ISimulatableNode *>(this));
         }
     }
 }
@@ -866,7 +862,7 @@ copyA2:
 bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int mode)
 {
     ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint *volatile *)&blueprint;
-    *(__m128 *)&restTranslation = (*vbp)->translation.v;
+    restTranslation.v = (*vbp)->translation.v;
     ObjectNodeBlueprint *bq = *vbp;
     localRotation.x = bq->rotation.x;
     localRotation.y = bq->rotation.y;

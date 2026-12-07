@@ -74,7 +74,7 @@ GUILevelUp::~GUILevelUp()
 
 // From src/Messaging/0x00733990_CharGenSelectLevelupClassMessage_GetType.cpp
 // FUNCTION: 0x00733990
-void *CharGenSelectLevelupClassMessage::GetType()
+void *CharGenSelectLevelupClassMessage::GetType() const
 {
     if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
     {
@@ -164,9 +164,8 @@ void CharGenSelectLevelupClassMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void CharGenSelectLevelupClassMessage::Read(void *stream)
+void CharGenSelectLevelupClassMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&classId);
 }

@@ -13,6 +13,7 @@
 #include "MapObject.h"
 
 class MapObject;
+class MapLocation;
 namespace Gff4
 {
 class BlockRef;
@@ -50,8 +51,8 @@ class WorldMap : public SmartData::SmartObject
     bool IsTravelInProgress();                                // 0x006FFB20
     void LoadMapResources();                                  // 0x00701990
     void MergeLoadedMaps();                                   // 0x00701550
-    void RaiseBeginTravelEvent(void *fromLocation,
-                               void *toLocation);  // 0x007006F0
+    void RaiseBeginTravelEvent(MapLocation *fromLocation,
+                               MapLocation *toLocation);  // 0x007006F0
     void RaisePostTransitionEvent();               // 0x007008D0
     void RaisePreTransitionEvent();                // 0x00700830
     void ReadFromSave(Gff4::BlockRef *saveStruct); // 0x00701250

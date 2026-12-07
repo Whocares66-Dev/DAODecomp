@@ -47,12 +47,6 @@ extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-}
-
 namespace ECFileAccess
 {
 bool DeleteFile(const ECBase::ECString &path);
@@ -175,7 +169,7 @@ static __forceinline void ShowUploadPopup(unsigned int id)
 {
     PopupData popup;
     popup.first.SetStringId(id);
-    *(unsigned char *)&popup.showInputBox = 0;
+    popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     GUI::DragonAgeGUISystem *sys = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -451,7 +445,7 @@ unsigned int RetrieveAchievementListMessage::GetType::s_guard;
 
 // From src/Messaging/0x00620F30_RetrieveAchievementListMessage_GetType.cpp
 // FUNCTION: 0x00620F30
-void *RetrieveAchievementListMessage::GetType()
+void *RetrieveAchievementListMessage::GetType() const
 {
     if ((RetrieveAchievementListMessage::GetType::s_guard & 1) == 0)
     {
@@ -490,7 +484,7 @@ void *RetrieveAchievementListMessage::GetName()
 
 // From src/Messaging/0x00621060_RetrieveAchievementInfoMessage_GetType.cpp
 // FUNCTION: 0x00621060
-void *RetrieveAchievementInfoMessage::GetType()
+void *RetrieveAchievementInfoMessage::GetType() const
 {
     if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0)
     {
@@ -527,14 +521,14 @@ void *RetrieveAchievementInfoMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RetrieveAchievementInfoMessage::Read(void *stream)
+void RetrieveAchievementInfoMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&achievementIndex);
+    stream->ReadInt32(&achievementIndex);
 }
 
 // From src/Messaging/0x00621190_ClearAchievementStatusMessage_GetType.cpp
 // FUNCTION: 0x00621190
-void *ClearAchievementStatusMessage::GetType()
+void *ClearAchievementStatusMessage::GetType() const
 {
     if ((ClearAchievementStatusMessage::GetType::s_guard & 1) == 0)
     {
@@ -571,14 +565,14 @@ void *ClearAchievementStatusMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ClearAchievementStatusMessage::Read(void *stream)
+void ClearAchievementStatusMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&achievementIndex);
+    stream->ReadInt32(&achievementIndex);
 }
 
 // From src/Messaging/0x006212C0_RetrieveScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x006212C0
-void *RetrieveScreenshotListMessage::GetType()
+void *RetrieveScreenshotListMessage::GetType() const
 {
     if ((RetrieveScreenshotListMessage::GetType::s_guard & 1) == 0)
     {
@@ -616,7 +610,7 @@ void *RetrieveScreenshotListMessage::GetName()
 
 // From src/Messaging/0x006213F0_SelectScreenshotMessage_GetType.cpp
 // FUNCTION: 0x006213F0
-void *SelectScreenshotMessage::GetType()
+void *SelectScreenshotMessage::GetType() const
 {
     if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0)
     {
@@ -646,9 +640,8 @@ void SelectScreenshotMessage::InitType()
 
 // From src/Messaging/0x006214B0_SelectScreenshotMessage_Read.cpp
 // FUNCTION: 0x006214B0
-void SelectScreenshotMessage::Read(void *stream)
+void SelectScreenshotMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = (Messages::DataStream *)stream;
     s->ReadInt32(&this->screenshotIndex);
     s->ReadBool(&this->isSelected);
 }
@@ -663,7 +656,7 @@ void *SelectScreenshotMessage::GetName()
 
 // From src/Messaging/0x00621550_UploadSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621550
-void *UploadSelectedScreenshotsMessage::GetType()
+void *UploadSelectedScreenshotsMessage::GetType() const
 {
     if ((UploadSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -701,7 +694,7 @@ void *UploadSelectedScreenshotsMessage::GetName()
 
 // From src/Messaging/0x00621680_DeleteSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621680
-void *DeleteSelectedScreenshotsMessage::GetType()
+void *DeleteSelectedScreenshotsMessage::GetType() const
 {
     if ((DeleteSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -739,7 +732,7 @@ void *DeleteSelectedScreenshotsMessage::GetName()
 
 // From src/Messaging/0x006217B0_UnselectAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x006217B0
-void *UnselectAllScreenshotsMessage::GetType()
+void *UnselectAllScreenshotsMessage::GetType() const
 {
     if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -777,7 +770,7 @@ void *UnselectAllScreenshotsMessage::GetName()
 
 // From src/Messaging/0x006218E0_ScreenshotInfoChangedMessage_GetType.cpp
 // FUNCTION: 0x006218E0
-void *ScreenshotInfoChangedMessage::GetType()
+void *ScreenshotInfoChangedMessage::GetType() const
 {
     if ((ScreenshotInfoChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -814,14 +807,14 @@ void *ScreenshotInfoChangedMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ScreenshotInfoChangedMessage::Read(void *stream)
+void ScreenshotInfoChangedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&screenshotIndex);
+    stream->ReadInt32(&screenshotIndex);
 }
 
 // From src/Messaging/0x00621A10_GUICanDeleteSSMessage_GetType.cpp
 // FUNCTION: 0x00621A10
-void *GUICanDeleteSSMessage::GetType()
+void *GUICanDeleteSSMessage::GetType() const
 {
     if ((GUICanDeleteSSMessage::GetType::s_guard & 1) == 0)
     {
@@ -860,14 +853,14 @@ void *GUICanDeleteSSMessage::GetName()
 }
 
 // the exe folds this body with 0x00774030
-void GUICanDeleteSSMessage::Read(void *stream)
+void GUICanDeleteSSMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 // From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x00621B40
-void *FilterScreenshotListMessage::GetType()
+void *FilterScreenshotListMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -904,14 +897,14 @@ void *FilterScreenshotListMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void FilterScreenshotListMessage::Read(void *stream)
+void FilterScreenshotListMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&filterType);
+    stream->ReadInt32(&filterType);
 }
 
 // From src/Messaging/0x00621C70_LoadScreenshotInfoMessage_GetType.cpp
 // FUNCTION: 0x00621C70
-void *LoadScreenshotInfoMessage::GetType()
+void *LoadScreenshotInfoMessage::GetType() const
 {
     if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0)
     {
@@ -948,9 +941,9 @@ void *LoadScreenshotInfoMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void LoadScreenshotInfoMessage::Read(void *stream)
+void LoadScreenshotInfoMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&screenshotIndex);
+    stream->ReadInt32(&screenshotIndex);
 }
 
 // From
@@ -963,14 +956,14 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
     if (selectedScreenshotCount == 0)
     {
         popup.first.SetStringId(0x5cf9e);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     }
     else
     {
         popup.first.SetStringId(0x5cf9f);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f770);
         popup.slots[0].Assign(L"GUICommunityFeatures.GUICanDeleteSS 1");
         popup.locs28[1].SetStringId(0x4f771);

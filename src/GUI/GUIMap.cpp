@@ -167,7 +167,7 @@ void GUI::GUIMap::OnShow()
     CCParty *party = g_clientExoApp->GetParty();
     ECBase::ECDynArray<unsigned int> tracked(*party->trackedCreatures.GetValueAddress());
     tracked.push_back((unsigned int)g_clientExoApp->GetControlledCreatureId());
-    GUI::DragonAgeGUISystem *sys = (GUI::DragonAgeGUISystem *)system;
+    GUI::DragonAgeGUISystem *sys = static_cast<GUI::DragonAgeGUISystem *>(system);
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (sys != 0 && area != 0)
     {

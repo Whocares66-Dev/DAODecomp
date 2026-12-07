@@ -1,5 +1,5 @@
 #include "PCH/GraphicsPCH.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"

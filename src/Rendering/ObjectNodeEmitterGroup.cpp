@@ -33,12 +33,14 @@ void GraphicsStructures::ObjectNodeEmitterGroup::GetMemoryFootprint(int *bytes, 
 {
     int *b = bytes;
     int *e = extra;
+    int baseBytes;
+    int baseExtra;
     *b = 0;
     *e = 0;
     *b += 0x250;
-    ObjectNode::GetMemoryFootprint((int *)&bytes, (int *)&extra);
-    *b += (int)bytes;
-    *e += (int)extra;
+    ObjectNode::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *b += baseBytes;
+    *e += baseExtra;
 }
 
 // From

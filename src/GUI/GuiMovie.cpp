@@ -103,7 +103,7 @@ bool GuiMovie::IsHoldingButton() const
 }
 
 // FUNCTION: 0x005185F0
-void *GUI::PrintToLogWindowMessage::GetType()
+void *GUI::PrintToLogWindowMessage::GetType() const
 {
     if ((GUI::PrintToLogWindowMessage::GetType::s_guard & 1) == 0)
     {
@@ -145,11 +145,11 @@ void GUI::PrintToLogWindowMessage::InitType()
 }
 
 // FUNCTION: 0x00518700
-void GUI::PrintToLogWindowMessage::Read(void *archive)
+void GUI::PrintToLogWindowMessage::Read(Messages::DataStream *archive)
 {
-    ((Messages::DataStream *)archive)->ReadString(&text4);
-    ((Messages::DataStream *)archive)->ReadString(&text20);
-    ((Messages::DataStream *)archive)->ReadBool(&flag);
+    archive->ReadString(&text4);
+    archive->ReadString(&text20);
+    archive->ReadBool(&flag);
 }
 
 // FUNCTION: 0x00518760 GFxImageResource::GetWidth

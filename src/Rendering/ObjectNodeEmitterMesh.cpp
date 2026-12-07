@@ -20,7 +20,7 @@
 #include "GraphicsStructures/SplatObject.h"
 #include <stdlib.h>
 #include <string.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"

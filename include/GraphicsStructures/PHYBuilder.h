@@ -1,6 +1,7 @@
 #pragma once
 #include <xmmintrin.h>
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 class Quaternion;
 #include "Multithreading/SynchSafePointer.h"
 // The PHY file reader's builder interface: 78 slots, named by the address
@@ -9,6 +10,10 @@ class Quaternion;
 namespace ECBase
 {
 class ECString;
+}
+namespace Physics
+{
+class MemoryStream;
 }
 namespace GraphicsStructures
 {
@@ -21,7 +26,7 @@ class PHYBuilder
     } // inline (the builders inline it); the out-of-line copy is 0x005ACEC0
     virtual void GetXml(ECBase::ECString *outWString) = 0;
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint() = 0;
-    virtual void BeginRoot(void *wideName) = 0;
+    virtual void BeginRoot(const wchar_t *wideName) = 0;
     virtual void SetObjectVolume(float value) = 0;
     virtual void BeginNode(const ECBase::ECString &node) = 0;
     virtual void EndNode() = 0;
@@ -32,29 +37,29 @@ class PHYBuilder
     virtual void SetCollisionObjectCollisionGroup(unsigned int group) = 0;
     virtual void EndCollisionObject() = 0;
     virtual void BeginShape() = 0;
-    virtual void SetShapeName(void *target) = 0;
+    virtual void SetShapeName(const wchar_t *target) = 0;
     virtual void SetShapeType(int shape) = 0;
     virtual void SetShapeAllowEmitterSpawn(bool allow) = 0;
     virtual void SetShapeFadeable(bool fadeable) = 0;
     virtual void SetShapeRadius(float radius) = 0;
     virtual void SetShapeHeight(float height) = 0;
     virtual void SetShapeBoxDimensions(float x, float y, float z) = 0;
-    virtual void SetShapePose(void *param_1, void *param_2) = 0;
+    virtual void SetShapePose(const Math::Vector4f *position, const Quaternion *rotation) = 0;
     virtual void SetShapeCollisionMask(unsigned mask) = 0;
-    virtual void SetShapePhysicsMaterialName(void *wideName) = 0;
+    virtual void SetShapePhysicsMaterialName(const wchar_t *wideName) = 0;
     virtual void SetShapeVolume(float volume) = 0;
     virtual void SetShapeCollisionGroup(unsigned int group) = 0;
     virtual void SetShapeMeshHeightFieldAxis(int axis) = 0;
     virtual void SetShapeMeshHeightFieldExtent(float extent) = 0;
-    virtual void SetShapeCookedData(void *cookedStream) = 0;
+    virtual void SetShapeCookedData(Physics::MemoryStream *cookedStream) = 0;
     virtual void AddShape() = 0;
     virtual void CancelShape() = 0;
     virtual void BeginJoint() = 0;
     virtual void SetJointType(int type) = 0;
-    virtual void SetJointTarget(void *target) = 0;
-    virtual void SetJointLocalAnchors(void *param_1, void *param_2) = 0;
-    virtual void SetJointLocalAxes(void *a, void *b) = 0;
-    virtual void SetJointLocalNormals(void *param_1, void *param_2) = 0;
+    virtual void SetJointTarget(const wchar_t *target) = 0;
+    virtual void SetJointLocalAnchors(const Vector3f *a, const Vector3f *b) = 0;
+    virtual void SetJointLocalAxes(const Vector3f *a, const Vector3f *b) = 0;
+    virtual void SetJointLocalNormals(const Vector3f *a, const Vector3f *b) = 0;
     virtual void SetJointMaxForce(float maxForce) = 0;
     virtual void SetJointMaxTorque(float torque) = 0;
     virtual void SetJointCollisionEnabled(bool enabled) = 0;

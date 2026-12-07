@@ -262,8 +262,8 @@ void GameModeLoadingState::Begin()
         this->failCode = 0;
         this->saveSlot = 0;
         this->saveKind = 0;
-        ((ECBase::ECString *)&this->copyToPath)->Assign(L"");
-        ((ECBase::ECString *)&this->moduleName)->Assign(L"");
+        copyToPath.Assign(L"");
+        moduleName.Assign(L"");
         this->listSwapStep = 0;
         this->gameLoadStep = 0;
         this->saveStep = 0;
@@ -379,8 +379,8 @@ GameModeLoadingState::GameModeLoadingState() : begun(0)
     this->failCode = 0;
     this->saveSlot = 0;
     this->saveKind = 0;
-    ((ECBase::ECString *)&this->copyToPath)->Assign(L"");
-    ((ECBase::ECString *)&this->moduleName)->Assign(L"");
+    copyToPath.Assign(L"");
+    moduleName.Assign(L"");
     this->listSwapStep = 0;
     this->gameLoadStep = 0;
     this->saveStep = 0;

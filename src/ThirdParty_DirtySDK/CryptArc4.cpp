@@ -1,6 +1,5 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/CryptState.h"
-#include <intrin.h>
 #include <string.h>
 #include <stddef.h>
 #include "DirtySDK/Crypt.h"

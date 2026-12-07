@@ -28,59 +28,10 @@ unsigned int __cdecl GetPartitionMask(int index);
 }
 } // namespace Renderer
 
-class ADNoShadowCastNode
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual bool vslot8();
-};
-
-class ADMultiPassNode
-{
-  public:
-    virtual void vslot0();
-    virtual void vslot1();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void vslot8();
-    virtual void vslot9();
-    virtual void vslot10();
-    virtual void vslot11();
-    virtual void vslot12();
-    virtual void vslot13();
-    virtual void vslot14();
-    virtual char vslot15();
-};
-
-struct ADNodeShadowCasterNode
-{
-    int vtable;
-    unsigned partitionMask;
-};
-
-struct ADNodeInvisibleShadowCasterNode
-{
-    int vtable;
-    unsigned partitionMask;
-    int pad8[7];
-    unsigned flags24;
-};
-
 // FUNCTION: 0x0046E290
-bool Renderer::ADClassAffinity::Matches(void *node)
+bool Renderer::ADClassAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
     if (m != 0)
     {
         if ((m->GetCategories() & mask) != 0)
@@ -90,13 +41,12 @@ bool Renderer::ADClassAffinity::Matches(void *node)
 }
 
 // FUNCTION: 0x0046E2C0
-void Renderer::ADClassAffinity::Merge(void *other)
+void Renderer::ADClassAffinity::Merge(IAffinityDirective *other)
 {
-    IAffinityDirective *p = (IAffinityDirective *)other;
-    if (p->GetKind() == 1)
+    if (other->GetKind() == 1)
     {
-        maskLow |= ((ADClassAffinity *)other)->maskLow;
-        maskHigh |= ((ADClassAffinity *)other)->maskHigh;
+        maskLow |= static_cast<ADClassAffinity *>(other)->maskLow;
+        maskHigh |= static_cast<ADClassAffinity *>(other)->maskHigh;
     }
 }
 
@@ -112,16 +62,15 @@ bool Renderer::ADClassAffinity::vf08()
 }
 
 // FUNCTION: 0x0046E2F0
-void Renderer::ADAttributeAffinity::Merge(void *other)
+void Renderer::ADAttributeAffinity::Merge(IAffinityDirective *other)
 {
-    IAffinityDirective *p = (IAffinityDirective *)other;
-    if (p->GetKind() == 2)
+    if (other->GetKind() == 2)
     {
-        attributeMask |= ((ADAttributeAffinity *)other)->attributeMask;
+        attributeMask |= static_cast<ADAttributeAffinity *>(other)->attributeMask;
     }
 }
 
-void Renderer::IAffinityDirective::Merge(void *)
+void Renderer::IAffinityDirective::Merge(IAffinityDirective *)
 {
 }
 
@@ -131,28 +80,28 @@ bool Renderer::ADAttributeAffinity::vf08()
 }
 
 // FUNCTION: 0x0046E320
-bool Renderer::ADMaterialNameAffinity::Matches(void *node)
+bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    char r = ((Graphics::IRenderableNode *)node)->GetMaterialInstance()->GetName().EqualsNoCase(name);
+    char r = node->GetMaterialInstance()->GetName().EqualsNoCase(name);
     if (r == 1)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0046E350
-bool Renderer::ADSemanticNameAffinity::Matches(void *node)
+bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
     if (m->GetSemantic()->GetId() == unk4)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0046E380
-bool Renderer::ADIncludesSemanticAffinity::Matches(void *node)
+bool Renderer::ADIncludesSemanticAffinity::Matches(Graphics::IRenderableNode *node)
 {
     bool result = false;
-    Graphics::MaterialObjectInstance *ref = ((Graphics::IRenderableNode *)node)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *ref = node->GetMaterialInstance();
     if (ref != 0)
     {
         int v = ref->GetMaterialSerial();
@@ -172,16 +121,15 @@ int Renderer::ADMaterialNameAffinity::GetKind()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Renderer::ADMaterialNameAffinity::Merge(void *)
+void Renderer::ADMaterialNameAffinity::Merge(IAffinityDirective *)
 {
 }
 
 // FUNCTION: 0x0046E3D0
-void Renderer::ADNodeShadowCasterAffinity::Merge(void *other)
+void Renderer::ADNodeShadowCasterAffinity::Merge(IAffinityDirective *other)
 {
-    IAffinityDirective *o = (IAffinityDirective *)other;
-    if (o->GetKind() == 7)
-        partitionMask |= ((ADNodeShadowCasterAffinity *)other)->partitionMask;
+    if (other->GetKind() == 7)
+        partitionMask |= static_cast<ADNodeShadowCasterAffinity *>(other)->partitionMask;
 }
 
 // FUNCTION: 0x0046E400 Renderer::IAffinityDirective::~IAffinityDirective
@@ -241,9 +189,9 @@ int Renderer::SOFBEffectEventTrigger::Get()
 }
 
 // FUNCTION: 0x0046E650
-bool Renderer::ADNoShadowCastAffinity::Matches(void *node)
+bool Renderer::ADNoShadowCastAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    return !((ADNoShadowCastNode *)node)->vslot8();
+    return !node->slot08();
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
@@ -258,9 +206,9 @@ bool Renderer::ADNoShadowCastAffinity::vf08()
 }
 
 // FUNCTION: 0x0046E670
-bool Renderer::ADMultiPassAffinity::Matches(void *node)
+bool Renderer::ADMultiPassAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    char c = ((ADMultiPassNode *)node)->vslot15();
+    char c = node->IsMultiPass();
     return c == multiPass;
 }
 
@@ -275,9 +223,9 @@ Renderer::ADNodeShadowCasterAffinity::ADNodeShadowCasterAffinity(int partition)
 }
 
 // FUNCTION: 0x0046E6F0
-bool Renderer::ADNodeShadowCasterAffinity::Matches(void *node)
+bool Renderer::ADNodeShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (partitionMask & ((ADNodeShadowCasterNode *)node)->partitionMask)
+    if (partitionMask & node->data.partitionMask)
         return true;
     return false;
 }
@@ -292,11 +240,11 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 } // namespace Renderer
 
 // FUNCTION: 0x0046E750
-bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node)
+bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (partitionMask & ((ADNodeInvisibleShadowCasterNode *)node)->partitionMask)
+    if (partitionMask & node->data.partitionMask)
     {
-        if (((ADNodeInvisibleShadowCasterNode *)node)->flags24 & 0x10000)
+        if (node->flags & 0x10000)
             return true;
     }
     return false;
@@ -320,7 +268,7 @@ bool Renderer::ADNodeInvisibleShadowCasterAffinity::vf08()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Renderer::ADNodeInvisibleShadowCasterAffinity::Merge(void *)
+void Renderer::ADNodeInvisibleShadowCasterAffinity::Merge(IAffinityDirective *)
 {
 }
 

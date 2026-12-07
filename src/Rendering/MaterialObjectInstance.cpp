@@ -8,7 +8,7 @@
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTechnique.h"
@@ -16,7 +16,6 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialParameterNames.h"
 #include <string.h>
-#include "dao_vc8_intrin.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
@@ -236,7 +235,7 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindMaterialById(i
 // FUNCTION: 0x004F2800
 bool Graphics::MaterialObjectInstance::IsValid() const
 {
-    return materialObject.target != 0;
+    return materialObject.IsValid();
 }
 
 // FUNCTION: 0x004F2810

@@ -83,7 +83,7 @@ Messages::ClassInfo UpdateGameMessage::s_classInfo = {-1, 0};
 unsigned int UpdateGameMessage::GetType::s_guard;
 
 // FUNCTION: 0x004B24A0
-void *GUI::DialogBoxClosedMessage::GetType()
+void *GUI::DialogBoxClosedMessage::GetType() const
 {
     if ((GUI::DialogBoxClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -104,7 +104,7 @@ void GUI::DialogBoxClosedMessage::InitType()
 }
 
 // FUNCTION: 0x004B24F0
-void *RefreshBalanceAndEntitlementsMessage::GetType()
+void *RefreshBalanceAndEntitlementsMessage::GetType() const
 {
     if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
     {
@@ -127,7 +127,7 @@ void RefreshBalanceAndEntitlementsMessage::InitType()
 }
 
 // FUNCTION: 0x004B2540
-void *OpenTechnicalHelpMessage::GetType()
+void *OpenTechnicalHelpMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -153,7 +153,7 @@ BuyDownloadMessage::BuyDownloadMessage()
 }
 
 // FUNCTION: 0x004B25F0
-void *BuyDownloadMessage::GetType()
+void *BuyDownloadMessage::GetType() const
 {
     if ((BuyDownloadMessage::GetType::s_guard & 1) == 0)
     {
@@ -179,13 +179,13 @@ BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &other) : Messag
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void BuyDownloadMessage::Read(void *stream)
+void BuyDownloadMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // FUNCTION: 0x004B26B0
-void *InstallContentMessage::GetType()
+void *InstallContentMessage::GetType() const
 {
     if ((InstallContentMessage::GetType::s_guard & 1) == 0)
     {
@@ -206,13 +206,13 @@ void InstallContentMessage::InitType()
 }
 
 // the exe folds this body with 0x00774030
-void InstallContentMessage::Read(void *stream)
+void InstallContentMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 // FUNCTION: 0x004B2700
-void *DisplayInformationDialogMessage::GetType()
+void *DisplayInformationDialogMessage::GetType() const
 {
     if ((DisplayInformationDialogMessage::GetType::s_guard & 1) == 0)
     {
@@ -233,13 +233,13 @@ void DisplayInformationDialogMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void DisplayInformationDialogMessage::Read(void *stream)
+void DisplayInformationDialogMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&dialogId);
+    stream->ReadInt32(&dialogId);
 }
 
 // FUNCTION: 0x004B2750
-void *RetryDownloadOrInstallMessage::GetType()
+void *RetryDownloadOrInstallMessage::GetType() const
 {
     if ((RetryDownloadOrInstallMessage::GetType::s_guard & 1) == 0)
     {
@@ -260,13 +260,13 @@ void RetryDownloadOrInstallMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RetryDownloadOrInstallMessage::Read(void *stream)
+void RetryDownloadOrInstallMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&downloadIndex);
+    stream->ReadInt32(&downloadIndex);
 }
 
 // FUNCTION: 0x004B27A0
-void *SetOfferSeenMessage::GetType()
+void *SetOfferSeenMessage::GetType() const
 {
     if ((SetOfferSeenMessage::GetType::s_guard & 1) == 0)
     {
@@ -287,13 +287,13 @@ void SetOfferSeenMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetOfferSeenMessage::Read(void *stream)
+void SetOfferSeenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&offerIndex);
+    stream->ReadUInt32(&offerIndex);
 }
 
 // FUNCTION: 0x004B27F0
-void *SetAddInSeenMessage::GetType()
+void *SetAddInSeenMessage::GetType() const
 {
     if ((SetAddInSeenMessage::GetType::s_guard & 1) == 0)
     {
@@ -314,13 +314,13 @@ void SetAddInSeenMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetAddInSeenMessage::Read(void *stream)
+void SetAddInSeenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&addInIndex);
+    stream->ReadUInt32(&addInIndex);
 }
 
 // FUNCTION: 0x004B2840
-void *UpdateGameMessage::GetType()
+void *UpdateGameMessage::GetType() const
 {
     if ((UpdateGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -473,7 +473,7 @@ bool PRCGUIShared::ShowInstallContentPopup()
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
-        *(char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x61511);
         popup.slots[0].Assign(L"PRCGUIShared.InstallContent 1");
         popup.locs28[1].SetStringId(0x61554);
@@ -504,7 +504,7 @@ void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
     ((ECBase::ECString &)popup.slots[1]).Assign(L"GUI.DialogBoxClosed");
     if (g_clientExoApp != 0)
     {
-        GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui != 0)
         {
             gui->ShowPopup(&popup);

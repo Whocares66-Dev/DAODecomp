@@ -4,17 +4,14 @@
 // From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
-// MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
 #include "PCH/GraphicsPCH.h"
-#define _interlockedbittestandset msvc8_interlockedbittestandset
-#define _interlockedbittestandreset msvc8_interlockedbittestandreset
 #include "GraphicsStructures/ClothWindChannel.h"
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/ClothWind.h"
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 
@@ -28,8 +25,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Vector3.h"
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
 
 namespace Renderer
 {

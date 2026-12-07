@@ -131,7 +131,6 @@ bool IsLogSuppressed();
 #include "ScriptVariableKey.h"
 #include "PlotManager.h"
 #include "CVirtualMachine.h"
-#include <intrin.h>
 #include <string>
 #include <cstring>
 #include "Scripting/VMOpcodes.h"
@@ -216,7 +215,7 @@ static __forceinline void CopyReplyText(Conversation *&conversation, int replyIn
 
 static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
 {
-    Messages::Send(&message, (Messages::MessageReceiver *)system);
+    Messages::Send(&message, system);
 }
 
 static __forceinline float InitialPosition(Math::Vector4f &v)

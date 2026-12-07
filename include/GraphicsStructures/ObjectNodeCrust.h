@@ -7,7 +7,7 @@
 #include <Graphics/IMemoryFootprint.h>
 namespace GraphicsStructures
 {
-class AttachDependency;
+class Dependency;
 class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
 {
   public:
@@ -22,12 +22,9 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
     static void *Create(void *, void *, void *);
     static void *CreateObjectNodeCrust(void *, void *, void *);
     int GetHookID();
-    void SetAttachDependency(void *);
-    int GetAttachDependency();
+    void SetAttachDependency(Dependency *);
+    Dependency *GetAttachDependency();
     int hookId;
-    union {
-        void *unk184;
-        AttachDependency *attachDependency;
-    };
+    Dependency *attachDependency;
 };
 } // namespace GraphicsStructures

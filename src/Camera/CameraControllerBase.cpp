@@ -117,11 +117,11 @@ Math::Vector4f *CameraControllerBase::GetOrbitOffset(Math::Vector4f *out)
 }
 
 // FUNCTION: 0x007EDC40
-float *CameraControllerBase::GetPivotOffset(float *out)
+Math::Vector4f *CameraControllerBase::GetPivotOffset(Math::Vector4f *out)
 {
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = targetHeight;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = targetHeight;
     return out;
 }
 
@@ -449,8 +449,8 @@ Math::Vector4f *CameraControllerBase::GetCameraPlace(Math::Vector4f *out)
         return out;
     }
     Math::Vector4f pivot, orbit, sum;
-    const float *p = GetPivotOffset(&pivot.x);
-    sum.v = _mm_add_ps(target->position.v, *reinterpret_cast<const __m128 *>(p));
+    const Math::Vector4f *p = GetPivotOffset(&pivot);
+    sum.v = _mm_add_ps(target->position.v, p->v);
     const Math::Vector4f *o = GetOrbitOffset(&orbit);
     sum.v = _mm_add_ps(o->v, sum.v);
     out->x = sum.x;

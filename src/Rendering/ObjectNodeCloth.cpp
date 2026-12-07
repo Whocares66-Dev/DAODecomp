@@ -920,7 +920,7 @@ ECBase::ECString *GraphicsStructures::ObjectNodeCloth::GetName()
 
 } // namespace GraphicsStructures
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GraphicsStructures::ObjectNodeCloth::slot0F()
+bool GraphicsStructures::ObjectNodeCloth::IsMultiPass()
 {
     return 1;
 }

@@ -10,7 +10,7 @@ namespace Cutscene
 class Actor::ActionSetGore : public Actor::Action
 {
   public:
-    ActionSetGore(void *gffStruct, void *actor);
+    ActionSetGore(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     float unk28;

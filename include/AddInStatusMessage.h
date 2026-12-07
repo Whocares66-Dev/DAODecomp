@@ -11,10 +11,10 @@ class AddInStatusMessage : public Messages::Message
     };
     AddInStatusMessage();
     AddInStatusMessage(const AddInStatusMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     ECBase::ECString name;
     static void *Create();

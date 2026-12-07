@@ -20,12 +20,11 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
@@ -34,7 +33,7 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     v.x = x;
     v.y = y;
     v.z = z;
-    *(__m128 *)out = *(__m128 *)&v;
+    *(__m128 *)out = v.v;
 }
 
 // out of line in the exe (0x004D29A0)

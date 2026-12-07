@@ -177,8 +177,8 @@ bool Input::IsDown(int *key)
         {
             StateAnswer a, c;
             int k1, k2;
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k1), &a);
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey(&k2), &c);
+            DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k1), &a);
+            DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey(&k2), &c);
             result = result || (a.AsBool() && c.AsBool());
         }
         else
@@ -187,7 +187,7 @@ bool Input::IsDown(int *key)
             int k1, k2;
             if (*b->FirstKey(&k1))
             {
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k2), &a);
+                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey(&k2), &a);
                 result = result || a.AsBool();
             }
         }
@@ -200,7 +200,7 @@ bool Input::IsDown(int *key)
 int Input::IntValue(int *param_1)
 {
     int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
+    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
         return 0;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -210,7 +210,7 @@ int Input::IntValue(int *param_1)
     if (*p == 0)
         return 0;
     StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
     return ans.AsInt();
 }
 
@@ -218,7 +218,7 @@ int Input::IntValue(int *param_1)
 float Input::FloatValue(int *param_1)
 {
     int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
+    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
         return 0.0f;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -228,7 +228,7 @@ float Input::FloatValue(int *param_1)
     if (*p == 0)
         return 0.0f;
     StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
+    DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
     return ans.AsFloat();
 }
 
@@ -236,7 +236,7 @@ float Input::FloatValue(int *param_1)
 int *Input::AxisPair(int *out, int *key)
 {
     int *k = key;
-    if (((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)k))
+    if (InputModes::Get()->AllowsInput((unsigned int *)k))
     {
         BindingList *lst = &map[*k];
         unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -248,8 +248,8 @@ int *Input::AxisPair(int *out, int *key)
             {
                 StateAnswer a;
                 StateAnswer c;
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
+                DeviceStates::Get()->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
+                DeviceStates::Get()->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
                 int hi = c.AsInt();
                 out[0] = a.AsInt();
                 out[1] = hi;

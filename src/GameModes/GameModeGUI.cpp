@@ -87,7 +87,7 @@ void GameModeGUI::SetFinished()
 
 // From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x00717BC0
-void *ExitToStartMenuMessage::GetType()
+void *ExitToStartMenuMessage::GetType() const
 {
     if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -104,7 +104,7 @@ void *ExitToStartMenuMessage::GetType()
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00
-void *FindAbilityChainsMessage::GetType()
+void *FindAbilityChainsMessage::GetType() const
 {
     if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0)
     {
@@ -142,9 +142,8 @@ void FindAbilityChainsMessage::InitType()
 
 // From src/Messaging/0x00717CA0_FindAbilityChainsMessage_Read.cpp
 // FUNCTION: 0x00717CA0
-void FindAbilityChainsMessage::Read(void *stream)
+void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
 {
-    Messages::DataStream *ar = (Messages::DataStream *)stream;
     ar->ReadUInt32(&this->creatureId);
     ar->ReadInt32(&this->abilityKind);
     ar->ReadUInt32(&this->showInCharGenMask);
@@ -166,7 +165,7 @@ AreaTransitionMessage::AreaTransitionMessage()
 
 // From src/Messaging/0x00717DC0_AreaTransitionMessage_GetType.cpp
 // FUNCTION: 0x00717DC0
-void *AreaTransitionMessage::GetType()
+void *AreaTransitionMessage::GetType() const
 {
     if ((AreaTransitionMessage::GetType::s_guard & 1) == 0)
     {
@@ -294,7 +293,7 @@ bool GameModeGUI::HandleMessage(const PerformAbilityMessage &message)
     {
         GameModeController *controller = g_clientExoApp->gameModeController;
         GameMode *target = controller->modes[mode];
-        Messages::Send(const_cast<PerformAbilityMessage *>(&message), target);
+        Messages::Send(&message, target);
         GameModeController *controllerAfterSend = g_clientExoApp->gameModeController;
         GameMode *modeObject = controllerAfterSend->modes[mode];
         if (modeObject->IsInTargetingMode() == 1)

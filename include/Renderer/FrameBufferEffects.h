@@ -51,7 +51,7 @@ class FrameBufferEffects
     unsigned char enabled;
     FrameBufferEffects(unsigned reserve);
     ~FrameBufferEffects();
-    static void ForgetBoundTarget(void *target);
+    static void ForgetBoundTarget(Graphics::RenderTarget *target);
     static void DrawFilterQuad(void *filter, void *semantic);
     static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
     void SendEvent(void *arg);
@@ -101,7 +101,7 @@ struct TreeNode
     TreeNode *f4;
     TreeNode *f8;
 };
-extern FixedArray<unsigned int> s_boundTargets;
+extern FixedArray<Graphics::RenderTarget *> s_boundTargets;
 extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();

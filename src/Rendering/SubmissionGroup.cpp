@@ -28,9 +28,9 @@ static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::E
 
 // From src/Rendering/0x0046E9F0_Renderer_ADAttributeAffinity_Matches.cpp
 // FUNCTION: 0x0046E9F0
-bool Renderer::ADAttributeAffinity::Matches(void *node)
+bool Renderer::ADAttributeAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    return (attributeMask & ((Graphics::IRenderableNode *)node)->flags) ? true : false;
+    return (attributeMask & node->flags) ? true : false;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
