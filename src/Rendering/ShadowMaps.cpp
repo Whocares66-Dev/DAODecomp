@@ -1685,7 +1685,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
     {
     case 0x30: {
         const Umbra::Commander::Instance *inst = getInstance();
-        UserPointer *up = inst->getUserPointer();
+        UserPointer *up = static_cast<UserPointer *>(inst->getUserPointer());
         if (up->object != 0)
         {
             unsigned flags = up->object->GetFlags();
