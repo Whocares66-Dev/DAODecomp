@@ -82,14 +82,14 @@ void DAThreadManager::Initialize(bool singleThreaded)
     {
         Graphics::SetMultiProcessorMode(true);
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x84, 0x1f,
+            ECLog::Log(EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x84, 0x1f,
                        L"Multi-core system detected. Using multi-threaded renderer.");
     }
     else
     {
         Graphics::SetMultiProcessorMode(false);
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x8b, 0x1f,
+            ECLog::Log(EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x8b, 0x1f,
                        L"Single-core system detected. Using single-threaded renderer.");
     }
     CreateThread(L"DragonAge::Update", false, 1, 0);
@@ -113,7 +113,7 @@ void DAThreadManager::Initialize(bool singleThreaded)
         }
     }
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0xad, 0x1f,
+        ECLog::Log(EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0xad, 0x1f,
                    L"%d core(s) detected, %d worker thread(s) created.", total, workers);
     if (workers == 0)
     {

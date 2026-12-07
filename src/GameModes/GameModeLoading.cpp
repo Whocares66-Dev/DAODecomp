@@ -958,7 +958,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
                        L"Saving - Start");
         }
         g_clientExoApp->GetModule()->WriteToSave();
@@ -1102,7 +1102,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x586, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x586, 0x16,
                        L"Saving - End");
         }
         g_clientExoApp->SetPaused(false, false);
@@ -1464,7 +1464,7 @@ void GameModeLoading::UpdateGameLoad()
     case GameLoadPrepare:
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
         }
         ReleaseGraphicsCaches();
         loadPhase = 2;
@@ -1828,7 +1828,7 @@ void GameModeLoading::UpdateGameLoad()
         g_clientExoApp->SetPaused(false, false);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x492, 0x16, L"Loading - End");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x492, 0x16, L"Loading - End");
         }
         break;
     }
@@ -1859,7 +1859,7 @@ void GameModeLoading::UpdateLightLoading()
         case ListSwapPrepare:
             if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
                            L"Area Transition - Start");
             }
             loadPhase = 5;
@@ -1921,7 +1921,7 @@ void GameModeLoading::UpdateLightLoading()
             SetLoadKind(LoadFinishArea);
             if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
                            L"Area Transition - End");
             }
             break;
@@ -1973,7 +1973,7 @@ void GameModeLoading::UpdateAreaListSwap()
     case ListSwapPrepare: {
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
                        L"Area List Swap - Start");
         }
         loadPhase = 4;
@@ -2162,7 +2162,7 @@ void GameModeLoading::UpdateAreaListSwap()
         SetLoadKind(LoadFinishArea);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
                        L"Area List Swap - End");
         }
         break;

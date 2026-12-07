@@ -373,21 +373,21 @@ void GuiFSCommand::SetTimeScale(GuiMovie *movie, const char *text)
 void GuiFSCommand::CreateContext(int unused, const char *text)
 {
     ECBase::ECString name(text);
-    static_cast<InputModes *>(InputModes::Get())->DefineGroup(name);
+    InputModes::Get()->DefineGroup(name);
 }
 
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char *text)
 {
     ECBase::ECString name(text);
-    static_cast<InputModes *>(InputModes::Get())->Push(&name);
+    InputModes::Get()->Push(&name);
 }
 
 // FUNCTION: 0x0051C090
 void GuiFSCommand::DeactivateContext(int unused, const char *name)
 {
     ECBase::ECString local(name);
-    static_cast<InputModes *>(InputModes::Get())->Pop(local);
+    InputModes::Get()->Pop(local);
 }
 
 // FUNCTION: 0x0051C120
@@ -396,7 +396,7 @@ void GuiFSCommand::BlockGameStatesByDefault(int unused, const char *text)
     ECBase::ECString local(text);
     // Group's argument is pushed before Get is called: the call's arguments come
     // before its object.
-    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedInputs = 1;
+    InputModes::Get()->Group(local).barUnlistedInputs = 1;
 }
 
 // FUNCTION: 0x0051C1B0
@@ -406,7 +406,7 @@ void GuiFSCommand::EnableGameMessage(int unused, const char *text)
     unsigned sp = full.find(L' ', 0);
     ECBase::ECString a = full.CheckedSubstring(0, sp);
     ECBase::ECString b = full.CheckedSubstring(sp + 1, -1);
-    static_cast<InputModes *>(InputModes::Get())->Group(a).Allow(b);
+    InputModes::Get()->Group(a).Allow(b);
 }
 
 // FUNCTION: 0x0051C2A0
@@ -416,14 +416,14 @@ void GuiFSCommand::BlockGameMessage(int unused, const char *text)
     unsigned pos = full.find(L' ', 0);
     ECBase::ECString first = full.CheckedSubstring(0, pos);
     ECBase::ECString second = full.CheckedSubstring(pos + 1, 0xffffffff);
-    static_cast<InputModes *>(InputModes::Get())->Group(first).Bar(second);
+    InputModes::Get()->Group(first).Bar(second);
 }
 
 // FUNCTION: 0x0051C390
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char *text)
 {
     ECBase::ECString local(text);
-    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedText = true;
+    InputModes::Get()->Group(local).barUnlistedText = true;
 }
 
 // FUNCTION: 0x0051C420
@@ -825,63 +825,63 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
     switch (const_cast<ECBase::ECString &>(tag).Crc32())
     {
     case kTag_CameraLeft:
-        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraLeft");
+        return *input->GetKeyText(L"MoveCameraLeft");
     case kTag_CameraRight:
-        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraRight");
+        return *input->GetKeyText(L"MoveCameraRight");
     case kTag_ZoomInMouse:
-        return *(ECBase::ECString *)input->GetKeyText(L"ZoomIn");
+        return *input->GetKeyText(L"ZoomIn");
     case kTag_ZoomOutMouse:
-        return *(ECBase::ECString *)input->GetKeyText(L"ZoomOut");
+        return *input->GetKeyText(L"ZoomOut");
     case kTag_MoveForwardKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterForward");
+        return *input->GetKeyText(L"RunCharacterForward");
     case kTag_MoveBackwardKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterBackward");
+        return *input->GetKeyText(L"RunCharacterBackward");
     case kTag_MoveRightKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterRight");
+        return *input->GetKeyText(L"RunCharacterRight");
     case kTag_MoveLeftKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterLeft");
+        return *input->GetKeyText(L"RunCharacterLeft");
     case kTag_PauseKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"TogglePause");
+        return *input->GetKeyText(L"TogglePause");
     case kTag_CharacterRecordKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleCharacterRecord");
+        return *input->GetKeyText(L"ToggleCharacterRecord");
     case kTag_JournalKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleJournal");
+        return *input->GetKeyText(L"ToggleJournal");
     case kTag_InventoryKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleInventory");
+        return *input->GetKeyText(L"ToggleInventory");
     case kTag_SkillsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSkills");
+        return *input->GetKeyText(L"ToggleSkills");
     case kTag_SpellsTalentsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSpellsTalents");
+        return *input->GetKeyText(L"ToggleSpellsTalents");
     case kTag_AreaMapKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMap");
+        return *input->GetKeyText(L"ToggleMap");
     case kTag_MainMenuKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMainMenu");
+        return *input->GetKeyText(L"ToggleMainMenu");
     case kTag_TacticsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleTactics");
+        return *input->GetKeyText(L"ToggleTactics");
     case kTag_PartySelectKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleFullPartySelect");
+        return *input->GetKeyText(L"ToggleFullPartySelect");
     case kTag_SelectChar1:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember1");
+        return *input->GetKeyText(L"SelectPartyMember1");
     case kTag_SelectChar2:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember2");
+        return *input->GetKeyText(L"SelectPartyMember2");
     case kTag_SelectChar3:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember3");
+        return *input->GetKeyText(L"SelectPartyMember3");
     case kTag_SelectChar4:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember4");
+        return *input->GetKeyText(L"SelectPartyMember4");
     case kTag_SwapWeaponsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"SwapWeaponSets");
+        return *input->GetKeyText(L"SwapWeaponSets");
     case kTag_RunWalkKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleRunWalk");
+        return *input->GetKeyText(L"ToggleRunWalk");
     case kTag_HoldPositionsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleHoldParty");
+        return *input->GetKeyText(L"ToggleHoldParty");
     case kTag_QuickSaveKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"QuickSave");
+        return *input->GetKeyText(L"QuickSave");
     case kTag_QuickLoadKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"QuickLoad");
+        return *input->GetKeyText(L"QuickLoad");
     case kTag_HighlightKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"HighlightObjects");
+        return *input->GetKeyText(L"HighlightObjects");
     case kTag_ScreenshotKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"Screenshot");
+        return *input->GetKeyText(L"Screenshot");
     case kTag_RightClickDefault:
         return *(swapMouse ? LocString(0x6171c) : LocString(0x6171b)).GetText();
     case kTag_LeftClickDefault:
@@ -1162,13 +1162,13 @@ void GuiFSCommand::PopContext(int unused, const char *text)
             char flag[4];
             *(int *)flag = 1;
             ECBase::ECString &top = g_guiContextStack.Back();
-            ((InputModes *)InputModes::Get())->Activate((int *)flag, top);
+            InputModes::Get()->Activate((int *)flag, top);
         }
         else
         {
             char flag[4];
             *(int *)flag = 1;
-            ((InputModes *)InputModes::Get())->Deactivate((int *)flag, name);
+            InputModes::Get()->Deactivate((int *)flag, name);
         }
     }
 }
@@ -1237,7 +1237,7 @@ void GuiFSCommand::PushContext(int unused, const char *text)
     }
     char flag[4];
     *(int *)flag = 1;
-    ((InputModes *)InputModes::Get())->Activate((int *)flag, name);
+    InputModes::Get()->Activate((int *)flag, name);
 }
 
 // FUNCTION: 0x005206A0
@@ -1582,8 +1582,8 @@ void GuiFSCommand::EnableGameState(int unused, const char *text)
     unsigned idx = name.find(L' ', 0);
     ECBase::ECString group = name.CheckedSubstring(0, idx);
     ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
-    unsigned int id = Input::InputNameTable::Get()->GetId(action);
-    ((InputModes *)InputModes::Get())->Group(group).AllowInput(id);
+    int id = Input::InputNameTable::Get()->GetId(action);
+    InputModes::Get()->Group(group).AllowInput(id);
 }
 
 // FUNCTION: 0x00521940
@@ -1593,8 +1593,8 @@ void GuiFSCommand::BlockGameState(int unused, const char *text)
     unsigned pos = local64.find(L' ', 0);
     ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
     ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
-    unsigned input = Input::InputNameTable::Get()->GetId(local48);
-    ((InputModes *)InputModes::Get())->Group(local2c).BarInput(input);
+    int input = Input::InputNameTable::Get()->GetId(local48);
+    InputModes::Get()->Group(local2c).BarInput(input);
 }
 
 // FUNCTION: 0x00521A40

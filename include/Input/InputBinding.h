@@ -1,6 +1,8 @@
 #ifndef INPUT_INPUTBINDING_H
 #define INPUT_INPUTBINDING_H
 
+class InputWord;
+
 class InputBinding
 {
   public:
@@ -8,8 +10,8 @@ class InputBinding
     InputBinding(int key);
     InputBinding(int key1, int key2);
 
-    int *FirstKey(int *out);
-    int *SecondKey(int *out);
+    InputWord *FirstKey(InputWord *out);
+    InputWord *SecondKey(InputWord *out);
 
     int firstKey;
     int secondKey;

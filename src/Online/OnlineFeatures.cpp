@@ -840,7 +840,7 @@ void OnlineFeatures::OnAuthNotReady()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8fc, 0x2e,
                        L"No auth ready.");
         }
     }
@@ -2032,7 +2032,7 @@ void OnlineFeatures::LogError(int code, int arg1, int arg2)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e,
                        L"Plasma: %s", text.c_str());
         }
     }
@@ -2055,7 +2055,7 @@ void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
             void *eng = EngineServices::Get();
             if (eng != 0)
             {
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e,
                            msg.c_str());
             }
         }
@@ -2359,7 +2359,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
     connectAttempts = 0;
     if (!IsLogSuppressed() && EngineServices::Get())
     {
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
                    L"Connection failed.");
     }
 }
@@ -4696,7 +4696,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
                    L"Online connection lost.");
     }
 }
@@ -4735,7 +4735,7 @@ void OnlineFeatures::OnConnectionClosed()
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x99e, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x99e, 0x2e,
                        L"Online connection closed.");
         }
     }
@@ -4832,7 +4832,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                      count, 400);
             msg.ToNarrow();
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13de, 0,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13de, 0,
                            msg.c_str());
             count = 400;
         }
@@ -4855,7 +4855,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                          id, 400);
                 msg.ToNarrow();
                 if (!IsLogSuppressed() && EngineServices::Get())
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
                                msg.c_str());
             }
         }
@@ -5241,7 +5241,7 @@ bool OnlineFeatures::Initialize(void *locale)
     if (httpManager)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
                        L"Server Closed Status requested.");
         Online::HttpRequest request(0x1a, true);
         request.parameters[ECString(L"game")] = ECString(L"dao");
@@ -5264,7 +5264,7 @@ bool OnlineFeatures::Initialize(void *locale)
             const unsigned key = i;
             textTable.entries[key] = value;
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
                            L"Read URL (%d) from ini: %s", i, value.c_str());
         }
     }
@@ -5629,7 +5629,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
                        L"Login successful.");
         }
     }

@@ -154,7 +154,7 @@ static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *
 
 // From src/Rendering/0x0053C710_GraphicsStructures_Font_DrawText.cpp
 // FUNCTION: 0x0053C710
-void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int colour)
+void GraphicsStructures::Font::DrawText(const ECBase::ECString *text, int x, int y, const float *colour)
 {
     static int s_drawEnabled = 1;
     if (material != 0)
@@ -163,10 +163,9 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
         {
             CreateMaterialInstance(&s_defaultMaterialName);
         }
-        if (!static_cast<const ECBase::ECString *>(text)->empty() && s_drawEnabled != 0)
+        if (!text->empty() && s_drawEnabled != 0)
         {
-            glyphBatch->AddText(*static_cast<const ECBase::ECString *>(text), x, y,
-                                reinterpret_cast<const float *>(colour));
+            glyphBatch->AddText(*text, x, y, colour);
         }
     }
 }

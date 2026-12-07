@@ -16,7 +16,7 @@ void Input::DeviceStates::Poll(void *sink)
 
 // From src/Input/0x0087DA50_Input_DeviceStates_GetInputState.cpp
 // FUNCTION: 0x0087DA50
-void Input::DeviceStates::GetInputState(unsigned int *word, void *out)
+void Input::DeviceStates::GetInputState(InputWord *word, Input::StateAnswer *out)
 {
     for (unsigned i = 0; i < rawInputs.size(); ++i)
         rawInputs[i]->GetInputState(word, out);
@@ -61,7 +61,7 @@ void ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt(ECInput::IRawInput *cons
 // the device passed by value into an inline helper: the new expression's result
 // and the value InsertAt takes by address share one stack slot (0x0087DC50; a
 // named local or a converted temporary gets a second slot)
-static __forceinline void InsertDevice(ECBase::ECDynArray<ECInput::IRawInput *> &devices, ECInput::IRawInput *device,
+static inline void InsertDevice(ECBase::ECDynArray<ECInput::IRawInput *> &devices, ECInput::IRawInput *device,
                                        unsigned int index)
 {
     devices.InsertAt(device, index);

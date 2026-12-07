@@ -789,8 +789,8 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
             &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
-        if (!((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
-            ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())
+        if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
+            (Multithreading::ThreadManager::Get())
                 ->QueueTask((Multithreading::Task *)task, 0);
         return;
     }
@@ -806,11 +806,11 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
             &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
-    if (((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
+    if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
         return;
     }
-    ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
+    (Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
 }
 
 // FUNCTION: 0x005CCE80
