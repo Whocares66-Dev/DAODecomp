@@ -70,7 +70,6 @@ class GameModeDialog : public GameMode
     void *GetCameraPartner();                         // 0x0068D270
     void *GetHeroCreature();                          // 0x0068CFA0
     ECBase::ECString GetReplyIconLabel(int icon);     // 0x0068CD80
-    bool HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message); // 0x0068D050
     void InitDepthOfField();                                                          // 0x0068FA70
     void InvokeConversationOnNPCLineFinished();                                       // 0x0068CC60
     bool IsParticipant(unsigned int creatureId);                                      // 0x0068CC30
@@ -78,8 +77,6 @@ class GameModeDialog : public GameMode
     void MarkFinished();                                                              // 0x0068D810
     bool QueueReply(unsigned int index);                                              // 0x0068D020
     void ReactivateHostiles();                                                        // 0x0068F7A0
-    void RegisterHandler_SelectResponseMessage();                                     // 0x0068F0F0
-    void RegisterHandler_SkipDialogMessage();                                         // 0x0068F1F0
     void ResetConversationState();                                                    // 0x0068F420
     void SetNPCLine(const ECBase::ECString &text, bool hasVO);                        // 0x0068CED0
     void ShowLine(unsigned int speakerId, int lineId);                                // 0x0068E250
@@ -87,7 +84,6 @@ class GameModeDialog : public GameMode
                        bool continueWaits);                                   // 0x00690B70
     void PlaceDialogueCamera();                                               // 0x0068D4B0
     bool TakeReply(int index);                                                // 0x0068D8F0
-    bool HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &message); // 0x0068DC10
 
     ConversationData conversationData;                    // +0x84
     ObjectId speakerId;                                   // +0x16C structs.csv
