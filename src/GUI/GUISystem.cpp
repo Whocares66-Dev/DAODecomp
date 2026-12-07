@@ -33,41 +33,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-namespace Messages
-{
-namespace Private
-{
-template <>
-inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message,
-                                    &GUI::GUISystem::HandleMessage>::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUISystem::*HandlerFn)(const Messages::Message &);
-    SetHandlerFn(&GUI::GUISystem::HandleMessage_Message);
-}
-} // namespace Private
-} // namespace Messages
-
-inline Messages::ClassInfo *SetCursorType()
-{
-    if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        GUI::SetCursorMessage::GetType::s_guard |= 1;
-        GUI::SetCursorMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &GUI::SetCursorMessage::s_classInfo;
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUISystem, GUI::SetCursorMessage,
-                                                        &GUI::GUISystem::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUISystem::*Fn)(const GUI::SetCursorMessage &);
-    Fn fn = &GUI::GUISystem::HandleMessage_SetCursorMessage;
-    SetHandlerFn(fn);
-}
-
 // From src/GUI/0x00523880_FloatyLayer_Get.cpp
 // FUNCTION: 0x00523880
 FloatyLayer *FloatyLayer::Get()
@@ -96,7 +61,7 @@ void GUI::GUISystem::SetGuiVisible(bool visible)
 
 // From src/GUI/0x00523920_GUI_GUISystem_HandleMessage_Message.cpp
 // FUNCTION: 0x00523920
-bool GUI::GUISystem::HandleMessage_Message(const Messages::Message &message)
+bool GUI::GUISystem::HandleMessage(const ::Messages::Message &message)
 {
     bool result = false;
     ScaleformManager *m = scaleformManager;
@@ -109,7 +74,7 @@ bool GUI::GUISystem::HandleMessage_Message(const Messages::Message &message)
 
 // From src/GUI/0x00523940_GUI_GUISystem_HandleMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00523940
-bool GUI::GUISystem::HandleMessage_SetCursorMessage(const ::GUI::SetCursorMessage &message)
+bool GUI::GUISystem::HandleMessage(const ::GUI::SetCursorMessage &message)
 {
     SetCursor(const_cast<ECBase::ECString *>(&message.text));
     return true;
@@ -271,25 +236,6 @@ void GUI::GUISystem::HideScreen(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x00523CF0_GUI_GUISystem_RegisterHandler_Message.cpp
-// FUNCTION: 0x00523CF0
-void GUI::GUISystem::RegisterHandler_Message()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUISystem, Messages::Message, &GUISystem::HandleMessage>
-        Handler;
-    Handler *h = new Handler;
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &Messages::Message::s_classInfo, h);
-}
-
-// From src/GUI/0x00523D50_GUI_GUISystem_RegisterHandler_SetCursorMessage.cpp
-// FUNCTION: 0x00523D50
-void GUI::GUISystem::RegisterHandler_SetCursorMessage()
-{
-    Handler *h = new Handler;
-    SetCursorType();
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::SetCursorMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00523DD0
 bool GUI::GUISystem::Initialize(void *arg)
 {
@@ -301,14 +247,16 @@ bool GUI::GUISystem::Initialize(void *arg)
     return GUIManager::Get()->Initialize();
 }
 
+// FUNCTION: 0x00523CF0 MessageRegistry::RegisterHandler<GUI::GUISystem,Messages::Message,{GUI::GUISystem::HandleMessage,0}>
+
+// FUNCTION: 0x00523D50 MessageRegistry::RegisterHandler<GUI::GUISystem,GUI::SetCursorMessage,{GUI::GUISystem::HandleMessage,0}>
+
 // From src/GUI/0x00523EB0_GUI_GUISystem_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00523EB0
 void GUI::GUISystem::RegisterMessageHandlers()
 {
-    GUISystem *self = (GUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_Message();
-    self = (GUISystem *)MessageRegistry::Get();
-    self->RegisterHandler_SetCursorMessage();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUISystem, Messages::Message, &GUI::GUISystem::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUISystem, GUI::SetCursorMessage, &GUI::GUISystem::HandleMessage>();
 }
 
 // From src/GUI/0x00523ED0_GUI_GUISystem_SceneIdByName.cpp

@@ -65,11 +65,7 @@ class GUISystem : public IGUISystem
     void AddScene(int id, GUIScene *scene);                         // 0x005240D0
     GUISystem();                                                    // 0x00524240
     GUISystem(const GUISystem &other);                              // 0x00524710
-    bool HandleMessage_Message(const ::Messages::Message &message); // 0x00523920
-    bool HandleMessage_SetCursorMessage(const ::GUI::SetCursorMessage &message); // 0x00523940
     bool HasViewportChanged();                                                   // 0x00523A80
-    void RegisterHandler_Message();                                              // 0x00523CF0
-    void RegisterHandler_SetCursorMessage();                                     // 0x00523D50
     void UncacheAllScenes();                                                     // 0x005241A0
     ~GUISystem();                                                                // 0x00524880
     static ECBase::ECString s_name;         // 0x00C31608: the name the TokenManager knows the system by
