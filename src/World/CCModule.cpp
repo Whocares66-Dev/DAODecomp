@@ -753,7 +753,7 @@ void CCModule::ReleaseResources()
 
 // From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
 // FUNCTION: 0x005FF7A0
-void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defaultValue)
+Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label, float *defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -764,8 +764,8 @@ void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defau
                                   reinterpret_cast<const TypeWord &>(field->typeWord));
         return out;
     }
-    float *o = (float *)out;
-    float *d = (float *)defaultValue;
+    float *o = &out->x;
+    float *d = defaultValue;
     o[0] = d[0];
     o[1] = d[1];
     o[2] = d[2];
@@ -815,13 +815,13 @@ bool CCModule::ReadFromSave()
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
-                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v);
+            arrival.position = *saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v.x);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
-                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v);
+            arrival.facing = *saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v.x);
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
                 tmp = g_timeBeforeDecay;
@@ -1126,7 +1126,7 @@ int CCModule::LoadModuleIFO()
         ReadListener(this, new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
+    variableTable.ReadFromGff3((CResGFF *)this, &root, 1, false);
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, ResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, ResRef(""));
@@ -1175,13 +1175,13 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
 }
 
 // FUNCTION: 0x00602780
-void CCModule::PreloadCifResources(void *name)
+void CCModule::PreloadCifResources(const ECBase::ECString *name)
 {
     ECBase::ECDynArray<ECBase::ECString> unused;
     if (EclipseGame::Get())
     {
         ECBase::ECDynArray<ECBase::ECString> names;
-        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*(ECBase::ECString *)name, 1, names);
+        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
         unsigned i = 0;
         while (i < names.size())
         {
@@ -1227,8 +1227,8 @@ struct ReloadModelLocals
     int pad[3];
     Quaternion orientation;
     ECBase::ECDynArray<GraphicsStructures::Object *> ids;
-    void *key;
-    ReloadModelLocals(void *p) : ids((key = p, 0))
+    ECBase::ECString *key;
+    ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
     {
     }
     ~ReloadModelLocals()
@@ -1238,7 +1238,7 @@ struct ReloadModelLocals
 
 // From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
-unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
+unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resource)
 {
     ReloadModelLocals ctx(resource);
     if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
@@ -1340,7 +1340,7 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
         res.Release();
         res = Resources::FindNoWait(local2c, DAT_00AF0468);
     }
-    PreloadCifResources((void *)&name);
+    PreloadCifResources(&name);
 }
 
 // This call site passes the module in ECX. The shared implementation uses only
@@ -1957,7 +1957,7 @@ ItemPossessor *CGameObject::GetItemContainer()
     return 0;
 }
 
-unsigned char CGameObject::LoadPlacementFromStruct(void *, int)
+unsigned char CGameObject::LoadPlacementFromStruct(Gff4::StructReader *, int)
 {
     return true;
 }

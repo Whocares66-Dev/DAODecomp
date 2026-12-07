@@ -850,7 +850,7 @@ struct LodLess
 
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point)
+void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, const Math::Vector4f *point)
 {
     keys->Resize(rings.InlineSize());
     unsigned count = keys->count;
@@ -948,11 +948,11 @@ void MeleeRings::ReleaseClaim(unsigned int id)
 }
 
 // FUNCTION: 0x007CC1A0
-MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
+MeleeRing *MeleeRings::NearestUsableRing(const Math::Vector4f *param_1)
 {
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
+    BuildEdgeDistanceKeys(&keys, param_1);
     std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {

@@ -26,6 +26,8 @@ class MemoryFootprintTally;
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
+namespace GraphicsStructures { class Object; }
+#include "Animation/ModelAnimationTree.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"

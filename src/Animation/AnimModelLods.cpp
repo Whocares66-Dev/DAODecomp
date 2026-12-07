@@ -723,7 +723,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
     // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).
     Graphics::IBaseObject *model = reinterpret_cast<Graphics::IBaseObject *>(-1);
     if (currentModel->AsSimulatable() != 0)
-        model = currentModel->AsSimulatable()->vf20();
+        model = reinterpret_cast<Graphics::IBaseObject *>(currentModel->AsSimulatable()->vf20());
     if (level == owner->ownerLodLevel)
     {
         model = currentModel;

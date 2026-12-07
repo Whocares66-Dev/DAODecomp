@@ -197,7 +197,7 @@ class CCCreature : public CCObject, public ItemPossessor
     }
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
-    virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
+    virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from);
     virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
@@ -211,7 +211,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual bool OnAnimationEvent(void *event, bool skip);
     virtual void EventHandler(int event, int a, void *data, int b, int c);
     virtual bool FadeOutFinishedAnimation(void *event);
-    virtual void PlayImpactSound(int weaponMaterial, int eventId);
+    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
     virtual unsigned char RaiseProjectileLaunched(void *eventRecord);
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
@@ -288,7 +288,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SetAnimationPaused(unsigned char paused);
     virtual void SetMovementSpeedMultiplier(float value);
     virtual void SEffectsHolder_OnSyncEffectApplied(CGameEffect *effect);
-    virtual void SEffectsHolder_OnSyncEffectRemoved(void *effect);
+    virtual void SEffectsHolder_OnSyncEffectRemoved(CGameEffect *effect);
     virtual void SEffectsHolder_OnDeath();
     virtual void SEffectsHolder_OnRevive();
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);

@@ -936,13 +936,13 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 }
 
 // FUNCTION: 0x007545F0
-unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
+unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, int b)
 {
     if (!CCObject::LoadPlacementFromStruct(gff4Struct, b))
     {
         return 0;
     }
-    Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
+    Gff4::StructReader *reader = gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
     Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);

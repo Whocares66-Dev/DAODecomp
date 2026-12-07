@@ -1266,7 +1266,7 @@ void CProjectile::Arrive(Math::Vector4f *position)
         int local = 0;
         if (g_rules->GetInt(4, projectileRow, 0x35db27aa, &local))
         {
-            hitObject->PlayImpactSound(local, reinterpret_cast<int>(position));
+            hitObject->PlayImpactSound(local, position);
         }
     }
     if (flyingSound != 0)
