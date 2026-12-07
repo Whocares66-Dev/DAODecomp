@@ -26,7 +26,7 @@ class GTextureD3D9Impl : public GTextureImplNode
     virtual void Update(int level, int n, const UpdateRect *rects,
                         const GImageBase *pim); // 0x00A27A20
     virtual bool IsDataValid() const;           // 0x008A4B30 (shared stub)
-    virtual bool InitTextureFromResource(Multithreading::SynchSafePointer<void> *textureHandle, int width,
+    virtual bool InitTextureFromResource(void *textureHandle, int width,
                                          int height); // slot 11, 0x00A27CB0
     int GetFormat();                                  // 0x00A27950: the device texture's GetFormat, -1 when none
     void ReleaseTexture();                            // 0x00A27C00
