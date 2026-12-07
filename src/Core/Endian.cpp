@@ -63,11 +63,11 @@ void Endian::SwapUInt32Array(void *p, int count)
 {
     if (count > 0)
     {
-        char *q = (char *)p;
+        unsigned int *q = (unsigned int *)p;
         do
         {
             SwapUInt32(q);
-            q += 4;
+            q += 1;
             count = count - 1;
         } while (count != 0);
     }
@@ -91,11 +91,11 @@ void Endian::SwapUInt16Array(void *p, int count)
 {
     if (count > 0)
     {
-        char *q = (char *)p;
+        unsigned short *q = (unsigned short *)p;
         do
         {
             SwapUInt16(q);
-            q += 2;
+            q += 1;
             count = count - 1;
         } while (count != 0);
     }

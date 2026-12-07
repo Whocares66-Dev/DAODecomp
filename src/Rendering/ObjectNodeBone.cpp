@@ -60,7 +60,7 @@ void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind)
     Math::Matrix4x4f local50;
     Math::Matrix4x4f inv;
     Math::Matrix4x4f::FromQuaternionTranslation(local90.m, (float *)&localRotation, (float *)&restTranslation);
-    Math::Matrix4x4f::Multiply(&local50, parentBind, &local90);
+    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentBind, &local90);
     Math::Matrix4x4f *r = (Math::Matrix4x4f *)local50.InverseRigid(inv.m);
     *(__m128 *)&bindInverse.m[0] = *(__m128 *)&r->m[0];
     *(__m128 *)&bindInverse.m[4] = *(__m128 *)&r->m[4];

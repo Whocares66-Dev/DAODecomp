@@ -340,7 +340,7 @@ class GSemaphore : public GWaitable, public GAcquireInterface
 class GThread : public GWaitable, public GAcquireInterface
 {
 #if defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360)
-    friend unsigned WINAPI GThread_Win32StartFn(GThread *pthread);
+    friend unsigned WINAPI GThread_Win32StartFn(void *pthread);
 
 #elif defined(GFC_OS_WII)
     friend void *GThread_PthreadStartFn(void *phandle);

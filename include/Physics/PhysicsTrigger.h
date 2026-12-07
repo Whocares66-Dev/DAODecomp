@@ -7,8 +7,8 @@ class PhysicsTrigger : public Physics::IPhysicsTrigger
 {
   public:
     virtual ~PhysicsTrigger();
-    PhysicsTrigger(Physics::IPhysicsTrigger * p);
+    PhysicsTrigger(int p);
     PhysicsTrigger *ScalarDelete(unsigned char flags);
-    Physics::IPhysicsTrigger * unk4; // +0x4
+    int unk4; // +0x4
 };
 } // namespace Physics

@@ -245,7 +245,7 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
         frequencyMode = 2;
     else if (p7 == true)
         frequencyMode = 1;
-    char *dst = ::operator new(size);
+    char *dst = static_cast<char *>(::operator new(size));
     shadowCopy = dst;
     if (init != 0)
     {

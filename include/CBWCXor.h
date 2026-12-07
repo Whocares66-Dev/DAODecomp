@@ -10,10 +10,10 @@ class CBWCBase
     virtual int SetState(void *data, unsigned int length) = 0;
     virtual int GetStateSize(unsigned int *out) = 0;
     virtual int GetState(void *dest) = 0;
-    virtual int EncryptInPlace(void *data, unsigned int length, unsigned int *written, unsigned char *status) = 0;
-    virtual int Encrypt(void *src, unsigned int length, void *dest, unsigned int *written, unsigned char *status) = 0;
-    virtual int DecryptInPlace(void *data, unsigned int length, unsigned int *written, unsigned char *status) = 0;
-    virtual int Decrypt(void *src, unsigned int length, void *dest, unsigned int *written, unsigned char *status) = 0;
+    virtual int EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *written, unsigned char *status) = 0;
+    virtual int Encrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *written, unsigned char *status) = 0;
+    virtual int DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *written, unsigned char *status) = 0;
+    virtual int Decrypt(unsigned char *src, unsigned int length, unsigned char *dest, unsigned int *written, unsigned char *status) = 0;
     virtual int GetEncryptedSize(unsigned int size, unsigned int *out) = 0;
     virtual int GetDecryptedSize(unsigned int size, unsigned int *out) = 0;
 };

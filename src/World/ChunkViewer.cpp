@@ -8,7 +8,7 @@
 class Chunk;
 
 // FUNCTION: 0x005D3EB0
-void EC::ChunkViewer::DecideRoomState(void *layout, Chunk *room, int *outState)
+void EC::ChunkViewer::DecideRoomState(void *layout, IRoomLayout *room, int *outState)
 {
     ILayoutPolicy *d = decider;
     if (d == 0)
@@ -24,7 +24,7 @@ void EC::ChunkViewer::DecideRoomState(void *layout, Chunk *room, int *outState)
 }
 
 // FUNCTION: 0x005D3F00
-EC::ChunkViewer::ChunkViewer(ILayoutPolicy * id) : decider((void *)id), position(0.0f, 0.0f, 0.0f)
+EC::ChunkViewer::ChunkViewer(ILayoutPolicy * id) : decider(id), position(0.0f, 0.0f, 0.0f)
 {
     active = false;
 }

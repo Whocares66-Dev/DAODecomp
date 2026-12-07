@@ -1111,7 +1111,7 @@ void CClientVirtualMachineCommands::vf64()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::SendToDebugger(char *, int)
+void CClientVirtualMachineCommands::SendToDebugger(void *, int)
 {
 }
 
@@ -2563,12 +2563,12 @@ int ClientScriptCommand::GETRESREF(int, int)
             if (obj->objectType == 4)
             {
                 char *p = reinterpret_cast<char *>(obj->AsArea()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = CopyResRef(reinterpret_cast<const ResRef *>(p + 0x68)).GetBuffer();
             }
             else if (obj->objectType == 3)
             {
                 char *p = reinterpret_cast<char *>(obj->AsModule()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = CopyResRef(reinterpret_cast<const ResRef *>(p + 0x68)).GetBuffer();
             }
         }
     }
@@ -4316,7 +4316,7 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
         holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
-        holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
+        holder->CollectMatchingEffects((EffectIndices *)vec, type, creator, flag, effectId, durationType);
     if (effectType == kGetEffects)
     {
         ScriptArray *arr = new ScriptArray(ScriptType::Effect - ScriptType::EngineStructure, vec);

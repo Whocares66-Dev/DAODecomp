@@ -845,7 +845,7 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != -1)
                     iVar4 = (int)ref.list.data + offset + 4;
-                this->LoadStaticPhysics((void *)iVar4, false);
+                this->LoadStaticPhysics((char *)iVar4, false);
             }
         }
     }
@@ -1713,7 +1713,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
 }
 
 // FUNCTION: 0x00829B30
-void Physics::PhysicsScene::ReleaseMaterialAndPrototype(NxMaterial *name)
+void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -1825,7 +1825,7 @@ void Physics::PhysicsScene::ProcessQueuedControllerReleases()
         ::NxController *c = static_cast<PhysicsControllerBox *>(*cur)->GetNxBoxController();
         if (c != 0)
         {
-            ControllerHitReportBlock *p = c->getUserData();
+            ControllerHitReportBlock *p = static_cast<ControllerHitReportBlock *>(c->getUserData());
             if (p != 0)
             {
                 delete p;
@@ -2180,9 +2180,9 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(ECBase::ECString *arg)
+inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(arg);
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
     return static_cast<void *>(found->GetPhysicsActor());
 }
 
@@ -2737,7 +2737,7 @@ inline void Physics::PhysicsScene::Step()
 }
 
 // FUNCTION: 0x0082D800
-void Physics::PhysicsScene::ReleaseMaterial(NxMaterial *name)
+void Physics::PhysicsScene::ReleaseMaterial(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -3240,7 +3240,7 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
@@ -3366,7 +3366,7 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     NxMat33 rotation;
     {
         NxQuat q;
-        rotation.fromQuat(*ToNxQuat(&q, &orientation));
+        rotation.fromQuat(*ToNxQuat(&q, &orientation.x));
     }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;

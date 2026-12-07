@@ -12,7 +12,7 @@ typedef const wchar_t *(*WideCommand)(const wchar_t *);
 // FUNCTION: 0x00AD8AD0 `dynamic atexit destructor for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
 
 // FUNCTION: 0x00844BF0
-template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
+template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
 {
     s_result.Assign(L"");
     return &s_result;
@@ -58,7 +58,7 @@ template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, 
 }
 
 // FUNCTION: 0x00844D80
-template <> void *TemplateConsoleFunc<WideCommand>::Execute(ECBase::ECString *args)
+template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::Execute(ECBase::ECString *args)
 {
     ECBase::ECString &arguments = *args;
     ECBase::ECString qualifiedName;

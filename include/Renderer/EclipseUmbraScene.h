@@ -6,7 +6,6 @@
 #include "Renderer/ICameraInternal.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
-#include "Renderer/ICameraInternal.h"
 
 namespace Graphics
 {
@@ -58,7 +57,7 @@ class EclipseUmbraScene
     virtual void SetMeshObjectsUmbraProperty0(bool value); // slot 1, 0x004671F0
 
     void ResolveVisibilityAndDraw(ICameraInternal *view); // 0x00467050
-    void ResolveVisibilityAndDraw(Graphics::ICamera *view)
+    void ResolveVisibilityAndDraw(void *view)
     {
         ResolveVisibilityAndDraw(static_cast<ICameraInternal *>(view));
     }

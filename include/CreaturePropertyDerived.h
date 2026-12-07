@@ -15,7 +15,7 @@ class CreaturePropertyDerived : public CreatureProperty, public DerivedFunctiona
                                          CreaturePropertyAttribute::GetSaveStructType */
     CreaturePropertyDerived(CreatureProperties *container, int engineLink);
     __forceinline CreaturePropertyDerived(CreaturePropertyDerived *source, CreatureProperties *stats) throw()
-        : CreatureProperty(source), DerivedFunctionality(source ? (char *)source + 0x3c : 0, stats)
+        : CreatureProperty(source), DerivedFunctionality(source, stats)
     {
     }
 };

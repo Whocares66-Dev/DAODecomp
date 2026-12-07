@@ -343,9 +343,9 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a
 }
 
 // FUNCTION: 0x00A562B0
-void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(float *params, float dt, float t)
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(OscillationParameters *params, float dt, float t)
 {
-    float *p = params;
+    float *p = params->v;
     float amp = p[0] + t * (p[1] - p[0]);
     float x = p[2] + t * (p[3] - p[2]);
     phase = x * dt + phase;

@@ -17,7 +17,7 @@ class CCameraFixedPolicy : public ILayoutPolicy
     virtual ~CCameraFixedPolicy()
     {
     }
-    virtual void Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *param3, int *out);
+    virtual void Decide(Layout *param1, EC::ChunkViewer *param2, IRoomLayout *param3, int *out);
     // 0x005C8480: ignores this; CCameraFixedPolicy::Decide passes param1 (Layout*) in ecx.
     float DistanceXY(const Math::Vector4f *pos, Chunk *chunk);
     void AddThreshold(int value, float distance);

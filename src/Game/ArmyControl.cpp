@@ -225,10 +225,9 @@ ArmyInfo *ArmyControl::LookupArmyInfo(unsigned int id)
 }
 
 // FUNCTION: 0x006FCAE0
-void ArmyControl::WriteToSave(void *saveStruct)
+void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
-    if (*(int *)blk != 0)
+    if (blk->block != 0)
     {
         Gff4::BlockRef list;
         blk->GetStructListField(&list, 0x41cb);
@@ -336,9 +335,9 @@ int ArmyControl::ForScript_GetPlotActionCount(unsigned int id)
 }
 
 // FUNCTION: 0x006FD0B0
-void ArmyInfo::ReadFromSave(void *saveStruct)
+void ArmyInfo::ReadFromSave(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    void *saveStruct;
     register int zero = 0;
     if (block->block != 0)
     {
@@ -605,7 +604,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 
 // From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
-void *ArmyInfo::DefineSaveStruct(void *a)
+void *ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
 {
     SaveTemplate local(0x49415450);
     AddFieldInline(local, 0x41cc, 2);

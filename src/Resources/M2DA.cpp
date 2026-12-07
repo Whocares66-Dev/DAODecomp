@@ -92,7 +92,7 @@ bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 namespace Gff4
 {
 // FUNCTION: 0x004EBCA0
-ECBase::ECString __cdecl ReadStringAt(unsigned int *base, unsigned int offset)
+ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
 {
     const wchar_t *s;
     if (offset != 0xffffffff)
@@ -120,10 +120,10 @@ unsigned int ReadDwordAt(void *base, unsigned int offset);
 }
 
 // FUNCTION: 0x004EBCF0
-unsigned int Gff4::ReadDwordAt(char *base, unsigned int offset)
+unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
 {
     unsigned int v;
-    memcpy(&v, base + offset, sizeof(v));
+    memcpy(&v, static_cast<char *>(base) + offset, sizeof(v));
     return v;
 }
 

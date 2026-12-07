@@ -37,7 +37,7 @@ class AnimModelLods
     void ReleaseCurrentLodsInMask(unsigned int levelMask); // 0x00A67A20
     void ReleasePendingLod(unsigned int level);            // 0x00A679C0
     void RequestLodLikeCurrent(int lod, int reason);       // 0x00A68640
-    void RequestLodModel(int level, int role, ECBase::ECString * a, int b, int c,
+    void RequestLodModel(int level, int role, const ECBase::ECString *a, int b, int c,
                          int d);              // 0x00A68430
     void ReloadModel(bool band);              // 0x00A68DB0
     void ReleaseCurrentModel(bool recycle);   // 0x00A67D80

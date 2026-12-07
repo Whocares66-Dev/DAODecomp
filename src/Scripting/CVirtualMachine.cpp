@@ -384,7 +384,7 @@ int CVirtualMachine::GetReturnInteger(int *outType, int *outValue)
 }
 
 // FUNCTION: 0x00A2D1E0
-int CVirtualMachine::StackPeekString(void **outString, int depth)
+int CVirtualMachine::StackPeekString(ECBase::ECString **outString, int depth)
 {
     int count = stack.GetDword_0x0();
     if (count > depth && depth >= 0)
@@ -395,7 +395,7 @@ int CVirtualMachine::StackPeekString(void **outString, int depth)
         }
         if (stack.tags[count] == Scripting::ScriptType::String)
         {
-            *outString = stack.values[count].p;
+            *outString = stack.values[count].str;
             return 1;
         }
     }
@@ -2584,7 +2584,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 if (opcode == Scripting::VMOpcode::Mul)
                 {
                     Math::Vector4f res;
-                    StackPushVector((float *)Vector3::Scale3(&res, &v.x, s));
+                    StackPushVector((float *)Vector3::Scale3(&res.x, &v.x, s));
                 }
                 else if (opcode == Scripting::VMOpcode::Div)
                 {
@@ -2593,7 +2593,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::DivideByZero;
                     }
                     Math::Vector4f res;
-                    StackPushVector((float *)Vector3::DivideScalar(&res, &v.x, s));
+                    StackPushVector((float *)Vector3::DivideScalar(&res.x, &v.x, s));
                 }
                 *pc += 2;
                 break;

@@ -1,4 +1,5 @@
 #pragma once
+class CRoom;
 namespace Graphics
 {
 class MemoryFootprintTally;
@@ -114,7 +115,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual ECBase::ECString *GetName();
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
-    virtual void SetRoom(void *);
+    virtual void SetRoom(CRoom *);
     virtual int GetAssignedRoomId(); // 0x0086B4D0, slot 16 returns roomId
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *);
     virtual void UpdateBindPose(void *);
@@ -132,7 +133,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
-    virtual void GetWorldMatrix(float *);
+    virtual void GetWorldMatrix(void *);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();

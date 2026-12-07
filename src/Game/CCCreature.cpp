@@ -4199,7 +4199,7 @@ bool CCCreature::InStrikingReach(CCObject *target)
     {
         float reach = (float)(CCObject::PersonalSpaces((int *)this, (int *)target) + 1.2000000476837158);
         Math::Vector4f out;
-        target->GetStrikePoint(&out, (int)&position);
+        target->GetStrikePoint(&out, &position);
         out.v = _mm_sub_ps(position.v, out.v);
         float zero = 0.0f;
         float d = out.y * out.y + out.x * out.x + zero * zero;
@@ -4555,7 +4555,7 @@ unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
 // From src/Game/0x006A4EA0_CCCreature_GetStrikePoint.cpp
 
 // FUNCTION: 0x006A4EA0
-Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
+Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from)
 {
     MeleeRing *r;
     out->x = position.x;
@@ -4563,7 +4563,7 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
     out->z = position.z;
     // the slot's second argument is a pointer (InStrikingReach 0x006A3DC0 passes
     // a position); CCObject.h has it as int
-    r = meleeRings.NearestUsableRing((unsigned int *)from);
+    r = meleeRings.NearestUsableRing(from);
     if (r)
     {
         Math::Vector4f t;
@@ -5992,7 +5992,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                 CCCreature *ct = target->GetCreature();
                 if (ct != 0)
                 {
-                    MeleeRing *ring = ct->meleeRings.NearestUsableRing((unsigned int *)&this->position);
+                    MeleeRing *ring = ct->meleeRings.NearestUsableRing(&this->position);
                     if (ring != 0)
                     {
                         diff.x = ring->centre.x;

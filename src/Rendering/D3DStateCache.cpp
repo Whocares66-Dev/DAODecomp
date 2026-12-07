@@ -122,10 +122,10 @@ void D3DDriver::D3DStateCache::SetVertexShaderConstantB(unsigned int start_regis
 // From
 // src/Rendering/0x0086E690_D3DDriver_D3DStateCache_SetVertexShaderConstantF.cpp
 // FUNCTION: 0x0086E690
-void D3DDriver::D3DStateCache::SetVertexShaderConstantF(unsigned int start_register, const float *data,
+void D3DDriver::D3DStateCache::SetVertexShaderConstantF(unsigned int start_register, const void *data,
                                                         unsigned int count, int unused)
 {
-    const float *d = data;
+    const float *d = (const float *)data;
     unsigned int c = count;
     IDirect3DDevice9 *dev = device;
     dev->SetVertexShaderConstantF(start_register, d, c);

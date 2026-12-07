@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 class Layout;
-class Chunk;
+class IRoomLayout;
 namespace EC
 {
 class ChunkViewer;
@@ -20,7 +20,7 @@ class ILayoutPolicy
     {
     }
     // the viewer: EC::ChunkViewer::DecideRoomState 0x005D3EB0 passes its this; Decide reads its position (+0x10)
-    virtual void Decide(Layout *, EC::ChunkViewer *, Chunk *, int *) = 0;
+    virtual void Decide(Layout *, EC::ChunkViewer *, IRoomLayout *, int *) = 0;
     static ILayoutPolicy *__cdecl Create(int kind, ...);
     int unk4; // +0x4
 };

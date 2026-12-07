@@ -515,7 +515,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     {
     case 1: {
         record = (ScriptVariable *)rec->value;
-        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
         return;
     }
     case 2:
@@ -524,7 +524,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     case 4: {
         Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
         record = (ScriptVariable *)rec->value;
-        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
+        save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int *)&record);
         return;
     }
     case 3:
@@ -589,7 +589,7 @@ unsigned int ValueRef::ReadDword()
 // FUNCTION: 0x00702E30
 ECBase::ECString ValueRef::ReadString()
 {
-    return ReadStringAt(block->bytes + block->base, offset);
+    return ReadStringAt(reinterpret_cast<unsigned int *>(block->bytes + block->base), offset);
 }
 } // namespace Gff4
 
@@ -1087,7 +1087,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 break;
             case 9:
                 gff->GetStruct(&handles.command, &field.element, "Value");
-                command.Read(gff, reinterpret_cast<int>(&handles.command), blocks.command);
+                command.Read(gff, reinterpret_cast<unsigned int *>(&handles.command), blocks.command);
                 ForScript_SetLocalCommand(&key, &command, create, flag);
                 break;
             case 10: {
@@ -1096,7 +1096,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 blocks.effect.block = 0;
                 blocks.effect.blockOffset = 0;
                 blocks.effect.offset = 0;
-                effect.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.effect), &blocks.effect);
+                effect.ReadFromSave(gff, reinterpret_cast<unsigned int *>(&handles.effect), &blocks.effect);
                 ForScript_SetLocalEffect(&key, &effect, create, flag);
                 break;
             }
@@ -1106,7 +1106,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 blocks.itemProperty.block = 0;
                 blocks.itemProperty.blockOffset = 0;
                 blocks.itemProperty.offset = 0;
-                itemProperty.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.itemProperty), &blocks.itemProperty);
+                itemProperty.ReadFromSave(gff, reinterpret_cast<unsigned int *>(&handles.itemProperty), &blocks.itemProperty);
                 ForScript_SetLocalItemProperty(&key, &itemProperty, create, flag);
                 break;
             }

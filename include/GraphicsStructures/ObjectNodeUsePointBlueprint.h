@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodeUsePointBlueprint: an ObjectNodeBlueprint with
 // no members of its own; overrides slots 0-3.
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -22,7 +23,7 @@ class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B0590
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x005B0720
+                                    Graphics::GraphicsDriver *readerWord); // 0x005B0720
     virtual unsigned GetNodeSize();                   // 0x005B0580
 };
 } // namespace GraphicsStructures

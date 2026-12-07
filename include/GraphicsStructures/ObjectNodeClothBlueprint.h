@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodeClothBlueprint: an ObjectNodeBlueprint (0x130)
 // plus three wide strings, a flag and the cooked cloth. Size 0x1A0:
 // ReadClothBlueprint's operator new takes 0x1A0 (push 0x1A0 at 0x005918EF)
@@ -30,7 +31,7 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
                                          // 0x005B3AD0)
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x005B36C0
+                                    Graphics::GraphicsDriver *readerWord); // 0x005B36C0
     virtual unsigned GetNodeSize();                   // 0x005B36B0
 
     ECBase::ECString w130;       // +0x130

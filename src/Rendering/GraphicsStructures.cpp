@@ -639,7 +639,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = lineNode;
-    result.Get()->readerWord = reinterpret_cast<unsigned int>(g_primitiveGraphicsDriver);
+    result.Get()->readerWord = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }
@@ -874,7 +874,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     std::vector<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = root;
-    result.Get()->readerWord = reinterpret_cast<unsigned>(g_primitiveGraphicsDriver);
+    result.Get()->readerWord = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }
@@ -969,7 +969,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = node;
-    result.Get()->readerWord = reinterpret_cast<unsigned>(g_primitiveGraphicsDriver);
+    result.Get()->readerWord = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }

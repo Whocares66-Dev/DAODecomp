@@ -1,4 +1,5 @@
 #pragma once
+namespace GUI { class HeadPreset; }
 namespace Graphics
 {
 class MemoryFootprintTally;
@@ -12,6 +13,7 @@ class MemoryFootprintTally;
 namespace Graphics { class IAnimatableNode; }
 
 struct Vector3;
+namespace GUI { class HeadPreset; }
 namespace Math
 {
 class Vector4f;
@@ -129,7 +131,7 @@ class IBaseObject : public IMemoryFootprint
                                   bool highLod) = 0; // slot 50, 0x0054A2E0
     virtual bool ClearMorph() = 0;                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset) = 0;             // slot 52, 0x0054EE40
+                                 GUI::HeadPreset *preset) = 0;             // slot 52, 0x0054EE40
     virtual int BindEmittersToPhysics(IBaseObject *object) = 0; // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                 // passes the attached object as IBaseObject, with
                                                                 // the null-checked conversion)

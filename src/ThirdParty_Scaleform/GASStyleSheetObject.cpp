@@ -432,7 +432,7 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
         return;
     }
     int len = FileSize;
-    const wchar_t *pbuff = pData;
+    const void *pbuff = pData;
     UInt16 *pwide = (UInt16 *)pData;
     if (pwide[0] == 0xFEFF)
     {
@@ -461,7 +461,7 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
     switch (Encoding)
     {
     case UTF16:
-        ret = pstyle->GetTextStyleManager()->ParseCSS(pbuff, len);
+        ret = pstyle->GetTextStyleManager()->ParseCSS((const wchar_t *)pbuff, len);
         break;
     default:
         ret = pstyle->GetTextStyleManager()->ParseCSS((const char *)pbuff, len);

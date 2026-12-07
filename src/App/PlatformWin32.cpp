@@ -327,8 +327,7 @@ void *Eclipse::PlatformWin32::GetClientRect(int *out)
 // FUNCTION: 0x00413E10
 bool Eclipse::PlatformWin32::IsSSESupported()
 {
-    unsigned char *flag = CpuFeatures::Get();
-    return *flag ? true : false;
+    return CpuFeatures::Get()->hasSSE ? true : false;
 }
 
 // FUNCTION: 0x00413E20
