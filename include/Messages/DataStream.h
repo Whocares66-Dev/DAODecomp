@@ -18,7 +18,7 @@ class DataStream
     virtual bool vf04() = 0;
     virtual void ReadFloat4(float *out) = 0;
     virtual void ReadInt4(int *out) = 0;
-    virtual void ReadInt2(void *out) = 0;
+    virtual void ReadInt2(int *out) = 0;
     virtual void ReadString(void *out) = 0;
     virtual void ReadWChar(void *out) = 0;
     virtual void ReadFloat(void *out) = 0;
