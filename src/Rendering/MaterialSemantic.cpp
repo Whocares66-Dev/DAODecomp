@@ -26,8 +26,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
-#include "Graphics/MaterialSemanticFunctions.h"
-#include "Renderer/ShadowMapsFunctions.h"
+#include "Renderer/ShadowMaps.h"
 
 namespace Graphics
 {

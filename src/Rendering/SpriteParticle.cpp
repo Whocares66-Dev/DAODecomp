@@ -9,7 +9,7 @@
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "dao_vc8_intrin.h"
-#include "GraphicsStructures/ObjectNodeLightFunctions.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
 
 namespace Math
 {

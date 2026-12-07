@@ -6,7 +6,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Gff4/StructReader.h"
-#include "ECMemory/ECMemoryFunctions.h"
+#include "ECMemory/ECMemory.h"
 
 inline Resources::~Resources()
 {

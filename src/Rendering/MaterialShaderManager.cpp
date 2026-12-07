@@ -8,7 +8,6 @@
 #include "Graphics/MaterialVertexShader.h"
 #include "Resources.h"
 #include "WorldDatabase.h"
-#include "Graphics/MaterialShaderManagerFunctions.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 

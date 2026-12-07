@@ -6,16 +6,9 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "SaveLoadProxy.h"
-#include "AIFunctions.h"
-#include "AreaObjectsIteratorFunctions.h"
-#include "CCAreaOfEffectObjectFunctions.h"
-#include "CCCreatureFunctions.h"
-#include "CCWayPointFunctions.h"
-#include "CItemFunctions.h"
-#include "ECResMan/ResManFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "AI.h"
+#include "AreaObjectsIterator.h"
 #include "GUIPaperdollScene.h"
-#include "StoreFunctions.h"
 
 class CCCreature;
 

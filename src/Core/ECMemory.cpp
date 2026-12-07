@@ -15,7 +15,6 @@
 #include <string.h>
 #include "ECMemory/PoolScope.h"
 #include "ECPrivate/Block.h"
-#include "ECMemory/ECMemoryFunctions.h"
 
 ECPrivate::MemoryManager *g_memoryManager;
 

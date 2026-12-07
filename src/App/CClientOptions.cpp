@@ -40,8 +40,8 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "Renderer/RendererFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Renderer/Renderer.h"
 
 inline IniFile::~IniFile()
 {

@@ -9,7 +9,6 @@
 #include <iosfwd>
 #include <new>
 #include <string.h>
-#include "OC3Ent/Face/FxNameFunctions.h"
 
 namespace OC3Ent
 {

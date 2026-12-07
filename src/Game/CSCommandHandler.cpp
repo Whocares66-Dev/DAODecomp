@@ -9,7 +9,7 @@
 #undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
                  // GetObjectA; the member is CDataArrays::GetObject
 #include "Gff4/RootedFile.h"
-#include "SpellRimSlotsFunctions.h"
+#include "SpellRimSlots.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;

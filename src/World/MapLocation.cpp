@@ -11,7 +11,6 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
-#include "MapLocationFunctions.h"
 
 namespace
 {

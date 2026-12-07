@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "Angle.h"
-#include "AngleFunctions.h"
 
 // FUNCTION: 0x004EDD70
 float Angle::Wrap(float angle, float lo, float hi)

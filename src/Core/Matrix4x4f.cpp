@@ -3,7 +3,6 @@
 #include "Math/Matrix4x4f.h"
 #include "Endian.h"
 #include "Math/Vector3f.h"
-#include "Math/Matrix4x4fFunctions.h"
 
 extern const float g_zeroMatrix4x4[16] = {};
 

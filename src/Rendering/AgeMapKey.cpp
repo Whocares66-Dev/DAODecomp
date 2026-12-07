@@ -37,7 +37,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
-#include "GraphicsStructures/ObjectNodeLightFunctions.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
 class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"

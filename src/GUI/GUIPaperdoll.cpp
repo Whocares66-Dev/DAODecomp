@@ -30,7 +30,6 @@
 #include "WideStringStream.h"
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "GUI/GUIPaperdollFunctions.h"
 #include "GUIPaperdollScene.h"
 
 template <>

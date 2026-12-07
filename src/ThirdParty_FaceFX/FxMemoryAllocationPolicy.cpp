@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <new>
 #include "dao_vc8_intrin.h"
-#include "OC3Ent/Face/FxMemoryAllocationPolicyFunctions.h"
 
 void *__cdecl FUN_0041CDD0(unsigned int size, const char *, int);
 void __cdecl FUN_0041CDE0(void *p, int);

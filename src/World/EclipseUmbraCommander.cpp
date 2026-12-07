@@ -33,7 +33,6 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialSemantic.h"
-#include "Renderer/EclipseUmbraCommanderFunctions.h"
 
 extern unsigned int g_multisampleRequest;
 

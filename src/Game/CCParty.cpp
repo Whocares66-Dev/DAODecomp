@@ -6,8 +6,7 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-#include "CCCreatureFunctions.h"
-#include "GUI/DragonAgeGUISystemFunctions.h"
+#include "CCCreature.h"
 
 class CCCreature;
 

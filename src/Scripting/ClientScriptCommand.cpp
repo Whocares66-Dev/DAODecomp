@@ -84,9 +84,8 @@
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-#include "CCModuleFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "Multithreading/ThreadFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Multithreading/Thread.h"
 
 extern "C" unsigned long __stdcall GetTickCount();
 

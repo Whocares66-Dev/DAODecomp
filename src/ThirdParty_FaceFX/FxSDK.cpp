@@ -18,14 +18,12 @@
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxPhonemeMap.h"
 #include "FxSDK.h"
-#include "OC3Ent/Face/FxActorFunctions.h"
-#include "OC3Ent/Face/FxActorInstanceFunctions.h"
-#include "OC3Ent/Face/FxAnimFunctions.h"
-#include "OC3Ent/Face/FxArchiveFunctions.h"
-#include "OC3Ent/Face/FxClassFunctions.h"
-#include "OC3Ent/Face/FxLinkFnFunctions.h"
-#include "OC3Ent/Face/FxMemoryAllocationPolicyFunctions.h"
-#include "OC3Ent/Face/FxNameFunctions.h"
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxActorInstance.h"
+#include "OC3Ent/Face/FxAnim.h"
+#include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxName.h"
 
 namespace OC3Ent
 {

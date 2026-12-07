@@ -6,10 +6,7 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "CCModuleFunctions.h"
-#include "MapLocationFunctions.h"
-#include "SpellRimSlotsFunctions.h"
-#include "WorldMapFunctions.h"
+#include "MapLocation.h"
 
 // External COMDAT owned by AIMaster.cpp.
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);

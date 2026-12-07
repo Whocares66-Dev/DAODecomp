@@ -5,7 +5,6 @@
 #include "OC3Ent/Face/FxAnimGroup.h"
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxArchive.h"
-#include "OC3Ent/Face/FxAnimFunctions.h"
 
 namespace OC3Ent
 {

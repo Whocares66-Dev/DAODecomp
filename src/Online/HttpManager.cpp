@@ -1,7 +1,7 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

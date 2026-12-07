@@ -21,7 +21,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "EngineServicesFunctions.h"
+#include "EngineServices.h"
 
 class CVirtualMachineScript;
 

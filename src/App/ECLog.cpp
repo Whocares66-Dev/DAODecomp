@@ -22,7 +22,7 @@
 #include "Gff4/FlatFile.h"
 #include <sstream>
 #include <vector>
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 
 
 extern ECBase::ECString g_emptyString;

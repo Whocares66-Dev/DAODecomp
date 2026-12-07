@@ -15,8 +15,6 @@
 #include "OC3Ent/Face/FxConstantLinkFn.h"
 #include "OC3Ent/Face/FxCorrectiveLinkFn.h"
 #include "OC3Ent/Face/FxClampedLinearLinkFn.h"
-#include "OC3Ent/Face/FxClassFunctions.h"
-#include "OC3Ent/Face/FxLinkFnFunctions.h"
 
 namespace OC3Ent
 {

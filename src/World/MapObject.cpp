@@ -41,8 +41,7 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
-#include "MapLocationFunctions.h"
-#include "WorldMapFunctions.h"
+#include "WorldMap.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);

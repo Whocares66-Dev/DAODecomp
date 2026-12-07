@@ -6,7 +6,6 @@
 #include "ECBase/ECList.h"
 #include "IniFile.h"
 #include <windows.h>
-#include "IniFileFunctions.h"
 
 const wchar_t *g_iniUnassigned = L"(UNASSIGNED)"; // 0x00BF4890
 

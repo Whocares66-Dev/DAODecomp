@@ -19,7 +19,7 @@
 #include "CCObject.h"
 #include "CCCombatData.h"
 #include "ECResMan/NameList.h"
-#include "CCModuleFunctions.h"
+#include "CCModule.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 

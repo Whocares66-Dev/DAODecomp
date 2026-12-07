@@ -4,7 +4,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxPhonemeMap.h"
-#include "OC3Ent/Face/FxAnimFunctions.h"
+#include "OC3Ent/Face/FxAnim.h"
 
 namespace OC3Ent
 {

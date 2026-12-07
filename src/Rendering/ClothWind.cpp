@@ -15,8 +15,8 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures.h"
-#include "Renderer/EclipseUmbraCommanderFunctions.h"
-#include "Renderer/ShadowMapsFunctions.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -18,7 +18,6 @@
 #include "ECMemory/ECMemory.h"
 #include <string.h>
 #include <math.h>
-#include "Renderer/ScaleformRendererFunctions.h"
 
 bool g_scaleformVertexCacheEnabled;
 

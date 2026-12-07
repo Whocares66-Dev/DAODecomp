@@ -5,7 +5,6 @@
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
-#include "OC3Ent/Face/FxActorInstanceFunctions.h"
 
 namespace OC3Ent
 {

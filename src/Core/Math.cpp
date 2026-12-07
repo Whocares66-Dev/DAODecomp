@@ -16,7 +16,6 @@
 #include "Quaternion.h"
 #include "Math/SineFade.h"
 #include "Math/Math.h"
-#include "Math/MathFunctions.h"
 
 inline void Multiply(volatile float &out, const volatile float &a, float b)
 {

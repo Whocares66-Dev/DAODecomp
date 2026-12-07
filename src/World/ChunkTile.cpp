@@ -86,9 +86,8 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
-#include "GraphicsStructures/ObjectNodeLightFunctions.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
 #include "Math_IsWithinTolerance.h"
-#include "QuaternionFunctions.h"
 
 namespace ECMemory
 {

@@ -12,7 +12,6 @@
 #include "Core/Vector.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
-#include "CCWayPointFunctions.h"
 
 extern CRules *g_rules;
 

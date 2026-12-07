@@ -7,7 +7,7 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "ECMemory/ECMemoryFunctions.h"
+#include "ECMemory/ECMemory.h"
 
 namespace ECMemory
 {

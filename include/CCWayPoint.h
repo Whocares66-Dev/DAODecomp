@@ -36,3 +36,9 @@ typedef char CCWayPoint_hasMapNote_at_0x440[offsetof(CCWayPoint, hasMapNote) == 
 typedef char CCWayPoint_mapNote_at_0x44C[offsetof(CCWayPoint, mapNote) == 0x44C ? 1 : -1];
 typedef char CCWayPoint_icon_at_0x480[offsetof(CCWayPoint, icon) == 0x480 ? 1 : -1];
 typedef char CCWayPoint_size_0x4B0[sizeof(CCWayPoint) == 0x4B0 ? 1 : -1];
+
+// Free functions defined in CCWayPoint.cpp, declared here once for all users.
+namespace SaveSchema
+{
+void * MakeWPT1Template(void *);
+} // namespace SaveSchema

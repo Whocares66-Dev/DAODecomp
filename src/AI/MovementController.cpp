@@ -12,7 +12,7 @@
 #include "Math/Float4.h"
 #include <math.h>
 #include <xmmintrin.h>
-#include "AngleFunctions.h"
+#include "Angle.h"
 
 extern CRules *g_rules;
 

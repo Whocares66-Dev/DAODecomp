@@ -36,7 +36,6 @@
 #include <EASTL/list.h>
 #include <EASTL/string.h>
 #include <EASTL/vector_map.h>
-#include "Fesl/UserManagerImplFunctions.h"
 #include "FeslCore.h"
 
 

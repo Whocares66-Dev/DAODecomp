@@ -4,8 +4,8 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
-#include "CCModuleFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "CCModule.h"
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

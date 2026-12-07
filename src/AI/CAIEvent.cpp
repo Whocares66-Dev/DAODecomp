@@ -7,7 +7,6 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/Template.h"
 #include "Math/Math.h"
-#include "CAIEventFunctions.h"
 
 // From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0

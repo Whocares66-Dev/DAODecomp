@@ -94,3 +94,14 @@ typedef char Store_off_maxBuyPrice[offsetof(Store, maxBuyPrice) == 0x478 ? 1 : -
 typedef char Store_off_willNotBuy[offsetof(Store, willNotBuy) == 0x47C ? 1 : -1];
 typedef char Store_off_willOnlyBuy[offsetof(Store, willOnlyBuy) == 0x48C ? 1 : -1];
 typedef char Store_size[sizeof(Store) == 0x4A0 ? 1 : -1];
+
+// Free functions defined in Store.cpp, declared here once for all users.
+namespace Gff4
+{
+class RootedFile;
+} // namespace Gff4
+
+namespace SaveSchema
+{
+unsigned int MakeSTO1Template(::Gff4::RootedFile *);
+} // namespace SaveSchema

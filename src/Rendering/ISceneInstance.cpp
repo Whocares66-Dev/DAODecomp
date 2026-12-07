@@ -15,9 +15,8 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
-#include "Graphics/ISceneInstanceFunctions.h"
-#include "Graphics/MaterialSemanticFunctions.h"
-#include "Renderer/ShadowMapsFunctions.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Renderer/ShadowMaps.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)

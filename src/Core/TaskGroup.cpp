@@ -4,7 +4,7 @@
 #undef Yield
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/TaskQueue.h"
-#include "Multithreading/ThreadFunctions.h"
+#include "Multithreading/Thread.h"
 
 namespace Multithreading
 {

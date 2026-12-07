@@ -21,7 +21,7 @@
 #include "OnlineFeatures.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace

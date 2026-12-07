@@ -15,9 +15,9 @@
 #include "GameModeLoadingState.h"
 #include "SaveGame.h"
 #include "Command.h"
-#include "MapLocationFunctions.h"
-#include "Math/Matrix4x4fFunctions.h"
-#include "WorldMapFunctions.h"
+#include "MapLocation.h"
+#include "Math/Matrix4x4f.h"
+#include "WorldMap.h"
 
 extern const int DAT_00B5940C;
 

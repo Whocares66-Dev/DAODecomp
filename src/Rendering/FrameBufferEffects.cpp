@@ -27,7 +27,6 @@
 #include "Renderer/Renderer.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
-#include "Renderer/FrameBufferEffectsFunctions.h"
 
 #undef FindResource
 

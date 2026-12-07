@@ -50,8 +50,6 @@
 #include "ResourceHandle.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
-#include "CRoomFunctions.h"
-#include "GraphicsStructures/SpeedTreeForestFunctions.h"
 
 template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &);
 

@@ -13,7 +13,7 @@
 #include "Compression.h"
 #include "TexManager.h"
 #include <limits>
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 
 
 extern const unsigned char DAT_00AF0460;

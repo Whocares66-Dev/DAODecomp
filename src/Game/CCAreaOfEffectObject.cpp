@@ -18,7 +18,6 @@
 #include "Pathfinding/World.h"
 #include "ObjectTimer.h"
 #include "Geometry.h"
-#include "CCAreaOfEffectObjectFunctions.h"
 
 // Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
 // CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).

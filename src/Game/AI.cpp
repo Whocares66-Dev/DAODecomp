@@ -14,7 +14,6 @@
 #include "CCArea.h"
 #include "MovementPath.h"
 #include "EC/ChunkManager.h"
-#include "AIFunctions.h"
 namespace Math { class Vector4f; }
 class CGameEffect;
 

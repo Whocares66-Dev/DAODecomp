@@ -11,7 +11,6 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
-#include "GraphicsStructures/ObjectNodeLightFunctions.h"
 
 namespace Math
 {

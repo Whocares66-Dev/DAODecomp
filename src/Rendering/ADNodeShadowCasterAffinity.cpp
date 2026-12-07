@@ -19,7 +19,7 @@
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <new>
-#include "Renderer/ShadowMapsFunctions.h"
+#include "Renderer/ShadowMaps.h"
 
 namespace Renderer
 {

@@ -4,7 +4,7 @@
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
-#include "OC3Ent/Face/FxArrayFunctions.h"
+#include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent
 {

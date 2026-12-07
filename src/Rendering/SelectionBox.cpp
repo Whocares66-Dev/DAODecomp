@@ -11,7 +11,7 @@
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
-#include "Renderer/EclipseUmbraCommanderFunctions.h"
+#include "Renderer/EclipseUmbraCommander.h"
 
 namespace Renderer
 {

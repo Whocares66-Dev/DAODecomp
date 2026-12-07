@@ -35,10 +35,9 @@
 #include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GeometryQueries.h"
 #include "GraphicsStructures.h"
-#include "GraphicsStructures/ObjectFunctions.h"
 namespace GraphicsStructures
 {
 class ObjectNodeCrust;

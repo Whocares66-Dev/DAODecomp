@@ -8,10 +8,10 @@
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include "CameraRig.h"
-#include "ECMemory/ECMemoryFunctions.h"
+#include "ECMemory/ECMemory.h"
 #include "FreeFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "Graphics/ISceneInstanceFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Graphics/ISceneInstance.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {

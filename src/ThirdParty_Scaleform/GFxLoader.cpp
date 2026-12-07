@@ -13,7 +13,6 @@
 #include "GImageInfo.h"
 #include "gfx/GFxImageResource.h"
 #include "gfx/GFxRenderConfig.h"
-#include "GFxLoaderFunctions.h"
 class GImageInfoBase;
 
 static inline void ReleaseImage(GImage *image)

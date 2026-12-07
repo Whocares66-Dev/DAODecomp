@@ -7,7 +7,6 @@
 #include <sys/stat.h>
 #include "gfx/GFILEFile.h"
 #include "GSysFile.h"
-#include "gfx/GFILEFileFunctions.h"
 
 // FUNCTION: 0x0041C590
 int FUN_0041C590()

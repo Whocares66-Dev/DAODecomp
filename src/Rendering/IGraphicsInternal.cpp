@@ -47,15 +47,12 @@
 #include "Graphics/TextureInternal.h"
 #include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "Graphics/MaterialShaderManagerFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Graphics/MaterialShaderManager.h"
 #include "GraphicsStructures.h"
-#include "GraphicsStructures/ObjectFunctions.h"
-#include "GraphicsStructures/ObjectNodeEmitterSpriteFunctions.h"
-#include "Renderer/EclipseUmbraCommanderFunctions.h"
-#include "Renderer/RendererFunctions.h"
-#include "TexManager/TextureManagerFunctions.h"
-#include "TexManager/TexturePoolFunctions.h"
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "TexManager/TexturePool.h"
 
  // 0x00542970, the setter for the graphics option at 0x00BF7B74
 

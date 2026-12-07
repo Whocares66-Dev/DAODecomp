@@ -13,7 +13,6 @@
 #include <string.h>
 #include "Renderer/ScaleformRenderer.h"
 #include "TexManager/TextureManager.h"
-#include "Renderer/ScaleformRendererFunctions.h"
 class GRenderer;
 namespace Multithreading { template <class T> class SynchSafePointer; }
 

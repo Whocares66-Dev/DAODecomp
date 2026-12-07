@@ -31,12 +31,10 @@
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-#include "AIFunctions.h"
-#include "CCCreatureFunctions.h"
-#include "CItemFunctions.h"
-#include "GUI/DragonAgeGUISystemFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "GraphicsStructures/ObjectNodeEmitterFunctions.h"
+#include "AI.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 class CreatureProperty;
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()

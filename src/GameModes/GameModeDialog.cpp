@@ -145,8 +145,8 @@
 #include "Messages/Observable.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
-#include "ECMemory/ECMemoryFunctions.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "ECMemory/ECMemory.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadBarrier)
 
 namespace ECMemory

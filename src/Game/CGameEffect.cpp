@@ -8,7 +8,7 @@
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 
 extern CRules *g_rules;
 

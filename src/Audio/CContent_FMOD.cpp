@@ -22,8 +22,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Settings.h"
-#include "GUI/GUIPaperdollFunctions.h"
-#include "GraphicsStructures/SpeedTreeForestFunctions.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 
 extern FMOD::System *g_fmodSystem;
 

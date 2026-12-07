@@ -9,7 +9,7 @@
 #include "OC3Ent/Face/FxFaceGraphHashEntries.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
-#include "OC3Ent/Face/FxArrayFunctions.h"
+#include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent
 {

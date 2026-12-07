@@ -1,7 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "ECResMan.h"
 #include "ECBase/ECString.h"
-#include "ECResManFunctions.h"
 
 extern ECBase::ECString g_emptyString;
 

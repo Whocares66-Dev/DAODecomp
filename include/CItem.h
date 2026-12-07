@@ -56,3 +56,19 @@ typedef char CItem_modelName_at_0x30[offsetof(CItem, modelName) == 0x30 ? 1 : -1
 typedef char CItem_iconName_at_0x4C[offsetof(CItem, iconName) == 0x4C ? 1 : -1];
 typedef char CItem_size_is_0x68[sizeof(CItem) == 0x68 ? 1 : -1];
 #endif
+
+// Free functions defined in CItem.cpp, declared here once for all users.
+namespace ECBase
+{
+class ECString;
+} // namespace ECBase
+
+namespace Items
+{
+::ECBase::ECString GetVariationModelName(int, int);
+} // namespace Items
+
+namespace Items
+{
+unsigned int MaskToSlot(unsigned int);
+} // namespace Items

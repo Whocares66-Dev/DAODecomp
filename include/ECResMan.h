@@ -20,3 +20,14 @@ ECBase::ECString GetFileExtension(ECBase::ECString *path);    // 0x004E6EE0
 unsigned char __stdcall ReloadModelInstances(ECBase::ECString *resource); // 0x00602B70
 void ReloadChangedResources(bool flag);                       // 0x006031C0
 } // namespace ECResMan
+
+// Free functions defined in ECResMan.cpp, declared here once for all users.
+namespace ECBase
+{
+class ECString;
+} // namespace ECBase
+
+namespace ECResMan
+{
+::ECBase::ECString GetFileExtension(::ECBase::ECString *);
+} // namespace ECResMan

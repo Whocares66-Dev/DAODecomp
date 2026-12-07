@@ -65,3 +65,9 @@ typedef char TexManager__TexturePool_off_shapes[offsetof(TexManager::TexturePool
 typedef char TexManager__TexturePool_off_mutex[offsetof(TexManager::TexturePool, mutex) == 0x44 ? 1 : -1];
 typedef char TexManager__TexturePool_off_pooledBytes[offsetof(TexManager::TexturePool, pooledBytes) == 0x68 ? 1 : -1];
 typedef char TexManager__TexturePool_off_freeCount[offsetof(TexManager::TexturePool, freeCount) == 0x6C ? 1 : -1];
+
+// Free functions defined in TexturePool.cpp, declared here once for all users.
+namespace TexManager
+{
+void EnableTexturePool();
+} // namespace TexManager

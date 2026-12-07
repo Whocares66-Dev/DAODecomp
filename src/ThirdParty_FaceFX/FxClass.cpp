@@ -1,7 +1,6 @@
 #include <new>
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArray.h"
-#include "OC3Ent/Face/FxClassFunctions.h"
 
 namespace OC3Ent
 {

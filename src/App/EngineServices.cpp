@@ -11,7 +11,6 @@
 #include "Multithreading/Mutex.h"
 #include "ScriptVariableNames.h"
 #include <windows.h>
-#include "EngineServicesFunctions.h"
 
 EngineServices *g_services;
 

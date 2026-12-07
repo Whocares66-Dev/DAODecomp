@@ -5,7 +5,7 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxCharacter.h"
-#include "GFxLoaderFunctions.h"
+#include "GFxLoader.h"
 
 template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 {

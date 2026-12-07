@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "ECMemory/ECMemoryFunctions.h"
+#include "ECMemory/ECMemory.h"
 
 struct GlobalContext
 {

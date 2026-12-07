@@ -19,7 +19,6 @@
 #include "CCObject.h"
 #include "FormPackage.h"
 #include <algorithm>
-#include "SpellRimSlotsFunctions.h"
 
 
 #undef Yield

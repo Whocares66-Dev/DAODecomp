@@ -19,7 +19,7 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsParticleActor.h"
-#include "GraphicsStructures/ObjectNodeEmitterSpriteFunctions.h"
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 
 namespace GraphicsStructures
 {

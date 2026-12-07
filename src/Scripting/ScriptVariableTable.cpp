@@ -49,7 +49,7 @@
 #include <xmmintrin.h>
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
-#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/GUIPaperdoll.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
