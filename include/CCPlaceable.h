@@ -178,7 +178,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     bool LoadWalkPatches(CResGFF *gff, void *ref);           // 0x007500E0
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
-    int LoadModel(void *param_1, void *param_2);             // 0x00752600
+    int LoadModel(ECBase::ECString *param_1, void *param_2);             // 0x00752600
     void InitBodyBagFromCreature(CCCreature *creature);            // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)

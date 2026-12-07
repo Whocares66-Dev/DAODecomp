@@ -391,7 +391,7 @@ __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
-    return p->LoadModel((void *)&name, (void *)param_2);
+    return p->LoadModel(const_cast<ECBase::ECString *>(&name), (void *)param_2);
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -746,7 +746,7 @@ void CCPlaceable::OnItemAdded(CCItem *item)
 bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 {
     DisplayFloatyMessage *msg = (DisplayFloatyMessage *)&msg_;
-    FloatyLayer::Get()->AddMessageFloaty(this, (char *)msg + 8, 4, msg->colour, msg->duration);
+    FloatyLayer::Get()->AddMessageFloaty(this, &msg->text, 4, msg->colour, msg->duration);
     return true;
 }
 
@@ -878,7 +878,7 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
         bool found = table != 0 && table->GetStringByRowId(appearance, key.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
         if (found)
         {
-            __declspec(align(16)) Vector3f pos;
+            __declspec(align(16)) Math::Vector4f pos;
             pos.x = position.x;
             pos.y = position.y;
             pos.z = position.z;
@@ -3162,7 +3162,7 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
 }
 
 // FUNCTION: 0x00752600
-int CCPlaceable::LoadModel(void *param_1, void *param_2)
+int CCPlaceable::LoadModel(ECBase::ECString *param_1, void *param_2)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
@@ -3172,7 +3172,7 @@ int CCPlaceable::LoadModel(void *param_1, void *param_2)
     Graphics::IBaseObject *cur = lods->currentModel;
     if (cur != 0)
     {
-        if (((ECBase::ECString *)cur->GetModelName())->operator==(*(ECBase::ECString *)param_1))
+        if (((ECBase::ECString *)cur->GetModelName())->operator==(*param_1))
         {
             return 1;
         }
