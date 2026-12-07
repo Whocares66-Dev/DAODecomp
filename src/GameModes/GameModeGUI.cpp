@@ -566,7 +566,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ExitToStart
 
 template <> inline Handler_0x00718AF0::MemberFunctionMessageHandler()
 {
-    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+    SetHandlerFn(
+        static_cast<bool (GameModeCharGen::*)(const ::ExitToStartMenuMessage &)>(&GameModeCharGen::HandleMessage));
 }
 
 // FUNCTION: 0x00718AF0

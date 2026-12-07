@@ -51,14 +51,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLoginMessage, &GUI::GUILogin::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoLoginMessage);
-}
-
 extern CClientOptions *g_ClientOptions;
 
 extern CClientExoApp *g_clientExoApp;
@@ -164,24 +156,24 @@ void GUI::GUILogin::SetEmail(ECBase::ECString email)
 }
 
 // FUNCTION: 0x006193B0
-bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const BeginAccountCreationFlowMessage &message)
 {
     EclipseGame::Get()->GetOnlineFeatures()->BeginAccountCreationFlow();
     return true;
 }
 
 // FUNCTION: 0x006193D0
-bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const UpdateLanguageSelectionMessage &message)
 {
-    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->languageIndex);
+    i1f0.Set(message.languageIndex);
     b288.Set(true);
     return true;
 }
 
 // FUNCTION: 0x00619410
-bool GUI::GUILogin::HandleMessage_SetForwardingIdMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const SetForwardingIdMessage &message)
 {
-    s2e0.Set(static_cast< ::SetForwardingIdMessage *>(message)->name);
+    s2e0.Set(message.name);
     return true;
 }
 
@@ -896,7 +888,7 @@ void GUI::GUILogin::Close()
 }
 
 // FUNCTION: 0x0061AD40
-bool GUI::GUILogin::HandleMessage_DoLoginMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
 {
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
     {
@@ -915,7 +907,7 @@ bool GUI::GUILogin::HandleMessage_DoLoginMessage(void *message)
 }
 
 // FUNCTION: 0x0061AE50
-bool GUI::GUILogin::HandleMessage_DoLogoutMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const DoLogoutMessage &message)
 {
     EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
     s138.Set(L"");
@@ -937,7 +929,7 @@ bool GUI::GUILogin::HandleMessage_DoLogoutMessage(void *message)
 }
 
 // FUNCTION: 0x0061AFD0
-bool GUI::GUILogin::HandleMessage_HandleOptionChangesMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const HandleOptionChangesMessage &message)
 {
     if (g_ClientOptions->attr250.Get())
     {
@@ -958,7 +950,7 @@ bool GUI::GUILogin::HandleMessage_HandleOptionChangesMessage(void *message)
 
 // From src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp
 // FUNCTION: 0x0061B050
-bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const DoCancelLoginMessage &message)
 {
     if (!flag308)
     {
@@ -986,7 +978,7 @@ bool GUI::GUILogin::HandleMessage_DoCancelLoginMessage(void *message)
 }
 
 // FUNCTION: 0x0061B0E0
-bool GUI::GUILogin::HandleMessage_ErrorResultMessage(const ::ErrorResultMessage &messageRef)
+bool GUI::GUILogin::HandleMessage(const ::ErrorResultMessage &messageRef)
 {
     if (g_clientExoApp != 0)
     {
@@ -1001,7 +993,7 @@ bool GUI::GUILogin::HandleMessage_ErrorResultMessage(const ::ErrorResultMessage 
 }
 
 // FUNCTION: 0x0061B170
-bool GUI::GUILogin::HandleMessage_AcceptTOSMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const AcceptTOSMessage &message)
 {
     GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
     if (EclipseGame::Get() != 0 && gui != 0)
@@ -1059,9 +1051,9 @@ void GUI::GUILogin::OnShow()
 }
 
 // FUNCTION: 0x0061B4E0
-bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const UpdateCountrySelectionMessage &message)
 {
-    int index = static_cast< ::UpdateCountrySelectionMessage *>(message)->countryIndex;
+    int index = message.countryIndex;
     if (i1e0.Get() != index)
     {
         i1e0.Set(index);
@@ -1104,205 +1096,6 @@ void GUI::GUILogin::SetTOSText(void *text)
     b278.Set(true);
 }
 
-// FUNCTION: 0x0061B830
-void GUI::GUILogin::RegisterHandler_DoLoginMessage()
-{
-    Handler *h = new Handler();
-    if ((DoLoginMessage::GetType::s_guard & 1) == 0)
-    {
-        DoLoginMessage::GetType::s_guard = DoLoginMessage::GetType::s_guard | 1;
-        DoLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoLoginMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLogoutMessage, &GUI::GUILogin::HandleMessage>
-    Handler_0x0061B8B0;
-
-template <> inline Handler_0x0061B8B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoLogoutMessage);
-}
-
-// FUNCTION: 0x0061B8B0
-void GUI::GUILogin::RegisterHandler_DoLogoutMessage()
-{
-    Handler_0x0061B8B0 *h = new Handler_0x0061B8B0();
-    if ((DoLogoutMessage::GetType::s_guard & 1) == 0)
-    {
-        DoLogoutMessage::GetType::s_guard = DoLogoutMessage::GetType::s_guard | 1;
-        DoLogoutMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoLogoutMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCancelLoginMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061B930;
-
-template <> inline Handler_0x0061B930::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoCancelLoginMessage);
-}
-
-// FUNCTION: 0x0061B930
-void GUI::GUILogin::RegisterHandler_DoCancelLoginMessage()
-{
-    Handler_0x0061B930 *h = new Handler_0x0061B930();
-    if ((DoCancelLoginMessage::GetType::s_guard & 1) == 0)
-    {
-        DoCancelLoginMessage::GetType::s_guard = DoCancelLoginMessage::GetType::s_guard | 1;
-        DoCancelLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoCancelLoginMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ErrorResultMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061B9B0;
-
-template <> inline Handler_0x0061B9B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_ErrorResultMessage);
-}
-
-// FUNCTION: 0x0061B9B0
-void GUI::GUILogin::RegisterHandler_ErrorResultMessage()
-{
-    Handler_0x0061B9B0 *h = new Handler_0x0061B9B0();
-    if ((ErrorResultMessage::GetType::s_guard & 1) == 0)
-    {
-        ErrorResultMessage::GetType::s_guard = ErrorResultMessage::GetType::s_guard | 1;
-        ErrorResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ErrorResultMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, BeginAccountCreationFlowMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BA30;
-
-template <> inline Handler_0x0061BA30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage);
-}
-
-// FUNCTION: 0x0061BA30
-void GUI::GUILogin::RegisterHandler_BeginAccountCreationFlowMessage()
-{
-    Handler_0x0061BA30 *h = new Handler_0x0061BA30();
-    if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
-    {
-        BeginAccountCreationFlowMessage::GetType::s_guard = BeginAccountCreationFlowMessage::GetType::s_guard | 1;
-        BeginAccountCreationFlowMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &BeginAccountCreationFlowMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCountrySelectionMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BAB0;
-
-template <> inline Handler_0x0061BAB0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage);
-}
-
-// FUNCTION: 0x0061BAB0
-void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage()
-{
-    Handler_0x0061BAB0 *h = new Handler_0x0061BAB0();
-    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
-        UpdateCountrySelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UpdateCountrySelectionMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateLanguageSelectionMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BB30;
-
-template <> inline Handler_0x0061BB30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage);
-}
-
-// FUNCTION: 0x0061BB30
-void GUI::GUILogin::RegisterHandler_UpdateLanguageSelectionMessage()
-{
-    Handler_0x0061BB30 *h = new Handler_0x0061BB30();
-    if ((UpdateLanguageSelectionMessage::GetType::s_guard & 1) == 0)
-    {
-        UpdateLanguageSelectionMessage::GetType::s_guard = UpdateLanguageSelectionMessage::GetType::s_guard | 1;
-        UpdateLanguageSelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UpdateLanguageSelectionMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BBB0;
-
-template <> inline Handler_0x0061BBB0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_AcceptTOSMessage);
-}
-
-// FUNCTION: 0x0061BBB0
-void GUI::GUILogin::RegisterHandler_AcceptTOSMessage()
-{
-    Handler_0x0061BBB0 *h = new Handler_0x0061BBB0();
-    if ((AcceptTOSMessage::GetType::s_guard & 1) == 0)
-    {
-        AcceptTOSMessage::GetType::s_guard = AcceptTOSMessage::GetType::s_guard | 1;
-        AcceptTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AcceptTOSMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOptionChangesMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BC30;
-
-template <> inline Handler_0x0061BC30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_HandleOptionChangesMessage);
-}
-
-// FUNCTION: 0x0061BC30
-void GUI::GUILogin::RegisterHandler_HandleOptionChangesMessage()
-{
-    Handler_0x0061BC30 *h = new Handler_0x0061BC30();
-    if ((HandleOptionChangesMessage::GetType::s_guard & 1) == 0)
-    {
-        HandleOptionChangesMessage::GetType::s_guard = HandleOptionChangesMessage::GetType::s_guard | 1;
-        HandleOptionChangesMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HandleOptionChangesMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061BCB0;
-
-template <> inline Handler_0x0061BCB0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_SetForwardingIdMessage);
-}
-
-// FUNCTION: 0x0061BCB0
-void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage()
-{
-    Handler_0x0061BCB0 *h = new Handler_0x0061BCB0();
-    if ((SetForwardingIdMessage::GetType::s_guard & 1) == 0)
-    {
-        SetForwardingIdMessage::GetType::s_guard = SetForwardingIdMessage::GetType::s_guard | 1;
-        SetForwardingIdMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetForwardingIdMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x0061BD50
 GUIISOEntry::GUIISOEntry(void *isoCode, void *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
 {
@@ -1313,7 +1106,7 @@ GUIISOEntry::GUIISOEntry(void *isoCode, void *displayName) : name(ECBase::ECStri
 }
 
 // FUNCTION: 0x0061BF10
-bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
 {
     if (b258.Get() && b268.Get())
     {
@@ -1343,27 +1136,6 @@ bool GUI::GUILogin::HandleMessage_DoCreateAccountMessage(void *message)
         gui->ShowPopup(&popup);
     }
     return false;
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061C090;
-
-template <> inline Handler_0x0061C090::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoCreateAccountMessage);
-}
-
-// FUNCTION: 0x0061C090
-void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage()
-{
-    Handler_0x0061C090 *h = new Handler_0x0061C090();
-    if ((DoCreateAccountMessage::GetType::s_guard & 1) == 0)
-    {
-        DoCreateAccountMessage::GetType::s_guard = DoCreateAccountMessage::GetType::s_guard | 1;
-        DoCreateAccountMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoCreateAccountMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0061C110 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -1658,7 +1430,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
 }
 
 // FUNCTION: 0x0061D540
-bool GUI::GUILogin::HandleMessage_CancelAccountCreationMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const CancelAccountCreationMessage &message)
 {
     GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
     int id;
@@ -1679,7 +1451,7 @@ bool GUI::GUILogin::HandleMessage_CancelAccountCreationMessage(void *message)
 }
 
 // FUNCTION: 0x0061D650
-bool GUI::GUILogin::HandleMessage_ViewTOSMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const ViewTOSMessage &message)
 {
     ResetTOSText();
     EclipseGame::Get()->GetOnlineFeatures()->RequestTermsOfService();
@@ -1694,7 +1466,7 @@ bool GUI::GUILogin::HandleMessage_ViewTOSMessage(void *message)
 }
 
 // FUNCTION: 0x0061D6B0
-bool GUI::GUILogin::HandleMessage_CancelTOSMessage(void *message)
+bool GUI::GUILogin::HandleMessage(const CancelTOSMessage &message)
 {
     GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
     if (EclipseGame::Get() != 0 && gui != 0)
@@ -1729,15 +1501,6 @@ void GUI::GUILogin::FillLanguageList()
     SelectDefaultCountry();
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelAccountCreationMessage,
-                                                        &GUI::GUILogin::HandleMessage>
-    Handler_0x0061E3F0;
-
-template <> inline Handler_0x0061E3F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_CancelAccountCreationMessage);
-}
-
 // FUNCTION: 0x0061D970 MessageFactoryRegistry::RegisterText<DoLoginMessage>
 
 // FUNCTION: 0x0061DA30 MessageFactoryRegistry::RegisterText<DoLogoutMessage>
@@ -1765,58 +1528,6 @@ template <> inline Handler_0x0061E3F0::MemberFunctionMessageHandler()
 // FUNCTION: 0x0061E270 MessageFactoryRegistry::RegisterText<HandleOptionChangesMessage>
 
 // FUNCTION: 0x0061E330 MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>
-
-// FUNCTION: 0x0061E3F0
-void GUI::GUILogin::RegisterHandler_CancelAccountCreationMessage()
-{
-    Handler_0x0061E3F0 *h = new Handler_0x0061E3F0();
-    if ((CancelAccountCreationMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelAccountCreationMessage::GetType::s_guard = CancelAccountCreationMessage::GetType::s_guard | 1;
-        CancelAccountCreationMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CancelAccountCreationMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage>
-    Handler_0x0061E470;
-
-template <> inline Handler_0x0061E470::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_ViewTOSMessage);
-}
-
-// FUNCTION: 0x0061E470
-void GUI::GUILogin::RegisterHandler_ViewTOSMessage()
-{
-    Handler_0x0061E470 *h = new Handler_0x0061E470();
-    if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
-    {
-        ViewTOSMessage::GetType::s_guard = ViewTOSMessage::GetType::s_guard | 1;
-        ViewTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ViewTOSMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelTOSMessage, &GUI::GUILogin::HandleMessage>
-    Handler_0x0061E4F0;
-
-template <> inline Handler_0x0061E4F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUILogin::HandleMessage_CancelTOSMessage);
-}
-
-// FUNCTION: 0x0061E4F0
-void GUI::GUILogin::RegisterHandler_CancelTOSMessage()
-{
-    Handler_0x0061E4F0 *h = new Handler_0x0061E4F0();
-    if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelTOSMessage::GetType::s_guard = CancelTOSMessage::GetType::s_guard | 1;
-        CancelTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CancelTOSMessage::s_classInfo, h);
-}
 
 // FUNCTION: 0x0061E590
 void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
@@ -1879,36 +1590,54 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
 }
 
 // FUNCTION: 0x0061E850
+// FUNCTION: 0x0061B830 MessageRegistry::RegisterHandler<GUI::GUILogin,DoLoginMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061B8B0 MessageRegistry::RegisterHandler<GUI::GUILogin,DoLogoutMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061B930 MessageRegistry::RegisterHandler<GUI::GUILogin,DoCancelLoginMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061B9B0 MessageRegistry::RegisterHandler<GUI::GUILogin,ErrorResultMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BA30 MessageRegistry::RegisterHandler<GUI::GUILogin,BeginAccountCreationFlowMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BAB0 MessageRegistry::RegisterHandler<GUI::GUILogin,UpdateCountrySelectionMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BB30 MessageRegistry::RegisterHandler<GUI::GUILogin,UpdateLanguageSelectionMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BBB0 MessageRegistry::RegisterHandler<GUI::GUILogin,AcceptTOSMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BC30 MessageRegistry::RegisterHandler<GUI::GUILogin,HandleOptionChangesMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061BCB0 MessageRegistry::RegisterHandler<GUI::GUILogin,SetForwardingIdMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061C090 MessageRegistry::RegisterHandler<GUI::GUILogin,DoCreateAccountMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061E3F0 MessageRegistry::RegisterHandler<GUI::GUILogin,CancelAccountCreationMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061E470 MessageRegistry::RegisterHandler<GUI::GUILogin,ViewTOSMessage,{GUI::GUILogin::HandleMessage,0}>
+
+// FUNCTION: 0x0061E4F0 MessageRegistry::RegisterHandler<GUI::GUILogin,CancelTOSMessage,{GUI::GUILogin::HandleMessage,0}>
+
 void GUI::GUILogin::RegisterMessageHandlers()
 {
-    GUILogin *self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_DoLoginMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_DoLogoutMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_DoCancelLoginMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_ErrorResultMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_BeginAccountCreationFlowMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_UpdateCountrySelectionMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_UpdateLanguageSelectionMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_DoCreateAccountMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_CancelAccountCreationMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_ViewTOSMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_CancelTOSMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_AcceptTOSMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_HandleOptionChangesMessage();
-    self = (GUILogin *)MessageRegistry::Get();
-    self->RegisterHandler_SetForwardingIdMessage();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, DoLoginMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, DoLogoutMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, DoCancelLoginMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, ErrorResultMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUILogin, BeginAccountCreationFlowMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUILogin, UpdateCountrySelectionMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUILogin, UpdateLanguageSelectionMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, DoCreateAccountMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUILogin, CancelAccountCreationMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, CancelTOSMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, HandleOptionChangesMessage, &GUI::GUILogin::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, SetForwardingIdMessage, &GUI::GUILogin::HandleMessage>();
 }
 
 // The executable leaves the return value unspecified.

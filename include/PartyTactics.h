@@ -48,19 +48,6 @@ class PartyTactics : public SmartData::SmartObject
     void SetNumTactics(unsigned count);                                            // 0x007AFB70
     void SetPresetId(int presetId);                                                // 0x007ADB40
 
-    bool HandleMessage_DirtyPresetMessage(void *message);        // 0x007AD100
-    bool HandleMessage_LoadPresetMessage(void *message);         // 0x007AE4B0
-    bool HandleMessage_RefreshTacticsDataMessage(void *message); // 0x007AD170
-    bool HandleMessage_SavePresetMessage(void *message);         // 0x007AE780
-    bool HandleMessage_SetBehaviourMessage(void *message);       // 0x007AD120
-    bool HandleMessage_ValidateActionMessage(void *message);     // 0x007B0170
-    void RegisterHandler_DirtyPresetMessage();                   // 0x007AD190
-    void RegisterHandler_LoadPresetMessage();                    // 0x007AE850
-    void RegisterHandler_RefreshTacticsDataMessage();            // 0x007AD290
-    void RegisterHandler_SavePresetMessage();                    // 0x007AE8D0
-    void RegisterHandler_SetBehaviourMessage();                  // 0x007AD210
-    void RegisterHandler_ValidateActionMessage();                // 0x007B0810
-
     // 0x007AD0D0: the creature's tactics (CCCreature::tactics,
     // SmartData::Attribute<PartyTactics*> at +0xC00, Get()), or 0
     static PartyTactics *Of(unsigned int id);

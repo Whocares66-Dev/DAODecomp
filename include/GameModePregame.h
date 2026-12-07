@@ -36,12 +36,8 @@ class GameModePregame : public GameMode
     virtual bool IsInterruptible();                // override slot 12, 0x004137C0
     GameModePregame(const GameModePregame &other); // 0x0064D450
     GameModePregame(GameModeController *controller,
-                    CameraRig *camera);                                                         // 0x0064D520
-    bool HandleMessage_RefreshCreditEntriesMessage(const RefreshCreditEntriesMessage &message); // 0x0064D7A0
-    bool HandleMessage_ShowCreditsMessage(ShowCreditsData *message);                            // 0x0064D050
-    void RegisterHandler_RefreshCreditEntriesMessage();                                         // 0x0064DAA0
-    void RegisterHandler_ShowCreditsMessage();                                                  // 0x0064D0F0
-    static ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString &name);          // 0x0064CD70
+                    CameraRig *camera);                                                // 0x0064D520
+    static ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString &name); // 0x0064CD70
 
     int initialSceneId; // +0x84
     PopupData *popup;   // +0x88

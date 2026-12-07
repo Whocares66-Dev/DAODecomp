@@ -420,36 +420,23 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetWeaponStyle();                                         // 0x006A3C30
     void HandleEmptiedBodyBag(bool param);                        // 0x006A93F0
     void HandleEquipAnimationEvent(unsigned int eventId);         // 0x006A64B0
-    unsigned char HandleMessage_AcquireAllItemsMessage(AcquireAllItemsMessage *msg); // 0x006A1FD0
-    bool HandleMessage_AcquireItemMessage(AcquireItemMessage *msg);                  // 0x006A70E0
-    bool HandleMessage_DisplayFloatyMessage(DisplayFloatyMessage *msg);              // 0x006A73E0
-    bool HandleMessage_DropItemMessage(unsigned int *msg);                           // 0x006A72E0
-    bool HandleMessage_EquipItemMessage(const EquipItemMessage &msg);                // 0x006BE330
-    bool HandleMessage_HideAbilityHeaderMessage(int msg);                            // 0x006B75B0
-    bool HandleMessage_PlaySoundSetEntryMessage(PlaySoundSetEntryMessage *msg);      // 0x006B7590
-    bool HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m);                  // 0x006A74B0
-    bool HandleMessage_SetSoundSetMessage(const SetSoundSetMessage &msg);            // 0x006BE480
-    bool HandleMessage_ShowAbilityHeaderMessage(AbilityMessage *msg);                // 0x006B0980
-    bool HandleMessage_SwitchWeaponSetMessage(void *message);                        // 0x006AB380
-    bool HandleMessage_SwitchWeaponSetNowMessage(int unused);                        // 0x006AB3C0
-    bool HandleMessage_UnequipItemMessage(const UnequipItemMessage &msg);            // 0x006BC050
-    bool HasEquippableSlotMatch(void *item);                                         // 0x0069F110
-    bool HasLootableBodyBag();                                                       // 0x006AB100
-    bool HasLootableItems();                                                         // 0x006A90D0
-    bool HasParalyzeEffect();                                                        // 0x006B9050
-    bool HasPoisonEffect();                                                          // 0x006B90E0
-    int HasRangedWeapon();                                                           // 0x006A2AD0
-    bool HeadTransform(float *out);         // 0x006A1EF0 (out goes to the head node's
-                                            // GetWorldTranslation, IAnimatableNode slot 2)
-    bool InPartyByte();                     // 0x0069F140
-    bool InStrikingReach(CCObject *target); // 0x006A3DC0 (target: its objectType +0x14 is tested
-                                            // for 6, then CCObject slot 29 GetStrikePoint;
-                                            // CSSubActionHandler::Swing 0x007A87C0 passes its
-                                            // CCObject target)
-    void InitMembers();                     // 0x006B4070
-    bool IsActivePartyMember();             // 0x006A2CE0
-    bool IsControlled();                    // 0x006A7D30
-    CastRecord *GetCastRecord();            // 0x006A0180
+    bool HasEquippableSlotMatch(void *item);                      // 0x0069F110
+    bool HasLootableBodyBag();                                    // 0x006AB100
+    bool HasLootableItems();                                      // 0x006A90D0
+    bool HasParalyzeEffect();                                     // 0x006B9050
+    bool HasPoisonEffect();                                       // 0x006B90E0
+    int HasRangedWeapon();                                        // 0x006A2AD0
+    bool HeadTransform(float *out);                               // 0x006A1EF0 (out goes to the head node's
+                                                                  // GetWorldTranslation, IAnimatableNode slot 2)
+    bool InPartyByte();                                           // 0x0069F140
+    bool InStrikingReach(CCObject *target);                       // 0x006A3DC0 (target: its objectType +0x14 is tested
+                                                                  // for 6, then CCObject slot 29 GetStrikePoint;
+                                                                  // CSSubActionHandler::Swing 0x007A87C0 passes its
+                                                                  // CCObject target)
+    void InitMembers();                                           // 0x006B4070
+    bool IsActivePartyMember();                                   // 0x006A2CE0
+    bool IsControlled();                                          // 0x006A7D30
+    CastRecord *GetCastRecord();                                  // 0x006A0180
     int ForScript_GetClassRank(int classId);
     int IsHostileTo(int otherId);               // 0x006A2B80
     bool IsInCombat();                          // 0x006A2580
@@ -545,19 +532,6 @@ class CCCreature : public CCObject, public ItemPossessor
     int RefreshTriggerMembership(void *oldPos, void *newPos); // 0x006B2F70
     void RefreshWeaponStyleTrees();                           // 0x006B8D40
     void RefreshWieldedWeapons(int slot);                     // 0x006A6640
-    void RegisterHandler_AcquireAllItemsMessage();            // 0x006AA130
-    void RegisterHandler_AcquireItemMessage();                // 0x006AA0B0
-    void RegisterHandler_DisplayFloatyMessage();              // 0x006AA230
-    void RegisterHandler_DropItemMessage();                   // 0x006AA1B0
-    void RegisterHandler_EquipItemMessage();                  // 0x006BFB80
-    void RegisterHandler_HideAbilityHeaderMessage();          // 0x006B9E50
-    void RegisterHandler_PlaySoundSetEntryMessage();          // 0x006B9DD0
-    void RegisterHandler_SetQuickslotMessage();               // 0x006AA2B0
-    void RegisterHandler_SetSoundSetMessage();                // 0x006BFC00
-    void RegisterHandler_ShowAbilityHeaderMessage();          // 0x006B0E90
-    void RegisterHandler_SwitchWeaponSetMessage();            // 0x006AD5F0
-    void RegisterHandler_SwitchWeaponSetNowMessage();         // 0x006AD670
-    void RegisterHandler_UnequipItemMessage();                // 0x006BD420
     void ReleaseAreaSlot();                                   // 0x006A0D40
     void ReleaseMeleeRingClaim(int targetId);                 // 0x006A3610
     bool ReleasePortrait();                                   // 0x0069F470

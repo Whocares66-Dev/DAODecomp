@@ -73,15 +73,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage,
-                                                        &GameModeCutscene::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
-}
-
 // The names below are the caller's temporaries, built from the literals at the
 // call.
 static __forceinline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
@@ -130,7 +121,7 @@ bool GameModeCutscene::AcceptData(void *data)
 }
 
 // FUNCTION: 0x00691D60
-bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void *m)
+bool GameModeCutscene::HandleMessage(const SkipCutsceneMessage &m)
 {
     if (player != 0)
     {
@@ -338,25 +329,6 @@ void GameModeCutscene::Leave(int arg)
     }
 }
 
-// From
-// src/GameModes/0x00692720_GameModeCutscene_RegisterHandler_SkipCutsceneMessage.cpp
-// FUNCTION: 0x00692720
-void GameModeCutscene::RegisterHandler_SkipCutsceneMessage()
-{
-    Handler *h = new Handler();
-    if ((SkipCutsceneMessage::GetType::s_guard & 1) == 0)
-    {
-        SkipCutsceneMessage::GetType::s_guard = SkipCutsceneMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SkipCutsceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipCutsceneMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x006927B0
 SmartData::SmartObject *GameModeCutscene::Clone()
 {
@@ -496,10 +468,11 @@ void GameModeCutscene::Update(float dt)
 
 // From src/GameModes/0x00692D90_GameModeCutscene_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00692D90
+// FUNCTION: 0x00692720 MessageRegistry::RegisterHandler<GameModeCutscene,SkipCutsceneMessage,{GameModeCutscene::HandleMessage,0}>
+
 void GameModeCutscene::RegisterMessageHandlers()
 {
-    GameModeCutscene *self = (GameModeCutscene *)MessageRegistry::Get();
-    self->RegisterHandler_SkipCutsceneMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage>();
 }
 
 // FUNCTION: 0x00692DA0

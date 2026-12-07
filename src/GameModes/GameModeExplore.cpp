@@ -1270,7 +1270,7 @@ bool GameModeExplore::HandleMessage_SetQuickslotMessage(const ::SetQuickslotMess
     CCCreature *creature = g_clientExoApp->GetCreatureById(msg->creatureId);
     if (creature != 0)
     {
-        creature->HandleMessage_SetQuickslotMessage(msg);
+        creature->HandleMessage(*msg);
     }
     return true;
 }

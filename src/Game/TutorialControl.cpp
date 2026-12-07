@@ -51,15 +51,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, ConsumeTutorialMessage,
-                                                        &TutorialControl::HandleMessage>
-    TutorialHandler;
-
-template <> inline TutorialHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&TutorialControl::HandleMessage_ConsumeTutorialMessage);
-}
-
 // FUNCTION: 0x00692DF0
 void Messages::MessageReceiver::CallInitMessageReceiver()
 {
@@ -264,7 +255,7 @@ static __forceinline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsi
 // Consume queued tutorials, notifying observers and clearing the tutorial pause
 // when empty.
 // FUNCTION: 0x00693630
-bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage &message)
+bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
 {
     TutorialControl *self = this;
     SmartData::IAttribute *attr = &pendingList;
@@ -321,29 +312,12 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
     return (void *)0;
 }
 
-// FUNCTION: 0x006938D0
-void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
-{
-    TutorialHandler *handler = new TutorialHandler();
-    if ((ConsumeTutorialMessage::GetType::s_guard & 1) == 0)
-    {
-        ConsumeTutorialMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ConsumeTutorialMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ConsumeTutorialMessage::s_classInfo,
-                                                        handler);
-}
-
 // FUNCTION: 0x00693950
+// FUNCTION: 0x006938D0 MessageRegistry::RegisterHandler<TutorialControl,ConsumeTutorialMessage,{TutorialControl::HandleMessage,0}>
+
 void TutorialControl::RegisterMessageHandlers()
 {
-    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
-    self->RegisterHandler_ConsumeTutorialMessage();
+    MessageRegistry::Get()->RegisterHandler<TutorialControl, ConsumeTutorialMessage, &TutorialControl::HandleMessage>();
 }
 
 static __forceinline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)

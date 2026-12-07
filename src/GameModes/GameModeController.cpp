@@ -248,7 +248,7 @@ bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage
 }
 
 // FUNCTION: 0x006400C0
-bool GameModeCharGen::HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage &)
+bool GameModeCharGen::HandleMessage(const ::ExitToStartMenuMessage &)
 {
     g_clientExoApp->ReturnToStartMenu(0);
     return true;
@@ -499,7 +499,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Shut
 
 template <> inline Handler_0x00640550::MemberFunctionMessageHandler()
 {
-    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+    SetHandlerFn(
+        static_cast<bool (GameModeCharGen::*)(const ::ExitToStartMenuMessage &)>(&GameModeCharGen::HandleMessage));
 }
 
 // FUNCTION: 0x00640550
