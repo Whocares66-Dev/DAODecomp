@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "ResRef.h"
 #include "CExoGFF.h"
 #include "ECFileAccess/Aliases.h"
 #include "Math/Vector4f.h"
@@ -15,7 +16,7 @@ CExoGFF::~CExoGFF()
 
 // From src/Resources/0x00A388F0_CExoGFF_CExoGFF.cpp
 // FUNCTION: 0x00A388F0
-CExoGFF::CExoGFF(const CResRef *filename, unsigned short type)
+CExoGFF::CExoGFF(const ResRef *filename, unsigned short type)
     : CResGFF(type,
               ECFileAccess::Aliases::Get()->GetExtensionForType((int *)&(const int &)(int)type).ToUpperAscii().c_str(),
               filename)

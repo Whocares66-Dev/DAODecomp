@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "CCPlayer.h"
 #include "AIMaster.h"
 #include "CCArea.h"
@@ -246,7 +247,7 @@ CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFlo
 }
 
 // FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(const CResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
+unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
 {
     CExoGFF *reader = 0;
     unsigned int root;

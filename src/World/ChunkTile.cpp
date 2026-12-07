@@ -26,6 +26,7 @@
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -1517,7 +1518,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
         return false;
-    const CResRef *name = &resource;
+    const ResRef *name = &resource;
     Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;

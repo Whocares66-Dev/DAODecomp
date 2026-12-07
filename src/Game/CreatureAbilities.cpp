@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "CreatureAbilities.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
@@ -210,7 +211,7 @@ unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const CResRef *itemTemplate)
+void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
@@ -1161,7 +1162,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
 
 // FUNCTION: 0x0062D960
 AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                                      const CResRef *resRef)
+                                                      const ResRef *resRef)
 {
     AbilityInstance *result = 0;
     hint = GetAbilityType(abilityId, hint);

@@ -13,6 +13,7 @@
 #include <list>
 #include <hash_map>
 #include "ECBase/ECString.h"
+#include "ResRef.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
@@ -466,7 +467,7 @@ static __forceinline float TiltAbs(float v)
     return fabsf(v);
 }
 
-static __forceinline const CResRef *TemplateResourceAddress(const CResRef &resource)
+static __forceinline const ResRef *TemplateResourceAddress(const CResRef &resource)
 {
     return &resource;
 }
@@ -3384,7 +3385,7 @@ void CCCreature::ChooseAmbientIdle()
 
 // From src/Game/0x006A27B0_CCCreature_LoadTemplate.cpp
 // FUNCTION: 0x006A27B0
-int CCCreature::LoadTemplate(const CResRef *resref, bool flag, void *tag)
+int CCCreature::LoadTemplate(const ResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7eb);
     if (gff->loaded == 0)
@@ -3413,7 +3414,7 @@ int CCCreature::LoadTemplate(const CResRef *resref, bool flag, void *tag)
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(const CResRef *resref, void *fields, void *tag)
+int CCCreature::LoadTemplateAndFinish(const ResRef *resref, void *fields, void *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -4675,7 +4676,7 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void
                 if (gff->ReadFieldINT(&elem, "SetNumber", &success, -1) != 1)
                 {
                     slot = SlotOfInventorySlot((unsigned char)gff->GetStructType(&elem));
-                    CResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
+                    ResRef slotRes = gff->ReadFieldCResRef(&elem, "TemplateResRef", &success, CResRef(""));
                     if (success != 0)
                     {
                         if (item.CCItem::LoadTemplate(&slotRes, false, 0) && slot != 0xff)
@@ -7620,7 +7621,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
 {
     bool savedAllowed = modelBuildAllowed;
     modelBuildAllowed = false;
-    CResRef templateRes;
+    ResRef templateRes;
     int result = 0;
     loading = saveStruct->block != 0;
     int success;
@@ -7661,7 +7662,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             }
         }
     }
-    CResRef dialogRes = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, CResRef(""));
+    ResRef dialogRes = templateReader->ReadFieldCResRef(arg2, "DialogResRef", &success, CResRef(""));
     CResRef &dialog = dialogRes;
     if (success != 0)
     {
@@ -14337,7 +14338,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     combatantType = gff->ReadFieldINT(structHandle, "Combatant", &success, oldCombatant);
     if (gff->GetFieldType(structHandle, (unsigned int)"SoundSet", -1) == 0xb)
     {
-        CResRef ref = gff->ReadFieldCResRef(structHandle, "SoundSet", &success, CResRef(""));
+        ResRef ref = gff->ReadFieldCResRef(structHandle, "SoundSet", &success, CResRef(""));
         if (success != 0)
         {
             if (ref.IsNotEmpty())
@@ -14368,7 +14369,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     stealthRadius = gff->ReadFieldFLOAT(structHandle, "StealthRadius", &success, stealthRadius);
     LoadEquipItemList(gff, structHandle, true);
     int dialogSuccess = 0;
-    CResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, (const CResRef &)resRef);
+    ResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, (const CResRef &)resRef);
     if (dialogSuccess != 0)
     {
         ((CResRef &)resRef).CopyLowered((const CResRef &)dlgRes);
@@ -14898,7 +14899,7 @@ int CCCreature::LoadAppearance(int a, int b, int c, int d)
 }
 
 // From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline const CResRef *LoadItemsResourceAddress(const CResRef &resource)
+static __forceinline const ResRef *LoadItemsResourceAddress(const CResRef &resource)
 {
     return &resource;
 }

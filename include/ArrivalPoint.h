@@ -7,6 +7,7 @@
 #pragma push_macro("wstring")
 #undef wstring
 #include "CResRef.h"
+#include "ResRef.h"
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 // Loading records embed the 0xa0-byte arrival point at +0x30.
@@ -14,7 +15,7 @@
 class ArrivalPoint
 {
   public:
-    CResRef areaResRef;
+    ResRef areaResRef;
     ECBase::ECString areaTag; // assigned through ECString::operator= 0x004C2AB0
     ECBase::ECString waypointTag;
     int flags7C;

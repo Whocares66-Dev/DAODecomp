@@ -136,6 +136,7 @@ template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](con
 #include <string.h>
 #include <math.h>
 #include "CResRef.h"
+#include "ResRef.h"
 #include "SEffectsHolder.h"
 #include "VisualEffectParams.h"
 
@@ -1450,7 +1451,7 @@ Bits4 RoomMask::FromIndex(int index)
 
 // From src/Resources/0x0067A4C0_CResARE_CResARE.cpp
 // FUNCTION: 0x0067A4C0
-CResARE::CResARE(const CResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
+CResARE::CResARE(const ResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 {
     strncpy(fileTypeTag, "ARE ", 4);
 }
@@ -3872,7 +3873,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
 
-            CResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
+            ResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, CResRef(""));
             resource.ToString(&entry.resource);
             entry.resource.append(L".stg");
             entry.tag = gff->ReadFieldCExoString(&element, "Tag", &success, L"");
@@ -5105,7 +5106,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
 
 // FUNCTION: 0x006861F0
-CCObject *CCArea::CreateObjectFromTemplate(int type, const CResRef *templateRef, const Math::Vector4f *position)
+CCObject *CCArea::CreateObjectFromTemplate(int type, const ResRef *templateRef, const Math::Vector4f *position)
 {
     int ok;
     CCObject *r = 0;
@@ -5438,7 +5439,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 }
 
 // FUNCTION: 0x00687410
-bool CCArea::CreatePool(const CResRef *name, unsigned int size)
+bool CCArea::CreatePool(const ResRef *name, unsigned int size)
 {
     if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING && size != 0 && size <= 50)
     {
@@ -5518,7 +5519,7 @@ __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m
 }
 
 // FUNCTION: 0x00687830
-void *CCArea::CreateObject(int type, const CResRef *templateRef, const Math::Vector4f *position)
+void *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::Vector4f *position)
 {
     unsigned int i = 0;
     const Math::Vector4f *pos = position;

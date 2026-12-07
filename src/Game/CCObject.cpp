@@ -5,6 +5,7 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #define NOMINMAX
 #include "CCObject.h"
+#include "ResRef.h"
 #include "Math/MathEpsilon.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -3543,10 +3544,10 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     int activeValue = gff->ReadFieldINT(handle, "Active", &success, 0);
     if (success)
         active = activeValue != 0;
-    CResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
+    ResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
     if (success)
         temp.ToString(&wsA);
-    CResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
+    ResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
     if (success && event.GetLength())
     {
         ECBase::ECString s;

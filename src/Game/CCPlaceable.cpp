@@ -87,6 +87,7 @@ struct Command;
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "LocString.h"
 #include "ECBase/ECString.h"
@@ -663,7 +664,7 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(const CResRef *a, int b, int c)
+int CCPlaceable::InitFromTemplate(const ResRef *a, int b, int c)
 {
     if (LoadTemplate(a, false, (void *)c) != 0)
     {
@@ -857,7 +858,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 }
 
 // FUNCTION: 0x0074BFB0
-int CCPlaceable::LoadTemplate(const CResRef *resref, bool flag, void *tag)
+int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
     if (gff->loaded == 0)
@@ -2078,7 +2079,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
                                                unsigned int param4, int param5)
 {
     int success;
-    CResRef templateRef;
+    ResRef templateRef;
     unsigned int result = 0;
     if (gff)
     {

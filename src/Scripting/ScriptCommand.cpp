@@ -94,6 +94,7 @@ void *ECBase::ECDynArray<
 #include "GameModeDialogData.h"
 #include "CCParty.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Math/Vector4f.h"
 #include "Console/Console.h"
 #include "GameModeController.h"
@@ -1300,9 +1301,9 @@ __forceinline ScriptVariableTable *TableAt(int base, int offset)
     return (ScriptVariableTable *)(base + offset);
 }
 
-static __forceinline CResRef CopyResRef(const void *p)
+static __forceinline ResRef CopyResRef(const void *p)
 {
-    return *static_cast<const CResRef *>(p);
+    return *static_cast<const ResRef *>(p);
 }
 
 void __cdecl SetFacing(CCObject *object, Vector3 *facing);
@@ -7307,7 +7308,7 @@ int ScriptCommand::CREATEPOOL(int, int)
     if (area != 0)
     {
         new (locals.name, CResRefPlace()) CResRef(locals.s);
-        created = area->CreatePool((const CResRef *)locals.name, size);
+        created = area->CreatePool((const ResRef *)locals.name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return Scripting::VMError::StackOverflow;
@@ -15569,7 +15570,7 @@ int ScriptCommand::SETQUICKSLOT(int, int argc)
     CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0)
     {
-        CResRef r;
+        ResRef r;
         GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *&r);
     }
     return 0;
@@ -16950,7 +16951,7 @@ struct LocalRes
     {
         int w[16];
         char tail;
-    } ref; // Unconstructed CResRef representation.
+    } ref; // Unconstructed ResRef representation.
 };
 
 #pragma pack(pop)

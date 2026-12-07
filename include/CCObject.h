@@ -11,6 +11,7 @@
 #include "TlkString.h"
 #include "Quaternion.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "ScriptVariableTable.h"
 #include "Core/ListQueue.h"
 #include "dao_x87.h"
@@ -455,7 +456,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     float interactionRadius; // +0x3CC
     int animPlayFlag;
     int commandResult; // +0x3D4: constructed 0x80000000
-    CResRef resRef;     // +0x3D8 (0x41 bytes)
+    ResRef resRef;     // +0x3D8 (0x41 bytes)
     unsigned char unk419;
     unsigned char unk41A;
     unsigned char unk41B;

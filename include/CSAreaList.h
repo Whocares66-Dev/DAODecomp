@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CResRef.h"
+#include "ResRef.h"
 // Resources.h's own declarations stay out: CResLST.h needs only its Resources
 // member.
 #pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
@@ -18,7 +19,7 @@ class CCArea;
 class CSAreaList : public CResLST
 {
   public:
-    CSAreaList(CResRef name);
+    CSAreaList(ResRef name);
     virtual ~CSAreaList(); // vtable slot 0
     __forceinline void *GetLoadedData() const
     {
@@ -29,7 +30,7 @@ class CSAreaList : public CResLST
     struct Entry
     {
         unsigned id;
-        CResRef ref;
+        ResRef ref;
         __forceinline Entry() : id(-1)
         {
         }
@@ -53,7 +54,7 @@ class CSAreaList : public CResLST
     void PrepareSaveStructs();
     int CollectPRCScripts();
     int ReadAreas(void *);
-    __forceinline CResRef GetResRef() const
+    __forceinline ResRef GetResRef() const
     {
         return ref68;
     }

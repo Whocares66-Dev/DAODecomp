@@ -24,26 +24,15 @@ class CResRef
     // terminates), so it is written through a const object
     mutable char cstring[0x20];
     mutable unsigned char terminator;
-    // +0x21; f is the same storage as the C-string accessor GetBuffer returns
-    char name[0x20];
+    // +0x21; f is the C-string view ResRef::GetBuffer returns
+    union {
+        char name[0x20];
+        char f[1];
+    };
 
-    // 0x00A29E50: zeroes the name (+0x21..+0x40); IRoomLayout::name is
-    // constructed by it
-    CResRef();
-    CResRef(const char *name, unsigned char length)
+    CResRef()
     {
-        Set(name, length);
     }
-    // 0x00A29E70 (the same class: the 0x00A29E50..0x00A2A3D0 members are
-    // contiguous): copies up to `length` characters of name, clearing the rest
-    CResRef *Set(const char *name, unsigned char length);
-    // 0x00A29EE0: assigns the NUL-terminated name to the string
-    void ToString(ECBase::ECString *outString) const;
-    // 0x00A29F30
-    char *GetBuffer();
-    // 0x00A29F40: moves the name to the front of the object, terminates it
-    // there and returns the object as a C string
-    char *ToCString() const;
     __forceinline CResRef(const char *s)
     {
         FromCString((char *)s);

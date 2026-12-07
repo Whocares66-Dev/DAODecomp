@@ -13,6 +13,7 @@
 #include "Resources.h"
 #include "ScriptVariableTable.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "ArrivalPoint.h"
 #include "LocString.h"
 #include "Gff4/ListReader.h"
@@ -62,7 +63,7 @@ class CCModule : public CGameObject, public CResIFO
     virtual int AsModule();
     virtual void GetDebugString(void *outString);
     // matched methods not in the vtable listing above (exact signatures)
-    void CreateAreaList(const CResRef *name);                               // 0x005FE170
+    void CreateAreaList(const ResRef *name);                               // 0x005FE170
     CCArea *CurrentArea();                                           // 0x005FE470
     void DropAreaList();                                             // 0x005FE140
     void EventHandler(int type, int a2, void **p, int a4, int a5);   // 0x005FF850
@@ -133,7 +134,7 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECString tag;                       // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames; // +0x268
     ECBase::ECDynArray<ECBase::ECString> unk278;                // +0x278
-    CResRef startMovie;                                          // +0x288
+    ResRef startMovie;                                          // +0x288
     unsigned char pad2C9[3];
     CSAreaList *areaList;                            // +0x2CC
     WStringMap<int> areaMap;                         // +0x2D0

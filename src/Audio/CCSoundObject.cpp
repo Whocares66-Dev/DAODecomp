@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "Math/MathEpsilon.h"
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "SoundEventInstance.h"
@@ -299,7 +300,7 @@ CCSoundObject::~CCSoundObject()
 // FUNCTION: 0x007C2880
 int CCSoundObject::LoadFromAreaStruct(void *gff, void *gffStruct)
 {
-    CResRef res;
+    ResRef res;
     int r = ReadFields((CResGFF *)gff, (unsigned int *)gffStruct, 2);
     int b = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);

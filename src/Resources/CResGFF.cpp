@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "ResRef.h"
 #include "dao_vc8_intrin.h"
 #include "CResGFF.h"
 #include "IdMap.h"
@@ -824,7 +825,7 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
 }
 
 // FUNCTION: 0x00A37130
-CResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
+ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
 {
     unsigned int *structRef = static_cast<unsigned int *>(structRef_);
     if (structRef == 0 || label == 0)
@@ -860,7 +861,7 @@ CResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, c
         }
         _ReadWriteBarrier();
         *success = 1;
-        return CResRef((const char *)(p + 1), data.length);
+        return ResRef((const char *)(p + 1), data.length);
     }
 copy:
     return defaultValue;
@@ -1273,7 +1274,7 @@ extern const unsigned int DAT_00AF046C;
 const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
-CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const CResRef *name)
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const ResRef *name)
 {
     int zero = 0;
     if (EngineServices::Get() != 0)

@@ -1,4 +1,5 @@
 #pragma once
+class ResRef;
 // CCTrigger: the area trigger, 0x510 bytes (CCTrigger::Create 0x0067A690: push
 // 0x510 before operator new), on CCObject. RTTI CCTrigger (typeinfo
 // 0x00C0F520), vftable 0x00B1FEF4 (123 slots: CCObject's 112, then CCTrigger's
@@ -39,7 +40,7 @@ class CCTrigger : public CCObject
     // CCTrigger's own slots
     virtual int Load(void *gff, void *gffStruct,
                      int mode); // slot 112, 0x0079A1D0
-    virtual int LoadTemplate(const CResRef *templateStruct, bool flag,
+    virtual int LoadTemplate(const ResRef *templateStruct, bool flag,
                              int unused); // slot 113, 0x00799C80
     virtual int GetDataClass();           // slot 114, 0x0079AF20
     virtual CCTrigger *AsTrigger()        // CGameObject slot 10: Stub::ReturnThis 0x0079AF30

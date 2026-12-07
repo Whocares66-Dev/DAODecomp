@@ -26,6 +26,7 @@
 #include "CClientExoApp.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Inventory.h"
 #include "ItemLocation.h"
 #include "ItemPossessor.h"
@@ -315,7 +316,7 @@ void SellItemMessage::Read(Messages::DataStream *input)
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(const CResRef *resref, bool skipItems, int unused)
+int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)
@@ -429,7 +430,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     else
     {
         CResRef defaultRef("");
-        CResRef templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &result, defaultRef);
+        ResRef templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &result, defaultRef);
         if (result != 0)
         {
             result = LoadTemplate(&templateRef, false, 0);

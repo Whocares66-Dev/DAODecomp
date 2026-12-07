@@ -19,6 +19,7 @@ bool IsLogSuppressed();
 #include "CCModule.h"
 #include "CCObject.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/FlatFile.h"
 #include "CCParty.h"
@@ -2327,7 +2328,7 @@ void GameModeLoading::AreaLoadSteps()
         }
         if (EclipseGame::Get())
         {
-            CResRef r = a->GetResRef();
+            ResRef r = a->GetResRef();
             ECBase::ECString name(r.ToCString());
             ECBase::ECString left = name.Left(15);
             ECBase::ECString right = name.CheckedSubstring(15u, ~0u);

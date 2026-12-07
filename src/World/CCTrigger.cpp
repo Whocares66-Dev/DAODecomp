@@ -29,6 +29,7 @@
 #include "ObjectTimer.h"
 #include "Clock.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
@@ -555,7 +556,7 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
 }
 
 // FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(const CResRef *templateStruct, bool flag, int unused)
+int CCTrigger::LoadTemplate(const ResRef *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
@@ -697,7 +698,7 @@ int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
 int CCTrigger::Load(void *gff, void *gffStruct, int mode)
 {
     unsigned int *structHandle = (unsigned int *)gffStruct;
-    CResRef templateRef;
+    ResRef templateRef;
     int result = 0;
     this->vf68();
     if (*(int *)mode != 0)

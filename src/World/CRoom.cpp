@@ -27,6 +27,7 @@
 #include "Multithreading/ThreadManager.h"
 #include <hash_map>
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/StructReader.h"
@@ -838,7 +839,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    const CResRef *fileName = &filename;
+    const ResRef *fileName = &filename;
     Gff4::ListReader placements;
     Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
     if (!res.resource)

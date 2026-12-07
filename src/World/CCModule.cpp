@@ -25,6 +25,7 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "AIMaster.h"
 #include "SharedCharacterStage.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "CScriptEvent.h"
 #include "CVirtualMachine.h"
@@ -265,7 +266,7 @@ void CCModule::DropAreaList()
 
 // From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
-void CCModule::CreateAreaList(const CResRef *name)
+void CCModule::CreateAreaList(const ResRef *name)
 {
     if (areaList == 0)
     {
@@ -304,7 +305,7 @@ void CCModule::GetDebugString(void *out)
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
-CResIFO::CResIFO(const CResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
+CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char *)this + 0x58, "IFO ", 4);
 }
@@ -442,7 +443,7 @@ static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
     return reinterpret_cast<EventListener *>(entry);
 }
 
-static __forceinline CResRef *AsCResRef(CResRef &resRef)
+static __forceinline CResRef *AsCResRef(ResRef &resRef)
 {
     return &resRef;
 }
@@ -1099,7 +1100,7 @@ int CCModule::LoadModuleIFO()
         char label[16];
     } list;
     ECBase::ECString unused;
-    CResRef ref;
+    ResRef ref;
     ECBase::ECString unused2;
 
     GetRootStruct(&root);
@@ -1119,7 +1120,7 @@ int CCModule::LoadModuleIFO()
     tag = modTag.ToIdentifier();
     AsCResRef(arrival.areaResRef)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
-    CResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
+    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
     entryArea.ToString(&arrival.areaTag);
 
     arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
@@ -1151,9 +1152,9 @@ int CCModule::LoadModuleIFO()
     }
 
     variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
-    CResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
+    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
-    CResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
+    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
     entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
@@ -1860,7 +1861,7 @@ static __forceinline unsigned int CountModuleEvents(const std::set<int> &events,
 int CCModule::Load()
 {
     ECBase::ECString resourceName;
-    CResRef resourceRef;
+    ResRef resourceRef;
     ECBase::ECString formattedName;
 
     levelLoaded = 0;

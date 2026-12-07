@@ -3,6 +3,7 @@
 
 #include <limits>
 #include "Math/MathEpsilon.h"
+#include "ResRef.h"
 #include "Math/MathPi.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -590,7 +591,7 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    CResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
+    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
     if (success == 0)
     {
         res1
@@ -1146,7 +1147,7 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(const CResRef *resref, bool flag, void *tagInfo)
+int CCItem::LoadTemplate(const ResRef *resref, bool flag, void *tagInfo)
 {
     ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
     if (tag != 0 && tag->size() != 0)
@@ -1805,7 +1806,7 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(const CResRef *resref, void *tagStruct)
+CCItem *CCItem::CreateFromTemplate(const ResRef *resref, void *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
@@ -2295,7 +2296,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(const CResRef *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(const ResRef *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {
