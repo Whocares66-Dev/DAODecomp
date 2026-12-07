@@ -116,7 +116,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
 }
 
 template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
     Cursor *cursor)
 {
     if (cursor->second)
@@ -158,7 +158,7 @@ template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynAr
 // 0x006CB5D0 (86 bytes): copies SaveEntry fields without the alignment padding at +0x24/+0x4C,
 // keeping the random-access _Copy_opt wrapper (0x006CB980, 88 bytes) from inlining it.
 template <>
-inline __declspec(noinline) SaveLoadProxy::SaveEntry
+inline SaveLoadProxy::SaveEntry
     *__cdecl std::_Copy_opt<SaveLoadProxy::SaveEntry *, SaveLoadProxy::SaveEntry *, std::forward_iterator_tag>(
         SaveLoadProxy::SaveEntry *_First, SaveLoadProxy::SaveEntry *_Last, SaveLoadProxy::SaveEntry *_Dest,
         std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag)
@@ -265,7 +265,7 @@ SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
 
 // From src/Save/0x006CB690_SaveLoadProxy_StaticClassInfo.cpp
 // FUNCTION: 0x006CB690
-inline __declspec(noinline) Messages::ClassInfo *SaveLoadProxy::StaticClassInfo()
+inline Messages::ClassInfo *SaveLoadProxy::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
