@@ -57,7 +57,6 @@ unsigned int g_streamingThreadId = 0xffffffff;
 
 Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
-extern const double g_aspectRatioSixteenByNine = 1.7777778f;
 
 GUI::ScaleformManager *g_scaleformManager;
 
@@ -561,7 +560,7 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
             unsigned w = field50;
             float h = (float)height;
             float r = (float)w / h;
-            if (r > g_aspectRatioSixteenByNine)
+            if (r > (double)1.7777778f)
             {
                 pillarboxOn = 1;
                 int width = (int)(h * 16.0 / 9.0);

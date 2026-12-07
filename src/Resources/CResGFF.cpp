@@ -1269,6 +1269,7 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
 extern const unsigned int DAT_00AF046C;
 
 // 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
+const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
 CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRef *name)
