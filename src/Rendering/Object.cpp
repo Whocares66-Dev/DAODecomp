@@ -3897,9 +3897,9 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
 
 // From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
-void GraphicsStructures::Object::SetRoom(char *newRoom)
+void GraphicsStructures::Object::SetRoom(void *newRoom)
 {
-    char *r = newRoom;
+    void *r = newRoom;
     if (r != room)
     {
         GraphicsStructures::ObjectNode *node = rootNode;

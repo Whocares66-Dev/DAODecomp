@@ -168,7 +168,7 @@ bool AnimBase::SetAnimationTimeById(int animId, float time)
     bool found = false;
     if (animId == 0)
         return false;
-    void *clip = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *clip = GdaTables::GetAnimName(animId, &found);
     bool result = found;
     if (result)
         result = SetAnimationTime(clip, time, 0, 0);
@@ -1511,7 +1511,7 @@ bool AnimBase::SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *tr
 
 // From src/Animation/0x00A5F100_AnimBase_SetAnimationTime.cpp
 // FUNCTION: 0x00A5F100
-bool AnimBase::SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int flag)
+bool AnimBase::SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, int flag)
 {
     bool result = false;
     Graphics::IBaseObject *src = modelLods->currentModel;
@@ -1524,7 +1524,7 @@ bool AnimBase::SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int
             ECBase::ECString *tr = tree;
             if (tr == 0 || !treeNames.Contains(*tr))
             {
-                tr = FindTreeNameForClip(static_cast<ECBase::ECString *>(clip));
+                tr = FindTreeNameForClip(clip);
             }
             if (tr != 0)
             {

@@ -184,7 +184,7 @@ class AnimBase
     virtual bool ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, float a, float b);
     virtual bool StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips);
     virtual bool SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *treeName);
-    virtual bool SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int flag);
+    virtual bool SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, int flag);
     virtual void ForwardAnimatable30(Math::Vector4f * arg);
     virtual void SetModelVisibleFlag();
     virtual bool SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, ECBase::ECString *treeName);
