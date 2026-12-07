@@ -995,11 +995,11 @@ ChunkTile::~ChunkTile()
 }
 
 // FUNCTION: 0x005CD920
-void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *outVector)
+void ChunkTile::CollectModels(void *outVector)
 {
     if (!(distSq / radiusSq > 2500.0))
     {
-        ECBase::ECDynArray<Graphics::IBaseObject *> *out = outVector;
+        ECBase::ECDynArray<Graphics::IBaseObject *> *out = (ECBase::ECDynArray<Graphics::IBaseObject *> *)outVector;
         Graphics::IBaseObject **p = detail;
         int i = 2;
         do

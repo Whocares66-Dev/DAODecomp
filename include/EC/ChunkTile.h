@@ -100,7 +100,7 @@ class ChunkTile
     void ChooseDetail(void *, void *);
     void Update(float, void *, void *);
     ~ChunkTile();
-    void CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *);
+    void CollectModels(void *);
     ChunkTile(EC::CExteriorChunk *);
 };
 } // namespace EC
