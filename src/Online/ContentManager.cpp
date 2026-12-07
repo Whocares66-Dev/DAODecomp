@@ -194,11 +194,6 @@ template <> inline unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
     return size();
 }
 
-template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
-{
-    return &this->value;
-}
-
 template <>
 std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
     const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,

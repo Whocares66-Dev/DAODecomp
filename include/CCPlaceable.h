@@ -160,8 +160,6 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void HandleEmptiedContainer();                                       // 0x0074E710
     void UpdateDoorCollision(bool param_1);                              // 0x0074E850
     bool HandleMessage(const ::InventoryClosedMessage &message);         // 0x0074E8D0
-    void RegisterHandler_DisplayFloatyMessage();                         // 0x0074E990
-    void RegisterHandler_InventoryClosedMessage();                       // 0x0074EA10
     void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
                                       unsigned int param_4,
@@ -175,7 +173,6 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                             bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
-    void RegisterHandler_AcquireItemMessage();               // 0x0074FDB0
     bool LoadWalkPatches(CResGFF *gff, void *ref);           // 0x007500E0
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0

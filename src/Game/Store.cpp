@@ -171,25 +171,6 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
 
 } // namespace
 
-typedef Messages::Private::MemberFunctionMessageHandler<Store, BuyItemMessage, &Store::HandleMessage> BuyItemHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<Store, SellItemMessage, &Store::HandleMessage> SellItemHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<Store, OpenStoreMessage, &Store::HandleMessage>
-    OpenStoreHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage, &Store::HandleMessage>
-    CloseStoreHandler;
-
-
-
-template <> inline OpenStoreHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_OpenStoreMessage);
-}
-
-
-
 __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {
     unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
@@ -468,32 +449,12 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
 }
 
 // FUNCTION: 0x007EB9D0
-bool Store::HandleMessage_OpenStoreMessage(const ::OpenStoreMessage &message)
+bool Store::HandleMessage(const ::OpenStoreMessage &message)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"Store", this);
     Messages::Send(&SetFullScreenGUIMessage(L"Store"),
                    reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
     return true;
-}
-
-// FUNCTION: 0x007EBAE0
-void Store::RegisterHandler_OpenStoreMessage()
-{
-    OpenStoreHandler *h = (OpenStoreHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->OpenStoreHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
-    {
-        OpenStoreMessage::GetType::s_guard |= 1;
-        OpenStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &OpenStoreMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007EBB40
@@ -761,7 +722,7 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
 }
 
 // FUNCTION: 0x007EC740
-bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
+bool Store::HandleMessage(const ::SellItemMessage &message)
 {
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     union {
@@ -796,7 +757,7 @@ bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
 }
 
 // FUNCTION: 0x007EC8B0
-bool Store::HandleMessage_CloseStoreMessage(const CloseStoreMessage &)
+bool Store::HandleMessage(const CloseStoreMessage &)
 {
     ECBase::ECDynArray<CCItem *> bought(0), sold(0);
     int total;
@@ -917,56 +878,6 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
     return false;
 }
 
-template <> inline SellItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_SellItemMessage);
-}
-
-// FUNCTION: 0x007ED210
-void Store::RegisterHandler_SellItemMessage()
-{
-    SellItemHandler *h = (SellItemHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->SellItemHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SellItemMessage::GetType::s_guard & 1) == 0)
-    {
-        SellItemMessage::GetType::s_guard |= 1;
-        SellItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SellItemMessage::s_classInfo, h);
-}
-
-template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_CloseStoreMessage);
-}
-
-// FUNCTION: 0x007ED270
-void Store::RegisterHandler_CloseStoreMessage()
-{
-    CloseStoreHandler *h = (CloseStoreHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->CloseStoreHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((CloseStoreMessage::GetType::s_guard & 1) == 0)
-    {
-        CloseStoreMessage::GetType::s_guard |= 1;
-        CloseStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CloseStoreMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007ED2D0
 Store *Store::Clone()
 {
@@ -974,7 +885,7 @@ Store *Store::Clone()
 }
 
 // FUNCTION: 0x007ED340
-bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
+bool Store::HandleMessage(const ::BuyItemMessage &message)
 {
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     CCItem *item = g_clientExoApp->GetItemById(message.itemId);
@@ -1035,44 +946,23 @@ bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
 
 // FUNCTION: 0x007ED6B0 MessageFactoryRegistry::RegisterText<CloseStoreMessage>
 
-template <> inline BuyItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Store::HandleMessage_BuyItemMessage);
-}
-
-// FUNCTION: 0x007ED770
-void Store::RegisterHandler_BuyItemMessage()
-{
-    BuyItemHandler *h = (BuyItemHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->BuyItemHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((BuyItemMessage::GetType::s_guard & 1) == 0)
-    {
-        BuyItemMessage::GetType::s_guard |= 1;
-        BuyItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &BuyItemMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007ED7D0 Store::Clone
 
 // FUNCTION: 0x007ED7E0
+// FUNCTION: 0x007EBAE0 MessageRegistry::RegisterHandler<Store,OpenStoreMessage,{Store::HandleMessage,0}>
+
+// FUNCTION: 0x007ED210 MessageRegistry::RegisterHandler<Store,SellItemMessage,{Store::HandleMessage,0}>
+
+// FUNCTION: 0x007ED270 MessageRegistry::RegisterHandler<Store,CloseStoreMessage,{Store::HandleMessage,0}>
+
+// FUNCTION: 0x007ED770 MessageRegistry::RegisterHandler<Store,BuyItemMessage,{Store::HandleMessage,0}>
+
 void Store::RegisterMessageHandlers()
 {
-    Store *self = (Store *)MessageRegistry::Get();
-    self->RegisterHandler_BuyItemMessage();
-    self = (Store *)MessageRegistry::Get();
-    self->RegisterHandler_SellItemMessage();
-    self = (Store *)MessageRegistry::Get();
-    self->RegisterHandler_OpenStoreMessage();
-    self = (Store *)MessageRegistry::Get();
-    self->RegisterHandler_CloseStoreMessage();
+    MessageRegistry::Get()->RegisterHandler<Store, BuyItemMessage, &Store::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Store, SellItemMessage, &Store::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Store, OpenStoreMessage, &Store::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Store, CloseStoreMessage, &Store::HandleMessage>();
 }
 
 // FUNCTION: 0x007ED810

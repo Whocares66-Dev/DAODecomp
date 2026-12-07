@@ -96,7 +96,7 @@ void GameModeCharGen::SetFinished()
 }
 
 // FUNCTION: 0x007192A0
-bool GameModeCharGen::HandleMessage_CharGenGoBackMessage(void *message)
+bool GameModeCharGen::HandleMessage(const CharGenGoBackMessage &message)
 {
     GuiMovie *movie = g_scaleformManager->FindMovie(HandleMessage_CharGenGoBackMessage::s_charGenScreenName);
     if (movie != 0)
@@ -147,9 +147,9 @@ void GameModeCharGen::Update(float dt)
 }
 
 // FUNCTION: 0x00719450
-bool GameModeCharGen::HandleMessage_FindAbilityChainsMessage(void *message)
+bool GameModeCharGen::HandleMessage(const FindAbilityChainsMessage &message)
 {
-    const FindAbilityChainsMessage *request = static_cast<const FindAbilityChainsMessage *>(message);
+    const FindAbilityChainsMessage *request = &message;
     CCCreature *creature = g_clientExoApp->GetCreatureById(request->creatureId);
     if (creature != 0)
     {
@@ -235,93 +235,19 @@ void GameModeCharGen::Leave(int arg)
     GUI::GUIPaperdoll::Shutdown();
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage,
-                                                        &GameModeCharGen::HandleMessage>
-    CharGenFindAbilityChainsHandler;
-
-template <> inline CharGenFindAbilityChainsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
-}
-
-// FUNCTION: 0x00719760
-void GameModeCharGen::RegisterHandler_FindAbilityChainsMessage()
-{
-    CharGenFindAbilityChainsHandler *h = new CharGenFindAbilityChainsHandler();
-    if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0)
-    {
-        FindAbilityChainsMessage::GetType::s_guard = FindAbilityChainsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &FindAbilityChainsMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage,
-                                                        &GameModeCharGen::HandleMessage>
-    ExitToStartMenuHandler;
-
-template <> inline ExitToStartMenuHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
-}
-
-// FUNCTION: 0x007197F0
-void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
-{
-    ExitToStartMenuHandler *h = new ExitToStartMenuHandler();
-    if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0)
-    {
-        ExitToStartMenuMessage::GetType::s_guard = ExitToStartMenuMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ExitToStartMenuMessage::s_classInfo, h);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGenGoBackMessage,
-                                                        &GameModeCharGen::HandleMessage>
-    CharGenGoBackHandler;
-
-template <> inline CharGenGoBackHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
-}
-
-// FUNCTION: 0x00719880
-void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
-{
-    CharGenGoBackHandler *h = new CharGenGoBackHandler();
-    if ((CharGenGoBackMessage::GetType::s_guard & 1) == 0)
-    {
-        CharGenGoBackMessage::GetType::s_guard = CharGenGoBackMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CharGenGoBackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CharGenGoBackMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00719910
+// FUNCTION: 0x00719760 MessageRegistry::RegisterHandler<GameModeCharGen,FindAbilityChainsMessage,{GameModeCharGen::HandleMessage,0}>
+
+// FUNCTION: 0x007197F0 MessageRegistry::RegisterHandler<GameModeCharGen,ExitToStartMenuMessage,{GameModeCharGen::HandleMessage,0}>
+
+// FUNCTION: 0x00719880 MessageRegistry::RegisterHandler<GameModeCharGen,CharGenGoBackMessage,{GameModeCharGen::HandleMessage,0}>
+
 void GameModeCharGen::RegisterMessageHandlers()
 {
-    GameModeCharGen *self = (GameModeCharGen *)MessageRegistry::Get();
-    self->RegisterHandler_FindAbilityChainsMessage();
-    self = (GameModeCharGen *)MessageRegistry::Get();
-    self->RegisterHandler_ExitToStartMenuMessage();
-    self = (GameModeCharGen *)MessageRegistry::Get();
-    self->RegisterHandler_CharGenGoBackMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeCharGen, FindAbilityChainsMessage, &GameModeCharGen::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeCharGen, ExitToStartMenuMessage, &GameModeCharGen::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeCharGen, CharGenGoBackMessage, &GameModeCharGen::HandleMessage>();
 }
 
 // FUNCTION: 0x00719940

@@ -73,19 +73,6 @@ __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned i
     t.AddField(id, Gff4::FieldType(v));
 }
 
-namespace
-{
-struct ScopedCommand
-{
-    Command command;
-    ~ScopedCommand()
-    {
-        command.FreeData();
-    }
-};
-
-} // namespace
-
 template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
@@ -331,7 +318,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
         Command *command = static_cast<Command *>(record->value);
         if (command != 0)
         {
-            command->FreeData();
+            command->~Command();
             ECMemory::Free(command);
             return;
         }
@@ -1054,8 +1041,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
 
     CScriptLocation location;
     CScriptEvent event;
-    ScopedCommand savedCommand;
-    Command &command = savedCommand.command;
+    Command command;
     ECBase::ECString name;
     struct
     {
@@ -1289,7 +1275,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
         {
             CScriptLocation loc;
             CScriptEvent ev;
-            ScopedCommand cmd;
+            Command cmd;
             ECBase::ECString name;
             ECBase::ECString strVal;
             unsigned int count = list.first ? *list.first : 0;
@@ -1366,7 +1352,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
         {
             CScriptLocation loc;
             CScriptEvent ev;
-            ScopedCommand cmd;
+            Command cmd;
             ECBase::ECString name;
             ECBase::ECString value;
             unsigned int count = fieldList.GetListCount();
@@ -1635,7 +1621,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
     {
         CScriptLocation location;
         CScriptEvent event;
-        ScopedCommand command;
+        Command command;
         ECBase::ECString name;
         ECBase::ECString value;
         unsigned int count = list.GetListCount();

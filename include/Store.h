@@ -61,16 +61,8 @@ class Store : public CCObject, public ItemPossessor
     bool BuyItem(CCCreature *creature, CCItem *item, int count); // 0x007ECF00
     int GetBuyPrice(CCItem *item, int count);                    // 0x007EB770
     int GetSellPrice(CCItem *item, int count);                   // 0x007EB6F0
-    bool HandleMessage_BuyItemMessage(const ::BuyItemMessage &message);       // 0x007ED340
-    bool HandleMessage_OpenStoreMessage(const ::OpenStoreMessage &message);   // 0x007EB9D0
-    bool HandleMessage_SellItemMessage(const ::SellItemMessage &message);     // 0x007EC740
-    bool HandleMessage_CloseStoreMessage(const ::CloseStoreMessage &message); // 0x007EC8B0
     unsigned int LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
                                     Gff4::BlockRef *blockRef);    // 0x007EB7F0
-    void RegisterHandler_BuyItemMessage();                        // 0x007ED770
-    void RegisterHandler_CloseStoreMessage();                     // 0x007ED270
-    void RegisterHandler_OpenStoreMessage();                      // 0x007EBAE0
-    void RegisterHandler_SellItemMessage();                       // 0x007ED210
     bool SellItem(CCCreature *creature, CCItem *item, int count); // 0x007EC2C0
     Store(const Store &source);                                   // 0x007EC4F0
     Store();                                                      // 0x007ED830

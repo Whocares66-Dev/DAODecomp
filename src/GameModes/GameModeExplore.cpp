@@ -510,7 +510,7 @@ void SelectPartyMemberIndexMessage::Read(void *stream)
 }
 
 // FUNCTION: 0x0070AAD0
-bool GameModeExplore::HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloatiesMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::ShowAllFloatiesMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
@@ -519,7 +519,7 @@ bool GameModeExplore::HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloati
 }
 
 // FUNCTION: 0x0070AAE0
-bool GameModeExplore::HandleMessage_HideAllFloatiesMessage(const ::HideAllFloatiesMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::HideAllFloatiesMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
@@ -528,8 +528,7 @@ bool GameModeExplore::HandleMessage_HideAllFloatiesMessage(const ::HideAllFloati
 }
 
 // FUNCTION: 0x0070AAF0
-bool GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage(
-    const ::PreMoveCharacterToLocationMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::PreMoveCharacterToLocationMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     return s_movePressed = true;
@@ -1122,7 +1121,7 @@ int GameModeExplore::AttackTarget(CCCreature *creature)
 }
 
 // FUNCTION: 0x0070B9B0
-bool GameModeExplore::HandleMessage_FocusCameraOnObject(const ::FocusCameraOnObject &messageRef)
+bool GameModeExplore::HandleMessage(const ::FocusCameraOnObject &messageRef)
 {
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0 && gmc->cameraController != 0)
@@ -1133,12 +1132,65 @@ bool GameModeExplore::HandleMessage_FocusCameraOnObject(const ::FocusCameraOnObj
 }
 
 // FUNCTION: 0x0070B9E0
-bool GameModeExplore::ForwardMessageToParty(void *message)
+bool GameModeExplore::HandleMessage(const SelectNextCharacterMessage &message)
 {
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(const_cast<SelectNextCharacterMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+    }
+    return true;
+}
+
+bool GameModeExplore::HandleMessage(const SelectPreviousCharacterMessage &message)
+{
+    if (g_clientExoApp->GetParty())
+    {
+        CCParty *p = g_clientExoApp->GetParty();
+        Messages::Send(const_cast<SelectPreviousCharacterMessage *>(&message),
+                       static_cast<Messages::MessageReceiver *>(p));
+    }
+    return true;
+}
+
+bool GameModeExplore::HandleMessage(const ToggleRunWalkMessage &message)
+{
+    if (g_clientExoApp->GetParty())
+    {
+        CCParty *p = g_clientExoApp->GetParty();
+        Messages::Send(const_cast<ToggleRunWalkMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+    }
+    return true;
+}
+
+bool GameModeExplore::HandleMessage(const SelectPartyMemberIndexMessage &message)
+{
+    if (g_clientExoApp->GetParty())
+    {
+        CCParty *p = g_clientExoApp->GetParty();
+        Messages::Send(const_cast<SelectPartyMemberIndexMessage *>(&message),
+                       static_cast<Messages::MessageReceiver *>(p));
+    }
+    return true;
+}
+
+bool GameModeExplore::HandleMessage(const ToggleFullPartySelectMessage &message)
+{
+    if (g_clientExoApp->GetParty())
+    {
+        CCParty *p = g_clientExoApp->GetParty();
+        Messages::Send(const_cast<ToggleFullPartySelectMessage *>(&message),
+                       static_cast<Messages::MessageReceiver *>(p));
+    }
+    return true;
+}
+
+bool GameModeExplore::HandleMessage(const ToggleHoldPartyMessage &message)
+{
+    if (g_clientExoApp->GetParty())
+    {
+        CCParty *p = g_clientExoApp->GetParty();
+        Messages::Send(const_cast<ToggleHoldPartyMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
     }
     return true;
 }
@@ -1191,7 +1243,7 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 }
 
 // FUNCTION: 0x0070BC60
-bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseObjectMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
 {
     static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
         ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
@@ -1214,7 +1266,7 @@ void *SelectPartyMemberIndexMessage::GetName()
 }
 
 // FUNCTION: 0x0070BD70
-bool GameModeExplore::HandleMessage_CameraZoomInMessage(const ::CameraZoomInMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::CameraZoomInMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomIn();
@@ -1222,7 +1274,7 @@ bool GameModeExplore::HandleMessage_CameraZoomInMessage(const ::CameraZoomInMess
 }
 
 // FUNCTION: 0x0070BD90
-bool GameModeExplore::HandleMessage_CameraZoomOutMessage(const ::CameraZoomOutMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::CameraZoomOutMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomOut();
@@ -1253,13 +1305,13 @@ void GameModeExplore::RetargetCamera()
 }
 
 // FUNCTION: 0x0070BE30
-bool GameModeExplore::HandleMessage_SetQuickslotMessage(const ::SetQuickslotMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::SetQuickslotMessage &messageRef)
 {
     SetQuickslotMessage *msg = const_cast<SetQuickslotMessage *>(&messageRef);
     CCCreature *creature = g_clientExoApp->GetCreatureById(msg->creatureId);
     if (creature != 0)
     {
-        creature->HandleMessage_SetQuickslotMessage(msg);
+        creature->HandleMessage(*msg);
     }
     return true;
 }
@@ -1358,8 +1410,7 @@ void GameModeExplore::SetHoverObject(int param_1)
 }
 
 // FUNCTION: 0x0070C0B0
-bool GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage(
-    const ::SelectPartyMemberUnderCursorMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage &messageRef)
 {
     unsigned int id = cursorObject;
     g_clientExoApp->GetParty()->Select(id, *(const bool *)&messageRef.flag4);
@@ -1367,7 +1418,7 @@ bool GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage(
 }
 
 // FUNCTION: 0x0070C0E0
-bool GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage(const ::CenterOnMainPartyMemberMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::CenterOnMainPartyMemberMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
@@ -1376,8 +1427,7 @@ bool GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage(const ::Cente
 }
 
 // FUNCTION: 0x0070C100
-bool GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage(
-    const ::CenterOnObjectUnderCursorMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::CenterOnObjectUnderCursorMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     unsigned int id = cursorObject;
@@ -1388,7 +1438,7 @@ bool GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage(
 }
 
 // FUNCTION: 0x0070C140
-bool GameModeExplore::HandleMessage_CenterOnObjectMessage(const ::CenterOnObjectMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::CenterOnObjectMessage &messageRef)
 {
     g_clientExoApp->GetParty()->Select(messageRef.objectId, false);
     g_clientExoApp->gameModeController->cameraController->SnapToTarget();
@@ -1592,7 +1642,7 @@ int GameModeExplore::AttackTargetById(int id)
 }
 
 // FUNCTION: 0x0070C9A0
-bool GameModeExplore::HandleMessage_MoveCharacterToLocationMessage(void *message)
+bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &message)
 {
     if (!s_movePressed)
     {
@@ -2122,7 +2172,7 @@ bool GameModeExplore::ValidTarget(void *t, unsigned char flags)
 }
 
 // FUNCTION: 0x0070D650
-bool GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage(void *message)
+bool GameModeExplore::HandleMessage(const ActivateLinearTargetModeMessage &message)
 {
     unkB8 = 0.0f;
     unkB4 = 0.0f;
@@ -2132,7 +2182,7 @@ bool GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage(void *messag
 }
 
 // FUNCTION: 0x0070D680
-bool GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage(const ::ActivateAnalogTargetModeMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::ActivateAnalogTargetModeMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     SelectTarget(GetTargetingStartObjectId());
@@ -2140,7 +2190,7 @@ bool GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage(const ::Acti
 }
 
 // FUNCTION: 0x0070D6A0
-bool GameModeExplore::HandleMessage_EnableObjectGlowMessage(const ::EnableObjectGlowMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::EnableObjectGlowMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     g_objectGlowEnabled = 1;
@@ -2149,7 +2199,7 @@ bool GameModeExplore::HandleMessage_EnableObjectGlowMessage(const ::EnableObject
 }
 
 // FUNCTION: 0x0070D6C0
-bool GameModeExplore::HandleMessage_DisableObjectGlowMessage(const ::DisableObjectGlowMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::DisableObjectGlowMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     g_objectGlowEnabled = 0;
@@ -2231,710 +2281,9 @@ void CursorTarget::DeliverTargetEvent(int targetId, void *point)
     g_clientExoApp->aiMaster->DeliverNow(scriptArg4, scriptArg5, 10, evt);
 }
 
-// From
-// src/GameModes/0x0070D9A0_GameModeExplore_RegisterHandler_FocusCameraOnObject.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCameraOnObject,
-                                                        &GameModeExplore::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_FocusCameraOnObject);
-}
-
-// FUNCTION: 0x0070D9A0
-void GameModeExplore::RegisterHandler_FocusCameraOnObject()
-{
-    Handler *h = new Handler();
-    if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
-    {
-        FocusCameraOnObject::GetType::s_guard = FocusCameraOnObject::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        FocusCameraOnObject::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &FocusCameraOnObject::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DA30_GameModeExplore_RegisterHandler_SelectNextCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCharacterMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DA30;
-
-template <> inline Handler_0x0070DA30::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070DA30
-void GameModeExplore::RegisterHandler_SelectNextCharacterMessage()
-{
-    Handler_0x0070DA30 *h = new Handler_0x0070DA30();
-    if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextCharacterMessage::GetType::s_guard = SelectNextCharacterMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DAC0_GameModeExplore_RegisterHandler_SelectPreviousCharacterMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousCharacterMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DAC0;
-
-template <> inline Handler_0x0070DAC0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070DAC0
-void GameModeExplore::RegisterHandler_SelectPreviousCharacterMessage()
-{
-    Handler_0x0070DAC0 *h = new Handler_0x0070DAC0();
-    if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousCharacterMessage::GetType::s_guard = SelectPreviousCharacterMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformUseObjectMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DB50;
-
-template <> inline Handler_0x0070DB50::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformUseObjectMessage);
-}
-
-// FUNCTION: 0x0070DB50
-void GameModeExplore::RegisterHandler_PerformUseObjectMessage()
-{
-    Handler_0x0070DB50 *h = new Handler_0x0070DB50();
-    if ((PerformUseObjectMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformUseObjectMessage::GetType::s_guard = PerformUseObjectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformUseObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformUseObjectMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DBE0_GameModeExplore_RegisterHandler_ShowAllFloatiesMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAllFloatiesMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DBE0;
-
-template <> inline Handler_0x0070DBE0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_ShowAllFloatiesMessage);
-}
-
-// FUNCTION: 0x0070DBE0
-void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage()
-{
-    Handler_0x0070DBE0 *h = new Handler_0x0070DBE0();
-    if ((ShowAllFloatiesMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowAllFloatiesMessage::GetType::s_guard = ShowAllFloatiesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowAllFloatiesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowAllFloatiesMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DC70_GameModeExplore_RegisterHandler_HideAllFloatiesMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, HideAllFloatiesMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DC70;
-
-template <> inline Handler_0x0070DC70::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_HideAllFloatiesMessage);
-}
-
-// FUNCTION: 0x0070DC70
-void GameModeExplore::RegisterHandler_HideAllFloatiesMessage()
-{
-    Handler_0x0070DC70 *h = new Handler_0x0070DC70();
-    if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
-    {
-        HideAllFloatiesMessage::GetType::s_guard = HideAllFloatiesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        HideAllFloatiesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideAllFloatiesMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DD00_GameModeExplore_RegisterHandler_CameraZoomInMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZoomInMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DD00;
-
-template <> inline Handler_0x0070DD00::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CameraZoomInMessage);
-}
-
-// FUNCTION: 0x0070DD00
-void GameModeExplore::RegisterHandler_CameraZoomInMessage()
-{
-    Handler_0x0070DD00 *h = new Handler_0x0070DD00();
-    if ((CameraZoomInMessage::GetType::s_guard & 1) == 0)
-    {
-        CameraZoomInMessage::GetType::s_guard = CameraZoomInMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CameraZoomInMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CameraZoomInMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DD90_GameModeExplore_RegisterHandler_CameraZoomOutMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZoomOutMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DD90;
-
-template <> inline Handler_0x0070DD90::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CameraZoomOutMessage);
-}
-
-// FUNCTION: 0x0070DD90
-void GameModeExplore::RegisterHandler_CameraZoomOutMessage()
-{
-    Handler_0x0070DD90 *h = new Handler_0x0070DD90();
-    if ((CameraZoomOutMessage::GetType::s_guard & 1) == 0)
-    {
-        CameraZoomOutMessage::GetType::s_guard = CameraZoomOutMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CameraZoomOutMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CameraZoomOutMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DE20_GameModeExplore_RegisterHandler_PreMoveCharacterToLocationMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMoveCharacterToLocationMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DE20;
-
-template <> inline Handler_0x0070DE20::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage);
-}
-
-// FUNCTION: 0x0070DE20
-void GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage()
-{
-    Handler_0x0070DE20 *h = new Handler_0x0070DE20();
-    if ((PreMoveCharacterToLocationMessage::GetType::s_guard & 1) == 0)
-    {
-        PreMoveCharacterToLocationMessage::GetType::s_guard = PreMoveCharacterToLocationMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PreMoveCharacterToLocationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PreMoveCharacterToLocationMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DEB0_GameModeExplore_RegisterHandler_MoveCharacterToLocationMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, MoveCharacterToLocationMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DEB0;
-
-template <> inline Handler_0x0070DEB0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_MoveCharacterToLocationMessage);
-}
-
-// FUNCTION: 0x0070DEB0
-void GameModeExplore::RegisterHandler_MoveCharacterToLocationMessage()
-{
-    Handler_0x0070DEB0 *h = new Handler_0x0070DEB0();
-    if ((MoveCharacterToLocationMessage::GetType::s_guard & 1) == 0)
-    {
-        MoveCharacterToLocationMessage::GetType::s_guard = MoveCharacterToLocationMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MoveCharacterToLocationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &MoveCharacterToLocationMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070DF40_GameModeExplore_RegisterHandler_ToggleRunWalkMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleRunWalkMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DF40;
-
-template <> inline Handler_0x0070DF40::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070DF40
-void GameModeExplore::RegisterHandler_ToggleRunWalkMessage()
-{
-    Handler_0x0070DF40 *h = new Handler_0x0070DF40();
-    if ((ToggleRunWalkMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleRunWalkMessage::GetType::s_guard = ToggleRunWalkMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
-}
-
-bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
+bool GameModeExplore::HandleMessage(const ToggleTacticalCameraMessage &message)
 {
     return true;
-}
-
-// From
-// src/GameModes/0x0070DFD0_GameModeExplore_RegisterHandler_ToggleTacticalCameraMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleTacticalCameraMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070DFD0;
-
-template <> inline Handler_0x0070DFD0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_ToggleTacticalCameraMessage);
-}
-
-// FUNCTION: 0x0070DFD0
-void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage()
-{
-    Handler_0x0070DFD0 *h = new Handler_0x0070DFD0();
-    if ((ToggleTacticalCameraMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleTacticalCameraMessage::GetType::s_guard = ToggleTacticalCameraMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleTacticalCameraMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleTacticalCameraMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E060_GameModeExplore_RegisterHandler_SelectPartyMemberIndexMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPartyMemberIndexMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E060;
-
-template <> inline Handler_0x0070E060::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070E060
-void GameModeExplore::RegisterHandler_SelectPartyMemberIndexMessage()
-{
-    Handler_0x0070E060 *h = new Handler_0x0070E060();
-    if ((SelectPartyMemberIndexMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPartyMemberIndexMessage::GetType::s_guard = SelectPartyMemberIndexMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E0F0_GameModeExplore_RegisterHandler_ToggleFullPartySelectMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleFullPartySelectMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E0F0;
-
-template <> inline Handler_0x0070E0F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070E0F0
-void GameModeExplore::RegisterHandler_ToggleFullPartySelectMessage()
-{
-    Handler_0x0070E0F0 *h = new Handler_0x0070E0F0();
-    if ((ToggleFullPartySelectMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleFullPartySelectMessage::GetType::s_guard = ToggleFullPartySelectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleFullPartySelectMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E180_GameModeExplore_RegisterHandler_ToggleHoldPartyMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleHoldPartyMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E180;
-
-template <> inline Handler_0x0070E180::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
-}
-
-// FUNCTION: 0x0070E180
-void GameModeExplore::RegisterHandler_ToggleHoldPartyMessage()
-{
-    Handler_0x0070E180 *h = new Handler_0x0070E180();
-    if ((ToggleHoldPartyMessage::GetType::s_guard & 1) == 0)
-    {
-        ToggleHoldPartyMessage::GetType::s_guard = ToggleHoldPartyMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleHoldPartyMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E210_GameModeExplore_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPartyMemberUnderCursorMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E210;
-
-template <> inline Handler_0x0070E210::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage);
-}
-
-// FUNCTION: 0x0070E210
-void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
-{
-    Handler_0x0070E210 *h = new Handler_0x0070E210();
-    if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPartyMemberUnderCursorMessage::GetType::s_guard =
-            SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E2A0_GameModeExplore_RegisterHandler_ShowPartyPickerMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowPartyPickerMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E2A0;
-
-template <> inline Handler_0x0070E2A0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameMode::HandleMessage_ShowPartyPickerMessage);
-}
-
-// FUNCTION: 0x0070E2A0
-void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()
-{
-    Handler_0x0070E2A0 *h = new Handler_0x0070E2A0();
-    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowPartyPickerMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E330_GameModeExplore_RegisterHandler_CenterOnMainPartyMemberMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnMainPartyMemberMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E330;
-
-template <> inline Handler_0x0070E330::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage);
-}
-
-// FUNCTION: 0x0070E330
-void GameModeExplore::RegisterHandler_CenterOnMainPartyMemberMessage()
-{
-    Handler_0x0070E330 *h = new Handler_0x0070E330();
-    if ((CenterOnMainPartyMemberMessage::GetType::s_guard & 1) == 0)
-    {
-        CenterOnMainPartyMemberMessage::GetType::s_guard = CenterOnMainPartyMemberMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CenterOnMainPartyMemberMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CenterOnMainPartyMemberMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E3C0_GameModeExplore_RegisterHandler_CenterOnObjectUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnObjectUnderCursorMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E3C0;
-
-template <> inline Handler_0x0070E3C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage);
-}
-
-// FUNCTION: 0x0070E3C0
-void GameModeExplore::RegisterHandler_CenterOnObjectUnderCursorMessage()
-{
-    Handler_0x0070E3C0 *h = new Handler_0x0070E3C0();
-    if ((CenterOnObjectUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        CenterOnObjectUnderCursorMessage::GetType::s_guard = CenterOnObjectUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CenterOnObjectUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CenterOnObjectUnderCursorMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E450_GameModeExplore_RegisterHandler_CenterOnObjectMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnObjectMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E450;
-
-template <> inline Handler_0x0070E450::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnObjectMessage);
-}
-
-// FUNCTION: 0x0070E450
-void GameModeExplore::RegisterHandler_CenterOnObjectMessage()
-{
-    Handler_0x0070E450 *h = new Handler_0x0070E450();
-    if ((CenterOnObjectMessage::GetType::s_guard & 1) == 0)
-    {
-        CenterOnObjectMessage::GetType::s_guard = CenterOnObjectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CenterOnObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CenterOnObjectMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E4E0_GameModeExplore_RegisterHandler_SetQuickslotMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuickslotMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E4E0;
-
-template <> inline Handler_0x0070E4E0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SetQuickslotMessage);
-}
-
-// FUNCTION: 0x0070E4E0
-void GameModeExplore::RegisterHandler_SetQuickslotMessage()
-{
-    Handler_0x0070E4E0 *h = new Handler_0x0070E4E0();
-    if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
-    {
-        SetQuickslotMessage::GetType::s_guard = SetQuickslotMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetQuickslotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetQuickslotMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E570_GameModeExplore_RegisterHandler_ActivateLinearTargetModeMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ActivateLinearTargetModeMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E570;
-
-template <> inline Handler_0x0070E570::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage);
-}
-
-// FUNCTION: 0x0070E570
-void GameModeExplore::RegisterHandler_ActivateLinearTargetModeMessage()
-{
-    Handler_0x0070E570 *h = new Handler_0x0070E570();
-    if ((ActivateLinearTargetModeMessage::GetType::s_guard & 1) == 0)
-    {
-        ActivateLinearTargetModeMessage::GetType::s_guard = ActivateLinearTargetModeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ActivateLinearTargetModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ActivateLinearTargetModeMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E600_GameModeExplore_RegisterHandler_ActivateAnalogTargetModeMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ActivateAnalogTargetModeMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E600;
-
-template <> inline Handler_0x0070E600::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage);
-}
-
-// FUNCTION: 0x0070E600
-void GameModeExplore::RegisterHandler_ActivateAnalogTargetModeMessage()
-{
-    Handler_0x0070E600 *h = new Handler_0x0070E600();
-    if ((ActivateAnalogTargetModeMessage::GetType::s_guard & 1) == 0)
-    {
-        ActivateAnalogTargetModeMessage::GetType::s_guard = ActivateAnalogTargetModeMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ActivateAnalogTargetModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ActivateAnalogTargetModeMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E690_GameModeExplore_RegisterHandler_EnableObjectGlowMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, EnableObjectGlowMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E690;
-
-template <> inline Handler_0x0070E690::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_EnableObjectGlowMessage);
-}
-
-// FUNCTION: 0x0070E690
-void GameModeExplore::RegisterHandler_EnableObjectGlowMessage()
-{
-    Handler_0x0070E690 *h = new Handler_0x0070E690();
-    if ((EnableObjectGlowMessage::GetType::s_guard & 1) == 0)
-    {
-        EnableObjectGlowMessage::GetType::s_guard = EnableObjectGlowMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        EnableObjectGlowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &EnableObjectGlowMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070E720_GameModeExplore_RegisterHandler_DisableObjectGlowMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, DisableObjectGlowMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070E720;
-
-template <> inline Handler_0x0070E720::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_DisableObjectGlowMessage);
-}
-
-// FUNCTION: 0x0070E720
-void GameModeExplore::RegisterHandler_DisableObjectGlowMessage()
-{
-    Handler_0x0070E720 *h = new Handler_0x0070E720();
-    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
-    {
-        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisableObjectGlowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisableObjectGlowMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0070E7B0
@@ -3005,7 +2354,7 @@ void GameModeExplore::Enter()
         if (IsGlowKeyDown())
         {
             EnableObjectGlowMessage msg;
-            HandleMessage_EnableObjectGlowMessage(msg);
+            HandleMessage(msg);
         }
     }
     if (g_clientExoApp->GetModule() != 0)
@@ -3120,7 +2469,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
 }
 
 // FUNCTION: 0x0070EE10
-bool GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage(void *message)
+bool GameModeExplore::HandleMessage(const SelectNextCreatureTargetMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, IsCreatureTargetCandidate);
     int target = it.StepSortedTarget(1);
@@ -3129,7 +2478,7 @@ bool GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage(void *messag
 }
 
 // FUNCTION: 0x0070EE90
-bool GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage(void *message)
+bool GameModeExplore::HandleMessage(const SelectPreviousCreatureTargetMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, IsCreatureTargetCandidate);
     int id = it.StepSortedTarget(-1);
@@ -3138,7 +2487,7 @@ bool GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage(void *me
 }
 
 // FUNCTION: 0x0070EF10
-bool GameModeExplore::HandleMessage_TeleportPlayerMessage(const ::TeleportPlayerMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     TeleportPlayerToCursor();
@@ -3215,91 +2564,6 @@ bool GameModeExplore::AimRecordValid(World::RaycastHit *record, unsigned char fl
 bool GameModeExplore::AimObjectValid(unsigned int id, unsigned int arg)
 {
     return ValidTarget(g_clientExoApp->GetObjectById(id), (unsigned char)arg);
-}
-
-// From
-// src/GameModes/0x0070F0C0_GameModeExplore_RegisterHandler_SelectNextCreatureTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCreatureTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070F0C0;
-
-template <> inline Handler_0x0070F0C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage);
-}
-
-// FUNCTION: 0x0070F0C0
-void GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage()
-{
-    Handler_0x0070F0C0 *h = new Handler_0x0070F0C0();
-    if ((SelectNextCreatureTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextCreatureTargetMessage::GetType::s_guard = SelectNextCreatureTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextCreatureTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCreatureTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070F150_GameModeExplore_RegisterHandler_SelectPreviousCreatureTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousCreatureTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070F150;
-
-template <> inline Handler_0x0070F150::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage);
-}
-
-// FUNCTION: 0x0070F150
-void GameModeExplore::RegisterHandler_SelectPreviousCreatureTargetMessage()
-{
-    Handler_0x0070F150 *h = new Handler_0x0070F150();
-    if ((SelectPreviousCreatureTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousCreatureTargetMessage::GetType::s_guard =
-            SelectPreviousCreatureTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousCreatureTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCreatureTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x0070F1E0_GameModeExplore_RegisterHandler_TeleportPlayerMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, TeleportPlayerMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x0070F1E0;
-
-template <> inline Handler_0x0070F1E0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_TeleportPlayerMessage);
-}
-
-// FUNCTION: 0x0070F1E0
-void GameModeExplore::RegisterHandler_TeleportPlayerMessage()
-{
-    Handler_0x0070F1E0 *h = new Handler_0x0070F1E0();
-    if ((TeleportPlayerMessage::GetType::s_guard & 1) == 0)
-    {
-        TeleportPlayerMessage::GetType::s_guard = TeleportPlayerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        TeleportPlayerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &TeleportPlayerMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0070F270
@@ -3389,7 +2653,7 @@ done:
 }
 
 // FUNCTION: 0x0070F400
-bool GameModeExplore::HandleMessage_SelectNextHostileTargetMessage(const ::SelectNextHostileTargetMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::SelectNextHostileTargetMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
@@ -3399,8 +2663,7 @@ bool GameModeExplore::HandleMessage_SelectNextHostileTargetMessage(const ::Selec
 }
 
 // FUNCTION: 0x0070F480
-bool GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage(
-    const ::SelectPreviousHostileTargetMessage &messageRef)
+bool GameModeExplore::HandleMessage(const ::SelectPreviousHostileTargetMessage &messageRef)
 {
     void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
@@ -3410,7 +2673,7 @@ bool GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage(
 }
 
 // FUNCTION: 0x0070F500
-bool GameModeExplore::HandleMessage_SelectNextUsableObjectMessage(void *message)
+bool GameModeExplore::HandleMessage(const SelectNextUsableObjectMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, IsUsableObjectCandidate);
     int target = it.StepSortedTarget(1);
@@ -3419,7 +2682,7 @@ bool GameModeExplore::HandleMessage_SelectNextUsableObjectMessage(void *message)
 }
 
 // FUNCTION: 0x0070F580
-bool GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage(void *message)
+bool GameModeExplore::HandleMessage(const SelectPreviousUsableObjectMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, &GameModeExplore::IsUsableObjectCandidate);
     int id = ((TargetIterator *)&it)->StepSortedTarget(-1);
@@ -3683,17 +2946,6 @@ void GameModeExplore::UpdateCursorShape(float dt)
 // src/GameModes/0x00710120_GameModeExplore_UpdateInputContext.cpp (not yet
 // matched).
 
-// From
-// src/GameModes/0x00710920_GameModeExplore_RegisterHandler_SelectNextHostileTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextHostileTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00710920;
-
-template <> inline Handler_0x00710920::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextHostileTargetMessage);
-}
-
 // FUNCTION: 0x00710120
 void GameModeExplore::UpdateInputContext()
 {
@@ -3792,107 +3044,6 @@ void GameModeExplore::UpdateInputContext()
         ActivateInputModeTemp(2, L"CursorOverNull");
     if (!groundWalkable || !cursorHit)
         s_movePressed = false;
-}
-
-// FUNCTION: 0x00710920
-void GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage()
-{
-    Handler_0x00710920 *h = new Handler_0x00710920();
-    if ((SelectNextHostileTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextHostileTargetMessage::GetType::s_guard = SelectNextHostileTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextHostileTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextHostileTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x007109B0_GameModeExplore_RegisterHandler_SelectPreviousHostileTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousHostileTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x007109B0;
-
-template <> inline Handler_0x007109B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage);
-}
-
-// FUNCTION: 0x007109B0
-void GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage()
-{
-    Handler_0x007109B0 *h = new Handler_0x007109B0();
-    if ((SelectPreviousHostileTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousHostileTargetMessage::GetType::s_guard = SelectPreviousHostileTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousHostileTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousHostileTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00710A40_GameModeExplore_RegisterHandler_SelectNextUsableObjectMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextUsableObjectMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00710A40;
-
-template <> inline Handler_0x00710A40::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextUsableObjectMessage);
-}
-
-// FUNCTION: 0x00710A40
-void GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage()
-{
-    Handler_0x00710A40 *h = new Handler_0x00710A40();
-    if ((SelectNextUsableObjectMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectNextUsableObjectMessage::GetType::s_guard = SelectNextUsableObjectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectNextUsableObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextUsableObjectMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00710AD0_GameModeExplore_RegisterHandler_SelectPreviousUsableObjectMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousUsableObjectMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00710AD0;
-
-template <> inline Handler_0x00710AD0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage);
-}
-
-// FUNCTION: 0x00710AD0
-void GameModeExplore::RegisterHandler_SelectPreviousUsableObjectMessage()
-{
-    Handler_0x00710AD0 *h = new Handler_0x00710AD0();
-    if ((SelectPreviousUsableObjectMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectPreviousUsableObjectMessage::GetType::s_guard = SelectPreviousUsableObjectMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPreviousUsableObjectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousUsableObjectMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00710B60
@@ -4177,7 +3328,7 @@ void GameModeExplore::Leave(int arg)
     }
     {
         DisableObjectGlowMessage msg;
-        HandleMessage_DisableObjectGlowMessage(msg);
+        HandleMessage(msg);
     }
     {
         PopInputMode(L"PostCutsceneInputFilter");
@@ -4193,7 +3344,7 @@ void GameModeExplore::UseAbility(int a, int b, int c, int d, int e)
 }
 
 // FUNCTION: 0x007116C0
-bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessage &message)
 {
     CCObject *object;
     __declspec(align(16)) Math::Vector4f diff;
@@ -4291,9 +3442,9 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
 }
 
 // FUNCTION: 0x00711940
-bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformAbilityOnPlayerMessage &message)
 {
-    CCObject *obj = g_clientExoApp->GetObjectById(((PerformAbilityOnPlayerMessage *)message)->playerId);
+    CCObject *obj = g_clientExoApp->GetObjectById((&message)->playerId);
     int aim = g_abilityTargeting.GetAimTargetType();
     if (ValidTarget(obj, aim))
     {
@@ -4318,7 +3469,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
 }
 
 // FUNCTION: 0x00711A00
-bool GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformAbilityOnSelectedTargetMessage &message)
 {
     CCObject *target = g_clientExoApp->GetObjectById(g_selectedTarget);
     int aim = g_abilityTargeting.GetAimTargetType();
@@ -4346,7 +3497,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage(void *
 }
 
 // FUNCTION: 0x00711AC0
-bool GameModeExplore::HandleMessage_CancelAbilityTargetingMessage(void *message)
+bool GameModeExplore::HandleMessage(const CancelAbilityTargetingMessage &message)
 {
     g_clientExoApp->guiSystem->PlayGUISound(3, L"Click");
     EndTargeting();
@@ -4354,7 +3505,7 @@ bool GameModeExplore::HandleMessage_CancelAbilityTargetingMessage(void *message)
 }
 
 // FUNCTION: 0x00711B50
-bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage *message)
+bool GameModeExplore::HandleMessage(const PerformAbilityMessage &message)
 {
     CCCreature *creature;
     struct
@@ -4372,22 +3523,22 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
     } locals;
 
     locals.targetFlags = 0;
-    g_rules->GetInt(1, message->abilityId, 0xf642429, &locals.targetFlags);
+    g_rules->GetInt(1, message.abilityId, 0xf642429, &locals.targetFlags);
     if (locals.targetFlags != 0)
     {
         g_aimRemake = true;
         locals.abilityType = 0;
-        g_rules->GetInt(1, message->abilityId, 0xacefc4c2, &locals.abilityType);
+        g_rules->GetInt(1, message.abilityId, 0xacefc4c2, &locals.abilityType);
         locals.modeOn = -1;
-        creature = g_clientExoApp->GetCreatureById(message->creatureId);
+        creature = g_clientExoApp->GetCreatureById(message.creatureId);
         if (creature && creature->stats.Get())
         {
             CCCreatureStats *stats = creature->stats.Get();
-            locals.modeOn = stats->IsModeOn(message->abilityId);
+            locals.modeOn = stats->IsModeOn(message.abilityId);
         }
 
         locals.itemTag = 0;
-        CCObject *itemObject = g_clientExoApp->GetObjectById(message->itemId);
+        CCObject *itemObject = g_clientExoApp->GetObjectById(message.itemId);
         if (itemObject)
         {
             locals.itemTag = &itemObject->tagText;
@@ -4397,7 +3548,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
         if (creature)
         {
             CCCreatureStats *stats = creature->stats.Get();
-            usable = stats->CanUseAbility(message->abilityId, 0, (std::wstring *)locals.itemTag);
+            usable = stats->CanUseAbility(message.abilityId, 0, (std::wstring *)locals.itemTag);
         }
         if (!usable)
         {
@@ -4410,7 +3561,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            UseAbility(message->abilityId, message->creatureId, message->itemId, message->creatureId, (int)&v);
+            UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
         }
         else
         {
@@ -4421,7 +3572,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = 0.0f;
-                UseAbility(message->abilityId, message->creatureId, message->itemId, message->creatureId, (int)&v);
+                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
             }
             else if (locals.abilityType == 2 && locals.modeOn == 1)
             {
@@ -4429,12 +3580,12 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = 0.0f;
-                UseAbility(message->abilityId, message->creatureId, message->itemId, message->creatureId, (int)&v);
+                UseAbility(message.abilityId, message.creatureId, message.itemId, message.creatureId, (int)&v);
             }
             else
             {
                 locals.useAttackTarget = 0;
-                g_rules->GetInt(1, message->abilityId, 0x1c7ca631, &locals.useAttackTarget);
+                g_rules->GetInt(1, message.abilityId, 0x1c7ca631, &locals.useAttackTarget);
                 bool beginTargeting = false;
                 if (g_clientExoApp->GetObjectById(g_selectedTarget))
                 {
@@ -4444,16 +3595,16 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
                         v.x = 0.0f;
                         v.y = 0.0f;
                         v.z = 0.0f;
-                        UseAbility(message->abilityId, message->creatureId, message->itemId, g_selectedTarget, (int)&v);
+                        UseAbility(message.abilityId, message.creatureId, message.itemId, g_selectedTarget, (int)&v);
                     }
                     else
                     {
-                        BeginTargeting(message->abilityId, message->creatureId, message->itemId);
+                        BeginTargeting(message.abilityId, message.creatureId, message.itemId);
                     }
                 }
                 else if (locals.useAttackTarget)
                 {
-                    CCCreature *caster = g_clientExoApp->GetCreatureById(message->creatureId);
+                    CCCreature *caster = g_clientExoApp->GetCreatureById(message.creatureId);
                     if (caster)
                     {
                         CClientExoApp *app = g_clientExoApp;
@@ -4464,7 +3615,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
                             v.x = 0.0f;
                             v.y = 0.0f;
                             v.z = 0.0f;
-                            UseAbility(message->abilityId, message->creatureId, message->itemId,
+                            UseAbility(message.abilityId, message.creatureId, message.itemId,
                                        target->CGameObject_data.Get(), (int)&v);
                         }
                         else
@@ -4479,7 +3630,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityMessage(PerformAbilityMessage 
                 }
                 if (beginTargeting)
                 {
-                    BeginTargeting(message->abilityId, message->creatureId, message->itemId);
+                    BeginTargeting(message.abilityId, message.creatureId, message.itemId);
                 }
             }
         }
@@ -4524,148 +3675,6 @@ check: {
     }
 }
     EndTargeting();
-}
-
-// From
-// src/GameModes/0x00711F10_GameModeExplore_RegisterHandler_PerformAbilityMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00711F10;
-
-template <> inline Handler_0x00711F10::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityMessage);
-}
-
-// FUNCTION: 0x00711F10
-void GameModeExplore::RegisterHandler_PerformAbilityMessage()
-{
-    Handler_0x00711F10 *h = new Handler_0x00711F10();
-    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformAbilityMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00711FA0_GameModeExplore_RegisterHandler_PerformAbilityOnPlayerMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnPlayerMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00711FA0;
-
-template <> inline Handler_0x00711FA0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage);
-}
-
-// FUNCTION: 0x00711FA0
-void GameModeExplore::RegisterHandler_PerformAbilityOnPlayerMessage()
-{
-    Handler_0x00711FA0 *h = new Handler_0x00711FA0();
-    if ((PerformAbilityOnPlayerMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformAbilityOnPlayerMessage::GetType::s_guard = PerformAbilityOnPlayerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityOnPlayerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformAbilityOnPlayerMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00712030_GameModeExplore_RegisterHandler_PerformAbilityOnTargetUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnTargetUnderCursorMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00712030;
-
-template <> inline Handler_0x00712030::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage);
-}
-
-// FUNCTION: 0x00712030
-void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage()
-{
-    Handler_0x00712030 *h = new Handler_0x00712030();
-    if ((PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard =
-            PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformAbilityOnTargetUnderCursorMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x007120C0_GameModeExplore_RegisterHandler_PerformAbilityOnSelectedTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnSelectedTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x007120C0;
-
-template <> inline Handler_0x007120C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage);
-}
-
-// FUNCTION: 0x007120C0
-void GameModeExplore::RegisterHandler_PerformAbilityOnSelectedTargetMessage()
-{
-    Handler_0x007120C0 *h = new Handler_0x007120C0();
-    if ((PerformAbilityOnSelectedTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformAbilityOnSelectedTargetMessage::GetType::s_guard =
-            PerformAbilityOnSelectedTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformAbilityOnSelectedTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformAbilityOnSelectedTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00712150_GameModeExplore_RegisterHandler_CancelAbilityTargetingMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CancelAbilityTargetingMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00712150;
-
-template <> inline Handler_0x00712150::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_CancelAbilityTargetingMessage);
-}
-
-// FUNCTION: 0x00712150
-void GameModeExplore::RegisterHandler_CancelAbilityTargetingMessage()
-{
-    Handler_0x00712150 *h = new Handler_0x00712150();
-    if ((CancelAbilityTargetingMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelAbilityTargetingMessage::GetType::s_guard = CancelAbilityTargetingMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        CancelAbilityTargetingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CancelAbilityTargetingMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007121E0
@@ -4965,7 +3974,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
 }
 
 // FUNCTION: 0x00712DE0
-bool GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage(void *message)
+bool GameModeExplore::HandleMessage(const SelectHostileUnderCursorMessage &message)
 {
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
@@ -4990,34 +3999,6 @@ bool GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage(void *messag
         }
     }
     return true;
-}
-
-// From
-// src/GameModes/0x00712F00_GameModeExplore_RegisterHandler_SelectHostileUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectHostileUnderCursorMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00712F00;
-
-template <> inline Handler_0x00712F00::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage);
-}
-
-// FUNCTION: 0x00712F00
-void GameModeExplore::RegisterHandler_SelectHostileUnderCursorMessage()
-{
-    Handler_0x00712F00 *h = new Handler_0x00712F00();
-    if ((SelectHostileUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectHostileUnderCursorMessage::GetType::s_guard = SelectHostileUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectHostileUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectHostileUnderCursorMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00712F90
@@ -5100,7 +4081,7 @@ void GameModeExplore::Update(float dt)
 }
 
 // FUNCTION: 0x007132B0
-bool GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformPrimaryActionOnTargetUnderCursorMessage &message)
 {
     void *target = g_clientExoApp->GetObjectById(cursorObject);
     if (target != 0)
@@ -5113,7 +4094,7 @@ bool GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessa
 }
 
 // FUNCTION: 0x00713300
-bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetUnderCursorMessage &message)
 {
     void *object = g_clientExoApp->GetObjectById(cursorObject);
     if (object != 0)
@@ -5126,7 +4107,7 @@ bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMes
 }
 
 // FUNCTION: 0x00713350
-bool GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformDefaultActionOnTargetMessage &message)
 {
     void *target = g_clientExoApp->GetObjectById(g_selectedTarget);
     if (target != 0)
@@ -5138,7 +4119,7 @@ bool GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage(void *me
 }
 
 // FUNCTION: 0x00713390
-bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage(void *message)
+bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetMessage &message)
 {
     void *object = g_clientExoApp->GetObjectById(g_selectedTarget);
     if (object != 0)
@@ -5149,213 +4130,169 @@ bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage(void *
     return true;
 }
 
-// From
-// src/GameModes/0x00713490_GameModeExplore_RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformPrimaryActionOnTargetUnderCursorMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00713490;
-
-template <> inline Handler_0x00713490::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage);
-}
-
 // FUNCTION: 0x007133D0 MessageFactoryRegistry::RegisterText<SetQuickslotMessage>
 
-// FUNCTION: 0x00713490
-void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage()
-{
-    Handler_0x00713490 *h = new Handler_0x00713490();
-    if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard =
-            PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)
-        ->Register(StaticClassInfo(), &PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00713520_GameModeExplore_RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<
-    GameModeExplore, PerformSecondaryActionOnTargetUnderCursorMessage, &GameModeExplore::HandleMessage>
-    Handler_0x00713520;
-
-template <> inline Handler_0x00713520::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage);
-}
-
-// FUNCTION: 0x00713520
-void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage()
-{
-    Handler_0x00713520 *h = new Handler_0x00713520();
-    if ((PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard =
-            PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)
-        ->Register(StaticClassInfo(), &PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x007135B0_GameModeExplore_RegisterHandler_PerformDefaultActionOnTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x007135B0;
-
-template <> inline Handler_0x007135B0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
-}
-
-// FUNCTION: 0x007135B0
-void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
-{
-    Handler_0x007135B0 *h = new Handler_0x007135B0();
-    if ((PerformDefaultActionOnTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformDefaultActionOnTargetMessage::GetType::s_guard =
-            PerformDefaultActionOnTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformDefaultActionOnTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformDefaultActionOnTargetMessage::s_classInfo, h);
-}
-
-// From
-// src/GameModes/0x00713640_GameModeExplore_RegisterHandler_PerformSecondaryActionOnTargetMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformSecondaryActionOnTargetMessage,
-                                                        &GameModeExplore::HandleMessage>
-    Handler_0x00713640;
-
-template <> inline Handler_0x00713640::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage);
-}
-
-// FUNCTION: 0x00713640
-void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetMessage()
-{
-    Handler_0x00713640 *h = new Handler_0x00713640();
-    if ((PerformSecondaryActionOnTargetMessage::GetType::s_guard & 1) == 0)
-    {
-        PerformSecondaryActionOnTargetMessage::GetType::s_guard =
-            PerformSecondaryActionOnTargetMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        PerformSecondaryActionOnTargetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformSecondaryActionOnTargetMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007136D0
+// FUNCTION: 0x0070D9A0 MessageRegistry::RegisterHandler<GameModeExplore,FocusCameraOnObject,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DA30 MessageRegistry::RegisterHandler<GameModeExplore,SelectNextCharacterMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DAC0 MessageRegistry::RegisterHandler<GameModeExplore,SelectPreviousCharacterMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DB50 MessageRegistry::RegisterHandler<GameModeExplore,PerformUseObjectMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DBE0 MessageRegistry::RegisterHandler<GameModeExplore,ShowAllFloatiesMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DC70 MessageRegistry::RegisterHandler<GameModeExplore,HideAllFloatiesMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DD00 MessageRegistry::RegisterHandler<GameModeExplore,CameraZoomInMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DD90 MessageRegistry::RegisterHandler<GameModeExplore,CameraZoomOutMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DE20 MessageRegistry::RegisterHandler<GameModeExplore,PreMoveCharacterToLocationMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DEB0 MessageRegistry::RegisterHandler<GameModeExplore,MoveCharacterToLocationMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DF40 MessageRegistry::RegisterHandler<GameModeExplore,ToggleRunWalkMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070DFD0 MessageRegistry::RegisterHandler<GameModeExplore,ToggleTacticalCameraMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E060 MessageRegistry::RegisterHandler<GameModeExplore,SelectPartyMemberIndexMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E0F0 MessageRegistry::RegisterHandler<GameModeExplore,ToggleFullPartySelectMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E180 MessageRegistry::RegisterHandler<GameModeExplore,ToggleHoldPartyMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E210 MessageRegistry::RegisterHandler<GameModeExplore,SelectPartyMemberUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E2A0 MessageRegistry::RegisterHandler<GameModeExplore,ShowPartyPickerMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E330 MessageRegistry::RegisterHandler<GameModeExplore,CenterOnMainPartyMemberMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E3C0 MessageRegistry::RegisterHandler<GameModeExplore,CenterOnObjectUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E450 MessageRegistry::RegisterHandler<GameModeExplore,CenterOnObjectMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E4E0 MessageRegistry::RegisterHandler<GameModeExplore,SetQuickslotMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E570 MessageRegistry::RegisterHandler<GameModeExplore,ActivateLinearTargetModeMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E600 MessageRegistry::RegisterHandler<GameModeExplore,ActivateAnalogTargetModeMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E690 MessageRegistry::RegisterHandler<GameModeExplore,EnableObjectGlowMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070E720 MessageRegistry::RegisterHandler<GameModeExplore,DisableObjectGlowMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070F0C0 MessageRegistry::RegisterHandler<GameModeExplore,SelectNextCreatureTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070F150 MessageRegistry::RegisterHandler<GameModeExplore,SelectPreviousCreatureTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x0070F1E0 MessageRegistry::RegisterHandler<GameModeExplore,TeleportPlayerMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00710920 MessageRegistry::RegisterHandler<GameModeExplore,SelectNextHostileTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x007109B0 MessageRegistry::RegisterHandler<GameModeExplore,SelectPreviousHostileTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00710A40 MessageRegistry::RegisterHandler<GameModeExplore,SelectNextUsableObjectMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00710AD0 MessageRegistry::RegisterHandler<GameModeExplore,SelectPreviousUsableObjectMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00711F10 MessageRegistry::RegisterHandler<GameModeExplore,PerformAbilityMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00711FA0 MessageRegistry::RegisterHandler<GameModeExplore,PerformAbilityOnPlayerMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00712030 MessageRegistry::RegisterHandler<GameModeExplore,PerformAbilityOnTargetUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x007120C0 MessageRegistry::RegisterHandler<GameModeExplore,PerformAbilityOnSelectedTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00712150 MessageRegistry::RegisterHandler<GameModeExplore,CancelAbilityTargetingMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00712F00 MessageRegistry::RegisterHandler<GameModeExplore,SelectHostileUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00713490 MessageRegistry::RegisterHandler<GameModeExplore,PerformPrimaryActionOnTargetUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00713520 MessageRegistry::RegisterHandler<GameModeExplore,PerformSecondaryActionOnTargetUnderCursorMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x007135B0 MessageRegistry::RegisterHandler<GameModeExplore,PerformDefaultActionOnTargetMessage,{GameModeExplore::HandleMessage,0}>
+
+// FUNCTION: 0x00713640 MessageRegistry::RegisterHandler<GameModeExplore,PerformSecondaryActionOnTargetMessage,{GameModeExplore::HandleMessage,0}>
+
 void GameModeExplore::RegisterMessageHandlers()
 {
-    GameModeExplore *self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_FocusCameraOnObject();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCharacterMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCharacterMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformSecondaryActionOnTargetUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformAbilityMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformAbilityOnPlayerMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformAbilityOnTargetUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformAbilityOnSelectedTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformUseObjectMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CancelAbilityTargetingMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformDefaultActionOnTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PerformSecondaryActionOnTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextHostileTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousHostileTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextUsableObjectMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousUsableObjectMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectNextCreatureTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPreviousCreatureTargetMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ShowAllFloatiesMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_HideAllFloatiesMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CameraZoomInMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CameraZoomOutMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_PreMoveCharacterToLocationMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_MoveCharacterToLocationMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleRunWalkMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleTacticalCameraMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_TeleportPlayerMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberIndexMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleFullPartySelectMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ToggleHoldPartyMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SelectHostileUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ShowPartyPickerMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CenterOnMainPartyMemberMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CenterOnObjectUnderCursorMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_CenterOnObjectMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_SetQuickslotMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ActivateLinearTargetModeMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_ActivateAnalogTargetModeMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_EnableObjectGlowMessage();
-    self = (GameModeExplore *)MessageRegistry::Get();
-    self->RegisterHandler_DisableObjectGlowMessage();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, FocusCameraOnObject, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectNextCharacterMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPreviousCharacterMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformPrimaryActionOnTargetUnderCursorMessage,
+                          &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformSecondaryActionOnTargetUnderCursorMessage,
+                          &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, PerformAbilityMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformAbilityOnPlayerMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformAbilityOnTargetUnderCursorMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformAbilityOnSelectedTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformUseObjectMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, CancelAbilityTargetingMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformDefaultActionOnTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PerformSecondaryActionOnTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectNextHostileTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPreviousHostileTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectNextUsableObjectMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPreviousUsableObjectMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectNextCreatureTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPreviousCreatureTargetMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, ShowAllFloatiesMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, HideAllFloatiesMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, CameraZoomInMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, CameraZoomOutMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, PreMoveCharacterToLocationMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, MoveCharacterToLocationMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, ToggleRunWalkMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, ToggleTacticalCameraMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, TeleportPlayerMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPartyMemberIndexMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, ToggleFullPartySelectMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, ToggleHoldPartyMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectPartyMemberUnderCursorMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, SelectHostileUnderCursorMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, ShowPartyPickerMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, CenterOnMainPartyMemberMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, CenterOnObjectUnderCursorMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, CenterOnObjectMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModeExplore, SetQuickslotMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, ActivateLinearTargetModeMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, ActivateAnalogTargetModeMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, EnableObjectGlowMessage, &GameModeExplore::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModeExplore, DisableObjectGlowMessage, &GameModeExplore::HandleMessage>();
 }
 
 // FUNCTION: 0x007138D0

@@ -500,23 +500,6 @@ __declspec(align(16)) struct Quat4
 
 } // namespace
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>
-    DisplayFloatyHandler;
-
-template <> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const DisplayFloatyMessage &)>(&CCPlaceable::HandleMessage));
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
-                                                        &CCPlaceable::HandleMessage>
-    InventoryClosedHandler;
-
-template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
-}
-
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + b.x * a.x + offsetZ * b.z;
@@ -665,14 +648,6 @@ __forceinline int MaxInt(int a, int b)
 }
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
-
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>
-    AcquireItemHandler;
-
-template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
-}
 
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
 // constructor) does not throw: no unwinding state is kept around it.
@@ -2016,56 +1991,6 @@ bool CCPlaceable::ShouldShowInteractiveEffect()
     return result;
 }
 
-// FUNCTION: 0x0074E990
-void CCPlaceable::RegisterHandler_DisplayFloatyMessage()
-{
-    DisplayFloatyHandler *h = (DisplayFloatyHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->DisplayFloatyHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
-    {
-        DisplayFloatyMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(CCPlaceable::StaticClassInfo(), &DisplayFloatyMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x0074EA10
-void CCPlaceable::RegisterHandler_InventoryClosedMessage()
-{
-    InventoryClosedHandler *h = (InventoryClosedHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->InventoryClosedHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        InventoryClosedMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &InventoryClosedMessage::s_classInfo, h);
-}
-
 typedef SmartData::Attribute<
     ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
@@ -2588,32 +2513,6 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     return false;
 }
 
-// From src/Game/0x0074FDB0_CCPlaceable_RegisterHandler_AcquireItemMessage.cpp
-// FUNCTION: 0x0074FDB0
-void CCPlaceable::RegisterHandler_AcquireItemMessage()
-{
-    AcquireItemHandler *h = (AcquireItemHandler *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->AcquireItemHandler::MemberFunctionMessageHandler();
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
-    {
-        AcquireItemMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AcquireItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AcquireItemMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x0074FE30
 int CCPlaceable::LoadFromStruct(void *input)
 {
@@ -2873,14 +2772,17 @@ void CCObject::SetMaxHealth(int)
 }
 
 // FUNCTION: 0x00750AE0
+// FUNCTION: 0x0074E990 MessageRegistry::RegisterHandler<CCPlaceable,DisplayFloatyMessage,{CCPlaceable::HandleMessage,0}>
+
+// FUNCTION: 0x0074EA10 MessageRegistry::RegisterHandler<CCPlaceable,InventoryClosedMessage,{CCPlaceable::HandleMessage,0}>
+
+// FUNCTION: 0x0074FDB0 MessageRegistry::RegisterHandler<CCPlaceable,AcquireItemMessage,{CCPlaceable::HandleMessage,0}>
+
 void CCPlaceable::RegisterMessageHandlers()
 {
-    CCPlaceable *self = (CCPlaceable *)MessageRegistry::Get();
-    self->RegisterHandler_DisplayFloatyMessage();
-    self = (CCPlaceable *)MessageRegistry::Get();
-    self->RegisterHandler_InventoryClosedMessage();
-    self = (CCPlaceable *)MessageRegistry::Get();
-    self->RegisterHandler_AcquireItemMessage();
+    MessageRegistry::Get()->RegisterHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCPlaceable, InventoryClosedMessage, &CCPlaceable::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>();
 }
 
 // FUNCTION: 0x00750B10

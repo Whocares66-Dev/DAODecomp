@@ -22,15 +22,13 @@ class GUIItemExamine : public GUI::GUIScene
 {
   public:
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-    virtual Messages::ClassInfo *GetClassInfo();                                        // override slot 0, 0x00720150
-    virtual SmartData::SmartObject *Clone();                                            // override slot 1, 0x007202B0
-    virtual void RegisterClass();                                                       // override slot 2, 0x00720350
-    virtual void RegisterMessageHandlers();                                             // override slot 3, 0x00720340
-    virtual ~GUIItemExamine();                                                          // override slot 4, 0x00720320
-    GUIItemExamine(const GUIItemExamine &other);                                        // 0x00720180
-    GUIItemExamine();                                                                   // 0x00720460
-    bool HandleMessage_ShowItemExamineMessage(const ::ShowItemExamineMessage &message); // 0x00720010
-    void RegisterHandler_ShowItemExamineMessage();                                      // 0x00720230
+    virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00720150
+    virtual SmartData::SmartObject *Clone();     // override slot 1, 0x007202B0
+    virtual void RegisterClass();                // override slot 2, 0x00720350
+    virtual void RegisterMessageHandlers();      // override slot 3, 0x00720340
+    virtual ~GUIItemExamine();                   // override slot 4, 0x00720320
+    GUIItemExamine(const GUIItemExamine &other); // 0x00720180
+    GUIItemExamine();                            // 0x00720460
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

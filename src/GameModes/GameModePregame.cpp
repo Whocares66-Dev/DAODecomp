@@ -286,9 +286,8 @@ void GameModePregame::Leave(int nextMode)
 }
 
 // FUNCTION: 0x0064D050
-bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData *message)
+bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
 {
-    const ShowCreditsMessage &msg = *reinterpret_cast<const ShowCreditsMessage *>(message);
     GUI::GUICredits *scene = static_cast<GUI::GUICredits *>(g_clientExoApp->GetGUISystem()->Scene(0x3e));
     if (scene != 0)
     {
@@ -301,32 +300,6 @@ bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData *message)
         }
     }
     return true;
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCreditsMessage,
-                                                        &GameModePregame::HandleMessage>
-    ShowCreditsHandler;
-
-template <> inline ShowCreditsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePregame::HandleMessage_ShowCreditsMessage);
-}
-
-// FUNCTION: 0x0064D0F0
-void GameModePregame::RegisterHandler_ShowCreditsMessage()
-{
-    ShowCreditsHandler *h = new ShowCreditsHandler();
-    if ((ShowCreditsMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowCreditsMessage::GetType::s_guard = ShowCreditsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowCreditsMessage::s_classInfo, h);
 }
 
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
@@ -451,7 +424,7 @@ static __forceinline void AppendCreditsFile(ECBase::ECDynArray<ECBase::ECString>
 }
 
 // FUNCTION: 0x0064D7A0
-bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const RefreshCreditEntriesMessage &)
+bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
 {
     CreditEntries *entries = member9C.GetValueAddress();
     entries->Clear(false);
@@ -476,39 +449,16 @@ bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const RefreshCre
     return true;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage,
-                                                        &GameModePregame::HandleMessage>
-    RefreshCreditsHandler;
-
-template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
-}
-
-// FUNCTION: 0x0064DAA0
-void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
-{
-    RefreshCreditsHandler *h = new RefreshCreditsHandler();
-    if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshCreditEntriesMessage::GetType::s_guard = RefreshCreditEntriesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RefreshCreditEntriesMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x0064DB30
+// FUNCTION: 0x0064D0F0 MessageRegistry::RegisterHandler<GameModePregame,ShowCreditsMessage,{GameModePregame::HandleMessage,0}>
+
+// FUNCTION: 0x0064DAA0 MessageRegistry::RegisterHandler<GameModePregame,RefreshCreditEntriesMessage,{GameModePregame::HandleMessage,0}>
+
 void GameModePregame::RegisterMessageHandlers()
 {
-    GameModePregame *self = (GameModePregame *)MessageRegistry::Get();
-    self->RegisterHandler_RefreshCreditEntriesMessage();
-    self = (GameModePregame *)MessageRegistry::Get();
-    self->RegisterHandler_ShowCreditsMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GameModePregame, RefreshCreditEntriesMessage, &GameModePregame::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GameModePregame, ShowCreditsMessage, &GameModePregame::HandleMessage>();
 }
 
 // FUNCTION: 0x0064DB50

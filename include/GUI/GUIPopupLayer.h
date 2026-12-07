@@ -31,10 +31,8 @@ class GUIPopupLayer : public GUI::GUIScene
     virtual ~GUIPopupLayer();                    // override slot 4, 0x00709AF0
     GUIPopupLayer(const GUIPopupLayer &other);   // 0x00709670
     GUIPopupLayer();                             // 0x00709C30
-    bool HandleMessage_ScriptDialogResultMessage(const ::ScriptDialogResultMessage &message); // 0x007098C0
-    void RegisterHandler_ScriptDialogResultMessage();                                         // 0x00709A00
-    void ResetPopup();                                                                        // 0x00708C70
-    void SetPopupData(void *popupData);                                                       // 0x00709280
+    void ResetPopup();                           // 0x00708C70
+    void SetPopupData(void *popupData);          // 0x00709280
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

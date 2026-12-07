@@ -4,7 +4,6 @@
 #include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
 #include "dao_vc8_intrin.h"
 #include <windows.h>
@@ -494,7 +493,7 @@ void WorldMapSwapMapsMessage::vf20(int, int, int, int)
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
 // FUNCTION: 0x00700610
-bool WorldMap::HandleMessage_WorldMapClosedMessage(WorldMapClosedMessage *message)
+bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
 {
     transitionBegun = 0;
     *guiTravelStatus.GetValueAddress() = 0;
@@ -504,7 +503,7 @@ bool WorldMap::HandleMessage_WorldMapClosedMessage(WorldMapClosedMessage *messag
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = pv;
     ev->type = 0x4b;
-    ev->SetInteger(0, message->value);
+    ev->SetInteger(0, message.value);
     g_clientExoApp->aiMaster->DeliverNow(pv, pv, 10, ev);
     return true;
 }
@@ -633,36 +632,10 @@ static __forceinline const ECBase::ECString &AsStringArg(const unsigned int &slo
     return *reinterpret_cast<const ECBase::ECString *>(&slot);
 }
 
-// From src/World/0x00700B10_WorldMap_RegisterHandler_WorldMapClosedMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>
-    Handler_0x00700B10;
-
-template <> inline Handler_0x00700B10::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&WorldMap::HandleMessage_WorldMapClosedMessage);
-}
-
-// FUNCTION: 0x00700B10
-void WorldMap::RegisterHandler_WorldMapClosedMessage()
-{
-    Handler_0x00700B10 *h = new Handler_0x00700B10();
-    if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapClosedMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
-}
-
 // From
 // src/World/0x00700B90_WorldMap_HandleMessage_WorldMapPreTransitionMessage.cpp
 // FUNCTION: 0x00700B90
-bool WorldMap::HandleMessage_WorldMapPreTransitionMessage(WorldMapPreTransitionMessage *message)
+bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
 {
     transitionBegun = 1;
     if (guiTravelStatus.Get() == 1)
@@ -856,37 +829,9 @@ void WorldMap::ApplyLoadedMaps()
         ForScript_SetWorldMapSecondary(secondaryMap.Get()->CGameObject_data.Get());
 }
 
-// From
-// src/World/0x007011C0_WorldMap_RegisterHandler_WorldMapPreTransitionMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapPreTransitionMessage,
-                                                        &WorldMap::HandleMessage>
-    Handler_0x007011C0;
-
-template <> inline Handler_0x007011C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&WorldMap::HandleMessage_WorldMapPreTransitionMessage);
-}
-
-// FUNCTION: 0x007011C0
-void WorldMap::RegisterHandler_WorldMapPreTransitionMessage()
-{
-    Handler_0x007011C0 *h = new Handler_0x007011C0();
-    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapPreTransitionMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapPreTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapPreTransitionMessage::s_classInfo, h);
-}
-
 // From src/World/0x00701240_WorldMap_HandleMessage_WorldMapSwapMapsMessage.cpp
 // FUNCTION: 0x00701240
-bool WorldMap::HandleMessage_WorldMapSwapMapsMessage(WorldMapSwapMapsMessage *message)
+bool WorldMap::HandleMessage(const WorldMapSwapMapsMessage &message)
 {
     SwapMaps();
     return true;
@@ -945,42 +890,18 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From
-// src/World/0x007014A0_WorldMap_RegisterHandler_WorldMapSwapMapsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>
-    Handler_0x007014A0;
-
-template <> inline Handler_0x007014A0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&WorldMap::HandleMessage_WorldMapSwapMapsMessage);
-}
-
-// FUNCTION: 0x007014A0
-void WorldMap::RegisterHandler_WorldMapSwapMapsMessage()
-{
-    Handler_0x007014A0 *h = new Handler_0x007014A0();
-    if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
-    {
-        WorldMapSwapMapsMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapSwapMapsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapSwapMapsMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00701520
+// FUNCTION: 0x00700B10 MessageRegistry::RegisterHandler<WorldMap,WorldMapClosedMessage,{WorldMap::HandleMessage,0}>
+
+// FUNCTION: 0x007011C0 MessageRegistry::RegisterHandler<WorldMap,WorldMapPreTransitionMessage,{WorldMap::HandleMessage,0}>
+
+// FUNCTION: 0x007014A0 MessageRegistry::RegisterHandler<WorldMap,WorldMapSwapMapsMessage,{WorldMap::HandleMessage,0}>
+
 void WorldMap::RegisterMessageHandlers()
 {
-    WorldMap *self = (WorldMap *)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapClosedMessage();
-    self = (WorldMap *)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapPreTransitionMessage();
-    self = (WorldMap *)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapSwapMapsMessage();
+    MessageRegistry::Get()->RegisterHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<WorldMap, WorldMapPreTransitionMessage, &WorldMap::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>();
 }
 
 // From src/World/0x00701550_WorldMap_MergeLoadedMaps.cpp

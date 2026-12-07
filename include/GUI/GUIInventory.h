@@ -50,22 +50,6 @@ class GUIInventory : public GUI::GUIScene
     virtual void Close();                        // override slot 6, 0x007315E0
     GUIInventory(const GUIInventory &other);     // 0x007327C0
     GUIInventory();                              // 0x007329E0
-    bool HandleMessage_ClearNewlyAcquiredFlagMessage(const ::ClearNewlyAcquiredFlagMessage &message);    // 0x00731B70
-    bool HandleMessage_ContainerChangedMessage(const ::ContainerChangedMessage &message);                // 0x007319A0
-    bool HandleMessage_ForceInventoryRefreshMessage(const ::GUI::ForceInventoryRefreshMessage &message); // 0x00731920
-    bool HandleMessage_PartyPlotItemsChangedMessage(const ::PartyPlotItemsChangedMessage &message);      // 0x00731960
-    bool HandleMessage_SelectedGUICharacterChangedMessage(
-        const ::SelectedGUICharacterChangedMessage &message);                               // 0x007319E0
-    bool HandleMessage_SetBackpackSortMessage(const ::SetBackpackSortMessage &message);     // 0x00731D60
-    bool HandleMessage_SetItemListFilterMessage(const ::SetItemListFilterMessage &message); // 0x00731B10
-    void RegisterHandler_ClearNewlyAcquiredFlagMessage();                                   // 0x007320B0
-    void RegisterHandler_ContainerChangedMessage();                                         // 0x00731EB0
-    void RegisterHandler_ForceInventoryRefreshMessage();                                    // 0x00732030
-    void RegisterHandler_PartyBackpackChangedMessage();                                     // 0x00731DB0
-    void RegisterHandler_PartyPlotItemsChangedMessage();                                    // 0x00731E30
-    void RegisterHandler_SelectedGUICharacterChangedMessage();                              // 0x00731F30
-    void RegisterHandler_SetBackpackSortMessage();                                          // 0x00732130
-    void RegisterHandler_SetItemListFilterMessage();                                        // 0x00731FB0
     // Close and the equipment update test g_onlineFeatures.isLoggedIn (0x00C23A75 is that byte of the object)
     // (HandleMessage_SelectedGUICharacterChangedMessage
     // 0x00731A5E)

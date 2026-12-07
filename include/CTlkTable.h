@@ -45,10 +45,6 @@ class CTlkTable : public Messages::MessageObserver
     bool UnloadFile(const ECBase::ECString &);
     bool HandleMessage(const RimLoadedMessage &);
     bool HandleMessage(const RimUnloadedMessage &);
-    bool HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &);
-    void RegisterHandler_RimUnloadedMessage();
-    bool HandleMessage_RimLoadedMessage(const RimLoadedMessage &);
-    void RegisterHandler_RimLoadedMessage();
     bool LoadFile(const ECBase::ECString &, const ECBase::ECString &, bool);
     bool LoadTables(const ECBase::ECString &);
     static void __fastcall CreateGlobal(CClientExoApp *); // 0x005D64E0

@@ -78,24 +78,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CountIngredientsMessage,
-                                                        &GUI::GUICrafting::HandleMessage>
-    CountIngredientsHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CraftItemMessage,
-                                                        &GUI::GUICrafting::HandleMessage>
-    CraftItemHandler;
-
-template <> inline CountIngredientsHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICrafting::HandleMessage_CountIngredientsMessage);
-}
-
-template <> inline CraftItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICrafting::HandleMessage_CraftItemMessage);
-}
-
 // The array attributes' value address (folded out of line at 0x00403C70,
 // this+0xC): the handler reads each array once per loop, so its body is in this
 // unit.
@@ -242,7 +224,7 @@ GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
 // FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
 
 // FUNCTION: 0x007262D0
-bool GUI::GUICrafting::HandleMessage_CountIngredientsMessage(const ::CountIngredientsMessage &message)
+bool GUI::GUICrafting::HandleMessage(const ::CountIngredientsMessage &message)
 {
     ItemLocation *inventory = g_clientExoApp->GetParty()->inventory->backpack.Get();
     if (!inventory)
@@ -264,7 +246,7 @@ bool GUI::GUICrafting::HandleMessage_CountIngredientsMessage(const ::CountIngred
 }
 
 // FUNCTION: 0x00726430
-bool GUI::GUICrafting::HandleMessage_CraftItemMessage(const ::CraftItemMessage &message)
+bool GUI::GUICrafting::HandleMessage(const ::CraftItemMessage &message)
 {
     CCParty *party = g_clientExoApp->GetParty();
     if (party->inventory != 0)
@@ -284,45 +266,22 @@ bool GUI::GUICrafting::HandleMessage_CraftItemMessage(const ::CraftItemMessage &
             AIMaster *ai = g_clientExoApp->aiMaster;
             ai->DeliverNow(creator, creator, 10, event);
         }
-        HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
+        HandleMessage(CountIngredientsMessage());
         return true;
     }
     return false;
 }
 
-// FUNCTION: 0x00726560
-void GUI::GUICrafting::RegisterHandler_CountIngredientsMessage()
-{
-    CountIngredientsHandler *h = new CountIngredientsHandler;
-    if ((CountIngredientsMessage::GetType::s_guard & 1) == 0)
-    {
-        CountIngredientsMessage::GetType::s_guard |= 1;
-        CountIngredientsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CountIngredientsMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007265E0
-void GUI::GUICrafting::RegisterHandler_CraftItemMessage()
-{
-    CraftItemHandler *h = new CraftItemHandler;
-    if ((CraftItemMessage::GetType::s_guard & 1) == 0)
-    {
-        CraftItemMessage::GetType::s_guard |= 1;
-        CraftItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CraftItemMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00726660
+// FUNCTION: 0x00726560 MessageRegistry::RegisterHandler<GUI::GUICrafting,CountIngredientsMessage,{GUI::GUICrafting::HandleMessage,0}>
+
+// FUNCTION: 0x007265E0 MessageRegistry::RegisterHandler<GUI::GUICrafting,CraftItemMessage,{GUI::GUICrafting::HandleMessage,0}>
+
 void GUI::GUICrafting::RegisterMessageHandlers()
 {
-    GUI::GUICrafting *self = (GUI::GUICrafting *)MessageRegistry::Get();
-    self->RegisterHandler_CountIngredientsMessage();
-    self = (GUI::GUICrafting *)MessageRegistry::Get();
-    self->RegisterHandler_CraftItemMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICrafting, CountIngredientsMessage, &GUI::GUICrafting::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUICrafting, CraftItemMessage, &GUI::GUICrafting::HandleMessage>();
 }
 
 // FUNCTION: 0x00726680 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -552,7 +511,7 @@ void GUI::GUICrafting::OnShow()
                 } while (i < known->size());
             }
         }
-        self->HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
+        self->HandleMessage(CountIngredientsMessage());
         self->GUIScene::OnShow();
     }
 }
