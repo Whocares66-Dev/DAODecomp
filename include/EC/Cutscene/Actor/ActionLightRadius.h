@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionLightRadius : public Actor::Action
 {
   public:
-    ActionLightRadius(void *gffStruct, void *actor);
+    ActionLightRadius(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene

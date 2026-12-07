@@ -10,7 +10,7 @@ namespace Cutscene
 class Actor::ActionMoveSpline : public Actor::Action
 {
   public:
-    ActionMoveSpline(void *gffStruct, void *actor);
+    ActionMoveSpline(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene
