@@ -529,9 +529,6 @@ void *Input::DeviceStates::Get()
     return &s_instance;
 }
 
-// The game accessor of this unit: a source function of its own (/O2 makes the call a jmp; no linker thunk under
-// /INCREMENTAL:NO). The address library still names it after its target (EclipseGame::Get), so its 85 callers call
-// EclipseGame::Get until it has a name of its own.
 // FUNCTION: 0x00402CA0
 EclipseGame *GetEclipseGame()
 {
@@ -1906,7 +1903,7 @@ bool EclipseGame::InitializeGraphics()
         }
         if (cVar2 != 0)
         {
-            EclipseGame::Get()->CreateScenes();
+            GetEclipseGame()->CreateScenes();
             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
             d410 = GetGraphicsOption(opts->debugOptions.enableAnimation);
             static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetFlag_BF7B74(d410);

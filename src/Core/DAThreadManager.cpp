@@ -1,7 +1,5 @@
-// The original translation unit of the object 0x00401000..0x00401BD0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-// Not on PCH/CorePCH.h: compiling these headers in the unit makes VC8 emit the std::bad_alloc COMDATs before
-// DAThreadManager's constructor; precompiled through `#pragma hdrstop` they follow ~DAThreadManager as in the exe.
+// The DAThreadManager object spans 0x00401000..0x00401BD0 in GOG.
+// VC8 emits the std::bad_alloc COMDATs after ~DAThreadManager with the common headers precompiled.
 
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
@@ -9,7 +7,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Graphics.h"
-#include "Gff4/Template.h"
+// FlatFile::GetTemplate uses the array's default template, initialized by this unit at 0x00ACE0C0.
+#include "Gff4/FlatFile.h"
 #undef Yield
 #pragma hdrstop
 
@@ -21,7 +20,14 @@ extern unsigned int g_streamingThreadId;
 
 extern Multithreading::ThreadManager *g_threadManager;
 
-// From src/Core/0x004017D0_Eclipse_DAThreadManager_Initialize.cpp
+// VC8 emits this factory after its constructor and the std::bad_alloc COMDATs.
+// FUNCTION: 0x004010C0
+Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
+{
+    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
+    g_threadManager = local;
+    return local;
+}
 
 // From src/Core/0x00401000_Eclipse_DAThreadManager_DAThreadManager.cpp
 // FUNCTION: 0x00401000
@@ -43,26 +49,7 @@ Eclipse::DAThreadManager::~DAThreadManager()
 {
 }
 
-// The object's out-of-range Gff4::Template (0x00C1D050): its dynamic initializer is the exe's first .text$yc entry
-// (0x00ACE0C0, ECDynArray<Gff4::Field>(0) on +0x10, atexit 0x00AD51B0), and the instances it pulls in are this
-// object's STL COMDATs: _Allocate's std::bad_alloc (0x00401040..0x004010A0), the Gff4::Field vector's
-// _Uninit_fill_n, erase and _Buy, and the std::string, std::logic_error and std::length_error members behind
-// its _Xlen (0x00401150..0x00401740, 0x004019D0..0x00401B90).
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
-template Gff4::Template ECBase::ECDynArray<Gff4::Template>::s_default;
-
-// From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
-// Placed before DAThreadManager::DAThreadManager so VC8's bottom-up call-graph codegen
-// emits DAThreadManager ctor/IsMultithreaded/dtor (0x00401000..0x00401030), then
-// std::bad_alloc (0x00401040..0x004010A0), then ThreadManager::Create (0x004010C0)
-// and DAThreadManager::`scalar deleting destructor' (0x00401130) in exact GOG exe order.
-// FUNCTION: 0x004010C0
-Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
-{
-    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
-    g_threadManager = local;
-    return local;
-}
 
 namespace Eclipse
 {

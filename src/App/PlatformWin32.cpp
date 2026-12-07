@@ -31,6 +31,8 @@ void __cdecl Free(void *p);
 
 }
 
+EclipseGame *GetEclipseGame();
+
 extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -792,7 +794,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     case WM_CHAR: {
         bool enabled;
         enabled = true;
-        if (!EclipseGame::Get() || (enabled = EclipseGame::Get()->IsConsoleEnabled()))
+        if (!GetEclipseGame() || (enabled = GetEclipseGame()->IsConsoleEnabled()))
         {
             if ((unsigned short)wp == DAT_00AF02C0)
             {
