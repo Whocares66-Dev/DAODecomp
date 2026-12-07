@@ -87,9 +87,9 @@ void *TestMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void TestMessage::Read(void *stream)
+void TestMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&value);
+    stream->ReadInt32(&value);
 }
 
 // FUNCTION: 0x0072A470

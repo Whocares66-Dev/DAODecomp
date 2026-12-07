@@ -16,7 +16,7 @@ class BuyDownloadMessage : public Messages::Message
     virtual void *Clone();
     virtual void InitType();
 
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static ClassInfo s_classInfo;
     static void *Create();
     ECBase::ECString name;

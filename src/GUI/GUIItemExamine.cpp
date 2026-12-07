@@ -86,11 +86,11 @@ void ShowItemExamineMessage::InitType()
 }
 
 // FUNCTION: 0x0071FF60
-void ShowItemExamineMessage::Read(void *stream)
+void ShowItemExamineMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadString(&this->name);
-    ((Messages::DataStream *)stream)->ReadBool(&this->flag20);
-    ((Messages::DataStream *)stream)->ReadBool(&this->flag21);
+    stream->ReadString(&this->name);
+    stream->ReadBool(&this->flag20);
+    stream->ReadBool(&this->flag21);
 }
 
 // FUNCTION: 0x0071FFA0

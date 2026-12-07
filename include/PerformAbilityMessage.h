@@ -7,7 +7,7 @@ class PerformAbilityMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

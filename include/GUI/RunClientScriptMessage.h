@@ -16,7 +16,7 @@ class RunClientScriptMessage : public GUIMessage
     };
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     ECBase::ECString name;

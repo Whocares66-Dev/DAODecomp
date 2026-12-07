@@ -10,7 +10,7 @@ class HandleOptionChangesMessage : public Messages::Message
     HandleOptionChangesMessage(const HandleOptionChangesMessage &other) : Messages::Message(other)
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

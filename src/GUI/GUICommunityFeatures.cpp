@@ -527,9 +527,9 @@ void *RetrieveAchievementInfoMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RetrieveAchievementInfoMessage::Read(void *stream)
+void RetrieveAchievementInfoMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&achievementIndex);
+    stream->ReadInt32(&achievementIndex);
 }
 
 // From src/Messaging/0x00621190_ClearAchievementStatusMessage_GetType.cpp
@@ -571,9 +571,9 @@ void *ClearAchievementStatusMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ClearAchievementStatusMessage::Read(void *stream)
+void ClearAchievementStatusMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&achievementIndex);
+    stream->ReadInt32(&achievementIndex);
 }
 
 // From src/Messaging/0x006212C0_RetrieveScreenshotListMessage_GetType.cpp
@@ -646,9 +646,8 @@ void SelectScreenshotMessage::InitType()
 
 // From src/Messaging/0x006214B0_SelectScreenshotMessage_Read.cpp
 // FUNCTION: 0x006214B0
-void SelectScreenshotMessage::Read(void *stream)
+void SelectScreenshotMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = (Messages::DataStream *)stream;
     s->ReadInt32(&this->screenshotIndex);
     s->ReadBool(&this->isSelected);
 }
@@ -814,9 +813,9 @@ void *ScreenshotInfoChangedMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ScreenshotInfoChangedMessage::Read(void *stream)
+void ScreenshotInfoChangedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&screenshotIndex);
+    stream->ReadInt32(&screenshotIndex);
 }
 
 // From src/Messaging/0x00621A10_GUICanDeleteSSMessage_GetType.cpp
@@ -860,9 +859,9 @@ void *GUICanDeleteSSMessage::GetName()
 }
 
 // the exe folds this body with 0x00774030
-void GUICanDeleteSSMessage::Read(void *stream)
+void GUICanDeleteSSMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 // From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
@@ -904,9 +903,9 @@ void *FilterScreenshotListMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void FilterScreenshotListMessage::Read(void *stream)
+void FilterScreenshotListMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&filterType);
+    stream->ReadInt32(&filterType);
 }
 
 // From src/Messaging/0x00621C70_LoadScreenshotInfoMessage_GetType.cpp
@@ -948,9 +947,9 @@ void *LoadScreenshotInfoMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void LoadScreenshotInfoMessage::Read(void *stream)
+void LoadScreenshotInfoMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&screenshotIndex);
+    stream->ReadInt32(&screenshotIndex);
 }
 
 // From

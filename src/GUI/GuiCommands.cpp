@@ -82,12 +82,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-namespace Messages
-{
-void Post(void *message, void *receiver);
-
-}
-
 class GuiCursorHost
 {
   public:

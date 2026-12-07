@@ -37,7 +37,7 @@ class GoToLevelUpMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToLevelUpMessage");
         return &s_name;
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

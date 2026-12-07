@@ -10,7 +10,7 @@ class UploadSelectedScreenshotsMessage : public Messages::Message
     UploadSelectedScreenshotsMessage(const UploadSelectedScreenshotsMessage &other) : Messages::Message(other)
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

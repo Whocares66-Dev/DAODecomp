@@ -14,7 +14,7 @@ class SetCursorMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     ECBase::ECString text; // +0x04
     static void *Create();
     static Messages::ClassInfo s_classInfo;

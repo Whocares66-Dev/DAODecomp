@@ -27,7 +27,7 @@ class StartDraggingMessage : public Messages::Message
     {
         StartDraggingMessage::GetType();
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"StartDraggingMessage");

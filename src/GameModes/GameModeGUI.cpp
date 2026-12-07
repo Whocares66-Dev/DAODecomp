@@ -142,9 +142,8 @@ void FindAbilityChainsMessage::InitType()
 
 // From src/Messaging/0x00717CA0_FindAbilityChainsMessage_Read.cpp
 // FUNCTION: 0x00717CA0
-void FindAbilityChainsMessage::Read(void *stream)
+void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
 {
-    Messages::DataStream *ar = (Messages::DataStream *)stream;
     ar->ReadUInt32(&this->creatureId);
     ar->ReadInt32(&this->abilityKind);
     ar->ReadUInt32(&this->showInCharGenMask);

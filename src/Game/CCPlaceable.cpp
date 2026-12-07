@@ -2973,7 +2973,7 @@ CCPlaceable::~CCPlaceable()
         {
             HideFullScreenGUIMessage msg;
             void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
+            Messages::Send(&msg, gui);
         }
         ClearNamedTokenObject(L"Container");
     }

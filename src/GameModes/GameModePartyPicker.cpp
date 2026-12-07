@@ -333,9 +333,9 @@ void UnselectPartyMemberMessage::InitType()
 
 // From src/Messaging/0x00765630_UnselectPartyMemberMessage_Read.cpp
 // FUNCTION: 0x00765630
-void UnselectPartyMemberMessage::Read(void *stream)
+void UnselectPartyMemberMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadUInt8(&slot);
+    stream->ReadUInt8(&slot);
 }
 
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp

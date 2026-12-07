@@ -36,7 +36,7 @@ class StopDraggingMessage : public Messages::Message
         static ECBase::ECString s_name(L"StopDraggingMessage");
         return &s_name;
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned char cancelled;
     static void *Create();
     static Messages::ClassInfo s_classInfo;

@@ -305,9 +305,8 @@ void *SellItemMessage::GetName()
 }
 
 // the exe folds this body with 0x00773BD0
-void SellItemMessage::Read(void *stream)
+void SellItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&itemId);
     input->ReadInt32(&count);

@@ -8,7 +8,7 @@ class UpdatePortraitMessage : public Messages::Message
     {
     }
     static void *Create();
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

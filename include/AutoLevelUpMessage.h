@@ -9,7 +9,7 @@ class AutoLevelUpMessage : public Messages::GameMessage
     {
     }
     static void *Create();
-    virtual void Read(void *stream); // slot 5, 0x007749C0 (folded:
+    virtual void Read(Messages::DataStream *stream); // slot 5, 0x007749C0 (folded:
                                      // Messages::Message::Read_UInt)
     virtual void *GetName();
     virtual void vf1C(int, int);

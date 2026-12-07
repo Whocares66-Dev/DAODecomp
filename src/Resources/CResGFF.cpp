@@ -1416,8 +1416,6 @@ struct ScopedPostedMessage
     }
 };
 
-void Post(void *message, void *receiver);
-
 // "Receiver.Path MessageName args": the receiver the token path names and the
 // message the rest of the text builds.
 ScopedPostedMessage FromCallbackText(const ECBase::ECString &text);

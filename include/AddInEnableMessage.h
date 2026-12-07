@@ -13,7 +13,7 @@ class AddInEnableMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     AddInEnableMessage(const AddInEnableMessage &other) : Messages::Message(other)
     {
         contentIndex = other.contentIndex;

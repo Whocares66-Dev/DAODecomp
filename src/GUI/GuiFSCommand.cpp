@@ -63,12 +63,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-namespace Messages
-{
-void Post(void *message, void *receiver);
-
-}
-
 class GuiCursorHost
 {
   public:
@@ -583,9 +577,9 @@ void *PlayMovieMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void PlayMovieMessage::Read(void *stream)
+void PlayMovieMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&movieName);
+    stream->ReadString(&movieName);
 }
 
 // From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
@@ -627,9 +621,9 @@ void *StopMovieMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void StopMovieMessage::Read(void *stream)
+void StopMovieMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+    stream->ReadString(&text);
 }
 
 // From src/Messaging/0x0051CB10_PushGUIScreenMessage_Clone.cpp

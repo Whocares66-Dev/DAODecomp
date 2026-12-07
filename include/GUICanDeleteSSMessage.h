@@ -17,7 +17,7 @@ class GUICanDeleteSSMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned char flag4;
     static Messages::ClassInfo s_classInfo;
     struct GetType

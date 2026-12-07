@@ -13,7 +13,7 @@ class RunConsoleCommandMessage : public GUIMessage
     virtual void *Clone();
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static void *Create();
     ECBase::ECString text;
     static Messages::ClassInfo s_classInfo;

@@ -137,14 +137,14 @@ void *GUI::PrintToConsoleMessage::Create()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void GUI::RunClientScriptMessage::Read(void *stream)
+void GUI::RunClientScriptMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
-void GUI::RunScriptMessage::Read(void *stream)
+void GUI::RunScriptMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&scriptText);
+    stream->ReadString(&scriptText);
 }
 
 // From src/GUI/0x00525590_GUI_PrintToLogMessage_CreateDefault.cpp
@@ -236,11 +236,11 @@ void GUI::PrintToConsoleMessage::InitType()
 
 // From src/GUI/0x00525940_GUI_PrintToConsoleMessage_Read.cpp
 // FUNCTION: 0x00525940
-void GUI::PrintToConsoleMessage::Read(void *ar)
+void GUI::PrintToConsoleMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->text);
-    ((Messages::DataStream *)ar)->ReadInt32(&this->kind);
-    ((Messages::DataStream *)ar)->ReadFloat(&this->seconds);
+    ar->ReadString(&this->text);
+    ar->ReadInt32(&this->kind);
+    ar->ReadFloat(&this->seconds);
 }
 
 // From src/GUI/0x00525980_GUI_PrintToLogMessage_GetType.cpp
@@ -290,10 +290,10 @@ void GUI::PrintToLogMessage::InitType()
 
 // From src/GUI/0x00525A90_GUI_PrintToLogMessage_Read.cpp
 // FUNCTION: 0x00525A90
-void GUI::PrintToLogMessage::Read(void *ar)
+void GUI::PrintToLogMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->PrintToLogMessage_data);
-    ((Messages::DataStream *)ar)->ReadInt16(&this->level);
+    ar->ReadString(&this->PrintToLogMessage_data);
+    ar->ReadInt16(&this->level);
 }
 
 // From src/GUI/0x00525AC0_GUI_RunConsoleCommandMessage_GetType.cpp
@@ -343,9 +343,9 @@ void GUI::RunConsoleCommandMessage::InitType()
 
 // From src/GUI/0x00525BD0_GUI_RunConsoleCommandMessage_Read.cpp
 // FUNCTION: 0x00525BD0
-void GUI::RunConsoleCommandMessage::Read(void *ar)
+void GUI::RunConsoleCommandMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadLine(&this->text);
+    ar->ReadLine(&this->text);
 }
 
 // From src/GUI/0x00525C10_GUI_RunClientScriptMessage_GetType.cpp
@@ -442,9 +442,9 @@ void GUI::RunScriptMessage::InitType()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void GUI::SetCursorMessage::Read(void *stream)
+void GUI::SetCursorMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+    stream->ReadString(&text);
 }
 
 // From src/GUI/0x00525E30_GUI_SetCursorMessage_GetType.cpp

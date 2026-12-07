@@ -12,7 +12,7 @@ class ForceInventoryRefreshMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
     struct GetType

@@ -91,36 +91,35 @@ ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLook
 #pragma warning(disable : 4716)
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AddInEnableMessage::Read(void *stream)
+void AddInEnableMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&contentIndex);
+    stream->ReadUInt32(&contentIndex);
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AddInDisableMessage::Read(void *stream)
+void AddInDisableMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&contentIndex);
+    stream->ReadUInt32(&contentIndex);
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void AddInStatusMessage::Read(void *stream)
+void AddInStatusMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this body with 0x00609010
-void GUIPRCDialogResultMessage::Read(void *stream)
+void GUIPRCDialogResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&dialogChoice);
     input->ReadInt32(&contentIndex);
 }
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void AddInDetailsMessage::Read(void *stream)
+void AddInDetailsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_4 (0x00722AE0)
@@ -571,7 +570,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, static_cast<Messages::MessageReceiver *>(sys));
+        Messages::Send(&closed, sys);
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)

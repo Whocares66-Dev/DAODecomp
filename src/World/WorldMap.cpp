@@ -338,7 +338,7 @@ void WorldMap::ForScript_OpenFadeMap()
 {
     SetFullScreenGUIMessage msg(L"FadeMap");
     void *mode = g_clientExoApp->gameModeController;
-    Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(mode));
+    Messages::Send(&msg, mode);
 }
 
 // FUNCTION: 0x00700150
@@ -405,9 +405,9 @@ void WorldMapClosedMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void WorldMapClosedMessage::Read(void *stream)
+void WorldMapClosedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+    stream->ReadUInt32(&value);
 }
 
 // From src/Messaging/0x00700330_WorldMapPreTransitionMessage_Clone.cpp
@@ -461,7 +461,7 @@ void *WorldMapSwapMapsMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void WorldMapSwapMapsMessage::Read(void *)
+void WorldMapSwapMapsMessage::Read(Messages::DataStream *)
 {
 }
 

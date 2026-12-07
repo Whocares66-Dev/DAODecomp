@@ -12,7 +12,7 @@ class PushGUIScreenMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *);
+    virtual void Read(Messages::DataStream *);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

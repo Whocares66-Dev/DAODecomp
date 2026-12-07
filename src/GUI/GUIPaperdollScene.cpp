@@ -913,9 +913,9 @@ void *SetCameraPresetMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SetCameraPresetMessage::Read(void *stream)
+void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&cameraPreset);
+    stream->ReadInt32(&cameraPreset);
 }
 
 // From

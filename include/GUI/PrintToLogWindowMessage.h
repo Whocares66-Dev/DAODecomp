@@ -13,7 +13,7 @@ class PrintToLogWindowMessage : public GUIMessage
     virtual void *Clone();
     virtual void InitType();
     virtual ~PrintToLogWindowMessage();
-    virtual void Read(void *archive);
+    virtual void Read(Messages::DataStream *archive);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

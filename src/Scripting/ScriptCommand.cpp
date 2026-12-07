@@ -2853,9 +2853,8 @@ void DisplayFloatyMessage::InitType()
 
 // From src/Messaging/0x0064F6F0_DisplayFloatyMessage_Read.cpp
 // FUNCTION: 0x0064F6F0
-void DisplayFloatyMessage::Read(void *stream)
+void DisplayFloatyMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = static_cast<Messages::DataStream *>(stream);
     s->ReadUInt32(&this->objectId);
     s->ReadString(&this->text);
     s->ReadUInt32(&this->style);
@@ -3358,13 +3357,13 @@ void TakeScreenshotMessage::InitType()
 
 // From src/Messaging/0x00650E00_TakeScreenshotMessage_Read.cpp
 // FUNCTION: 0x00650E00
-void TakeScreenshotMessage::Read(void *stream)
+void TakeScreenshotMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadBool(&this->hideInterface);
-    ((Messages::DataStream *)stream)->ReadString(&this->title);
-    ((Messages::DataStream *)stream)->ReadString(&this->description);
-    ((Messages::DataStream *)stream)->ReadString(&this->screenshotType);
-    ((Messages::DataStream *)stream)->ReadString(&this->storyEventIdText);
+    stream->ReadBool(&this->hideInterface);
+    stream->ReadString(&this->title);
+    stream->ReadString(&this->description);
+    stream->ReadString(&this->screenshotType);
+    stream->ReadString(&this->storyEventIdText);
 }
 
 // From
@@ -4075,9 +4074,9 @@ void AutoLevelUpMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AutoLevelUpMessage::Read(void *stream)
+void AutoLevelUpMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+    stream->ReadUInt32(&value);
 }
 
 // FUNCTION: 0x00652730
@@ -4447,7 +4446,7 @@ void *ShowPartyPickerMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ShowPartyPickerMessage::Read(void *)
+void ShowPartyPickerMessage::Read(Messages::DataStream *)
 {
 }
 

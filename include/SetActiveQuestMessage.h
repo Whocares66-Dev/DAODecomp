@@ -10,7 +10,7 @@ class SetActiveQuestMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual void Read(void *);
+    virtual void Read(Messages::DataStream *);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

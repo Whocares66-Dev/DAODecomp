@@ -8,7 +8,7 @@ class ExitToStartMenuMessage : public Messages::GameMessage
     ExitToStartMenuMessage()
     {
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

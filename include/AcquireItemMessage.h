@@ -14,7 +14,7 @@ class AcquireItemMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned int itemId;
     static void *Create();
     static Messages::ClassInfo s_classInfo;

@@ -593,17 +593,15 @@ void RotatePaperdollCameraMessage::InitType()
 }
 
 // the exe folds this body with 0x00605D30
-void RotatePaperdollCameraMessage::Read(void *stream)
+void RotatePaperdollCameraMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadFloat(&yawDelta);
     input->ReadFloat(&pitchDelta);
 }
 
 // FUNCTION: 0x00605D30
-void GUI::StartDraggingMessage::Read(void *stream)
+void GUI::StartDraggingMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadFloat(&x);
     input->ReadFloat(&y);
 }
@@ -1251,7 +1249,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
     {
         journal->GoToQuest(message.text, message.flag);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1265,7 +1263,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
     {
         journal->GoToCodex(message.text);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1279,7 +1277,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
     {
         journal->GoToJournalPRCTab(message.name);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
     return true;
 }
 
@@ -1288,7 +1286,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &message)
 {
-    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), static_cast<Messages::MessageReceiver *>(this));
+    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), this);
     return true;
 }
 
@@ -1337,7 +1335,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ForceInventoryRefreshMe
     void *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
-        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(message, p);
     }
     return true;
 }
@@ -1450,7 +1448,7 @@ void GUI::ForceInventoryRefreshMessage::InitType()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUI::ForceInventoryRefreshMessage::Read(void *)
+void GUI::ForceInventoryRefreshMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -1790,11 +1788,11 @@ void GUI::InvokeCallbackMessage::InitType()
 
 // From src/GUI/0x00608160_GUI_InvokeCallbackMessage_Read.cpp
 // FUNCTION: 0x00608160
-void GUI::InvokeCallbackMessage::Read(void *ar)
+void GUI::InvokeCallbackMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->movieName);
-    ((Messages::DataStream *)ar)->ReadString(&this->functionName);
-    ((Messages::DataStream *)ar)->ReadString(&this->argument);
+    ar->ReadString(&this->movieName);
+    ar->ReadString(&this->functionName);
+    ar->ReadString(&this->argument);
 }
 
 // From src/GUI/0x006081A0_GUI_InvokeCallbackMessage_GetName.cpp
@@ -1860,11 +1858,11 @@ void GUI::InvokeCallbackMessage::vf20(int, int, int, int)
 
 // From src/GUI/0x006083F0_GUI_ShowInventoryGUIMessage_Read.cpp
 // FUNCTION: 0x006083F0
-void GUI::ShowInventoryGUIMessage::Read(void *ar)
+void GUI::ShowInventoryGUIMessage::Read(Messages::DataStream *ar)
 {
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->showContainer);
-    static_cast<Messages::DataStream *>(ar)->ReadUInt32(&this->containerId);
-    static_cast<Messages::DataStream *>(ar)->ReadBool(&this->canAddItemsToContainer);
+    ar->ReadBool(&this->showContainer);
+    ar->ReadUInt32(&this->containerId);
+    ar->ReadBool(&this->canAddItemsToContainer);
 }
 
 // From src/GUI/0x00608430_GUI_ShowInventoryGUIMessage_GetName.cpp
@@ -1895,7 +1893,7 @@ void GUI::ShowInventoryGUIMessage::Read(void *ar)
 // FUNCTION: 0x00608690 GUI::ShowJournalGUIMessage::GetName
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUI::ShowJournalGUIMessage::Read(void *)
+void GUI::ShowJournalGUIMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -1948,9 +1946,9 @@ void GUI::ShowJournalGUIMessage::Read(void *)
 // FUNCTION: 0x00608B50 GUI::ShowCharGenGUIMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void GUI::ShowCharGenGUIMessage::Read(void *stream)
+void GUI::ShowCharGenGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&mode);
+    stream->ReadInt32(&mode);
 }
 
 // From src/GUI/0x00608BC0_GUI_HideCharGenGUIMessage_GetType.cpp
@@ -1966,10 +1964,10 @@ void GUI::ShowCharGenGUIMessage::Read(void *stream)
 // FUNCTION: 0x00608C80 GUI::HideCharGenGUIMessage::GetName
 
 // the exe folds this body with GUI::GoToLevelUpMessage::Read (0x00609680)
-void GUI::ShowContainerGUIMessage::Read(void *stream)
+void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadUInt32(&container);
-    ((Messages::DataStream *)stream)->ReadBool(reinterpret_cast<bool *>(&canAddItems));
+    stream->ReadUInt32(&container);
+    stream->ReadBool(reinterpret_cast<bool *>(&canAddItems));
 }
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
@@ -2033,10 +2031,10 @@ void *GUI::ShowContainerGUIMessage::GetName()
 
 // From src/GUI/0x00609010_GUI_UpdateFloatyLayerStageSizeMessage_Read.cpp
 // FUNCTION: 0x00609010
-void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
+void GUI::UpdateFloatyLayerStageSizeMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadInt32(&width);
-    ((Messages::DataStream *)ar)->ReadInt32(&height);
+    ar->ReadInt32(&width);
+    ar->ReadInt32(&height);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp
@@ -2044,9 +2042,8 @@ void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
 
 // the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
 
-void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
+void GUI::GoToGuiWithFollowerMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadString(&name);
     input->ReadUInt32(reinterpret_cast<unsigned int *>(&followerId));
 }
@@ -2062,10 +2059,10 @@ void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
 
 // From src/GUI/0x00609170_GUI_GoToQuestMessage_Read.cpp
 // FUNCTION: 0x00609170
-void GUI::GoToQuestMessage::Read(void *ar)
+void GUI::GoToQuestMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadString(&this->text);
-    ((Messages::DataStream *)ar)->ReadBool(&this->flag);
+    ar->ReadString(&this->text);
+    ar->ReadBool(&this->flag);
 }
 
 // From src/GUI/0x006091A0_GUI_GoToQuestMessage_GetName.cpp
@@ -2082,9 +2079,9 @@ void GUI::GoToQuestMessage::Read(void *ar)
 
 // From src/GUI/0x006092D0_GUI_GoToCodexMessage_Read.cpp
 // FUNCTION: 0x006092D0
-void GUI::GoToCodexMessage::Read(void *ar)
+void GUI::GoToCodexMessage::Read(Messages::DataStream *ar)
 {
-    static_cast<Messages::DataStream *>(ar)->ReadString(&text);
+    ar->ReadString(&text);
 }
 
 // From src/GUI/0x006092F0_GUI_GoToCodexMessage_GetName.cpp
@@ -2129,9 +2126,9 @@ void *GUI::GoToJournalPRCTabMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void GUI::GoToJournalPRCTabMessage::Read(void *stream)
+void GUI::GoToJournalPRCTabMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/GUI/0x00609490_GUI_GoToItemMessage_GetType.cpp
@@ -2147,9 +2144,9 @@ void GUI::GoToJournalPRCTabMessage::Read(void *stream)
 // FUNCTION: 0x00609550 GUI::GoToItemMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void GUI::GoToItemMessage::Read(void *stream)
+void GUI::GoToItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 // From src/GUI/0x006095C0_GUI_GoToLevelUpMessage_GetType.cpp
@@ -2163,10 +2160,10 @@ void GUI::GoToItemMessage::Read(void *stream)
 
 // From src/GUI/0x00609680_GUI_GoToLevelUpMessage_Read.cpp
 // FUNCTION: 0x00609680
-void GUI::GoToLevelUpMessage::Read(void *ar)
+void GUI::GoToLevelUpMessage::Read(Messages::DataStream *ar)
 {
-    ((Messages::DataStream *)ar)->ReadUInt32(&this->creatureId);
-    ((Messages::DataStream *)ar)->ReadBool(&this->preferControlledCreature);
+    ar->ReadUInt32(&this->creatureId);
+    ar->ReadBool(&this->preferControlledCreature);
 }
 
 // From src/GUI/0x006096B0_GUI_GoToLevelUpMessage_GetName.cpp
@@ -2270,9 +2267,9 @@ void GUI::GoToGuiWithFollowerMessage::vf0C()
 // FUNCTION: 0x0060A030 GUI::TestSoundSetMessage::GetName
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void GUI::TestSoundSetMessage::Read(void *stream)
+void GUI::TestSoundSetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&soundSetId);
+    stream->ReadUInt32(&soundSetId);
 }
 
 // From src/GUI/0x0060A0A0_GUI_StartDraggingMessage_GetType.cpp
@@ -2301,9 +2298,9 @@ void GUI::TestSoundSetMessage::Read(void *stream)
 
 // the exe folds this body with Messages::Message::Read_Bool (0x00774030)
 
-void GUI::StopDraggingMessage::Read(void *stream)
+void GUI::StopDraggingMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(reinterpret_cast<bool *>(&cancelled));
+    stream->ReadBool(reinterpret_cast<bool *>(&cancelled));
 }
 
 // From src/Messaging/0x0060A300_RotatePaperdollLeftMessage_Clone.cpp
@@ -2322,9 +2319,9 @@ void *RotatePaperdollLeftMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void RotatePaperdollLeftMessage::Read(void *stream)
+void RotatePaperdollLeftMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&angle);
+    stream->ReadFloat(&angle);
 }
 
 // From src/Messaging/0x0060A3E0_RotatePaperdollRightMessage_Clone.cpp
@@ -2343,9 +2340,9 @@ void *RotatePaperdollRightMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void RotatePaperdollRightMessage::Read(void *stream)
+void RotatePaperdollRightMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&angle);
+    stream->ReadFloat(&angle);
 }
 
 // From src/Messaging/0x0060A4C0_RotatePaperdollCameraMessage_Clone.cpp
@@ -2414,9 +2411,9 @@ void SetFullScreenGUIMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetFullScreenGUIMessage::Read(void *stream)
+void SetFullScreenGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/Messaging/0x0060A760_HideFullScreenGUIMessage_Clone.cpp
@@ -2496,9 +2493,9 @@ void ShowCraftingGUIMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ShowCraftingGUIMessage::Read(void *stream)
+void ShowCraftingGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&craftingSkillId);
+    stream->ReadUInt32(&craftingSkillId);
 }
 
 // From src/Messaging/0x0060A920_HideCraftingGUIMessage_Clone.cpp
@@ -2607,9 +2604,8 @@ void AttachRuneToItemMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void AttachRuneToItemMessage::Read(void *stream)
+void AttachRuneToItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&runeItemId);
     input->ReadUInt32(&slotIndex);
 }
@@ -2650,9 +2646,9 @@ void DetachRuneFromItemMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void DetachRuneFromItemMessage::Read(void *stream)
+void DetachRuneFromItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&slotIndex);
+    stream->ReadUInt32(&slotIndex);
 }
 
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
@@ -2691,9 +2687,9 @@ void SetSoundSetMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetSoundSetMessage::Read(void *stream)
+void SetSoundSetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/Messaging/0x0060AD80_PlaySoundSetEntryMessage_Clone.cpp
@@ -2739,9 +2735,9 @@ void PlaySoundSetEntryMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void PlaySoundSetEntryMessage::Read(void *stream)
+void PlaySoundSetEntryMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&soundSetId);
+    stream->ReadUInt32(&soundSetId);
 }
 
 // From src/GUI/0x0060AE60_GUI_DragonAgeGUISystem_Initialize.cpp
@@ -2955,7 +2951,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMess
     if (g_clientExoApp->GetParty()->IsInPartyPool(message_.followerId))
     {
         SetFollowerForGui(message_.followerId);
-        Messages::Send(&SetFullScreenGUIMessage(message_.name), static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
     }
     return true;
 }
@@ -3094,7 +3090,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
                 gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
-        Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+        Messages::Send(&msg, this);
     }
     return result;
 }

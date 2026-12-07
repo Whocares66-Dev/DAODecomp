@@ -39,7 +39,7 @@ class GoToItemMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToItemMessage");
         return &s_name;
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

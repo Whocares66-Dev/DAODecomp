@@ -14,7 +14,7 @@ class RimUnloadedMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *);
+    virtual void Read(Messages::DataStream *);
     struct GetType
     {
         static unsigned int s_guard;

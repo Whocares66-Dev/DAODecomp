@@ -10,7 +10,7 @@ class ShowItemSplitDialogMessage : public Messages::Message
     ShowItemSplitDialogMessage()
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetType()

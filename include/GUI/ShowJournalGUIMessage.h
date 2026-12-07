@@ -32,7 +32,7 @@ class ShowJournalGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"ShowJournalGUIMessage");

@@ -683,9 +683,9 @@ void *UpdateCountrySelectionMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void UpdateCountrySelectionMessage::Read(void *stream)
+void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&countryIndex);
+    stream->ReadInt32(&countryIndex);
 }
 
 // From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
@@ -727,9 +727,9 @@ void *UpdateLanguageSelectionMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void UpdateLanguageSelectionMessage::Read(void *stream)
+void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&languageIndex);
+    stream->ReadInt32(&languageIndex);
 }
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
@@ -763,9 +763,8 @@ void ErrorResultMessage::InitType()
 }
 
 // FUNCTION: 0x0061A920
-void ErrorResultMessage::Read(void *stream)
+void ErrorResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&errorCode);
     input->ReadString(&text);
 }
@@ -855,9 +854,9 @@ void *SetForwardingIdMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetForwardingIdMessage::Read(void *stream)
+void SetForwardingIdMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // FUNCTION: 0x0061AC20

@@ -11,7 +11,7 @@ class TakeScreenshotMessage : public Messages::GameMessage
     virtual void InitType();                              // 0x00650DA0
     virtual void vf0C();
     virtual ~TakeScreenshotMessage(); // 0x00650EF0
-    virtual void Read(void *);        // 0x00650E00
+    virtual void Read(Messages::DataStream *);        // 0x00650E00
     virtual void *GetName();          // 0x00658EB0
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

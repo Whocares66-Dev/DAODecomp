@@ -216,9 +216,9 @@ void *UpdatePaperDollFromSeededCharacterMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void UpdatePaperDollFromSeededCharacterMessage::Read(void *stream)
+void UpdatePaperDollFromSeededCharacterMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&characterIndex);
+    stream->ReadUInt32(&characterIndex);
 }
 
 Messages::ClassInfo CharGenStartMessage::s_classInfo = {-1, 0};
@@ -264,9 +264,8 @@ void CharGenStartMessage::InitType()
 }
 
 // the exe folds this body with 0x007738C0
-void CharGenStartMessage::Read(void *stream)
+void CharGenStartMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&isLevelUp);
 }
@@ -342,18 +341,16 @@ void CharGenEndMessage::InitType()
 }
 
 // FUNCTION: 0x007FC120
-void PerformAbilityMessage::Read(void *stream)
+void PerformAbilityMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&abilityId);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&itemId);
 }
 
 // the exe folds this body with 0x007FC120
-void CharGenEndMessage::Read(void *stream)
+void CharGenEndMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&isLevelUp);
     input->ReadUInt32(&confirmed);
@@ -435,9 +432,8 @@ void CharGenAssignAttributeMessage::InitType()
 }
 
 // the exe folds this body with 0x00773BD0
-void CharGenAssignAttributeMessage::Read(void *stream)
+void CharGenAssignAttributeMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&attributeId);
     input->ReadInt32(&attributeDelta);
@@ -515,11 +511,11 @@ void CharGenAssignAbilityMessage::InitType()
 
 // From src/Messaging/0x007FC380_CharGenAssignAbilityMessage_Read.cpp
 // FUNCTION: 0x007FC380
-void CharGenAssignAbilityMessage::Read(void *stream)
+void CharGenAssignAbilityMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadUInt32(&creatureId);
-    ((Messages::DataStream *)stream)->ReadInt32(&abilityId);
-    ((Messages::DataStream *)stream)->ReadInt32(&abilityType);
+    stream->ReadUInt32(&creatureId);
+    stream->ReadInt32(&abilityId);
+    stream->ReadInt32(&abilityType);
 }
 
 // From src/Messaging/0x007FC3C0_CharGenAssignAbilityMessage_GetName.cpp

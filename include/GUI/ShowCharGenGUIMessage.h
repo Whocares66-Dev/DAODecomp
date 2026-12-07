@@ -37,7 +37,7 @@ class ShowCharGenGUIMessage : public Messages::Message
     ShowCharGenGUIMessage() : mode(0)
     {
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     struct GetType
     {
         static unsigned int s_guard;

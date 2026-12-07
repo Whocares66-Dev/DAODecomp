@@ -6,7 +6,7 @@ class DisableKeyRemappingMessage : public Messages::GameMessage
     DisableKeyRemappingMessage()
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

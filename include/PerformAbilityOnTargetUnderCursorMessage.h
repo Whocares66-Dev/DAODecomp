@@ -6,7 +6,7 @@ class PerformAbilityOnTargetUnderCursorMessage : public Messages::GameMessage
     PerformAbilityOnTargetUnderCursorMessage()
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

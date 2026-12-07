@@ -18,7 +18,7 @@ class SetSaveLoadModeMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     int saveLoadMode;
     static Messages::ClassInfo s_classInfo;
     struct GetType

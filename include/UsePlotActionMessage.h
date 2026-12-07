@@ -14,7 +14,7 @@ class UsePlotActionMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     int plotActionIndex;
     static Messages::ClassInfo s_classInfo;
     static void *Create();

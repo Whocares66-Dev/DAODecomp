@@ -66,7 +66,7 @@ void Messages::Message::vf0C()
 {
 }
 
-void Messages::Message::Read(void *stream)
+void Messages::Message::Read(Messages::DataStream *stream)
 {
 }
 
@@ -81,15 +81,10 @@ bool Messages::Send(Message *message, MessageReceiver *receiver)
     return false;
 }
 
-namespace Messages
-{
-void Post(void *message, void *receiver);
-}
-
 // FUNCTION: 0x004D20E0
-void Messages::Post(void *message, void *receiver)
+void Messages::Post(Message *message, MessageReceiver *receiver)
 {
-    PostedMessage m(static_cast<MessageReceiver *>(receiver), static_cast<Message *>(message));
+    PostedMessage m(receiver, message);
     MessageRegistry::Get()->Post(m);
 }
 

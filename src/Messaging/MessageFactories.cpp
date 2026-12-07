@@ -308,9 +308,9 @@ void SetGameModeMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SetGameModeMessage::Read(void *stream)
+void SetGameModeMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&gameMode);
+    stream->ReadInt32(&gameMode);
 }
 
 Messages::ClassInfo PerformSecondaryActionOnTargetMessage::s_classInfo = {-1, 0};
@@ -565,7 +565,7 @@ void *ToggleRunWalkMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void PerformSecondaryActionOnTargetMessage::Read(void *)
+void PerformSecondaryActionOnTargetMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -1094,7 +1094,7 @@ void *GUICursorMiddleButtonDownMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ToggleTacticalCameraMessage::Read(void *)
+void ToggleTacticalCameraMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -2021,7 +2021,7 @@ void *PerformAbilityMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUICursorMiddleButtonDownMessage::Read(void *)
+void GUICursorMiddleButtonDownMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -2730,7 +2730,7 @@ void *ToggleMainInterfaceMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GUICursorMovedMessage::Read(void *)
+void GUICursorMovedMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -3406,11 +3406,11 @@ Messages::ClassInfo SelectResponseMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00773550_UpdateHeroAppearanceMessage_Read.cpp
 // FUNCTION: 0x00773550
-void UpdateHeroAppearanceMessage::Read(void *stream)
+void UpdateHeroAppearanceMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadInt32(&this->heroIndex);
-    ((Messages::DataStream *)stream)->ReadUInt32(&this->saveIndex);
-    ((Messages::DataStream *)stream)->ReadUInt32(&this->refreshSaveList);
+    stream->ReadInt32(&this->heroIndex);
+    stream->ReadUInt32(&this->saveIndex);
+    stream->ReadUInt32(&this->refreshSaveList);
 }
 
 // From src/Messaging/0x00773590_ImportHeroMessage_InitType.cpp
@@ -3450,9 +3450,8 @@ void *ImportHeroMessage::GetName()
 }
 
 // FUNCTION: 0x007735F0
-void CraftItemMessage::Read(void *stream)
+void CraftItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&recipeId);
     input->ReadUInt32(&objectId);
 }
@@ -3500,9 +3499,9 @@ void SelectResponseMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SelectResponseMessage::Read(void *stream)
+void SelectResponseMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&responseIndex);
+    stream->ReadInt32(&responseIndex);
 }
 
 Messages::ClassInfo RequestTargetMessage::s_classInfo = {-1, 0};
@@ -3656,9 +3655,8 @@ void RequestTargetMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void RequestTargetMessage::Read(void *stream)
+void RequestTargetMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&targetType);
     input->ReadUInt32(&targetFlags);
 }
@@ -3758,9 +3756,8 @@ void *EquipItemMessage::GetName()
 }
 
 // FUNCTION: 0x007738C0
-void GiftItemMessage::Read(void *stream)
+void GiftItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&recipientId);
     input->ReadUInt32(&itemId);
 }
@@ -4062,9 +4059,8 @@ void *PerformUseObjectMessage::GetName()
 }
 
 // FUNCTION: 0x00773BD0
-void BuyItemMessage::Read(void *stream)
+void BuyItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&itemId);
     input->ReadInt32(&count);
@@ -4524,9 +4520,9 @@ void *SelectPartyMemberUnderCursorMessage::GetName()
 }
 
 // FUNCTION: 0x00774030
-void IsValidTargetMessage::Read(void *stream)
+void IsValidTargetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&isValidTarget);
+    stream->ReadBool(&isValidTarget);
 }
 
 // From src/Messaging/0x00774050_SelectHostileUnderCursorMessage_GetType.cpp
@@ -4583,7 +4579,7 @@ void *SelectHostileUnderCursorMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SelectPreviousUsableObjectMessage::Read(void *)
+void SelectPreviousUsableObjectMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -5078,9 +5074,9 @@ void ToggleFullScreenGUIMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void ToggleFullScreenGUIMessage::Read(void *stream)
+void ToggleFullScreenGUIMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 Messages::ClassInfo DisplayLastFullScreenGUIMessage::s_classInfo = {-1, 0};
@@ -5177,7 +5173,7 @@ void *MarkAllCodexAsReadMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void DisplayLastFullScreenGUIMessage::Read(void *)
+void DisplayLastFullScreenGUIMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -5310,7 +5306,7 @@ void *UnpauseMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ToggleMainInterfaceMessage::Read(void *)
+void ToggleMainInterfaceMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -5374,9 +5370,9 @@ void *UserTogglePauseMessage::GetName()
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void HideGUIScreenMessage::Read(void *stream)
+void HideGUIScreenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&screenNameStr);
+    stream->ReadString(&screenNameStr);
 }
 
 // From src/Messaging/0x00774900_RefreshCreditEntriesMessage_InitType.cpp
@@ -5417,9 +5413,9 @@ void *RefreshCreditEntriesMessage::GetName()
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void PushGUIScreenMessage::Read(void *stream)
+void PushGUIScreenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 Messages::ClassInfo PopGUIScreenMessage::s_classInfo = {-1, 0};
@@ -5461,9 +5457,9 @@ void *ShowCreditsMessage::GetName()
 }
 
 // FUNCTION: 0x007749C0
-void AcquireItemMessage::Read(void *stream)
+void AcquireItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 // From src/Messaging/0x007749E0_RimLoadedMessage_RimLoadedMessage.cpp
@@ -5580,9 +5576,9 @@ void ConsumeTutorialMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00774030
-void ConsumeTutorialMessage::Read(void *stream)
+void ConsumeTutorialMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
@@ -5678,7 +5674,7 @@ void *CameraZoomOutMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void CycleFullScreenGUILeftMessage::Read(void *)
+void CycleFullScreenGUILeftMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -5972,9 +5968,9 @@ void SetSaveLoadModeMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SetSaveLoadModeMessage::Read(void *stream)
+void SetSaveLoadModeMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&saveLoadMode);
+    stream->ReadInt32(&saveLoadMode);
 }
 
 Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
@@ -6099,9 +6095,8 @@ void DeleteSaveGameMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00609010
-void DeleteSaveGameMessage::Read(void *stream)
+void DeleteSaveGameMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&slot);
     input->ReadInt32(&saveKind);
 }
@@ -6324,7 +6319,7 @@ void *SkipCutsceneMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void RefreshHeroesMessage::Read(void *)
+void RefreshHeroesMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -6751,10 +6746,10 @@ void SetClientOptionMessage::InitType()
 
 // From src/Messaging/0x007757A0_SetClientOptionMessage_Read.cpp
 // FUNCTION: 0x007757A0
-void SetClientOptionMessage::Read(void *stream)
+void SetClientOptionMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadString(&this->name);
-    ((Messages::DataStream *)stream)->ReadString(&this->value);
+    stream->ReadString(&this->name);
+    stream->ReadString(&this->value);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -6778,9 +6773,8 @@ void ImportHeroMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007735F0
-void ImportHeroMessage::Read(void *stream)
+void ImportHeroMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&heroIndex);
     input->ReadUInt32(&saveIndex);
 }
@@ -6886,9 +6880,9 @@ void UsePlotActionMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void UsePlotActionMessage::Read(void *stream)
+void UsePlotActionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&plotActionIndex);
+    stream->ReadInt32(&plotActionIndex);
 }
 
 Messages::ClassInfo AcquireItemMessage::s_classInfo = {-1, 0};
@@ -6968,9 +6962,8 @@ void *HideAbilityHeaderMessage::GetName()
 }
 
 // FUNCTION: 0x00775A20
-void HideAbilityHeaderMessage::Read(void *stream)
+void HideAbilityHeaderMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt16(&abilityHeaderId);
     input->ReadUInt8(&abilityType);
 }
@@ -7104,9 +7097,9 @@ void *ShowAllGuiLabelsMessage::GetName()
 }
 
 // FUNCTION: 0x00775B90
-void DeleteHeroMessage::Read(void *stream)
+void DeleteHeroMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&field_0x4);
+    stream->ReadInt32(&field_0x4);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -7130,9 +7123,9 @@ void AcquireAllItemsMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AcquireAllItemsMessage::Read(void *stream)
+void AcquireAllItemsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&sourceId);
+    stream->ReadUInt32(&sourceId);
 }
 
 Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
@@ -7221,9 +7214,9 @@ void DropItemMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void DropItemMessage::Read(void *stream)
+void DropItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
@@ -7267,9 +7260,8 @@ void EnableKeyRemappingMessage::InitType()
 }
 
 // FUNCTION: 0x00775D50
-void AreaTransitionMessage::Read(void *stream)
+void AreaTransitionMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadString(&fromAreaTag);
     input->ReadUInt32(&toPinIndex);
 }
@@ -7317,9 +7309,8 @@ void EquipItemMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void EquipItemMessage::Read(void *stream)
+void EquipItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&itemId);
     input->ReadUInt32(&equipSlot);
 }
@@ -7444,9 +7435,9 @@ void UnequipItemMessage::vf24(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void UnequipItemMessage::Read(void *stream)
+void UnequipItemMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+    stream->ReadUInt32(&itemId);
 }
 
 Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
@@ -7573,9 +7564,9 @@ void SwitchWeaponSetNowMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SwitchWeaponSetNowMessage::Read(void *stream)
+void SwitchWeaponSetNowMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&weaponSet);
+    stream->ReadUInt32(&weaponSet);
 }
 
 Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
@@ -7612,7 +7603,7 @@ void *SelectResponseMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void DisplayContextMenuMessage::Read(void *)
+void DisplayContextMenuMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -7745,9 +7736,8 @@ void PerformUseObjectMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00773BD0
-void PerformUseObjectMessage::Read(void *stream)
+void PerformUseObjectMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&actorId);
     input->ReadUInt32(&targetId);
     input->ReadInt32(&actionType);
@@ -7779,7 +7769,7 @@ Messages::Message *CenterOnObjectUnderCursorMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void InventoryClosedMessage::Read(void *)
+void InventoryClosedMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -7859,9 +7849,9 @@ void SelectCharacterMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SelectCharacterMessage::Read(void *stream)
+void SelectCharacterMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&characterId);
+    stream->ReadUInt32(&characterId);
 }
 
 Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
@@ -7895,7 +7885,7 @@ void *MakeDonationMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SelectNextCharacterMessage::Read(void *)
+void SelectNextCharacterMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -8123,9 +8113,9 @@ void SelectPartyMemberUnderCursorMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00774030
-void SelectPartyMemberUnderCursorMessage::Read(void *stream)
+void SelectPartyMemberUnderCursorMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 Messages::ClassInfo SelectHostileUnderCursorMessage::s_classInfo = {-1, 0};
@@ -8342,9 +8332,9 @@ void CenterOnObjectMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void CenterOnObjectMessage::Read(void *stream)
+void CenterOnObjectMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&objectId);
+    stream->ReadUInt32(&objectId);
 }
 
 Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
@@ -8398,9 +8388,9 @@ void AcceptChantersQuestMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AcceptChantersQuestMessage::Read(void *stream)
+void AcceptChantersQuestMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&questIndex);
+    stream->ReadUInt32(&questIndex);
 }
 
 Messages::ClassInfo ClearChanterBoardMessage::s_classInfo = {-1, 0};
@@ -8434,7 +8424,7 @@ void *ConsumeTutorialMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ClearChanterBoardMessage::Read(void *)
+void ClearChanterBoardMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -8489,7 +8479,7 @@ void *SaveGameMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ApplyPartyPickerChangesMessage::Read(void *)
+void ApplyPartyPickerChangesMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -8571,9 +8561,9 @@ void MakeDonationMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void MakeDonationMessage::Read(void *stream)
+void MakeDonationMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&donationAmount);
+    stream->ReadUInt32(&donationAmount);
 }
 
 Messages::ClassInfo MarkCodexAsReadMessage::s_classInfo = {-1, 0};
@@ -8646,9 +8636,9 @@ void MarkCodexAsReadMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void MarkCodexAsReadMessage::Read(void *stream)
+void MarkCodexAsReadMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 Messages::ClassInfo MarkAllCodexAsReadMessage::s_classInfo = {-1, 0};
@@ -8848,7 +8838,7 @@ void *UnpauseMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void UserTogglePauseMessage::Read(void *)
+void UserTogglePauseMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -8876,16 +8866,16 @@ Messages::ClassInfo RimLoadedMessage::s_classInfo = {-1, 0};
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void RimLoadedMessage::Read(void *stream)
+void RimLoadedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&rimName);
+    stream->ReadString(&rimName);
 }
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void RimUnloadedMessage::Read(void *stream)
+void RimUnloadedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // From src/Messaging/0x00778730_UserTogglePauseMessage_Create.cpp
@@ -9001,7 +8991,7 @@ Messages::Message *HideAllFloatiesMessage::Create()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void CameraZoomInMessage::Read(void *)
+void CameraZoomInMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9234,9 +9224,9 @@ void PerformAbilityOnPlayerMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void PerformAbilityOnPlayerMessage::Read(void *stream)
+void PerformAbilityOnPlayerMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&playerId);
+    stream->ReadUInt32(&playerId);
 }
 
 Messages::ClassInfo DisplayFloatyMessage::s_classInfo = {-1, 0};
@@ -9315,9 +9305,9 @@ void ShowFloatyMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ShowFloatyMessage::Read(void *stream)
+void ShowFloatyMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&floatyId);
+    stream->ReadUInt32(&floatyId);
 }
 
 Messages::ClassInfo ShowAllFloatiesMessage::s_classInfo = {-1, 0};
@@ -9378,9 +9368,9 @@ void ShowAllFloatiesMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ShowAllFloatiesMessage::Read(void *stream)
+void ShowAllFloatiesMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&showFloaties);
+    stream->ReadUInt32(&showFloaties);
 }
 
 Messages::ClassInfo HideAllFloatiesMessage::s_classInfo = {-1, 0};
@@ -9424,7 +9414,7 @@ void HideAllFloatiesMessage::vf20(int, int, int, int)
 Messages::ClassInfo SkipCutsceneMessage::s_classInfo = {-1, 0};
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SkipCutsceneMessage::Read(void *)
+void SkipCutsceneMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9451,7 +9441,7 @@ void SkipCutsceneMessage::vf20(int, int, int, int)
 Messages::ClassInfo SkipMovieMessage::s_classInfo = {-1, 0};
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SkipMovieMessage::Read(void *)
+void SkipMovieMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9504,7 +9494,7 @@ Messages::ClassInfo TeleportPlayerMessage::s_classInfo = {-1, 0};
 unsigned int TeleportPlayerMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void TeleportPlayerMessage::Read(void *)
+void TeleportPlayerMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9533,7 +9523,7 @@ Messages::ClassInfo DeathResurrectPartyMessage::s_classInfo = {-1, 0};
 unsigned int DeathResurrectPartyMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void DeathResurrectPartyMessage::Read(void *)
+void DeathResurrectPartyMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9562,7 +9552,7 @@ Messages::ClassInfo ExitToStartMenuMessage::s_classInfo = {-1, 0};
 unsigned int ExitToStartMenuMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ExitToStartMenuMessage::Read(void *)
+void ExitToStartMenuMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9636,9 +9626,9 @@ void RestoreDefaultsMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RestoreDefaultsMessage::Read(void *stream)
+void RestoreDefaultsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&tabIndex);
+    stream->ReadInt32(&tabIndex);
 }
 
 Messages::ClassInfo CharGenGoBackMessage::s_classInfo = {-1, 0};
@@ -9710,9 +9700,8 @@ void ShowAbilityHeaderMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00775A20
-void ShowAbilityHeaderMessage::Read(void *stream)
+void ShowAbilityHeaderMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt16(&abilityHeaderId);
     input->ReadUInt8(&abilityType);
 }
@@ -9742,9 +9731,9 @@ void ShowAllGuiLabelsMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ShowAllGuiLabelsMessage::Read(void *stream)
+void ShowAllGuiLabelsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&showLabels);
+    stream->ReadInt32(&showLabels);
 }
 
 Messages::ClassInfo RawInputMessage::s_classInfo = {-1, 0};
@@ -9772,9 +9761,9 @@ void RawInputMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void RawInputMessage::Read(void *stream)
+void RawInputMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&inputWord);
+    stream->ReadUInt32(&inputWord);
 }
 
 Messages::ClassInfo EnableKeyRemappingMessage::s_classInfo = {-1, 0};
@@ -9802,9 +9791,8 @@ void EnableKeyRemappingMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00775D50
-void EnableKeyRemappingMessage::Read(void *stream)
+void EnableKeyRemappingMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadString(&name);
     input->ReadUInt32(&bindingSlot);
 }
@@ -9864,7 +9852,7 @@ void SubmitPartyChangesMessage::vf20(int, int, int, int)
 Messages::ClassInfo OpenConsoleMessage::s_classInfo = {-1, 0};
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void OpenConsoleMessage::Read(void *)
+void OpenConsoleMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -9929,9 +9917,9 @@ void SelectHeroMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SelectHeroMessage::Read(void *stream)
+void SelectHeroMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&heroIndex);
+    stream->ReadInt32(&heroIndex);
 }
 
 Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo = {-1, 0};
@@ -9979,9 +9967,9 @@ void ShowCreditsMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void ShowCreditsMessage::Read(void *stream)
+void ShowCreditsMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&creditsFileIndex);
+    stream->ReadUInt32(&creditsFileIndex);
 }
 
 Messages::ClassInfo CameraZoomOutMessage::s_classInfo = {-1, 0};
@@ -10037,7 +10025,7 @@ Messages::ClassInfo HideFloatyMessage::s_classInfo = {-1, 0};
 unsigned int HideFloatyMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void HideFloatyMessage::Read(void *)
+void HideFloatyMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -10088,7 +10076,7 @@ Messages::ClassInfo RightThumbstickMessage::s_classInfo = {-1, 0};
 unsigned int RightThumbstickMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void RightThumbstickMessage::Read(void *)
+void RightThumbstickMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -10117,7 +10105,7 @@ Messages::ClassInfo ClearPartyPickerMessage::s_classInfo = {-1, 0};
 unsigned int ClearPartyPickerMessage::GetType::s_guard;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ClearPartyPickerMessage::Read(void *)
+void ClearPartyPickerMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -10232,7 +10220,7 @@ class __declspec(novtable) DisplayFloatyMessage;
 class __declspec(novtable) TakeScreenshotMessage;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void EnableObjectGlowMessage::Read(void *)
+void EnableObjectGlowMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -10257,7 +10245,7 @@ void EnableObjectGlowMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void DisableObjectGlowMessage::Read(void *)
+void DisableObjectGlowMessage::Read(Messages::DataStream *)
 {
 }
 

@@ -521,9 +521,9 @@ void FocusCameraOnObject::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void FocusCameraOnObject::Read(void *stream)
+void FocusCameraOnObject::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&targetObjectId);
+    stream->ReadUInt32(&targetObjectId);
 }
 
 // FUNCTION: 0x0062EB50
@@ -681,9 +681,9 @@ void HideAlertMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void HideAlertMessage::Read(void *stream)
+void HideAlertMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&alertType);
+    stream->ReadInt32(&alertType);
 }
 
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
@@ -800,7 +800,7 @@ void CCParty::SetControlled(unsigned int id)
             FocusMessageScope scope(id);
             FocusCameraOnObject &msg = scope.msg;
             void *controller = g_clientExoApp->gameModeController;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(controller));
+            Messages::Send(&msg, controller);
         }
     }
     this->vf64();

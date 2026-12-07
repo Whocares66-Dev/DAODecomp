@@ -15,7 +15,7 @@ class RotatePaperdollCameraMessage : public Messages::Message
     };
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;
     static void *Create();
     float yawDelta;

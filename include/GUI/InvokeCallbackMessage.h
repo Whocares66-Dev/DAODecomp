@@ -15,7 +15,7 @@ class InvokeCallbackMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void vf0C();
     virtual ~InvokeCallbackMessage();
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

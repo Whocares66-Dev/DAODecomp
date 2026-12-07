@@ -179,9 +179,9 @@ BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &other) : Messag
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void BuyDownloadMessage::Read(void *stream)
+void BuyDownloadMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // FUNCTION: 0x004B26B0
@@ -206,9 +206,9 @@ void InstallContentMessage::InitType()
 }
 
 // the exe folds this body with 0x00774030
-void InstallContentMessage::Read(void *stream)
+void InstallContentMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+    stream->ReadBool(&flag4);
 }
 
 // FUNCTION: 0x004B2700
@@ -233,9 +233,9 @@ void DisplayInformationDialogMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void DisplayInformationDialogMessage::Read(void *stream)
+void DisplayInformationDialogMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&dialogId);
+    stream->ReadInt32(&dialogId);
 }
 
 // FUNCTION: 0x004B2750
@@ -260,9 +260,9 @@ void RetryDownloadOrInstallMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RetryDownloadOrInstallMessage::Read(void *stream)
+void RetryDownloadOrInstallMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&downloadIndex);
+    stream->ReadInt32(&downloadIndex);
 }
 
 // FUNCTION: 0x004B27A0
@@ -287,9 +287,9 @@ void SetOfferSeenMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetOfferSeenMessage::Read(void *stream)
+void SetOfferSeenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&offerIndex);
+    stream->ReadUInt32(&offerIndex);
 }
 
 // FUNCTION: 0x004B27F0
@@ -314,9 +314,9 @@ void SetAddInSeenMessage::InitType()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SetAddInSeenMessage::Read(void *stream)
+void SetAddInSeenMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&addInIndex);
+    stream->ReadUInt32(&addInIndex);
 }
 
 // FUNCTION: 0x004B2840

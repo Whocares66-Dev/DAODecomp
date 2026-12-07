@@ -36,7 +36,7 @@ class ShowInventoryGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"ShowInventoryGUIMessage");

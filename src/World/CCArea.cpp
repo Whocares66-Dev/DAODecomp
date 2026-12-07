@@ -2189,9 +2189,9 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
 
 // FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
-void OnMinimapScaleChangedMessage::Read(void *stream)
+void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&scale);
+    stream->ReadFloat(&scale);
 }
 
 // FUNCTION: 0x0067BFB0

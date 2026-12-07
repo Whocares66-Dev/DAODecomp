@@ -542,9 +542,9 @@ void SetActiveQuestMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetActiveQuestMessage::Read(void *stream)
+void SetActiveQuestMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // FUNCTION: 0x006EB4C0

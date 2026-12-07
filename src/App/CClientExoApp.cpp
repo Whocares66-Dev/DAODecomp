@@ -293,9 +293,8 @@ void SaveGameMessage::InitType()
 
 // From src/Messaging/0x005D4210_SaveGameMessage_Read.cpp
 // FUNCTION: 0x005D4210
-void SaveGameMessage::Read(void *stream)
+void SaveGameMessage::Read(Messages::DataStream *ar)
 {
-    Messages::DataStream *ar = (Messages::DataStream *)stream;
     ar->ReadInt32(&this->slot);
     ar->ReadInt32(&this->kind);
     ar->ReadString(&this->name);
@@ -2197,15 +2196,14 @@ void LoadExternalSaveMessage::vf28(int)
 
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void LoadExternalSaveMessage::Read(void *stream)
+void LoadExternalSaveMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // the exe folds this body with 0x0061A920
-void GUIDialogResultMessage::Read(void *stream)
+void GUIDialogResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&result);
     input->ReadString(&text);
 }

@@ -8,7 +8,7 @@ class CameraZoomInMessage : public Messages::GameMessage
     {
     }
     static Messages::Message *Create();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

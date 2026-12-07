@@ -14,7 +14,7 @@ class ImportHeroMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -14,7 +14,7 @@ class FilterScreenshotListMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static void *Create();
     int filterType;
     static Messages::ClassInfo s_classInfo;

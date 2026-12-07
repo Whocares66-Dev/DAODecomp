@@ -16,7 +16,7 @@ class GUIDialogResultMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static void *Create();
     int result;
     ECBase::ECString text;

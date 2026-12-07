@@ -378,7 +378,7 @@ void RefreshTacticsDataMessage::InitType()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void DirtyPresetMessage::Read(void *)
+void DirtyPresetMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -493,9 +493,8 @@ void LoadPresetMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00609010
-void LoadPresetMessage::Read(void *stream)
+void LoadPresetMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&presetIndex);
     input->ReadInt32(&presetType);
 }
@@ -549,9 +548,9 @@ void SavePresetMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SavePresetMessage::Read(void *stream)
+void SavePresetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&presetIndex);
+    stream->ReadInt32(&presetIndex);
 }
 
 // From src/Messaging/0x007AC760_DirtyPresetMessage_Clone.cpp
@@ -611,9 +610,9 @@ void SetBehaviourMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void SetBehaviourMessage::Read(void *stream)
+void SetBehaviourMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&behaviour);
+    stream->ReadInt32(&behaviour);
 }
 
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));
@@ -669,9 +668,9 @@ void RefreshTacticsDataMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void RefreshTacticsDataMessage::Read(void *stream)
+void RefreshTacticsDataMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&readItemTemplateFallback);
+    stream->ReadInt32(&readItemTemplateFallback);
 }
 
 void FUN_00AD8660();
@@ -727,9 +726,9 @@ void ValidateActionMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void ValidateActionMessage::Read(void *stream)
+void ValidateActionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&data4);
+    stream->ReadInt32(&data4);
 }
 
 // From src/AI/0x007ACCA0_PartyTacticEntry_PartyTacticEntry.cpp

@@ -14,7 +14,7 @@ class SaveGameMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *);
+    virtual void Read(Messages::DataStream *);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

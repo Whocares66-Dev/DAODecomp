@@ -4,6 +4,8 @@
 namespace Messages
 {
 
+class DataStream;
+
 // The engine's message base class, from the exe: 4 bytes (the vfptr), vftable
 // 0x00AF0DDC (typeinfo 0x00BF0C0C). Slot 0 GetType returns the class's
 // ClassInfo after linking it to its parent once; slot 2 InitType does the
@@ -20,7 +22,7 @@ class Message
     virtual void InitType();         // slot 2
     virtual void vf0C();             // slot 3
     virtual ~Message();              // slot 4, 0x004D20A0: --s_instanceCount
-    virtual void Read(void *stream); // slot 5: reads the payload from a message stream
+    virtual void Read(DataStream *stream); // slot 5: reads the payload from a message stream
     static ClassInfo s_classInfo;    // 0x00BF0C2C
     static int s_instanceCount;      // 0x00C2BF4C
 };

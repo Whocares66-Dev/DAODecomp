@@ -11,7 +11,7 @@ class ViewTOSMessage : public Messages::Message
     {
     }
     static void *__cdecl Create();
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

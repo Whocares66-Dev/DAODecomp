@@ -334,9 +334,9 @@ void CharGenUpdateBeardMessage::InitType()
 }
 
 // FUNCTION: 0x00734520
-void CharGenUpdateBeardMessage::Read(void *stream)
+void CharGenUpdateBeardMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadFloat(&beardValue);
+    stream->ReadFloat(&beardValue);
 }
 
 // FUNCTION: 0x00734560
@@ -483,9 +483,8 @@ void CharGenSelectGenderMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00734D50
-void CharGenSelectGenderMessage::Read(void *stream)
+void CharGenSelectGenderMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&previousGenderId);
     input->ReadUInt32(&genderId);
@@ -570,9 +569,8 @@ void CharGenSelectRaceMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00734D50
-void CharGenSelectRaceMessage::Read(void *stream)
+void CharGenSelectRaceMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&previousRaceId);
     input->ReadUInt32(&raceId);
@@ -654,9 +652,8 @@ void CharGenSelectClassMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00734D50
-void CharGenSelectClassMessage::Read(void *stream)
+void CharGenSelectClassMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&previousClassId);
     input->ReadUInt32(&classId);
@@ -735,9 +732,8 @@ void CharGenSelectSpecializationMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007FC120
-void CharGenSelectSpecializationMessage::Read(void *stream)
+void CharGenSelectSpecializationMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&specializationId);
     input->ReadUInt32(&rebuildPaperdoll);
@@ -793,9 +789,8 @@ void CharGenSelectBackgroundMessage::InitType()
 }
 
 // FUNCTION: 0x00734D50
-void CharGenSelectBackgroundMessage::Read(void *stream)
+void CharGenSelectBackgroundMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&previousBackgroundId);
     input->ReadUInt32(&backgroundId);
@@ -905,9 +900,8 @@ void CharGenStartAppearanceSceneMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x007738C0
-void CharGenStartAppearanceSceneMessage::Read(void *stream)
+void CharGenStartAppearanceSceneMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&initializeDefaultAppearance);
     input->ReadUInt32(&skipDefaultAppearance);
 }
@@ -964,11 +958,11 @@ void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 // From
 // src/Messaging/0x00735020_CharGenSelectAppearanceAndSoundSetMessage_Read.cpp
 // FUNCTION: 0x00735020
-void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
+void CharGenSelectAppearanceAndSoundSetMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadUInt32(&this->creatureId);
-    ((Messages::DataStream *)stream)->ReadUInt32(&this->appearanceId);
-    ((Messages::DataStream *)stream)->ReadString(&this->name);
+    stream->ReadUInt32(&this->creatureId);
+    stream->ReadUInt32(&this->appearanceId);
+    stream->ReadString(&this->name);
 }
 
 // From
@@ -1075,9 +1069,9 @@ void CharGenSelectNameMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void CharGenSelectNameMessage::Read(void *stream)
+void CharGenSelectNameMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&creatureId);
+    stream->ReadUInt32(&creatureId);
 }
 
 // From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp
@@ -1640,7 +1634,7 @@ void *CharGenSaveInfoMessage::Clone()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void CharGenResetCreatureMessage::Read(void *)
+void CharGenResetCreatureMessage::Read(Messages::DataStream *)
 {
 }
 

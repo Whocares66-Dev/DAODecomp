@@ -17,7 +17,7 @@ class CharGenSelectAppearanceAndSoundSetMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned int creatureId;
     int appearanceId;
     ECBase::ECString name;

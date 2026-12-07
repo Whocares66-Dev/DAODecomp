@@ -503,9 +503,8 @@ void SelectPartyMemberIndexMessage::InitType()
 
 // From src/Messaging/0x0070AAA0_SelectPartyMemberIndexMessage_Read.cpp
 // FUNCTION: 0x0070AAA0
-void SelectPartyMemberIndexMessage::Read(void *stream)
+void SelectPartyMemberIndexMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt16(&partyMemberIndex);
     input->ReadBool(&toggleSelection);
 }
@@ -759,9 +758,8 @@ void SetQuickslotMessage::InitType()
 
 // From src/Messaging/0x0070AEA0_SetQuickslotMessage_Read.cpp
 // FUNCTION: 0x0070AEA0
-void SetQuickslotMessage::Read(void *stream)
+void SetQuickslotMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = (Messages::DataStream *)stream;
     s->ReadUInt32(&this->creatureId);
     s->ReadUInt32(&this->slotIndex);
     s->ReadUInt32(&this->abilityId);
@@ -1138,7 +1136,7 @@ bool GameModeExplore::HandleMessage(const SelectNextCharacterMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<SelectNextCharacterMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(const_cast<SelectNextCharacterMessage *>(&message), p);
     }
     return true;
 }
@@ -1149,7 +1147,7 @@ bool GameModeExplore::HandleMessage(const SelectPreviousCharacterMessage &messag
     {
         CCParty *p = g_clientExoApp->GetParty();
         Messages::Send(const_cast<SelectPreviousCharacterMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+                       p);
     }
     return true;
 }
@@ -1159,7 +1157,7 @@ bool GameModeExplore::HandleMessage(const ToggleRunWalkMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<ToggleRunWalkMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(const_cast<ToggleRunWalkMessage *>(&message), p);
     }
     return true;
 }
@@ -1170,7 +1168,7 @@ bool GameModeExplore::HandleMessage(const SelectPartyMemberIndexMessage &message
     {
         CCParty *p = g_clientExoApp->GetParty();
         Messages::Send(const_cast<SelectPartyMemberIndexMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+                       p);
     }
     return true;
 }
@@ -1181,7 +1179,7 @@ bool GameModeExplore::HandleMessage(const ToggleFullPartySelectMessage &message)
     {
         CCParty *p = g_clientExoApp->GetParty();
         Messages::Send(const_cast<ToggleFullPartySelectMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+                       p);
     }
     return true;
 }
@@ -1191,7 +1189,7 @@ bool GameModeExplore::HandleMessage(const ToggleHoldPartyMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<ToggleHoldPartyMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(const_cast<ToggleHoldPartyMessage *>(&message), p);
     }
     return true;
 }
@@ -2260,7 +2258,7 @@ void GameModeExplore::AutoLevelUpParty()
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
             AutoLevelUpMessage message(id);
-            Messages::Send(&message, static_cast<Messages::MessageReceiver *>(FindTokenObject("GUILevelUp")));
+            Messages::Send(&message, FindTokenObject("GUILevelUp"));
         }
     }
 }
@@ -3992,7 +3990,7 @@ bool GameModeExplore::HandleMessage(const SelectHostileUnderCursorMessage &messa
             if (GetHostileTargetOfCreatureId(controlledId) != -1)
             {
                 PerformPrimaryActionOnTargetUnderCursorMessage msg;
-                Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+                Messages::Send(&msg, this);
             }
             if (creature != 0 && creature->combatData != 0)
             {
