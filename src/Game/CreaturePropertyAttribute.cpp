@@ -26,29 +26,6 @@ static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString 
     return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
 
-class RowTable
-{
-  public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf0A();
-    virtual void vf0B();
-    virtual void vf0C();
-    virtual void vf0D();
-    virtual void vf0E();
-    virtual void vf0F();
-    virtual void vf10();
-    virtual void GetRowValue(unsigned int row, unsigned int key, float *out);
-};
-
 namespace
 {
 typedef CreatureProperty StdLayoutClass0;
@@ -162,14 +139,13 @@ float __cdecl Clamp(float value, float maximum, float minimum);
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
-CreatureProperty::CreatureProperty(CreaturePropertySimple *source)
+CreatureProperty::CreatureProperty(CreatureProperty *source)
 {
-    char *src = (char *)source;
-    minimum = *(float *)(src + 0x2c);
-    minimumAsCleared = *(float *)(src + 0x30);
-    maximum = *(float *)(src + 0x34);
-    maximumAsCleared = *(float *)(src + 0x38);
-    wcsncpy(name, (wchar_t *)(src + 4), 0x14);
+    minimum = source->minimum;
+    minimumAsCleared = source->minimumAsCleared;
+    maximum = source->maximum;
+    maximumAsCleared = source->maximumAsCleared;
+    wcsncpy(name, source->name, 0x14);
 }
 
 // From src/Game/0x0079C370_CreatureProperty_SetLimits.cpp
@@ -182,13 +158,13 @@ void CreatureProperty::SetLimits(float maximum, float minimum)
 
 // From src/Game/0x0079C390_CreatureProperty_SetLimitsFromRow.cpp
 // FUNCTION: 0x0079C390
-void CreatureProperty::SetLimitsFromRow(RowTable *table, unsigned int row)
+void CreatureProperty::SetLimitsFromRow(C2DASource *table, unsigned int row)
 {
-    RowTable *t = table;
+    C2DASource *t = table;
     float maximum;
     float minimum;
-    t->GetRowValue(row, 0x61d4debf, &maximum);
-    t->GetRowValue(row, 0xb8f84387, &minimum);
+    t->GetFloatByRowIndex(row, 0x61d4debf, &maximum);
+    t->GetFloatByRowIndex(row, 0xb8f84387, &minimum);
     SetLimits(maximum, minimum);
 }
 

@@ -43,7 +43,7 @@ class GUIManager : public SmartData::SmartObject
     ScreenRect GetScreenRect();                  // 0x00522BB0
     bool Initialize();                           // 0x00522B70
     bool DestroyInstance();                      // 0x00522B90
-    void PlaySound(ECBase::ECString *eventName);             // 0x00522BF0
+    void PlaySound(const ECBase::ECString *eventName);             // 0x00522BF0
     void PlayGUISound(int row, const ECBase::ECString &column);
     // this in ecx: GuiFSCommand::StopGUISound 0x0051BCEA (mov ecx,eax after Get),
     // two arguments.

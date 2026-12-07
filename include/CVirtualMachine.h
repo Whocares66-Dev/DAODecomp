@@ -28,7 +28,7 @@ class CVirtualMachine
     int PopReturnAddress(int *outValue);               // 0x00A2D140
     int PushReturnAddress(int value);                  // 0x00A2D180
     int GetReturnInteger(int *outType, int *outValue); // 0x00A2D1B0
-    int StackPeekString(void **outString, int depth);  // 0x00A2D1E0
+    int StackPeekString(ECBase::ECString **outString, int depth);  // 0x00A2D1E0
     void RequestDebuggerBreak(int value);              // 0x00A2D230
     void SetCommandImplementer(CVirtualMachineCmdImplementer *implementer); // 0x00A2D240
     int StackPushInteger(int value);                                        // 0x00A2D650

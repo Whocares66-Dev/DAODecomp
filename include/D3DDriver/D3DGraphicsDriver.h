@@ -71,10 +71,10 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                                       int a7); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
-                           Graphics::IndexRenderStream * p5);                                                                      // 0x008688E0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7); // 0x008689A0
+                           Graphics::IndexRenderStream *p5);                                                                      // 0x008688E0
+    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, Graphics::IndexRenderStream *p7); // 0x008689A0
     virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                                       Graphics::IndexRenderStream * p10);                                             // 0x008689E0
+                                       Graphics::IndexRenderStream *p10);                                             // 0x008689E0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size); // 0x00868B40
     virtual Graphics::PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                const ECBase::ECString &c); // 0x00868AB0
@@ -122,8 +122,12 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual unsigned int PackColor(const float *color); // 0x008699F0
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00868550
-    virtual bool LoadMeshFromXFile(ECBase::ECString * a1, int a2, int a3, int a4, int a5, int a6,
-                                   ECBase::ECDynArray<unsigned int> * a7);            // 0x0086B610 (LoadMeshFromXFile)
+    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename, GraphicsStructures::Array<Math::Point4f> *positions,
+                                   GraphicsStructures::Array<Math::Point4f> *normals,
+                                   GraphicsStructures::Array<Math::Point4f> *tangents,
+                                   GraphicsStructures::Array<Math::Point4f> *binormals,
+                                   GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> > *textures,
+                                   ECBase::ECDynArray<unsigned int> *indices); // 0x0086B610 (LoadMeshFromXFile)
     virtual void *GetDevice();                         // 0x0086B500
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage); // 0x00869890
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat); // 0x00868E10

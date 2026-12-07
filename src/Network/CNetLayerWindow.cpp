@@ -540,7 +540,7 @@ int CNetLayerWindow::Service(unsigned int code)
                 unsigned int sz;
                 unsigned int aux;
                 unsigned short nextId;
-                layer->bufferPool->GetData(id, &data, &sz, &aux, &nextId, true);
+                layer->bufferPool->GetData(id, (void **)&data, &sz, &aux, &nextId, true);
                 seq = (unsigned short)((unsigned short)data[3] * 0x100 + data[4]);
             }
             ++i;

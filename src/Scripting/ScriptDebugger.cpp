@@ -1272,7 +1272,7 @@ void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
         unsigned int nextPos;
         unsigned int total;
         {
-            unsigned int size;
+            int size;
             reinterpret_cast<ScriptDebugger *>(&res)->LoadResource(&name, &sourceText, &size, owner);
             total = size;
         }

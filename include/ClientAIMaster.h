@@ -5,6 +5,8 @@
 #include "Core/ListQueue.h"
 #include <string>
 #include <stddef.h>
+class CVirtualMachineScript;
+class CGameObject;
 class CAIEvent;
 class ObjectTimer;
 
@@ -19,8 +21,8 @@ class ClientAIMaster
     void DiscardDelayedPayload(int kind, void *payload); // 0x00649990
     void FlushDeferredRemovals();                        // 0x00649C80
     int IsFrontEventDue(int day, int time);              // 0x006499D0
-    void *PopFrontEvent();                               // 0x00649A20
-    int UnregisterObject(void *object);                  // 0x00649C30
+    CAIEvent *PopFrontEvent();                               // 0x00649A20
+    int UnregisterObject(CGameObject *object);                  // 0x00649C30
     void Update();                                       // 0x0064A2D0
     void UpdateObjectsPaused();                          // 0x0064A100
     ~ClientAIMaster();                                   // 0x00649A40

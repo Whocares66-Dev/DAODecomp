@@ -50,7 +50,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual ~D3DPixelShader();
     virtual int vf04();
     virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
-    virtual void SetParameterData(ShaderParameter *, const unsigned int *, unsigned int);
+    virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
     virtual void SetParameterBool(ShaderParameter *, bool);
     virtual void SetParameterMatrix(ShaderParameter *, const float *);
     virtual void SetParameterVector(ShaderParameter *, const float *);
@@ -65,8 +65,8 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned);
-    void SetFloatConstant(ShaderParameter *, const unsigned int *, unsigned);
-    void SetIntConstant(ShaderParameter *, const unsigned int *, unsigned);
+    void SetFloatConstant(ShaderParameter *, const void *, unsigned);
+    void SetIntConstant(ShaderParameter *, const void *, unsigned);
     ID3DXBuffer *compiledCode;
     IDirect3DPixelShader9 *d3dResource;
     bool unk1c;

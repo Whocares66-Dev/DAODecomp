@@ -45,7 +45,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 
@@ -217,7 +217,7 @@ wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
     {
         return 0;
     }
-    return nameBase + 4 + value;
+    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
 }
 
 // From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp
@@ -229,7 +229,7 @@ wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
     {
         return 0;
     }
-    return nameBase + 4 + value;
+    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
 }
 
 // From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp

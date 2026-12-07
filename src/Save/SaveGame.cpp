@@ -1014,7 +1014,7 @@ missing:
 inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
     const unsigned int word = *value;
-    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
+    memcpy(data + offset, &word, sizeof(word));
 }
 
 // SAMEUNIT: 0x00478420
@@ -1390,9 +1390,9 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x006454D0
-bool SaveGame::HasPcV40Header(const unsigned int *data, unsigned int size)
+bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
 {
-    const unsigned int *p = data;
+    const unsigned int *p = (const unsigned int *)data;
     bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
     if (!valid)
         return valid;
@@ -1941,7 +1941,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                 root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);
                 if (list.listAddress != 0)
                 {
-                    count = *list.listAddress;
+                    count = *list.first;
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {

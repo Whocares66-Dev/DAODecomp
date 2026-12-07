@@ -100,8 +100,8 @@ class PhysicsScene : public IPhysicsScene
     virtual bool SweepBox(void *hits, const float *start, const float *end, float height, float width, unsigned mask,
                           std::vector<unsigned int> *filter);                           // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype *prototype); // slot 17, 0x0082D0B0
-    virtual void ReleaseMaterial(NxMaterial *name);                      // slot 18, 0x0082D800
-    virtual void ReleaseMaterialAndPrototype(NxMaterial *name);          // slot 19, 0x00829B30
+    virtual void ReleaseMaterial(ECBase::ECString *name);                      // slot 18, 0x0082D800
+    virtual void ReleaseMaterialAndPrototype(ECBase::ECString *name);          // slot 19, 0x00829B30
     virtual void ReleaseAllMaterials();                            // slot 20, 0x0082D270
     virtual void EnableSimulation();                               // slot 21, 0x0082D7B0
     virtual void DisableSimulation();                              // slot 22, 0x0082D7C0
@@ -119,7 +119,7 @@ class PhysicsScene : public IPhysicsScene
     virtual void LoadEnvStatPhys(Gff4::StructReader *in);          // slot 34, 0x00822B10
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove);           // slot 35, 0x0082A830 (ret 0x10)
-    virtual bool LoadStaticPhysics(char *data, bool flag); // slot 36, 0x0082B990
+    virtual bool LoadStaticPhysics(void *data, bool flag); // slot 36, 0x0082B990
     virtual bool IsStaticPhysicsLoaded();                  // slot 37, 0x0082D7E0
     virtual void Step();                                   // slot 38, 0x0082D7F0
 

@@ -71,7 +71,7 @@ class IGraphicsInternal : public IGraphics
     virtual void *CreateDebugMesh(std::vector<float> *points);
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5);
-    virtual void *CreateModelNodeFromNames(void *names, ECBase::ECString *a2, int a3, int a4, int a5);
+    virtual void *CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5);
     virtual void *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6);
     virtual void RequestScreenshot(void *request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();

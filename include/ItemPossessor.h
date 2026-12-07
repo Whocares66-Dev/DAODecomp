@@ -11,7 +11,7 @@ class ItemPossessor
 {
   public:
     virtual ~ItemPossessor();
-    virtual char *FindItemByTag(ECBase::ECString *tag) = 0;
+    virtual CCItem *FindItemByTag(ECBase::ECString *tag) = 0;
     virtual ItemMove TakeItemsByTag(ECBase::ECString *tag, int count);
     virtual int CountItemsByTag(ECBase::ECString *tag);
     virtual void SendInventoryFullTelemetry(bool *added);

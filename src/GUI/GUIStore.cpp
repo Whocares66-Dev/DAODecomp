@@ -41,7 +41,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 // FUNCTION: 0x00729030
-void *PartyBackpackChangedMessage::GetType() const
+Messages::ClassInfo *PartyBackpackChangedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -75,7 +75,7 @@ void *PartyBackpackChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00729160
-void *StoreChangedMessage::GetType() const
+Messages::ClassInfo *StoreChangedMessage::GetType() const
 {
     if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
     {
@@ -109,7 +109,7 @@ void *StoreChangedMessage::GetName()
 }
 
 // FUNCTION: 0x00729290
-void *CloseStoreMessage::GetType() const
+Messages::ClassInfo *CloseStoreMessage::GetType() const
 {
     if ((CloseStoreMessage::GetType::s_guard & 1) == 0)
     {

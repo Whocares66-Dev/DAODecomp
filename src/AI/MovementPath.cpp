@@ -43,14 +43,6 @@ inline float Half(float v)
     return v * 0.5;
 }
 
-namespace Pathfinding
-{
-__declspec(align(16)) struct AlignedVec3
-{
-    float x, y, z, w;
-};
-} // namespace Pathfinding
-
 __declspec(align(16)) struct WaypointSlot
 {
     Vector3 v;
@@ -116,8 +108,8 @@ void MovementPath::ClearWaypoints()
 // FUNCTION: 0x00A62620
 Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
-    float *src = path->GetWaypoint(index);
-    ((Vector3 *)out)->CopyXYZ(src);
+    Vector3 *src = path->GetWaypoint(index);
+    ((Vector3 *)out)->CopyXYZ(&src->x);
     return out;
 }
 
@@ -136,7 +128,7 @@ int MovementPath::Step(float timeLimit)
             local->wide = true;
         }
         unsigned int mover = parameters->moverId;
-        result = world->Step(&startPosition, &goalPosition, mover, (void **)&local, timeLimit);
+        result = world->Step(&startPosition.x, &goalPosition.x, mover, (void **)&local, timeLimit);
     }
     return result;
 }
@@ -149,7 +141,7 @@ bool MovementPath::Direct(int a, int b)
     if (world != 0)
     {
         path->waypointExtra->moverRadius = parameters->radius;
-        result = world->CanWalkStraight(&startPosition, &goalPosition, a, b);
+        result = world->CanWalkStraight(&startPosition, &goalPosition.x, a, b);
     }
     return result;
 }
@@ -163,7 +155,7 @@ void MovementPath::SetRadius(float r, int areaId)
     unsigned int size = world->GetStampRecordSize(areaId, (float)(t + 1.0));
     if ((int)size > (int)(unsigned int)parameters->stampRecordSize)
     {
-        unsigned char *p = parameters->stampRecord;
+        void *p = parameters->stampRecord;
         if (p != 0)
         {
             ::operator delete(p);
@@ -191,7 +183,7 @@ void MovementPath::LiftObstacle()
         {
             p->stamped = false;
             p = parameters;
-            world->StampCreature(true, &p->stampPosition, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
+            world->StampCreature(true, &p->stampPosition.x, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
         }
     }
 }
@@ -294,7 +286,7 @@ void MovementPath::SetObstacle(void *position, void *owner, unsigned char flagA,
         memset(parameters->stampRecord, 0, parameters->stampRecordSize);
         parameters->stamped = 1;
         MovementParameters *p = parameters;
-        world->StampCreature(false, &p->stampPosition, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
+        world->StampCreature(false, &p->stampPosition.x, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
     }
 }
 
@@ -353,9 +345,9 @@ void MovementPath::HoldAtWaypoint()
     if (p->waypoints.RawFirst() != 0 && (p->waypoints.RawLast() - p->waypoints.RawFirst()) > 0)
     {
         int index = p->nextIndex;
-        float *src = p->GetWaypoint(index);
+        Vector3 *src = p->GetWaypoint(index);
         AlignedVec4 local;
-        ((::Vector3 *)&local)->CopyXYZ(src);
+        ((::Vector3 *)&local)->CopyXYZ(&src->x);
         *(__m128 *)&heldWaypoint = *(__m128 *)&local;
         holdState = 1;
         return;
@@ -400,11 +392,11 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
         int i = count - 1;
         if (i >= index)
         {
-            Pathfinding::AlignedVec3 wp;
+            Math::Vector4f wp;
             do
             {
                 GetWaypoint(&wp, i);
-                bool ok = world->CanWalkStraightInArea(startAreaId, &wp, target, 1, 1);
+                bool ok = world->CanWalkStraightInArea(startAreaId, &wp.x, target, 1, 1);
                 if (!ok)
                 {
                     break;
@@ -471,8 +463,8 @@ bool MovementPath::IsLongPath(float limit)
         {
             WaypointSlot a;
             WaypointSlot b;
-            a.v.CopyXYZ(path->GetWaypoint(index - 1));
-            b.v.CopyXYZ(path->GetWaypoint(index));
+            a.v.CopyXYZ(&path->GetWaypoint(index - 1)->x);
+            b.v.CopyXYZ(&path->GetWaypoint(index)->x);
             AlignedVec4 e;
             _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&b.v.x), _mm_load_ps(&a.v.x)));
             float t = e.x * e.x + e.y * e.y + zero * zero;

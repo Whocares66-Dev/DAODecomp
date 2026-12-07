@@ -557,7 +557,7 @@ bool CCParty::HandleMessage(const ToggleRunWalkMessage &message)
 }
 
 // FUNCTION: 0x0062EC80
-char *CCParty::FindItemByTag(ECBase::ECString *tag)
+CCItem *CCParty::FindItemByTag(ECBase::ECString *tag)
 {
     return inventory->FindByTag(*tag);
 }

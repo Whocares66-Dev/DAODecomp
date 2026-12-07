@@ -655,7 +655,7 @@ void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord &word,
         }
         else
         {
-            Input::Get()->Bind(&(*mappings)[i].inputIndex, reinterpret_cast<int>(&word));
+            Input::Get()->Bind(&(*mappings)[i].inputIndex, (unsigned int *)&word);
         }
     }
 

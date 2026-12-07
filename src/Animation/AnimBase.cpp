@@ -48,7 +48,7 @@ template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
     return result.found ? result.it->second : defaultValue;
 }
 
-static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, ECBase::ECString *name)
+static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
     int r = (int)(node->GetClipLength(name, &tree) * 1000.0);
@@ -168,7 +168,7 @@ bool AnimBase::SetAnimationTimeById(int animId, float time)
     bool found = false;
     if (animId == 0)
         return false;
-    void *clip = GdaTables::GetAnimName(animId, &found);
+    ECBase::ECString *clip = GdaTables::GetAnimName(animId, &found);
     bool result = found;
     if (result)
         result = SetAnimationTime(clip, time, 0, 0);
@@ -1402,7 +1402,7 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
 
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
-int AnimBase::GetNodeLengthByName(ECBase::ECString *param_1)
+int AnimBase::GetNodeLengthByName(const ECBase::ECString *param_1)
 {
     ECBase::ECString *tree = FindTreeNameForClip(param_1);
     if (tree != 0)
@@ -1429,7 +1429,7 @@ bool AnimBase::SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, 
                 if (!treeName)
                     goto done;
             }
-            result = node->SetAnimationNodeWeightCurve(treeName, name, reinterpret_cast<unsigned int>(curve),
+            result = node->SetAnimationNodeWeightCurve(treeName, name, curve,
                                                        reinterpret_cast<const unsigned int &>(fadeIn));
         }
     }
@@ -1487,7 +1487,7 @@ bool AnimBase::ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, f
 }
 
 // FUNCTION: 0x00A5F090
-bool AnimBase::SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *treeName)
+bool AnimBase::SetSpeed(const ECBase::ECString *name, float rate, const ECBase::ECString *treeName)
 {
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
@@ -1511,7 +1511,7 @@ bool AnimBase::SetSpeed(ECBase::ECString *name, float rate, ECBase::ECString *tr
 
 // From src/Animation/0x00A5F100_AnimBase_SetAnimationTime.cpp
 // FUNCTION: 0x00A5F100
-bool AnimBase::SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int flag)
+bool AnimBase::SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, int flag)
 {
     bool result = false;
     Graphics::IBaseObject *src = modelLods->currentModel;
@@ -1524,7 +1524,7 @@ bool AnimBase::SetAnimationTime(void *clip, float t, ECBase::ECString *tree, int
             ECBase::ECString *tr = tree;
             if (tr == 0 || !treeNames.Contains(*tr))
             {
-                tr = FindTreeNameForClip(static_cast<ECBase::ECString *>(clip));
+                tr = FindTreeNameForClip(clip);
             }
             if (tr != 0)
             {
@@ -1858,7 +1858,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
-void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, ECBase::ECString *name, ECBase::ECString *treeName,
+void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString *name, const ECBase::ECString *treeName,
                                    bool startRootMotion)
 {
     if (IsAnimationLooping(animId))
@@ -1984,7 +1984,7 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
 
 // From src/Animation/0x00A60220_AnimBase_SetCurrentAnimationByName.cpp
 // FUNCTION: 0x00A60220
-void AnimBase::SetCurrentAnimationByName(ECBase::ECString *name, float speed, float blend, float startOffset, ECBase::ECString *treeName,
+void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset, const ECBase::ECString *treeName,
                                          bool startRootMotion)
 {
     SetCurrentAnimation(0, speed, blend, startOffset, name, treeName, startRootMotion);
@@ -1992,11 +1992,11 @@ void AnimBase::SetCurrentAnimationByName(ECBase::ECString *name, float speed, fl
 
 // From src/Animation/0x00A60260_AnimBase_KeepClipEventHandle.cpp
 // FUNCTION: 0x00A60260
-void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, void *handle)
+void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, FMOD::Event *handle)
 {
     if (handle)
     {
-        typedef std::multimap<ECBase::ECString, void *> Handles;
+        typedef std::multimap<ECBase::ECString, FMOD::Event *> Handles;
         std::pair<Handles::iterator, Handles::iterator> range;
         range = clipSoundHandles.equal_range(clipName);
         if (range.first != clipSoundHandles.end())
@@ -2007,7 +2007,7 @@ void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, void *handl
                     return;
             }
         }
-        clipSoundHandles.insert(std::pair<ECBase::ECString, void *>(clipName, handle));
+        clipSoundHandles.insert(std::pair<ECBase::ECString, FMOD::Event *>(clipName, handle));
     }
 }
 
@@ -2015,7 +2015,7 @@ void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, void *handl
 // FUNCTION: 0x00A603C0
 void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
 {
-    typedef std::multimap<ECBase::ECString, void *> M;
+    typedef std::multimap<ECBase::ECString, FMOD::Event *> M;
     std::pair<M::iterator, M::iterator> r;
     r = clipSoundHandles.equal_range(clip);
     if (r.first != clipSoundHandles.end())
@@ -2662,7 +2662,7 @@ template <> void WStringMap<AnimBase::TreeClipCache *>::EraseSharedTreeClipCache
 }
 
 // FUNCTION: 0x00A62030
-bool AnimBase::RemoveTree(ECBase::ECString *tree, unsigned int flags)
+bool AnimBase::RemoveTree(const ECBase::ECString *tree, unsigned int flags)
 {
     const ECBase::ECString *treeName = tree;
     bool result = true;

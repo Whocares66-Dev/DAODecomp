@@ -771,7 +771,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
     unsigned int restCount = restMesh->vertexCount;
     unsigned int maxVertices = ((tearable != 0) + 1) * restCount;
     unsigned int bytes = vertexStride * maxVertices;
-    workingVertices = new unsigned char[bytes];
+    workingVertices = new char[bytes];
     memset(workingVertices, 0, vertexStride * maxVertices);
 
     Physics::MeshFootprint *meshData = new Physics::MeshFootprint;
@@ -851,7 +851,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsOb
         }
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
         physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
-                           ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(clothBlueprint->clothDesc),
+                           ->CreateCloth(clothBlueprint->clothDesc,
                                          GetName(), meshData);
     }
 }

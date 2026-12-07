@@ -276,9 +276,9 @@ GraphicsStructures::ModelNodeRecord::ModelNodeRecord(const GraphicsStructures::M
 }
 
 // FUNCTION: 0x0058C320
-void *__cdecl ReadMatrix4x4(float *out, unsigned char *base, int offset)
+void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
 {
-    float *__restrict dst = out;
+    float *__restrict dst = static_cast<float *>(out);
     if (offset != -1)
     {
         __declspec(align(16)) float tmp[16];
@@ -415,7 +415,7 @@ inline __declspec(noinline) unsigned short ReadUInt16At(unsigned char *base, int
 }
 
 // FUNCTION: 0x0058C660
-float *__cdecl ReadMatrix4At(float *out, unsigned char *base, int offset)
+void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
 {
     GraphicsStructures::ReadMatrix4x4(out, base, offset);
     return out;
@@ -517,7 +517,7 @@ Math::Matrix4x4f *Gff4::StructReader::ReadMatrix4(Math::Matrix4x4f *out, Field *
 namespace Gff4
 {
 // FUNCTION: 0x0058CA80
-void *__cdecl ReadVector4At(unsigned int *out, unsigned char *base, int offset)
+void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
 {
     CopyVector4At(out, base, offset);
     return out;
@@ -604,7 +604,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 }
 
 // FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(unsigned int *out, Field *field, void *defaultValue)
+void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
 {
     Gff4::ImageView local;
     if (field != 0)
@@ -651,7 +651,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 }
 
 // FUNCTION: 0x0058D060
-void *Gff4::StructReader::ReadVector4ById(unsigned int *out, unsigned int fieldId, void *defaultValue)
+void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);

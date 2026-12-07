@@ -58,7 +58,7 @@ Multithreading::Task *Resource::GetReadRequest()
     {
         request = new ECResMan::ReadRequest(this);
     }
-    return request;
+    return reinterpret_cast<Multithreading::Task *>(request);
 }
 
 // FUNCTION: 0x004BE950
@@ -271,7 +271,7 @@ void Resource::StartLoad(int a, Multithreading::Task * b, bool wait)
                 r = other->UpdateLoadState();
                 if (r == 2)
                 {
-                    unsigned char *dst = ::operator new(other->length);
+                    unsigned char *dst = static_cast<unsigned char *>(::operator new(other->length));
                     bytes = dst;
                     if (dst != 0)
                     {

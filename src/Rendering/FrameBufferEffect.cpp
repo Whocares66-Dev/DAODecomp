@@ -127,22 +127,6 @@ void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
-struct DumpQuad
-{
-    int a, b, c, d;
-};
-
-class DumpDevice
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *buf, int two, DumpQuad q, int zero);
-};
-
 class FBITargetSub
 {
   public:
@@ -427,13 +411,13 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // From
 // src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
-Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(char *resource, void *filter, wchar_t *param)
+Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void *resource, void *filter, wchar_t *param)
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        this->srcBase = resource;
+        this->srcBase = (char *)resource;
         ::Renderer::FrameBufferFilter *f = (::Renderer::FrameBufferFilter *)filter;
         this->dest = f->GetVector4Parameter(&name);
         if (this->dest == 0)
@@ -561,11 +545,11 @@ void ::Renderer::FBIRunSemantic::Execute()
 // From
 // src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
 // FUNCTION: 0x0045D8C0
-Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(char *target, ECBase::ECString *path) : FrameBufferInstruction(13)
+Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(FBRenderTargetResource *target, ECBase::ECString *path) : FrameBufferInstruction(13)
 {
     if (target != 0)
     {
-        this->target = (int)target;
+        this->target = target;
         this->name = *path;
         this->enabled = 1;
     }
@@ -1392,14 +1376,14 @@ void Renderer::FBIDumpRenderTarget::Execute()
 {
     if (this->enabled != 0)
     {
-        ::Renderer::DumpDevice *dev = *(::Renderer::DumpDevice **)(this->target + 0x54);
-        ::Renderer::DumpQuad q;
-        q.a = 0;
-        q.b = 0;
-        q.c = 0;
-        q.d = 0;
-        void *buf = (void *)this->name.c_str();
-        dev->Slot5(buf, 2, q, 0);
+        Graphics::RenderTarget *device = this->target->renderTarget;
+        Graphics::Rect area;
+        area.x = 0;
+        area.y = 0;
+        area.width = 0;
+        area.height = 0;
+        const wchar_t *file = this->name.c_str();
+        device->SaveToFile(file, 2, area, 0);
     }
 }
 
@@ -2221,7 +2205,7 @@ bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect 
     }
     if (target->kind == 0)
     {
-        FBIDumpRenderTarget *inst = new FBIDumpRenderTarget(target, &path);
+        FBIDumpRenderTarget *inst = new FBIDumpRenderTarget(static_cast<FBRenderTargetResource *>(target), &path);
         if (inst != 0)
         {
             if (inst->enabled != 0)

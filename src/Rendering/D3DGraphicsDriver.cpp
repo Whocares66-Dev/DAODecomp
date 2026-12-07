@@ -475,7 +475,7 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, in
 
 // FUNCTION: 0x008689A0
 void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6,
-                                                  int p7)
+                                                  Graphics::IndexRenderStream *p7)
 {
     static_cast<D3DBatch *>(batch)->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7);
 }
@@ -707,7 +707,7 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, in
     }
     unsigned elementSize = s_formatElementSize[formatIndex];
     D3DTexture2D *result =
-        new D3DTexture2D(usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
+        new D3DTexture2D((IDirect3DTexture9 *)usage, width, height, levels, flags, d3dFormat, elementSize, pool, this);
     result->SetFormat(formatIndex);
     return result;
 }
@@ -1306,7 +1306,7 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buf
     locked = false;
     indexBuffer = buffer;
     usage = usageFlags;
-    void *dst = ::operator new(size);
+    char *dst = static_cast<char *>(::operator new(size));
     shadowCopy = dst;
     if (initial != 0)
     {
@@ -1334,7 +1334,7 @@ inline D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
 }
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
-void *D3DDriver::D3DIndexStreamDriver::GetShadowCopy()
+char *D3DDriver::D3DIndexStreamDriver::GetShadowCopy()
 {
     return shadowCopy;
 }
@@ -1808,17 +1808,13 @@ static inline const float *VertexFloats(const unsigned char *base, unsigned shor
 }
 
 // FUNCTION: 0x0086B610
-bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(ECBase::ECString * filename, int positions, int normals, int tangents,
-                                                     int binormals, int textures, ECBase::ECDynArray<unsigned int> * indices)
+bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *filename, AttributeArray *positionValues,
+                                                     AttributeArray *normalValues, AttributeArray *tangentValues,
+                                                     AttributeArray *binormalValues,
+                                                     GraphicsStructures::Array<AttributeArray> *textureSets,
+                                                     ECBase::ECDynArray<unsigned> *indexValues)
 {
     const ECBase::ECString &file = *filename;
-    AttributeArray *positionValues = reinterpret_cast<AttributeArray *>(positions);
-    AttributeArray *normalValues = reinterpret_cast<AttributeArray *>(normals);
-    AttributeArray *tangentValues = reinterpret_cast<AttributeArray *>(tangents);
-    AttributeArray *binormalValues = reinterpret_cast<AttributeArray *>(binormals);
-    GraphicsStructures::Array<AttributeArray> *textureSets =
-        reinterpret_cast<GraphicsStructures::Array<AttributeArray> *>(textures);
-    ECBase::ECDynArray<unsigned> *indexValues = indices;
     D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
     D3DINDEXBUFFER_DESC indexDesc;
     struct

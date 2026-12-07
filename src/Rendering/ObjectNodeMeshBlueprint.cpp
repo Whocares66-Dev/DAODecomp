@@ -464,10 +464,10 @@ static __forceinline float *PositionAt(void *buffer, unsigned offset)
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static __forceinline float *PositionAt2(float * offset, void *buffer)
+static __forceinline float *PositionAt2(unsigned offset, void *buffer)
 {
     offset += reinterpret_cast<unsigned>(buffer);
-    return offset;
+    return reinterpret_cast<float *>(offset);
 }
 static __forceinline VertexElement *FindPosition(VertexElement *element)
 {

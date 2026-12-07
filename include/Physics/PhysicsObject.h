@@ -18,6 +18,7 @@ class ECString;
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsActor.h"
 namespace Physics { struct MeshFootprint; }
+namespace GraphicsStructures { class ClothDescription; }
 
 namespace Physics
 {
@@ -28,12 +29,6 @@ namespace Physics
 class PhysicsObject;
 class ISimulatable;
 struct ShapeRef;
-class ClothDesc
-{
-  public:
-    char pad0[0x68];
-    int meshRef;
-};
 } // namespace Physics
 namespace Physics
 {
@@ -51,7 +46,7 @@ class PhysicsObject : public Physics::IPhysicsObject
         const ECBase::ECString &name);      // new slot 4, matched, 0x008398F0
     virtual void ReleaseActor(void *actor); // new slot 5, matched, 0x00839BD0
     virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
-    virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, const ECBase::ECString *nodeName,
+    virtual Physics::PhysicsCloth *CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName,
                                                Physics::MeshFootprint *meshData); // new slot 7, matched, 0x00839F10
     virtual void ReleaseCloth(PhysicsCloth *cloth);             // new slot 8, matched, 0x00839C20
     virtual int HasActorsOrCloths();                            // new slot 9, matched, 0x00838FF0
@@ -75,7 +70,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual Physics::PhysicsActor *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
-    virtual void *FindActorBySimulatableNodeName(ECBase::ECString *arg);                         // new slot 28, matched, 0x0082B950
+    virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
     ShapeRef FindShapeByName(ECBase::ECString *name);
     ECBase::ECDynArray<PhysicsActor *> actors;

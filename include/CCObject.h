@@ -77,8 +77,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
     virtual int CreateVisualForEffect(CGameEffect *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, CGameEffect * a2, Math::Vector4f * a3,
-                             Math::Vector4f * a4); // 0x00697830
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
+                             int a4); // 0x00697830
     virtual void RemoveVfx(int handle,
                            int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(CGameEffect *effect);           // 0x00695FE0
@@ -92,7 +92,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual bool IsNotDeathblowing();                      // slot 26, 0x006953C0 (table 0x00B1FDCC; through the
                                                            // +0x70 this)
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
-                                           unsigned int * unused); // slot 29, 0x0069A090
+                                           const Math::Vector4f *from); // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x00697AE0
@@ -122,7 +122,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord);
     virtual bool FadeOutFinishedAnimation(void *event);
     virtual unsigned char OnAnimEventBlendStart(void *eventRecord);
-    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f * eventId);
+    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
     virtual unsigned char RaiseProjectileLaunched(void *eventRecord);
     virtual unsigned char OnAnimEventDetonateEmitter(void *eventRecord);
     virtual unsigned char OnAnimEventGameSpeed(void *eventRecord);
@@ -586,7 +586,7 @@ inline float CCObject::GetHeight(bool a0)
     return 0.0f;
 }
 
-inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, unsigned int * unused)
+inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, const Math::Vector4f *from)
 {
     out->x = position.x;
     out->y = position.y;

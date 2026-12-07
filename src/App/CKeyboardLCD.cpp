@@ -224,11 +224,11 @@ LAB_skip:
         FormatText(buf, L"%ls", NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
         lcd->SetText(characterNameText, NameText(((NameAttr<LocString> *)&c->nameAttribute)->Get()));
         FormatText(buf, L"%d/%d", c->GetHealth(), c->GetMaxHealth());
-        lcd->SetText(healthText, (int)buf);
+        lcd->SetText(healthText, buf);
         fStack_208 = PropTotal(c->GetStats()->properties, 8);
         local_20c = PropCurrent(c->GetStats()->properties, 8);
         FormatText(buf, L"%d/%d", (int)local_20c, (int)fStack_208);
-        lcd->SetText(manaOrStaminaText, (int)buf);
+        lcd->SetText(manaOrStaminaText, buf);
         lcd->SetVisible(rightStatBitmapControl, 1);
         lcd->SetVisible(leftStatBitmapControl, 1);
     }
@@ -247,9 +247,9 @@ void CKeyboardLCD::ShowLoading()
         int iVar3 = (int)t->c_str();
         wchar_t buf[256];
         FormatText(buf, L"%ls...", iVar3);
-        lcd->SetText(characterNameText, (int)buf);
-        lcd->SetText(healthText, (int)L"");
-        lcd->SetText(manaOrStaminaText, (int)L"");
+        lcd->SetText(characterNameText, buf);
+        lcd->SetText(healthText, L"");
+        lcd->SetText(manaOrStaminaText, L"");
         lcd->SetBitmap(rightStatBitmapControl, rightStatBitmap);
         lcd->SetBitmap(leftStatBitmapControl, leftStatBitmap);
         lcd->SetVisible(rightStatBitmapControl, 0);

@@ -137,7 +137,7 @@ bool ECResMan::IsGpuRimName(const ECBase::ECString *name)
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
-bool ECResMan::ResourceSource::Decrypt(void *, unsigned int)
+bool ECResMan::ResourceSource::Decrypt(unsigned char *, unsigned int)
 {
     return 1;
 }
@@ -157,12 +157,12 @@ bool ECResMan::RIMSource::Inflate()
         unsigned char *dest;
         if ((word10C & 0x10) == 0)
         {
-            dest = ::operator new(size);
+            dest = static_cast<unsigned char *>(::operator new(size));
         }
         else
         {
             ProfileLoadTag(3);
-            dest = ::operator new(*destLength);
+            dest = static_cast<unsigned char *>(::operator new(*destLength));
             ProfileLoadTag(3);
         }
         if (dest != 0)
@@ -603,7 +603,7 @@ bool ECResMan::RIMSource::ReadBlock()
     if (unpackedSize > 0)
     {
         ProfileLoadTag(3);
-        ptrEC = ::operator new(packedSize);
+        ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
         ProfileLoadTag(3);
     }
     else
@@ -613,12 +613,12 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word114 != -1)
             {
                 ECMemory::PushPoolId(word114);
-                ptrEC = ::operator new(packedSize);
+                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
                 ECMemory::PopPoolId(word114);
             }
             else
             {
-                ptrEC = ::operator new(packedSize);
+                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
             }
         }
         else
@@ -626,12 +626,12 @@ bool ECResMan::RIMSource::ReadBlock()
             if (word118 != -1)
             {
                 ECMemory::PushPoolId(word118);
-                ptrEC = ::operator new(packedSize);
+                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
                 ECMemory::PopPoolId(word118);
             }
             else
             {
-                ptrEC = ::operator new(packedSize);
+                ptrEC = static_cast<unsigned char *>(::operator new(packedSize));
             }
         }
     }
@@ -712,7 +712,7 @@ bool ECResMan::RIMSource::AttachBlock()
             Resource *block = blocks[key];
             if (block != 0)
             {
-                block->AttachMemory(static_cast<char *>(ptrE8) - blockOffset + block->offset, block->length);
+                block->AttachMemory(static_cast<unsigned char *>(ptrE8) - blockOffset + block->offset, block->length);
             }
             else
             {
@@ -851,7 +851,7 @@ bool ECResMan::RIMSource::vf24()
 }
 
 // the exe folds this trivial body with bytes b001c20800cc (0x00821560)
-bool ECResMan::RIMSource::Decrypt(void *, unsigned int)
+bool ECResMan::RIMSource::Decrypt(unsigned char *, unsigned int)
 {
     return 1;
 }

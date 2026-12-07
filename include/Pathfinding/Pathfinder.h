@@ -28,9 +28,9 @@ class Pathfinder
     int IsObtuseTurn(float *a, float *b, float *c);                    // 0x00A4BB00
     bool CanWalkStraight(const float *from, const float *to, char flagA,
                          char ignoreCounter);                        // 0x00A4BB80
-    float Distance2D(float *a, float *b);                            // 0x00A4BF00
-    int IsFartherThan2D(float *a, float *b, float r);                // 0x00A4C020
-    float OctileDistance2D(float *a, float *b);                      // 0x00A4C090
+    float Distance2D(Vector3 *a, Vector3 *b);                            // 0x00A4BF00
+    int IsFartherThan2D(Vector3 *a, Vector3 *b, float r);                // 0x00A4C020
+    float OctileDistance2D(Vector3 *a, Vector3 *b);                      // 0x00A4C090
     int Collapse(Path *path, int first, int last);                   // 0x00A4C2A0
     bool IsSmoothingDone(Path *pathSearch, Path **pathSearchHolder); // 0x00A4C4A0
     bool NeedsSmoothing(Path *state, Path **holder);                 // 0x00A4C520

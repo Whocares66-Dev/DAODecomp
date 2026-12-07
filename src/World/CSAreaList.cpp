@@ -218,10 +218,10 @@ CCArea * CSAreaList::FindArea(ECBase::ECString *param)
             e = (Entry *)((char *)((Entry **)&entries)[1] + off);
         else
             e = &ECBase::ECDynArray<Entry>::s_default;
-        unsigned area = (unsigned)app->GetAreaById(e->id);
+        CCArea *area = app->GetAreaById(e->id);
         if (area)
         {
-            CCArea *found = (CCArea *)area;
+            CCArea *found = area;
             ECBase::ECString *source = &found->tag;
             ((ECBase::ECString &)name).operator=(*source);
             if (((ECBase::ECString &)name.ToUpperAscii()) == (const ECBase::ECString &)key)

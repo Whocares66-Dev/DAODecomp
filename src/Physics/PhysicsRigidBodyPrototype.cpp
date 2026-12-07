@@ -223,8 +223,8 @@ void Physics::ConvexShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraO
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
-    delete vertices;
-    delete triangleIndices;
+    delete (char *)vertices;
+    delete (char *)triangleIndices;
     delete cookedMesh;
 }
 
@@ -236,8 +236,8 @@ Physics::MeshShapePrototype::~MeshShapePrototype()
 // FUNCTION: 0x0081B720
 Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
-    delete field_0xF4;
-    delete field_0xF8;
+    delete (char *)field_0xF4;
+    delete (char *)field_0xF8;
     delete cookedMesh;
 }
 
@@ -326,12 +326,12 @@ Physics::MeshShapePrototype *Physics::MeshShapePrototype::Clone()
     }
     if ((unsigned)vertexStrideBytes > 0 && (unsigned)vertexCount > 0)
     {
-        p->vertices = ::operator new(vertexStrideBytes * vertexCount);
+        p->vertices = static_cast<char *>(::operator new(vertexStrideBytes * vertexCount));
         memcpy(p->vertices, vertices, vertexStrideBytes * vertexCount);
     }
     if ((unsigned)indexSizeBytes > 0 && (unsigned)triangleCount > 0)
     {
-        p->triangleIndices = ::operator new(indexSizeBytes * triangleCount * 3);
+        p->triangleIndices = static_cast<char *>(::operator new(indexSizeBytes * triangleCount * 3));
         memcpy(p->triangleIndices, triangleIndices, triangleCount * indexSizeBytes * 3);
     }
     return p;
@@ -355,12 +355,12 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
     }
     if ((unsigned)field_0xE8 > 0u && (unsigned)field_0xE0 > 0u)
     {
-        result->field_0xF4 = ::operator new(field_0xE8 * field_0xE0);
+        result->field_0xF4 = static_cast<char *>(::operator new(field_0xE8 * field_0xE0));
         memcpy(result->field_0xF4, field_0xF4, field_0xE8 * field_0xE0);
     }
     if ((unsigned)field_0xEC > 0u && (unsigned)field_0xE4 > 0u)
     {
-        result->field_0xF8 = ::operator new(field_0xEC * field_0xE4 * 3);
+        result->field_0xF8 = static_cast<char *>(::operator new(field_0xEC * field_0xE4 * 3));
         memcpy(result->field_0xF8, field_0xF8, field_0xE4 * field_0xEC * 3);
     }
     return result;

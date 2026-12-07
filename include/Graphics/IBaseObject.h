@@ -1,4 +1,5 @@
 #pragma once
+namespace GUI { class HeadPreset; }
 namespace Graphics
 {
 class MemoryFootprintTally;

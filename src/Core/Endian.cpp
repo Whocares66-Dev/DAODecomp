@@ -15,19 +15,19 @@ void Endian::SwapUInt64(void *p)
 
 // From src/Core/0x004E99E0_Endian_SwapUInt32.cpp
 // FUNCTION: 0x004E99E0
-void Endian::SwapUInt32(unsigned int *p)
+void Endian::SwapUInt32(void *p)
 {
-    unsigned int &v = *p;
+    unsigned int &v = *(unsigned int *)p;
     v = ((v << 16 | (v & 0xff00)) << 8) | ((v >> 8) & 0xff00) | ((unsigned char *)p)[3];
 }
 
 // FUNCTION: 0x004E9A10
-void Endian::SwapUInt16(unsigned short *p)
+void Endian::SwapUInt16(void *p)
 {
     char *b = (char *)p;
     unsigned short v = b[1] & 0xff;
     v |= (b[0] & 0xff) << 8;
-    *p = v;
+    *(unsigned short *)p = v;
 }
 
 // From src/Core/0x004E9A20_Endian_SwapUInt64Array.cpp
@@ -63,11 +63,11 @@ void Endian::SwapUInt32Array(void *p, int count)
 {
     if (count > 0)
     {
-        char *q = (char *)p;
+        unsigned int *q = (unsigned int *)p;
         do
         {
             SwapUInt32(q);
-            q += 4;
+            q += 1;
             count = count - 1;
         } while (count != 0);
     }
@@ -91,11 +91,11 @@ void Endian::SwapUInt16Array(void *p, int count)
 {
     if (count > 0)
     {
-        char *q = (char *)p;
+        unsigned short *q = (unsigned short *)p;
         do
         {
             SwapUInt16(q);
-            q += 2;
+            q += 1;
             count = count - 1;
         } while (count != 0);
     }

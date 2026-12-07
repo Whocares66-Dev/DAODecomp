@@ -26,11 +26,11 @@ class MemoryFootprintTally;
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
+namespace GraphicsStructures { class Object; }
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
 #include "Physics/ISimulatable.h"
-#include "Animation/ModelAnimationTree.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 namespace Physics { class IPhysicsScene; }
 namespace GUI { class HeadPreset; }
@@ -236,7 +236,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
     virtual void SetKinematic();         // slot 35, 0x005428B0
     virtual void SetDynamic();           // slot 36, 0x005428D0
-    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoom(char *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
@@ -342,7 +342,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool DetachFromPhysicsScene(void *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
     virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
-    virtual unsigned int vf20();                       // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
+    virtual unsigned int vf20();                     // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
     virtual void AddGroupsMaskBits(unsigned int bits); // slot 9, 0x005428F0
     virtual unsigned int GetColumnCount();             // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
     virtual void SetGroupsMask(unsigned int mask);     // slot 11, 0x00542920
@@ -501,7 +501,7 @@ class Object : public Graphics::IAnimatable,
     Object *boundsBox;                                             // +0x250
     void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
                                                  // it; class unknown)
-    void *room;                                  // +0x258
+    char *room;                                  // +0x258
     Graphics::ISceneInstance *scene;             // +0x25C
     unsigned int flags;                          // +0x260 (structs.csv: bits read by
                                                  // SyncUmbraProxyVisibility 0x00543B4E ...)

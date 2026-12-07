@@ -1320,7 +1320,7 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
         return -1;
     }
     Math::Vector4f strike;
-    target->GetStrikePoint(&strike, (int)&creature->position);
+    target->GetStrikePoint(&strike, &creature->position);
     Math::Vector4f side;
     Vector3::Cross((Vector3 *)&side, (const Vector3 *)&creature->orientation, (Vector3 *)&Vector3f::UnitZ());
     Math::Vector4f diff;
@@ -2636,7 +2636,7 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     if (creature->GetAppearanceHasTurnAttacks())
     {
         AttackPrepareVectors vectors;
-        target->GetStrikePoint(&vectors.strike, reinterpret_cast<int>(&creature->position));
+        target->GetStrikePoint(&vectors.strike, &creature->position);
         vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
         Vector3::Normalized(&vectors.direction, &vectors.offset);
         float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &vectors.direction);
@@ -2844,7 +2844,7 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
                 bool flag = false;
                 if (!creature->HasRangedWeapon())
                 {
-                    Math::Vector4f *r = target->GetStrikePoint(&tmp, (int)&creature->position);
+                    Math::Vector4f *r = target->GetStrikePoint(&tmp, &creature->position);
                     s = _mm_load_ps(&r->x);
                     flag = true;
                 }
@@ -3548,7 +3548,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                         if (MagnitudeSwingVec4(SubtractPoint(*(const Math::Vector4f *)&c->position, spot)) > 0.25f)
                         {
                             Math::Vector4f strike;
-                            Math::Vector4f *p = t->GetStrikePoint(&strike, (int)&c->position);
+                            Math::Vector4f *p = t->GetStrikePoint(&strike, &c->position);
                             if (AngleBetweenSwingVec4((const Vector3 *)&c->orientation,
                                                       NormalizeSwingVec4(StrikeOffset(*(const Math::Vector4f *)p, spot))) <
                                 30.0)

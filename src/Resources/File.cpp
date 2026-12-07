@@ -1813,7 +1813,7 @@ bool Gff4::File::ReadBlockFromImage(const unsigned char *source, unsigned int li
                 poolId = 0;
             }
             void *base = ECMemory::AllocateSwapped(poolId, total);
-            unsigned char *data = static_cast<unsigned char *>(base) + padding;
+            char *data = static_cast<char *>(base) + padding;
             memset(base, 0xff, total);
             memcpy(data, image + pos, copySize);
             block = new Block(this, tw, data, copySize, reinterpret_cast<unsigned int>(base));
@@ -1881,7 +1881,7 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
             unsigned int label = (unsigned int)tv.GetLabel();
-            ok = ReadBlockFromImage((const char *)data + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
+            ok = ReadBlockFromImage(static_cast<const unsigned char *>(data) + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
             if (ok)
             {
                 rootBlock = out;

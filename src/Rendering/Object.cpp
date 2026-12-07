@@ -3148,9 +3148,9 @@ float GraphicsStructures::Object::GetAnimationNodeWeight(const ECBase::ECString 
 
 // From src/Rendering/0x00547210_GraphicsStructures_Object_GetClipLength.cpp
 // FUNCTION: 0x00547210
-float GraphicsStructures::Object::GetClipLength(ECBase::ECString *name, const ECBase::ECString *param)
+float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, const ECBase::ECString *param)
 {
-    ECBase::ECString *treeName = param;
+    const ECBase::ECString *treeName = param;
     float result = -1.0f;
     if (treeName->size() != 0)
     {
@@ -3728,7 +3728,7 @@ Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(con
     {
         do
         {
-            wchar_t *name = (*it)->GetTreeName();
+            const wchar_t *name = (*it)->GetTreeName();
             if (key->EqualsNoCase(name) == 1)
             {
                 return *it;
@@ -3753,7 +3753,7 @@ int GraphicsStructures::Object::FindAnimationTreeIndex(ECBase::ECString *treeNam
     {
         do
         {
-            wchar_t *name = (*it)->GetTreeName();
+            const wchar_t *name = (*it)->GetTreeName();
             char r = treeName->EqualsNoCase(name);
             if (r == 1)
             {

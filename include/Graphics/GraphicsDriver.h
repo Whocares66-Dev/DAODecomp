@@ -11,8 +11,13 @@ namespace D3DDriver
 {
 class ShaderParameter;
 }
+namespace Math
+{
+class Point4f;
+}
 namespace GraphicsStructures
 {
+template <class T> class Array;
 class FontGlyphBatch;
 class VertexElement;
 } // namespace GraphicsStructures
@@ -50,6 +55,7 @@ class VertexShader;
 class RenderFX;
 class Texture2D;
 class TextureCubeMap;
+class TextureInternal;
 class TextureVolume;
 class LockedRect;
 
@@ -104,10 +110,10 @@ class GraphicsDriver
                                             GraphicsStructures::VertexElement *elements, int a7) = 0; // 0x68
     virtual void DestroyBatch(Batch *batch) = 0;                                                             // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
-                           int p5) = 0;                                                            // 0x70
-    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7) = 0; // 0x74
+                           IndexRenderStream * p5) = 0;                                                            // 0x70
+    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, IndexRenderStream *p7) = 0; // 0x74
     virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                                       int p10) = 0; // 0x78
+                                       IndexRenderStream *p10) = 0; // 0x78
     virtual RenderFX *CreateEffectFromMemory(const void *data,
                                              unsigned int size) = 0; // 0x7C
     virtual PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
@@ -115,7 +121,7 @@ class GraphicsDriver
     virtual PixelShader *CreatePixelShaderFromBytecode(void *bytecode) = 0;          // 0x84
     virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                        const ECBase::ECString &c) = 0; // 0x88
-    virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
+    virtual VertexShader *CreateVertexShaderFromBytecode(unsigned long *bytecode) = 0;          // 0x8C
     virtual void DestroyShader(Shader *shader) = 0;                                      // 0x90
     virtual void SetPixelShader(Shader *shader) = 0;                                     // 0x94
     virtual void SetVertexShader(Shader *shader) = 0;                                    // 0x98
@@ -139,7 +145,7 @@ class GraphicsDriver
     virtual void SetTextureLoadSize(int width, int height) = 0;                      // 0xBC
     virtual Texture2D *CreateTextureFromMemory(const void *data,
                                                unsigned int size) = 0; // 0xC0
-    virtual void DestroyTexture(void *texture) = 0;                    // 0xC4
+    virtual void DestroyTexture(TextureInternal *texture) = 0;                    // 0xC4
     virtual void UpdateTexture(void *src, void *dst) = 0;              // 0xC8
     virtual void CopyBackBufferToSurface(void *target, int index) = 0; // 0xCC
     virtual RenderTarget *CreateBackBufferRenderTarget(int index,
@@ -156,8 +162,12 @@ class GraphicsDriver
     virtual unsigned int PackColor(const float *color) = 0; // 0xEC
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
-    virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                   int a7) // 0x00868150 (slot 0xF4)
+    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename, GraphicsStructures::Array<Math::Point4f> *positions,
+                                   GraphicsStructures::Array<Math::Point4f> *normals,
+                                   GraphicsStructures::Array<Math::Point4f> *tangents,
+                                   GraphicsStructures::Array<Math::Point4f> *binormals,
+                                   GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> > *textures,
+                                   ECBase::ECDynArray<unsigned int> *indices) // 0x00868150 (slot 0xF4)
     {
         return false;
     }
@@ -183,8 +193,8 @@ class GraphicsDriver
     virtual D3DDriver::ShaderParameter *vfunction70(Shader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name);                // 0x118 (0x0053A870, one body with slot 72)
-    virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
-    virtual void vfunction72(void *texture,
+    virtual void SetTexture(TextureInternal *texture, int stage); // 0x11C (0x0053A850)
+    virtual void vfunction72(TextureInternal *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
     virtual void SetShaderParameterBool(Shader *shader, D3DDriver::ShaderParameter *parameter,
@@ -199,13 +209,13 @@ class GraphicsDriver
                                           const float *data); // 0x138 (0x0053A890)
     virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
                                         int size); // 0x13C (0x0053A930)
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, float *data,
                                                int count) = 0; // 0x140
-    virtual void SetVertexShaderConstantsInt(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count) = 0; // 0x144
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, float *data,
                                               int count) = 0; // 0x148
-    virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count) = 0; // 0x14C
     virtual void SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode, Rect rect,
                             ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x150 (0x0053AC70)

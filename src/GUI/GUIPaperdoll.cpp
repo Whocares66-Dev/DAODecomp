@@ -3771,7 +3771,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
     } vals;
     vals.first = 0.0f;
     memset(vals.rest, 0, 0xc4);
-    ApplySliderValues(&vals, false);
+    ApplySliderValues(&vals.first, false);
     vec1E8 = morphRecipe->weights;
 }
 
