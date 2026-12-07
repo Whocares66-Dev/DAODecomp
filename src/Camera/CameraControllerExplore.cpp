@@ -436,10 +436,10 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
 {
     if (roomLevel)
         return true;
-    float pos[4];
-    rig->GetOrbitPlace(pos);
+    Math::Vector4f pos;
+    rig->GetOrbitPlace(&pos.x);
     CameraRig *r = rig;
-    if (r->IsSphereClear(pos, wide))
+    if (r->IsSphereClear(&pos, wide))
     {
         World *w = g_clientExoApp->world;
         if (!wide)
@@ -448,7 +448,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
         Math::Vector4f *pivot = GetPivotOffset(&tmp);
         float to[4];
         _mm_store_ps(to, _mm_add_ps(focus.v, pivot->v));
-        if (w->IsRayClear(pos, to, 0x20, 0.0f))
+        if (w->IsRayClear(&pos.x, to, 0x20, 0.0f))
             return true;
     }
     return false;
@@ -463,11 +463,11 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
         float offset[4];
         Math::Vector4f *focusOffset = GetFocusOffset(reinterpret_cast<Math::Vector4f *>(offset));
         CameraRig *r = rig;
-        float local[4];
+        Math::Vector4f local;
         __m128 offsetValue = focusOffset->v;
         __m128 delta = _mm_sub_ps(pos->v, offsetValue);
-        _mm_store_ps(local, _mm_add_ps(delta, r->finalPosition.v));
-        result = r->IsSphereClear(local, false);
+        _mm_store_ps(&local.x, _mm_add_ps(delta, r->finalPosition.v));
+        result = r->IsSphereClear(&local, false);
     }
     return result;
 }
@@ -1216,7 +1216,7 @@ static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
 }
 
 // FUNCTION: 0x00770A10
-bool CameraControllerExplore::IsHostileTargetInCentre(CCObject *leader, PartyMembers *party)
+bool CameraControllerExplore::IsHostileTargetInCentre(CCCreature *leader, PartyMembers *party)
 {
     bool result = false;
     GroupHostility *gh = g_clientExoApp->groupHostility;
@@ -1256,7 +1256,7 @@ static __forceinline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs
 }
 
 // FUNCTION: 0x00770BB0
-void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyList)
+void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *partyList)
 {
     if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
@@ -1371,7 +1371,7 @@ void CameraControllerExplore::ResetBehind()
 }
 
 // FUNCTION: 0x00771060
-void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMembers *party)
+void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMembers *party)
 {
     Math::Vector4f local;
     float local30;
@@ -1443,7 +1443,7 @@ static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
 // FUNCTION: 0x00771250
 void CameraControllerExplore::UpdateFocus(float dt)
 {
-    CCObject *target = FindCreature(GetTargetId(*this));
+    CCCreature *target = FindCreature(GetTargetId(*this));
     if (!target)
         return;
 

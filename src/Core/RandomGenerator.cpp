@@ -100,8 +100,9 @@ void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, un
 
 // From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
 // FUNCTION: 0x004E71D0
-void RandomGenerator::AddEntropy(char *data, size_t count)
+void RandomGenerator::AddEntropy(void *input, size_t count)
 {
+    char *data = static_cast<char *>(input);
     if ((int)(entropyFill + count) < 0x80)
     {
         memcpy(entropyBuffer + entropyFill, data, count);
@@ -227,7 +228,7 @@ RandomGenerator::RandomGenerator()
     leftShiftMasked[2] = 7;
     leftShiftMasked[3] = 0xf;
     entropyFill = 0;
-    entropyBuffer = ::operator new(0x80);
+    entropyBuffer = static_cast<char *>(::operator new(0x80));
     AddSystemEntropy();
     entropy = GenerateEntropyString(0x10);
     unsigned int w0, w1, w2, w3;

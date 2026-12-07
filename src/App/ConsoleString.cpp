@@ -102,8 +102,8 @@ void Console::ConsoleString::UpdateColor()
     int scaledVisible[4];
     int *r = (int *)((Math::VectorUA4f *)Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledVisible, t,
                                                                       (const Math::Vector4f *)&s_visibleColor))
-                 ->Add(sum, Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledFaded, 1.0f - t,
-                                                         (const Math::Vector4f *)&s_fadedColor));
+                 ->Add(sum, &Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledFaded, 1.0f - t,
+                                                         (const Math::Vector4f *)&s_fadedColor)->x);
     color.words[0] = r[0];
     color.words[1] = r[1];
     color.words[2] = r[2];

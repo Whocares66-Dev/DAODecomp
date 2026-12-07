@@ -177,7 +177,7 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
                                   : &static_cast<Math::Vector4f *>(poly->data)[j])
                           ->y -
                       point[1];
-                sum = Vector3::AngleBetweenRadians(&a, &b) + sum;
+                sum = Vector3::AngleBetweenRadians(&a.x, &b.x) + sum;
                 ++i;
             } while (i < n);
         }

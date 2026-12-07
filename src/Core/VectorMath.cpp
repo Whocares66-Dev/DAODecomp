@@ -24,7 +24,7 @@ void *Vector3::CopyXYZ(const void *src)
     x = s[0];
     y = s[1];
     z = s[2];
-    return this;
+    return &x;
 }
 
 // From src/Core/0x004D45A0_Vector3_FromVector4Homogeneous.cpp
@@ -311,7 +311,7 @@ float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
 // FUNCTION: 0x004D4C90
 float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
 {
-    float r = AngleBetweenRadians(a, b);
+    float r = AngleBetweenRadians(&a->x, &b->x);
     return (float)(r * 57.29582595825195);
 }
 

@@ -145,7 +145,7 @@ class ECString : public PoolString
     bool RemoveInvalidCharacters(bool lowercase, bool addAtDot,
                                  bool addPunctuation);   // 0x004C3CF0
     void Assign(const char *s);                          // 0x004C4430
-    void Split(void *delims, void *out);                 // 0x004C4C20
+    void Split(wchar_t *delims, void *out);                 // 0x004C4C20
     std::wostream &WriteTo(std::wostream &stream) const; // 0x004C4BC0
     std::wistream &ReadFrom(std::wistream &stream);      // 0x004C4BE0
 

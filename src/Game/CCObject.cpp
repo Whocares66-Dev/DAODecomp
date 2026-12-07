@@ -2380,7 +2380,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         tag = g_emptyString;
     }
     out->SetStringById(Gff4::FieldId::SavegameObjectTag, &tag);
-    if (*reinterpret_cast<int *>(static_cast<char *>(g_clientExoApp->GetLoadingData()) + 0x70))
+    if (*reinterpret_cast<int *>((char *)g_clientExoApp->GetLoadingData() + 0x70))
     {
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);

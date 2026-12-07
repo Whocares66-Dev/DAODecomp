@@ -416,7 +416,7 @@ class Object : public Graphics::IAnimatable,
                                                    // &exportValues, the entry's rows in clipKeyCursors); stores the row
                                                    // index in the ModelAnimationTree::Entry's clipId +0x2C)
     void RemoveDependency(Dependency *dependency); // 0x0054A280
-    void ResetClipKeyCursors(Animation::ModelAnimationTree::Entry *clipEntry);     // 0x00549580
+    void ResetClipKeyCursors(void *clipEntry);     // 0x00549580
     void SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node);       // 0x005429E0
     void SetCrustFollowedObject(Object *target);                    // 0x00543D70
     void SetForceUpdate(bool force);                              // 0x00542960
