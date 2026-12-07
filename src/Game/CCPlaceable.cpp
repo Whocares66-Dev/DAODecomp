@@ -485,14 +485,6 @@ __forceinline void IteratorNext(ItemIteratorHandle &it)
         ((ItemIteratorImpl *)it.handle)->Next();
 }
 
-__declspec(align(16)) struct Quat4
-{
-    union {
-        float v[4];
-        char raw[16];
-    };
-};
-
 } // namespace
 
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
@@ -3267,7 +3259,7 @@ void CCPlaceable::InitBodyBagFromCreature(void *creature)
         if (destroyRequested == 0)
         {
             ECBase::ECString name;
-            Quat4 q;
+            Math::Vector4f q;
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
             LoadModel(&name, 0);
@@ -3278,11 +3270,11 @@ void CCPlaceable::InitBodyBagFromCreature(void *creature)
             CCArea *a = GetArea();
             if (a != 0)
             {
-                q.v[0] = position.x;
-                q.v[1] = position.y;
-                q.v[2] = position.z;
-                q.v[2] = a->GroundHeight(&q, 0, 0);
-                CCObject::SetPosition((Math::Vector4f *)&q, false);
+                q.x = position.x;
+                q.y = position.y;
+                q.z = position.z;
+                q.z = a->GroundHeight(&q, 0, 0);
+                CCObject::SetPosition(&q, false);
             }
         }
     }
