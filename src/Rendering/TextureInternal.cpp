@@ -64,7 +64,7 @@ void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locke
     int size = GetBytesPerPixel() * GetHeight() * GetWidth();
     if (systemCopy == 0)
     {
-        systemCopy = static_cast<char *>(::operator new(size));
+        systemCopy = ::operator new(size);
     }
     locked->pitch = GetBytesPerPixel() * GetWidth();
     int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->pitch;
