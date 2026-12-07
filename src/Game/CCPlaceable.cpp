@@ -215,11 +215,11 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
 
-void __cdecl AddObjectNameField(void *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -511,7 +511,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 

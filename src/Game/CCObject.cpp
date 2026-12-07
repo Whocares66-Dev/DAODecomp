@@ -93,7 +93,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(void *object);
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 } // namespace Lod
 extern LodManager g_lodManager;

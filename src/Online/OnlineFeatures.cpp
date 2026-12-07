@@ -5021,20 +5021,20 @@ class FeslLogoutTarget
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
 
 // FUNCTION: 0x004893B0
-void __cdecl ParseBoolFromWString(ECBase::ECString *text, bool *out)
+void __cdecl ParseBoolFromWString(void *text, bool *out)
 {
     std::wstringstream stream(std::ios_base::in | std::ios_base::out);
-    text->WriteTo(stream);
+    static_cast<ECBase::ECString *>(text)->WriteTo(stream);
     stream >> *out;
 }
 
 // From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x00489460
-void __cdecl FormatBoolToWString(bool *value, ECBase::ECString *out)
+void __cdecl FormatBoolToWString(bool *value, void *out)
 {
     std::wstringstream stream;
     stream << *value;
-    out->Assign(stream.str().c_str());
+    static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
 }
 
 // FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>

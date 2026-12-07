@@ -166,9 +166,8 @@ int FreeLODMemoryTask::Execute(float unused)
 namespace EC
 {
 // FUNCTION: 0x005D1FF0
-void __cdecl GetRoomResourceSizes(int mode, void *resourceName, bool, int *outSize, int *outGpuSize)
+void __cdecl GetRoomResourceSizes(int mode, ECBase::ECString *name, bool, int *outSize, int *outGpuSize)
 {
-    ECBase::ECString *name = static_cast<ECBase::ECString *>(resourceName);
     int &size = *outSize;
     int &gpuSize = *outGpuSize;
     size = 0;
