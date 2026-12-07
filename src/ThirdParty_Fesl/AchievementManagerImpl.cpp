@@ -2349,11 +2349,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
     {
         ExceptionListReader it;
         it.index = 0;
-        struct
-        {
-            int data[8];
-        } namebuf;
-        char *name = (char *)&namebuf;
+        char name[32];
         name[0] = 0;
         int value = 0;
         it.owner = input;

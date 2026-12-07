@@ -2112,11 +2112,7 @@ void __cdecl FUN_0041DF70(int, const char *message)
 void Fesl::DomainPartition::Format(char *out)
 {
     char *p = components[0];
-    struct
-    {
-        int data[9];
-    } storage;
-    char *buf = (char *)&storage;
+    char buf[36];
     *out = 0;
     if (*p)
     {
@@ -4289,8 +4285,7 @@ void FUN_00420C20(const __int64 *values, unsigned count, char *output, unsigned 
         sep[1] = 0;
         for (unsigned i = 0; i < count; ++i)
         {
-            int bufferStorage[9];
-            char *buffer = (char *)bufferStorage;
+            char buffer[36];
             sprintf(buffer, "%I64d", values[i]);
             unsigned n = strlen(buffer);
             if (length + n + 1 >= capacity)
@@ -4958,11 +4953,7 @@ bool PersonaListReader::ReadNext(char *out, int size)
 // FUNCTION: 0x00421B90
 bool CountryRecord::ReadFromPacket(TxnPacket *owner, int index)
 {
-    struct
-    {
-        int data[16];
-    } buffer;
-    char *key = (char *)&buffer;
+    char key[64];
     key[0] = 0;
     memset(key + 1, 0, 63);
     sprintf(key, "countryList.%d.description", index);
@@ -5090,8 +5081,7 @@ Fesl::AchievementDefinitionRecord::AchievementDefinitionRecord()
 // FUNCTION: 0x00421FF0
 bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
 {
-    int storage[16];
-    char *key = (char *)storage;
+    char key[64];
     sprintf(key, "achiDefs.%d.name", index);
     if (!ReadDefinitionString(owner, key, out->key))
         return false;
@@ -5118,8 +5108,7 @@ Fesl::AchievementGroupDefinition::AchievementGroupDefinition()
 // FUNCTION: 0x00422120
 bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
 {
-    int storage[16];
-    char *key = (char *)storage;
+    char key[64];
     sprintf(key, "achiGrpDefs.%d.name", index);
     if (!ReadGroupString(owner, key, out->name))
         return false;
@@ -5560,8 +5549,7 @@ inline void Fesl::GameSummaryService::FUN_00422F20()
 // FUNCTION: 0x004230A0
 Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 {
-    int storage[16];
-    char *buf = (char *)storage;
+    char buf[64];
     owner = p;
     *(volatile char *)gameId = 0;
     *(volatile char *)sessionId = 0;
@@ -9541,8 +9529,7 @@ Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
 // FUNCTION: 0x00428530
 void Fesl::RankingService::WriteKeys(TxnPacket *fields, const char **keys, unsigned count)
 {
-    int keyStorage[8];
-    char *key = (char *)keyStorage;
+    char key[32];
     unsigned i = 0;
     if (count > 0)
     {
@@ -9559,8 +9546,7 @@ void Fesl::RankingService::WriteKeys(TxnPacket *fields, const char **keys, unsig
 // FUNCTION: 0x004285A0
 void Fesl::RankingService::WriteRankedKeys(TxnPacket *fields, const RankedKey *keys, unsigned count)
 {
-    int storage[8];
-    char *buffer = (char *)storage;
+    char buffer[32];
     for (unsigned i = 0; i < count; ++i, ++keys)
     {
         sprintf(buffer, "keys.%d", i);
@@ -9937,8 +9923,7 @@ void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int para
 // FUNCTION: 0x00429200
 void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid, int reason)
 {
-    int storage[7];
-    char *buf = (char *)storage;
+    char buf[28];
     msg->Clear();
     msg->SetMessageType(0x45475253);
     msg->SetUnk28(3);
@@ -10098,10 +10083,8 @@ void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 // FUNCTION: 0x004296C0
 void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids, unsigned count)
 {
-    int tempStorage[4];
-    int queueStorage[128];
-    char *temp = (char *)tempStorage;
-    char *queue = (char *)queueStorage;
+    char temp[16];
+    char queue[512];
     obj->Clear();
     obj->SetMessageType(0x55515545);
     obj->SetUnk28(3);
@@ -10763,8 +10746,7 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
 void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char **keywords, int count,
                                 int maxSuggestions)
 {
-    int keybuf[8];
-    char *key = (char *)keybuf;
+    char key[32];
     char *txn = const_cast<char *>(g_acctCmdNuSuggestPersonas.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
@@ -11168,10 +11150,8 @@ error:
 void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count, const char **names,
                                 unsigned nameCount)
 {
-    int valueBuffer[8];
-    int keyBuffer[64];
-    char *value = (char *)valueBuffer;
-    char *key = (char *)keyBuffer;
+    char value[32];
+    char key[256];
     const char *txn = g_acctCmdNuLookupUserInfo.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
@@ -11603,10 +11583,8 @@ TransactorImpl *Fesl::RankingService::vf00()
 // FUNCTION: 0x0042C2E0
 void FUN_0042C2E0(Fesl::TxnPacket *request, const char *prefix, Fesl::StatValue *stats, unsigned count)
 {
-    int keyStorage[16];
-    int valueStorage[16];
-    char *key = (char *)keyStorage;
-    char *value = (char *)valueStorage;
+    char key[64];
+    char value[64];
     sprintf(key, "%ss.[]", prefix);
     request->SetNumber(key, count);
     for (unsigned i = 0; i < count; ++i)
@@ -11689,10 +11667,8 @@ void Fesl::GameSummaryService::AddTeamInfo(TxnPacket *fields, const char *sessio
 void Fesl::GameSummaryService::AddPlayerInfo(TxnPacket *fields, const char *sessionId, const PlayerInfo *player,
                                              const Attributes *attributes)
 {
-    int storage[8];
-    int timeStorage[8];
-    char *buffer = (char *)storage;
-    char *time = (char *)timeStorage;
+    char buffer[32];
+    char time[32];
     GameSummaryField finish;
     const char *txn = g_gsumCmdAddPlayerInfo.name;
     fields->Clear();
@@ -11758,8 +11734,7 @@ void Fesl::GameSummaryService::AddGameEvents(TxnPacket *fields, const char *sess
 void Fesl::GameSummaryService::AddStats(TxnPacket *fields, const char *sessionId, const StatOwner *owner,
                                         StatValue *stats, unsigned count)
 {
-    int storage[8];
-    char *buffer = (char *)storage;
+    char buffer[32];
     const char *txn = g_gsumCmdAddStats.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
@@ -11775,8 +11750,7 @@ void Fesl::GameSummaryService::AddStats(TxnPacket *fields, const char *sessionId
 void Fesl::GameSummaryService::AddAchievements(TxnPacket *fields, const char *sessionId, const StatOwner *owner,
                                                const char **achievements, unsigned count)
 {
-    int storage[16];
-    char *buffer = (char *)storage;
+    char buffer[64];
     const char *txn = g_gsumCmdAddAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
@@ -11810,10 +11784,8 @@ void Fesl::GameSummaryService::GetGameHistory(TxnPacket *fields, unsigned maxGam
     fields->SetString("venueId", venueId);
     fields->SetString("gameMode", gameMode);
     fields->SetNumber("players.[]", playerCount);
-    int valueStorage[8];
-    int keyStorage[16];
-    char *value = (char *)valueStorage;
-    char *key = (char *)keyStorage;
+    char value[32];
+    char key[64];
     for (unsigned i = 0; i < playerCount; ++i, ++players)
     {
         sprintf(key, "players.%d.userId", i);
@@ -11839,8 +11811,7 @@ void Fesl::GameSummaryService::GetGameHistory(TxnPacket *fields, unsigned maxGam
 // FUNCTION: 0x0042CCB0
 void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *gameId, __int64 userId, bool includeStats)
 {
-    int storage[8];
-    char *buffer = (char *)storage;
+    char buffer[32];
     const char *txn = g_gsumCmdGetPlayerInfo.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
@@ -11886,10 +11857,8 @@ void Fesl::RankingService::UpdateStats(TxnPacket *fields, StatUpdate *updates, u
 // FUNCTION: 0x0042CE70
 void Fesl::RankingService::WriteOwners(TxnPacket *fields, const StatOwner *owners, unsigned count)
 {
-    int keyStorage[8];
-    int valueStorage[8];
-    char *key = (char *)keyStorage;
-    char *value = (char *)valueStorage;
+    char key[32];
+    char value[32];
     fields->SetNumber("owners.[]", count);
     if (owners)
     {
@@ -11908,8 +11877,7 @@ void Fesl::RankingService::WriteOwners(TxnPacket *fields, const StatOwner *owner
 void Fesl::RankingService::WriteOwnerQuery(TxnPacket *fields, const StatOwner *owner, const char **keys,
                                            unsigned keyCount, unsigned periodId, int periodPast)
 {
-    int storage[8];
-    char *buffer = (char *)storage;
+    char buffer[32];
     if (owner)
     {
         sprintf(buffer, "%I64d", owner->persona);
@@ -11945,10 +11913,8 @@ void Fesl::RankingService::GetStatsForOwners(TxnPacket *fields, const StatOwner 
     {
         for (unsigned i = 0; i < ownerCount; ++i)
         {
-            int keyStorage[8];
-            int valueStorage[8];
-            char *key = (char *)keyStorage;
-            char *value = (char *)valueStorage;
+            char key[32];
+            char value[32];
             sprintf(key, "owners.%d.ownerId", i);
             sprintf(value, "%I64d", owners[i].persona);
             fields->SetString(key, value);
@@ -12171,8 +12137,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     out->SetNumber("DISABLE-AUTO-DEQUEUE", p->disable != 0);
     out->SetNumber("HXFR", p->hxfr != 0);
     unsigned ip = DirtySDK::NetConnStatus('addr', 0, 0, 0);
-    int storage[16];
-    char *buf = (char *)storage;
+    char buf[64];
     if (ip)
     {
         sprintf(buf, "%hu.%hu.%hu.%hu", ip >> 24, (unsigned char)(ip >> 16), (unsigned char)(ip >> 8),
@@ -12240,10 +12205,8 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
 void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, void *callback,
                                         __int64 *groups, unsigned count, int type, __int64 groupId)
 {
-    int bufData[16];
-    char *buf = (char *)bufData;
-    int keyData[64];
-    char *key = (char *)keyData;
+    char buf[64];
+    char key[256];
     obj->Clear();
     obj->SetMessageType(0x4547414d);
     obj->SetUnk28(3);
