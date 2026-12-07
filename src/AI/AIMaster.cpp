@@ -283,7 +283,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     int y = e->callerId;
     int type = e->kind;
     ObjectId objectId = e->targetId;
-    void **p = static_cast<void **>(e->data);
+    void *p = e->data;
     delete e;
     *ev = 0;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);

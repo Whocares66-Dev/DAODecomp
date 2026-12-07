@@ -806,13 +806,13 @@ void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defau
 
 // From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
-void CCModule::EventHandler(int type, int a2, void **p, int a4, int a5)
+void CCModule::EventHandler(int type, int a2, void *p, int a4, int a5)
 {
     if (type == 1)
     {
         if (p != 0)
         {
-            g_pVirtualMachine->RunScriptSituation(p, CGameObject_data.Get(), 1);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(p), CGameObject_data.Get(), 1);
         }
     }
     else if (p != 0)

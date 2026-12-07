@@ -2727,7 +2727,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         void *d = data;
         if (d != 0)
         {
-            g_pVirtualMachine->RunScriptSituation((void **)d, CGameObject_data.Get(), event);
+            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(), event);
             return;
         }
     }
@@ -2736,7 +2736,7 @@ void CCObject::EventHandler(int event, int a, void *data, int b, int c)
         void *d = data;
         if (d != 0)
         {
-            g_VirtualMachine->RunScriptSituation((void **)d, CGameObject_data.Get(), 1);
+            g_VirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(d), CGameObject_data.Get(), 1);
             return;
         }
     }

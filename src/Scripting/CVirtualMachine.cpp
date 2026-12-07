@@ -3018,9 +3018,9 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
 
 // From src/Scripting/0x00A320B0_CVirtualMachine_RunScriptSituation.cpp
 // FUNCTION: 0x00A320B0
-int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
+int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b)
 {
-    CVirtualMachineScript *script = (CVirtualMachineScript *)savedScript;
+    CVirtualMachineScript *script = savedScript;
     stack.Clear();
     stack.sp = script->savedStack->sp;
     stack.capacity = script->savedStack->capacity;

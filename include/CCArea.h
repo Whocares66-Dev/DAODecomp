@@ -229,7 +229,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int CreateVisual(int a0, int a1, int a2, int a3, int a4);
     virtual void RemoveVfx(int handle, int immediate); // 0x00695360
     TeamMap *GetTeamMapForType(int object_type);       // 0x006863C0
-    void HandleEvent(int type, int a2, void **p, int a4,
+    void HandleEvent(int type, int a2, void *p, int a4,
                      int a5);                 // 0x0067F180 (library name; was EventHandler)
     int ResortObjectByX(CGameObject *object); // 0x0067F660 (ret 4)
     void RegisterEventListener(unsigned int listener,

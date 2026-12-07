@@ -58,7 +58,7 @@ class CCModule : public CGameObject, public CResIFO
     void CreateAreaList(ResRef *name);                               // 0x005FE170
     CCArea *CurrentArea();                                           // 0x005FE470
     void DropAreaList();                                             // 0x005FE140
-    void EventHandler(int type, int a2, void **p, int a4, int a5);   // 0x005FF850
+    void EventHandler(int type, int a2, void *p, int a4, int a5);   // 0x005FF850
     EventListenerEntry *FindEventListener(unsigned int eventId);     // 0x005FE8A0
     unsigned int FindTagIndex(const wchar_t *tag);                   // 0x005FF370
     bool ForScript_DoAreaTransition(ArrivalPoint *arrival);          // 0x00600A40
