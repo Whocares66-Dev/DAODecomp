@@ -348,13 +348,13 @@ template <> unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetVal
 }
 
 // FUNCTION: 0x0050FCB0
-template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, void *block)
 {
     MaterialParameterBlock *parameters = static_cast<MaterialParameterBlock *>(block);
     if (flag1C != 0)
     {
         Math::Matrix4x4f transposed;
-        const_cast<Math::Matrix4x4f *>(data)->Transpose(&transposed);
+        const_cast<Math::Matrix4x4f *>(static_cast<const Math::Matrix4x4f *>(data))->Transpose(&transposed);
         parameters->WriteParameter(this, &transposed, sizeof(transposed));
         return;
     }
@@ -435,19 +435,19 @@ void Graphics::MaterialParameterBlock::WriteVector4Parameter(void *param, const 
 namespace Graphics
 {
 // FUNCTION: 0x0050FF50
-template <> void TemplateShaderParam<float>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
+template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteFloatParameter(this, const_cast<void *>(data));
 }
 
 // FUNCTION: 0x0050FF70
-template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
-template <> void TemplateShaderParam<Math::Color4f>::SetValue(const Math::Matrix4x4f *data, unsigned int, void *block)
+template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, void *block)
 {
     static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
 }
@@ -670,13 +670,13 @@ inline size_t hash_value(const ECString &value)
 namespace Graphics
 {
 // FUNCTION: 0x005104B0
-template <> void *TemplateShaderParamRef<float>::Create(const void *name)
+template <> void *TemplateShaderParamRef<float>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParamRef<float>(name);
 }
 
 // FUNCTION: 0x00510530
-template <> void *TemplateShaderParamRef<Math::Vector4f>::Create(const void *name)
+template <> void *TemplateShaderParamRef<Math::Vector4f>::Create(const ECBase::ECString *name)
 {
     return new TemplateShaderParamRef<Math::Vector4f>(name);
 }
