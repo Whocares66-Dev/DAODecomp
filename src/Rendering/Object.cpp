@@ -35,6 +35,12 @@
 #include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
+namespace GraphicsStructures
+{
+class ObjectNodeCrust;
+}
+// External std::_Tree COMDAT owned by CrustHookMap.cpp.
+template <> std::map<unsigned int, ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust *> *>::_Mybase::~_Tree();
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Quaternion.h"
@@ -82,6 +88,10 @@
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
 template <> Animation::AnimationTree *Multithreading::SynchSafePointer<Animation::AnimationTree>::Get();
+// External std::vector COMDAT owned by AgeMapKey.cpp.
+template <>
+void std::vector<GraphicsStructures::EmitterAttachmentShape>::resize(size_type,
+                                                                     GraphicsStructures::EmitterAttachmentShape);
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 
@@ -2203,6 +2213,9 @@ void GraphicsStructures::Object::ApplyTintColor(const void *tint)
     tintColor.Math::VectorUA4f::VectorUA4f(tint);
 }
 
+static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::ISceneInstance *scene);
+static inline void ReadTrackedWorldTranslation(GraphicsStructures::ObjectNode *node, float *out);
+
 // From src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp
 // FUNCTION: 0x00545330
 void GraphicsStructures::Object::SetUniformScale(float scale)
@@ -2265,7 +2278,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
             }
             Object *__restrict self = this;
             boundsBox = 0;
-            self->ShowBoundsBox(true, scene);
+            RefreshBoundsBox(self, scene);
         }
         placeChanged = true;
         transformsPending = true;
@@ -2292,7 +2305,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
         pos.y = 0.0;
         pos.z = 0.0;
         if (tracked && trackedNode)
-            trackedNode->GetWorldTranslationXYZ(&pos.x);
+            ReadTrackedWorldTranslation(trackedNode, &pos.x);
         else
         {
             pos.x = place.x;
@@ -2567,6 +2580,9 @@ void GraphicsStructures::Object::CreateTriggerSubObject(const void *points, cons
     triggerSubObject = new TriggerSubObject(points, triangleCorners, pointCount, cornerCount);
 }
 
+static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const Math::Vector4f *end,
+                                            const Math::Vector4f *boxMin, const Math::Vector4f *boxMax);
+
 // From
 // src/Rendering/0x00546070_GraphicsStructures_Object_IntersectTriggerSegment.cpp
 // FUNCTION: 0x00546070
@@ -2596,8 +2612,8 @@ bool GraphicsStructures::Object::IntersectTriggerSegment(void *start, void *end,
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     *(__m128 *)&box.max = _mm_add_ps(*(__m128 *)&t->collision.max, *(__m128 *)&tol.x);
-    if (!Geometry::ClipSegmentToAABB(static_cast<const Math::Vector4f *>(start),
-                                     static_cast<const Math::Vector4f *>(end), &box.min, &box.max, 0, 0))
+    if (!ClipTriggerSegmentToAABB(static_cast<const Math::Vector4f *>(start), static_cast<const Math::Vector4f *>(end),
+                                  &box.min, &box.max))
         return false;
     unsigned char result = FindTriggerVertexNearSegment(start, end, tol.savedIndex, tol.savedHit);
     if (result == 1)
@@ -3341,22 +3357,26 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
     return true;
 }
 
+static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects);
+
 // FUNCTION: 0x00547880
 void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
 {
     physicsObject->ReleaseActor(actor);
-    while (attachedObjects.size() != 0)
+    while (HasAttachedObjects(attachedObjects))
     {
         Object *e = FirstAttachedObject(attachedObjects);
         UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
     }
 }
 
+static inline bool HasAnyAnimationTrees(const ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees);
+
 // From src/Rendering/0x00547910_GraphicsStructures_Object_HasAnimationTrees.cpp
 // FUNCTION: 0x00547910
 bool GraphicsStructures::Object::HasAnimationTrees()
 {
-    return animationTrees.size() > 0;
+    return HasAnyAnimationTrees(animationTrees);
 }
 
 // From src/Rendering/0x00547940_GraphicsStructures_Object_SetPlaceTeleport.cpp
@@ -4660,6 +4680,9 @@ static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer 
     return player->BindBone(node->GetName(), faceNode, level);
 }
 
+static inline void PushObjectNode(Core::ListQueue<GraphicsStructures::ObjectNode *> &queue,
+                                  GraphicsStructures::ObjectNode *const &node);
+
 // FUNCTION: 0x0054BCC0
 bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer *player)
 {
@@ -4679,7 +4702,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         return false;
 
     for (ObjectNode **it = neck->children.Begin(); it != neck->children.End(); ++it)
-        queue.push_back(*it);
+        PushObjectNode(queue, *it);
 
     bool result = false;
     ObjectNode *head = 0;
@@ -4933,6 +4956,9 @@ bool GraphicsStructures::Object::AddAnimationTree(
     return true;
 }
 
+static inline void RemoveAnimationTreeAtSwap(ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees,
+                                             unsigned int index);
+
 // From
 // src/Rendering/0x0054D320_GraphicsStructures_Object_RemoveAnimationTree.cpp
 // FUNCTION: 0x0054D320
@@ -4948,7 +4974,7 @@ bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
     {
         delete tree;
     }
-    animationTrees.RemoveAtSwap(index);
+    RemoveAnimationTreeAtSwap(animationTrees, index);
     return true;
 }
 
@@ -5489,7 +5515,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
         result = result & node->ApplyMorph(source.Get(), highLod, 0);
         for (ObjectNode **cur = node->children.Begin(); cur != node->children.End(); ++cur)
         {
-            pending.push_back(*cur);
+            PushObjectNode(pending, *cur);
         }
         node = pending.PopFront();
     }
@@ -5515,7 +5541,7 @@ bool GraphicsStructures::Object::ClearMorph()
         Multithreading::SynchSafePointer<Morph> &source = morph;
         ok &= node->ApplyMorph(source.Get(), 0, 2);
         for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
-            pending.push_back(*it);
+            PushObjectNode(pending, *it);
         node = pending.PopFront();
     }
     rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
@@ -6042,4 +6068,42 @@ void GraphicsStructures::Object::vf1C(unsigned int value)
 unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
+}
+
+static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::ISceneInstance *scene)
+{
+    self->ShowBoundsBox(true, scene);
+}
+
+static inline void ReadTrackedWorldTranslation(GraphicsStructures::ObjectNode *node, float *out)
+{
+    node->GetWorldTranslationXYZ(out);
+}
+
+static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const Math::Vector4f *end,
+                                            const Math::Vector4f *boxMin, const Math::Vector4f *boxMax)
+{
+    return Geometry::ClipSegmentToAABB(start, end, boxMin, boxMax, 0, 0);
+}
+
+static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+{
+    return objects.size() != 0;
+}
+
+static inline bool HasAnyAnimationTrees(const ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees)
+{
+    return trees.size() > 0;
+}
+
+static inline void PushObjectNode(Core::ListQueue<GraphicsStructures::ObjectNode *> &queue,
+                                  GraphicsStructures::ObjectNode *const &node)
+{
+    queue.push_back(node);
+}
+
+static inline void RemoveAnimationTreeAtSwap(ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees,
+                                             unsigned int index)
+{
+    trees.RemoveAtSwap(index);
 }
