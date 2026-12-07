@@ -135,9 +135,9 @@ unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
 
-NxJointDriveDesc __cdecl ToNxJointDriveDesc(const NxJointDriveDesc *in);
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
 
-NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const float *in);
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
 
 NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
 
@@ -405,10 +405,10 @@ NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 }
 
 // FUNCTION: 0x00837840
-NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const NxJointDriveDesc *in)
+NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
 {
     NxJointDriveDesc out;
-    const NxJointDriveDesc *s = in;
+    const NxJointDriveDesc *s = (const NxJointDriveDesc *)in;
     out.spring = s->spring;
     out.driveType = s->driveType;
     out.damping = s->damping;
@@ -417,10 +417,10 @@ NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const NxJointDriveDesc *in)
 }
 
 // FUNCTION: 0x00837860
-NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const float *in)
+NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const void *in)
 {
     NxJointLimitSoftDesc out;
-    const float *s = in;
+    const float *s = (const float *)in;
     out.value = s[0];
     out.restitution = s[1];
     out.damping = s[3];
