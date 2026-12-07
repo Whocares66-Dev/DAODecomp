@@ -20,6 +20,7 @@ namespace nx_header_workaround
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "VC8StringOperations.h"
+#include "Physics/CylindricalJoint.h"
 #include "Physics/D6Joint.h"
 #include "Physics/DistanceJoint.h"
 #include "Physics/FixedJoint.h"
@@ -29,7 +30,6 @@ namespace nx_header_workaround
 #include "Physics/PulleyJoint.h"
 #include "Physics/RevoluteJoint.h"
 #include "Physics/SphericalJoint.h"
-#include "Physics/CylindricalJoint.h"
 #include "Physics/JointPrototype.h"
 #include "Physics/D6JointPrototype.h"
 #include "Physics/FixedJointPrototype.h"
@@ -188,21 +188,6 @@ __forceinline SphericalJointPrototype::Springs::Springs()
     joint.targetValue = 0.0f;
 }
 
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void CylindricalJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
-// The executable folds this override with ShapePrototype::GetMemoryFootprint at
-// 0x008323E0.
-void PulleyJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
 // FUNCTION: 0x00830CF0
 unsigned int SphericalJointPrototype::GetFlags()
 {
@@ -236,6 +221,17 @@ unsigned int PulleyJointPrototype::GetFlags() const
     return flags & 3;
 }
 
+static inline void WriteJointFootprint(int *size, int *other, int bytes);
+static inline void CopyJointString(ECBase::ECString &dst, const ECBase::ECString &src);
+
+template <class T> inline T *DeleteJointObject(T *self, unsigned char flags)
+{
+    self->T::~T();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+
 // PhysX's inline Nx*JointDesc virtuals, emitted with the descriptors' vftables by
 // the CreateJoint methods below.
 // FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
@@ -244,73 +240,49 @@ unsigned int PulleyJointPrototype::GetFlags() const
 // FUNCTION: 0x00831FC0
 D6Joint *D6Joint::ScalarDelete(unsigned char flags)
 {
-    this->D6Joint::~D6Joint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00831FF0
 DistanceJoint *DistanceJoint::ScalarDelete(unsigned char flags)
 {
-    this->DistanceJoint::~DistanceJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00832020
 FixedJoint *FixedJoint::ScalarDelete(unsigned char flags)
 {
-    this->FixedJoint::~FixedJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00832050
 PointInPlaneJoint *PointInPlaneJoint::ScalarDelete(unsigned char flags)
 {
-    this->PointInPlaneJoint::~PointInPlaneJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00832080
 PointOnLineJoint *PointOnLineJoint::ScalarDelete(unsigned char flags)
 {
-    this->PointOnLineJoint::~PointOnLineJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x008320B0
 PrismaticJoint *PrismaticJoint::ScalarDelete(unsigned char flags)
 {
-    this->PrismaticJoint::~PrismaticJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x008320E0
 PulleyJoint *PulleyJoint::ScalarDelete(unsigned char flags)
 {
-    this->PulleyJoint::~PulleyJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00832140
 SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags)
 {
-    this->SphericalJoint::~SphericalJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+    return DeleteJointObject(this, flags);
 }
 
 // FUNCTION: 0x00832170
@@ -338,12 +310,6 @@ RevoluteJointPrototype::RevoluteJointPrototype() : spring(0.0f, 0.0f, 0.0f)
 }
 
 // FUNCTION: 0x008323E0 Physics::RevoluteJointPrototype::GetMemoryFootprint
-// (Folded with ShapePrototype::GetMemoryFootprint in exe.)
-void ShapePrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = 0xe0;
-    *other = 0;
-}
 
 // FUNCTION: 0x00832400 Physics::RevoluteJointPrototype::`scalar deleting destructor'
 
@@ -467,18 +433,17 @@ CylindricalJointPrototype::CylindricalJointPrototype(const ECBase::ECString &nam
 // FUNCTION: 0x00832C70
 void JointPrototype::CopyCommonFieldsTo(void *dest)
 {
-    char *s = (char *)this;
-    char *d = (char *)dest;
-    *(__m128 *)(d + 0x10) = *(__m128 *)(s + 0x10);
-    *(__m128 *)(d + 0x20) = *(__m128 *)(s + 0x20);
-    *(__m128 *)(d + 0x30) = *(__m128 *)(s + 0x30);
-    *(__m128 *)(d + 0x40) = *(__m128 *)(s + 0x40);
-    *(__m128 *)(d + 0x50) = *(__m128 *)(s + 0x50);
-    *(__m128 *)(d + 0x60) = *(__m128 *)(s + 0x60);
-    *(float *)(d + 0x70) = *(float *)(s + 0x70);
-    *(float *)(d + 0x74) = *(float *)(s + 0x74);
-    *(unsigned char *)(d + 0x78) = *(unsigned char *)(s + 0x78);
-    ((ECBase::ECString *)(d + 0x7c))->operator=(*(ECBase::ECString *)(s + 0x7c));
+    JointPrototype *d = static_cast<JointPrototype *>(dest);
+    d->localAxisA = localAxisA;
+    d->localAxisB = localAxisB;
+    d->localNormalA = localNormalA;
+    d->localNormalB = localNormalB;
+    d->localAnchorA = localAnchorA;
+    d->localAnchorB = localAnchorB;
+    d->maxForce = maxForce;
+    d->maxTorque = maxTorque;
+    d->collisionEnabled = collisionEnabled;
+    CopyJointString(d->name, name);
 }
 
 // FUNCTION: 0x00832CD0
@@ -953,6 +918,34 @@ JointPrototype *PrismaticJointPrototype::Clone()
     JointPrototype *result = new PrismaticJointPrototype(L"");
     CopyCommonFieldsTo(result);
     return result;
+}
+
+// Folded overrides (emitted after RevoluteJointPrototype::GetMemoryFootprint 0x008323E0 so /OPT:ICF
+// retains RevoluteJointPrototype::GetMemoryFootprint at its GOG slot).
+void ShapePrototype::GetMemoryFootprint(int *size, int *other)
+{
+    WriteJointFootprint(size, other, 0xe0);
+}
+
+void CylindricalJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    WriteJointFootprint(size, other, sizeof(*this));
+}
+
+void PulleyJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    WriteJointFootprint(size, other, sizeof(*this));
+}
+
+static inline void WriteJointFootprint(int *size, int *other, int bytes)
+{
+    *size = bytes;
+    *other = 0;
+}
+
+static inline void CopyJointString(ECBase::ECString &dst, const ECBase::ECString &src)
+{
+    dst = src;
 }
 
 } // namespace Physics

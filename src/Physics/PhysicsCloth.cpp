@@ -179,11 +179,14 @@ Physics::PhysicsCloth::~PhysicsCloth()
     FreeMeshData();
 }
 
+static inline void WakeUpCloth(NxCloth *cloth, float wakeUpCounter);
+static inline NxClothMesh *CreateNxClothMesh(NxScene *nxScene, NxStream &buf);
+
 // From src/Physics/0x00830410_Physics_PhysicsCloth_WakeUp.cpp
 // FUNCTION: 0x00830410
 void Physics::PhysicsCloth::WakeUp()
 {
-    nxCloth->wakeUp(description->wakeUpCounter);
+    WakeUpCloth(nxCloth, description->wakeUpCounter);
 }
 
 // From src/Physics/0x00830430_Physics_PhysicsCloth_CreateClothMesh.cpp
@@ -200,7 +203,7 @@ bool Physics::PhysicsCloth::CreateClothMesh()
         return false;
     }
     Physics::MemoryReadStream buf = ms->MakeReadStream();
-    NxClothMesh *res = scene->nxScene->getPhysicsSDK().createClothMesh(buf);
+    NxClothMesh *res = CreateNxClothMesh(scene->nxScene, buf);
     nxClothMesh = res;
     return res != 0;
 }
@@ -350,4 +353,14 @@ bool Physics::PhysicsCloth::Create(int arg)
         return false;
     collisionGroup = arg;
     return CreateNxCloth() ? true : false;
+}
+
+static inline void WakeUpCloth(NxCloth *cloth, float wakeUpCounter)
+{
+    cloth->wakeUp(wakeUpCounter);
+}
+
+static inline NxClothMesh *CreateNxClothMesh(NxScene *nxScene, NxStream &buf)
+{
+    return nxScene->getPhysicsSDK().createClothMesh(buf);
 }
