@@ -19,7 +19,7 @@ class HideAbilityHeaderMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();
-    unsigned short abilityHeaderId;
+    short abilityHeaderId;
     unsigned char abilityType;
     static Messages::ClassInfo s_classInfo;
     struct GetType

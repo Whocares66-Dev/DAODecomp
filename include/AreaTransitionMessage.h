@@ -23,5 +23,5 @@ class AreaTransitionMessage : public Messages::GameMessage
     };
     static void *Create();
     ECBase::ECString fromAreaTag;
-    int toPinIndex;
+    unsigned int toPinIndex;
 };

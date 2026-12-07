@@ -22,8 +22,8 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     unsigned int creatureId;
-    int specializationId;
-    int rebuildPaperdoll;
+    unsigned int specializationId;
+    unsigned int rebuildPaperdoll;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {
