@@ -599,7 +599,7 @@ unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord type
 }
 
 // FUNCTION: 0x006EB850
-bool Journal::HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage &message)
+bool Journal::HandleMessage(const AcceptChantersQuestMessage &message)
 {
     unsigned int count = chanterBoard.Get()->chanterEntries.GetValueAddress()->InlineSize();
     unsigned int idx = message.questIndex;
@@ -972,31 +972,6 @@ ConversationLine::ConversationLine(unsigned int line_strref)
     AddNamedMember(L"Player", &attr78);
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage>
-    AcceptChantersQuestHandler;
-
-template <> inline AcceptChantersQuestHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_AcceptChantersQuestMessage);
-}
-
-// FUNCTION: 0x006ED380
-void Journal::RegisterHandler_AcceptChantersQuestMessage()
-{
-    AcceptChantersQuestHandler *h = new AcceptChantersQuestHandler();
-    if ((AcceptChantersQuestMessage::GetType::s_guard & 1) == 0)
-    {
-        AcceptChantersQuestMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        AcceptChantersQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &AcceptChantersQuestMessage::s_classInfo, h);
-}
-
 // Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
 // inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) /
 // vector::operator= (0x006F0FC0) match the exe.
@@ -1013,7 +988,7 @@ inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::At
 }
 
 // FUNCTION: 0x006ED620
-bool Journal::HandleMessage_MarkAllCodexAsReadMessage(const MarkAllCodexAsReadMessage &message)
+bool Journal::HandleMessage(const MarkAllCodexAsReadMessage &message)
 {
     (void)message;
     ECBase::ECDynArray<CodexGroup *> *v = codexGroups.GetValueAddress();
@@ -1327,33 +1302,8 @@ int Journal::GetCodexGroup(ECBase::ECString *entry)
     return result;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>
-    MarkAllCodexAsReadHandler;
-
-template <> inline MarkAllCodexAsReadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_MarkAllCodexAsReadMessage);
-}
-
-// FUNCTION: 0x006EE550
-void Journal::RegisterHandler_MarkAllCodexAsReadMessage()
-{
-    MarkAllCodexAsReadHandler *handler = new MarkAllCodexAsReadHandler();
-    if ((MarkAllCodexAsReadMessage::GetType::s_guard & 1) == 0)
-    {
-        MarkAllCodexAsReadMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MarkAllCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &MarkAllCodexAsReadMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x006EEA50
-bool Journal::HandleMessage_MarkCodexAsReadMessage(const MarkCodexAsReadMessage &message)
+bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
 {
     ECBase::ECDynArray<CodexGroup *> *v = codexGroups.GetValueAddress();
     for (unsigned int i = 0; i < v->size(); ++i)
@@ -1455,31 +1405,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>
-    MarkCodexAsReadHandler;
-
-template <> inline MarkCodexAsReadHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_MarkCodexAsReadMessage);
-}
-
-// FUNCTION: 0x006EF340
-void Journal::RegisterHandler_MarkCodexAsReadMessage()
-{
-    MarkCodexAsReadHandler *h = new MarkCodexAsReadHandler();
-    if ((MarkCodexAsReadMessage::GetType::s_guard & 1) == 0)
-    {
-        MarkCodexAsReadMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MarkCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &MarkCodexAsReadMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006EF5E0
@@ -2014,7 +1939,7 @@ ConversationRecord::~ConversationRecord()
 // FUNCTION: 0x006F39D0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x006F3BC0
-bool Journal::HandleMessage_ClearChanterBoardMessage(const ClearChanterBoardMessage &message)
+bool Journal::HandleMessage(const ClearChanterBoardMessage &message)
 {
     (void)message;
     ClearChanterBoard();
@@ -2376,42 +2301,8 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
     outString->Assign(ss.str().c_str());
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>
-    ClearChanterBoardHandler;
-
-template <> inline ClearChanterBoardHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_ClearChanterBoardMessage);
-}
-
-// FUNCTION: 0x006F4F30
-void Journal::RegisterHandler_ClearChanterBoardMessage()
-{
-    ClearChanterBoardHandler *h;
-    void *mem = ::operator new(0x10);
-    if (mem != 0)
-    {
-        h = new (mem) ClearChanterBoardHandler;
-    }
-    else
-    {
-        h = 0;
-    }
-    if (!(ClearChanterBoardMessage::GetType::s_guard & 1))
-    {
-        ClearChanterBoardMessage::GetType::s_guard |= 1;
-        if (!(Messages::GameMessage::GetType::s_guard & 1))
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ClearChanterBoardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &ClearChanterBoardMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x006F4FB0
-bool Journal::HandleMessage_SetActiveQuestMessage(const SetActiveQuestMessage &message)
+bool Journal::HandleMessage(const SetActiveQuestMessage &message)
 {
     ECBase::ECString local(*reinterpret_cast<const ECBase::ECString *>(&message.name));
     SetActivePlot(&local);
@@ -2692,31 +2583,6 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short
     return text;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>
-    SetActiveQuestHandler;
-
-template <> inline SetActiveQuestHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&Journal::HandleMessage_SetActiveQuestMessage);
-}
-
-// FUNCTION: 0x006F5D20
-void Journal::RegisterHandler_SetActiveQuestMessage()
-{
-    SetActiveQuestHandler *h = new SetActiveQuestHandler();
-    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
-    {
-        SetActiveQuestMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SetActiveQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    AsRegistry(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x006F5DA0
 void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEvent)
 {
@@ -2749,18 +2615,23 @@ void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEven
 }
 
 // FUNCTION: 0x006F6050
+// FUNCTION: 0x006ED380 MessageRegistry::RegisterHandler<Journal,AcceptChantersQuestMessage,{Journal::HandleMessage,0}>
+
+// FUNCTION: 0x006EE550 MessageRegistry::RegisterHandler<Journal,MarkAllCodexAsReadMessage,{Journal::HandleMessage,0}>
+
+// FUNCTION: 0x006EF340 MessageRegistry::RegisterHandler<Journal,MarkCodexAsReadMessage,{Journal::HandleMessage,0}>
+
+// FUNCTION: 0x006F4F30 MessageRegistry::RegisterHandler<Journal,ClearChanterBoardMessage,{Journal::HandleMessage,0}>
+
+// FUNCTION: 0x006F5D20 MessageRegistry::RegisterHandler<Journal,SetActiveQuestMessage,{Journal::HandleMessage,0}>
+
 void Journal::RegisterMessageHandlers()
 {
-    Journal *self = AsJournalRegistry();
-    self->RegisterHandler_SetActiveQuestMessage();
-    self = AsJournalRegistry();
-    self->RegisterHandler_AcceptChantersQuestMessage();
-    self = AsJournalRegistry();
-    self->RegisterHandler_ClearChanterBoardMessage();
-    self = AsJournalRegistry();
-    self->RegisterHandler_MarkCodexAsReadMessage();
-    self = AsJournalRegistry();
-    self->RegisterHandler_MarkAllCodexAsReadMessage();
+    MessageRegistry::Get()->RegisterHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>();
 }
 
 // From src/Game/0x006F6090_PlotDestinationMap_Insert.cpp

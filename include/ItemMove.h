@@ -10,7 +10,7 @@ class ItemLocation;
 class ItemMove
 {
   public:
-    unsigned char success;                      // +0x0
+    bool success;                               // +0x0
     ItemLocationKey key;                        // +0x4
     CCItem *item;                               // +0x1C
     ECBase::ECDynArray<CCItem *> displaced;     // +0x20: items pushed out, deleted through slot 102

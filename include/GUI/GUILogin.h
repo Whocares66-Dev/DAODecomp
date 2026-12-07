@@ -45,49 +45,21 @@ class GUILogin : public GUI::GUIScene
     void AddCountryEntry(const char *code, const char *name,
                          bool select); // 0x0061C520
     void AddLanguageEntry(const ECBase::ECString &isoCode,
-                          unsigned int stringRef);                     // 0x0061C680 (FillLanguageList 0x0061D750 passes
-                                                                       // a temporary ECString per code)
-    void ClearCountryList();                                           // 0x0061C4C0
-    void ClearLanguageList();                                          // 0x0061C4F0
-    void FillLanguageList();                                           // 0x0061D750
-    GUILogin();                                                        // 0x0061E950
-    GUILogin(const GUILogin &other);                                   // 0x0061CBE0
-    bool HandleLoginState(int status);                                 // 0x0061CEB0
-    bool HandleMessage_AcceptTOSMessage(void *message);                // body uses the raw parameter  // 0x0061B170
-    bool HandleMessage_BeginAccountCreationFlowMessage(void *message); // body uses the raw parameter  // 0x006193B0
-    bool HandleMessage_CancelAccountCreationMessage(void *message);    // body uses the raw parameter  // 0x0061D540
-    bool HandleMessage_CancelTOSMessage(void *message);                // body uses the raw parameter  // 0x0061D6B0
-    bool HandleMessage_DoCancelLoginMessage(void *message);            // body uses the raw parameter  // 0x0061B050
-    bool HandleMessage_DoCreateAccountMessage(void *message);          // body uses the raw parameter  // 0x0061BF10
-    bool HandleMessage_DoLoginMessage(void *message);                  // body uses the raw parameter  // 0x0061AD40
-    bool HandleMessage_DoLogoutMessage(void *message);                 // body uses the raw parameter  // 0x0061AE50
-    bool HandleMessage_ErrorResultMessage(const ::ErrorResultMessage &message); // 0x0061B0E0
-    bool HandleMessage_HandleOptionChangesMessage(void *message);     // body uses the raw parameter  // 0x0061AFD0
-    bool HandleMessage_SetForwardingIdMessage(void *message);         // body uses the raw parameter  // 0x00619410
-    bool HandleMessage_UpdateCountrySelectionMessage(void *message);  // body uses the raw parameter  // 0x0061B4E0
-    bool HandleMessage_UpdateLanguageSelectionMessage(void *message); // body uses the raw parameter  // 0x006193D0
-    bool HandleMessage_ViewTOSMessage(void *message);                 // body uses the raw parameter  // 0x0061D650
-    void RegisterHandler_AcceptTOSMessage();                          // 0x0061BBB0
-    void RegisterHandler_BeginAccountCreationFlowMessage();           // 0x0061BA30
-    void RegisterHandler_CancelAccountCreationMessage();              // 0x0061E3F0
-    void RegisterHandler_CancelTOSMessage();                          // 0x0061E4F0
-    void RegisterHandler_DoCancelLoginMessage();                      // 0x0061B930
-    void RegisterHandler_DoCreateAccountMessage();                    // 0x0061C090
-    void RegisterHandler_DoLoginMessage();                            // 0x0061B830
-    void RegisterHandler_DoLogoutMessage();                           // 0x0061B8B0
-    void RegisterHandler_ErrorResultMessage();                        // 0x0061B9B0
-    void RegisterHandler_HandleOptionChangesMessage();                // 0x0061BC30
-    void RegisterHandler_SetForwardingIdMessage();                    // 0x0061BCB0
-    void RegisterHandler_UpdateCountrySelectionMessage();             // 0x0061BAB0
-    void RegisterHandler_UpdateLanguageSelectionMessage();            // 0x0061BB30
-    void RegisterHandler_ViewTOSMessage();                            // 0x0061E470
-    void ResetAccountCreationChoices();                               // 0x006194E0
-    void ResetTOSText();                                              // 0x00619430
-    void SelectDefaultCountry();                                      // 0x0061C2C0
-    void SetEmail(ECBase::ECString email); // 0x00619340 (ret 0x1C: one by-value ECString; the email goes
-                                           // to s110's Set (Attribute<ECString> slot 21, const
-                                           // ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
-    void SetTOSText(void *text);           // 0x0061B760
+                          unsigned int stringRef); // 0x0061C680 (FillLanguageList 0x0061D750 passes
+                                                   // a temporary ECString per code)
+    void ClearCountryList();                       // 0x0061C4C0
+    void ClearLanguageList();                      // 0x0061C4F0
+    void FillLanguageList();                       // 0x0061D750
+    GUILogin();                                    // 0x0061E950
+    GUILogin(const GUILogin &other);               // 0x0061CBE0
+    bool HandleLoginState(int status);             // 0x0061CEB0
+    void ResetAccountCreationChoices();            // 0x006194E0
+    void ResetTOSText();                           // 0x00619430
+    void SelectDefaultCountry();                   // 0x0061C2C0
+    void SetEmail(ECBase::ECString email);         // 0x00619340 (ret 0x1C: one by-value ECString; the email goes
+                                                   // to s110's Set (Attribute<ECString> slot 21, const
+                                                   // ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
+    void SetTOSText(void *text);                   // 0x0061B760
     void ShowErrorResult(int result, int a, const wchar_t *b); // 0x0061E590
     bool StoreAccountCreationDetails();                        // 0x0061B590
 

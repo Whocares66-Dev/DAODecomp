@@ -230,14 +230,14 @@ bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSel
 template <> inline StartHandler::MemberFunctionMessageHandler()
 {
     bool (GUI::GUILevelUp::*cb)(const CharGenStartMessage &) = &GUI::GUILevelUp::HandleMessage_CharGenStartMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
+    SetHandlerFn(cb);
 }
 
 template <> inline SelectClassHandler::MemberFunctionMessageHandler()
 {
     bool (GUI::GUILevelUp::*cb)(const CharGenSelectLevelupClassMessage &) =
         &GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage;
-    memcpy(&handlerFn, &cb, sizeof(cb));
+    SetHandlerFn(cb);
 }
 
 namespace GUI

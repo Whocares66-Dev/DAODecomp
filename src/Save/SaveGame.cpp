@@ -302,14 +302,6 @@ __forceinline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>
-    AcquireItemHandler;
-
-template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
-}
-
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame() : unk0(0), unk4(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {

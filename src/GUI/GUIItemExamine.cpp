@@ -37,10 +37,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIItemExamine, ShowItemExamineMessage,
-                                                        &GUI::GUIItemExamine::HandleMessage>
-    ExamineHandler;
-
 // FUNCTION: 0x0071FD60
 ShowItemExamineMessage::ShowItemExamineMessage()
 {
@@ -107,7 +103,7 @@ void *ShowItemExamineMessage::GetName()
 namespace GUI
 {
 // FUNCTION: 0x00720010
-bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage &message)
+bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
 {
     // The message's string uses the engine allocator in the executable.
     attr0xC0.Set(reinterpret_cast<const ECBase::ECString &>(message.name));
@@ -122,21 +118,6 @@ bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineM
 }
 
 } // namespace GUI
-
-template <> inline ExamineHandler::MemberFunctionMessageHandler()
-{
-    typedef Messages::Private::MessageHandler HandlerBase;
-    typedef bool (GUI::GUIItemExamine::*Callback)(const ShowItemExamineMessage &);
-    // VC8 stores a multiple-inheritance member pointer as a function pointer and
-    // a this adjustment.
-    typedef char CallbackStorageCheck[sizeof(Callback) == sizeof(handlerFn) + sizeof(adjust) &&
-                                              offsetof(HandlerBase, adjust) ==
-                                                  offsetof(HandlerBase, handlerFn) + sizeof(handlerFn)
-                                          ? 1
-                                          : -1];
-    Callback callback = &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage;
-    memcpy(&handlerFn, &callback, sizeof(callback));
-}
 
 namespace GUI
 {
@@ -158,19 +139,6 @@ GUIItemExamine::GUIItemExamine(const GUIItemExamine &other)
 {
 }
 
-// FUNCTION: 0x00720230
-void GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
-{
-    ExamineHandler *handler = new ExamineHandler;
-    if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowItemExamineMessage::GetType::s_guard |= 1;
-        ShowItemExamineMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ShowItemExamineMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x007202B0
 SmartData::SmartObject *GUIItemExamine::Clone()
 {
@@ -178,12 +146,12 @@ SmartData::SmartObject *GUIItemExamine::Clone()
 }
 
 // FUNCTION: 0x00720340
+// FUNCTION: 0x00720230 MessageRegistry::RegisterHandler<GUIItemExamine,ShowItemExamineMessage,{GUI::GUIItemExamine::HandleMessage,0}>
+
 void GUIItemExamine::RegisterMessageHandlers()
 {
-    // The registration helper receives the registry in the member-call receiver
-    // register.
-    GUIItemExamine *registry = reinterpret_cast<GUIItemExamine *>(MessageRegistry::Get());
-    registry->RegisterHandler_ShowItemExamineMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUIItemExamine, ShowItemExamineMessage, &GUI::GUIItemExamine::HandleMessage>();
 }
 
 // RegisterClass leaves the return register unspecified.

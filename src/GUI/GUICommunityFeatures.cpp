@@ -302,8 +302,7 @@ unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
 // From
 // src/GUI/0x00620900_GUI_GUICommunityFeatures_HandleMessage_RetrieveScreenshotListMessage.cpp
 // FUNCTION: 0x00620900
-bool GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage(
-    const ::RetrieveScreenshotListMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveScreenshotListMessage &message)
 {
     RefreshData();
     return true;
@@ -957,8 +956,7 @@ void LoadScreenshotInfoMessage::Read(void *stream)
 // From
 // src/GUI/0x00621DA0_GUI_GUICommunityFeatures_HandleMessage_DeleteSelectedScreenshotsMessage.cpp
 // FUNCTION: 0x00621DA0
-bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
-    const ::DeleteSelectedScreenshotsMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsMessage &message)
 {
     PopupData popup;
 
@@ -1000,8 +998,7 @@ template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned in
 // FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At
 
 // FUNCTION: 0x00622010
-bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
-    const ::ClearAchievementStatusMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::ClearAchievementStatusMessage &message)
 {
     int index;
     if (EclipseGame::Get() != 0)
@@ -1040,78 +1037,6 @@ void GUI::GUICommunityFeatures::UpdateAchievementText()
         }
     }
     attr0c0.Set(*LocString(0x610a9).GetText());
-}
-
-// From
-// src/GUI/0x006221D0_GUI_GUICommunityFeatures_RegisterHandler_ClearAchievementStatusMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, ClearAchievementStatusMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x006221D0;
-
-template <> inline Handler_0x006221D0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage);
-}
-
-// FUNCTION: 0x006221D0
-void GUI::GUICommunityFeatures::RegisterHandler_ClearAchievementStatusMessage()
-{
-    Handler_0x006221D0 *h = new Handler_0x006221D0;
-    if ((ClearAchievementStatusMessage::GetType::s_guard & 1) == 0)
-    {
-        ClearAchievementStatusMessage::GetType::s_guard |= 1;
-        ClearAchievementStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &ClearAchievementStatusMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00622250_GUI_GUICommunityFeatures_RegisterHandler_RetrieveScreenshotListMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, RetrieveScreenshotListMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00622250;
-
-template <> inline Handler_0x00622250::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage);
-}
-
-// FUNCTION: 0x00622250
-void GUI::GUICommunityFeatures::RegisterHandler_RetrieveScreenshotListMessage()
-{
-    Handler_0x00622250 *h = new Handler_0x00622250;
-    if ((RetrieveScreenshotListMessage::GetType::s_guard & 1) == 0)
-    {
-        RetrieveScreenshotListMessage::GetType::s_guard |= 1;
-        RetrieveScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &RetrieveScreenshotListMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x006222D0_GUI_GUICommunityFeatures_RegisterHandler_DeleteSelectedScreenshotsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, DeleteSelectedScreenshotsMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x006222D0;
-
-template <> inline Handler_0x006222D0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage);
-}
-
-// FUNCTION: 0x006222D0
-void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage()
-{
-    Handler_0x006222D0 *h = new Handler_0x006222D0;
-    if ((DeleteSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        DeleteSelectedScreenshotsMessage::GetType::s_guard |= 1;
-        DeleteSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00622350
@@ -1199,7 +1124,7 @@ GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, S
 // From
 // src/GUI/0x00623240_GUI_GUICommunityFeatures_HandleMessage_SelectScreenshotMessage.cpp
 // FUNCTION: 0x00623240
-bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(const ::SelectScreenshotMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &message)
 {
     if (message.screenshotIndex >= 0 &&
         message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
@@ -1218,8 +1143,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(const ::Se
 // From
 // src/GUI/0x00623310_GUI_GUICommunityFeatures_HandleMessage_UnselectAllScreenshotsMessage.cpp
 // FUNCTION: 0x00623310
-bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
-    const ::UnselectAllScreenshotsMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMessage &message)
 {
     GUICommunityFeatures *volatile self = this;
     unsigned int i = 0;
@@ -1237,8 +1161,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
 // From
 // src/GUI/0x006233B0_GUI_GUICommunityFeatures_HandleMessage_UploadSelectedScreenshotsMessage.cpp
 // FUNCTION: 0x006233B0
-bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
-    const ::UploadSelectedScreenshotsMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsMessage &message)
 {
     unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
     _ReadWriteBarrier();
@@ -1299,7 +1222,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
 // From
 // src/GUI/0x00623780_GUI_GUICommunityFeatures_HandleMessage_GUICanDeleteSSMessage.cpp
 // FUNCTION: 0x00623780
-bool GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage(const ::GUICanDeleteSSMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::GUICanDeleteSSMessage &message)
 {
     IGUISystem *system = g_clientExoApp->guiSystem;
     if (system)
@@ -1353,102 +1276,6 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
     selectedScreenshotCount = 0;
 }
 
-// From
-// src/GUI/0x006239C0_GUI_GUICommunityFeatures_RegisterHandler_SelectScreenshotMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, SelectScreenshotMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x006239C0;
-
-template <> inline Handler_0x006239C0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage);
-}
-
-// FUNCTION: 0x006239C0
-void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
-{
-    Handler_0x006239C0 *h = new Handler_0x006239C0;
-    if ((SelectScreenshotMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectScreenshotMessage::GetType::s_guard |= 1;
-        SelectScreenshotMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &SelectScreenshotMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00623A40_GUI_GUICommunityFeatures_RegisterHandler_UploadSelectedScreenshotsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, UploadSelectedScreenshotsMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00623A40;
-
-template <> inline Handler_0x00623A40::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage);
-}
-
-// FUNCTION: 0x00623A40
-void GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage()
-{
-    Handler_0x00623A40 *h = new Handler_0x00623A40;
-    if ((UploadSelectedScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        UploadSelectedScreenshotsMessage::GetType::s_guard |= 1;
-        UploadSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &UploadSelectedScreenshotsMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00623AC0_GUI_GUICommunityFeatures_RegisterHandler_UnselectAllScreenshotsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, UnselectAllScreenshotsMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00623AC0;
-
-template <> inline Handler_0x00623AC0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage);
-}
-
-// FUNCTION: 0x00623AC0
-void GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage()
-{
-    Handler_0x00623AC0 *h = new Handler_0x00623AC0;
-    if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0)
-    {
-        UnselectAllScreenshotsMessage::GetType::s_guard |= 1;
-        UnselectAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &UnselectAllScreenshotsMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x00623B40_GUI_GUICommunityFeatures_RegisterHandler_GUICanDeleteSSMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, GUICanDeleteSSMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00623B40;
-
-template <> inline Handler_0x00623B40::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage);
-}
-
-// FUNCTION: 0x00623B40
-void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage()
-{
-    Handler_0x00623B40 *h = new Handler_0x00623B40;
-    if ((GUICanDeleteSSMessage::GetType::s_guard & 1) == 0)
-    {
-        GUICanDeleteSSMessage::GetType::s_guard |= 1;
-        GUICanDeleteSSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x00623BC0
 GUI::GUIScreenshotInfo::GUIScreenshotInfo()
     : a58(ECBase::ECString()), a80(ECBase::ECString()), aa8(ECBase::ECString()), ad0(ECBase::ECString()),
@@ -1496,8 +1323,7 @@ GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo(OnlineFeatures
 // From
 // src/GUI/0x006246F0_GUI_GUICommunityFeatures_HandleMessage_RetrieveAchievementInfoMessage.cpp
 // FUNCTION: 0x006246F0
-bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
-    const ::RetrieveAchievementInfoMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementInfoMessage &message)
 {
     GUICommunityFeatures *self = this;
     if (EclipseGame::Get() != 0)
@@ -1527,58 +1353,10 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
 // From
 // src/GUI/0x00624850_GUI_GUICommunityFeatures_HandleMessage_FilterScreenshotListMessage.cpp
 // FUNCTION: 0x00624850
-bool GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage(const ::FilterScreenshotListMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::FilterScreenshotListMessage &message)
 {
     ApplyFilter(message.filterType);
     return true;
-}
-
-// From
-// src/GUI/0x00624870_GUI_GUICommunityFeatures_RegisterHandler_RetrieveAchievementInfoMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, RetrieveAchievementInfoMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00624870;
-
-template <> inline Handler_0x00624870::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage);
-}
-
-// FUNCTION: 0x00624870
-void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage()
-{
-    Handler_0x00624870 *h = new Handler_0x00624870;
-    if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0)
-    {
-        RetrieveAchievementInfoMessage::GetType::s_guard |= 1;
-        RetrieveAchievementInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &RetrieveAchievementInfoMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x006248F0_GUI_GUICommunityFeatures_RegisterHandler_FilterScreenshotListMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, FilterScreenshotListMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x006248F0;
-
-template <> inline Handler_0x006248F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage);
-}
-
-// FUNCTION: 0x006248F0
-void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
-{
-    Handler_0x006248F0 *h = new Handler_0x006248F0;
-    if ((FilterScreenshotListMessage::GetType::s_guard & 1) == 0)
-    {
-        FilterScreenshotListMessage::GetType::s_guard |= 1;
-        FilterScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
 }
 
 namespace
@@ -1700,8 +1478,7 @@ GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures &othe
 // From
 // src/GUI/0x00625270_GUI_GUICommunityFeatures_HandleMessage_RetrieveAchievementListMessage.cpp
 // FUNCTION: 0x00625270
-bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
-    const ::RetrieveAchievementListMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMessage &message)
 {
     if (EclipseGame::Get() != 0)
     {
@@ -1763,30 +1540,6 @@ void GUI::GUICommunityFeatures::ClearScreenshots()
     attr128.GetValueAddress()->DestroyAll(0);
     selectedScreenshotCount = 0;
     attr118.Set(0);
-}
-
-// From
-// src/GUI/0x00625720_GUI_GUICommunityFeatures_RegisterHandler_RetrieveAchievementListMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, RetrieveAchievementListMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00625720;
-
-template <> inline Handler_0x00625720::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage);
-}
-
-// FUNCTION: 0x00625720
-void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage()
-{
-    Handler_0x00625720 *h = new Handler_0x00625720;
-    if ((RetrieveAchievementListMessage::GetType::s_guard & 1) == 0)
-    {
-        RetrieveAchievementListMessage::GetType::s_guard |= 1;
-        RetrieveAchievementListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &RetrieveAchievementListMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x006257A0_GUI_GUICommunityFeatures_Clone.cpp
@@ -1984,8 +1737,7 @@ void GUI::GUICommunityFeatures::SaveChangedScreenshotInfo()
 // From
 // src/GUI/0x00626890_GUI_GUICommunityFeatures_HandleMessage_ScreenshotInfoChangedMessage.cpp
 // FUNCTION: 0x00626890
-bool GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage(
-    const ::ScreenshotInfoChangedMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::ScreenshotInfoChangedMessage &message)
 {
     ReadScreenshotInfoAt(message.screenshotIndex);
     return true;
@@ -1994,7 +1746,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage(
 // From
 // src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp
 // FUNCTION: 0x006268B0
-bool GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage(const ::LoadScreenshotInfoMessage &message)
+bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage &message)
 {
     int idx = message.screenshotIndex;
     ECBase::ECDynArray<GUIScreenshotInfo *> *arr = attr128.GetValueAddress();
@@ -2120,54 +1872,6 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     pendingUploadFileName.Assign(L"");
 }
 
-// From
-// src/GUI/0x00627270_GUI_GUICommunityFeatures_RegisterHandler_ScreenshotInfoChangedMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, ScreenshotInfoChangedMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x00627270;
-
-template <> inline Handler_0x00627270::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage);
-}
-
-// FUNCTION: 0x00627270
-void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
-{
-    Handler_0x00627270 *h = new Handler_0x00627270;
-    if ((ScreenshotInfoChangedMessage::GetType::s_guard & 1) == 0)
-    {
-        ScreenshotInfoChangedMessage::GetType::s_guard |= 1;
-        ScreenshotInfoChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &ScreenshotInfoChangedMessage::s_classInfo, h);
-}
-
-// From
-// src/GUI/0x006272F0_GUI_GUICommunityFeatures_RegisterHandler_LoadScreenshotInfoMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeatures, LoadScreenshotInfoMessage,
-                                                        &GUI::GUICommunityFeatures::HandleMessage>
-    Handler_0x006272F0;
-
-template <> inline Handler_0x006272F0::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage);
-}
-
-// FUNCTION: 0x006272F0
-void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
-{
-    Handler_0x006272F0 *h = new Handler_0x006272F0;
-    if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0)
-    {
-        LoadScreenshotInfoMessage::GetType::s_guard |= 1;
-        LoadScreenshotInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    AsRegistry(this)->Register(&s_classInfo, &LoadScreenshotInfoMessage::s_classInfo, h);
-}
-
 // From src/GUI/0x00627370_GUI_GUICommunityFeatures_Close.cpp
 // FUNCTION: 0x00627370
 void GUI::GUICommunityFeatures::Close()
@@ -2214,32 +1918,68 @@ GUI::GUICommunityFeatures::GUICommunityFeatures()
 
 // From src/GUI/0x00627C70_GUI_GUICommunityFeatures_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00627C70
+// FUNCTION: 0x006221D0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,ClearAchievementStatusMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00622250 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,RetrieveScreenshotListMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x006222D0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,DeleteSelectedScreenshotsMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x006239C0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,SelectScreenshotMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00623A40 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,UploadSelectedScreenshotsMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00623AC0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,UnselectAllScreenshotsMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00623B40 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,GUICanDeleteSSMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00624870 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,RetrieveAchievementInfoMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x006248F0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,FilterScreenshotListMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00625720 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,RetrieveAchievementListMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x00627270 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,ScreenshotInfoChangedMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
+// FUNCTION: 0x006272F0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,LoadScreenshotInfoMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
+
 void GUI::GUICommunityFeatures::RegisterMessageHandlers()
 {
-    GUICommunityFeatures *self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_RetrieveAchievementListMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_RetrieveAchievementInfoMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_ClearAchievementStatusMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_RetrieveScreenshotListMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_SelectScreenshotMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_UploadSelectedScreenshotsMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_DeleteSelectedScreenshotsMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_UnselectAllScreenshotsMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_ScreenshotInfoChangedMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_GUICanDeleteSSMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_FilterScreenshotListMessage();
-    self = (GUICommunityFeatures *)MessageRegistry::Get();
-    self->RegisterHandler_LoadScreenshotInfoMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, RetrieveAchievementListMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, RetrieveAchievementInfoMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, ClearAchievementStatusMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, RetrieveScreenshotListMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, SelectScreenshotMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, UploadSelectedScreenshotsMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, DeleteSelectedScreenshotsMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, UnselectAllScreenshotsMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, ScreenshotInfoChangedMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, GUICanDeleteSSMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, FilterScreenshotListMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUICommunityFeatures, LoadScreenshotInfoMessage,
+                          &GUI::GUICommunityFeatures::HandleMessage>();
 }
 
 // From src/GUI/0x00627D00_GUI_GUICommunityFeatures_RegisterClass.cpp

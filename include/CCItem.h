@@ -101,7 +101,6 @@ class CCItem : public CCObject, public CItem
     int GetBaseItemType();                                  // 0x00752C70
     bool GetShowMaterial();                                 // 0x00752C80
     void SetMaterialType(int type);                         // 0x00756540
-    bool HandleMessage_RepairItemMessage(void *message);    // 0x00752CD0
     bool IsCurrentVfxProperty(int propertyId);              // 0x00752D60
     void SetAbilityId(unsigned int id);                     // 0x00752D80
     void SetDescription(LocString description);             // 0x00752E20
@@ -120,9 +119,6 @@ class CCItem : public CCObject, public CItem
     bool IsStackable();                                       // 0x00753C60
     int GetMaterialTypeMaterial();                            // 0x00753C90
     float GetStat(int statId);                                // 0x00753CE0
-    void RegisterHandler_AttachRuneToItemMessage();           // 0x00759E50
-    void RegisterHandler_DetachRuneFromItemMessage();         // 0x00759ED0
-    void RegisterHandler_RepairItemMessage();                 // 0x00753FA0
     void RegisterDataTree();                                  // 0x007546F0
     void GetRequirement(int index, int *property, float *value,
                         CCCreature *creature); // 0x00755270
@@ -147,13 +143,11 @@ class CCItem : public CCObject, public CItem
     void QueueOnHitEvents(unsigned int a, unsigned int b); // 0x00758180
     int CopyFrom(CCItem *src, int flag);                   // 0x007589D0
     void ApplyPropertyVfx(void *item, int index, unsigned int propertyId,
-                          int power);                                             // 0x00758FD0
-    void ApplyProperty(CCObject *target, CCObject *item, int index);              // 0x00759190
-    CCItem *SplitOff(int count);                                                  // 0x00759740
-    bool ApplyLastOnHitPropertyVfx(CCItem *outerItem);                            // 0x00759880
-    void ApplyProperties(CCObject *wearer, CCObject *outerItem);                  // 0x00759A40
-    bool HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg);     // 0x00759B00
-    bool HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg); // 0x00759C60
+                          int power);                                // 0x00758FD0
+    void ApplyProperty(CCObject *target, CCObject *item, int index); // 0x00759190
+    CCItem *SplitOff(int count);                                     // 0x00759740
+    bool ApplyLastOnHitPropertyVfx(CCItem *outerItem);               // 0x00759880
+    void ApplyProperties(CCObject *wearer, CCObject *outerItem);     // 0x00759A40
 
     // own fields (CItem ends at +0x4A8)
     unsigned int wearerId;   // +0x4A8: the creature wearing it, -1 when not

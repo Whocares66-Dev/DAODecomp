@@ -50,10 +50,6 @@ class GUICrafting : public GUI::GUIScene
     virtual void Close();                   // override slot 6, 0x00727BF0
     GUICrafting(const GUICrafting &src);    // 0x00727640
     GUICrafting();                          // 0x00727E20
-    bool HandleMessage_CountIngredientsMessage(const ::CountIngredientsMessage &message); // 0x007262D0
-    bool HandleMessage_CraftItemMessage(const ::CraftItemMessage &message);               // 0x00726430
-    void RegisterHandler_CraftItemMessage();                                              // 0x007265E0
-    void RegisterHandler_CountIngredientsMessage();                                       // 0x00726560
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

@@ -25,7 +25,6 @@ class GUIDebugOptions : public GUI::GUIScene
     virtual void Close();                               // override slot 6, 0x0072A470
     GUIDebugOptions(const GUI::GUIDebugOptions &other); // 0x0072AD50
     GUIDebugOptions();                                  // 0x0072AFC0
-    void RegisterHandler_TestMessage();                 // 0x0072A970
     bool HandleMessage(const ::TestMessage &message);   // 0x00722AE0 (folded)
 
     SmartData::Attribute<bool> debugFlag;                                                   // +0xC0

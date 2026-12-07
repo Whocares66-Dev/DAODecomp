@@ -132,9 +132,9 @@ Command *Command::CopyFrom(const Command *source)
     return this;
 }
 
-// From src/Game/0x00742060_Command_FreeData.cpp
+// From src/Game/0x00742060_Command_Destructor.cpp
 // FUNCTION: 0x00742060
-void Command::FreeData()
+Command::~Command()
 {
     if (data)
     {
@@ -213,9 +213,9 @@ SubAction::SubAction()
     data = 0;
 }
 
-// From src/Game/0x00742140_SubAction_FreeData.cpp
+// From src/Game/0x00742140_SubAction_Destructor.cpp
 // FUNCTION: 0x00742140
-void SubAction::FreeData()
+SubAction::~SubAction()
 {
     if (data)
     {
@@ -1648,29 +1648,7 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
 }
 
 // From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
-// FUNCTION: 0x00745A90
-template <> void ChunkPool<Command>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Command **ref;
-            if (i < records.Count())
-            {
-                ref = records.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<Command *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x00745A90 ChunkPool<Command>::ReleaseAll
 
 // FUNCTION: 0x00745AE0
 CurrentActionQueue::CurrentActionQueue() : subActions(0)
@@ -1711,15 +1689,7 @@ void CurrentActionQueue::ReleaseSubActions()
 }
 
 // From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
-// FUNCTION: 0x00745BA0
-template <> ChunkPool<Command>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x00745BA0 ChunkPool<Command>::~ChunkPool
 
 // FUNCTION: 0x00745C50
 CurrentActionQueue::~CurrentActionQueue()
@@ -1969,15 +1939,7 @@ applyDeathblow:
 }
 
 // From src/Game/0x00746490_CommandPool_CommandPool.cpp
-// FUNCTION: 0x00746490
-template <>
-ChunkPool<Command>::ChunkPool(unsigned int initialBlocks) : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (initialBlocks > 0)
-    {
-        Grow(initialBlocks);
-    }
-}
+// FUNCTION: 0x00746490 ChunkPool<Command>::ChunkPool
 
 // From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746520

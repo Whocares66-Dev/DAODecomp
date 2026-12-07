@@ -4,7 +4,6 @@
 #include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 
-template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"

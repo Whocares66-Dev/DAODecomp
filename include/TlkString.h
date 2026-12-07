@@ -87,8 +87,7 @@ TlkString *Attribute<TlkString, L, S, N>::GetValueAddress()
     return &static_cast<S<TlkString> *>(this)->value;
 }
 
-// Defined out of line in src/Data/Attribute.cpp (folds with 0x00403C70):
-// keeps callers from CSE-ing consecutive nameAttribute.GetValueAddress() calls.
+// One shared out-of-line body in the exe (0x00403C70), defined in src/Data/Attribute.cpp; callers do not see it.
 template <> TlkString *Attribute<TlkString, NoMemberLookup, InternalStorage, ObserverNotification>::GetValueAddress();
 
 template <template <class> class L, template <class> class S, class N>

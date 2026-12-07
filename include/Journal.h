@@ -58,31 +58,25 @@ class Journal : public SmartData::SmartObject
     bool HandleMessage(const MarkCodexAsReadMessage &message);
     bool HandleMessage(const SetActiveQuestMessage &message);
 
-    void SetStoryPlot(ECBase::ECString w0);                                                   // 0x0064DBA0
-    void SetStoryText(LocString *tlkString);                                                  // 0x006EAF40
-    ECBase::ECString GetActivePlotName();                                                     // 0x006EB4C0
-    unsigned int GetPlotGiverId(unsigned int index);                                          // 0x006EB520
-    unsigned int GetPlotDestinationObjectId(unsigned int index);                              // 0x006EB570
-    bool HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage &message); // 0x006EB850
+    void SetStoryPlot(ECBase::ECString w0);                      // 0x0064DBA0
+    void SetStoryText(LocString *tlkString);                     // 0x006EAF40
+    ECBase::ECString GetActivePlotName();                        // 0x006EB4C0
+    unsigned int GetPlotGiverId(unsigned int index);             // 0x006EB520
+    unsigned int GetPlotDestinationObjectId(unsigned int index); // 0x006EB570
     int FindEntryIndexByName(LocString &key,
                              SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
                                                   SmartData::IndexedPointerMemberLookup> &list); // 0x006EB9B0
     int FindEntryIndexByResRef(const ECBase::ECString &key,
-                               ECBase::ECDynArray<JournalEntry *> *__restrict list);        // 0x006EBA40
-    bool IsInPlotGroups(ECBase::ECString *resref);                                          // 0x006EBAC0
-    int GetPlotGiverCount();                                                                // 0x006EBB30
-    int GetPlotDestinationCount();                                                          // 0x006EBB50
-    bool IsInPlotList(const ECBase::ECString &resref);                                      // 0x006EBB70
-    bool IsInCompletedPlots(const ECBase::ECString &resref);                                // 0x006EBBF0
-    ECBase::ECString *GetPlotGroup(const ECBase::ECString *quest);                          // 0x006EBC70
-    void RegisterHandler_AcceptChantersQuestMessage();                                      // 0x006ED380
-    bool HandleMessage_MarkAllCodexAsReadMessage(const MarkAllCodexAsReadMessage &message); // 0x006ED620
-    void RefreshCodexUpdated();                                                             // 0x006ED6C0
-    int GetCodexGroup(ECBase::ECString *entry);                                             // 0x006EE300
-    void RegisterHandler_MarkAllCodexAsReadMessage();                                       // 0x006EE550
-    bool HandleMessage_MarkCodexAsReadMessage(const MarkCodexAsReadMessage &message);       // 0x006EEA50
-    void RegisterHandler_MarkCodexAsReadMessage();                                          // 0x006EF340
-    unsigned char RemovePlot(const ECBase::ECString &plotResRef);                           // 0x006EF5E0
+                               ECBase::ECDynArray<JournalEntry *> *__restrict list); // 0x006EBA40
+    bool IsInPlotGroups(ECBase::ECString *resref);                                   // 0x006EBAC0
+    int GetPlotGiverCount();                                                         // 0x006EBB30
+    int GetPlotDestinationCount();                                                   // 0x006EBB50
+    bool IsInPlotList(const ECBase::ECString &resref);                               // 0x006EBB70
+    bool IsInCompletedPlots(const ECBase::ECString &resref);                         // 0x006EBBF0
+    ECBase::ECString *GetPlotGroup(const ECBase::ECString *quest);                   // 0x006EBC70
+    void RefreshCodexUpdated();                                                      // 0x006ED6C0
+    int GetCodexGroup(ECBase::ECString *entry);                                      // 0x006EE300
+    unsigned char RemovePlot(const ECBase::ECString &plotResRef);                    // 0x006EF5E0
     template <class K, class V> struct MapFindResult
     {
         typename std::map<K, V>::iterator it;
@@ -101,9 +95,8 @@ class Journal : public SmartData::SmartObject
     void RebuildPlotDestinations();                                         // 0x006F20E0
     void ClearChanterBoard();                                               // 0x006F2580
     void AddConversationLine(unsigned int speaker_name_strref,
-                             unsigned int line_strref);                                   // 0x006F25E0
-    void AddPlayerConversationLine(unsigned int line_strref);                             // 0x006F26B0
-    bool HandleMessage_ClearChanterBoardMessage(const ClearChanterBoardMessage &message); // 0x006F3BC0
+                             unsigned int line_strref);       // 0x006F25E0
+    void AddPlayerConversationLine(unsigned int line_strref); // 0x006F26B0
     // 0x006F3BD0 (Ghidra signature row omits the cdecl parameter; 0x00602EF0
     // passes RootedFile*)
     static unsigned int DefineSaveStruct(Gff4::RootedFile *file);
@@ -111,13 +104,11 @@ class Journal : public SmartData::SmartObject
     void AddCodexEntry(int groupId, const ECBase::ECString &entryName,
                        const TlkString &text); // 0x006F4150
     void UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const TlkString *text, bool updated, bool notify,
-                          bool uber);                                               // 0x006F42D0
-    void AddPlotGiver(unsigned int objectId);                                       // 0x006F4640
-    void RemovePlotGiver(unsigned int objectId);                                    // 0x006F4680
-    void BuildChanterBoard(int requestedBoardId);                                   // 0x006F46A0
-    void BeginConversationRecord();                                                 // 0x006F4A40
-    void RegisterHandler_ClearChanterBoardMessage();                                // 0x006F4F30
-    bool HandleMessage_SetActiveQuestMessage(const SetActiveQuestMessage &message); // 0x006F4FB0
+                          bool uber);             // 0x006F42D0
+    void AddPlotGiver(unsigned int objectId);     // 0x006F4640
+    void RemovePlotGiver(unsigned int objectId);  // 0x006F4680
+    void BuildChanterBoard(int requestedBoardId); // 0x006F46A0
+    void BeginConversationRecord();               // 0x006F4A40
     void UpdateEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                      const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
                      const ECBase::ECString &offerId, const ECBase::ECString &areaName, const bool &flag8b,
@@ -127,7 +118,6 @@ class Journal : public SmartData::SmartObject
     void SortCodexEntries();           // 0x006F5750
     void RemovePlotDestination(ECBase::ECString *tag,
                                ECBase::ECString *plotGuid); // 0x006F58E0
-    void RegisterHandler_SetActiveQuestMessage();           // 0x006F5D20
     void CompletePlotGroup(const ECBase::ECString &groupName,
                            bool postEvent); // 0x006F5DA0
     void AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGuid,

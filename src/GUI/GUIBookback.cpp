@@ -58,7 +58,7 @@ void GUI::GUIBookback::SetShowContents(bool show)
 }
 
 // FUNCTION: 0x00716A40
-bool GUI::GUIBookback::HandleMessage_ShowBookContentsMessage(const ShowBookContentsMessage &)
+bool GUI::GUIBookback::HandleMessage(const ShowBookContentsMessage &)
 {
     SetShowContents(true);
     return true;
@@ -257,7 +257,7 @@ void GUI::GUIBookback::Close()
 }
 
 // FUNCTION: 0x007170C0
-bool GUI::GUIBookback::HandleMessage_ShowBookFrontMessage(const ShowBookFrontMessage &)
+bool GUI::GUIBookback::HandleMessage(const ShowBookFrontMessage &)
 {
     WorldMap *worldMap = g_clientExoApp->GetWorldMap();
     if (worldMap && worldMap->GetTravelState() == 2)
@@ -269,14 +269,14 @@ bool GUI::GUIBookback::HandleMessage_ShowBookFrontMessage(const ShowBookFrontMes
 }
 
 // FUNCTION: 0x00717100
-bool GUI::GUIBookback::HandleMessage_HideBookFrontMessage(const HideBookFrontMessage &)
+bool GUI::GUIBookback::HandleMessage(const HideBookFrontMessage &)
 {
     g_clientExoApp->guiSystem->CloseScene(0x3c);
     return true;
 }
 
 // FUNCTION: 0x00717120
-bool GUI::GUIBookback::HandleMessage_HideBookBackMessage(const HideBookBackMessage &)
+bool GUI::GUIBookback::HandleMessage(const HideBookBackMessage &)
 {
     if (!g_clientExoApp->guiSystem->GetShowBookBack())
         g_clientExoApp->guiSystem->CloseScene(0x3b);
@@ -300,94 +300,6 @@ GUI::GUIBookback::GUIBookback(const GUIBookback &other)
 {
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    ShowBookContentsMessageHandler;
-
-template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookContentsMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    ShowBookFrontMessageHandler;
-
-template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    HideBookFrontMessageHandler;
-
-template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookFrontMessage);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookBackMessage,
-                                                        &GUI::GUIBookback::HandleMessage>
-    BookBackHandler;
-
-template <> inline BookBackHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
-}
-
-// FUNCTION: 0x007172A0
-void GUI::GUIBookback::RegisterHandler_ShowBookContentsMessage()
-{
-    ShowBookContentsMessageHandler *h = new ShowBookContentsMessageHandler;
-    if ((ShowBookContentsMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowBookContentsMessage::GetType::s_guard |= 1;
-        ShowBookContentsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)->Register(info, &ShowBookContentsMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00717320
-void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
-{
-    ShowBookFrontMessageHandler *h = new ShowBookFrontMessageHandler;
-    if ((ShowBookFrontMessage::GetType::s_guard & 1) == 0)
-    {
-        ShowBookFrontMessage::GetType::s_guard |= 1;
-        ShowBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)->Register(info, &ShowBookFrontMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x007173A0
-void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
-{
-    HideBookFrontMessageHandler *h = new HideBookFrontMessageHandler;
-    if ((HideBookFrontMessage::GetType::s_guard & 1) == 0)
-    {
-        HideBookFrontMessage::GetType::s_guard |= 1;
-        HideBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)->Register(info, &HideBookFrontMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x00717420
-void GUI::GUIBookback::RegisterHandler_HideBookBackMessage()
-{
-    BookBackHandler *h = new BookBackHandler;
-    if ((HideBookBackMessage::GetType::s_guard & 1) == 0)
-    {
-        HideBookBackMessage::GetType::s_guard |= 1;
-        HideBookBackMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)->Register(info, &HideBookBackMessage::s_classInfo, h);
-}
-
 // FUNCTION: 0x007174A0
 SmartData::SmartObject *GUI::GUIBookback::Clone()
 {
@@ -395,16 +307,21 @@ SmartData::SmartObject *GUI::GUIBookback::Clone()
 }
 
 // FUNCTION: 0x00717530
+// FUNCTION: 0x007172A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookContentsMessage,{GUI::GUIBookback::HandleMessage,0}>
+
+// FUNCTION: 0x00717320 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookFrontMessage,{GUI::GUIBookback::HandleMessage,0}>
+
+// FUNCTION: 0x007173A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,HideBookFrontMessage,{GUI::GUIBookback::HandleMessage,0}>
+
+// FUNCTION: 0x00717420 MessageRegistry::RegisterHandler<GUI::GUIBookback,HideBookBackMessage,{GUI::GUIBookback::HandleMessage,0}>
+
 void GUI::GUIBookback::RegisterMessageHandlers()
 {
-    GUIBookback *self = (GUIBookback *)MessageRegistry::Get();
-    self->RegisterHandler_ShowBookContentsMessage();
-    self = (GUIBookback *)MessageRegistry::Get();
-    self->RegisterHandler_ShowBookFrontMessage();
-    self = (GUIBookback *)MessageRegistry::Get();
-    self->RegisterHandler_HideBookFrontMessage();
-    self = (GUIBookback *)MessageRegistry::Get();
-    self->RegisterHandler_HideBookBackMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIBookback, ShowBookContentsMessage, &GUI::GUIBookback::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIBookback, ShowBookFrontMessage, &GUI::GUIBookback::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIBookback, HideBookFrontMessage, &GUI::GUIBookback::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUIBookback, HideBookBackMessage, &GUI::GUIBookback::HandleMessage>();
 }
 
 // FUNCTION: 0x00717560

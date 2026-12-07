@@ -324,11 +324,11 @@ unsigned int GetCurrentPoolId();
 
 }
 
-template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
+template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
 
 namespace
 {
-typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
+typedef ChunkPool<Renderer::LightStateOwner> StdLayoutClass0;
 
 typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
 
@@ -850,49 +850,9 @@ template <> Array<Array<Math::Point4f> >::Array(unsigned int n)
 // FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
 // FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
 
-// FUNCTION: 0x00574DD0
-template <> void ChunkPool<Renderer::LightState>::Release(Renderer::LightState **item)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*item);
-    if (idx == 0xffffffff)
-        return;
-    if (idx >= usedCount)
-        return;
-    (*item)->Teardown();
-    --usedCount;
-    Renderer::LightState **src = &records[usedCount];
-    Renderer::LightState **dst = &records[idx];
-    *dst = *src;
-    src = &records[usedCount];
-    *src = *item;
-    *item = 0;
-}
+// FUNCTION: 0x00574DD0 ChunkPool<Renderer::LightStateOwner>::Release
 
-// FUNCTION: 0x00574EF0
-template <> void ChunkPool<Renderer::LightState>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Renderer::LightState **ref;
-            if (i < records.InlineSize())
-            {
-                ref = records.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<Renderer::LightState *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
+// FUNCTION: 0x00574EF0 ChunkPool<Renderer::LightStateOwner>::ReleaseAll
 
 // FUNCTION: 0x00575110
 void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
@@ -944,7 +904,7 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(void *objec
 // FUNCTION: 0x005752D0
 void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *lightState)
 {
-    lightStatePool.Release(reinterpret_cast<Renderer::LightState **>(&lightState));
+    lightStatePool.Release(reinterpret_cast<Renderer::LightStateOwner **>(&lightState));
 }
 
 static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
@@ -954,15 +914,7 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 }
 
 // From src/Rendering/0x00575560_Renderer_LightStatePool_LightStatePool.cpp
-// FUNCTION: 0x00575560
-template <> ChunkPool<Renderer::LightState>::~ChunkPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ::operator delete(chunks[i]);
-    }
-}
+// FUNCTION: 0x00575560 ChunkPool<Renderer::LightStateOwner>::~ChunkPool
 
 // The lightmap atlas array's vector destructor: out of line, called from
 // ObjectParams' destructor (which only declares this specialization).
@@ -1000,7 +952,6 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 
 // FUNCTION: 0x00576E90 GraphicsStructures::ObjectParams::ObjectParams
 // FUNCTION: 0x00576F40 GraphicsStructures::ObjectParams::operator=
-template void std::vector<Renderer::LightState *>::resize(size_type);
 
 namespace GraphicsStructures
 {
@@ -1258,54 +1209,12 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *mo
 }
 
 // From src/Rendering/0x00577FC0_Renderer_LightStatePool_Grow.cpp
-// FUNCTION: 0x00577FC0
-template <> bool ChunkPool<Renderer::LightState>::Grow(unsigned int n)
-{
-    if (n <= 1)
-        n = 1;
-    Renderer::LightStateOwner *p = (Renderer::LightStateOwner *)::operator new(n * sizeof(Renderer::LightStateOwner));
-    if (!p)
-        return false;
-    chunks.push_back(p);
-    unsigned int used = records.InlineSize();
-    records.resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, ++p)
-        records[used + i] = p;
-    return true;
-}
+// FUNCTION: 0x00577FC0 ChunkPool<Renderer::LightStateOwner>::Grow
 
 // From src/Rendering/0x00578080_Renderer_LightStatePool_Acquire.cpp
-// FUNCTION: 0x00578080
-template <> Renderer::LightState *ChunkPool<Renderer::LightState>::Acquire()
-{
-    Renderer::LightState *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int count = records.InlineSize();
-        unsigned int idx = usedCount;
-        if (idx < count)
-        {
-            usedCount = idx + 1;
-            result = records[idx];
-        }
-        else
-        {
-            if (count <= 1)
-            {
-                count = 1;
-            }
-            if (Grow(count))
-            {
-                idx = usedCount;
-                usedCount = idx + 1;
-                result = *(Renderer::LightState **)records.At(idx);
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x00578080 ChunkPool<Renderer::LightStateOwner>::Acquire
+
+// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightStateOwner *>::At
 
 // FUNCTION: 0x00578170
 GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
@@ -1580,24 +1489,10 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(void *stream)
 }
 
 // From src/Rendering/0x005793F0_Renderer_LightStatePool_LightStatePool.cpp
-// FUNCTION: 0x005793F0
-template <> ChunkPool<Renderer::LightState>::ChunkPool(unsigned int count) : usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-    {
-        Grow(count);
-    }
-}
+// FUNCTION: 0x005793F0 ChunkPool<Renderer::LightStateOwner>::ChunkPool
 
 // From src/Rendering/0x00579480_Renderer_LightStatePool_AcquireConstructed.cpp
-// FUNCTION: 0x00579480
-template <> Renderer::LightState *ChunkPool<Renderer::LightState>::AcquireAndInit()
-{
-    Renderer::LightState *p = Acquire();
-    if (p)
-        new (p) Renderer::LightStateOwner;
-    return p;
-}
+// FUNCTION: 0x00579480 ChunkPool<Renderer::LightStateOwner>::AcquireAndInit
 
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded
 // pool.

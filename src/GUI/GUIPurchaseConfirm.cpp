@@ -144,7 +144,7 @@ void GUI::GUIPurchaseConfirm::OnShow()
 }
 
 // FUNCTION: 0x00724A50
-bool GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage(const ::ConfirmPurchaseMessage &)
+bool GUI::GUIPurchaseConfirm::HandleMessage(const ::ConfirmPurchaseMessage &)
 {
     bool result = false;
     if (EclipseGame::Get())
@@ -167,7 +167,7 @@ bool GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage(const ::Confi
 }
 
 // FUNCTION: 0x00724AA0
-bool GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage(const ::CancelPurchaseMessage &)
+bool GUI::GUIPurchaseConfirm::HandleMessage(const ::CancelPurchaseMessage &)
 {
     if (g_clientExoApp)
     {
@@ -188,50 +188,6 @@ bool GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage(const ::Cancel
     return true;
 }
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, ConfirmPurchaseMessage,
-                                                        &GUI::GUIPurchaseConfirm::HandleMessage>
-    ConfirmPurchaseHandler;
-
-template <> inline ConfirmPurchaseHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage);
-}
-
-// FUNCTION: 0x00724AF0
-void GUI::GUIPurchaseConfirm::RegisterHandler_ConfirmPurchaseMessage()
-{
-    ConfirmPurchaseHandler *handler = new ConfirmPurchaseHandler;
-    if ((ConfirmPurchaseMessage::GetType::s_guard & 1) == 0)
-    {
-        ConfirmPurchaseMessage::GetType::s_guard |= 1;
-        ConfirmPurchaseMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ConfirmPurchaseMessage::s_classInfo, handler);
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage,
-                                                        &GUI::GUIPurchaseConfirm::HandleMessage>
-    CancelPurchaseHandler;
-
-template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage);
-}
-
-// FUNCTION: 0x00724B70
-void GUI::GUIPurchaseConfirm::RegisterHandler_CancelPurchaseMessage()
-{
-    CancelPurchaseHandler *handler = new CancelPurchaseHandler;
-    if ((CancelPurchaseMessage::GetType::s_guard & 1) == 0)
-    {
-        CancelPurchaseMessage::GetType::s_guard |= 1;
-        CancelPurchaseMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CancelPurchaseMessage::s_classInfo, handler);
-}
-
 // FUNCTION: 0x00724BF0
 SmartData::SmartObject *GUI::GUIPurchaseConfirm::Clone()
 {
@@ -239,12 +195,16 @@ SmartData::SmartObject *GUI::GUIPurchaseConfirm::Clone()
 }
 
 // FUNCTION: 0x00724C70
+// FUNCTION: 0x00724AF0 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,ConfirmPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
+
+// FUNCTION: 0x00724B70 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,CancelPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
+
 void GUI::GUIPurchaseConfirm::RegisterMessageHandlers()
 {
-    GUIPurchaseConfirm *self = reinterpret_cast<GUIPurchaseConfirm *>(MessageRegistry::Get());
-    self->RegisterHandler_ConfirmPurchaseMessage();
-    self = reinterpret_cast<GUIPurchaseConfirm *>(MessageRegistry::Get());
-    self->RegisterHandler_CancelPurchaseMessage();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPurchaseConfirm, ConfirmPurchaseMessage, &GUI::GUIPurchaseConfirm::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage, &GUI::GUIPurchaseConfirm::HandleMessage>();
 }
 
 // The executable leaves eax as is when already registered and otherwise
