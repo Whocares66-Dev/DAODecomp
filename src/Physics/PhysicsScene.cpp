@@ -845,7 +845,7 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != -1)
                     iVar4 = (int)ref.list.data + offset + 4;
-                this->LoadStaticPhysics((char *)iVar4, false);
+                this->LoadStaticPhysics((void *)iVar4, false);
             }
         }
     }
@@ -2187,9 +2187,9 @@ inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 }
 
 // FUNCTION: 0x0082B990
-bool Physics::PhysicsScene::LoadStaticPhysics(char *data, bool flag)
+bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
 {
-    char *cur = data;
+    char *cur = (char *)data;
     bool result = false;
     if (cur != 0)
     {
