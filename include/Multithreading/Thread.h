@@ -11,7 +11,7 @@ class Thread
   public:
     virtual ~Thread(); // slot 0, 0x004E6380
     virtual int Run(); // new slot 1, matched, 0x004E63A0
-    static unsigned int __stdcall ThreadProc(void *thread);
+    static unsigned int __stdcall ThreadProc(Multithreading::Thread *thread);
     Thread(unsigned int index, const ECBase::ECString &n, bool firstThread, bool b, bool suspended);
     bool Resume();
     bool Finish();

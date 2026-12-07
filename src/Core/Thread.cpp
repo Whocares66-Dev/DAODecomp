@@ -28,9 +28,9 @@ void Multithreading::Sleep(unsigned int ms)
 
 // From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180
-unsigned int __stdcall Multithreading::Thread::ThreadProc(void *thread)
+unsigned int __stdcall Multithreading::Thread::ThreadProc(Multithreading::Thread *thread)
 {
-    Multithreading::Thread *t = (Multithreading::Thread *)thread;
+    Multithreading::Thread *t = thread;
     return t->Run();
 }
 
