@@ -243,7 +243,7 @@ GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::Poin
 int CDataArrays::GetInteger(unsigned int index)
 {
     if (integers && index < integers->Count())
-        return *static_cast<int *>(integers->At(index));
+        return *integers->At(index);
     return 0;
 }
 
@@ -251,7 +251,7 @@ int CDataArrays::GetInteger(unsigned int index)
 float CDataArrays::GetFloat(unsigned int index)
 {
     if (floats && index < floats->Count())
-        return *static_cast<float *>(floats->At(index));
+        return *floats->At(index);
     return 0.0f;
 }
 
@@ -259,7 +259,7 @@ float CDataArrays::GetFloat(unsigned int index)
 int CDataArrays::GetFlag(unsigned int index)
 {
     if (flags && index < flags->Count())
-        return *static_cast<int *>(flags->At(index));
+        return *flags->At(index);
     return 0;
 }
 
@@ -267,7 +267,7 @@ int CDataArrays::GetFlag(unsigned int index)
 int CDataArrays::GetObject(unsigned int index)
 {
     if (objects && index < objects->Count())
-        return *static_cast<unsigned int *>(objects->At(index));
+        return *objects->At(index);
     return -1;
 }
 
@@ -279,7 +279,7 @@ ECString *CDataArrays::GetString(unsigned int index)
     {
         unsigned int count = static_cast<unsigned int>(array->RawLastRef() - array->RawFirstRef());
         if (index < count)
-            return static_cast<ECString *>(array->At(index));
+            return array->At(index);
     }
     static ECString s_emptyString;
     return &s_emptyString;
@@ -362,7 +362,7 @@ int CDataArrays::Equals(const CDataArrays *other)
             for (unsigned int i = 0; i < ArraySize(strings); ++i)
             {
                 // ECString::operator!=(ECString *) (0x004C0E50) takes its RHS by pointer.
-                if (*static_cast<ECString *>(other->strings->At(i)) != static_cast<ECString *>(strings->At(i)))
+                if (*other->strings->At(i) != strings->At(i))
                     return false;
             }
         }
@@ -429,11 +429,11 @@ void Gff4::BlockRef::SetListElementFloat(unsigned int index, float *value)
 
 // From src/Resources/0x00A5A8E0_Gff4_BlockRef_GetStructFieldRef.cpp
 // FUNCTION: 0x00A5A8E0
-void *Gff4::BlockRef::GetStructFieldRef(void *outBlockRef, unsigned int fieldId)
+Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, unsigned int fieldId)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {
         unsigned char neg = (unsigned char)((field->typeWord >> 31) & 1);
@@ -441,17 +441,15 @@ void *Gff4::BlockRef::GetStructFieldRef(void *outBlockRef, unsigned int fieldId)
         {
             unsigned int tw = field->typeWord & 0x7fffffff;
             unsigned int pos = GetFieldOffset(field) + blockOffset;
-            Gff4::BlockRef *r = (Gff4::BlockRef *)outBlockRef;
-            r->block = block;
-            r->blockOffset = pos;
-            r->offset = tw;
+            outBlockRef->block = block;
+            outBlockRef->blockOffset = pos;
+            outBlockRef->offset = tw;
             return outBlockRef;
         }
     }
-    Gff4::BlockRef *z = (Gff4::BlockRef *)outBlockRef;
-    z->block = 0;
-    z->blockOffset = 0;
-    z->offset = 0;
+    outBlockRef->block = 0;
+    outBlockRef->blockOffset = 0;
+    outBlockRef->offset = 0;
     return outBlockRef;
 }
 
@@ -860,7 +858,7 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
     {
         if (index >= strings->Count())
             strings->resize(index + 1);
-        *static_cast<ECString *>(strings->At(index)) = *value;
+        *strings->At(index) = *value;
     }
 }
 

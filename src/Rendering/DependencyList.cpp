@@ -35,7 +35,7 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
         {
             unsigned int elem = static_cast<unsigned short>(field->typeWord);
             unsigned int image = reinterpret_cast<unsigned int>(reader.image);
-            return Gff4::ListReader(image + reader.image->dataBase + off, image, reader.imageSize, elem);
+            return Gff4::ListReader(image + reader.image->dataOffset + off, image, reader.imageSize, elem);
         }
     }
     return Gff4::ListReader(0, 0, 0, -1);
@@ -82,8 +82,7 @@ bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
     {
         Gff4::ImageView img;
         int size = resource.Size();
-        img.data = resource.Data();
-        img.size = size;
+        img = Gff4::ImageView(resource.Data(), size);
         Gff4::StructReader root;
         img.GetRootStructReader(&root);
         Gff4::Field *f = root.GetTemplateView().FindFieldById(0x61a8);
@@ -95,10 +94,9 @@ bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
             const wchar_t *defaultKey = 0;
             do
             {
-                Gff4::StructReader elemStorage = list.GetStructElement(i);
-                Gff4::StructReader &elem = (Gff4::StructReader &)elemStorage;
+                Gff4::StructReader elem = list.GetStructElement(i);
                 Gff4::Field *f2 = elem.GetTemplateView().FindFieldById(0x61a9);
-                const wchar_t *key = (const wchar_t *)elem.ReadStringPtr(f2, &defaultKey);
+                const wchar_t *key = elem.ReadStringPtr(f2, &defaultKey);
                 Gff4::Field *f3 = elem.GetTemplateView().FindFieldById(0x61aa);
                 Gff4::StructReader::ListPointer pair;
                 elem.MakeListReader(&pair, f3);

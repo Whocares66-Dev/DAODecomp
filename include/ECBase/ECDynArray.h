@@ -100,8 +100,8 @@ template <class T> class ECDynArray : public std::vector<T>
     // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770,
     // <std::wstring*> 0x00A2DAB0; thiscall, ret 4): the element's address when
     // the index is in range (size() tests the null start), else s_default's.
-    void *At(unsigned int n);
-    const void *At(unsigned int n) const;
+    T *At(unsigned int n);
+    const T *At(unsigned int n) const;
     // At's body inline: the callers the exe inlines it in
     // (Console::GetMatchingNames 0x00843AF0, IsObjectBound 0x007D05B0,
     // ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.
@@ -181,7 +181,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // evidence)
     unsigned int GetSize();
     unsigned int GetCount();
-    void *GetAt(unsigned int index);
+    T *GetAt(unsigned int index);
     void Clear();
     void Clear(bool release);
     void Resize(unsigned int count);
@@ -300,7 +300,7 @@ template <class T> T *ECDynArray<T>::DataOrNull()
     return 0;
 }
 
-template <class T> void *ECDynArray<T>::At(unsigned int n)
+template <class T> T *ECDynArray<T>::At(unsigned int n)
 {
     if (n < this->size())
         return &std::vector<T>::operator[](n);
@@ -423,7 +423,7 @@ template <class T> bool ECDynArray<T>::IsEmpty()
     return this->InlineSize() == 0;
 }
 
-template <class T> void *ECDynArray<T>::GetAt(unsigned int index)
+template <class T> T *ECDynArray<T>::GetAt(unsigned int index)
 {
     if (index < this->size())
     {
@@ -432,7 +432,7 @@ template <class T> void *ECDynArray<T>::GetAt(unsigned int index)
     return &s_default;
 }
 
-template <class T> const void *ECDynArray<T>::At(unsigned int n) const
+template <class T> const T *ECDynArray<T>::At(unsigned int n) const
 {
     if (n < this->InlineSize())
     {

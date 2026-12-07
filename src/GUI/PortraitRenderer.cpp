@@ -369,7 +369,7 @@ void PortraitRenderer::Setup()
         return;
     setUp = 1;
     viewport = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->CreateViewport();
-    static_cast<D3DDriver::D3DViewport *>(viewport)->Set(0, 0, 146, 146, 0.0f, 1.0f);
+    viewport->Set(0, 0, 146, 146, 0.0f, 1.0f);
     camera = new GraphicsStructures::SceneCamera(CameraName(L"SceneCamera"), false, 0);
     scene = g_graphics->CreateScene();
 

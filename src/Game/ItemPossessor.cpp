@@ -56,9 +56,8 @@ int ItemPossessor::CountItemsByTag(void *tag)
 
 // From src/Game/0x00763100_ItemPossessor_RaiseInventoryAddedEvent.cpp
 // FUNCTION: 0x00763100
-void ItemPossessor::RaiseInventoryAddedEvent(void *item_)
+void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
 {
-    CCItem *item = static_cast<CCItem *>(item_);
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
@@ -85,9 +84,8 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item_)
 
 // From src/Game/0x00763240_ItemPossessor_RaiseInventoryRemovedEvent.cpp
 // FUNCTION: 0x00763240
-void ItemPossessor::RaiseInventoryRemovedEvent(void *item_)
+void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
 {
-    CCItem *item = static_cast<CCItem *>(item_);
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
@@ -115,28 +113,25 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item_)
 
 // From src/Game/0x00763390_ItemPossessor_OnItemAdded.cpp
 // FUNCTION: 0x00763390
-void ItemPossessor::OnItemAdded(void *item)
+void ItemPossessor::OnItemAdded(CCItem *item)
 {
     int value = GetOwnerId();
-    CItem *s = (CItem *)((char *)item + 0x440);
-    s->SetOwnerId(value);
+    item->SetOwnerId(value);
     RaiseInventoryAddedEvent(item);
 }
 
 // From src/Game/0x007633C0_ItemPossessor_OnItemRemoved.cpp
 // FUNCTION: 0x007633C0
-void ItemPossessor::OnItemRemoved(void *item)
+void ItemPossessor::OnItemRemoved(CCItem *item)
 {
-    CItem *s = (CItem *)((char *)item + 0x440);
-    s->SetOwnerId(-1);
+    item->SetOwnerId(-1);
     RaiseInventoryRemovedEvent(item);
 }
 
 // From src/Game/0x007633F0_ItemPossessor_MoveItemIn.cpp
 // FUNCTION: 0x007633F0
-ItemMove ItemPossessor::MoveItemIn(void *item_)
+ItemMove ItemPossessor::MoveItemIn(CCItem *item)
 {
-    CCItem *item = static_cast<CCItem *>(item_);
     ItemMove r;
     ItemLocation *loc = GetItemLocation();
     if (loc != 0)
@@ -148,13 +143,13 @@ ItemMove ItemPossessor::MoveItemIn(void *item_)
 
 // From src/Game/0x007634B0_ItemPossessor_MoveItemListIn.cpp
 // FUNCTION: 0x007634B0
-ItemMove ItemPossessor::MoveItemListIn(void *items)
+ItemMove ItemPossessor::MoveItemListIn(ECBase::ECDynArray<CCItem *> *items)
 {
     ItemMove r;
     ItemLocation *loc = GetItemLocation();
     if (loc != 0)
     {
-        r = ItemLocation::MoveItemList(*static_cast<ECBase::ECDynArray<CCItem *> *>(items), loc);
+        r = ItemLocation::MoveItemList(*items, loc);
     }
     return r;
 }

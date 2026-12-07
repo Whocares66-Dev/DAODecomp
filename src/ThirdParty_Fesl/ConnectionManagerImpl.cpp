@@ -3390,11 +3390,6 @@ void ConnectionState12::vf48(char *value)
 
 namespace
 {
-struct StringRangeInitAccess : eastl::string
-{
-    using eastl::string::RangeInitialize;
-};
-
 } // namespace
 
 // FUNCTION: 0x00435990

@@ -99,7 +99,7 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 // Defined below as COMDAT (0x00498490).
-template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int);
+template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // the character's address, clamped to the terminator past the end
 // (std::wstring's checked element access)
@@ -253,10 +253,10 @@ Offer &Offer::operator=(const Offer &other)
 
 
 // FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
-template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
+template const Offer *ECBase::ECDynArray<Offer>::At(unsigned int) const;
 
 // FUNCTION: 0x00498490
-template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int index)
+template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
         return &(index < InlineSize() ? CheckedAt(index) : s_default);
@@ -477,28 +477,28 @@ void OfferManager::ApplyTextureQuality(int quality)
                 case 0: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(static_cast<AddInItem *>(addIns0.At(i))->w38 + "\\" + base + L"patch_" +
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" +
                                        previous);
-                    ReleaseOfferSource(static_cast<AddInItem *>(addIns0.At(i))->w38 + "\\" + base + previous);
-                    AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + current + L"\\"), 0x30d3d,
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d,
                                    true);
-                    AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"),
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"),
                                    0x30d3d, true);
-                    static_cast<AddInItem *>(addIns0.At(i))->textureQuality = value;
+                    addIns0.At(i)->textureQuality = value;
                 }
                 break;
                 case 1:
                 case 2: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(static_cast<AddInItem *>(addIns0.At(i))->w38 + "\\" + base + L"patch_" +
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" +
                                        previous);
-                    ReleaseOfferSource(static_cast<AddInItem *>(addIns0.At(i))->w38 + "\\" + base + previous);
-                    AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + current + L"\\"), 0x30d3d,
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d,
                                    true);
-                    AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"),
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"),
                                    0x30d3d, true);
-                    static_cast<AddInItem *>(addIns0.At(i))->textureQuality = value;
+                    addIns0.At(i)->textureQuality = value;
                 }
                 break;
                 }
@@ -533,27 +533,27 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                 if (!AtIndex(addIns0, i).moduleMounted && AtIndex(addIns0, i).isGameVersionCompatible)
                 {
                     bool ok = true;
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &path, priority, false);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority,
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &path, priority, false);
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority,
                                          true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority,
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority,
                                          true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")),
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")),
                                          priority - 1, true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")),
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")),
                                          priority - 2, true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38,
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38,
                                          &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4, true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")),
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")),
                                          priority - 5, true);
-                    ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")),
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")),
                                          priority - 6, true);
                     g_tlkTable->LoadTables(name);
                     if (ok)
                     {
                         ++count;
                     }
-                    ((AddInItem *)addIns0.At(i))->moduleMounted = 1;
+                    (addIns0.At(i))->moduleMounted = 1;
                 }
             }
             else if (AtIndex(addIns0, i).moduleMounted)
@@ -624,13 +624,13 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     int count = (int)addIns0.size();
     if ((int)index >= count)
         return;
-    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds");
+    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->w118 + L".dds");
     if (!notFound)
         return;
-    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".png");
+    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->w118 + L".png");
     if (!notFound)
         return;
-    static_cast<AddInItem *>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");
+    addIns0.At(index)->w118.Assign(L"DefaultAddIn");
 }
 
 // FUNCTION: 0x0049AA90
@@ -661,18 +661,18 @@ bool OfferManager::RegisterAddInSources()
                 break;
             case 1:
             case 2:
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &core, priority, false);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_DATA")), priority, true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_ENV")), priority, true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")),
+                AddOfferSource(&(addIns0.At(i))->w38, &core, priority, false);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_DATA")), priority, true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_ENV")), priority, true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")),
                                priority - 1, true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2,
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2,
                                true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"),
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"),
                                priority - 4, true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5,
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5,
                                true);
-                AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6,
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6,
                                true);
                 ResolveAddInImage(i);
                 g_tlkTable->LoadTables(tlk);
@@ -1245,21 +1245,21 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                         bool found = false;
                         for (unsigned i = 0; i < offers.InlineSize(); ++i)
                         {
-                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(contentId) &&
-                                static_cast<Offer *>(offers.At(i))->moduleId == offer.moduleId)
+                            if (offers.At(i)->contentId.EqualsNoCase(contentId) &&
+                                offers.At(i)->moduleId == offer.moduleId)
                             {
-                                static_cast<Offer *>(offers.At(i))->size = size;
-                                static_cast<Offer *>(offers.At(i))->grantDate = grant;
+                                offers.At(i)->size = size;
+                                offers.At(i)->grantDate = grant;
                                 found = true;
                                 break;
                             }
-                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(contentId))
+                            if (offers.At(i)->contentId.EqualsNoCase(contentId))
                             {
-                                static_cast<Offer *>(offers.At(i))->moduleId = module.WideToLongSigned();
-                                static_cast<Offer *>(offers.At(i))->emailUsedForRequest = 0;
-                                static_cast<Offer *>(offers.At(i))->key = key;
-                                static_cast<Offer *>(offers.At(i))->size = size;
-                                static_cast<Offer *>(offers.At(i))->grantDate = grant;
+                                offers.At(i)->moduleId = module.WideToLongSigned();
+                                offers.At(i)->emailUsedForRequest = 0;
+                                offers.At(i)->key = key;
+                                offers.At(i)->size = size;
+                                offers.At(i)->grantDate = grant;
                                 found = true;
                                 break;
                             }
@@ -1677,15 +1677,15 @@ void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
             switch ((*r)[index].id)
             {
             case 0x15:
-                HandleWalletResponse(&static_cast<OnlineRec24 *>(r->At(index))->payload);
+                HandleWalletResponse(&r->At(index)->payload);
                 break;
             case 0x16:
-                HandlePurchaseResponse(&static_cast<OnlineRec24 *>(r->At(index))->payload);
+                HandlePurchaseResponse(&r->At(index)->payload);
                 break;
             default:
                 continue;
             case 0x18:
-                ParseEntitlementListResponse(&static_cast<OnlineRec24 *>(r->At(index))->payload);
+                ParseEntitlementListResponse(&r->At(index)->payload);
                 break;
             case 0x19:
                 break;
@@ -1800,7 +1800,7 @@ void OfferManager::ReleaseAllOfferSources()
                 if (AtIndex(addIns0, i).coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
-                    ReleaseOfferSource(((AddInItem *)addIns0.At(i))->w38);
+                    ReleaseOfferSource((addIns0.At(i))->w38);
                 }
             }
             ECBase::ECString base(L"core");

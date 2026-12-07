@@ -16,12 +16,10 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
 {
   public:
     virtual Graphics::IBaseObject *GetOwnerObject() = 0;           // slot 14
-    virtual bool SetMatrixParameter(void *name, void *matrix) = 0; // slot 18
-    virtual unsigned char SetVectorParameter(void *name,
-                                             void *value) = 0; // slot 20
-    virtual unsigned char SetFloatParameter(void *name,
-                                            float value) = 0;        // slot 21
-    virtual bool SetTextureParameter(void *name, void *texture) = 0; // slot 22
+    virtual bool SetMatrixParameter(ECBase::ECString *name, const float *matrix) = 0; // slot 18
+    virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value) = 0; // slot 20
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value) = 0;        // slot 21
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture) = 0; // slot 22
     virtual ~IObjectNodeTerrain()
     {
     } // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
@@ -32,8 +30,8 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     virtual void *LockIndexBuffer(unsigned int flags) = 0;                                                    // slot 37
     virtual void UnlockVertexBuffer() = 0;                                                                    // slot 38
     virtual void UnlockIndexBuffer() = 0;                                                                     // slot 39
-    virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA, void *nameA2) = 0;       // slot 40
-    virtual void SetMaskTexture(void *name, Multithreading::SynchSafePointer<Graphics::Texture> texture) = 0; // slot 41
+    virtual bool CreateMaskTextures(int width, int height, const ECBase::ECString *nameV, const ECBase::ECString *nameA, const ECBase::ECString *nameA2) = 0;       // slot 40
+    virtual void SetMaskTexture(const ECBase::ECString *name, Multithreading::SynchSafePointer<Graphics::Texture> texture) = 0; // slot 41
     virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
                                   void **bitsA2) = 0; // slot 42
     virtual bool UnlockMaskTextures() = 0;            // slot 43

@@ -33,15 +33,15 @@ template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::res
 
 namespace
 {
-class ScopedVisualEffectParams : public VisualEffectParams
+class ProjectileVisualParams : public VisualEffectParams
 {
   public:
-    __forceinline ScopedVisualEffectParams()
+    __forceinline ProjectileVisualParams()
     {
         scale = 1.0f;
         tint = 0;
     }
-    __forceinline ~ScopedVisualEffectParams()
+    __forceinline ~ProjectileVisualParams()
     {
         ReleaseTint();
     }
@@ -547,7 +547,7 @@ void CProjectile::AttachToHoldNode()
                         __declspec(align(16)) Math::VectorUA4f afStack;
                         Math::Vector4f::ScaledXYZ(&afStack.x, &Math::Vector4f::UnitZW()->x, holdOffset);
                         if (piVar1->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(iVar4), piVar6,
-                                                       static_cast<const ECBase::ECString *>(piVar6->GetName()),
+                                                       piVar6->GetName(),
                                                        &afStack, 0))
                         {
                             goto LAB_skip;
@@ -561,7 +561,7 @@ void CProjectile::AttachToHoldNode()
 LAB_skip:
     if (attachedVfxRow != 0)
     {
-        ScopedVisualEffectParams s;
+        ProjectileVisualParams s;
         s.f0 = attachedVfxRow;
         s.owner = CGameObject_data.Get();
         attachedVfxHandle = VfxManager::Get()->Place(&s, -1, 0, 0, 0, 0);
@@ -845,7 +845,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         }
     }
     stuckInTarget = model->AttachToObjectNode(
-        attachment.hook, target, static_cast<const ECBase::ECString *>(target->GetName()),
+        attachment.hook, target, target->GetName(),
         reinterpret_cast<const Math::VectorUA4f *>(&offset), reinterpret_cast<const Math::VectorUA4f *>(&rotation));
 }
 

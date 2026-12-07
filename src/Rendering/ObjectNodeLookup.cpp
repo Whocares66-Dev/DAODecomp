@@ -153,7 +153,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
                     Physics::PhysicsActor *actor = (*node)->physicsActor;
                     bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
                 }
-                else if (byNode && *static_cast<ECBase::ECString *>((*node)->GetName()) == rule->name)
+                else if (byNode && *(*node)->GetName() == rule->name)
                 {
                     Physics::PhysicsActor *actor = (*node)->physicsActor;
                     bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);

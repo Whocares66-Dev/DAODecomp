@@ -48,7 +48,7 @@ struct JointPrototype : public Graphics::IMemoryFootprint
                                     int *other) = 0; // 0x005AF290 (out-of-line body)
     virtual void *CreateJoint(ActorRef *, ActorRef *) = 0;
     virtual JointPrototype *Clone() = 0;
-    void CopyCommonFieldsTo(void *dest);
+    void CopyCommonFieldsTo(JointPrototype *dest);
     JointPrototype *ScalarDeletingDtor(unsigned flags);
 
     JointVec3 localNormalA, localNormalB;

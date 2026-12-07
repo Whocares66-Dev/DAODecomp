@@ -6,6 +6,8 @@
 #include "Graphics/MaterialState.h"
 #include "GraphicsStructures/Morph.h"
 #include "Graphics/MaterialVertexShader.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "G2DA.h"
@@ -67,11 +69,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -123,11 +120,6 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 extern bool g_forceSimplePixelShader;
 
@@ -828,9 +820,9 @@ void Graphics::MaterialState::AddDeviceStatePair(void *pair)
 void Graphics::MaterialState::CreateDeviceStates(void *material)
 {
     driver = GetCurrentDriver();
-    Multithreading::SynchSafePointer<MaterialVertexShader> &shaderRef =
-        *static_cast<Multithreading::SynchSafePointer<MaterialVertexShader> *>(material);
-    VertexParams *deviceShader = shaderRef.Get()->GetDeviceShader();
+    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef =
+        *static_cast<Multithreading::SynchSafePointer<MaterialPixelShader> *>(material);
+    PixelShader *deviceShader = shaderRef.Get()->GetDeviceShader();
     unsigned int count = samplerStates.InlineSize();
     unsigned int i = count;
     unsigned int mask = 0;

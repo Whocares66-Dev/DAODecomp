@@ -5,6 +5,6 @@
 class ListItemIteratorImpl : public ArrayItemIteratorImpl
 {
   public:
-    ListItemIteratorImpl(void *itemVector);
+    ListItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemVector);
     virtual ItemLocationKey CurrentLocation();
 };

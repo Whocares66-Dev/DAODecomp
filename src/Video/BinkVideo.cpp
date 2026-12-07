@@ -9,6 +9,8 @@
 #include "BinkVideo.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialPixelShader.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
@@ -42,9 +44,9 @@ struct BinkVertex
 
 namespace BinkVideo
 {
-int s_alphaPsAlpha;
+D3DDriver::ShaderParameter *s_alphaPsAlpha;
 
-int s_vsAdjustParam;
+D3DDriver::ShaderParameter *s_vsAdjustParam;
 
 int s_alphaPsYplane;
 
@@ -54,7 +56,7 @@ int s_alphaPsCbplane;
 
 int s_alphaPsAplane;
 
-int s_noAlphaPsAlpha;
+D3DDriver::ShaderParameter *s_noAlphaPsAlpha;
 
 int s_noAlphaPsYplane;
 
@@ -478,7 +480,7 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     g_binkAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkAlpha.psh");
     g_binkVertexShader = Graphics::MaterialShaderManager::Get()->GetVertexShader(L"bink.vsh");
 
-    Graphics::ShaderParameterSet *shader =
+    Graphics::PixelShader *shader =
         static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader();
     s_noAlphaPsYplane = device->vfunction69(shader, "YplaneNPA");
     s_noAlphaPsCrplane = device->vfunction69(shader, "cRplaneNPA");

@@ -25,11 +25,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x00A2C4F0
 float Math::SphereVolume(float radius)
 {

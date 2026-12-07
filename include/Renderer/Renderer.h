@@ -12,6 +12,7 @@
 #include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
 
+struct HWND__;
 namespace D3DDriver
 {
 class D3DGraphicsDriverManager;
@@ -51,7 +52,7 @@ class Renderer
     virtual bool AttachWindow(void *hwnd, int *width, int *height,
                               int flag); // slot 5, 0x00459570
     virtual void PresentSurfaceRect(int a, int b, int c, int d,
-                                    int e);                // slot 6, 0x00459460
+                                    HWND__ *e);            // slot 6, 0x00459460
     virtual void PresentSurface();                         // slot 7, 0x00459440
     virtual void RecoverDevice();                          // slot 8, 0x00459400
     virtual Graphics::GraphicsDriver *GetGraphicsDriver(); // slot 9 (GetDword_0x8)

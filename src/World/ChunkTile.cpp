@@ -613,10 +613,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (!mso->SetMaterialOpacity(5, opacity))
                     {
@@ -659,10 +659,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (mso->mode == 5)
                     {
@@ -1020,66 +1020,76 @@ void ChunkTile::CollectModels(void *outVector)
 // FUNCTION: 0x005CD970
 void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager *parent)
 {
-    int scratch[7];
+    struct
+    {
+        int reserved[2];
+        int minusOne;
+        Gff4::TemplateView view;
+    } scratch;
     Math::Vector4f pos;
     Math::Vector4f defA;
     defA.x = 0.0f;
     defA.y = 0.0f;
     defA.z = 0.0f;
-    Math::Vector4f tmp;
-    reader->ReadFloatVector3(&pos, reader->GetTemplateView(&tmp)->FindFieldById(4), &defA.x);
-    *reinterpret_cast<__m128 *>(&positionX) = pos.v;
-    tmp.x = 0.0f;
-    tmp.y = 0.0f;
-    tmp.z = 0.0f;
-    tmp.w = 1.0f;
-    Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
-    rotationX = q->x;
-    rotationY = q->y;
-    rotationZ = q->z;
-    rotationW = q->w;
-    if (parent != 0)
     {
-        parent->GetRoomBoundsMin(&pos, roomId);
-        parent->GetRoomBoundsMax(&defA, roomId);
-        SetBounds(&pos, &defA);
-        tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-        Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch[3], &tmp, 2.0f));
-        *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
+        Gff4::TemplateView first;
+        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&first)->FindFieldById(4), &defA.x);
     }
-    unsigned char def = 1;
-    void *fld0 = reader->GetTemplateView(&scratch[3])->FindFieldById(0xbef);
-    unsigned char flag = reader->ReadByte(fld0, &def);
-    dynShadowEnabled = (signed char)flag > 0;
-    void *f = reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23);
-    if (f != 0)
     {
-        const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
-        defA.x = -unitZW->x;
-        defA.y = -unitZW->y;
-        defA.z = -unitZW->z;
-        defA.w = unitZW->w;
-        reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23), &defA.x);
-        dynShadowDirection = tmp;
+        Math::Vector4f tmp;
+        *reinterpret_cast<__m128 *>(&positionX) = pos.v;
+        tmp.x = 0.0f;
+        tmp.y = 0.0f;
+        tmp.z = 0.0f;
+        tmp.w = 1.0f;
+        Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
+        rotationX = q->x;
+        rotationY = q->y;
+        rotationZ = q->z;
+        rotationW = q->w;
+        if (parent != 0)
+        {
+            parent->GetRoomBoundsMin(&pos, roomId);
+            parent->GetRoomBoundsMax(&defA, roomId);
+            SetBounds(&pos, &defA);
+            tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
+            Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch.view, &tmp, 2.0f));
+            *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
+        }
+        unsigned char def = 1;
+        Gff4::Field *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
+        unsigned char flag = reader->ReadByte(fld0, &def);
+        dynShadowEnabled = (signed char)flag > 0;
+        void *f = reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23);
+        if (f != 0)
+        {
+            const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
+            defA.x = -unitZW->x;
+            defA.y = -unitZW->y;
+            defA.z = -unitZW->z;
+            defA.w = unitZW->w;
+            reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23), &defA.x);
+            dynShadowDirection = tmp;
+        }
+        else
+        {
+            reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee);
+            const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
+            defA.x = -unitZ->x;
+            defA.y = -unitZ->y;
+            defA.z = -unitZ->z;
+            reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee), &defA.x);
+            tmp.x = pos.x;
+            tmp.y = pos.y;
+            tmp.z = pos.z;
+            tmp.w = 0.0f;
+            dynShadowDirection = tmp;
+        }
+        ReadTreeInstances(reader);
+        lightVisList.resize(0);
+        scratch.minusOne = -1;
+        lightVisList.push_back(scratch.minusOne);
     }
-    else
-    {
-        reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee);
-        const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
-        defA.x = -unitZ->x;
-        defA.y = -unitZ->y;
-        defA.z = -unitZ->z;
-        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee), &defA.x);
-        tmp.x = pos.x;
-        tmp.y = pos.y;
-        tmp.z = pos.z;
-        tmp.w = 0.0f;
-        dynShadowDirection = tmp;
-    }
-    ReadTreeInstances(reader);
-    lightVisList.resize(0);
-    scratch[2] = -1;
-    lightVisList.push_back(scratch[2]);
 }
 
 // From src/World/0x005CE1B0_EC_ModelPlacementArray_ModelPlacementArray.cpp
@@ -1343,7 +1353,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;
@@ -1499,7 +1509,7 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;

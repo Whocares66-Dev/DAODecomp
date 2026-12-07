@@ -22,6 +22,8 @@
 #include "GUI/GUIManager.h"
 #include "InputModes.h"
 #include "gfx/GFxMovieDef.h"
+#include "gfx/GFxImageResource.h"
+#include "gfx/GFxRenderConfig.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PlayMovieMessage.h"
@@ -589,16 +591,16 @@ bool GUI::ScaleformManager::HandleMessage(const ::StopMovieMessage &message)
 }
 
 // FUNCTION: 0x00511A70
-void *GUI::ScaleformManager::CreateAtlasImage(ImageCreateInfo &info)
+void *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo &info)
 {
-    ECBase::ECString name(reinterpret_cast<GFxImageFileInfo *>(info.data)->FileName);
+    ECBase::ECString name(info.pFileInfo->FileName);
     {
         AtlasInfo found = atlas.Find(name);
         if (!found.texture.empty())
         {
-            unsigned int width = info.data->width;
-            unsigned int height = info.data->height;
-            GPtr<GTexture> texture = *info.render->renderer->CreateTexture();
+            unsigned int width = info.pFileInfo->TargetWidth;
+            unsigned int height = info.pFileInfo->TargetHeight;
+            GPtr<GTexture> texture = *info.pRenderConfig->GetRenderer()->CreateTexture();
             texture->SetUserData(&found);
             if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), width, height)))
             {
@@ -611,7 +613,7 @@ void *GUI::ScaleformManager::CreateAtlasImage(ImageCreateInfo &info)
     // unwind states (5: prev=0, 6: prev=5, 7: prev=5, action=0) in 0x00BA398C.
     if (0)
     {
-        GPtr<GTexture> texture = *info.render->renderer->CreateTexture();
+        GPtr<GTexture> texture = *info.pRenderConfig->GetRenderer()->CreateTexture();
         if (!(texture && texture->InitTextureFromFile(name.ToNarrow().c_str(), 0, 0)))
         {
             return 0;
@@ -682,11 +684,11 @@ std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view
 
 // From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x00512310
-void *EclipseGFxImageCreator::CreateImage(GUI::ImageCreateInfo &createInfo)
+void *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &createInfo)
 {
-    switch (createInfo.type)
+    switch (createInfo.Type)
     {
-    case 2:
+    case GFxImageCreateInfo::Input_File:
         return g_scaleformManager->CreateAtlasImage(createInfo);
     default:
         return GFxImageCreator::CreateImage(createInfo);

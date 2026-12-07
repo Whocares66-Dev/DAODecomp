@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
@@ -36,7 +37,7 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
     unsigned char pad29[3];
     ECBase::ECString s2c, s48, s64;        // +2C, +48, +64
     float matrix[16];                      // +80
-    ECBase::ECDynArray<Math::Float4> v0c0; // +C0
+    ECBase::ECDynArray<Math::VectorUA4f> v0c0; // +C0
     float vec[4];                          // +D0
     float value;                           // +E0
     int fE4;                               // +E4
