@@ -27,7 +27,7 @@ class ClothWind
     void ReleaseSampler();                                       // 0x00586490
     void Update(float deltaTime, const Vector3 *position);       // 0x00586850
     void Reset();                                                // 0x005864E0
-    void SampleWorldWind(void *position);                        // 0x005865F0
+    void SampleWorldWind(float *position);                        // 0x005865F0
     void SetDirection(float *direction);                         // 0x00586570
     void SetGustDirectionChange(float change, float *axisRatio); // 0x00586590
     void SetGustIntervalRange(float minimum, float maximum);     // 0x00586440

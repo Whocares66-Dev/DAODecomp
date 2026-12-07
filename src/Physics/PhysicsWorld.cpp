@@ -72,15 +72,15 @@ void Physics::PhysicsWorld::UpdateScene(void *scene)
 }
 
 // FUNCTION: 0x00837160
-void Physics::PhysicsWorld::vfunction5(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction5(ECBase::ECString *a, void *obj)
 {
-    ((PhysicsObject *)obj)->FindActorByLooseName(*(const ECBase::ECString *)a);
+    ((PhysicsObject *)obj)->FindActorByLooseName(*a);
 }
 
 // FUNCTION: 0x00837180
-void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction6(void *a, Physics::PhysicsObject *obj)
 {
-    ((Physics::PhysicsObject *)obj)->ReleaseActor(a);
+    obj->ReleaseActor(a);
 }
 
 // FUNCTION: 0x008371A0

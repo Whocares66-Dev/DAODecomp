@@ -24,7 +24,7 @@ template <class T> class TemplateShaderParam : public MaterialParam
                        GraphicsDriver *driver); // slot 5, 0x00510020 (one body for all T)
     virtual int GetType();            // slot 6: a type number (1 float, 2 Vector4f, 4 Color4f,
                                       // 5 Matrix4x4f)
-    virtual void SetValue(const void *data, unsigned int size,
+    virtual void SetValue(const Math::Matrix4x4f *data, unsigned int size,
                           void *block);  // slot 8
     virtual void *GetValueAddress();     // slot 9: the value's address
     virtual unsigned int GetValueSize(); // slot 10: sizeof(T)

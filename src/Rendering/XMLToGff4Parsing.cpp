@@ -226,9 +226,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringS
 }
 
 // FUNCTION: 0x005B42A0
-void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *listPtr)
 {
-    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
+    std::vector<unsigned short> *v = listPtr;
     unsigned short value;
     while (!stream->AtEnd())
     {

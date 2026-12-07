@@ -1347,7 +1347,7 @@ int CCPlaceable::BlocksSight()
 }
 
 // FUNCTION: 0x0067A690
-void *CCTrigger::Create(int type)
+CCTrigger *CCTrigger::Create(int type)
 {
     switch (type)
     {
@@ -1411,7 +1411,7 @@ int CCArea::CreateVisualForEffect(CGameEffect *effect)
     CGameEffect *obj = effect;
     GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
-    return CreateVisual(&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
+    return CreateVisual(&p, h, (int)effect, obj->GetVector(0), obj->GetVector(1));
 }
 
 struct ReadStoreRefs
@@ -1571,10 +1571,10 @@ void CCArea::GetDebugString(ECBase::ECString *outString)
 }
 
 // FUNCTION: 0x0067AFD0
-void CCArea::ApplyAreaDataGrade(void *param_1)
+void CCArea::ApplyAreaDataGrade(Resources *param_1)
 {
     unsigned int id;
-    Renderer::FrameBufferEffects::LoadFile(static_cast<Resources *>(param_1), frameEffects);
+    Renderer::FrameBufferEffects::LoadFile(param_1, frameEffects);
     Renderer::FrameBufferEffect *effect = 0;
     if (frameEffects != 0)
     {
@@ -1676,12 +1676,12 @@ void CCArea::UnloadRooms()
 }
 
 // FUNCTION: 0x0067B3A0
-int CCArea::RoomAt(const Math::Vector4f *point)
+IRoomLayout * CCArea::RoomAt(const Math::Vector4f *point)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
     {
-        return (int)cm->RoomAt(scene, point);
+        return cm->RoomAt(scene, point);
     }
     return 0;
 }
@@ -1757,12 +1757,12 @@ bool CCArea::IsChunkedLayout()
 }
 
 // FUNCTION: 0x0067B4F0
-void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
+void CCArea::RemoveCreature(KDCreatureNode *node, CCCreature *creature)
 {
     CreatureTreeEntry entry;
     if (node->vf04())
     {
-        CCCreature *c = (CCCreature *)creature;
+        CCCreature *c = creature;
         do
         {
             float split;
@@ -2011,11 +2011,11 @@ void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x0067BFB0
-void CCArea::RunEventScript(CScriptEvent *event, void *script)
+void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
 {
     CScriptEvent *prev = currentEvent;
     currentEvent = event;
-    g_pVirtualMachine->RunScript(static_cast<ECBase::ECString *>(script), CGameObject_data.Get(), 1, event->type);
+    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, event->type);
     SpellRimSlots::OnScriptEvent(event);
     delete event;
     currentEvent = prev;
@@ -2044,15 +2044,15 @@ EventListener *CCArea::FindEventListener(unsigned int eventId)
 }
 
 // FUNCTION: 0x0067C070
-int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, int c, int d)
+int CCArea::CreateVisual(VisualEffectParams *request, int a, int b, Math::Vector4f * c, Math::Vector4f * d)
 {
     if (!g_clientExoApp->GetModule())
         return -1;
 
     request->owner = CGameObject_data.Get();
     return VfxManager::Get()->Place(request, a, b,
-                                    reinterpret_cast<const Math::Vector4f *>(c),
-                                    reinterpret_cast<const Math::Vector4f *>(d), 0);
+                                    c,
+                                    d, 0);
 }
 
 inline unsigned int &ObjIdAt(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
@@ -2490,12 +2490,11 @@ inline CCArea::StageEntry *StageEntryAt(ECBase::ECDynArray<CCArea::StageEntry> &
 }
 
 // FUNCTION: 0x0067CDD0
-void *CCArea::FindNearestNamedEntry(void *name, float *position)
+void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 {
-    float bestDist = FLT_MAX;
-    int bestIdx = -1;
+    float bestDist = FLT_MAX;char *nt bestIdx = -1;
     unsigned i = 0;
-    void *nm = name;
+    ECBase::ECString *nm = name;
     float *pos = position;
     float sq = 0.0f;
     unsigned off = 0;
@@ -2505,7 +2504,7 @@ void *CCArea::FindNearestNamedEntry(void *name, float *position)
             break;
         char *src = (char *)StageEntryAt(stages, i);
         ECBase::ECString *s = (ECBase::ECString *)(src + 0x18);
-        if (*s == *(const ECBase::ECString *)nm)
+        if (*s == *nm)
         {
             SegmentVector v;
             v.CopyXYZ(src);
@@ -2531,7 +2530,7 @@ void *CCArea::FindNearestNamedEntry(void *name, float *position)
 }
 
 // FUNCTION: 0x0067CFA0
-bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, bool excludeCreatures)
+bool CCArea::IsSegmentClearExceptMover(float *from, float *to, void *controller, bool excludeCreatures)
 {
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
@@ -2542,12 +2541,12 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
             SegPoint pts[2];
             SegPoint &a = pts[0];
             SegPoint &b = pts[1];
-            a.x = ((float *)from)[0];
-            a.y = ((float *)from)[1];
-            a.z = ((float *)from)[2];
-            b.x = ((float *)to)[0];
-            b.y = ((float *)to)[1];
-            b.z = ((float *)to)[2];
+            a.x = from[0];
+            a.y = from[1];
+            a.z = from[2];
+            b.x = to[0];
+            b.y = to[1];
+            b.z = to[2];
             a.z = (float)(a.z + s_segmentHeightOffset);
             b.z = (float)(b.z + s_segmentHeightOffset);
             unsigned int mask = 0x2011124;
@@ -2571,7 +2570,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
 }
 
 // FUNCTION: 0x0067D0F0
-void CCArea::RemoveFromCreatureTree(void *creature)
+void CCArea::RemoveFromCreatureTree(CCCreature *creature)
 {
     if (creatureTree != 0)
     {
@@ -2808,7 +2807,7 @@ void CCArea::GetReverbPresetAtPoint(float *point, ECBase::ECString *outName)
 }
 
 // FUNCTION: 0x0067DE40
-int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
+int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
     unsigned int elem;
     Gff4::BlockRef entry;
@@ -2859,7 +2858,7 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 
     char listBuf[20];
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, (unsigned int *)areStruct, "WaypointList") != 0)
+    if (CResGFF::GetList(listBuf, areStruct, "WaypointList") != 0)
     {
         for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
         {
@@ -2895,7 +2894,7 @@ static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *wor
 }
 
 // FUNCTION: 0x0067E0D0
-int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
+int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
     unsigned int elem;
     Gff4::BlockRef list;
@@ -2945,7 +2944,7 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 
     char listBuf[20];
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, (unsigned int *)areStruct, "AreaEffectList") != 0)
+    if (CResGFF::GetList(listBuf, areStruct, "AreaEffectList") != 0)
     {
         for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
         {
@@ -2971,12 +2970,12 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 }
 
 // FUNCTION: 0x0067E350
-void CCArea::SelectFrameBufferEffects(void *source)
+void CCArea::SelectFrameBufferEffects(IRoomLayout *source)
 {
     Renderer::FrameBufferEffects *effects = this->frameEffects;
     if (source != 0)
     {
-        Renderer::FrameBufferEffects *p = ((IRoomLayout *)source)->frameBufferEffects;
+        Renderer::FrameBufferEffects *p = source->frameBufferEffects;
         if (p->effects.RawFirst() != 0)
         {
             long count = (char *)p->effects.RawLast() - (char *)p->effects.RawFirst();
@@ -3169,7 +3168,7 @@ bool CCArea::AddWaitingObjects()
 }
 
 // FUNCTION: 0x0067F5C0
-void CCArea::SetFocusObject(void *object)
+void CCArea::SetFocusObject(IRoomLayout *object)
 {
     if (scene != 0)
     {
@@ -3279,11 +3278,11 @@ void CCArea::RegisterMessageHandlers()
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
 {
-    void *pvVar1 = FindEventListener(event_id);
+    char *pvVar1 = FindEventListener(event_id);
     if (pvVar1 != 0)
     {
         event_id = listener_id;
-        ((ECBase::ECDynArray<int> *)((char *)pvVar1 + 4))->RemoveValue(event_id);
+        ((ECBase::ECDynArray<int> *)(pvVar1 + 4))->RemoveValue(event_id);
     }
 }
 
@@ -3467,14 +3466,14 @@ ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
 }
 
 // FUNCTION: 0x00682020
-void CCArea::UpdateTriggersAtListener(void *position)
+void CCArea::UpdateTriggersAtListener(float *position)
 {
     soundsRegionsAtListener.Clear(false);
     unsigned int n = volumeTriggerIds.InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
         CCTrigger *t = g_clientExoApp->GetTriggerById(*InlineGetOrDefault(volumeTriggerIds, i));
-        if (t && t->ContainsPoint(static_cast<const float *>(position)))
+        if (t && t->ContainsPoint(position))
             soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
     }
     static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->Clear(false);
@@ -3492,7 +3491,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
         else
         {
             CCTrigger *t = g_clientExoApp->GetTriggerById(*InlineGetOrDefault(reverbTriggerIds, i));
-            if (t && t->ContainsPoint(static_cast<const float *>(position)))
+            if (t && t->ContainsPoint(position))
             {
                 unsigned int *p = InlineGetOrDefault(reverbTriggerIds, i);
                 reverbTriggersNow->push_back(*p);
@@ -5231,7 +5230,7 @@ template __declspec(noinline) float &PresetWeights::Map::operator[](const ECBase
 
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
-std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(int unused, Math::Sphere *sphere)
+std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask * unused, Math::Sphere *sphere)
 {
     queryResult.Clear(false);
     if (creatureTree != 0)
@@ -5242,7 +5241,7 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(int unused, Math::Sph
         queryBranchesCulled = 0;
         float r = sphere->radius;
         float r2 = r * r;
-        SpatialQueryNode(static_cast<IKDNode *>(creatureTree), &queryResult, reinterpret_cast<RoomMask *>(unused),
+        SpatialQueryNode(creatureTree, &queryResult, unused,
                          &sphere->center, r2);
     }
     return &queryResult;
@@ -5354,12 +5353,12 @@ __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m
 }
 
 // FUNCTION: 0x00687830
-void *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::Vector4f *position)
+CCObject *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::Vector4f *position)
 {
     unsigned int i = 0;
     const Math::Vector4f *pos = position;
     ECBase::ECString name;
-    void *result = 0;
+    CCObject *result = 0;
     templateRef->ToString(&name);
     ECBase::ECDynArray<unsigned int> *vec = *creaturePools.FindOrDefault(name);
     if (vec != 0)
@@ -5458,14 +5457,14 @@ static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF 
 }
 
 // FUNCTION: 0x00687AC0
-int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
+int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
     unsigned int id;
     char list[20];
     Gff4::BlockRef genericList(0, 0, 0);
     Gff4::BlockRef structList(0, 0, 0);
     Gff4::BlockRef empty(0, 0, 0);
-    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStructPtr);
+    Gff4::BlockRef *save = saveStructPtr;
     if (save->block)
     {
         Gff4::BlockRef current;
@@ -5503,8 +5502,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
                     record = *static_cast<Gff4::BlockRef *>(structList.GetStructListElement(&element, index));
                 }
                 current = record;
-                CCTrigger *trigger = static_cast<CCTrigger *>(
-                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type)));
+                CCTrigger *trigger = CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type));
                 if (trigger)
                     LoadTrigger(this, trigger, 0, 0, &record, id);
                 ++index;
@@ -5514,7 +5512,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
     else
     {
         unsigned int handle;
-        if (GetList(list, static_cast<unsigned int *>(areStruct), "TriggerList"))
+        if (GetList(list, areStruct, "TriggerList"))
         {
             for (unsigned int index = 0; index < GetListCount(list); ++index)
             {
@@ -5522,7 +5520,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
                 {
                     int success;
                     int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
-                    CCTrigger *trigger = static_cast<CCTrigger *>(CCTrigger::Create(type));
+                    CCTrigger *trigger = CCTrigger::Create(type);
                     if (trigger)
                         LoadTrigger(this, trigger, static_cast<CResGFF *>(this), &handle, &empty, id);
                 }
@@ -5989,7 +5987,7 @@ inline EffectList *CCArea::GetEffectList()
 }
 
 // FUNCTION: 0x00689AA0
-inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
+inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4)
 {
     return -1;
 }
@@ -6412,7 +6410,7 @@ int CCArea::Load()
     else
     {
         const Math::Vector4f &lo = SceneLayout(scene)->v50;
-        IAreaLayout *layout = static_cast<IAreaLayout *>(scene->layout);
+        IAreaLayout *layout = scene->layout;
         float bottom = lo.y;
         minimapBottom.Set(bottom);
         float left = lo.x;

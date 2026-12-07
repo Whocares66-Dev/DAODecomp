@@ -84,7 +84,7 @@ class CCItem : public CCObject, public CItem
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    Gff4::RootedFile *file); // 0x007570F0
     static CCItem *CreateFromTemplate(const ResRef *resref,
-                                      void *tagStruct); // 0x00757EB0
+                                      ECBase::ECString *tagStruct); // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
@@ -142,7 +142,7 @@ class CCItem : public CCObject, public CItem
     void RemovePropertyEffects(CCObject *creature, unsigned index); // 0x00757CF0
     void BuildOnHitEvents(std::vector<CScriptEvent *> *events, unsigned int *a,
                           unsigned int b);                 // 0x00757FC0
-    void QueueOnHitEvents(unsigned int a, unsigned int b); // 0x00758180
+    void QueueOnHitEvents(unsigned int * a, unsigned int b); // 0x00758180
     int CopyFrom(CCItem *src, int flag);                   // 0x007589D0
     void ApplyPropertyVfx(void *item, int index, unsigned int propertyId,
                           int power);                                // 0x00758FD0

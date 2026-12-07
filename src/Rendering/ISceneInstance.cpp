@@ -140,7 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
+char *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -562,9 +562,9 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 }
 
 // FUNCTION: 0x00537F70
-void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
+void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
 {
-    focusObject = (IRoomLayout *)object;
+    focusObject = object;
 }
 
 // FUNCTION: 0x00537F80
@@ -821,9 +821,9 @@ void Graphics::ISceneInstance::UpdatePhysics()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
 {
-    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
+    Math::CollisionOutputParameter *s = src;
     volatileWrittenFields = s->volatileWrittenFields;
     pointX = s->pointX;
     pointY = s->pointY;
@@ -996,13 +996,13 @@ static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
 {
-    void *owner = layout;
+    EC::ChunkManager *owner = layout;
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+            ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
@@ -1019,7 +1019,7 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1102,7 +1102,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->dirty = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+            ->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
@@ -1186,8 +1186,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    void *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? (char *)object + 4 : 0;
+    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
+    void *renderable = object ? object + 4 : 0;
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 

@@ -9,6 +9,7 @@
 #include <fmod.hpp>
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContent.h"
+namespace FMOD { class Event; }
 
 // File-scope math constant in .rdata (0x00AFF07C) preceding CContentRenderer::vftable.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -150,7 +151,7 @@ int EclipsePrivate::CContent::GetParameterIndex(void *)
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
-int EclipsePrivate::CContent::GetEvent()
+FMOD::Event * EclipsePrivate::CContent::GetEvent()
 {
     return 0;
 }
@@ -241,7 +242,7 @@ void EclipsePrivate::CContent::SetSoundDefIndex(int, ECBase::ECString const &)
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::GetGroupName(void *)
+bool EclipsePrivate::CContent::GetGroupName(ECBase::ECString *)
 {
     return 0;
 }

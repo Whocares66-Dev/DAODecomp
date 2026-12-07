@@ -192,7 +192,7 @@ struct DDSFileHeader;
 
 Graphics::TextureInternal *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
 
-Graphics::Texture2D *CreateTextureFromTGA(void *header, Graphics::GraphicsDriver *driver);
+Graphics::Texture2D *CreateTextureFromTGA(unsigned short *header, Graphics::GraphicsDriver *driver);
 
 } // namespace TexManager
 

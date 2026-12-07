@@ -68,7 +68,7 @@ namespace Gff4
 {
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 
-void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count);
+void __cdecl SwapPrimitiveArray(unsigned int type, unsigned long long *data, int count);
 
 void __cdecl SwapStructEndian(ImageView image, TypeWord type, unsigned int offset, std::vector<bool> &visited);
 
@@ -109,7 +109,7 @@ Gff4::FlatRef *Gff4::FlatFile::GetRootRef(FlatRef *out)
 namespace Gff4
 {
 // FUNCTION: 0x00A2A430
-void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
+void __cdecl SwapPrimitiveArray(unsigned int type, unsigned long long *data, int count)
 {
     switch (type)
     {
@@ -255,11 +255,11 @@ void Gff4::FlatRef::SetOffsetField(void *field, unsigned int value)
 
 // From src/Resources/0x00A2AA80_Gff4_FlatRef_SetGenericRef.cpp
 // FUNCTION: 0x00A2AA80
-void Gff4::FlatRef::SetGenericRef(void *field, TypeWord a, unsigned int b)
+void Gff4::FlatRef::SetGenericRef(unsigned int *field, TypeWord a, unsigned int b)
 {
     if (field != 0)
     {
-        unsigned int flags = ((unsigned int *)field)[1];
+        unsigned int flags = field[1];
         unsigned char hi = (unsigned char)(flags >> 29);
         if ((hi & 1) != 0)
         {

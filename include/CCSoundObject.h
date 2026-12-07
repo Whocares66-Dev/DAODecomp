@@ -46,9 +46,9 @@ class CCSoundObject : public CCObject
     void Play();                                            // 0x007C20F0
     void SetAddToAreaFlag(bool flag);                       // 0x007C2060
     void SetActive(bool active);                            // 0x007C2190
-    int LoadFromAreaStruct(void *gff, void *gffStruct);     // 0x007C2880
-    int LoadFromSaveStruct(void *saveStruct);               // 0x007C2BE0
-    void AddToArea(void *area);                             // 0x007C3110
+    int LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct);     // 0x007C2880
+    int LoadFromSaveStruct(Gff4::BlockRef *saveStruct);               // 0x007C2BE0
+    void AddToArea(CCArea *area);                             // 0x007C3110
     static unsigned int __cdecl SaveTemplate(void *schema); // 0x007C3170
 
     SoundEventInstance *eventInstance; // +0x440

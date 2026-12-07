@@ -11,6 +11,7 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+class IRoomLayout;
 
 namespace Math
 {
@@ -382,7 +383,7 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 }
 
 // FUNCTION: 0x0053D150
-void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
+void GraphicsStructures::ObjectNodeLight::SetRoom(IRoomLayout *roomArg)
 {
     CRoom *r = (CRoom *)roomArg;
     int id = -1;

@@ -38,7 +38,7 @@ namespace Physics
 {
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 NxMat34 ToNxMat34(const float *m);
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+void *__cdecl FromNxMat34(void *outMatrix, float *nxMat34);
 NxVec3 __cdecl ToNxVec3(const float *src);
 int __cdecl ToNxEnum(int *mode);
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);

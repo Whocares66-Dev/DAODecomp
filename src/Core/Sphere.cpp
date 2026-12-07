@@ -68,9 +68,9 @@ void dao_emit_Sphere_ctor(Math::Sphere *p)
 
 // From src/Core/0x004D4F80_Math_Sphere_SetCenterRadius.cpp
 // FUNCTION: 0x004D4F80
-void Math::Sphere::SetCenterRadius(const void *centerRadius)
+void Math::Sphere::SetCenterRadius(const float *centerRadius)
 {
-    const float *p = (const float *)centerRadius;
+    const float *p = centerRadius;
     centerX = p[0];
     centerY = p[1];
     centerZ = p[2];

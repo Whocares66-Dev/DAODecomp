@@ -10,6 +10,7 @@
 #include "DirtySDK/Crypt.h"
 #include <string.h>
 #include <stdlib.h>
+struct sockaddr;
 
 namespace DirtySDK
 {
@@ -945,11 +946,11 @@ void ProtoSSLDestroy(ProtoSSLRef *ref)
 }
 
 // FUNCTION: 0x0044DC00
-ProtoSSLRef *ProtoSSLAccept(ProtoSSLRef *listener, int secure, void *address, int *length)
+ProtoSSLRef *ProtoSSLAccept(ProtoSSLRef *listener, int secure, sockaddr *address, int *length)
 {
     if (secure)
         return 0;
-    SocketRec *socket = SocketAccept(listener->sock, (sockaddr *)address, length);
+    SocketRec *socket = SocketAccept(listener->sock, address, length);
     if (!socket)
         return 0;
     ProtoSSLRef *result = (ProtoSSLRef *)ProtoSSLCreate();

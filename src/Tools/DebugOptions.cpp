@@ -109,7 +109,7 @@ void DebugOptions::LoadFromDragonAgeIni()
         if (ini.ReadIniString(value, g_ClientOptions->str550 + L"DragonAge.ini", s_iniSectionName,
                               *static_cast<const ECBase::ECString *>(it.GetName())))
         {
-            static_cast<SmartData::IAttribute *>(it.GetValue())->SetFromText(&value);
+            it.GetValue()->SetFromText(&value);
         }
     }
     for (SmartData::MemberIterator it2(static_cast<SmartData::IAttribute *>(&obj2A0)); it2.IsValid(); it2.MoveNext())
@@ -117,7 +117,7 @@ void DebugOptions::LoadFromDragonAgeIni()
         if (ini.ReadIniString(value, g_ClientOptions->str550 + L"DragonAge.ini", s_iniSectionName,
                               *static_cast<const ECBase::ECString *>(it2.GetName())))
         {
-            static_cast<SmartData::IAttribute *>(it2.GetValue())->SetFromText(&value);
+            it2.GetValue()->SetFromText(&value);
         }
     }
 }

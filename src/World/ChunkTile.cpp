@@ -496,10 +496,10 @@ void Math::SineFade::Advance(float dt)
 
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
-void *EC::ModelPlacement::CreateObject(void *placement)
+Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 {
     ModelPlacement *self = (ModelPlacement *)placement;
-    void *result = 0;
+    Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -511,7 +511,7 @@ void *EC::ModelPlacement::CreateObject(void *placement)
 namespace EC
 {
 // FUNCTION: 0x005CC600
-void __cdecl ChunkTile::ReplaceModelResource(void *model, void *detailRecord)
+void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, void *detailRecord)
 {
     ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
     if (rec->objectParams.name.size() != 0)
@@ -757,7 +757,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
     previousDetail = currentDetail;
     currentDetail = d;
     int old = previousDetail;
-    void *oldModel = detail[old];
+    Graphics::IBaseObject *oldModel = detail[old];
     (void)0;
     if (((int *)&records[d].objectParams)[5] == 0)
     {
@@ -783,7 +783,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
+            PlaceModel(oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
@@ -798,8 +798,8 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         ownerChunk->AddDetailRef(currentDetail);
         if (block == 1)
         {
-            void *m = ModelPlacement::CreateObject(&records[d]);
-            PlaceModel((Graphics::IBaseObject *)m, layout, 0);
+            Graphics::IBaseObject *m = ModelPlacement::CreateObject(&records[d]);
+            PlaceModel(m, layout, 0);
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
@@ -1405,8 +1405,8 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
                 ReadScatterObject(&item, &placement);
             }
 
-            void *created = EC::ModelPlacement::CreateObject(&placement);
-            Graphics::IBaseObject *sceneObject = static_cast<Graphics::IBaseObject *>(created);
+            Graphics::IBaseObject *created = EC::ModelPlacement::CreateObject(&placement);
+            Graphics::IBaseObject *sceneObject = created;
             if (created != 0)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
@@ -1700,7 +1700,7 @@ EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString
     }
 }
 
-void EC::CExteriorChunk::Load(int, void *, bool)
+void EC::CExteriorChunk::Load(int, IAreaLayout *, bool)
 {
 }
 
@@ -1719,7 +1719,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 
 // Folded with Stub::ReturnTrue_8 at 0x00821560.
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const ResRef &, void *)
+bool EC::CExteriorChunk::LoadRml(const ResRef &, EC::ChunkManager *)
 {
     return true;
 }

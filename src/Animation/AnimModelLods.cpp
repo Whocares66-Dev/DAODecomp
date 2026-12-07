@@ -560,7 +560,7 @@ bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames,
             }
             else
             {
-                pendingModel = (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromNames(r, &name, b, c, d);
+                pendingModel = g_graphics->CreateModelNodeFromNames(r, &name, b, c, d);
                 AnimBase *o = owner;
                 result = ActivatePendingModel(0, o->ownerLodLevel);
             }
@@ -582,7 +582,7 @@ bool AnimModelLods::LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, i
 {
     ReleaseCurrentLod();
     pendingModel =
-        (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
+        g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
 }
@@ -633,8 +633,7 @@ void AnimModelLods::ReloadModel(bool band)
             if (names->size() > 1)
             {
                 if (lodHashes[level] != lodHashes[ownerLodLevel])
-                    pendingModel = static_cast<Graphics::IBaseObject *>(
-                        g_graphics->CreateModelNodeFromNames(names, role, id, kind, columns));
+                    pendingModel = g_graphics->CreateModelNodeFromNames(names, role, id, kind, columns);
                 else
                 {
                     ownerLodLevel = level;
@@ -752,7 +751,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
             if (names->size() > 1)
             {
                 model =
-                    static_cast<Graphics::IBaseObject *>(g_graphics->CreateModelNodeFromNames(names, name, b, c, d));
+                    g_graphics->CreateModelNodeFromNames(names, name, b, c, d);
             }
             else if (names->size() > 0)
             {

@@ -8,7 +8,7 @@ namespace Face
 {
 class FxArchive;
 class FxString;
-void *__cdecl FxAlloc(unsigned int);
+char *__cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void *, unsigned int);
 template <class T> __forceinline void FxSwap(T &a, T &b)
 {
@@ -97,7 +97,7 @@ template <> __forceinline FxArrayBase<char>::FxArrayBase(const FxArrayBase *sour
         requested = other.length + 1;
         static_cast<volatile unsigned &>(allocationSize) = requested;
     }
-    char *buffer = !requested ? 0 : static_cast<char *>(FxAlloc(allocationSize));
+    char *buffer = !requested ? 0 : FxAlloc(allocationSize);
     unsigned bufferSize = allocationSize;
     data = buffer;
     size = bufferSize;
@@ -121,7 +121,7 @@ class FxString
     {
         if (!buf.data)
         {
-            char *buffer = static_cast<char *>(FxAlloc(16));
+            char *buffer = FxAlloc(16);
             char *oldBuffer = buf.data;
             buf.data = buffer;
             unsigned oldCapacity = buf.size;

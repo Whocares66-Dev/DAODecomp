@@ -502,7 +502,7 @@ int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int
 }
 
 // FUNCTION: 0x00A33420
-int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, unsigned int flags)
+int CNetLayer::QueueOutgoingMessage(int target, unsigned char *data, unsigned int size, unsigned int flags)
 {
     unsigned int i = 0;
     unsigned int *puVar6 = (unsigned int *)&windows[0].connectionId;
@@ -599,7 +599,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
                 }
                 if (chunk > 0)
                 {
-                    memcpy(frame + len, (unsigned char *)data + (size - remaining), chunk);
+                    memcpy(frame + len, data + (size - remaining), chunk);
                 }
                 len += chunk;
                 remaining -= chunk;
@@ -1507,7 +1507,7 @@ static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
 }
 
 // FUNCTION: 0x00A349D0
-int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int length, unsigned int flags)
+int CNetLayer::QueueFragmentedMessage(int target, unsigned char *data, unsigned int length, unsigned int flags)
 {
     unsigned int fragments = 1;
     unsigned int countLength = length;

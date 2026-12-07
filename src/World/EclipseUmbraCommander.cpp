@@ -447,7 +447,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         return;
     case 0x90: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = getInstance()->getUserPointer();
         if (!g_umbraSkippedForMultiGpu || g_depthPassColorWrite)
         {
             if (p->node)
@@ -544,7 +544,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0x30: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = getInstance()->getUserPointer();
         if (p->node)
         {
             if (p->node->flags & 0x400)

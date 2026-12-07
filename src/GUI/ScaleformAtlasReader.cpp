@@ -18,10 +18,10 @@ typedef stdext::hash_map<ECBase::ECString, Range5> AtlasRecordMap;
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
-ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, void *atlasTable, ECBase::ECDynArray<ECBase::ECString> *textureNames)
+ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, ScaleformAtlasMap *atlasTable, ECBase::ECDynArray<ECBase::ECString> *textureNames)
     : XMLParser2::SimpleXMLBuilder(xmlName, true, (void *)0)
 {
-    this->atlasTable = static_cast<ScaleformAtlasMap *>(atlasTable);
+    this->atlasTable = atlasTable;
     this->textureNames = textureNames;
 }
 

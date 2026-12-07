@@ -517,11 +517,11 @@ void CRoom::Update(float seconds, void *layout)
 }
 
 // FUNCTION: 0x005D2F00
-void CRoom::Load(int index, void *layout, bool background)
+void CRoom::Load(int index, IAreaLayout *layout, bool background)
 {
     if (loadState != 0)
     {
-        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", ((IAreaLayout *)layout)->layoutName.c_str(), roomId);
+        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", layout->layoutName.c_str(), roomId);
         ECResMan::ResMan *mgr = ECResMan::Manager();
         bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
         if (background)
@@ -785,9 +785,9 @@ template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(
 
 namespace Gff4
 {
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
+    const float *src = reinterpret_cast<const float *>(base + offset);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -825,9 +825,9 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
 }
 
 // FUNCTION: 0x005D3750
-bool CRoom::LoadRml(const ResRef &filename, void *owner)
+bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {
-    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
+    EC::ChunkManager *chunks = owner;
     if (rmlLoaded)
         return true;
     if (!filename.IsNotEmpty())

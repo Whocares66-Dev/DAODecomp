@@ -26,7 +26,7 @@ class ReadRequestTask : public Multithreading::Task
     void InitWithPath(const ECBase::ECString &path, int a1, int a2, Multithreading::Task * a3, unsigned int a4,
                       unsigned int a5);                          // 0x004E9C20
     static void *CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c); // 0x004EA310
-    static void *__cdecl CreateForPath(ECBase::ECString *path, int a, int b,
+    static Multithreading::Task *__cdecl CreateForPath(ECBase::ECString *path, int a, int b,
                                        Multithreading::Task * c); // 0x004EA350
     static TaskPool s_taskPool;
 

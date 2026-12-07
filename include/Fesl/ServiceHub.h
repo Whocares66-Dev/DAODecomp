@@ -1,4 +1,6 @@
 #pragma once
+namespace Fesl { struct DomainPartition; }
+namespace Fesl { class TxnService; }
 
 class ServiceHubImpl;
 
@@ -20,7 +22,7 @@ class ServiceHub
     virtual void *GetService0() = 0;
     virtual void *GetService8() = 0;
     virtual void *GetService5() = 0;
-    virtual void *GetService10() = 0;
+    virtual Fesl::TxnService *GetService10() = 0;
     virtual void *GetService11() = 0;
     virtual void *GetService4() = 0;
     virtual void *GetService16() = 0;
@@ -37,7 +39,7 @@ class ServiceHub
     virtual void *GetManager5() = 0;
     virtual void *GetManager8() = 0;
     virtual void *GetManager2() = 0;
-    virtual unsigned int vf54() = 0;
+    virtual Fesl::DomainPartition * vf54() = 0;
     virtual TitleParametersImpl *GetTitleParameters() = 0;
     virtual void RemoveRegistrations(int value) = 0; // slot 23 (::ServiceHubImpl: 0x00430B70)
 };

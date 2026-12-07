@@ -8,6 +8,7 @@
 #include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringNotifier.h"
 #include "MessageRegistry.h"
+namespace ECBase { class ECString; }
 
 namespace SmartData
 {
@@ -74,8 +75,8 @@ SmartData::TokenStringNotifier::~TokenStringNotifier()
 // FUNCTION: 0x005C79A0 ECBase::ECDynArray<SmartData::TokenPath>::ECDynArray<SmartData::TokenPath>
 
 // FUNCTION: 0x005C7A20
-SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
-    : Messages::Observer(), text(*static_cast<const ECBase::ECString *>(path))
+SmartData::TokenStringObserver::TokenStringObserver(ECBase::ECString *path, float delayTime)
+    : Messages::Observer(), text(*path)
 {
     delay = delayTime;
     elapsed = 0.0f;
@@ -126,7 +127,7 @@ void SmartData::TokenStringObserver::Resolve(Messages::Observable *skipOwner)
 }
 
 // FUNCTION: 0x005C7CB0
-SmartData::TokenStringNotifier::TokenStringNotifier(void *path, void *message, void *receiver)
+SmartData::TokenStringNotifier::TokenStringNotifier(ECBase::ECString *path, void *message, void *receiver)
     : TokenStringObserver(path, 0.0f)
 {
     notificationMessage = static_cast<Messages::Message *>(message);

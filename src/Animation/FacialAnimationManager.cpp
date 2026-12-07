@@ -300,9 +300,9 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
 {
     if (buf.data == 0)
     {
-        void *p = OC3Ent::Face::FxAlloc(0x10);
+        char *p = OC3Ent::Face::FxAlloc(0x10);
         void *old = buf.data;
-        buf.data = (char *)p;
+        buf.data = p;
         unsigned int oldSize = buf.size;
         buf.size = 0x10;
         *(volatile int *)&buf.length = 0;

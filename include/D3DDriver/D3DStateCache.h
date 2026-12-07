@@ -105,7 +105,7 @@ class D3DStateCache
     ~D3DStateCache();
     void SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *caps);
     void SetVertexShaderConstantB(unsigned int start_register, const void *data, unsigned int count, int unused);
-    void SetVertexShaderConstantF(unsigned int start_register, const void *data, unsigned int count, int unused);
+    void SetVertexShaderConstantF(unsigned int start_register, const float *data, unsigned int count, int unused);
     void SetVertexShaderConstantI(unsigned int start_register, const void *data, unsigned int count, int unused);
     void SetPixelShaderConstantF(unsigned int start_register, const void *data, unsigned int count, int unused);
     void SetPixelShaderConstantI(unsigned int start_register, const void *data, unsigned int count, int unused);
