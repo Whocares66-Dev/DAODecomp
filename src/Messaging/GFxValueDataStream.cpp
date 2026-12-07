@@ -159,7 +159,7 @@ void Messages::GFxValueDataStream::ReadLine(ECBase::ECString *out)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Messages::GFxValueDataStream::ReadInt4(void *)
+void Messages::GFxValueDataStream::ReadInt4(int *)
 {
 }
 

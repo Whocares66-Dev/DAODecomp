@@ -53,9 +53,9 @@ void InputStringDataStream::ReadInt2(void *out)
 
 // From src/Messaging/0x004EA470_Messages_InputStringDataStream_ReadInt4.cpp
 // FUNCTION: 0x004EA470
-void InputStringDataStream::ReadInt4(void *out)
+void InputStringDataStream::ReadInt4(int *out)
 {
-    StreamReadInt4(&InputStringDataStream_data, static_cast<int *>(out));
+    StreamReadInt4(&InputStringDataStream_data, out);
 }
 
 // From src/Messaging/0x004EA490_Messages_InputStringDataStream_ReadFloat4.cpp
