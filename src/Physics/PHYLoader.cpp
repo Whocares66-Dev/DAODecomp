@@ -182,11 +182,12 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
 
 // From src/Resources/0x00589D70_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x00589D70
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, void *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
 {
     Gff4::TemplateView buf;
-    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
-    return out;
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    return result;
 }
 
 static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)

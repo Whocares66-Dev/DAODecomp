@@ -609,8 +609,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 }
 
 // FUNCTION: 0x0058CE20
-Math::Vector4f *Gff4::StructReader::ReadVector4(Math::Vector4f *out, Field *field,
-                                                const Math::Vector4f *defaultValue)
+void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
 {
     Gff4::ImageView local;
     if (field != 0)
@@ -657,8 +656,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 }
 
 // FUNCTION: 0x0058D060
-Math::Vector4f *Gff4::StructReader::ReadVector4ById(Math::Vector4f *out, unsigned int fieldId,
-                                                    const Math::Vector4f *defaultValue)
+void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -717,8 +715,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     vec.f[2] = 0.0f;
     vec.f[3] = 0.0f;
     // vec's storage doubles as the zero default (a Vector4f cannot be a union member).
-    Math::Vector4f *p = self->ReadVector4ById((Math::Vector4f *)&buf, 0x179b,
-                                              (const Math::Vector4f *)&vec);
+    Math::Vector4f *p = static_cast<Math::Vector4f *>(self->ReadVector4ById(&buf, 0x179b,
+                                              &vec));
     memcpy((void *)&element->color, p, sizeof(*p));
     return true;
 }
@@ -1579,7 +1577,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         Gff4::TemplateView ref;
         unsigned *v = (unsigned *)reader->ReadVector4ById(
             (Math::Vector4f *)&ref, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier,
-            (const Math::Vector4f *)&one);
+            &one);
         ((unsigned *)&node->splat.colourMultiplier.x)[0] = v[0];
         _ReadWriteBarrier();
         ((unsigned *)&node->splat.colourMultiplier.x)[1] = v[1];
@@ -2640,7 +2638,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         def4.z = 1.0f;
         def4.w = 1.0f;
         Math::Float4 out4;
-        const void *color = structReader->ReadVector4ById((Math::Vector4f *)&out4, 0x1887, &def4);
+        const void *color = structReader->ReadVector4ById(&out4, 0x1887, &def4);
         memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
     }
 
@@ -2928,9 +2926,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         def.z = 0.0f;
         def.w = 0.0f;
         Math::Float4 out;
-        const void *color = reader->ReadVector4ById((Math::Vector4f *)&out,
+        const void *color = reader->ReadVector4ById(&out,
                                                     Gff4::FieldId::MMHNodeAmbientLightColor,
-                                                    (const Math::Vector4f *)&def);
+                                                    &def);
         memcpy(&node->color, color, sizeof(out));
     }
     {
@@ -3049,8 +3047,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         def.w = 0.0f;
         Math::Float4 out;
         memcpy(&node->color.x,
-               reader->ReadVector4ById((Math::Vector4f *)&out, Gff4::FieldId::MMHNodePointLightColor,
-                                       (const Math::Vector4f *)&def),
+               reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor,
+                                       &def),
                sizeof(Math::Float4));
     }
     {
@@ -3250,9 +3248,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         fallback.z = 1.0f;
         fallback.w = 1.0f;
         Math::Float4 value;
-        const void *color = reader->ReadVector4ById((Math::Vector4f *)&value,
+        const void *color = reader->ReadVector4ById(&value,
                                                     Gff4::FieldId::MMHMeshMaterialColor,
-                                                    (const Math::Vector4f *)&fallback);
+                                                    &fallback);
         memcpy(&node->vfxColor, color, sizeof(value));
     }
 

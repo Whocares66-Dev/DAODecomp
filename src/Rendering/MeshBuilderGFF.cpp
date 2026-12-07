@@ -108,11 +108,12 @@ extern __declspec(selectany) Gff4::StructReader::ListPointer *(Gff4::StructReade
 
 // From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x0057E790
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
 {
     Gff4::TemplateView buf;
-    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
-    return out;
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    return result;
 }
 
 // Unannotated COMDAT body (owned by src/Resources/StructReaderDword.cpp at 0x004E4300)

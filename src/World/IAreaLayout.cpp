@@ -735,9 +735,9 @@ bool IAreaLayout::Load(void *name, int arg2)
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
     {
-        Math::Vector4f out;
-        memcpy(&sunlightColor, reader.ReadVector4ById(&out, 0xc50, &Math::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)),
-               sizeof(sunlightColor));
+        float out[4];
+        sunlightColor = *static_cast<Math::PointUA4f *>(
+            reader.ReadVector4ById(out, 0xc50, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
     }
     {
         Math::Vector4f direction;
@@ -747,10 +747,9 @@ bool IAreaLayout::Load(void *name, int arg2)
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
     {
-        Math::Vector4f out;
-        memcpy(&sunlightCharacterColor,
-               reader.ReadVector4ById(&out, 0xc4d, &Math::Vector4f(0.0f, 0.0f, 0.0f, 0.0f)),
-               sizeof(sunlightCharacterColor));
+        float out[4];
+        sunlightCharacterColor = *static_cast<Math::PointUA4f *>(
+            reader.ReadVector4ById(out, 0xc4d, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
     }
     else
         sunlightCharacterColor = sunlightColor;
