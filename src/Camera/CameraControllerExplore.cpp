@@ -1,5 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "MapWithDescriptor.h"
 #include "CameraRig.h"
 #include "Input.h"
@@ -10,8 +11,6 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// Follows Math::EPSILON (0x00B1D930) in non-COMDAT .rdata. External linkage keeps the constant as in DAOrigins.exe.
-extern const float kCameraExplorePi = 3.1415927f; // 0x00B1D934
 
 extern const float g_cameraFarClipDistance;
 

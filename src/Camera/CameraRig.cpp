@@ -4,6 +4,7 @@
 #include "PCH/GamePCH.h"
 #include "CameraRig.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
 #include "CameraRigShake.h"
@@ -49,7 +50,6 @@ extern const float DAT_00AE2E00;
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
-extern const float kCameraRigPi = 3.1415927f; // 0x00B10800
 extern const float kCameraRigZero = 0.0f;     // 0x00B10804
 
 static __forceinline float ZeroRawPos(float *raw)
