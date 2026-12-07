@@ -3693,9 +3693,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         }
         else
         {
-            char *entry = (char *)area->FindNearestNamedEntry(&tag, &creature->position.x);
-            if (*(int *)(entry + 0x48) == 0)
-                return false;
+            char *entry = (char *)area->FindNearestNamedEntry(&tag, &creature->parea->FindNearestNamedEntry((void *)&tag, &creature->position.x) return false;
 
             placement.pos.CopyXYZ(entry);
             __m128 entryPosition = *(__m128 *)&placement.pos;

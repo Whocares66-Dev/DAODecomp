@@ -2492,8 +2492,7 @@ inline CCArea::StageEntry *StageEntryAt(ECBase::ECDynArray<CCArea::StageEntry> &
 // FUNCTION: 0x0067CDD0
 void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 {
-    float bestDist = FLT_MAX;
-    int bestIdx = -1;
+    float bestDist = FLT_MAX;char *nt bestIdx = -1;
     unsigned i = 0;
     ECBase::ECString *nm = name;
     float *pos = position;
