@@ -16,7 +16,7 @@ class SplatObjectVertexPool;
 class SplatObject
 {
   public:
-    SplatObject(const ECBase::ECString *, unsigned int, unsigned int, unsigned int, int *);
+    SplatObject(const ECBase::ECString *, unsigned int, unsigned int, unsigned int, void *);
     Graphics::MaterialObjectInstance *materialInstance;
     Graphics::Batch *drawBatch;
     SplatObjectVertexPool *vertexPool;

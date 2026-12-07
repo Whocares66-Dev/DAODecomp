@@ -499,7 +499,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                                        (float)((int)((ParticleRandomSeedMesh >> 16) & 0x7fff) * 3.0518509447574615e-05))
                                    .simd,
                                previousWorldPosition.v);
-                SpawnParticle(&emitPosition, &spawnDirection, &context, false);
+                SpawnParticle(&emitPosition.x, &spawnDirection.x, &context, false);
             }
         }
     }
@@ -656,11 +656,11 @@ template <> void ObjectNodeEmitterMesh<MeshParticle>::UpdateBonePalette()
 {
 }
 
-template <> void ObjectNodeEmitterMesh<MeshParticle>::RegisterPhysics(void *)
+template <> void ObjectNodeEmitterMesh<MeshParticle>::RegisterPhysics(Physics::IPhysicsScene *)
 {
 }
 
-template <> void ObjectNodeEmitterMesh<MeshParticle>::UnregisterPhysics(void *)
+template <> void ObjectNodeEmitterMesh<MeshParticle>::UnregisterPhysics(Physics::IPhysicsScene *)
 {
 }
 
