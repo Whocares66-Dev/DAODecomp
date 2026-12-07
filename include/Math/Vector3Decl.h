@@ -96,8 +96,8 @@ struct Vector3
     static float __cdecl AngleBetweenRadians(const void *a,
                                              const void *b);       // 0x004D4C20
     static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90
-    static float SignedAngleBetweenRadians(Vector3 *a, Vector3 *b);      // 0x004D4CC0
-    static float SignedAngleBetween(Vector3 *a, Vector3 *b);             // 0x004D4D10
+    static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
+    static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
     static bool NotEquals(const Vector3 *a, const Vector3 *b);     // 0x004D4EF0
     static float LengthSquared2D(float *vec);                      // 0x004EADB0
     static float *FromAngle(float *out,

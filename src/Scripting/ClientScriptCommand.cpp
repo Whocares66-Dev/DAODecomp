@@ -347,9 +347,9 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const ResRef *p)
+static __forceinline ResRef CopyResRef(const void *p)
 {
-    return *p;
+    return *static_cast<const ResRef *>(p);
 }
 
 bool IsLogSuppressed();
