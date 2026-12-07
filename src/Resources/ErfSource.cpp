@@ -137,7 +137,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
 }
 
 // FUNCTION: 0x004D0790
-bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
+bool ECResMan::ErfSource::Decrypt(unsigned char *bytes, unsigned int size)
 {
     if (cipher != 0)
     {
