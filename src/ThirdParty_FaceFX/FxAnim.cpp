@@ -270,7 +270,7 @@ template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArraySt
     }
 }
 
-static __forceinline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
+static inline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
 {
     archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
     (archive << bone.name).operator<<(bone.value);
@@ -375,7 +375,7 @@ FxAnim::FxAnim()
 
 // FUNCTION: 0x00A0D310 OC3Ent::Face::FxAnim::`scalar deleting destructor'
 
-template <> __forceinline FxArray<unsigned>::~FxArray()
+template <> inline FxArray<unsigned>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;

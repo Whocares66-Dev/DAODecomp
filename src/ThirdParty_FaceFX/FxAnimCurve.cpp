@@ -11,7 +11,7 @@ namespace Face
 
 FxArchive &FUN_00A1C620(FxArchive &arc, float *values);
 
-template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
+template <class T> static inline void SwapStorage(T *&left, T *&right)
 {
     T *saved = left;
     _WriteBarrier();

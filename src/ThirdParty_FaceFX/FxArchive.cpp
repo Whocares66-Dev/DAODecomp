@@ -26,7 +26,7 @@ FxString FUN_00A09FC0();
 
 FxArray<FxArchive *> *g_fxArchiveRegistry;
 
-static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
+static inline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
 {
     if (registry)
     {
@@ -47,7 +47,7 @@ void FUN_00A0FDB0(bool);
 
 FxClass *FUN_00A0DBC0(const FxName &name);
 
-static __forceinline const char *ArchiveNameCString(FxString &text)
+static inline const char *ArchiveNameCString(FxString &text)
 {
     if (!text.buf.data)
     {
@@ -71,7 +71,7 @@ FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
 
 FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
 
-static __forceinline bool ArchiveIsSaving(const FxArchive &archive)
+static inline bool ArchiveIsSaving(const FxArchive &archive)
 {
     return archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
 }
@@ -82,7 +82,7 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
 }
 
 
-template <> __forceinline FxArray<FxObject *>::~FxArray()
+template <> inline FxArray<FxObject *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -90,7 +90,7 @@ template <> __forceinline FxArray<FxObject *>::~FxArray()
     capacity = 0;
 }
 
-template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
+template <> inline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -103,12 +103,12 @@ template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxA
 // It uses them to prove that the local entry does not escape.
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
 
-static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
+static inline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
 {
     return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
 }
 
-template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
+template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
 {
     data = AllocateClassVersions(length);
     capacity = length;
@@ -116,7 +116,7 @@ template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsign
 }
 
 // Folds into FxArray<FxUnknown_00A09060::Entry>::~FxArray (0x00A09450, FxName's object).
-template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
+template <> inline FxArray<FxArchive::ClassVersion>::~FxArray()
 {
     FUN_00A1AB10(data, data + count);
     FxFree(data, capacity * sizeof(*data));
@@ -662,7 +662,7 @@ void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive
     new (destination) FxArchive::ClassVersion(*source);
 }
 
-static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
+static inline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
 {
     if (archive.version < 1700 && archive.IsLoading())
     {
@@ -1066,7 +1066,7 @@ FxArchive::ClassVersions::~ClassVersions()
     Clear();
 }
 
-__forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
+inline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
 {
 }
 

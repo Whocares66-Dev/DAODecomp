@@ -1202,13 +1202,13 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
     return result;
 }
 
-static __forceinline unsigned int GetAddr(sockaddr *a)
+static inline unsigned int GetAddr(sockaddr *a)
 {
     unsigned char *p = (unsigned char *)a + 4;
     return (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
 }
 
-static __forceinline void SetAddr(sockaddr *a, unsigned int v)
+static inline void SetAddr(sockaddr *a, unsigned int v)
 {
     unsigned char *p = (unsigned char *)a + 4;
     p[3] = (unsigned char)v;

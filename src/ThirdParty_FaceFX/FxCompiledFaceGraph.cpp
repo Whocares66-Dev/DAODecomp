@@ -19,7 +19,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+template <> inline FxArray<FxFaceGraphNode *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -39,7 +39,7 @@ template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBac
 
 extern FxClass *g_fxFaceGraphNodeClass;
 
-static __forceinline FxClass *GetNodeClass()
+static inline FxClass *GetNodeClass()
 {
     if (!g_fxFaceGraphNodeClass)
         g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
@@ -70,7 +70,7 @@ template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
 }
 
-template <> __forceinline FxArray<float>::~FxArray()
+template <> inline FxArray<float>::~FxArray()
 {
     FxFree(data, capacity * sizeof(float));
     data = 0;
@@ -157,7 +157,7 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
 // The compiled graph's operation identities (read by the node evaluation 0x00A19B60).
 extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 
-static __forceinline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
+static inline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
 {
     return bank->data[index];
 }
@@ -1057,7 +1057,7 @@ FxCompiledFaceGraph::FxCompiledFaceGraph()
 {
 }
 
-static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
+static inline FxString &NodeGetNameAsString(FxNamedObject *obj)
 {
     return obj->name.GetAsString();
 }

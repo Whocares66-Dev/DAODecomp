@@ -253,7 +253,7 @@ static void FUN_00A1CAA0(LockerFile *file, const char *xml, int idx)
 
 // Parses the LOCKER directory XML response and all LOCKER.FILE entries into
 // dir.
-static __forceinline int ReadLockerError(LockerApiRef *api, const char **ppXml)
+static inline int ReadLockerError(LockerApiRef *api, const char **ppXml)
 {
     const char *xml = XmlFind(api->xmlBuf, "LOCKER");
     if (xml == 0)
@@ -439,7 +439,7 @@ static int FUN_00A1D0B0(LockerApiRef *api)
 
 // Polls an nfo update response and refreshes the matching directory entry from
 // the returned LOCKER.FILE node.
-static __forceinline LockerFile *FindDirectoryFile(LockerApiRef *api, int id, int *pIndex)
+static inline LockerFile *FindDirectoryFile(LockerApiRef *api, int id, int *pIndex)
 {
     for (int i = 0; i < api->directory.numFiles; ++i)
     {

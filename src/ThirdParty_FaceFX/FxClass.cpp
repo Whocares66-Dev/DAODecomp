@@ -12,7 +12,7 @@ static inline void FxConstructClassArray(FxArray<FxClass *> *where)
     new (where) FxArray<FxClass *>(0u);
 }
 
-static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
+static inline void DestroyClassArray(FxArray<FxClass *> *array)
 {
     if (array)
     {
@@ -27,7 +27,7 @@ static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
 
 FxArray<FxClass *> *g_fxClassRegistry;
 
-static __forceinline bool SameClassName(FxName &a, const FxName &b)
+static inline bool SameClassName(FxName &a, const FxName &b)
 {
     if (a.entry)
         return *a.entry == *b.entry;

@@ -29,7 +29,7 @@ static FxObject *ReturnNullObject()
     return 0;
 }
 
-static __forceinline bool EqualNames(FxName &name, const FxName &other)
+static inline bool EqualNames(FxName &name, const FxName &other)
 {
     if (name.entry)
         return *name.entry == *other.entry;
