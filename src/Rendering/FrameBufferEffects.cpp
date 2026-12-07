@@ -89,6 +89,7 @@ float Renderer::g_effectDeltaTime;
 unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
 bool g_frameEffectsEnabled;
+static unsigned char s_keepOverrideQuad;
 void *Renderer::FrameBufferEffects::s_fullScreenQuad;
 Graphics::RenderTarget *g_mainRenderTarget;
 Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
@@ -444,8 +445,6 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {
     static void *s_overrideQuad;
-    static unsigned char s_keepOverrideQuad;
-
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
     if (filter != 0)

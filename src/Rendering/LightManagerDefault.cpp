@@ -838,13 +838,13 @@ template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafeP
     }
 }
 
-int Renderer::LightManagerDefault::pointLights;
-
-int Renderer::LightManagerDefault::pointLightsOther;
+int Renderer::LightManagerDefault::lightsOfType3;
 
 int Renderer::LightManagerDefault::lightsOfType2;
 
-int Renderer::LightManagerDefault::lightsOfType3;
+int Renderer::LightManagerDefault::pointLightsOther;
+
+int Renderer::LightManagerDefault::pointLights;
 
 template <> inline General::SafePointerList<Renderer::ObjectNodeLightReference>::SafePointerList() : list(0)
 {

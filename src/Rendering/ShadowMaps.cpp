@@ -44,8 +44,16 @@ static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
+#include "Math/Plane.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "WideStringStream.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/FBIRunSemantic.h"
+
+// FUNCTION: 0x00451CA0 Math::Plane::~Plane
+inline Math::Plane::~Plane()
+{
+}
 
 namespace Renderer
 {
@@ -60,8 +68,6 @@ void __fastcall RestoreTarget(Partition *);
 Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
 extern int g_graphicsDetailLevel;
-
-bool g_shadowPartitionActive;
 
 extern float g_shadowRangeOverrideSq;
 
@@ -119,12 +125,10 @@ Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 // texture matrices (the far one's last element holds the near slice's depth span) and the near partition's end plane.
 struct ShaderBuffer
 {
-    Math::Matrix4x4f nearTextureMatrix; // +0x00
-    Math::Matrix4x4f farTextureMatrix;  // +0x40
-    unsigned int nearEndPlane[4];       // +0x80: the plane's x, y, z words and its distance
+    float nearTextureMatrix[16];  // +0x00
+    float farTextureMatrix[16];   // +0x40
+    unsigned int nearEndPlane[4]; // +0x80: the plane's x, y, z words and its distance
 };
-
-ShaderBuffer s_shaderBuffer;
 
 unsigned int s_frameStamp;
 
@@ -146,9 +150,15 @@ unsigned int s_partitionMask;
 
 unsigned int s_flags;
 
+static float s_speedTreeLightSwitch;
+
+ShaderBuffer s_shaderBuffer;
+
 } // namespace ShadowMaps
 
 } // namespace Renderer
+
+bool g_shadowPartitionActive;
 
 namespace Math
 {
@@ -174,9 +184,6 @@ __declspec(align(16)) extern const float g_zeroMatrix4x4[16];
 
 // Take the address of the header's inline copy assignment to emit its COMDAT.
 typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
-
-// These legacy headers each declare their own vector facade.
-#include "Renderer/IUmbraRenderer.h"
 
 // not <new>'s placement operator (throw()): the original's construction is
 // under exception handling
@@ -235,8 +242,6 @@ typedef char StdOffset0_frameStamp[offsetof(StdLayoutClass0, frameStamp) == 0x10
 } // namespace
 
 extern void _invalid_parameter_noinfo();
-
-#include "Renderer/FBIRunSemantic.h"
 
 namespace ECMemory
 {
@@ -506,11 +511,6 @@ int Math::CollisionObject::vf08()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Math::CollisionObject::vf04(void *)
-{
-}
-
-// FUNCTION: 0x00451CA0 Math::Plane::~Plane
-inline Math::Plane::~Plane()
 {
 }
 
@@ -822,7 +822,7 @@ void StopPartition()
         Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
         s_shaderBuffer.nearEndPlane[3] = distance;
         memcpy((void *)&s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
-        s_shaderBuffer.farTextureMatrix.m33 = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
+        s_shaderBuffer.farTextureMatrix[15] = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
         g_shadowPartitionActive = false;
     }
 }
@@ -1209,7 +1209,6 @@ namespace ShadowMaps
 // FUNCTION: 0x00453900
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
 {
-    static float s_speedTreeLightSwitch;
     static __declspec(align(16)) volatile float s_speedTreeLightDirection[4] = {0.0f, 0.0f, -1.0f, 1.0f};
     static volatile float s_blurWidth = 0.35f;
     if (s_flags & 0x10)
