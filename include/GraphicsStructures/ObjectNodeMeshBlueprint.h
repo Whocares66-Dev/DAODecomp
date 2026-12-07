@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 class MemoryFootprintTally;
@@ -35,7 +36,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *a, int *b);               // 0x0057CD50
     virtual ObjectNode *Instantiate(char **cursor, void *aux, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *blueprint,
-                                    int *driver);    // 0x0057D010
+                                    Graphics::GraphicsDriver *driver);    // 0x0057D010
     virtual unsigned GetNodeSize();                  // 0x0057CEB0
     virtual void AttachToObject(void *a1, GraphicsStructures::ObjectNode *a2); // 0x0057CC30
     virtual void ApplyMorph(void *morphHandle, const void *weights,

@@ -136,7 +136,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
 
 // FUNCTION: 0x00571670
 bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, char **a, Object *b, ObjectBlueprint *c,
-                                                             int *d)
+                                                             Graphics::GraphicsDriver *d)
 {
     bool result = *GetAddress_0xC0() == *node->blueprint->GetAddress_0xC0();
     unsigned ni = 0;
