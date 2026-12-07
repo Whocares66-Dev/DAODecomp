@@ -208,10 +208,9 @@ ECBase::ECString Gff4::StructReader::ReadWString(void *field, const ECBase::ECSt
 {
     if (field != 0)
     {
-        unsigned int local[2];
-        int *p = (int *)GetQword_0x0(&local[0]);
-        int *q = (int *)*p;
-        char *base = (char *)q + ((ImageHeader *)q)->dataBase;
+        ImageView local;
+        ImageHeader *q = GetQword_0x0(&local)->data;
+        char *base = (char *)q + q->dataBase;
         int off = ((Field *)field)->offset + (int)dataPtr - (int)base;
         return Gff4::ReadWString(base, off);
     }
@@ -224,9 +223,9 @@ float Gff4::StructReader::ReadFloat(void *field, float *defaultValue)
 {
     if (field != 0)
     {
-        unsigned int local[2];
-        int obj = *(int *)GetQword_0x0(local);
-        int base = ((ImageHeader *)obj)->dataBase + obj;
+        ImageView local;
+        ImageHeader *obj = GetQword_0x0(&local)->data;
+        int base = obj->dataBase + (int)obj;
         int off = (int)dataPtr + ((Field *)field)->offset - base;
         return Gff4::ReadFloat((void *)base, off);
     }
@@ -239,10 +238,10 @@ unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultVa
 {
     if (field != 0)
     {
-        Gff4::TemplateView buf;
+        Gff4::ImageView buf;
         StructReader *s = this;
-        unsigned int *q = s->GetQword_0x0(buf);
-        int b = *(int *)(*(int *)q + 0x18) + *(int *)q;
+        ImageView *q = s->GetQword_0x0(&buf);
+        int b = q->data->dataBase + (int)q->data;
         return Gff4::ReadByte((void *)b, ((int *)field)[2] + (int)dataPtr - b);
     }
     return *defaultValue;
@@ -252,10 +251,7 @@ unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultVa
 // FUNCTION: 0x004EC010
 ECBase::ECString Gff4::StructReader::ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadWString(f, fallback);
 }
@@ -264,10 +260,7 @@ ECBase::ECString Gff4::StructReader::ReadWStringById(unsigned int fieldId, const
 // FUNCTION: 0x004EC060
 float Gff4::StructReader::ReadFloatById(unsigned int fieldId, float *defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadFloat(f, defaultValue);
 }
@@ -276,10 +269,7 @@ float Gff4::StructReader::ReadFloatById(unsigned int fieldId, float *defaultValu
 // FUNCTION: 0x004EC0A0
 unsigned char Gff4::StructReader::ReadByteById(unsigned int fieldId, unsigned char *defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadByte(f, defaultValue);
 }
@@ -316,7 +306,7 @@ int M2DA::FindRow(int rowId)
         {
             int mid = (hi + lo) / 2;
             Gff4::StructReader &el = rows[mid];
-            void *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
+            Gff4::Field *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
             int v = el.ReadDword(f, &local14);
             if (rowId <= v)
             {
@@ -330,7 +320,7 @@ int M2DA::FindRow(int rowId)
     }
     local14 = 0;
     Gff4::StructReader &el = rows[hi];
-    void *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
+    Gff4::Field *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
     if ((int)el.ReadDword(f, &local14) == rowId)
     {
         return hi;
@@ -489,7 +479,7 @@ int M2DA::InsertRowForId(int rowId)
         {
             int mid = (lo + hi) / 2;
             Gff4::StructReader &sr = rowReaders[mid];
-            void *field = sr.GetTemplateView().FindFieldById(0x2715);
+            Gff4::Field *field = sr.GetTemplateView().FindFieldById(0x2715);
             int val = sr.ReadDword(field, &value);
             if (rowId < val)
             {

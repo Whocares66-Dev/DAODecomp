@@ -79,7 +79,7 @@ class File
     bool ReadValueFromImage(const void *data, unsigned int size, Block *block, unsigned int offset,
                             TypeWord typeWord); // 0x004DD520
     // the signatures each member's own matched file compiles to
-    unsigned int GetStructAlignment(void *view); // 0x004D96A0
+    unsigned int GetStructAlignment(TemplateView *view); // 0x004D96A0
     TemplateView *GetTemplateView(TemplateView *out,
                                   unsigned int index);   // 0x004D9D50
     void SetFileTypeAndVersion(int type, int version);   // 0x004D9820

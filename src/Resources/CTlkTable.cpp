@@ -128,7 +128,7 @@ Gff4::ImageView *Gff4::StructReader::GetQword_0x0(ImageView *out)
 }
 
 // FUNCTION: 0x004E45D0
-TlkFile::TlkFile(ECBase::ECString name) : data(0), size(0)
+TlkFile::TlkFile(ECBase::ECString name) : image(0, 0)
 {
     fileName = name;
 }
@@ -142,8 +142,7 @@ TlkFile *TlkFile::Create(ECBase::ECString path)
     {
         result = new TlkFile(path);
         int length = res->length;
-        result->data = res->GetBuffer();
-        result->size = length;
+        result->image = Gff4::ImageView(res->GetBuffer(), length);
     }
     return result;
 }
@@ -169,7 +168,7 @@ void *TlkFile::FindString(unsigned int key)
     Gff4::ListReader list;
     Gff4::StructReader root;
 
-    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
+    image.GetRootStructReader(&root);
     Gff4::Field *listField;
     {
         Gff4::TemplateView rootTemplate;
@@ -432,8 +431,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
         TlkFile *tlk = new TlkFile(stem);
         int size = res.Size();
         void *data = res.Data();
-        tlk->data = data;
-        tlk->size = size;
+        tlk->image = Gff4::ImageView(data, size);
         TlkEntry entry;
         entry.file = tlk;
         entry.res = res;

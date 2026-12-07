@@ -80,14 +80,13 @@ namespace
 {
 inline unsigned int *FieldAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    return reinterpret_cast<unsigned int *>(static_cast<char *>(image.data) +
-                                            static_cast<Gff4::ImageHeader *>(image.data)->dataBase + offset);
+    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + image.data->dataBase + offset);
 }
 
 inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    int dataBase = static_cast<Gff4::ImageHeader *>(image.data)->dataBase;
-    return reinterpret_cast<unsigned int *>(static_cast<char *>(image.data) + dataBase + offset);
+    int dataBase = image.data->dataBase;
+    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + dataBase + offset);
 }
 
 } // namespace
@@ -392,8 +391,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             {
                 unsigned int index = elementType.value & 0xffff;
                 TemplateView layout;
-                unsigned int stride =
-                    static_cast<TemplateView *>(image.GetTemplateView(&layout, index))->GetStructSize();
+                unsigned int stride = image.GetTemplateView(&layout, index)->GetStructSize();
                 for (unsigned int i = 0; i < count; ++i)
                     SwapStructEndian(image, elementType, target + 4 + i * stride, visited);
             }
@@ -444,7 +442,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
         TemplateView layout = reader.GetTemplateView();
         for (unsigned int i = 0; i < static_cast<unsigned int>(layout.GetFieldCount()); ++i)
         {
-            Field *member = static_cast<Field *>(layout.GetFieldByIndex(i));
+            Field *member = layout.GetFieldByIndex(i);
             unsigned int memberOffset = member->offset + offset;
             SwapStructEndian(image, TypeWord(member->typeWord), memberOffset, visited);
         }
@@ -519,19 +517,19 @@ unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int e
 void Gff4::SwapImageEndian(void *image, unsigned int size)
 {
     ImageView view(image, size);
-    int dataBase = static_cast<ImageHeader *>(view.data)->dataBase;
+    int dataBase = view.data->dataBase;
     unsigned int dataSize = view.size - dataBase;
     std::vector<bool> visited(dataSize);
     SwapStructEndian(view, TypeWord(0x40000000), 0, visited);
 
-    ImageHeader *header = static_cast<ImageHeader *>(view.data);
+    ImageHeader *header = view.data;
     for (unsigned int templateIndex = 0; templateIndex < header->words[5]; ++templateIndex)
     {
         TemplateView layout;
         view.GetTemplateView(&layout, templateIndex);
         for (unsigned int fieldIndex = 0; fieldIndex < static_cast<unsigned int>(layout.GetFieldCount()); ++fieldIndex)
         {
-            static_cast<Field *>(layout.GetFieldByIndex(fieldIndex))->SwapEndian();
+            layout.GetFieldByIndex(fieldIndex)->SwapEndian();
         }
 
         TemplateRecord *record = layout.record;
@@ -598,7 +596,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     result.structSize = total;
     for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i)
     {
-        Field *source = (Field *)view.GetFieldByIndex(i);
+        Field *source = view.GetFieldByIndex(i);
         Field field;
         InitializeField(field, source->label, source->typeWord, source->offset);
         fields.push_back(field);
@@ -720,7 +718,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
         unsigned int fc = (unsigned int)view.GetFieldCount();
         for (unsigned int j = 0; j < fc; ++j)
         {
-            *fieldOut = *static_cast<const Field *>(view.GetFieldByIndex(j));
+            *fieldOut = *view.GetFieldByIndex(j);
             ++fieldOut;
         }
         ++tmplOut;

@@ -632,7 +632,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, void *text)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -657,7 +657,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {
         Gff4::TypeWord tw = field->typeWord;
@@ -677,7 +677,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1027,7 +1027,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -1114,7 +1114,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *de
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *f = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *f = view.FindFieldById(fieldId);
     if (f != 0)
     {
         unsigned int t = f->typeWord;
@@ -1364,16 +1364,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
 // FUNCTION: 0x006453E0
 ECBase::ECString SaveGame::GetCampaignResource()
 {
-    Gff4::ImageView image;
-    image.size = fileSize;
-    image.data = fileBuffer;
+    Gff4::ImageView image(fileBuffer, fileSize);
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
     if (root.dataPtr != 0)
     {
         Gff4::TemplateView tmpl;
-        Gff4::Field *desc =
-            static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign));
+        Gff4::Field *desc = root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign);
         Gff4::StructReader field = root.GetStructField(desc);
         if (field.dataPtr != 0)
         {
@@ -1413,9 +1410,7 @@ bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
 bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
 {
     static unsigned char s_acceptOldBuilds;
-    Gff4::ImageView image;
-    image.data = data;
-    image.size = size;
+    Gff4::ImageView image(data, size);
     Gff4::StructReader root;
 
     Gff4::TemplateView tv;
@@ -1888,9 +1883,9 @@ static __forceinline unsigned char GetFieldFlags(const Gff4::Field *field)
     return static_cast<unsigned char>(field->typeWord >> 30);
 }
 
-static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
+static __forceinline void InitImage(Gff4::ImageView &image, void *buffer, unsigned int length)
 {
-    image.data = buffer;
+    image.data = static_cast<Gff4::ImageHeader *>(buffer);
     image.size = length;
 }
 
@@ -1937,8 +1932,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     else
         id = lang == L"hu-hu" ? Gff4::FieldId::StructSavegameAddinHUHU : Gff4::FieldId::StructSavegameAddinENUS;
 
-    if (image.data != 0 && image.size > 0x1c && static_cast<const unsigned int *>(image.data)[0] == 0x20464647 &&
-        static_cast<const unsigned int *>(image.data)[1] == 0x302e3456)
+    if (image.IsValid())
     {
         Gff4::StructReader &root = *new (readers.rootStorage) Gff4::StructReader;
         image.GetRootStructReader(&root);

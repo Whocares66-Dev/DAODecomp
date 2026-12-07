@@ -155,7 +155,7 @@ Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int base, unsigned int siz
     imageBase = base;
     imageSize = size;
     record = reinterpret_cast<TemplateRecord *>(recordAddress);
-    fields = reinterpret_cast<void *>(fieldsAddress);
+    fields = reinterpret_cast<Field *>(fieldsAddress);
     if (base && size && recordAddress && fieldsAddress)
     {
         unsigned int end = size + base;

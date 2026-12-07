@@ -472,9 +472,9 @@ void SaveLoadProxy::ChooseHero()
 void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
 {
     unsigned int local_14;
-    unsigned int local_10[4];
+    Gff4::TemplateView local_10;
     local_14 = 0;
-    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
+    void *field = reader.GetTemplateView(&local_10)->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
     int seconds = reader.ReadDword((unsigned int *)field, &local_14);
     DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
 }
@@ -1087,8 +1087,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
         Gff4::StructReader reader(0, 0, 0);
         if (image.IsValid())
         {
-            unsigned int rootBuf[4];
-            reader = *static_cast<Gff4::StructReader *>(image.GetRootStructReader(rootBuf));
+            Gff4::StructReader rootBuf;
+            reader = *image.GetRootStructReader(&rootBuf);
         }
 
         bool skipHero = false;
@@ -1344,8 +1344,8 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                 Gff4::StructReader reader(0, 0, 0);
                 if (view.IsValid())
                 {
-                    unsigned int rootBuf[4];
-                    reader = *static_cast<Gff4::StructReader *>(view.GetRootStructReader(rootBuf));
+                    Gff4::StructReader rootBuf;
+                    reader = *view.GetRootStructReader(&rootBuf);
                 }
                 ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.Get(), slotNum, kind, true);
                 AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.lastWriteTime, reader, screenshot);

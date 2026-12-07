@@ -17037,9 +17037,9 @@ static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int
     return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
 static __forceinline CCSoundObject *NewSound(int id)

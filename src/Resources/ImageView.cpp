@@ -254,7 +254,7 @@ Gff4::TemplateView *Gff4::ListReader::GetElementTemplateView(TemplateView *out)
     view.data = reinterpret_cast<ImageHeader *>(imageAddress);
     view.size = imageSize;
     view.GetTemplateView(out, elementType);
-    return static_cast<TemplateView *>(out);
+    return out;
 }
 
 // From src/Resources/0x004D5470_Gff4_ListReader_GetStructElement.cpp
