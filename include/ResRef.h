@@ -9,6 +9,16 @@ class ResRef : public CResRef
 {
   public:
     ResRef();
+    // the CResRef constructors, so a ResRef is built the way a CResRef is
+    ResRef(const char *s) : CResRef(s)
+    {
+    }
+    ResRef(const wchar_t *s) : CResRef(s)
+    {
+    }
+    ResRef(const ECBase::ECString &s) : CResRef(s)
+    {
+    }
     __forceinline ResRef(const char *name, unsigned char length)
     {
         Set(name, length);

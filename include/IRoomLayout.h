@@ -41,6 +41,7 @@
 #include "Math/Vector3.h"
 #include "Math/AABB.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "RoomMask.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
@@ -150,7 +151,7 @@ class IRoomLayout
     float fogMaxIntensity;                            // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
     unsigned char dynShadowEnabled;                   // +0x6C: 1 in the constructor (0x00A294D8);
                                                       // LoadRml 0x005D3972 stores it
-    CResRef name;                                    // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
+    ResRef name;                                     // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                                      // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
                                                      // lowers the room's name into it through CResRef::CopyLowered
     char pad_00AE[2];                                // +0xAE
