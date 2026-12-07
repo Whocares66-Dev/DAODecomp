@@ -1022,7 +1022,8 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
 {
     struct
     {
-        int pad0, pad1, minusOne;
+        int reserved[2];
+        int minusOne;
         Gff4::TemplateView view;
     } scratch;
     Math::Vector4f pos;
@@ -1352,7 +1353,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;
@@ -1508,7 +1509,7 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;

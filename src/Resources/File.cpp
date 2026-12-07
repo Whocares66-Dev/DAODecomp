@@ -1880,7 +1880,7 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
         Block *out = 0;
         if (ok)
         {
-            unsigned int hdr = view.data->dataBase;
+            unsigned int hdr = view.data->dataOffset;
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
             unsigned int label = (unsigned int)tv.GetLabel();

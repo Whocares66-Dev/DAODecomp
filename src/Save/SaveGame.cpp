@@ -1883,9 +1883,9 @@ static __forceinline unsigned char GetFieldFlags(const Gff4::Field *field)
     return static_cast<unsigned char>(field->typeWord >> 30);
 }
 
-static __forceinline void InitImage(Gff4::ImageView &image, void *buffer, unsigned int length)
+static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
 {
-    image.data = static_cast<Gff4::FileHeader *>(buffer);
+    image.data = (Gff4::FileHeader *)buffer;
     image.size = length;
 }
 
