@@ -790,7 +790,7 @@ void CameraControllerExplore::SnapToTarget()
 float CameraControllerExplore::GetRoofCutoffHeight()
 {
     static const float s_roofCutoffHeights[3] = {3.0f, 4.0f, 5.5f};
-    float result = 5.5f;
+    float result = s_roofCutoffHeights[2];
     if (roomLevel != 0)
     {
         const EC::ChunkManager *mgr = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager(this));
