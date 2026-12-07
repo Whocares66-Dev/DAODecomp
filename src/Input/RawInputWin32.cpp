@@ -381,68 +381,68 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
     ECBase::ECDynArray<ECInput::Event> *vec = events;
     if (mouseButtons[0] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c != 0) + 0xc;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[0] = 0;
     }
     if (mouseButtons[1] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c == 0) + 0xc;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[1] = 0;
     }
     if (mouseButtons[2] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0xe;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[2] = 0;
     }
     if (mouseButtons[3] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0xf;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[3] = 0;
     }
     if (mouseButtons[4] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0x10;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[4] = 0;
     }
     if (mouseButtons[5] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0x11;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[5] = 0;
     }
     if (mouseButtons[6] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0x12;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[6] = 0;
     }
     if (mouseButtons[7] & 0x80)
     {
-        events = (ECBase::ECDynArray<ECInput::Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int code = 0x13;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods),
-                                      InputWord().SetMouse((const unsigned int *)&events), 0, 0));
+                                      InputWord().SetMouse(&state), 0, 0));
         mouseButtons[7] = 0;
     }
 }
@@ -503,59 +503,59 @@ void ECInput::RawInputWin32::EmitMouseButtonReleases(unsigned int param_1, ECBas
     ECBase::ECDynArray<Event> *out = param_2;
     if (mouseButtons[0] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
-        AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[2] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0xe;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[3] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0xf;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[4] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0x10;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[5] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0x11;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[6] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0x12;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[7] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x10000;
+        unsigned int state = 0x10000;
         unsigned int local_1c = 0x13;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
 }
 
@@ -565,59 +565,59 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int param_1, ECBase
     ECBase::ECDynArray<Event> *out = param_2;
     if (mouseButtons[0] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
-        AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(b.MakeMouse(&local_1c, &param_1), a.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[2] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0xe;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[3] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0xf;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[4] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0x10;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[5] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0x11;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[6] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0x12;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
     if (mouseButtons[7] & 0x80)
     {
-        param_2 = (ECBase::ECDynArray<Event> *)0x20000;
+        unsigned int state = 0x20000;
         unsigned int local_1c = 0x13;
         InputWord a, b;
-        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse((unsigned int *)&param_2), 0, 0));
+        AppendRelease(out, Event(a.MakeMouse(&local_1c, &param_1), b.SetMouse(&state), 0, 0));
     }
 }
 
