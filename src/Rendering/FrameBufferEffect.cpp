@@ -30,9 +30,6 @@
 
 #undef FindResource
 
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-
 typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);

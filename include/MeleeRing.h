@@ -6,8 +6,6 @@
 #include <string.h>
 
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 #include <vector>
 #include <list>
 #include "ECBase/ECDynArray.h"

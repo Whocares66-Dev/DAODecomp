@@ -1,7 +1,5 @@
 #pragma once
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 class CGameEffect;
 class EffectList;
 class EffectMatcherVector;

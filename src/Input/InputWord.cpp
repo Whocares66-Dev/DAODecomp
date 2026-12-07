@@ -8,8 +8,6 @@
 #include "InputNames.h"
 #include "CClientOptions.h"
 #include "CRules.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace InputCode
 {
 bool IsKeyboardButton(unsigned int code)

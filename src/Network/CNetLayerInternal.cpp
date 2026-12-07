@@ -42,8 +42,6 @@ extern const unsigned int DAT_00B58DF4;
 
 extern const int DAT_00B58E2C;
 
-extern "C" void _ReadWriteBarrier();
-
 struct SockAddrIn
 {
     unsigned short family;

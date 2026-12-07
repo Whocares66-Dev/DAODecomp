@@ -36,8 +36,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ResourceHandle.h"
-#pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Multithreading/SynchSafePointer.h"
 #include "Resources.h"
 #include "CClientExoApp.h"

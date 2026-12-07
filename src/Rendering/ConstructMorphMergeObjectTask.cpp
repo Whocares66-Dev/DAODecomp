@@ -183,8 +183,6 @@ void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern int g_primitiveSegments;
 
 extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;

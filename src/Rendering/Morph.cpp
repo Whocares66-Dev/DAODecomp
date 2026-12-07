@@ -473,10 +473,6 @@ struct Color4f;
 
 } // namespace Math
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 

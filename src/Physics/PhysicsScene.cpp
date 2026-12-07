@@ -66,10 +66,6 @@
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace Physics
 {
 class PhysicsNxActorVariableSet_Unknown16;

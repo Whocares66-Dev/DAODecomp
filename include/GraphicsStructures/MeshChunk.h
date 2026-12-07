@@ -8,7 +8,6 @@
 #include "Math/AABB.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/IMemoryFootprint.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "ECBase/ECString.h"
 namespace GraphicsStructures
 {

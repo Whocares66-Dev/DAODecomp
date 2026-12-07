@@ -58,8 +58,6 @@ bool IsLogSuppressed();
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);

@@ -24,10 +24,6 @@ template <> inline VoidPtrStringHashTraits::_Hmap_traits(const key_compare &) : 
 template StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
     void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
 
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern "C" void _ReadWriteBarrier();
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template __declspec(noinline) void std::vector<int>::resize(size_type);

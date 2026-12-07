@@ -14,8 +14,6 @@ __if_not_exists(Graphics::IMemoryFootprint)
 }
 #include <xutility>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 #include <vector>
 #include <map>
 #include "ECBase/ECDynArray.h"

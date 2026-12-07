@@ -7,8 +7,6 @@
 #include "CCItem.h"
 #include "StringPairEntry.h"
 // Script backend entry points on their owning classes.
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern const int DAT_00B5940C;
 
 extern ECBase::ECString g_emptyString;
