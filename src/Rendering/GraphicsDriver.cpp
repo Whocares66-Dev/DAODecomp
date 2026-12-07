@@ -121,7 +121,7 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 }
 
 // FUNCTION: 0x0053AA00
-int *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);

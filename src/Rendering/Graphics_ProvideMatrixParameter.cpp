@@ -113,7 +113,7 @@ void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-::Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
