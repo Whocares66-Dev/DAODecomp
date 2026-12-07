@@ -87,7 +87,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern ECBase::ECString g_emptyString;
 
-template <> int SmartData::Attribute<int>::Get() const throw();
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {

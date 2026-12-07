@@ -682,11 +682,6 @@ void ReConnectMessage::InitType()
 
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return value;
-}
-
 
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
