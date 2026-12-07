@@ -2106,7 +2106,6 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
 template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const Attribute &other)
-    : ExternalStorage<ECBase::ECString>(other.value)
 {
 }
 

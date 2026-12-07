@@ -737,6 +737,12 @@ int D3DDriver::D3DTexture2D::GetBytesPerPixel()
     return bytesPerPixel;
 }
 
+// FUNCTION: 0x00424060
+int D3DDriver::D3DTextureCubeMap::GetBytesPerPixel()
+{
+    return bytesPerPixel;
+}
+
 // folded in the exe with 0x00424040
 int D3DDriver::D3DTextureVolume::GetDepth()
 {

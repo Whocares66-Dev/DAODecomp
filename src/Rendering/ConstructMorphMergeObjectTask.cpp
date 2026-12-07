@@ -29,15 +29,6 @@ inline PoolScope::~PoolScope()
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructCrustObjectTask.h"
 
-// The original destructor omits the vftable store; keep constructor emission
-// above.
-
-namespace GraphicsStructures
-{
-class __declspec(novtable) ConstructCrustObjectTask;
-
-}
-
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/IBaseObject.h"
@@ -323,6 +314,33 @@ typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 :
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 
 } // namespace
+
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task
+
+// FUNCTION: 0x00572A60
+GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask() : GraphicsStructures::ConstructTask()
+{
+    mergePartNames = 0;
+}
+
+// FUNCTION: 0x00572AD0
+GraphicsStructures::ConstructCrustObjectTask::ConstructCrustObjectTask() : GraphicsStructures::ConstructTask()
+{
+}
+
+// The original destructor omits the vftable store; keep constructor emission
+// above.
+
+namespace GraphicsStructures
+{
+class __declspec(novtable) ConstructCrustObjectTask;
+
+}
+
+// FUNCTION: 0x00572B40
+GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
+{
+}
 
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
 template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()

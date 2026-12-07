@@ -41,7 +41,10 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
 
 } // namespace Console
 
-// FUNCTION: 0x00844CE0 Console::ConsoleFunc::~ConsoleFunc
+// FUNCTION: 0x00844CE0
+Console::ConsoleFunc::~ConsoleFunc()
+{
+}
 
 namespace Console
 {

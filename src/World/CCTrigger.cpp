@@ -1443,3 +1443,10 @@ void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
     CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
     CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }
+
+// Folded with Stub::ReturnFour (0x00A11120).
+// FUNCTION: 0x00A11120
+int CCTriggerAudioVolume::GetTriggerKind()
+{
+    return 4;
+}

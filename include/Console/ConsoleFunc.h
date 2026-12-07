@@ -10,9 +10,7 @@ class ConsoleFunc
     ConsoleFunc(const ECBase::ECString &name);
     virtual void *ExecuteNoArguments() = 0;
     virtual void *Execute(void *args) = 0;
-    virtual ~ConsoleFunc()
-    {
-    }
+    virtual ~ConsoleFunc();
     virtual const ECBase::ECString &vf0C()
     {
         return unk4;

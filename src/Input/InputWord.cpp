@@ -834,6 +834,19 @@ ECBase::ECString InputWord::ToIniText() const
     return text;
 }
 
+// FUNCTION: 0x00A12A40
+__declspec(noinline) InputWord *InputWord::CopyDword(const unsigned int *src)
+{
+    value = *src;
+    return this;
+}
+
+// Folded with Stub::CopyDword (0x00A12A40) — used by InputRegisterActions.cpp.
+__declspec(noinline) InputWord::InputWord(const unsigned int &encoded)
+{
+    value = encoded;
+}
+
 // FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''
 // FUNCTION: 0x00AD40F0 `dynamic initializer for 'g_ctrlPrefixText''
 // FUNCTION: 0x00AD4110 `dynamic initializer for 'g_altPrefixText''
