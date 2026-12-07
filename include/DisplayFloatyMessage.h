@@ -19,9 +19,9 @@ class DisplayFloatyMessage : public Messages::GameMessage
     virtual ~DisplayFloatyMessage();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();
-    int objectId;
+    unsigned int objectId;
     ECBase::ECString text;
-    int style;
+    unsigned int style;
     unsigned int colour;
     float duration;
     static Messages::ClassInfo s_classInfo;

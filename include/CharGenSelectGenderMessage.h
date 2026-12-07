@@ -21,7 +21,7 @@ class CharGenSelectGenderMessage : public Messages::GameMessage
     };
     static void *Create();
     unsigned int creatureId;
-    int previousGenderId;
-    int genderId;
-    int rebuildPaperdoll;
+    unsigned int previousGenderId;
+    unsigned int genderId;
+    unsigned int rebuildPaperdoll;
 };

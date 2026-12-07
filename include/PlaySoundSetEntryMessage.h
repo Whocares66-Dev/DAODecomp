@@ -25,5 +25,5 @@ class PlaySoundSetEntryMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int soundSetId;
+    unsigned int soundSetId;
 };

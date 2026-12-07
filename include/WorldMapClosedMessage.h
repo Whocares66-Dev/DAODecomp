@@ -22,5 +22,5 @@ class WorldMapClosedMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int value;
+    unsigned int value;
 };

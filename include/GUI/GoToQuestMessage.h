@@ -45,6 +45,6 @@ class GoToQuestMessage : public Messages::Message
     };
     typedef struct GetType GetTypeGuard;
     ECBase::ECString text; // +0x04
-    unsigned char flag;
+    bool flag;
 };
 } // namespace GUI

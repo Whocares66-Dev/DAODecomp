@@ -24,5 +24,5 @@ class SetItemListFilterMessage : public Messages::Message
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int filterKey;
+    unsigned int filterKey;
 };
