@@ -4,21 +4,37 @@
 #include <limits>
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
+
 template <> SmartData::Attribute<int>::Attribute(const int &) throw();
+
 template <> SmartData::Attribute<int>::~Attribute();
+
 template <> SmartData::Attribute<bool>::Attribute(const bool &) throw();
+
 template <> SmartData::Attribute<bool>::~Attribute();
+
 template <> SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
+
 template <> SmartData::Attribute<unsigned int>::~Attribute();
+
 template <> SmartData::Attribute<ECBase::ECString>::Attribute(const ECBase::ECString &);
+
 template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
+
 template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
+
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+
 template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
+
 template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+
 template <> void *ECBase::ECDynArray<int>::At(unsigned int);
+
 template <> void ECBase::ECDynArray<int>::Clear(bool);
+
 template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
+
 #include "CCItem.h"
 #include "CCModule.h"
 #include "CCParty.h"
@@ -50,7 +66,6 @@ template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int);
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
-
 #define NOMINMAX
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -74,9 +89,13 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 extern CRules *g_rules;
+
 extern CClientExoApp *g_clientExoApp;
+
 extern unsigned int g_inventoryFlags;
+
 extern const unsigned int DAT_00AF046C;
+
 extern const unsigned char DAT_00B593FD;
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
@@ -119,8 +138,11 @@ template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CC
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+
 void __cdecl AddObjectNameField(void *builder, void *registry);
+
 } // namespace SaveSchema
 
 namespace
@@ -194,8 +216,8 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
         v.insert(v.end(), val);
     }
 }
-} // namespace
 
+} // namespace
 typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage>
     RepairItemHandler;
 
@@ -542,8 +564,8 @@ struct LoadItemLists
     {
     }
 };
-} // namespace
 
+} // namespace
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
 void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
@@ -2210,37 +2232,61 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     return 1;
 }
 
-// FUNCTION: 0x00759B00
-bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
+// FUNCTION: 0x00758FD0
+void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId, int power)
 {
-    unsigned int slot = msg->slotIndex;
-    bool success = false;
-    ECBase::ECDynArray<unsigned int> *slots = runeSlots.GetValueAddress();
-    CCCreature *creature;
-    GetWearer(wearerId, creature);
-    if (slot < slots->size() && *&(*slots)[slot] == ~0u)
+    CCItem *item = (CCItem *)itemArg;
+    if (item->wearerId != 0xffffffff)
     {
-        CCItem *item = g_clientExoApp->GetItemById(msg->runeItemId);
-        ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
-        if (move.success == 1)
+        CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
+        if (creature != 0)
         {
-            CCCreature *c = creature;
-            if (c != 0)
+            if (creature->stealthMode != 0)
             {
-                RemoveCreatedEffects(c, 0xffffffff);
+                if (creature->InPartyByte())
+                {
+                    return;
+                }
             }
-            *static_cast<unsigned int *>(slots->At(msg->slotIndex)) = msg->runeItemId;
-            if (c != 0)
+            unsigned int rowId = propertyId;
+            if (rowId != (unsigned int)item->currentVfxPropertyId)
             {
-                ApplyProperties(c, this);
+                unsigned char flag = 0;
+                unsigned int base = item->baseItemRow;
+                g_rules->GetBool(6, (unsigned short)base, 0x6e6f65b3, &flag);
+                if ((unsigned int)power < item->currentVfxPower || flag != 0)
+                {
+                    this->SetPropertyVfxId(index, -1);
+                    return;
+                }
+                C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+                int tmp = 0;
+                table->GetIntByRowId(rowId, 0x4fe5e973, &tmp);
+                propertyId = 0;
+                table->GetIntByRowId(rowId, 0x9512145e, (int *)&propertyId);
+                if (propertyId == 0)
+                {
+                    return;
+                }
+                CGameEffect *effect = new CGameEffect(4);
+                if (effect == 0)
+                {
+                    return;
+                }
+                this->RemovePropertyVfx(item);
+                effect->durationType = 4;
+                effect->SetInteger(0, propertyId);
+                effect->abilityId = rowId;
+                int creatorId = item->CGameObject_data.Get();
+                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
+                item->AddEffect(effect);
+                int id = effect->id;
+                item->currentVfxPropertyId = rowId;
+                item->currentVfxPower = power;
+                this->SetPropertyVfxId(index, id);
             }
-            RecalculateCost();
-            success = true;
         }
     }
-    runeSlots.NotifyObservers();
-    vf64();
-    return success;
 }
 
 struct ItemInventoryFlagsGuard
@@ -2255,80 +2301,6 @@ struct ItemInventoryFlagsGuard
         g_inventoryFlags = saved;
     }
 };
-
-// FUNCTION: 0x00759C60
-bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg)
-{
-    unsigned int slot = msg->slotIndex;
-    bool result = false;
-    CCCreature *creature;
-    GetWearer(wearerId, creature);
-    ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
-    if (slot < runes->size() && *&(*runes)[slot] != ~0u)
-    {
-        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg->slotIndex]);
-        if (item != 0)
-        {
-            CCParty *party = g_clientExoApp->GetParty();
-            if (party != 0)
-            {
-                if (g_clientExoApp->GetParty()->inventory != 0)
-                {
-                    ItemInventoryFlagsGuard flags(0x14);
-                    {
-                        ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
-                        ItemMove move = ItemLocation::AddItemTo(item, dest);
-                        if (move.success == 1)
-                        {
-                            if (creature != 0)
-                            {
-                                RemoveCreatedEffects(creature, 0xffffffff);
-                            }
-                            *static_cast<unsigned int *>(runes->At(msg->slotIndex)) = 0xffffffff;
-                            if (creature != 0)
-                            {
-                                ApplyProperties(creature, this);
-                            }
-                            RecalculateCost();
-                            result = true;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    runeSlots.NotifyObservers();
-    vf64();
-    return result;
-}
-
-// FUNCTION: 0x00759A40
-void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
-{
-    unsigned int i = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *attr = properties.GetValueAddress();
-    for (; i < attr->InlineSize(); ++i)
-    {
-        ApplyProperty(wearer, outer_item, (int)i);
-    }
-
-    unsigned long j = 0;
-    for (; j < runeSlots.GetValueAddress()->InlineSize(); ++j)
-    {
-        ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
-        unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
-        unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
-                               ? (_ReadBarrier(), first[j])
-                               : ECBase::ECDynArray<unsigned int>::s_default;
-        CClientExoApp *app = g_clientExoApp;
-        CCItem *item = app->GetItemById(id);
-        if (item != 0)
-            item->ApplyProperties(wearer, outer_item);
-    }
-
-    vf64();
-}
 
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
@@ -2530,61 +2502,111 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
     return applied;
 }
 
-// FUNCTION: 0x00758FD0
-void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId, int power)
+// FUNCTION: 0x00759A40
+void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
 {
-    CCItem *item = (CCItem *)itemArg;
-    if (item->wearerId != 0xffffffff)
+    unsigned int i = 0;
+    ECBase::ECDynArray<SmartData::Attribute<int> > *attr = properties.GetValueAddress();
+    for (; i < attr->InlineSize(); ++i)
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
-        if (creature != 0)
+        ApplyProperty(wearer, outer_item, (int)i);
+    }
+
+    unsigned long j = 0;
+    for (; j < runeSlots.GetValueAddress()->InlineSize(); ++j)
+    {
+        ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
+        unsigned int *first = rs->RawFirst();
+        _ReadBarrier();
+        unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
+                               ? (_ReadBarrier(), first[j])
+                               : ECBase::ECDynArray<unsigned int>::s_default;
+        CClientExoApp *app = g_clientExoApp;
+        CCItem *item = app->GetItemById(id);
+        if (item != 0)
+            item->ApplyProperties(wearer, outer_item);
+    }
+
+    vf64();
+}
+
+// FUNCTION: 0x00759B00
+bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
+{
+    unsigned int slot = msg->slotIndex;
+    bool success = false;
+    ECBase::ECDynArray<unsigned int> *slots = runeSlots.GetValueAddress();
+    CCCreature *creature;
+    GetWearer(wearerId, creature);
+    if (slot < slots->size() && *&(*slots)[slot] == ~0u)
+    {
+        CCItem *item = g_clientExoApp->GetItemById(msg->runeItemId);
+        ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
+        if (move.success == 1)
         {
-            if (creature->stealthMode != 0)
+            CCCreature *c = creature;
+            if (c != 0)
             {
-                if (creature->InPartyByte())
-                {
-                    return;
-                }
+                RemoveCreatedEffects(c, 0xffffffff);
             }
-            unsigned int rowId = propertyId;
-            if (rowId != (unsigned int)item->currentVfxPropertyId)
+            *static_cast<unsigned int *>(slots->At(msg->slotIndex)) = msg->runeItemId;
+            if (c != 0)
             {
-                unsigned char flag = 0;
-                unsigned int base = item->baseItemRow;
-                g_rules->GetBool(6, (unsigned short)base, 0x6e6f65b3, &flag);
-                if ((unsigned int)power < item->currentVfxPower || flag != 0)
+                ApplyProperties(c, this);
+            }
+            RecalculateCost();
+            success = true;
+        }
+    }
+    runeSlots.NotifyObservers();
+    vf64();
+    return success;
+}
+
+// FUNCTION: 0x00759C60
+bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg)
+{
+    unsigned int slot = msg->slotIndex;
+    bool result = false;
+    CCCreature *creature;
+    GetWearer(wearerId, creature);
+    ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
+    if (slot < runes->size() && *&(*runes)[slot] != ~0u)
+    {
+        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg->slotIndex]);
+        if (item != 0)
+        {
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                if (g_clientExoApp->GetParty()->inventory != 0)
                 {
-                    this->SetPropertyVfxId(index, -1);
-                    return;
+                    ItemInventoryFlagsGuard flags(0x14);
+                    {
+                        ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
+                        ItemMove move = ItemLocation::AddItemTo(item, dest);
+                        if (move.success == 1)
+                        {
+                            if (creature != 0)
+                            {
+                                RemoveCreatedEffects(creature, 0xffffffff);
+                            }
+                            *static_cast<unsigned int *>(runes->At(msg->slotIndex)) = 0xffffffff;
+                            if (creature != 0)
+                            {
+                                ApplyProperties(creature, this);
+                            }
+                            RecalculateCost();
+                            result = true;
+                        }
+                    }
                 }
-                C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
-                int tmp = 0;
-                table->GetIntByRowId(rowId, 0x4fe5e973, &tmp);
-                propertyId = 0;
-                table->GetIntByRowId(rowId, 0x9512145e, (int *)&propertyId);
-                if (propertyId == 0)
-                {
-                    return;
-                }
-                CGameEffect *effect = new CGameEffect(4);
-                if (effect == 0)
-                {
-                    return;
-                }
-                this->RemovePropertyVfx(item);
-                effect->durationType = 4;
-                effect->SetInteger(0, propertyId);
-                effect->abilityId = rowId;
-                int creatorId = item->CGameObject_data.Get();
-                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                item->AddEffect(effect);
-                int id = effect->id;
-                item->currentVfxPropertyId = rowId;
-                item->currentVfxPower = power;
-                this->SetPropertyVfxId(index, id);
             }
         }
     }
+    runeSlots.NotifyObservers();
+    vf64();
+    return result;
 }
 
 // FUNCTION: 0x00759E50
@@ -2652,23 +2674,40 @@ void CCItem::RegisterClass()
 }
 
 float DAT_00c36fb0 = std::numeric_limits<float>::infinity();
+
 double DAT_00c36fa8 = std::numeric_limits<double>::infinity();
+
 ECBase::ECString DAT_00c37040[7] = {L"<chest>",          L"GlovesM1", L"BootsM1", L"<main_weapon>",
                                     L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
+
 ECBase::ECString DAT_00c36fd0[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+
 ECBase::ECString DAT_00c37108[6] = {L"FaceM1", L"EyesM1", L"HairM1", L"BeardM1", L"NeckM1", L"LashesM1"};
+
 ECBase::ECString DAT_00c37024(L"paperdoll");
+
 ECBase::ECString DAT_00c36fb4(L"player");
 
 // FUNCTION: 0x00AD22F0 `dynamic initializer for 'DAT_00c36fb0''
+
 // FUNCTION: 0x00AD2300 `dynamic initializer for 'DAT_00c36fa8''
+
 // FUNCTION: 0x00AD2310 `dynamic initializer for 'DAT_00c37040''
+
 // FUNCTION: 0x00AD23E0 `dynamic initializer for 'DAT_00c36fd0''
+
 // FUNCTION: 0x00AD2460 `dynamic initializer for 'DAT_00c37108''
+
 // FUNCTION: 0x00AD2520 `dynamic initializer for 'DAT_00c37024''
+
 // FUNCTION: 0x00AD2540 `dynamic initializer for 'DAT_00c36fb4''
+
 // FUNCTION: 0x00AD7A80 `dynamic atexit destructor for 'DAT_00c37040''
+
 // FUNCTION: 0x00AD7AA0 `dynamic atexit destructor for 'DAT_00c36fd0''
+
 // FUNCTION: 0x00AD7AC0 `dynamic atexit destructor for 'DAT_00c37108''
+
 // FUNCTION: 0x00AD7AE0 `dynamic atexit destructor for 'DAT_00c37024''
+
 // FUNCTION: 0x00AD7AF0 `dynamic atexit destructor for 'DAT_00c36fb4''

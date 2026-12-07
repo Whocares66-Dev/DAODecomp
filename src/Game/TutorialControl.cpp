@@ -42,6 +42,7 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 }
 
 static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
+
 static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
                                       const ECBase::ECString &argument);
 
@@ -288,11 +289,29 @@ bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorial
     return true;
 }
 
-// FUNCTION: 0x00693950
-void TutorialControl::RegisterMessageHandlers()
+// FUNCTION: 0x00693720 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006937A0
+template <>
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
+    ECBase::ECDynArray<Tutorial *> *array, unsigned int index)
 {
-    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
-    self->RegisterHandler_ConsumeTutorialMessage();
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x00693820 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x00693840 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x00693870
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
+{
+    Tutorial **p = view->GetOrDefault(index);
+    if (*p != 0)
+        return (void *)((char *)*p + 0x1c);
+    return (void *)0;
 }
 
 // FUNCTION: 0x006938D0
@@ -313,48 +332,11 @@ void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
                                                         handler);
 }
 
-// FUNCTION: 0x006939E0
-TutorialControl::TutorialControl()
-    : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), trainingMode(0),
-      trainingStep(0), waitEventKind(0), waitEventArg(0)
+// FUNCTION: 0x00693950
+void TutorialControl::RegisterMessageHandlers()
 {
-    AddNamedMember(L"TutorialList", &pendingList);
-    AddNamedMember(L"Enabled", &enabled);
-    AddNamedMember(L"TrainingStep", &trainingStep);
-    SmartData::TokenManager::Get()->RegisterToken(L"Tutorials", this);
-}
-
-// FUNCTION: 0x00693C60
-inline Messages::ClassInfo *TutorialControl::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x00693C70
-inline void TutorialControl::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        TutorialControl::RegisterMessageHandlers();
-    }
-}
-
-// FUNCTION: 0x00693D10
-TutorialControl::TutorialControl(const TutorialControl &other)
-    : SmartObject(other), pendingList(other.pendingList), enabled(other.enabled),
-      pausedByTutorial(other.pausedByTutorial), trainingMode(other.trainingMode), trainingStep(other.trainingStep),
-      waitEventKind(other.waitEventKind), waitEventArg(other.waitEventArg)
-{
-}
-
-// FUNCTION: 0x00693DE0
-inline TutorialControl::~TutorialControl()
-{
-    pendingList.GetValueAddress()->DestroyAll(0);
-    pendingList.NotifyObservers();
-    ClearTokenObject(L"Tutorials");
-    InputModes::Get()->Pop(L"TrainingTutorialMode");
+    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
+    self->RegisterHandler_ConsumeTutorialMessage();
 }
 
 static __forceinline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)
@@ -379,8 +361,99 @@ static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutor
     return ECBase::ECDynArray<Tutorial *>::s_default;
 }
 
-#pragma inline_depth(1)
+// FUNCTION: 0x00693960 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
+{
+    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
+    if (TutorialVectorSize(tutorials) > 0)
+    {
+        do
+        {
+            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
+            {
+                tutorials->InsertAt(tutorial, index);
+                return;
+            }
+            ++index;
+        } while (index < TutorialVectorSize(tutorials));
+    }
+    tutorials->push_back(tutorial);
+}
+
+// FUNCTION: 0x006939E0
+TutorialControl::TutorialControl()
+    : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), trainingMode(0),
+      trainingStep(0), waitEventKind(0), waitEventArg(0)
+{
+    AddNamedMember(L"TutorialList", &pendingList);
+    AddNamedMember(L"Enabled", &enabled);
+    AddNamedMember(L"TrainingStep", &trainingStep);
+    SmartData::TokenManager::Get()->RegisterToken(L"Tutorials", this);
+}
+
+void TutorialControl::ClearPendingFlag()
+{
+    pausedByTutorial = 0;
+}
+
+// FUNCTION: 0x00AD10B0 `dynamic initializer for 'DAT_00c35060''
+// FUNCTION: 0x00AD6FB0 `dynamic atexit destructor for 'DAT_00c35060''
+MapWithDescriptor DAT_00c35060((LocString()));
+
+// FUNCTION: 0x00AD10E0 `dynamic initializer for 'DAT_00c35098''
+// FUNCTION: 0x00AD6FC0 `dynamic atexit destructor for 'DAT_00c35098''
+MapWithDescriptor DAT_00c35098((LocString()));
+
+// FUNCTION: 0x00AD1110 `dynamic initializer for 'DAT_00c350d0''
+// FUNCTION: 0x00AD6FD0 `dynamic atexit destructor for 'DAT_00c350d0''
+MapWithDescriptor DAT_00c350d0((LocString()));
+
+// FUNCTION: 0x00AD1140 `dynamic initializer for 'DAT_00c35108''
+// FUNCTION: 0x00AD6FE0 `dynamic atexit destructor for 'DAT_00c35108''
+MapWithDescriptor DAT_00c35108((LocString()));
+
+// FUNCTION: 0x00693C60
+inline Messages::ClassInfo *TutorialControl::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00693C70
+inline void TutorialControl::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        TutorialControl::RegisterMessageHandlers();
+    }
+}
+
+// FUNCTION: 0x00693C90 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x00693D10
+TutorialControl::TutorialControl(const TutorialControl &other)
+    : SmartObject(other), pendingList(other.pendingList), enabled(other.enabled),
+      pausedByTutorial(other.pausedByTutorial), trainingMode(other.trainingMode), trainingStep(other.trainingStep),
+      waitEventKind(other.waitEventKind), waitEventArg(other.waitEventArg)
+{
+}
+
+// FUNCTION: 0x00693DE0
+inline TutorialControl::~TutorialControl()
+{
+    pendingList.GetValueAddress()->DestroyAll(0);
+    pendingList.NotifyObservers();
+    ClearTokenObject(L"Tutorials");
+    InputModes::Get()->Pop(L"TrainingTutorialMode");
+}
+
+#pragma inline_depth(1)
 // FUNCTION: 0x00693F10
 void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 {
@@ -410,79 +483,8 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 }
 
 #pragma inline_depth()
-
-__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
-{
-    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
-    if (TutorialVectorSize(tutorials) > 0)
-    {
-        do
-        {
-            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
-            {
-                tutorials->InsertAt(tutorial, index);
-                return;
-            }
-            ++index;
-        } while (index < TutorialVectorSize(tutorials));
-    }
-    tutorials->push_back(tutorial);
-}
-
 // FUNCTION: 0x00694180
 SmartData::SmartObject *TutorialControl::Clone()
 {
     return (SmartData::SmartObject *)(new TutorialControl(*this));
-}
-
-void TutorialControl::ClearPendingFlag()
-{
-    pausedByTutorial = 0;
-}
-
-// FUNCTION: 0x00AD10B0 `dynamic initializer for 'DAT_00c35060''
-// FUNCTION: 0x00AD6FB0 `dynamic atexit destructor for 'DAT_00c35060''
-MapWithDescriptor DAT_00c35060((LocString()));
-// FUNCTION: 0x00AD10E0 `dynamic initializer for 'DAT_00c35098''
-// FUNCTION: 0x00AD6FC0 `dynamic atexit destructor for 'DAT_00c35098''
-MapWithDescriptor DAT_00c35098((LocString()));
-// FUNCTION: 0x00AD1110 `dynamic initializer for 'DAT_00c350d0''
-// FUNCTION: 0x00AD6FD0 `dynamic atexit destructor for 'DAT_00c350d0''
-MapWithDescriptor DAT_00c350d0((LocString()));
-// FUNCTION: 0x00AD1140 `dynamic initializer for 'DAT_00c35108''
-// FUNCTION: 0x00AD6FE0 `dynamic atexit destructor for 'DAT_00c35108''
-MapWithDescriptor DAT_00c35108((LocString()));
-
-// FUNCTION: 0x00693720 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
-
-// FUNCTION: 0x006937A0
-template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
-    ECBase::ECDynArray<Tutorial *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
-
-// FUNCTION: 0x00693820 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
-
-// FUNCTION: 0x00693840 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
-// FUNCTION: 0x00693870
-template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
-{
-    Tutorial **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
-
-// FUNCTION: 0x00693960 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// FUNCTION: 0x00693C90 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
 }

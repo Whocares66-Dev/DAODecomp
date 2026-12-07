@@ -672,6 +672,11 @@ float CCCreature::GetAttributeBase(unsigned int index)
     return (*list)[index]->base.Get();
 }
 
+// FUNCTION: 0x0071A280
+inline CooldownEntry::~CooldownEntry()
+{
+}
+
 // FUNCTION: 0x0071A2F0
 int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 {
@@ -1251,6 +1256,19 @@ bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
         return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
     }
     return HasAbility(ability, 0);
+}
+
+// FUNCTION: 0x0071C0C0
+void CooldownManager::DestroyEntries()
+{
+    for (std::list<CooldownEntry *>::iterator p = known.begin(); p != known.end(); ++p)
+    {
+        do
+        {
+            delete *p;
+        } while (false);
+    }
+    known.clear();
 }
 
 // FUNCTION: 0x0071C190 ECBase::ECList<CooldownEntry *>::GetNext_0xC
@@ -2333,14 +2351,6 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
     }
 }
 
-// FUNCTION: 0x0071F1F0
-void CCCreatureStats::LoadTemplateAbilityLists(void *gff, void *structure)
-{
-    LoadTemplateAbilityList(gff, structure, 2);
-    LoadTemplateAbilityList(gff, structure, 1);
-    LoadTemplateAbilityList(gff, structure, 3);
-}
-
 // FUNCTION: 0x0071ECD0
 void CCCreatureStats::LoadTemplateAbilityList(void *gff, void *structure, int type)
 {
@@ -2532,6 +2542,14 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
                 RemoveAbility((*abilities)[0], i, 0, 1);
         }
     }
+}
+
+// FUNCTION: 0x0071F1F0
+void CCCreatureStats::LoadTemplateAbilityLists(void *gff, void *structure)
+{
+    LoadTemplateAbilityList(gff, structure, 2);
+    LoadTemplateAbilityList(gff, structure, 1);
+    LoadTemplateAbilityList(gff, structure, 3);
 }
 
 // FUNCTION: 0x0071F230
