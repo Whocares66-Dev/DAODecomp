@@ -261,9 +261,10 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
 inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
-    int out1[4], out2[4];
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(out1, line));
-    void *field = reader->GetTemplateView(out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    Gff4::StructReader out1;
+    Gff4::TemplateView out2;
+    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(&out1, line));
+    void *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
 

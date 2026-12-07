@@ -3785,15 +3785,12 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
         return;
     {
         unsigned size = (unsigned)name.Size();
-        void *data = name.Data();
-        Gff4::ImageView view;
-        view.data = data;
-        view.size = size;
-        if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+        Gff4::ImageView view(name.Data(), size);
+        if (view.IsValid())
         {
-            int reader[4];
-            view.GetRootStructReader(reader);
-            LoadHeadPresetFile(reader, true);
+            Gff4::StructReader reader;
+            view.GetRootStructReader(&reader);
+            LoadHeadPresetFile(&reader, true);
         }
     }
 }

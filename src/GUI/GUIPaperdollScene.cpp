@@ -1538,10 +1538,8 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             return;
         {
             unsigned sz = res.Size();
-            Gff4::ImageView iv;
-            iv.data = res.Data();
-            iv.size = sz;
-            if (iv.data && sz > 0x1c && *(int *)iv.data == 0x20464647 && ((int *)iv.data)[1] == 0x302e3456)
+            Gff4::ImageView iv(res.Data(), sz);
+            if (iv.IsValid())
             {
                 Gff4::StructReader root;
                 iv.GetRootStructReader(&root);

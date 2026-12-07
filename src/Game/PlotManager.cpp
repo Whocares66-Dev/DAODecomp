@@ -866,9 +866,9 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field,
 {
     if (field != 0)
     {
-        unsigned int buf[2];
-        int *p = *(int **)GetQword_0x0(buf);
-        int *base = (int *)(p[6] + (int)p);
+        Gff4::ImageView buf;
+        Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
+        char *base = reinterpret_cast<char *>(p) + p->dataBase;
         int offset = (int)dataPtr + ((int *)field)[2] - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }

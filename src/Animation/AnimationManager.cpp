@@ -77,7 +77,7 @@ unsigned int Clip::EventKey::GetId()
 {
     Gff4::TemplateView view;
     unsigned int defaultValue = 0;
-    unsigned int *field = static_cast<unsigned int *>(GetTemplateView(&view)->GetFieldByIndex(1));
+    Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(1);
     return ReadDword(field, &defaultValue);
 }
 
@@ -118,14 +118,14 @@ static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsig
 static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
     return reader->ReadDword(field, &def);
 }
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
     Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
     def = reader->ReadDouble(field, &def);
     return def;
 }
@@ -274,7 +274,7 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
+static __forceinline bool SetConvertedImage(Gff4::ImageView &image, Gff4::ImageHeader *data, unsigned int size, bool written)
 {
     image.data = data;
     image.size = size;
@@ -292,11 +292,11 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     Names &nodes = *static_cast<Names *>(nodeNames);
     Names &clips = *static_cast<Names *>(clipNames);
     bool result = false;
-    void *converted = 0;
+    Gff4::ImageHeader *converted = 0;
     unsigned int convertedSize = 0;
     Gff4::ImageView image;
     Gff4::StructReader root;
-    unsigned int imageWords[2];
+    Gff4::ImageView imageWords;
     Gff4::TemplateView view;
     Resources resource = Resources::Find(treeName, DAT_00AF046C);
     if (resource.resource)
@@ -323,7 +323,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
         }
         image.GetRootStructReader(&root);
         unsigned int dataOffset = 0;
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*root.GetQword_0x0(imageWords));
+        Gff4::ImageHeader *header = root.GetQword_0x0(&imageWords)->data;
         dataOffset = header->dataBase;
         const char *strings = reinterpret_cast<const char *>(header) + dataOffset;
         const unsigned int *list = ReadClipList(root, view);
@@ -538,10 +538,8 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     {
         Gff4::ImageView image;
         unsigned int size = res.Size();
-        image.data = res.Data();
-        image.size = size;
-        if (image.data && image.size > 0x1c && *(unsigned int *)image.data == 0x20464647 &&
-            ((unsigned int *)image.data)[1] == 0x302e3456)
+        image = Gff4::ImageView(res.Data(), size);
+        if (image.IsValid())
         {
             Gff4::StructReader sr;
             image.GetRootStructReader(&sr);
@@ -555,7 +553,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
             if (parser->Parse())
             {
                 builder.AnimationTreeBuilder::LinkParents();
-                void *outData = 0;
+                Gff4::ImageHeader *outData = 0;
                 unsigned int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
@@ -588,7 +586,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     if (parser->Parse())
     {
         builder.AnimationTreeBuilder::LinkParents();
-        void *data = 0;
+        Gff4::ImageHeader *data = 0;
         unsigned int length = 0;
         builder.WriteGff(&data, &length, 0x20204350);
         Gff4::ImageView view(data, length);

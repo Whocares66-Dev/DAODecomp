@@ -840,18 +840,23 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 if (a != 0 && b != -1)
                     out = (int)a + b + 4;
             }
+        };
+        union
+        {
+            Gff4::TemplateView view;
+            ListRef list;
         } ref;
-        Gff4::Field *f1 = in->GetTemplateView(&ref)->FindFieldById(0xc26);
+        Gff4::Field *f1 = in->GetTemplateView(&ref.view)->FindFieldById(0xc26);
         if (f1 != 0)
         {
             Gff4::StructReader local20 = in->GetStructField(f1);
-            Gff4::Field *f2 = local20.GetTemplateView(&ref)->FindFieldById(0xea0);
+            Gff4::Field *f2 = local20.GetTemplateView(&ref.view)->FindFieldById(0xea0);
             if (f2 != 0)
             {
                 Gff4::StructReader local10 = local20.GetStructField(f2);
                 int iVar4 = 0;
-                local10.GetListReaderById(&ref, 0xea1);
-                ref.GetData(iVar4);
+                local10.GetListReaderById(&ref.list, 0xea1);
+                ref.list.GetData(iVar4);
                 this->LoadStaticPhysics((void *)iVar4, false);
             }
         }

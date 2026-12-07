@@ -24,8 +24,8 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
 {
     if (fieldRef != 0)
     {
-        unsigned int imageInfo[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
+        Gff4::ImageView imageInfo;
+        Gff4::ImageHeader *header = GetQword_0x0(&imageInfo)->data;
         const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
         int offset = dataPtr + field->offset - dataBase;
@@ -104,15 +104,14 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
 // FUNCTION: 0x00A485A0
 inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
 {
-    unsigned int local_8[2];
+    Gff4::ImageView local_8;
     if (result != 0)
     {
         unsigned int idx = *(unsigned int *)((char *)((Field *)result)->offset + (unsigned int)dataPtr);
         if (idx != 0xffffffff)
         {
-            char *base = *(char **)GetQword_0x0(local_8);
-            unsigned int off = *(unsigned int *)(base + 0x18);
-            char *data = base + off;
+            Gff4::ImageHeader *header = GetQword_0x0(&local_8)->data;
+            char *data = reinterpret_cast<char *>(header) + header->dataBase;
             ListPointer *vr = static_cast<ListPointer *>(valueRef);
             vr->offset = idx;
             vr->data = data;

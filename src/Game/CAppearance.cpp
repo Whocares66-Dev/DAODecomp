@@ -1146,10 +1146,8 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
         Resources res = Resources::Find(*name, DAT_00AF046C);
         if (res.resource != 0)
         {
-            Gff4::ImageView view;
             unsigned int size = res.Size();
-            view.data = res.Data();
-            view.size = size;
+            Gff4::ImageView view(res.Data(), size);
             if (view.IsValid())
             {
                 struct Float4Buf

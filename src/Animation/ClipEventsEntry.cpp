@@ -57,7 +57,7 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
     {
         unsigned size = resource.Size();
         Gff4::ImageView view;
-        view.data = resource.Data();
+        view.data = static_cast<Gff4::ImageHeader *>(resource.Data());
         view.size = size;
         if (view.IsValid())
         {

@@ -188,12 +188,11 @@ bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const E
 // FUNCTION: 0x0075C030
 LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const LocString &defaultValue)
 {
-    unsigned int local[2];
+    ImageView local;
     if (descriptor != 0)
     {
-        unsigned int *pp = (unsigned int *)GetQword_0x0(local);
-        unsigned int *obj = (unsigned int *)*pp;
-        char *base = (char *)obj + ((ImageHeader *)obj)->dataBase;
+        ImageHeader *obj = GetQword_0x0(&local)->data;
+        char *base = (char *)obj + obj->dataBase;
         int offset = ((const Field *)descriptor)->offset + (int)dataPtr - (int)base;
         return LocalisedString::ReadGFF4(base, offset);
     }
@@ -204,10 +203,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const 
 // FUNCTION: 0x0075C160
 LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadLocalisedString(f, defaultValue);
 }

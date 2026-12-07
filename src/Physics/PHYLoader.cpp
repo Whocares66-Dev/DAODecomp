@@ -94,8 +94,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
 {
     if (field)
     {
-        unsigned int imageWords[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
+        Gff4::ImageView imageWords;
+        Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
         return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
     }
@@ -164,10 +164,10 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *default
 {
     if (field != 0)
     {
-        Gff4::TemplateView buf;
-        unsigned int *p = GetQword_0x0(buf);
-        char *base = *(char **)p;
-        void *data = base + *(int *)(base + 0x18);
+        Gff4::ImageView buf;
+        Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
+        char *base = reinterpret_cast<char *>(p);
+        void *data = base + p->dataBase;
         int offset = ((Field *)field)->offset + (int)dataPtr - (int)data;
         ReadFloatVector4At(out, data, offset);
         return out;
@@ -183,10 +183,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *default
 // FUNCTION: 0x00589D70
 void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
     return out;
 }
@@ -686,10 +683,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 // FUNCTION: 0x0058B770
 void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
     if (f != 0)
     {
