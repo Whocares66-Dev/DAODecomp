@@ -3979,7 +3979,7 @@ bool IsLogSuppressed();
 
 #define LOG(line, message)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
+    ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
 
 // FUNCTION: 0x005C54B0
 bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, void *extra)
@@ -4004,7 +4004,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     if (version < 0x42401)
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x200, 0x15,
+            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x200, 0x15,
                        L"Error! You are using an old version of FMOD %08x. This "
                        L"program requires %08x\n",
                        version, 0x42401);
@@ -4023,7 +4023,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         ECBase::ECString name("Invalid");
         GetSpeakerModeName(&name);
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15,
+            ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15,
                        L"Speaker mode: %ls", name.c_str());
         if (caps & FMOD_CAPS_HARDWARE_EMULATED)
         {

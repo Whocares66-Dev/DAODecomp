@@ -3676,7 +3676,7 @@ void CClientVirtualMachineCommands::LogScriptOutput(void *message, int logChanne
     IsLogSuppressed();
     if (EngineServices::Get() != 0)
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
+        ECLog::Log(EngineServices::GetLog(), L".\\cvirtualmachinecommands.cpp", 0x55c, 0x13, L"%ls",
                    text.c_str());
     }
 }

@@ -677,7 +677,7 @@ bool Eclipse::PlatformWin32::PumpMessages(int *exitCode)
         DispatchMessageW(&msg);
         r = PeekMessageW(&msg, 0, 0, 0, 1);
     }
-    Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+    Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
     tm->RequestShutdown();
     *exitCode = msg.wParam;
     return true;

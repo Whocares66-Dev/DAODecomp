@@ -2072,7 +2072,7 @@ void ProfileLoadTag(int);
 static __forceinline void LogInitializeStep(int line, const wchar_t *message)
 {
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
+        ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
 static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
@@ -3026,7 +3026,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
 void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 {
     GameModeMovie *movie = static_cast<GameModeMovie *>(gameModeController->modes[10]);
-    char b = static_cast<EngineServices *>(EngineServices::Get())->GetByte_0xE4();
+    char b = EngineServices::Get()->GetByte_0xE4();
     if (b != 1 && movie != 0)
     {
         EclipseGame *g = EclipseGame::Get();

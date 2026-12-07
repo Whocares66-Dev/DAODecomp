@@ -2454,7 +2454,7 @@ int ScriptCommand::RANDOM(int, int)
         return VMError::StackUnderflow;
     if (range != 0)
     {
-        RandomGenerator *gen = (RandomGenerator *)EngineServices::GetRandomGenerator();
+        RandomGenerator *gen = EngineServices::GetRandomGenerator();
         result = gen->Next();
         result = result % range;
         if (range < 0)
@@ -18789,7 +18789,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 continue;
             if (enemies - friendly >= bestScore)
             {
-                RandomGenerator *random = static_cast<RandomGenerator *>(EngineServices::GetRandomGenerator());
+                RandomGenerator *random = EngineServices::GetRandomGenerator();
                 if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
                 {
                     bestScore = enemies - friendly;

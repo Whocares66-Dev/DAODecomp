@@ -2341,7 +2341,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                         tag = L"";
                     else
                         tag = obj->tagText.c_str();
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ccutscene.cpp", 0x2555, 0x2b,
+                    ECLog::Log(EngineServices::GetLog(), L".\\ccutscene.cpp", 0x2555, 0x2b,
                                L"RESREF: %ls STATEMENT (%ls): %ls", actor->player->name.c_str(), tag,
                                text.GetText()->c_str());
                 }

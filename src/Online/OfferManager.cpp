@@ -796,7 +796,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
             {
                 if (EngineServices::Get() != 0)
                 {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
                                L"Wallet balance received (%d).", value);
                 }
             }
@@ -807,7 +807,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
                        L"Wallet balance error.");
         }
     }
@@ -1300,7 +1300,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
     if (EclipseGame::Get())
         EclipseGame::Get()->GetOnlineFeatures()->addInChangesPending = true;
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x8f8, 0x2e,
+        ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x8f8, 0x2e,
                    L"Entitlements received: %s.", list.c_str());
 }
 
@@ -1464,7 +1464,7 @@ bool OfferManager::RequestWalletBalance()
                 {
                     if (EngineServices::Get() != 0)
                     {
-                        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x5d4, 0x2e,
+                        ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x5d4, 0x2e,
                                    L"Wallet balance requested.");
                     }
                 }
@@ -1506,7 +1506,7 @@ bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
         manager->QueueRequest(&request);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x615, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x615, 0x2e,
                        L"Purchase request: %s.", products.c_str());
         }
         ECBase::ECString::Format(&products, L"products=%s", products.c_str());
@@ -1529,7 +1529,7 @@ bool OfferManager::RequestEntitlements()
             {
                 if (EngineServices::Get() != 0)
                 {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x674, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x674, 0x2e,
                                L"Entitlements requested.");
                 }
             }
@@ -1572,7 +1572,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                     {
                         if (EngineServices::Get() != 0)
                         {
-                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x769,
+                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x769,
                                        0x2e, L"Purchase successful.");
                         }
                     }
@@ -1583,7 +1583,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                     {
                         if (EngineServices::Get() != 0)
                         {
-                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x76d,
+                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x76d,
                                        0x2e, L"Purchase failed: %s.", s.c_str());
                         }
                     }
@@ -1609,7 +1609,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
             {
                 if (EngineServices::Get() != 0)
                 {
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x782, 0x2e,
+                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x782, 0x2e,
                                L"Bad purchase response.");
                 }
             }
@@ -1917,7 +1917,7 @@ bool OfferManager::LoadOffers()
     {
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x3aa, 0x2e,
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x3aa, 0x2e,
                        L"LoadOffers() : Unable to read file '%s'!", path.c_str());
         }
     }

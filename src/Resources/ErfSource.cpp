@@ -190,7 +190,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, unsign
             }
             else
             {
-                ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())
+                (Multithreading::ThreadManager::Get())
                     ->QueueTask((Multithreading::Task *)waiter, (Multithreading::Task *)task);
             }
             result = true;

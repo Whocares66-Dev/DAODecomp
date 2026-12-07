@@ -22,12 +22,12 @@ class EngineServices
     static bool __fastcall CreateServices(EclipseGame *game); // 0x00401F40
     static void InitHooks();                                  // 0x005BDCF0 (folded no-op)
     EngineServices();                                         // 0x004C0050
-    static void *Get();                                       // 0x004BFFC0
+    static EngineServices *Get();                                       // 0x004BFFC0
     static int GetBuildVersion();                             // 0x004BFFA0
     bool GetByte_0xE4();                                      // 0x004BFF90
-    static void *GetLog();                                    // 0x004BFFD0
+    static ECLog *GetLog();                                    // 0x004BFFD0
     __int64 GetMicroseconds();                                // 0x004BFF40
-    static void *GetRandomGenerator();                        // 0x004C0030
+    static RandomGenerator *GetRandomGenerator();                        // 0x004C0030
     void InitPerformanceFrequency();                          // 0x004BFF10
     void LaunchProcess(const ECBase::ECString &app, const ECBase::ECString &cmd, bool postQuit); // 0x004C0260
     ~EngineServices();                                                                           // 0x004C01A0
