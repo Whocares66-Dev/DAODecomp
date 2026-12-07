@@ -197,10 +197,10 @@ unsigned int SphericalJointPrototype::GetFlags()
 // FUNCTION: 0x00830D00
 unsigned int D6JointPrototype::GetFlags()
 {
-    int flags = field_0x1C0;
-    if (flags == 1)
+    int value = flags;
+    if (value == 1)
         return 1;
-    return ((flags != 2) - 1) & 2;
+    return ((value != 2) - 1) & 2;
 }
 
 // FUNCTION: 0x00830D20
@@ -288,8 +288,8 @@ SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags)
 // FUNCTION: 0x00832170
 JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
 {
-    localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
-    localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
+    localNormalA = localNormalB = JointVec3(1.0f, 0.0f, 0.0f);
+    localAxisA = localAxisB = JointVec3(0.0f, 0.0f, 1.0f);
     localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
 }
 
@@ -297,8 +297,8 @@ JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), 
 JointPrototype::JointPrototype(const ECBase::ECString &n)
     : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true), name(n)
 {
-    localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
-    localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
+    localNormalA = localNormalB = JointVec3(1.0f, 0.0f, 0.0f);
+    localAxisA = localAxisB = JointVec3(0.0f, 0.0f, 1.0f);
     localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
 }
 
@@ -328,7 +328,7 @@ D6JointPrototype::D6JointPrototype()
 {
     projectionMode = 0;
     projectionDistance = 0.1f;
-    field_0x1C0 = -1;
+    flags = -1;
     projectionAngle = 0.0872f;
     gearRatio = 1.0f;
 }
@@ -355,7 +355,7 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     static_cast<volatile int &>(twistMotion) = 2;
     static_cast<volatile float &>(gearRatio) = 1.0f;
     static_cast<volatile int &>(projectionMode) = 0;
-    static_cast<volatile int &>(field_0x1C0) = -1;
+    static_cast<volatile int &>(flags) = -1;
 }
 
 // FUNCTION: 0x00832840
@@ -434,10 +434,10 @@ CylindricalJointPrototype::CylindricalJointPrototype(const ECBase::ECString &nam
 void JointPrototype::CopyCommonFieldsTo(void *dest)
 {
     JointPrototype *d = static_cast<JointPrototype *>(dest);
-    d->localAxisA = localAxisA;
-    d->localAxisB = localAxisB;
     d->localNormalA = localNormalA;
     d->localNormalB = localNormalB;
+    d->localAxisA = localAxisA;
+    d->localAxisB = localAxisB;
     d->localAnchorA = localAnchorA;
     d->localAnchorB = localAnchorB;
     d->maxForce = maxForce;
@@ -487,7 +487,7 @@ D6JointPrototype *D6JointPrototype::Clone()
     dest->projectionDistance = projectionDistance;
     dest->projectionAngle = projectionAngle;
     dest->gearRatio = gearRatio;
-    dest->field_0x1C0 = field_0x1C0;
+    dest->flags = flags;
     // The executable repeats the assignment to the same inherited string.
     dest->name = name;
     dest->name = name;
@@ -566,10 +566,10 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     void *raw1 = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
     NxScene *scene = physicsScene->nxScene;
-    desc.localNormal[0] = ToNxVec3((const float *)&localAxisA);
-    desc.localNormal[1] = ToNxVec3((const float *)&localAxisB);
-    desc.localAxis[0] = ToNxVec3((const float *)&localNormalA);
-    desc.localAxis[1] = ToNxVec3((const float *)&localNormalB);
+    desc.localNormal[0] = ToNxVec3((const float *)&localNormalA);
+    desc.localNormal[1] = ToNxVec3((const float *)&localNormalB);
+    desc.localAxis[0] = ToNxVec3((const float *)&localAxisA);
+    desc.localAxis[1] = ToNxVec3((const float *)&localAxisB);
     desc.localAnchor[0] = ToNxVec3((const float *)&localAnchorA);
     desc.localAnchor[1] = ToNxVec3((const float *)&localAnchorB);
     desc.maxForce = maxForce;
@@ -595,10 +595,10 @@ void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = owner->nxScene;
     desc.actor[1] = actor1;
     desc.actor[0] = actor0;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -634,10 +634,10 @@ void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = owner->nxScene;
     desc.actor[0] = actor0;
     desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -670,10 +670,10 @@ void *CylindricalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = physicsScene->nxScene;
     desc.actor[0] = actorA;
     desc.actor[1] = actorB;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -697,10 +697,10 @@ void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = owner->nxScene;
     desc.actor[0] = actor0;
     desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -729,10 +729,10 @@ void *PointInPlaneJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = physicsScene->nxScene;
     desc.actor[0] = actorA;
     desc.actor[1] = actorB;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -756,10 +756,10 @@ void *PointOnLineJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = physicsScene->nxScene;
     desc.actor[0] = actorA;
     desc.actor[1] = actorB;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -783,10 +783,10 @@ void *PrismaticJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = physicsScene->nxScene;
     desc.actor[1] = actorB;
     desc.actor[0] = actorA;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -810,10 +810,10 @@ void *PulleyJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = owner->nxScene;
     desc.actor[0] = actor0;
     desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
@@ -844,10 +844,10 @@ void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxScene *scene = owner->nxScene;
     desc.actor[0] = actor0;
     desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localNormal[0] = ToNxVec3(&localNormalA.x);
+    desc.localNormal[1] = ToNxVec3(&localNormalB.x);
+    desc.localAxis[0] = ToNxVec3(&localAxisA.x);
+    desc.localAxis[1] = ToNxVec3(&localAxisB.x);
     desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
     desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
     desc.maxForce = maxForce;
