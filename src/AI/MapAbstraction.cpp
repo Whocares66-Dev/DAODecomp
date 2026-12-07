@@ -556,7 +556,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
     // One slot serves both reads: the ListPointer from MakeListReader occupies the first 8 bytes of the ListReader that
     // ReadList then fills (ListReader has a constructor, so the two cannot share a union).
     Gff4::ListReader list;
-    Gff4::StructReader::ListPointer &a = *static_cast<Gff4::StructReader::ListPointer *>(static_cast<void *>(&list));
+    Gff4::StructReader::ListPointer &a = *(Gff4::StructReader::ListPointer *)&list;
     Gff4::TemplateView bufA;
     Gff4::TemplateView bufB;
     sr->MakeListReader(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc18));
@@ -571,7 +571,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
             {
                 unsigned int *res = list.first;
                 const char *listBytes = base;
-                unsigned int *after = (unsigned int *)(listBytes + off + 4);
+                const unsigned char *after = (const unsigned char *)(listBytes + off + 4);
                 unsigned int value = *(const unsigned int *)(listBytes + off);
                 list.listAddress = *res;
                 unsigned int *next = res + 1;
@@ -580,7 +580,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
                     Gff4::Field *field = sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
-                return new MapAbstraction(param2, count, (const Block *)next, list.listAddress, (const unsigned char *)after,
+                return new MapAbstraction(param2, count, (const Block *)next, list.listAddress, after,
                                           value);
             }
         }
