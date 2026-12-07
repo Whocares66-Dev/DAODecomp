@@ -181,7 +181,7 @@ template <class T> struct LinkedStringOperation
     typedef std::wstring(__cdecl *Function)(const std::wstring &, T);
     typedef std::wstring (std::wstring::*Member)(T) const;
 
-    static __forceinline Member Bind(Function operation)
+    static Member Bind(Function operation)
     {
         union {
             Function function;
@@ -1983,7 +1983,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             new FBICopyTargetToTarget((RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
         instruction = reinterpret_cast<FrameBufferInstruction *>(created);
     }
-    _ReadWriteBarrier();
     if (instruction)
     {
         if (instruction->enabled)

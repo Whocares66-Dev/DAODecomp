@@ -20,13 +20,13 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
+template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
 }
 
 // From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x005657D0
-inline __declspec(noinline) void GraphicsStructures::ExportValue::Set(float *source)
+inline void GraphicsStructures::ExportValue::Set(float *source)
 {
     target = source;
     value = *source;
@@ -161,10 +161,10 @@ template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::Get
     return name;
 }
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
+template const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
+template const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
+template const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
 
-template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;
+template const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;

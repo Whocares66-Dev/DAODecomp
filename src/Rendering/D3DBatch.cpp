@@ -130,7 +130,7 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int i
 }
 
 // FUNCTION: 0x00870C90
-void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *volatile cache, const VertexStreamBinding *binding,
+void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding,
                                              int unused)
 {
     if (binding != 0)

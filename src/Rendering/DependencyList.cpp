@@ -21,7 +21,7 @@ extern const unsigned int DAT_00AF046C;
 
 typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 
-template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
+template DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
     const wchar_t *const &key);
 
 static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
