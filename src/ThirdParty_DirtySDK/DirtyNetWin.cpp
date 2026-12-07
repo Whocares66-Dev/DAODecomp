@@ -525,7 +525,7 @@ unsigned SocketCreate(int priority)
     if (thread)
     {
         SetThreadPriority(*(volatile HANDLE *)&state->running, priority);
-        CloseHandle(*(volatile HANDLE *)&state->running);
+        CloseHandle(*(HANDLE *)&state->running);
     }
     return 0;
 }

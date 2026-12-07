@@ -1177,7 +1177,7 @@ FxCompiledFaceGraph::~FxCompiledFaceGraph()
 {
     g_fxCompiledFaceGraphCallback(this);
     hash.Clear();
-    FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
+    FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *&>(nodes.data);
     static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
     unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
     static_cast<volatile unsigned &>(nodes.capacity) = 0;

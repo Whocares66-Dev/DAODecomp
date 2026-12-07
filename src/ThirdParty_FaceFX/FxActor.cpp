@@ -207,7 +207,7 @@ template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &val
     }
     FxListNode<FxActorInstance *> *sentinel = head;
     FxListNode<FxActorInstance *> *node = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*node)));
-    FxActorInstance *item = (FxActorInstance *const volatile &)value;
+    FxActorInstance *item = (FxActorInstance *const &)value;
     FxListNode<FxActorInstance *> *prev = sentinel->prev;
     if (node)
     {
@@ -471,7 +471,7 @@ bool FxActor::RemoveActor(FxActor *actor)
         FxList<FxActor *>::Iterator found = actorList->Find(actor);
         FxList<FxActor *> *list = actorList;
         list->End();
-        FxList<FxActor *>::Iterator it((FxListNode<FxActor *> *volatile &)found.node);
+        FxList<FxActor *>::Iterator it((FxListNode<FxActor *> *&)found.node);
         if (it.node != list->head)
         {
             if (deleteRemovedActors)
