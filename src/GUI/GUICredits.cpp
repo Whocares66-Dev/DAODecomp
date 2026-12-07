@@ -1,4 +1,3 @@
-#include "PCH/GUIPCH.h"
 #include "GUI/GUICredits.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"

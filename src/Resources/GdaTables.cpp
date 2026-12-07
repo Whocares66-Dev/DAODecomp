@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x005CA610..0x005CB850 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/ResourcesPCH.h"
 #include <limits>
 #include "CRules.h"
 #include "GdaTables.h"

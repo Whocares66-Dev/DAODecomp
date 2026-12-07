@@ -1,6 +1,8 @@
 // ShapePrototype and RigidBodyPrototype methods (0x0081B280..0x0081C470, plus ICF-folded GetName 0x00439020).
 
-#include "PCH/PhysicsPCH.h"
+#ifndef WIN32
+#define WIN32
+#endif
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
 #include "Quaternion.h"

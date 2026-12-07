@@ -1,4 +1,3 @@
-#include "PCH/AppPCH.h"
 #include "CEzLcd.h"
 #include "CreatureProperty.h"
 #include "CreatureProperties.h"

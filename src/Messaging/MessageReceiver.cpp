@@ -1,4 +1,3 @@
-#include "PCH/GUIPCH.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"

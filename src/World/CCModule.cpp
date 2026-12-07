@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x005FE140..0x006058C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 
 
