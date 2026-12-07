@@ -317,7 +317,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
 }
 
 // FUNCTION: 0x0064A9D0
-void AIMaster::WriteEventQueue(void *saveRef)
+void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
 {
     void *node;
     int elem[2];
@@ -326,7 +326,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
     Gff4::BlockRef list;
     Gff4::Handle handle;
     unsigned int index;
-    ((Gff4::BlockRef *)saveRef)->GetGenericListField(&list, 0x40f6);
+    saveRef->GetGenericListField(&list, 0x40f6);
     index = 0;
     elem[0] = 0;
     if (list.block != 0)
@@ -740,12 +740,12 @@ int AIMaster::ForScript_SetAILevel(CCObject *object, unsigned int level)
 }
 
 // FUNCTION: 0x0064B4D0
-int AIMaster::DefineSaveStruct(void *gffSchema)
+int AIMaster::DefineSaveStruct(Gff4::RootedFile *gffSchema)
 {
-    CAIEvent::RegisterSaveStructs((Gff4::RootedFile *)gffSchema);
+    CAIEvent::RegisterSaveStructs(gffSchema);
     Gff4::Template local(0x534d4941);
     AddTemplateField(local, 0x40f6, 0xa000ffff);
-    return ((Gff4::RootedFile *)gffSchema)->AddTemplate(&local);
+    return gffSchema->AddTemplate(&local);
 }
 
 // From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp
