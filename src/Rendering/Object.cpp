@@ -3917,7 +3917,7 @@ void GraphicsStructures::Object::SetRoom(void *newRoom)
             GraphicsStructures::Dependency *d = *p;
             if (d->IsObjectAttachment() == true)
             {
-                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(static_cast<CRoom *>(r));
+                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom((CRoom *)r);
             }
         }
     }
@@ -4393,7 +4393,7 @@ wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(ECBase::ECString *
         int index = handle.Get()->FindEntryIndex(nameKey);
         if (index != -1)
         {
-            result = handle.Get()->GetNodeClipName(index);
+            result = static_cast<wchar_t *>(handle.Get()->GetNodeClipName(index));
         }
     }
     return result;
