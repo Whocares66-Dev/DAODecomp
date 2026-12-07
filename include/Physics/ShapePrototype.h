@@ -20,7 +20,7 @@ struct __declspec(align(16)) Vec4f
     Vec4f &operator=(const Vec4f &other)
     {
         if (this != &other)
-            memcpy((void *)this, (const void *)&other, sizeof(*this));
+            memcpy(this, &other, sizeof(*this));
         return *this;
     }
 };
