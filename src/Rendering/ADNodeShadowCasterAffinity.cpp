@@ -214,7 +214,7 @@ bool Renderer::ADNoShadowCastAffinity::vf08()
 // FUNCTION: 0x0046E670
 bool Renderer::ADMultiPassAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    char c = node->slot0F();
+    char c = node->IsMultiPass();
     return c == multiPass;
 }
 

@@ -1227,7 +1227,7 @@ void *GraphicsStructures::ObjectNodeMesh::GetName()
 
 } // namespace GraphicsStructures
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GraphicsStructures::ObjectNodeMesh::slot0F()
+bool GraphicsStructures::ObjectNodeMesh::IsMultiPass()
 {
     return 1;
 }

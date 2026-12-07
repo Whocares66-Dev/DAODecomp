@@ -311,7 +311,7 @@ unsigned char Graphics::IRenderableNode::slot08()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool Graphics::IRenderableNode::slot0F()
+bool Graphics::IRenderableNode::IsMultiPass()
 {
     return 0;
 }
