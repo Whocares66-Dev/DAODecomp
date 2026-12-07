@@ -41,17 +41,10 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
 
 } // namespace Console
 
-// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
-// FUNCTION: 0x00844CE0
-Console::ConsoleFunc::~ConsoleFunc()
-{
-}
+// FUNCTION: 0x00844CE0 Console::ConsoleFunc::~ConsoleFunc
 
 namespace Console
 {
-template <> TemplateConsoleFunc<WideCommand>::~TemplateConsoleFunc()
-{
-}
 
 // FUNCTION: 0x00844D10
 template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, WideCommand function)

@@ -100,8 +100,6 @@ ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"
 // FUNCTION: 0x00AD5930 `dynamic atexit destructor for 'DAT_00c303a4''
 ECBase::ECString DAT_00c303a4(L"mml_vLightmapOffsetAndScale");
 
-template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
-
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -892,7 +890,6 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(void *objectHandle)
 }
 
 typedef Map<unsigned int, void *>::Tree ProviderMapTree;
-template __declspec(noinline) void ProviderMapTree::_Mybase::_Erase(ProviderMapTree::_Nodeptr);
 
 template <> void Map<unsigned int, void *>::DeleteValues()
 {

@@ -479,14 +479,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
 
 // FUNCTION: 0x00A2B6A0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,unsigned int>>::_Hash
 
-// FUNCTION: 0x00A2B720
-Gff4::Template Gff4::File::MakeSortedStruct(Template def)
-{
-    std::sort(def.fields.begin(), def.fields.end(), Field::LabelLess);
-    if (!def.structSize)
-        def.structSize = 1;
-    return def;
-}
+// FUNCTION: 0x00A2B720 Gff4::File::MakeSortedStruct
 
 // FUNCTION: 0x00A2B800
 unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int elementAlignment, const void *source,

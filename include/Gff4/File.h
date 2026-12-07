@@ -9,6 +9,7 @@
 // the same 0x2C bytes; the library's Gff4::File:: names at
 // 0x00A2B720..0x00A2C3C0 are that class's members (they use +0x2C..+0x80), not
 // this one's.
+#include <algorithm>
 #include "ECBase/ECDynArray.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
@@ -109,8 +110,16 @@ class File
     bool IsBlockSizeValid(Block *block);    // 0x004DB100
     Template BuildTemplate(Template value); // 0x004DDE40
     // never reads this; File's own members (SetRootTemplate,
-    // ExpandStructTemplates, AddBuiltTemplate) and FlatFile's call it
-    Template MakeSortedStruct(Template def);                // 0x00A2B720
+    // ExpandStructTemplates, AddBuiltTemplate) and FlatFile's call it.
+    // Inline in File.h so File.cpp instantiates std::_Sort<Field*, LabelLess> (0x004D9700..0x004DAB90)
+    // and FlatFile.cpp emits the COMDAT (0x00A2B720).
+    inline Template MakeSortedStruct(Template def) // 0x00A2B720
+    {
+        std::sort(def.fields.begin(), def.fields.end(), Field::LabelLess);
+        if (!def.structSize)
+            def.structSize = 1;
+        return def;
+    }
     bool ExpandStructTemplates(unsigned int templateIndex); // 0x004DE0D0
     int SetRootTemplate(void *templateByValue);             // 0x004DE780
     int AddBuiltTemplate(const Template *templateByValue);  // 0x004DF060
