@@ -845,7 +845,7 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != -1)
                     iVar4 = (int)ref.list.data + offset + 4;
-                this->LoadStaticPhysics((void *)iVar4, false);
+                this->LoadStaticPhysics((char *)iVar4, false);
             }
         }
     }

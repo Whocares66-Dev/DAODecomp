@@ -58,16 +58,16 @@ int Graphics::GraphicsDriver::vfunction69(
 }
 
 // FUNCTION: 0x0053A850
-void Graphics::GraphicsDriver::SetTexture(void *texture, int stage)
+void Graphics::GraphicsDriver::SetTexture(TextureInternal *texture, int stage)
 {
-    static_cast<TextureInternal *>(texture)->BindToStage(stage);
+    texture->BindToStage(stage);
 }
 
 // Slot 72; slot 70 (vfunction70, a shader's slot 2) compiles to the same body.
 // FUNCTION: 0x0053A870
-void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
+void Graphics::GraphicsDriver::vfunction72(TextureInternal *texture, int sampler)
 {
-    static_cast<TextureInternal *>(texture)->BindToStageIfValid(sampler);
+    texture->BindToStageIfValid(sampler);
 }
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
@@ -121,7 +121,7 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 }
 
 // FUNCTION: 0x0053AA00
-int *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);

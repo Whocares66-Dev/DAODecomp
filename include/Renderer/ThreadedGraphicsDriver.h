@@ -137,7 +137,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual D3DDriver::ShaderParameter *vfunction70(Graphics::Shader *shader,
         const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage);                                                  // 0x00A23630
-    virtual void vfunction72(void *texture, int sampler);                                               // 0x00A22140
+    virtual void vfunction72(Graphics::TextureInternal *texture, int sampler);                                               // 0x00A22140
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                     bool isFloat); // 0x00A23AD0 (one jmp to the overload below)
     void SetShaderConstants(int startRegister, const void *data, int count, bool vertex,
