@@ -273,13 +273,13 @@ int MapAbstractionBuilder::ParentEntrance(void *offsets, std::vector<unsigned ch
 }
 
 // FUNCTION: 0x00A4EC30
-void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, void *bytes)
+void MapAbstractionBuilder::WriteByte(unsigned int index, unsigned char value, std::vector<unsigned char> *bytes)
 {
-    (*(std::vector<unsigned char> *)bytes)[index] = value;
+    (*bytes)[index] = value;
 }
 
 // FUNCTION: 0x00A4ECA0
-void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets, void *bytes, unsigned int block, int k,
+void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes, unsigned int block, int k,
                                               int unused, int value)
 {
     MapAbstractionBuilder *self = this;
@@ -288,10 +288,10 @@ void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets,
 }
 
 // FUNCTION: 0x00A4EFB0
-void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, void *bytes)
+void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, std::vector<unsigned char> *bytes)
 {
     std::vector<Block> *table = (std::vector<Block> *)blockTable;
-    std::vector<unsigned char> *data = (std::vector<unsigned char> *)bytes;
+    std::vector<unsigned char> *data = bytes;
     table->erase(table->begin(), table->end());
     VectorStorage<unsigned char> &raw = Storage(*data);
     unsigned char *byteEnd = raw.last;
@@ -348,7 +348,7 @@ void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, void *bytes)
 
 // FUNCTION: 0x00A4F3C0
 int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block,
-                                                   unsigned int entrance, std::vector<unsigned int> *volatile visited)
+                                                   unsigned int entrance, std::vector<unsigned int> *visited)
 {
     std::vector<unsigned int> *set = visited;
     if (((*set)[block] >> entrance) & 1)

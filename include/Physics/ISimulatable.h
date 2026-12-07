@@ -27,7 +27,7 @@ class ISimulatable
     virtual void SetSimulatableUserData(void *value) = 0;
     virtual void *GetSimulatableUserData() = 0;
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene) = 0;
-    virtual bool DetachFromPhysicsScene(void *scene) = 0;
+    virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene) = 0;
     virtual ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name) = 0;
     virtual void vf1C(unsigned int value) = 0;
     virtual unsigned int vf20() = 0;

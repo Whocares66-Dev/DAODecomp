@@ -69,11 +69,11 @@ static inline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
 }
 
 // FUNCTION: 0x00A3CAF0
-void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, std::vector<unsigned int> *outIndices)
+void GeodesicSphere::SubdivideTriangle(unsigned int i0, unsigned int i1, unsigned int i2, ECBase::ECDynArray<unsigned int> *outIndices)
 {
     int o1 = i1;
     int o0 = i0;
-    std::vector<unsigned int> *out = outIndices;
+    ECBase::ECDynArray<unsigned int> *out = outIndices;
 
     __declspec(align(16)) union {
         float half[4];
@@ -107,16 +107,16 @@ void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, std::vector<unsig
     }
 
     out->push_back(i0);
-    out->push_back((int &)temporary.indices.a);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.a);
+    out->push_back(temporary.indices.a);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.a);
     out->push_back(i1);
-    out->push_back((int &)temporary.indices.c);
-    out->push_back((int &)temporary.indices.a);
-    out->push_back((int &)temporary.indices.c);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.c);
+    out->push_back(temporary.indices.c);
+    out->push_back(temporary.indices.a);
+    out->push_back(temporary.indices.c);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.c);
     out->push_back(i2);
 }
 

@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
+void *MovementController::DirectionToTarget(Vector3 *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -378,7 +378,7 @@ void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
         v = *(__m128 *)&t;
     }
     *(__m128 *)&t = _mm_sub_ps(v, *(__m128 *)&input->position);
-    Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
+    Vector3::Normalized(out, (const Vector3 *)&t);
     return out;
 }
 
@@ -679,9 +679,9 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
 
     // The completion flag is stored at each waypoint decision.
     bool finished;
-    static_cast<volatile bool &>(finished) = false;
+    static_cast<bool &>(finished) = false;
     if (movementPath->NextWaypoint() == count)
-        static_cast<volatile bool &>(finished) = true;
+        static_cast<bool &>(finished) = true;
 
     Vec currentPosition, currentDirection, waypoint, delta, result;
     currentPosition.x = position->x;
@@ -720,7 +720,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         if (path->NextWaypoint() == count - 1 && distance < path->stopRadius)
         {
             currentPosition.v = waypoint.v;
-            static_cast<volatile bool &>(finished) = true;
+            static_cast<bool &>(finished) = true;
             AdvanceWaypoint();
             goto useCurrentDirection;
         }
@@ -736,7 +736,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
                     heading = (Vector3::Normalized(&delta, &waypoint))->v;
-                    static_cast<volatile bool &>(finished) = false;
+                    static_cast<bool &>(finished) = false;
                 }
                 else
                 {
@@ -747,7 +747,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     _ReadBarrier();
                     waypoint.v = _mm_sub_ps(current, heading);
                     heading = (Vector3::Normalized(&result, &waypoint))->v;
-                    static_cast<volatile bool &>(finished) = false;
+                    static_cast<bool &>(finished) = false;
                 }
             }
             else
@@ -760,7 +760,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             currentPosition.v = waypoint.v;
             if (!AdvanceWaypoint())
-                static_cast<volatile bool &>(finished) = true;
+                static_cast<bool &>(finished) = true;
             Vec *point = (Vec *)GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
