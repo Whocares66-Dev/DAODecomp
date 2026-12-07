@@ -113,7 +113,7 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
             GFxImageCreateInfo info(pimage, GFxResource::Use_FontTexture, pRenderConfig, pLog);
             info.ThreadedLoading = ThreadedLoading;
-            pimageInfo = *(GImageInfoBase *)pImageCreator->CreateImage(reinterpret_cast<GUI::ImageCreateInfo &>(info));
+            pimageInfo = *(GImageInfoBase *)pImageCreator->CreateImage(info);
             pimageRes = *new GFxImageResource(pimageInfo, GFxResource::Use_FontTexture);
         }
 

@@ -90,7 +90,7 @@ class GFxImageResource : public GFxResource
 
 class GFxLog;
 class GFxJpegSupport;
-class GFxPngSupport;
+class GFxPNGSupport;
 
 class GFxImageCreateInfo
 {
@@ -118,7 +118,7 @@ class GFxImageCreateInfo
 
     GFxLog *pLog;
     GFxJpegSupport *pJpegSupport;
-    GFxPngSupport *pPngSupport;
+    GFxPNGSupport *pPngSupport;
 
     bool ThreadedLoading;
 
@@ -145,10 +145,10 @@ class GFxImageCreateInfo
         Use = ruArg;
 
         pFileOpener = 0;
-        pRenderConfig = rconfigArg;
         pLog = plogArg;
         pJpegSupport = 0;
         pPngSupport = 0;
+        pRenderConfig = rconfigArg;
         ThreadedLoading = false;
     }
 
@@ -159,7 +159,7 @@ class GFxImageCreateInfo
     }
 
     void SetStates(GFxFileOpener *openerArg, GFxRenderConfig *rconfigArg, GFxLog *plogArg, GFxJpegSupport *pjpegArg,
-                   GFxPngSupport *ppngArg)
+                   GFxPNGSupport *ppngArg)
     {
         pFileOpener = openerArg;
         pRenderConfig = rconfigArg;
