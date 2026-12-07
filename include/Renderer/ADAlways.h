@@ -10,12 +10,17 @@
 // 0x004137B0 (all folded stubs).
 #include "Renderer/IAffinityDirective.h"
 
+namespace Graphics
+{
+class IRenderableNode;
+}
+
 namespace Renderer
 {
 class ADAlways : public IAffinityDirective
 {
   public:
-    virtual bool Matches(void *node)
+    virtual bool Matches(Graphics::IRenderableNode *node)
     {
         return true;
     } // slot 1
@@ -23,7 +28,7 @@ class ADAlways : public IAffinityDirective
     {
         return true;
     } // slot 2 (folded Stub::ReturnTrue 0x004137C0)
-    virtual void Merge(void *other)
+    virtual void Merge(IAffinityDirective *other)
     {
     } // slot 3
     virtual int GetKind()

@@ -10,8 +10,8 @@ class ScriptVariableKey
     __forceinline ScriptVariableKey() : table(0)
     {
     }
-    void Init(void *table, wchar_t *name, int mode);
-    ScriptVariableKey(void *table, ECBase::ECString *name_wstring, int mode); // 0x004E8960
+    void Init(ScriptVariableNames *table, wchar_t *name, int mode);
+    ScriptVariableKey(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode); // 0x004E8960
     ECBase::ECString GetName();
     ECBase::ECString GetName() const;
     bool operator==(ScriptVariableKey *other);

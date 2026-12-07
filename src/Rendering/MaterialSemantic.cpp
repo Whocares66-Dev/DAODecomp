@@ -2,13 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <vector>
 #include "Math/Matrix4x4f.h"
@@ -37,8 +35,6 @@ unsigned long long ParseMaterialCategories(const wchar_t *text);
 
 // The legacy effects header carries private dependency stand-ins that conflict
 // with the consolidated Graphics class and the standard library.
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "ECBase/ECString.h"
 #undef Core
 

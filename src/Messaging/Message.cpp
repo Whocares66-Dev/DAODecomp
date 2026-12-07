@@ -53,7 +53,7 @@ Messages::Message::~Message()
 }
 
 // FUNCTION: 0x004D20B0
-void *Messages::Message::GetType()
+void *Messages::Message::GetType() const
 {
     return &s_classInfo;
 }
@@ -66,7 +66,7 @@ void Messages::Message::vf0C()
 {
 }
 
-void Messages::Message::Read(void *stream)
+void Messages::Message::Read(Messages::DataStream *stream)
 {
 }
 
@@ -74,22 +74,17 @@ int Messages::Message::s_instanceCount;
 
 // From src/Messaging/0x004D20C0_Messages_Send.cpp
 // FUNCTION: 0x004D20C0
-bool Messages::Send(Message *message, MessageReceiver *receiver)
+bool Messages::Send(const Message *message, MessageReceiver *receiver)
 {
     if (receiver != 0)
         return MessageRegistry::Get()->Dispatch(receiver, message);
     return false;
 }
 
-namespace Messages
-{
-void Post(void *message, void *receiver);
-}
-
 // FUNCTION: 0x004D20E0
-void Messages::Post(void *message, void *receiver)
+void Messages::Post(Message *message, MessageReceiver *receiver)
 {
-    PostedMessage m(static_cast<MessageReceiver *>(receiver), static_cast<Message *>(message));
+    PostedMessage m(receiver, message);
     MessageRegistry::Get()->Post(m);
 }
 

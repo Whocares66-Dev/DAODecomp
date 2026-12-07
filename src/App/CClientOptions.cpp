@@ -222,7 +222,7 @@ bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, co
 
 // From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
 // FUNCTION: 0x005DD6D0
-void *SetClientOptionMessage::GetType()
+void *SetClientOptionMessage::GetType() const
 {
     if ((SetClientOptionMessage::GetType::s_guard & 1) == 0)
     {
@@ -239,7 +239,7 @@ void *SetClientOptionMessage::GetType()
 
 // From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
 // FUNCTION: 0x005DD710
-void *RestoreDefaultsMessage::GetType()
+void *RestoreDefaultsMessage::GetType() const
 {
     if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0)
     {

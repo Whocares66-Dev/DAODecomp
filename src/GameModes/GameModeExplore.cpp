@@ -131,7 +131,7 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 #include "PerformDefaultActionOnTargetMessage.h"
 #include "PerformSecondaryActionOnTargetMessage.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <math.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
@@ -161,12 +161,6 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
-
-namespace Messages
-{
-bool Send(void *param_1, void *param_2);
-
-}
 
 extern CClientOptions *g_ClientOptions;
 
@@ -445,7 +439,7 @@ int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
 
 // From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
 // FUNCTION: 0x0070AA00
-void *SelectPartyMemberIndexMessage::GetType()
+void *SelectPartyMemberIndexMessage::GetType() const
 {
     if ((SelectPartyMemberIndexMessage::GetType::s_guard & 1) == 0)
     {
@@ -483,9 +477,8 @@ void SelectPartyMemberIndexMessage::InitType()
 
 // From src/Messaging/0x0070AAA0_SelectPartyMemberIndexMessage_Read.cpp
 // FUNCTION: 0x0070AAA0
-void SelectPartyMemberIndexMessage::Read(void *stream)
+void SelectPartyMemberIndexMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt16(&partyMemberIndex);
     input->ReadBool(&toggleSelection);
 }
@@ -493,7 +486,6 @@ void SelectPartyMemberIndexMessage::Read(void *stream)
 // FUNCTION: 0x0070AAD0
 bool GameModeExplore::HandleMessage(const ::ShowAllFloatiesMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
     layer->hideAllFloaties = 0;
     return true;
@@ -502,7 +494,6 @@ bool GameModeExplore::HandleMessage(const ::ShowAllFloatiesMessage &messageRef)
 // FUNCTION: 0x0070AAE0
 bool GameModeExplore::HandleMessage(const ::HideAllFloatiesMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     FloatyLayer *layer = FloatyLayer::Get();
     layer->hideAllFloaties = 1;
     return true;
@@ -511,7 +502,6 @@ bool GameModeExplore::HandleMessage(const ::HideAllFloatiesMessage &messageRef)
 // FUNCTION: 0x0070AAF0
 bool GameModeExplore::HandleMessage(const ::PreMoveCharacterToLocationMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     return s_movePressed = true;
 }
 
@@ -584,7 +574,7 @@ int CursorTarget::GetAimTargetType()
 
 // From src/Messaging/0x0070ABF0_CameraZoomInMessage_GetType.cpp
 // FUNCTION: 0x0070ABF0
-void *CameraZoomInMessage::GetType()
+void *CameraZoomInMessage::GetType() const
 {
     if ((CameraZoomInMessage::GetType::s_guard & 1) == 0)
     {
@@ -601,7 +591,7 @@ void *CameraZoomInMessage::GetType()
 
 // From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
 // FUNCTION: 0x0070AC30
-void *CameraZoomOutMessage::GetType()
+void *CameraZoomOutMessage::GetType() const
 {
     if ((CameraZoomOutMessage::GetType::s_guard & 1) == 0)
     {
@@ -619,7 +609,7 @@ void *CameraZoomOutMessage::GetType()
 // From
 // src/Messaging/0x0070AC70_PerformAbilityOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070AC70
-void *PerformAbilityOnTargetUnderCursorMessage::GetType()
+void *PerformAbilityOnTargetUnderCursorMessage::GetType() const
 {
     if ((PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -638,7 +628,7 @@ void *PerformAbilityOnTargetUnderCursorMessage::GetType()
 // From
 // src/Messaging/0x0070ACB0_PerformPrimaryActionOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x0070ACB0
-void *PerformPrimaryActionOnTargetUnderCursorMessage::GetType()
+void *PerformPrimaryActionOnTargetUnderCursorMessage::GetType() const
 {
     if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -678,7 +668,7 @@ void PerformPrimaryActionOnTargetUnderCursorMessage::InitType()
 
 // From src/Messaging/0x0070AD50_HideAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x0070AD50
-void *HideAllFloatiesMessage::GetType()
+void *HideAllFloatiesMessage::GetType() const
 {
     if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
     {
@@ -701,7 +691,7 @@ SetQuickslotMessage::SetQuickslotMessage() : creatureId(0), slotIndex(0), abilit
 
 // From src/Messaging/0x0070AE00_SetQuickslotMessage_GetType.cpp
 // FUNCTION: 0x0070AE00
-void *SetQuickslotMessage::GetType()
+void *SetQuickslotMessage::GetType() const
 {
     if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
     {
@@ -739,9 +729,8 @@ void SetQuickslotMessage::InitType()
 
 // From src/Messaging/0x0070AEA0_SetQuickslotMessage_Read.cpp
 // FUNCTION: 0x0070AEA0
-void SetQuickslotMessage::Read(void *stream)
+void SetQuickslotMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = (Messages::DataStream *)stream;
     s->ReadUInt32(&this->creatureId);
     s->ReadUInt32(&this->slotIndex);
     s->ReadUInt32(&this->abilityId);
@@ -770,7 +759,7 @@ SetQuickslotMessage::~SetQuickslotMessage()
 
 // From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070AFF0
-void *EnableObjectGlowMessage::GetType()
+void *EnableObjectGlowMessage::GetType() const
 {
     if ((EnableObjectGlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -808,7 +797,7 @@ void EnableObjectGlowMessage::InitType()
 
 // From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
-void *DisableObjectGlowMessage::GetType()
+void *DisableObjectGlowMessage::GetType() const
 {
     if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -1118,7 +1107,7 @@ bool GameModeExplore::HandleMessage(const SelectNextCharacterMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<SelectNextCharacterMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -1128,8 +1117,8 @@ bool GameModeExplore::HandleMessage(const SelectPreviousCharacterMessage &messag
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<SelectPreviousCharacterMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message,
+                       p);
     }
     return true;
 }
@@ -1139,7 +1128,7 @@ bool GameModeExplore::HandleMessage(const ToggleRunWalkMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<ToggleRunWalkMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -1149,8 +1138,8 @@ bool GameModeExplore::HandleMessage(const SelectPartyMemberIndexMessage &message
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<SelectPartyMemberIndexMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message,
+                       p);
     }
     return true;
 }
@@ -1160,8 +1149,8 @@ bool GameModeExplore::HandleMessage(const ToggleFullPartySelectMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<ToggleFullPartySelectMessage *>(&message),
-                       static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message,
+                       p);
     }
     return true;
 }
@@ -1171,7 +1160,7 @@ bool GameModeExplore::HandleMessage(const ToggleHoldPartyMessage &message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(const_cast<ToggleHoldPartyMessage *>(&message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message, p);
     }
     return true;
 }
@@ -1249,7 +1238,6 @@ void *SelectPartyMemberIndexMessage::GetName()
 // FUNCTION: 0x0070BD70
 bool GameModeExplore::HandleMessage(const ::CameraZoomInMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomIn();
     return true;
 }
@@ -1257,7 +1245,6 @@ bool GameModeExplore::HandleMessage(const ::CameraZoomInMessage &messageRef)
 // FUNCTION: 0x0070BD90
 bool GameModeExplore::HandleMessage(const ::CameraZoomOutMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_clientExoApp->gameModeController->cameraController->AddWheelZoomOut();
     return true;
 }
@@ -1268,7 +1255,7 @@ void GameModeExplore::BeginDragSelect()
     s_dragSelecting = true;
     s_dragBoxMoved = false;
     GraphicsStructures::SelectionBox *box =
-        (GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox();
+        g_clientExoApp->guiSystem->GetSelectionBox();
     if (box != 0)
     {
         box->SetCorners(s_dragSelectStart, s_dragSelectStart);
@@ -1288,7 +1275,7 @@ void GameModeExplore::RetargetCamera()
 // FUNCTION: 0x0070BE30
 bool GameModeExplore::HandleMessage(const ::SetQuickslotMessage &messageRef)
 {
-    SetQuickslotMessage *msg = const_cast<SetQuickslotMessage *>(&messageRef);
+    const SetQuickslotMessage *msg = &messageRef;
     CCCreature *creature = g_clientExoApp->GetCreatureById(msg->creatureId);
     if (creature != 0)
     {
@@ -1401,7 +1388,6 @@ bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage 
 // FUNCTION: 0x0070C0E0
 bool GameModeExplore::HandleMessage(const ::CenterOnMainPartyMemberMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
     cam->SnapToTarget();
     return true;
@@ -1410,7 +1396,6 @@ bool GameModeExplore::HandleMessage(const ::CenterOnMainPartyMemberMessage &mess
 // FUNCTION: 0x0070C100
 bool GameModeExplore::HandleMessage(const ::CenterOnObjectUnderCursorMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     unsigned int id = cursorObject;
     g_clientExoApp->GetParty()->Select(id, false);
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
@@ -2165,7 +2150,6 @@ bool GameModeExplore::HandleMessage(const ActivateLinearTargetModeMessage &messa
 // FUNCTION: 0x0070D680
 bool GameModeExplore::HandleMessage(const ::ActivateAnalogTargetModeMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     SelectTarget(GetTargetingStartObjectId());
     return true;
 }
@@ -2173,7 +2157,6 @@ bool GameModeExplore::HandleMessage(const ::ActivateAnalogTargetModeMessage &mes
 // FUNCTION: 0x0070D6A0
 bool GameModeExplore::HandleMessage(const ::EnableObjectGlowMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_objectGlowEnabled = 1;
     RefreshObjectGlow();
     return true;
@@ -2182,7 +2165,6 @@ bool GameModeExplore::HandleMessage(const ::EnableObjectGlowMessage &messageRef)
 // FUNCTION: 0x0070D6C0
 bool GameModeExplore::HandleMessage(const ::DisableObjectGlowMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     g_objectGlowEnabled = 0;
     RefreshObjectGlow();
     return true;
@@ -2210,12 +2192,6 @@ void GameModeExplore::UpdateHighlightedObject()
     }
 }
 
-namespace Messages
-{
-bool Send(Message *message, MessageReceiver *receiver);
-
-}
-
 inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 {
 }
@@ -2240,7 +2216,7 @@ void GameModeExplore::AutoLevelUpParty()
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
             AutoLevelUpMessage message(id);
-            Messages::Send(&message, static_cast<Messages::MessageReceiver *>(FindTokenObject("GUILevelUp")));
+            Messages::Send(&message, FindTokenObject("GUILevelUp"));
         }
     }
 }
@@ -2313,7 +2289,7 @@ void GameModeExplore::Enter()
         ClearCursorLookTarget();
         s_movePressed = 0;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
         gui->SelectDefaultCharacter();
@@ -2470,7 +2446,6 @@ bool GameModeExplore::HandleMessage(const SelectPreviousCreatureTargetMessage &m
 // FUNCTION: 0x0070EF10
 bool GameModeExplore::HandleMessage(const ::TeleportPlayerMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     TeleportPlayerToCursor();
     return true;
 }
@@ -2636,9 +2611,8 @@ done:
 // FUNCTION: 0x0070F400
 bool GameModeExplore::HandleMessage(const ::SelectNextHostileTargetMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
-    int t = ((TargetIterator *)&it)->StepSortedTarget(1);
+    int t = it.StepSortedTarget(1);
     SelectTarget(t);
     return true;
 }
@@ -2646,7 +2620,6 @@ bool GameModeExplore::HandleMessage(const ::SelectNextHostileTargetMessage &mess
 // FUNCTION: 0x0070F480
 bool GameModeExplore::HandleMessage(const ::SelectPreviousHostileTargetMessage &messageRef)
 {
-    void *message = (void *)&messageRef;
     AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
     int target = it.StepSortedTarget(-1);
     SelectTarget(target);
@@ -2666,7 +2639,7 @@ bool GameModeExplore::HandleMessage(const SelectNextUsableObjectMessage &message
 bool GameModeExplore::HandleMessage(const SelectPreviousUsableObjectMessage &message)
 {
     AreaObjectsIterator it(g_selectedTarget, &GameModeExplore::IsUsableObjectCandidate);
-    int id = ((TargetIterator *)&it)->StepSortedTarget(-1);
+    int id = it.StepSortedTarget(-1);
     SelectTarget(id);
     return true;
 }
@@ -3304,7 +3277,7 @@ void GameModeExplore::Leave(int arg)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0 && gui->GetSelectionBox() != 0)
         {
-            ((GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox())->visible = false;
+            g_clientExoApp->guiSystem->GetSelectionBox()->visible = false;
         }
     }
     {
@@ -3717,7 +3690,7 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
 void GameModeExplore::UpdateDragSelect()
 {
     GraphicsStructures::SelectionBox *box =
-        (GraphicsStructures::SelectionBox *)g_clientExoApp->guiSystem->GetSelectionBox();
+        g_clientExoApp->guiSystem->GetSelectionBox();
     if (!box)
         return;
     CameraControllerBase *cc = g_clientExoApp->gameModeController->cameraController;
@@ -3972,7 +3945,7 @@ bool GameModeExplore::HandleMessage(const SelectHostileUnderCursorMessage &messa
             if (GetHostileTargetOfCreatureId(controlledId) != -1)
             {
                 PerformPrimaryActionOnTargetUnderCursorMessage msg;
-                Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
+                Messages::Send(&msg, this);
             }
             if (creature != 0 && creature->combatData != 0)
             {

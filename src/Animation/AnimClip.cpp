@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "dao_vc8_intrin.h"
 #include "Math/MathEpsilon.h"
 #include "AnimClip.h"
 #include "Math/Vector3f.h"

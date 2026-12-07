@@ -5,10 +5,10 @@ using Messages::ClassInfo;
 class ReConnectMessage : public Messages::Message
 {
   public:
-    virtual void *GetType(); // override slot 0, matched, 0x004744B0
+    virtual void *GetType() const; // override slot 0, matched, 0x004744B0
     virtual void *Clone();   // override slot 1, matched, 0x00475980
     virtual void InitType(); // override slot 2, matched, 0x004744E0
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName(); // new slot 6, matched, 0x004759F0

@@ -1,15 +1,20 @@
 #pragma once
 #include "Renderer/ADNodeShadowCasterAffinity.h"
 
+namespace Graphics
+{
+class IRenderableNode;
+}
+
 namespace Renderer
 {
 class ADNodeInvisibleShadowCasterAffinity : public ADNodeShadowCasterAffinity
 {
   public:
     ADNodeInvisibleShadowCasterAffinity(int partition);
-    virtual bool Matches(void *node);
+    virtual bool Matches(Graphics::IRenderableNode *node);
     virtual bool vf08();
-    virtual void Merge(void *other);
+    virtual void Merge(IAffinityDirective *other);
     virtual int GetKind()
     {
         return 8;

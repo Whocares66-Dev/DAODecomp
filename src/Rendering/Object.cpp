@@ -72,7 +72,6 @@ class ObjectNodeCrust;
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
 #include <wchar.h>
-#include <intrin.h>
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArrayOps.h"
 #include <string.h>
@@ -360,25 +359,25 @@ extern "C" void _ReadWriteBarrier();
 
 namespace GraphicsStructures
 {
-__forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsigned *other)
+__forceinline void GetExportFootprint(ExportValue &value, int *system, int *other)
 {
     Graphics::MaterialArtVector4f *material = reinterpret_cast<Graphics::MaterialArtVector4f *>(&value);
     switch (value.valueType)
     {
     case 0:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _ReadBarrier();
         break;
     case 1:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _WriteBarrier();
         break;
     case 2:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         _ReadWriteBarrier();
         break;
     case 3:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint((int *)system, (int *)other);
+        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
         break;
     }
 }
@@ -962,54 +961,54 @@ void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, 
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c1 = v;
-    *c1 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c1);
+    *c1 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c1->x);
 
     v.x = boundsMin.x;
     v.y = boundsMin.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c2 = v;
-    *c2 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c2);
+    *c2 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c2->x);
 
     v.x = boundsMin.x;
     v.y = boundsMax.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c3 = v;
-    *c3 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c3);
+    *c3 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c3->x);
 
     v.x = boundsMax.x;
     v.y = boundsMax.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c4 = v;
-    *c4 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c4);
+    *c4 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c4->x);
 
     v.x = boundsMax.x;
     v.y = boundsMin.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c5 = v;
-    *c5 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c5);
+    *c5 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c5->x);
 
     v.x = boundsMin.x;
     v.y = boundsMax.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c7 = v;
-    *c7 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&mat, (float *)c7);
+    *c7 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c7->x);
 
     Math::Vector4f tmp2;
     v.x = boundsMax.x;
     v.y = boundsMax.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
-    *c0 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, (float *)&mat, (float *)&v);
+    *c0 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, mat.m, &v.x);
     v.x = boundsMin.x;
     v.y = boundsMin.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
-    *c6 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, (float *)&mat, (float *)&v);
+    *c6 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, mat.m, &v.x);
 }
 
 // FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
@@ -1313,10 +1312,10 @@ void GraphicsStructures::Object::DetachEffectObject(void *effectObject)
 }
 
 // FUNCTION: 0x00543D70
-void GraphicsStructures::Object::SetCrustFollowedObject(void *target)
+void GraphicsStructures::Object::SetCrustFollowedObject(Object *target)
 {
     if (crustMap != 0 && target != 0)
-        crustMap->followedObject = static_cast<Object *>(target);
+        crustMap->followedObject = target;
 }
 
 // From
@@ -2233,13 +2232,13 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.y = scale;
         v.z = scale;
         v.w = 1.0f;
-        *(__m128 *)&t = _mm_mul_ps(*(__m128 *)&t, *(__m128 *)&v);
+        t.v = _mm_mul_ps(t.v, v.v);
         v.x = t.x;
         v.y = t.y;
         v.z = t.z;
         v.w = t.w;
         v.NormalizeW();
-        *(__m128 *)&boundsMax = *(__m128 *)&v;
+        boundsMax.v = v.v;
         p = (Math::Vector4f *)((char *)blueprint.Get() + 0xe0);
         v.x = p->x;
         v.y = p->y;
@@ -2253,13 +2252,13 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.y = scale;
         v.z = scale;
         v.w = 1.0f;
-        *(__m128 *)&t = _mm_mul_ps(*(__m128 *)&t, *(__m128 *)&v);
+        t.v = _mm_mul_ps(t.v, v.v);
         v.x = t.x;
         v.y = t.y;
         v.z = t.z;
         v.w = t.w;
         v.NormalizeW();
-        _mm_store_ps((float *)&boundsMin, *(__m128 *)&v);
+        _mm_store_ps((float *)&boundsMin, v.v);
 
         if (boundsBox != 0)
         {
@@ -2291,7 +2290,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     if (!(flags & 0x40) && (flags & 0x30000) != 0x30000)
     {
         Math::Matrix4x4f::Row pos;
-        *(__m128 *)&diff = _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x));
+        diff.v = _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x));
         float len2 = LengthSquared(*(const Math::Matrix4x4f::Row *)&diff);
         if (len2 <= (double)0.0001f)
             return false;
@@ -2345,7 +2344,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     diff.z = boundingSphereCenter.z;
     diff.w = boundingSphereCenter.w;
     diff.NormalizeW();
-    *(__m128 *)outCenter = *(__m128 *)&diff;
+    *(__m128 *)outCenter = diff.v;
     *radius = boundingSphereRadius;
     return true;
 }
@@ -3400,7 +3399,7 @@ void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *place)
         A.x = place->x * inv;
         A.y = place->y * inv;
         A.z = place->z * inv;
-        *(__m128 *)&B = _mm_sub_ps(*(__m128 *)&A, *(__m128 *)&B);
+        B.v = _mm_sub_ps(A.v, B.v);
         Physics::PhysicsObject *phys = physicsObject;
         phys->SetPosition(&B.x);
     }
@@ -3487,8 +3486,7 @@ void *GraphicsStructures::Object::FindCrustHookNode(int hookId)
 {
     if (crustMap != 0)
     {
-        void **slot = crustMap->FindSlot(hookId);
-        CrustHookMap::NodeList *arr = (CrustHookMap::NodeList *)*slot;
+        CrustHookMap::NodeList *arr = *crustMap->FindSlot(hookId);
         if (arr != 0 && arr->RawFirst() != 0 && (unsigned)(arr->RawLast() - arr->RawFirst()) > 0)
         {
             void **elem = (void **)arr->At(0);
@@ -3506,7 +3504,7 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNo
 {
     if (crustMap)
     {
-        CrustNodes *nodes = static_cast<CrustNodes *>(*crustMap->FindSlot(hookId));
+        CrustNodes *nodes = *crustMap->FindSlot(hookId);
         if (nodes)
         {
             for (unsigned i = 0; i < nodes->size(); ++i)
@@ -3586,7 +3584,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     unsigned int *po = (unsigned *)other;
     unsigned int *ps = (unsigned *)system;
     unsigned count;
-    unsigned sys, oth;
+    int sys, oth;
     *ps = 0;
     *po = 0;
     *ps += 0x310;
@@ -3594,7 +3592,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     *ps += textureVariant.size() * 2;
     if (rootNode != 0)
     {
-        rootNode->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        rootNode->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
@@ -3603,14 +3601,14 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
-            animationTrees[i]->GetMemoryFootprint((int *)&sys, (int *)&oth);
+            animationTrees[i]->GetMemoryFootprint(&sys, &oth);
             *ps += sys;
             *po += oth;
         }
     }
     if (physicsObject != 0)
     {
-        physicsObject->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        physicsObject->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
@@ -3638,14 +3636,14 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         _ReadWriteBarrier();
         for (i = 0; i < count; ++i)
         {
-            dependencies[i]->GetMemoryFootprint((int *)&sys, (int *)&oth);
+            dependencies[i]->GetMemoryFootprint(&sys, &oth);
             *ps += sys;
             *po += oth;
         }
     }
     if (triggerSubObject != 0)
     {
-        triggerSubObject->GetMemoryFootprint((int *)&sys, (int *)&oth);
+        triggerSubObject->GetMemoryFootprint(&sys, &oth);
         *ps += sys;
         *po += oth;
     }
@@ -4311,13 +4309,13 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         s_epsilon = 9.999999e-09f;
     }
     Math::Vector4f d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&boundsMax, *(__m128 *)&boundsMin);
+    d.v = _mm_sub_ps(boundsMax.v, boundsMin.v);
     float len = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len < s_epsilon)
     {
         ComputeBoundsFromMeshNodes(minOut, maxOut);
-        *(__m128 *)&boundsMin = *(__m128 *)minOut;
-        *(__m128 *)&boundsMax = *(__m128 *)maxOut;
+        boundsMin.v = *(__m128 *)minOut;
+        boundsMax.v = *(__m128 *)maxOut;
     }
     else
     {
@@ -4353,7 +4351,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         q.z = r[2];
         q.w = r[3];
         q.NormalizeW();
-        *(__m128 *)minOut = *(__m128 *)&q;
+        *(__m128 *)minOut = q.v;
 
         v.x = maxOut[0];
         v.y = maxOut[1];
@@ -4365,7 +4363,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         q.z = r[2];
         q.w = r[3];
         q.NormalizeW();
-        *(__m128 *)maxOut = *(__m128 *)&q;
+        *(__m128 *)maxOut = q.v;
     }
 }
 
@@ -4602,7 +4600,7 @@ bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object *effectObject
                     crust->CollectAttachmentEmitters(&nodes);
                     if (nodes.size() != 0)
                     {
-                        Dependency *dep = reinterpret_cast<Dependency *>(crust->GetAttachDependency());
+                        Dependency *dep = crust->GetAttachDependency();
                         if (dep != 0 && dep->IsAttachment() && dep->targetNode != 0)
                         {
                             ObjectNode *parent = dep->targetNode->parent;
@@ -5476,7 +5474,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void *physicsScene)
 }
 
 // FUNCTION: 0x0054EA50
-void GraphicsStructures::Object::AddCrustNode(void *crustNode)
+void GraphicsStructures::Object::AddCrustNode(ObjectNodeCrust *crustNode)
 {
     if (crustMap == 0)
     {
@@ -5873,7 +5871,7 @@ inline float GraphicsStructures::Object::GetScale()
 inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vector4f *scale)
 {
     __m128 v = *(const __m128 *)scale;
-    *(__m128 *)&animationScale = v;
+    animationScale.v = v;
 }
 
 // From

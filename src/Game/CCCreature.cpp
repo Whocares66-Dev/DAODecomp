@@ -89,7 +89,7 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "CProjectileManager.h"
 #include "ExploredAreaMap.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Conversation.h"
 #include "EclipseGame.h"
@@ -368,12 +368,6 @@ static __forceinline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAn
                                                                    const ECBase::ECString &name)
 {
     return skeleton->FindNodeByName(&name);
-}
-
-namespace Messages
-{
-bool Send(const GUI::InvokeCallbackMessage &, void *);
-
 }
 
 unsigned int g_inventoryFlags;
@@ -936,9 +930,9 @@ void SwitchWeaponSetMessage::vf28(int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void SwitchWeaponSetMessage::Read(void *stream)
+void SwitchWeaponSetMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&weaponSet);
+    stream->ReadUInt32(&weaponSet);
 }
 
 Messages::ClassInfo SwitchWeaponSetMessage::s_classInfo = {-1, 0};
@@ -986,7 +980,7 @@ unsigned char CreaturePoolRef::GetAvailable()
 
 // From src/Messaging/0x0069E320_AcquireItemMessage_GetType.cpp
 // FUNCTION: 0x0069E320
-void *AcquireItemMessage::GetType()
+void *AcquireItemMessage::GetType() const
 {
     if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1003,7 +997,7 @@ void *AcquireItemMessage::GetType()
 
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
-void *DropItemMessage::GetType()
+void *DropItemMessage::GetType() const
 {
     if ((DropItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1020,7 +1014,7 @@ void *DropItemMessage::GetType()
 
 // From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
 // FUNCTION: 0x0069E3A0
-void *UnequipItemMessage::GetType()
+void *UnequipItemMessage::GetType() const
 {
     if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1037,7 +1031,7 @@ void *UnequipItemMessage::GetType()
 
 // From src/Messaging/0x0069E3E0_SwitchWeaponSetMessage_GetType.cpp
 // FUNCTION: 0x0069E3E0
-void *SwitchWeaponSetMessage::GetType()
+void *SwitchWeaponSetMessage::GetType() const
 {
     if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1406,26 +1400,16 @@ void CCItem::ApplyAllEffectsCallback(void *item)
 // FUNCTION: 0x0069EC70
 TintBlock::TintBlock(const TintBlock &src) : name(src.name)
 {
-    ((Math::VectorUA4f *)colourStorage)[0].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[0]);
-    ((Math::VectorUA4f *)colourStorage)[1].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[1]);
-    ((Math::VectorUA4f *)colourStorage)[2].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[2]);
-    ((Math::VectorUA4f *)colourStorage)[3].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[3]);
-    ((Math::VectorUA4f *)colourStorage)[4].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[4]);
-    ((Math::VectorUA4f *)colourStorage)[5].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[5]);
-    ((Math::VectorUA4f *)colourStorage)[6].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[6]);
-    ((Math::VectorUA4f *)colourStorage)[7].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[7]);
-    ((Math::VectorUA4f *)colourStorage)[8].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[8]);
-    ((Math::VectorUA4f *)colourStorage)[9].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[9]);
+    Colour(0).Math::VectorUA4f::VectorUA4f(src.Colour(0));
+    Colour(1).Math::VectorUA4f::VectorUA4f(src.Colour(1));
+    Colour(2).Math::VectorUA4f::VectorUA4f(src.Colour(2));
+    Colour(3).Math::VectorUA4f::VectorUA4f(src.Colour(3));
+    Colour(4).Math::VectorUA4f::VectorUA4f(src.Colour(4));
+    Colour(5).Math::VectorUA4f::VectorUA4f(src.Colour(5));
+    Colour(6).Math::VectorUA4f::VectorUA4f(src.Colour(6));
+    Colour(7).Math::VectorUA4f::VectorUA4f(src.Colour(7));
+    Colour(8).Math::VectorUA4f::VectorUA4f(src.Colour(8));
+    Colour(9).Math::VectorUA4f::VectorUA4f(src.Colour(9));
 }
 
 // From src/Game/0x0069ED50_CCCreature_RenderPortrait.cpp
@@ -1440,7 +1424,7 @@ unsigned char CCCreature::RenderPortrait()
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x0069ED70
-void *HideAbilityHeaderMessage::GetType()
+void *HideAbilityHeaderMessage::GetType() const
 {
     if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
     {
@@ -2517,14 +2501,14 @@ void CCCreature::ReleaseAreaSlot()
 
 // From src/Game/0x006A0DA0_Abilities_SetItemObjectForAbility.cpp
 // FUNCTION: 0x006A0DA0
-bool Abilities::SetItemObjectForAbility(void *data, int ability, int objectId, int index)
+bool Abilities::SetItemObjectForAbility(CDataArrays *data, int ability, int objectId, int index)
 {
     if (GetAbilityType(ability, 0) == 4)
     {
-        ((CDataArrays *)data)->SetObject(index, objectId);
+        data->SetObject(index, objectId);
         return true;
     }
-    ((CDataArrays *)data)->SetObject(index, -1);
+    data->SetObject(index, -1);
     return false;
 }
 
@@ -5904,7 +5888,7 @@ int CCCreature::PathBlocker()
             if (pl != 0)
             {
                 __declspec(align(16)) Math::Vector4f diff;
-                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&pl->position);
+                *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, pl->position.v);
                 float dsq = (diff.y * diff.y + diff.x * diff.x) + diff.z * diff.z;
                 if (dsq <= s_blockerDistanceSquared)
                 {
@@ -6039,7 +6023,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                                 __declspec(align(16)) Math::Vector4f a;
                                 *(__m128 *)&diff =
                                     _mm_sub_ps(*(__m128 *)static_cast<const Math::Vector4f *volatile &>(tpos),
-                                               *(__m128 *)&this->position);
+                                               this->position.v);
                                 Vector3::Normalized((Vector3 *)&a, (const Vector3 *)&diff);
                                 __m128 origin = _mm_load_ps(&this->position.x);
                                 __m128 current = _mm_load_ps(&tp.x);
@@ -10712,7 +10696,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             return;
         }
         {
-            *(__m128 *)&work.diff = _mm_sub_ps(*(const __m128 *)pos, *(const __m128 *)&position);
+            *(__m128 *)&work.diff = _mm_sub_ps(*(const __m128 *)pos, position.v);
             work.diff.z = 0.0f;
             RefreshGroundCache();
             work.gv.x = groundVector.x;

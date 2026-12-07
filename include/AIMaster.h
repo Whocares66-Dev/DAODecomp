@@ -21,6 +21,7 @@ class CAIEvent;
 namespace Gff4
 {
 class BlockRef;
+class RootedFile;
 }
 typedef unsigned int ObjectId;
 
@@ -57,7 +58,7 @@ class AIMaster
     int StartCommand(void *object, void *command);                      // 0x0064A500
     int EndCommand(void *object, void *command, int result, int extra); // 0x0064A510
     void ProcessEvent(CAIEvent **ev);                                   // 0x0064A8C0
-    void WriteEventQueue(void *saveRef);                                // 0x0064A9D0
+    void WriteEventQueue(Gff4::BlockRef *saveRef);                                // 0x0064A9D0
     int Load(Gff4::BlockRef *save);                                     // 0x0064AAD0
     void ClearEvents();                                                 // 0x0064AC80
     int DeliverNow(ObjectId callerId, ObjectId targetId, int kind,
@@ -67,7 +68,7 @@ class AIMaster
     void Update(unsigned char param_1);           // 0x0064AF00
     void UpdateObjects();                         // 0x0064B010
     void DeleteEventData(int type, void *data);   // 0x0064A520
-    static int DefineSaveStruct(void *gffSchema); // 0x0064B4D0
+    static int DefineSaveStruct(Gff4::RootedFile *gffSchema); // 0x0064B4D0
     void RefreshPerceptionForGroupChange(unsigned int groupA,
                                          unsigned int groupB); // 0x0064B750
     void AppendCommaText(const ECBase::ECString &text);        // 0x006705F0

@@ -536,7 +536,7 @@ class MemberFunctionMessageHandler : public MessageHandler
     virtual ~MemberFunctionMessageHandler()
     {
     }
-    virtual bool Handle(void *receiver, void *message);
+    virtual bool Handle(MessageReceiver *receiver, const Message *message);
 
     // Only the units not yet moved to real HandleMessage overloads still name another member here.
     void SetHandlerFn(bool (Receiver::*other)(const MessageType &))
@@ -556,10 +556,10 @@ class MemberFunctionMessageHandler : public MessageHandler
 // the member stored at registration. One body per offset of that base and per member-pointer representation (the
 // linker folds the rest): 0x0060C480 (offset 0), 0x004785A0 (offset 8), 0x00511350 (ScaleformManager).
 template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
-bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(void *receiver, void *message)
+bool MemberFunctionMessageHandler<Receiver, MessageType, Handler>::Handle(MessageReceiver *receiver, const Message *message)
 {
-    Receiver *object = static_cast<Receiver *>(static_cast<MessageReceiver *>(receiver));
-    return (object->*fn)(*static_cast<MessageType *>(message));
+    Receiver *object = static_cast<Receiver *>(receiver);
+    return (object->*fn)(*static_cast<const MessageType *>(message));
 }
 } // namespace Private
 } // namespace Messages

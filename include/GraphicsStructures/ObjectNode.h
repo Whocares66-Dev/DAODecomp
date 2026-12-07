@@ -16,7 +16,6 @@ class MemoryFootprintTally;
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
-#include "dao_vc8_intrin.h"
 #include <new>
 #include <string>
 #include <vector>
@@ -134,7 +133,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void DeleteAttachDependency();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
     virtual void GetWorldTranslationXYZ(float *);
-    virtual void CopyLocalTransformFrom(const void *);
+    virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
     virtual void GetWorldMatrix(void *);
@@ -149,7 +148,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
                                            void *values); // 0x0055DCB0
     virtual void GetMemoryFootprint(int *, int *);
     void ReleaseDrawBatch();
-    void SetPhysicsActor(void *);
+    void SetPhysicsActor(Physics::PhysicsActor *);
     void *GetDrawBatch();
     void UpdateUmbraObjectBounds(void **);
     void *GetChild(unsigned);

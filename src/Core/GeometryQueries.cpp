@@ -36,7 +36,7 @@ static __forceinline float LineLengthSquared(const Math::Vector4f &v)
 }
 
 #include <xmmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {

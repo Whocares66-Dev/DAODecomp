@@ -7,6 +7,7 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 #include "Core/ListQueue.h"
+#include "IGUISystem.h"
 class ItemRepository;
 struct EventListenerEntry;
 struct AnimationRequest;
@@ -114,7 +115,6 @@ struct Command;
 #include "Geometry.h"
 #include "Journal.h"
 #include "ECBase/ECDynArrayOps.h"
-#include <intrin.h>
 #include "IRoomLayout.h"
 #include "CCCombatData.h"
 #include "AnimationEvent.h"
@@ -211,12 +211,6 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 namespace Geometry
 {
 bool PointInPolygon2D(float *point, void *polygon);
-
-}
-
-namespace Messages
-{
-bool Send(Message *msg, void *receiver);
 
 }
 
@@ -773,7 +767,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType()
+void *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -2312,7 +2306,7 @@ void CCPlaceable::AddToScene(void *scene)
             cell.y = 0.0f;
             cell.z = 0.0f;
             cell.area = (int)area->CGameObject_data.Get();
-            *(__m128 *)&cell.pos = *(__m128 *)&position;
+            *(__m128 *)&cell.pos = position.v;
             world->GetCellData(&cell, 0, &local_44);
         }
         anim->SetFlaggedMeshValue(local_44);
@@ -2924,8 +2918,8 @@ CCPlaceable::~CCPlaceable()
     {
         {
             HideFullScreenGUIMessage msg;
-            void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            Messages::Send(&msg, gui);
         }
         ClearNamedTokenObject(L"Container");
     }

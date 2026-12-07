@@ -10,12 +10,12 @@ class InvokeCallbackMessage : public Messages::GameMessage
     InvokeCallbackMessage(const InvokeCallbackMessage &other);
     InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
                           const ECBase::ECString &argument);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual ~InvokeCallbackMessage();
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

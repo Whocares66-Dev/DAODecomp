@@ -213,7 +213,7 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     {
         return &FixedArray<Graphics::RenderTarget *>::s_default;
     }
-    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
+    return Renderer::s_boundTargets.Data() + i;
 }
 
 static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
@@ -455,12 +455,12 @@ bool Renderer::LightManagerDefault::GetShadowDirection(float *out)
 
 // From src/Rendering/0x004622C0_Renderer_LightManagerDefault_LightSubsetOf.cpp
 // FUNCTION: 0x004622C0
-void *Renderer::LightManagerDefault::LightSubsetOf(void *renderable)
+void *Renderer::LightManagerDefault::LightSubsetOf(Graphics::IRenderableNode *renderable)
 {
     if (useLightSubsets)
     {
         LightSubsetLayout *l = layout;
-        int id = ((int *)renderable)[10];
+        int id = renderable->lightSubsetId;
         if (l != 0 && id != -1)
         {
             return l->subsets + id * 2;
@@ -555,14 +555,14 @@ void Renderer::LightManagerDefault::PrepareFrame()
 
 // From src/Rendering/0x00462470_Renderer_LightManagerDefault_SetSunOf.cpp
 // FUNCTION: 0x00462470
-void Renderer::LightManagerDefault::SetSunOf(void *state, void *subset, float *direction, float *colour, bool atOnce)
+void Renderer::LightManagerDefault::SetSunOf(LightState *state, void *subset, float *direction, float *colour, bool atOnce)
 {
     float k = 1.0f;
     if (subset != 0 && sunOccludable && (((int *)subset)[1] == 0 || **(int **)subset != -1))
     {
         k = 0.1f;
     }
-    ::Renderer::LightState *s = (::Renderer::LightState *)state;
+    ::Renderer::LightState *s = state;
     s->EaseSun(k, atOnce);
     k = s->sunShare;
     SunVec4 v;
@@ -575,8 +575,8 @@ void Renderer::LightManagerDefault::SetSunOf(void *state, void *subset, float *d
 
 // From src/Rendering/0x00462520_Renderer_LightManagerDefault_BoundsOf.cpp
 // FUNCTION: 0x00462520
-void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void *state, float *outCentre,
-                                             float *outRadius)
+void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graphics::IRenderableNode *renderable,
+                                             LightStateOwner *state, float *outCentre, float *outRadius)
 {
     float unk0 = 0.0f;
     float r = 0.0f;
@@ -585,9 +585,9 @@ void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void
     c.x = 0.0f;
     c.y = 0.0f;
     c.z = 0.0f;
-    if (((LightStateOwner *)state)->useOwnerBounds != 0)
+    if (state->useOwnerBounds != 0)
     {
-        if (!((Fn_bc)(*(void ***)owner)[0x2f])(owner, &c.x, &r))
+        if (!owner->GetWorldBoundingSphere(&c, &r))
         {
             void *src = ((Fn_34)(*(void ***)owner)[0x0d])(owner, &tmp);
             ((Math::Vector4f *)&c.x)->NormalizedW((float *)src);
@@ -595,7 +595,7 @@ void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void
     }
     else
     {
-        Math::Sphere *p = (Math::Sphere *)((Fn_70)(*(void ***)renderable)[0x1c])(renderable);
+        Math::Sphere *p = static_cast<Math::Sphere *>(renderable->GetBoundingSphere());
         if (p != 0)
         {
             c.v = p->center.v;
@@ -603,7 +603,7 @@ void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void
         }
         else
         {
-            ((Fn_74)(*(void ***)renderable)[0x1d])(renderable, &c);
+            renderable->GetWorldPosition(&c.x);
         }
     }
     *(__m128 *)outCentre = *(__m128 *)&c;
@@ -1051,45 +1051,45 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
 
 // From src/Rendering/0x00464200_Renderer_LightManagerDefault_ChooseForPoint.cpp
 // FUNCTION: 0x00464200
-void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, void *state, unsigned char mask)
+void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, LightState *state, unsigned char mask)
 {
     if (mask & 1)
     {
-        levelDynamic.ChooseFor(place, radius, state, 0, 1, -1, -1, 0xff, 0);
+        levelDynamic.ChooseFor(place, radius, &state->dynamicGroup, 0, 1, -1, -1, 0xff, 0);
     }
     if (mask & 2)
     {
-        ambient.ChooseFor(place, radius, (char *)state + 0x30, 0, 0, -1, -1, 0xff, 0);
+        ambient.ChooseFor(place, radius, &state->ambientGroup, 0, 0, -1, -1, 0xff, 0);
     }
     if (mask & 4)
     {
-        levelStatic.ChooseFor(place, radius, (char *)state + 0x10, 0, 0, -1, -1, 0xff, 0);
+        levelStatic.ChooseFor(place, radius, &state->staticGroup, 0, 0, -1, -1, 0xff, 0);
     }
     if (mask & 8)
     {
-        probes.ChooseFor(place, radius, (char *)state + 0x20, 0, 0, -1, -1, 0xff, 0);
+        probes.ChooseFor(place, radius, &state->probeGroup, 0, 0, -1, -1, 0xff, 0);
     }
     if (mask & 0x10)
     {
-        figureStatic.ChooseFor(place, radius, (char *)state + 0x10, 0, 0, -1, -1, 0xff, 0);
+        figureStatic.ChooseFor(place, radius, &state->staticGroup, 0, 0, -1, -1, 0xff, 0);
     }
     if (mask & 0x20)
     {
-        figureDynamic.ChooseFor(place, radius, state, 0, 0, -1, -1, 0xff, 0);
+        figureDynamic.ChooseFor(place, radius, &state->dynamicGroup, 0, 0, -1, -1, 0xff, 0);
     }
 }
 
 // From src/Rendering/0x00464310_Renderer_LightManagerDefault_ChooseForLevel.cpp
 // FUNCTION: 0x00464310
-void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *p3, bool p4, bool p5)
+void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4, bool p5)
 {
-    Graphics::IRenderableNode *renderable = (Graphics::IRenderableNode *)*pr;
-    char *state = (char *)renderable->GetLightState();
+    Graphics::IRenderableNode *renderable = *pr;
+    LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
     if (state == 0)
     {
         return;
     }
-    if (*(int *)(state + 0x218) != frameStamp)
+    if (state->frameStamp != frameStamp)
     {
         int tmp18;
         int tmp1c;
@@ -1097,7 +1097,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
         Math::Vector4f centre;
         void *subset;
         Graphics::IBaseObject *owner;
-        bool layoutChanged = *(int *)(state + 0x214) != layoutStamp;
+        bool layoutChanged = state->layoutStamp != layoutStamp;
         tmp18 = -1;
         owner = renderable->GetOwnerObject();
         if (owner == 0 || (owner->GetFlags() & 0x100000) == 0)
@@ -1127,36 +1127,36 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
         else
         {
             bVar1 = false;
-            if (*(int *)(state + 0x210) != lightsStamp)
+            if (state->lightsStamp != lightsStamp)
             {
                 bVar1 = true;
             }
         }
         bool cVar2 = renderable->slot1E();
-        levelDynamic.ChooseFor(&centre, radius, state, layoutChanged, 1, tmp1c, tmp18, 0xff, 0);
+        levelDynamic.ChooseFor(&centre, radius, &state->dynamicGroup, layoutChanged, 1, tmp1c, tmp18, 0xff, 0);
         if (cVar2 == 0 || bVar1)
         {
-            levelStatic.ChooseFor(&centre, radius, state + 0x10, layoutChanged, 0, tmp1c, tmp18, 0xff, subset);
-            probes.ChooseFor(&centre, radius, state + 0x20, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
+            levelStatic.ChooseFor(&centre, radius, &state->staticGroup, layoutChanged, 0, tmp1c, tmp18, 0xff, subset);
+            probes.ChooseFor(&centre, radius, &state->probeGroup, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
         }
         else
         {
-            levelStatic.AdvanceGroupFades(*(LightGroup *)(state + 0x10), layoutChanged);
-            probes.AdvanceGroupFades(*(LightGroup *)(state + 0x20), layoutChanged);
+            levelStatic.AdvanceGroupFades(state->staticGroup, layoutChanged);
+            probes.AdvanceGroupFades(state->probeGroup, layoutChanged);
         }
         if (p4)
         {
             if (bVar1)
             {
-                ambient.ChooseFor(&centre, radius, state + 0x30, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
+                ambient.ChooseFor(&centre, radius, &state->ambientGroup, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
             }
             else
             {
-                ambient.AdvanceGroupFades(*(LightGroup *)(state + 0x30), layoutChanged);
+                ambient.AdvanceGroupFades(state->ambientGroup, layoutChanged);
             }
         }
-        *(int *)(state + 0x210) = lightsStamp;
-        *(int *)(state + 0x214) = layoutStamp;
+        state->lightsStamp = lightsStamp;
+        state->layoutStamp = layoutStamp;
     }
 }
 
@@ -1167,7 +1167,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
 
     GraphicsStructures::ObjectNode *node = *pr ? (GraphicsStructures::ObjectNode *)((char *)*pr - 0x180) : 0;
     Graphics::IRenderableNode *renderable = (Graphics::IRenderableNode *)(node + 1);
-    LightStateOwner *state = (LightStateOwner *)renderable->GetLightState();
+    LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
     if (!state || state->frameStamp == frameStamp)
         return;
     state->frameStamp = frameStamp;
@@ -1175,7 +1175,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     int flags = renderable->GetRoomId();
     void *subset = LightSubsetOf(renderable);
     SetSunOf(state, subset, &p2->x, &p3->x, changed);
-    void *owner = renderable->GetOwnerObject();
+    Graphics::IBaseObject *owner = renderable->GetOwnerObject();
     *(float *)&p2 = 0.0f;
     Math::Vector4f centre;
     centre.x = 0.0f;
@@ -1470,9 +1470,9 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
 
 // From src/Rendering/0x004654E0_Renderer_LightManagerDefault_ChooseLightsOf.cpp
 // FUNCTION: 0x004654E0
-void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile obj)
+void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *volatile obj)
 {
-    LightSourceObject *o = obj;
+    Graphics::IRenderableNode *o = obj;
     int kind = o->GetKind();
     if (kind == 1 || kind == 10 || kind == 8)
     {
@@ -1480,19 +1480,19 @@ void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile o
         {
             bool a = false;
             bool b = false;
-            o = o->GetOwnerObject();
-            if (o != 0)
+            Graphics::IBaseObject *owner = o->GetOwnerObject();
+            if (owner != 0)
             {
-                if (o->GetFlags() & 0x10000)
+                if (owner->GetFlags() & 0x10000)
                 {
                     a = true;
                     b = true;
                 }
             }
-            ChooseForLevel((void **)&obj, &sunDirection.x, &sunColorLevel.x, a, b);
+            ChooseForLevel(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection.x, &sunColorLevel.x, a, b);
             return;
         }
-        ChooseForMoving((Graphics::IRenderableNode **)&obj, &sunDirection, &sunColorFigures, false);
+        ChooseForMoving(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection, &sunColorFigures, false);
     }
 }
 

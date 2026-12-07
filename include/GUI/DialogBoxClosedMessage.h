@@ -12,11 +12,11 @@ class DialogBoxClosedMessage : public Messages::Message
     DialogBoxClosedMessage() : Messages::Message()
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static void *Create();

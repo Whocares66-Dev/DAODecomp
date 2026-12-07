@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionLightIntensity : public Actor::Action
 {
   public:
-    ActionLightIntensity(void *gffStruct, void *actor);
+    ActionLightIntensity(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene

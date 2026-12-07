@@ -11,7 +11,7 @@ class ShowJournalGUIMessage : public Messages::Message
     {
     }
     static Messages::Message *Create();
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -32,7 +32,7 @@ class ShowJournalGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"ShowJournalGUIMessage");

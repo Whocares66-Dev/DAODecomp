@@ -46,7 +46,6 @@
 #include <new>
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
-#include <intrin.h>
 #include <xmmintrin.h>
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
@@ -141,8 +140,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 class CGameEffect;
 
 extern ECBase::ECString g_emptyString;
-
-void *FUN_004C08D0(void *table, int key);
 
 namespace
 {
@@ -420,9 +417,9 @@ void *Gff4::File::NewUInt32Value(const unsigned int *value)
 ECBase::ECString ScriptVariableKey::GetName() const
 {
     int m = this->mode;
-    void *t = this->table;
-    void *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
-    const ECBase::ECString &src = static_cast<ScriptVariableNames::Entry *>(p)->GetName();
+    ScriptVariableNames *t = this->table;
+    ScriptVariableNames::Entry *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
+    const ECBase::ECString &src = p->GetName();
     return ECBase::ECString(src);
 }
 
@@ -437,36 +434,36 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
     if (this->table != other->table)
     {
         int m1 = this->mode;
-        void *p = this->table;
+        ScriptVariableNames *p = this->table;
         if (p == 0)
         {
             p = &ScriptVariableNames::s_instance;
         }
-        int a = *(int *)((char *)FUN_004C08D0(p, m1) + 8);
+        int a = FUN_004C08D0(p, m1)->nameCRC;
         int m2 = other->mode;
-        void *q = other->table;
+        ScriptVariableNames *q = other->table;
         if (q == 0)
         {
             q = &ScriptVariableNames::s_instance;
         }
-        int b = *(int *)((char *)FUN_004C08D0(q, m2) + 8);
+        int b = FUN_004C08D0(q, m2)->nameCRC;
         if (a == b)
         {
-            void *p3 = this->table;
+            ScriptVariableNames *p3 = this->table;
             int m3 = this->mode;
             if (p3 == 0)
             {
                 p3 = &ScriptVariableNames::s_instance;
             }
-            if (*(int *)((char *)FUN_004C08D0(p3, m3) + 0x28) == 0)
+            if (FUN_004C08D0(p3, m3)->next == 0)
             {
-                void *q3 = other->table;
+                ScriptVariableNames *q3 = other->table;
                 int m4 = other->mode;
                 if (q3 == 0)
                 {
                     q3 = &ScriptVariableNames::s_instance;
                 }
-                if (*(int *)((char *)FUN_004C08D0(q3, m4) + 0x28) == 0)
+                if (FUN_004C08D0(q3, m4)->next == 0)
                 {
                     return true;
                 }
@@ -513,26 +510,26 @@ void Gff4::GenericRef::SetUInt32(unsigned int value)
 // FUNCTION: 0x00702BC0
 void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4::BlockRef *saveStruct)
 {
-    unsigned char *__restrict rec = (unsigned char *)record;
-    switch (rec[8])
+    ScriptVariable *__restrict rec = record;
+    switch (rec->type)
     {
     case 1: {
-        record = *(ScriptVariable **)(rec + 0xc);
-        ((Gff4::BlockRef *)saveStruct)->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
+        record = (ScriptVariable *)rec->value;
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
     case 2:
-        ((Gff4::BlockRef *)saveStruct)->SetFloat(Gff4::FieldId::ScriptVarTableValue, (float *)(rec + 0xc));
+        saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, &rec->floatValue);
         return;
     case 4: {
         Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
-        record = *(ScriptVariable **)(rec + 0xc);
+        record = (ScriptVariable *)rec->value;
         save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
     case 3:
     case 12:
-        ((Gff4::BlockRef *)saveStruct)->SetStringById(Gff4::FieldId::ScriptVarTableValue, *(void **)(rec + 0xc));
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, rec->value);
         return;
     }
 }
@@ -757,10 +754,10 @@ ScriptVariableTable::~ScriptVariableTable()
 }
 
 // FUNCTION: 0x00703A00
-ScriptVariable *ScriptVariableTable::CreateVariable(void *name, unsigned char type)
+ScriptVariable *ScriptVariableTable::CreateVariable(ScriptVariableKey *name, unsigned char type)
 {
     ScriptVariable local;
-    local.id = *static_cast<ScriptVariableKey *>(name);
+    local.id = *name;
     local.type = type;
     local.value = 0;
     local.flag = 0;
@@ -801,9 +798,9 @@ ScriptVariable *ScriptVariableTable::CreateVariable(void *name, unsigned char ty
 
 // From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
 // FUNCTION: 0x00703BF0
-ScriptVariable *ScriptVariableTable::FindOrCreateVariable(void *name, int type, int create)
+ScriptVariable *ScriptVariableTable::FindOrCreateVariable(ScriptVariableKey *name, int type, int create)
 {
-    ScriptVariable *found = FindVariable((ScriptVariableKey *)name, (unsigned char)type);
+    ScriptVariable *found = FindVariable(name, (unsigned char)type);
     if (found == 0 && (char)create != 0)
     {
         return CreateVariable(name, (unsigned char)type);
@@ -1075,7 +1072,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
                 break;
             case 5:
                 gff->GetStruct(&handles.location, &field.element, "Value");
-                location.ReadFromGff(gff, reinterpret_cast<unsigned>(&handles.location));
+                location.ReadFromGff(gff, reinterpret_cast<unsigned int *>(&handles.location));
                 ForScript_SetLocalLocation(&key, &location, create, flag);
                 break;
             case 6: {
@@ -1085,7 +1082,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
             }
             case 8:
                 gff->GetStruct(&handles.event, &field.element, "Value");
-                event.ReadFromResGFF(gff, reinterpret_cast<unsigned>(&handles.event));
+                event.ReadFromResGFF(gff, reinterpret_cast<unsigned int *>(&handles.event));
                 ForScript_SetLocalEvent(&key, &event, create, flag);
                 break;
             case 9:

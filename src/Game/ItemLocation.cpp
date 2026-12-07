@@ -732,12 +732,12 @@ ItemMove __cdecl ItemLocation::AddItemTo(CCItem *item, ItemLocation *dest)
 }
 
 // FUNCTION: 0x00762C40
-ItemMove ItemLocation::MoveItemFindingPlace(void *item, ItemLocation *dest)
+ItemMove ItemLocation::MoveItemFindingPlace(CCItem *item, ItemLocation *dest)
 {
     if (item != 0)
     {
         InventoryFlagsGuard guard(8);
-        ItemMove moved = MoveItemTo((CCItem *)item, dest, &dest->FindLocationForOrInvalid((CCItem *)item));
+        ItemMove moved = MoveItemTo(item, dest, &dest->FindLocationForOrInvalid(item));
         if (dest != 0)
         {
             unsigned int ownerId = dest->ownerId;

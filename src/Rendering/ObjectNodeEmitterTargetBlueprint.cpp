@@ -77,14 +77,16 @@ namespace GraphicsStructures
 using namespace Graphics;
 void GraphicsStructures::ObjectNodeEmitterTarget::GetMemoryFootprint(int *a, int *b)
 {
+    int baseFirst;
+    int baseSecond;
     int *pa = a;
     int *pb = b;
     *pa = 0;
     *pb = 0;
     *pa += 0x190;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pa += baseFirst;
+    *pb += baseSecond;
 }
 
 } // namespace GraphicsStructures

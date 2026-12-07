@@ -9,7 +9,7 @@
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTechnique.h"
@@ -17,7 +17,6 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialParameterNames.h"
 #include <string.h>
-#include "dao_vc8_intrin.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
@@ -180,15 +179,15 @@ template Graphics::MaterialObjectInstance::IParameterValueProvider<
 void *MaterialObjectRef::GetName()
 {
     Graphics::MaterialObject *p =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+        object.Get();
     return const_cast<ECBase::ECString *>(&p->GetName());
 }
 
 // FUNCTION: 0x004F2720
 void *MaterialObjectRef::GetShaderPointer()
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)
-        ->Get()
+    return object
+        .Get()
         ->GetMaterialHandle();
 }
 
@@ -196,7 +195,7 @@ void *MaterialObjectRef::GetShaderPointer()
 void MaterialObjectRef::CallShaderSlot3()
 {
     Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+        object.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     b->Get()->GetSerial();
 }
@@ -205,7 +204,7 @@ void MaterialObjectRef::CallShaderSlot3()
 bool MaterialObjectRef::SelectSemantic(void *name)
 {
     Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+        object.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     void *r = b->Get()->FindSemanticByName(name);
     if (r != 0)
@@ -220,7 +219,7 @@ bool MaterialObjectRef::SelectSemantic(void *name)
 void MaterialObjectRef::CallShaderSlot4()
 {
     Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+        object.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     b->Get()->GetSemantics();
 }
@@ -238,7 +237,7 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const
 void *MaterialObjectRef::FindMaterialById(int id)
 {
     Graphics::MaterialObject *a =
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(&unk4)->Get();
+        object.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     return b->Get()->FindSemanticById(id);
 }
@@ -246,7 +245,7 @@ void *MaterialObjectRef::FindMaterialById(int id)
 // FUNCTION: 0x004F2800
 bool MaterialObjectRef::IsValid() const
 {
-    return unk4 != 0;
+    return object.IsValid();
 }
 
 // FUNCTION: 0x004F2810

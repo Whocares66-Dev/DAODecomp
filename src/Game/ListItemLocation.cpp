@@ -57,7 +57,7 @@ ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
     {
         do
         {
-            other = (CCItem *)GetItemByIndex(index);
+            other = GetItemByIndex(index);
             if (item->IsStackable())
             {
                 if (static_cast<unsigned char>(item->CanStack(other)))

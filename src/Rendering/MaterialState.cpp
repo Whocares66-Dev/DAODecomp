@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
 #include "Graphics/MaterialState.h"
 #include "GraphicsStructures/Morph.h"
@@ -16,10 +14,7 @@
 // with the consolidated Graphics class and the standard library.
 #include "Graphics/MaterialStateEntry.h"
 #include "dao_vc8_intrin.h"
-#include <intrin.h>
 #include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "ECBase/ECString.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"

@@ -31,7 +31,6 @@ LocString __cdecl ReadGFF4(const char *base, int offset);
 
 #include "Gff4/ValueRef.h"
 #include <string>
-#include <intrin.h>
 #include <xmmintrin.h>
 
 typedef std::wstring WideString;
@@ -216,7 +215,7 @@ LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const Loc
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
 {
     Gff4::StructReader root;
-    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
+    GetRootStructReader(&root);
     Gff4::TemplateView view;
     Gff4::Field *fd = root.GetTemplateView(&view)->FindFieldById(0x32d8);
     Gff4::ListReader list;

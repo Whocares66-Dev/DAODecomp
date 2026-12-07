@@ -13,24 +13,6 @@
 #include <xmmintrin.h>
 #include <math.h>
 
-class AttachDependency
-{
-  public:
-    virtual ~AttachDependency()
-    {
-    }
-};
-
-namespace GraphicsStructures
-{
-class AttachDependency
-{
-  public:
-    virtual ~AttachDependency();
-};
-
-} // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 
@@ -43,7 +25,7 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint)
 {
-    unk184 = 0;
+    attachDependency = 0;
     hookId = static_cast<ObjectNodeCrustBlueprint *>(blueprint)->GetHookID();
 }
 
@@ -67,17 +49,17 @@ int GraphicsStructures::ObjectNodeCrust::GetHookID()
 // From
 // src/Rendering/0x0057B940_GraphicsStructures_ObjectNodeCrust_SetAttachDependency.cpp
 // FUNCTION: 0x0057B940
-void GraphicsStructures::ObjectNodeCrust::SetAttachDependency(void *dependency)
+void GraphicsStructures::ObjectNodeCrust::SetAttachDependency(Dependency *dependency)
 {
-    unk184 = dependency;
+    attachDependency = dependency;
 }
 
 // From
 // src/Rendering/0x0057B950_GraphicsStructures_ObjectNodeCrust_GetAttachDependency.cpp
 // FUNCTION: 0x0057B950
-int GraphicsStructures::ObjectNodeCrust::GetAttachDependency()
+GraphicsStructures::Dependency *GraphicsStructures::ObjectNodeCrust::GetAttachDependency()
 {
-    return (int)unk184;
+    return attachDependency;
 }
 
 // From
@@ -85,7 +67,7 @@ int GraphicsStructures::ObjectNodeCrust::GetAttachDependency()
 // FUNCTION: 0x0057B960
 void GraphicsStructures::ObjectNodeCrust::ClearAttachDependency()
 {
-    unk184 = 0;
+    attachDependency = 0;
 }
 
 // From
@@ -105,14 +87,16 @@ void GraphicsStructures::ObjectNodeCrust::DeleteAttachDependency()
 // FUNCTION: 0x0057B9A0
 void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
 {
+    int baseFirst;
+    int baseSecond;
     int *pa = a;
     int *pb = b;
     *pa = 0;
     *pb = 0;
     *pa += 0x190;
-    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
-    *pa += (int)a;
-    *pb += (int)b;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pa += baseFirst;
+    *pb += baseSecond;
 }
 
 // From
@@ -122,7 +106,7 @@ void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(void *a, void *b,
 {
     if (attachDependency != 0)
     {
-        reinterpret_cast<Dependency *>(attachDependency)->Update();
+        attachDependency->Update();
         float s = owner->GetScale();
         Math::Vector4f scale;
         scale.x = s;

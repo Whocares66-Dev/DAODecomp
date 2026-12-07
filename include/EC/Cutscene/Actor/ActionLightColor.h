@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionLightColor : public Actor::Action
 {
   public:
-    ActionLightColor(void *gffStruct, void *actor);
+    ActionLightColor(Gff4::StructReader *gffStruct, Actor *actor);
     // The destructor is the implicit one
     virtual void Update(float dt, float tLocal);
 };

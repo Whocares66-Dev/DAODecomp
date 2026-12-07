@@ -6,7 +6,7 @@
 class GUIPRCDialogResultMessage : public Messages::Message
 {
   public:
-    virtual void *GetType(); // override slot 0, matched, 0x00723410
+    virtual void *GetType() const; // override slot 0, matched, 0x00723410
     virtual void *Clone();   // override slot 1, matched, 0x00723440
     virtual void InitType(); // override slot 2, matched, 0x007234B0
     struct GetType
@@ -24,7 +24,7 @@ class GUIPRCDialogResultMessage : public Messages::Message
         dialogChoice = other.dialogChoice;
         contentIndex = other.contentIndex;
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     int dialogChoice; // +0x4

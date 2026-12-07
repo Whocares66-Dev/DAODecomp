@@ -20,7 +20,7 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 }
 
 #include "EffectsHolder.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"

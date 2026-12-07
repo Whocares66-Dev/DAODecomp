@@ -16,10 +16,10 @@ class FocusCameraOnObject : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     unsigned int targetObjectId;
     static Messages::ClassInfo s_classInfo;
     struct GetType
