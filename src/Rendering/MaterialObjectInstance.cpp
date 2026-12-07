@@ -776,10 +776,6 @@ void *Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(ECBase::ECDyn
     return new ParameterValueProvider<Vector4Array, ParameterAccessByValue<Vector4Array> >(value);
 }
 
-template <>
-Multithreading::SynchSafePointer<int> &Multithreading::SynchSafePointer<int>::operator=(
-    const Multithreading::SynchSafePointer<int> &);
-
 // SynchSafePointer<T>::operator=: one body for every T whose virtual
 // SynchSafePointerListBase sits behind the target's vbtable at +4 (the linker
 // folds the instantiations); defined here for its first user,
@@ -982,7 +978,8 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 // FUNCTION: 0x004F4D90
 Graphics::TextureParameterMap::TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object)
 {
-    defaultValue.ptr = handle_object;
+    *reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(&defaultValue.ptr) =
+        *reinterpret_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(&handle_object);
 }
 
 // FUNCTION: 0x004F4E30
@@ -1221,7 +1218,7 @@ void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECStrin
     TexManager::TextureManager *tm = TexManager::TextureManager::Get();
     TexManager::TextureManager::TexturePtr texture = tm->Load(resourceName, 0, 1);
     Multithreading::SynchSafePointer<int> &slot = textureParameters[id];
-    slot = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(texture);
+    *reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(&slot) = texture;
 }
 
 // From
@@ -1235,7 +1232,8 @@ void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(void *name,
         MaterialParameterNames *names = MaterialParameterNames::Get();
         unsigned int id = names->GetOrAddId(name);
         Multithreading::SynchSafePointer<int> &slot = textureParameters[id];
-        slot = *texture;
+        *reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(&slot) =
+            *reinterpret_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(texture);
     }
 }
 

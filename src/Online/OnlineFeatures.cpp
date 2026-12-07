@@ -161,13 +161,6 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 } // namespace DateTimeLocalization
-template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
-{
-}
 
 OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
@@ -6603,33 +6596,10 @@ DADM::DADM(const DADM &other)
 
 unsigned char g_enablePlasmaLogging;
 
-// FUNCTION: 0x0048EC80
-OnlineFeatures::OnlineFeatures(const OnlineFeatures &other)
-    : SmartData::SmartObject(other), subscribeToNewsletter(other.subscribeToNewsletter),
-      addInChangesPending(other.addInChangesPending), isShutDown(other.isShutDown), loggedIn(other.loggedIn),
-      loggingIn(other.loggingIn), connected(other.connected), canCreateAccount(other.canCreateAccount),
-      accountName(other.accountName), hasLoggedIn(other.hasLoggedIn), isConnected(other.isConnected),
-      isLoggedIn(other.isLoggedIn), storeAvailable(other.storeAvailable), reservedFlagDF(other.reservedFlagDF),
-      achievementsEnabled(other.achievementsEnabled), gameRecordsEnabled(other.gameRecordsEnabled),
-      telemetryEnabled(other.telemetryEnabled), loginOnConnect(other.loginOnConnect),
-      connectPending(other.connectPending), createAccountOnConnect(other.createAccountOnConnect),
-      accountCreationAvailable(other.accountCreationAvailable), connectAttempts(other.connectAttempts),
-      serverClosed(other.serverClosed), prcRebootFlag(other.prcRebootFlag), textTable(other.textTable),
-      vec11C(other.vec11C), vec12C(other.vec12C), awardsReceived(other.awardsReceived), definitions(other.definitions),
-      vec6B80(other.vec6B80), profileLoaded(other.profileLoaded), strA(other.strA), str6BB0(other.str6BB0),
-      str6BCC(other.str6BCC), str6BE8(other.str6BE8), accountName2(other.accountName2), str6C20(other.str6C20),
-      strB(other.strB), str6C58(other.str6C58), str6C74(other.str6C74), vec6C90(other.vec6C90),
-      gameRecordBuffer(other.gameRecordBuffer), p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8),
-      vec6CF8(other.vec6CF8), statsEnabled(other.statsEnabled), p6D0C(other.p6D0C), p6D10(other.p6D10),
-      p6D14(other.p6D14), lockerManager(other.lockerManager), offerMgr(other.offerMgr),
-      contentManager(other.contentManager), prcGuiShared(other.prcGuiShared), httpManager(other.httpManager),
-      dadm(other.dadm), p6EE8(other.p6EE8), offlineAchievementsInitialized(other.offlineAchievementsInitialized),
-      vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
-{
-}
+// FUNCTION: 0x0048EC80 OnlineFeatures::OnlineFeatures
 
 // FUNCTION: 0x0048F190
-OnlineFeatures *OnlineFeatures::Clone()
+inline OnlineFeatures *OnlineFeatures::Clone()
 {
     return new OnlineFeatures(*this);
 }

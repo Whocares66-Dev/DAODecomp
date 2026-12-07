@@ -70,6 +70,32 @@ extern const unsigned char DAT_00AF0460;
 extern const unsigned int DAT_00AF0440;
 extern const int DAT_00AF0454;
 
+ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
+    {0xFF, 0xD8},
+    {0xFF, 0xE1},
+    {0, 0},
+    {'E', 'x', 'i', 'f', 0, 0},
+    {'I', 'I'},
+    0x2A,
+    8,
+    2,
+    0x131,
+    2,
+    0,
+    0x26,
+    0x8769,
+    4,
+    1,
+    0,
+    0,
+    1,
+    0x927C,
+    7,
+    0,
+    0,
+    0,
+    {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};
+
 // FUNCTION: 0x004E29C0
 void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
 {
