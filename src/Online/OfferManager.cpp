@@ -251,14 +251,6 @@ Offer &Offer::operator=(const Offer &other)
 }
 
 
-// Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
-template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    IntegerToECString(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
-
 // FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
 template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
 
