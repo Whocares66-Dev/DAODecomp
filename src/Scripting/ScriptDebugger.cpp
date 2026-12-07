@@ -863,20 +863,6 @@ static inline void WriteInteger(unsigned char *const &buffer, int field, int num
     buffer[field + 4] = number;
 }
 
-static __forceinline void SendChildren(ScriptDebugger *self, ECBase::ECString *id, ECBase::ECString **labels,
-                                       ECBase::ECString **values, int &count)
-{
-    for (int i = 0; i < count; ++i)
-    {
-        ECBase::ECString child;
-        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
-        ECBase::ECString childType(L"s");
-        self->SendVariable(&child, labels[i], values[i], &childType, -1);
-        delete labels[i];
-        delete values[i];
-    }
-}
-
 // FUNCTION: 0x00A3EDB0
 void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, ECBase::ECString *valueText,
                                   ECBase::ECString *type, int stackSlot)
@@ -995,7 +981,15 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                         CVirtualMachine *vm = owner;
                         vm->implementer->DescribeObject(objectId, &count, (void **)labels, (void **)values);
                     }
-                    SendChildren(this, id, labels, values, count);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        ECBase::ECString child;
+                        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                        ECBase::ECString childType(L"s");
+                        SendVariable(&child, labels[i], values[i], &childType, -1);
+                        delete labels[i];
+                        delete values[i];
+                    }
                 }
             }
             else if (kind == 'e' && flagsB[slotIndex] == 1)
@@ -1004,7 +998,15 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
                 owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', owner->stack.values[stackSlot].p,
                                                                  &count, (void **)labels, (void **)values);
-                SendChildren(this, id, labels, values, count);
+                for (int i = 0; i < count; ++i)
+                {
+                    ECBase::ECString child;
+                    ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                    ECBase::ECString childType(L"s");
+                    SendVariable(&child, labels[i], values[i], &childType, -1);
+                    delete labels[i];
+                    delete values[i];
+                }
             }
             delete[] labels;
             delete[] values;
