@@ -62,35 +62,33 @@ CScriptEvent::CScriptEvent(const CDataArrays &dataArrays)
 }
 
 // FUNCTION: 0x0069BBA0
-int CScriptEvent::Equals(const void *other)
+int CScriptEvent::Equals(const CScriptEvent *other)
 {
-    const CScriptEvent *o = (const CScriptEvent *)other;
+    const CScriptEvent *o = other;
     if (type != o->type)
         return 0;
     if (creator != o->creator)
         return 0;
     if (target != o->target)
         return 0;
-    return CDataArrays::Equals((const CDataArrays *)(other));
+    return CDataArrays::Equals(other);
 }
 
 // From src/Scripting/0x0069BC60_CScriptEvent_WriteToResGFF.cpp
 // FUNCTION: 0x0069BC60
-int CScriptEvent::WriteToResGFF(void *resGff, unsigned int structId)
+int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int structId)
 {
-    CResGFF *r = (CResGFF *)resGff;
     r->WriteFieldINT((void *)structId, type, "EventType");
     r->WriteFieldDWORD((void *)structId, creator, "Creator");
     r->WriteFieldDWORD((void *)structId, target, "Target");
     unsigned int local[3] = {0, 0, 0};
-    ((CDataArrays *)this)->WriteToSave(resGff, structId, local);
+    ((CDataArrays *)this)->WriteToSave(r, structId, local);
     return 1;
 }
 
 // FUNCTION: 0x0069BCD0
-int CScriptEvent::ReadFromResGFF(void *resGff, unsigned int structId)
+int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int structId)
 {
-    CResGFF *res = static_cast<CResGFF *>(resGff);
     unsigned int local[3];
     int ok;
     type = res->ReadFieldINT(reinterpret_cast<unsigned int *>(structId), "EventType", &ok, 0);

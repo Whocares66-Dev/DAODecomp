@@ -29,10 +29,9 @@ CScriptLocation::CScriptLocation()
 }
 
 // FUNCTION: 0x007ABD20
-unsigned int CScriptLocation::ReadFromGff(void *gff, unsigned int structId)
+unsigned int CScriptLocation::ReadFromGff(CResGFF *res, unsigned int structId)
 {
     unsigned int success;
-    CResGFF *res = (CResGFF *)gff;
     unsigned int handle = structId;
     this->area = res->ReadFieldDWORD((void *)handle, "Area", (int *)&success, 0);
     unsigned int ok = success & 1;
@@ -51,9 +50,8 @@ unsigned int CScriptLocation::ReadFromGff(void *gff, unsigned int structId)
 }
 
 // FUNCTION: 0x007ABE10
-unsigned int CScriptLocation::WriteToGff(void *gff, void *gffStruct)
+unsigned int CScriptLocation::WriteToGff(CResGFF *g, void *gffStruct)
 {
-    CResGFF *g = (CResGFF *)gff;
     int s = g->WriteFieldDWORD(gffStruct, area, "Area") & 1;
     s &= g->WriteFieldFLOAT(gffStruct, orientation.x, "OrientationX");
     s &= g->WriteFieldFLOAT(gffStruct, orientation.y, "OrientationY");
