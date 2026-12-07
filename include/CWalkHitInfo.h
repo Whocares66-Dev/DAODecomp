@@ -5,6 +5,6 @@ class CWalkHitInfo : public Math::CollisionOutputParameter
 {
   public:
     CWalkHitInfo();
-    int hitFlag;
-    int surfaceFlag;
+    int unk40;
+    int unk44;
 };

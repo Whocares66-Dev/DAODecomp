@@ -4429,8 +4429,8 @@ void EffectGUIInfo::SyncFromEffect(void *effect)
 // FUNCTION: 0x006A43F0
 CWalkHitInfo::CWalkHitInfo()
 {
-    hitFlag = 0;
-    surfaceFlag = 0;
+    unk40 = 0;
+    unk44 = 0;
 }
 
 // FUNCTION: 0x006A4440
