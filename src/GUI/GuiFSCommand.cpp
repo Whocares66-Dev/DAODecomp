@@ -838,63 +838,63 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
     switch (const_cast<ECBase::ECString &>(tag).Crc32())
     {
     case kTag_CameraLeft:
-        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraLeft");
+        return *input->GetKeyText(L"MoveCameraLeft");
     case kTag_CameraRight:
-        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraRight");
+        return *input->GetKeyText(L"MoveCameraRight");
     case kTag_ZoomInMouse:
-        return *(ECBase::ECString *)input->GetKeyText(L"ZoomIn");
+        return *input->GetKeyText(L"ZoomIn");
     case kTag_ZoomOutMouse:
-        return *(ECBase::ECString *)input->GetKeyText(L"ZoomOut");
+        return *input->GetKeyText(L"ZoomOut");
     case kTag_MoveForwardKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterForward");
+        return *input->GetKeyText(L"RunCharacterForward");
     case kTag_MoveBackwardKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterBackward");
+        return *input->GetKeyText(L"RunCharacterBackward");
     case kTag_MoveRightKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterRight");
+        return *input->GetKeyText(L"RunCharacterRight");
     case kTag_MoveLeftKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterLeft");
+        return *input->GetKeyText(L"RunCharacterLeft");
     case kTag_PauseKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"TogglePause");
+        return *input->GetKeyText(L"TogglePause");
     case kTag_CharacterRecordKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleCharacterRecord");
+        return *input->GetKeyText(L"ToggleCharacterRecord");
     case kTag_JournalKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleJournal");
+        return *input->GetKeyText(L"ToggleJournal");
     case kTag_InventoryKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleInventory");
+        return *input->GetKeyText(L"ToggleInventory");
     case kTag_SkillsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSkills");
+        return *input->GetKeyText(L"ToggleSkills");
     case kTag_SpellsTalentsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSpellsTalents");
+        return *input->GetKeyText(L"ToggleSpellsTalents");
     case kTag_AreaMapKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMap");
+        return *input->GetKeyText(L"ToggleMap");
     case kTag_MainMenuKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMainMenu");
+        return *input->GetKeyText(L"ToggleMainMenu");
     case kTag_TacticsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleTactics");
+        return *input->GetKeyText(L"ToggleTactics");
     case kTag_PartySelectKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleFullPartySelect");
+        return *input->GetKeyText(L"ToggleFullPartySelect");
     case kTag_SelectChar1:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember1");
+        return *input->GetKeyText(L"SelectPartyMember1");
     case kTag_SelectChar2:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember2");
+        return *input->GetKeyText(L"SelectPartyMember2");
     case kTag_SelectChar3:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember3");
+        return *input->GetKeyText(L"SelectPartyMember3");
     case kTag_SelectChar4:
-        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember4");
+        return *input->GetKeyText(L"SelectPartyMember4");
     case kTag_SwapWeaponsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"SwapWeaponSets");
+        return *input->GetKeyText(L"SwapWeaponSets");
     case kTag_RunWalkKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleRunWalk");
+        return *input->GetKeyText(L"ToggleRunWalk");
     case kTag_HoldPositionsKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"ToggleHoldParty");
+        return *input->GetKeyText(L"ToggleHoldParty");
     case kTag_QuickSaveKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"QuickSave");
+        return *input->GetKeyText(L"QuickSave");
     case kTag_QuickLoadKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"QuickLoad");
+        return *input->GetKeyText(L"QuickLoad");
     case kTag_HighlightKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"HighlightObjects");
+        return *input->GetKeyText(L"HighlightObjects");
     case kTag_ScreenshotKey:
-        return *(ECBase::ECString *)input->GetKeyText(L"Screenshot");
+        return *input->GetKeyText(L"Screenshot");
     case kTag_RightClickDefault:
         return *(swapMouse ? LocString(0x6171c) : LocString(0x6171b)).GetText();
     case kTag_LeftClickDefault:

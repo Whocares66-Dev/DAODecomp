@@ -831,7 +831,7 @@ Eclipse::GroupedInputMappings::GroupedInputs *Eclipse::GroupedInputMappings::Get
 }
 
 // FUNCTION: 0x00894710
-void *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
+ECBase::ECString *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
 {
     GroupedInputs *g = GetAction(name);
     ECBase::ECString *p = g->primaryMappedKey.GetValueAddress();
