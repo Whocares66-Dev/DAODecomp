@@ -121,21 +121,21 @@ __forceinline Vector4f scale(const Vector4f &v, float s)
     t.x = (float)x;
     t.y = (float)y;
     t.z = (float)z;
-    *(__m128 *)&r = *(__m128 *)&t;
+    r.v = t.v;
     return r;
 }
 
 __forceinline Vector4f add(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
-    *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
+    r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
 __forceinline Vector4f sub(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
-    *(__m128 *)&r = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
+    r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
@@ -187,10 +187,10 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
     Vector4f dx2 = scale(dx, 2.0);
     Vector4f dy2 = scale(dy, 2.0);
 
-    *(__m128 *)&out[0] = *(__m128 *)&sub(sub(add(position, scale(forward, nearDistance)), dx), dy);
-    _mm_store_ps(&out[1].x, _mm_add_ps(*(__m128 *)&dx2, *(__m128 *)&out[0]));
-    _mm_store_ps(&out[2].x, *(__m128 *)&add(out[0], dy2));
-    _mm_store_ps(&out[3].x, _mm_add_ps(*(__m128 *)&out[1], *(__m128 *)&dy2));
+    out[0].v = sub(sub(add(position, scale(forward, nearDistance)), dx), dy).v;
+    _mm_store_ps(&out[1].x, _mm_add_ps(dx2.v, out[0].v));
+    _mm_store_ps(&out[2].x, add(out[0], dy2).v);
+    _mm_store_ps(&out[3].x, _mm_add_ps(out[1].v, dy2.v));
 
     h = t * farDistance;
     w = h * aspectRatio * correction;
@@ -198,10 +198,10 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
     dy = scale(up, h);
     dx2 = scale(dx, 2.0);
     dy2 = scale(dy, 2.0);
-    _mm_store_ps(&out[4].x, *(__m128 *)&sub(sub(add(scale(forward, farDistance), position), dx), dy));
-    _mm_store_ps(&out[5].x, _mm_add_ps(*(__m128 *)&dx2, *(__m128 *)&out[4]));
-    _mm_store_ps(&out[6].x, _mm_add_ps(*(__m128 *)&dy2, *(__m128 *)&out[4]));
-    _mm_store_ps(&out[7].x, _mm_add_ps(*(__m128 *)&dy2, *(__m128 *)&out[5]));
+    _mm_store_ps(&out[4].x, sub(sub(add(scale(forward, farDistance), position), dx), dy).v);
+    _mm_store_ps(&out[5].x, _mm_add_ps(dx2.v, out[4].v));
+    _mm_store_ps(&out[6].x, _mm_add_ps(dy2.v, out[4].v));
+    _mm_store_ps(&out[7].x, _mm_add_ps(dy2.v, out[5].v));
 }
 
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
@@ -266,7 +266,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(void *planesOut)
     off.y = fwd.y * far;
     off.z = fwd.z * far;
 
-    *(__m128 *)&pos = _mm_add_ps(*(__m128 *)&pos, *(__m128 *)&off);
+    pos.v = _mm_add_ps(pos.v, off.v);
     // Far plane normal
     const float normalX = -fwd.x;
     off.x = normalX;
@@ -330,7 +330,7 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     tmp.z = result[2];
     tmp.w = result[3];
     tmp.NormalizeW();
-    *(__m128 *)nearPoint = *(__m128 *)&tmp;
+    *(__m128 *)nearPoint = tmp.v;
 
     in[0] = farPoint->x;
     in[1] = farPoint->y;
@@ -342,5 +342,5 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     tmp.z = result[2];
     tmp.w = result[3];
     tmp.NormalizeW();
-    *(__m128 *)farPoint = *(__m128 *)&tmp;
+    *(__m128 *)farPoint = tmp.v;
 }

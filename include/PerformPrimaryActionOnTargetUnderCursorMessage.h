@@ -9,7 +9,7 @@ class PerformPrimaryActionOnTargetUnderCursorMessage : public Messages::GameMess
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;

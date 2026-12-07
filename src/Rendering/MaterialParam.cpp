@@ -119,13 +119,15 @@ void MaterialTextureParam::GetMemoryFootprint(int *own, int *children)
 // FUNCTION: 0x0050F8B0
 void Graphics::MaterialTextureParamRef::GetMemoryFootprint(int *own, int *children)
 {
+    int baseFirst;
+    int baseSecond;
     int *o = own;
     int *c = children;
     *o = 0;
     *c = 0;
-    reinterpret_cast<Graphics::MaterialParam *>(this)->MaterialParam::GetMemoryFootprint((int *)&own, (int *)&children);
-    *o += 0x4c + (unsigned int)own;
-    *c += (unsigned int)children;
+    reinterpret_cast<Graphics::MaterialParam *>(this)->MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *o += 0x4c + baseFirst;
+    *c += baseSecond;
 }
 
 // FUNCTION: 0x0050F8F0
@@ -261,13 +263,15 @@ template <> TemplateShaderParam<float>::TemplateShaderParam(const void *name, in
 // FUNCTION: 0x0050FAF0
 template <> void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int *own, int *children)
 {
+    int baseFirst;
+    int baseSecond;
     int *pOwn = own;
     int *pChildren = children;
     *own = 0;
     *children = 0;
-    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint((int *)&own, (int *)&children);
-    *pOwn += (unsigned int)own + 0x30;
-    *pChildren += (unsigned int)children;
+    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pOwn += baseFirst + 0x30;
+    *pChildren += baseSecond;
 }
 
 } // namespace Graphics
@@ -377,13 +381,15 @@ TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const void *name, int u
 // FUNCTION: 0x0050FD90
 template <> void Graphics::TemplateShaderParam<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
 {
+    int baseFirst;
+    int baseSecond;
     int *pOwn = own;
     int *pChildren = children;
     *own = 0;
     *children = 0;
-    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint((int *)&own, (int *)&children);
-    *pOwn += (unsigned int)own + 0x50;
-    *pChildren += (unsigned int)children;
+    ((Graphics::MaterialParam *)this)->Graphics::MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *pOwn += baseFirst + 0x50;
+    *pChildren += baseSecond;
 }
 
 // FUNCTION: 0x0050FDD0

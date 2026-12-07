@@ -6,7 +6,7 @@ class GUICursorRightButtonDblClickMessage : public Messages::GameMessage
     GUICursorRightButtonDblClickMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

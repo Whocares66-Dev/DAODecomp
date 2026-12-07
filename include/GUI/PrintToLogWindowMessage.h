@@ -9,11 +9,11 @@ class PrintToLogWindowMessage : public GUIMessage
   public:
     PrintToLogWindowMessage(const ECBase::ECString &text, const ECBase::ECString &logType, bool flag);
     PrintToLogWindowMessage(const PrintToLogWindowMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~PrintToLogWindowMessage();
-    virtual void Read(void *archive);
+    virtual void Read(Messages::DataStream *archive);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

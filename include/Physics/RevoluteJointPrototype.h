@@ -21,7 +21,7 @@ class RevoluteJointPrototype : public JointPrototype
     virtual RevoluteJointPrototype *Clone();             // 0x00833370
     unsigned int GetFlags();                             // 0x00830D20
 
-  private:
+  public:
     struct Limit
     {
         float value, restitution, hardness;
@@ -34,7 +34,7 @@ class RevoluteJointPrototype : public JointPrototype
     struct Motor
     {
         float velocity, maxForce;
-        unsigned int freeSpin;
+        bool freeSpin;
     } motor;                                   // +0xB8
     Vector3 spring;                            // +0xC4
     float projectionDistance, projectionAngle; // +0xD0, +0xD4

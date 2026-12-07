@@ -17,6 +17,10 @@ namespace GUI
 {
 class GUIScene;
 }
+namespace GraphicsStructures
+{
+class SelectionBox;
+}
 class IGUISystem : public SmartData::SmartObject
 {
   public:
@@ -269,7 +273,7 @@ class IGUISystem : public SmartData::SmartObject
     {
         return false;
     } // slot 71
-    virtual int GetSelectionBox()
+    virtual GraphicsStructures::SelectionBox *GetSelectionBox()
     {
         return 0;
     } // slot 72

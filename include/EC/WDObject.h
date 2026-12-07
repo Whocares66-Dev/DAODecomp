@@ -1,5 +1,10 @@
 #pragma once
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace EC
 {
 class WDObject
@@ -15,8 +20,8 @@ class WDObject
     virtual WDObject *vf1C();                  /* new slot 7, not yet matched */
     virtual int vf20();                        /* new slot 8, not yet matched */
     virtual bool HasId(int id);                // new slot 9, matched, 0x004EBAB0
-    virtual bool IsIdLessThan(void *other);    // new slot 10, matched, 0x004EBAD0
-    virtual void GetTypeName(void *outString); // new slot 11, matched, 0x004EBA30
+    virtual bool IsIdLessThan(WDObject *other); // new slot 10, matched, 0x004EBAD0
+    virtual void GetTypeName(ECBase::ECString *outString); // new slot 11, matched, 0x004EBA30
     WDObject(int id);
     int objectId; // +0x4
     int refCount; // +0x8

@@ -143,7 +143,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) :
 
 // From src/Messaging/0x006FFB90_HideGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x006FFB90
-void *HideGUIScreenMessage::GetType()
+void *HideGUIScreenMessage::GetType() const
 {
     if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -189,7 +189,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 
 // From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
 // FUNCTION: 0x006FFCA0
-void *WorldMapClosedMessage::GetType()
+void *WorldMapClosedMessage::GetType() const
 {
     if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -227,7 +227,7 @@ void WorldMapClosedMessage::InitType()
 
 // From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
 // FUNCTION: 0x006FFD40
-void *WorldMapPreTransitionMessage::GetType()
+void *WorldMapPreTransitionMessage::GetType() const
 {
     if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
     {
@@ -265,7 +265,7 @@ void WorldMapPreTransitionMessage::InitType()
 
 // From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
 // FUNCTION: 0x006FFDE0
-void *WorldMapSwapMapsMessage::GetType()
+void *WorldMapSwapMapsMessage::GetType() const
 {
     if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
     {
@@ -337,8 +337,8 @@ void WorldMap::ForScript_ClosePrimaryWorldMap()
 void WorldMap::ForScript_OpenFadeMap()
 {
     SetFullScreenGUIMessage msg(L"FadeMap");
-    void *mode = g_clientExoApp->gameModeController;
-    Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(mode));
+    Messages::MessageReceiver *mode = g_clientExoApp->gameModeController;
+    Messages::Send(&msg, mode);
 }
 
 // FUNCTION: 0x00700150
@@ -405,9 +405,9 @@ void WorldMapClosedMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void WorldMapClosedMessage::Read(void *stream)
+void WorldMapClosedMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+    stream->ReadUInt32(&value);
 }
 
 // From src/Messaging/0x00700330_WorldMapPreTransitionMessage_Clone.cpp
@@ -461,7 +461,7 @@ void *WorldMapSwapMapsMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void WorldMapSwapMapsMessage::Read(void *)
+void WorldMapSwapMapsMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -510,10 +510,8 @@ bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
 
 // From src/World/0x007006F0_WorldMap_RaiseBeginTravelEvent.cpp
 // FUNCTION: 0x007006F0
-void WorldMap::RaiseBeginTravelEvent(void *fromLocation, void *toLocation)
+void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
 {
-    MapLocation *from = (MapLocation *)fromLocation;
-    MapLocation *to = (MapLocation *)toLocation;
     CCModule *mod = g_clientExoApp->GetModule();
     unsigned int pv2 = mod->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
@@ -662,8 +660,8 @@ bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
 // FUNCTION: 0x00700CA0
 void WorldMap::BeginTravelFromAreaTransition(void *param_1, unsigned int param_2)
 {
-    void *fromLocation;
-    void *toLocation;
+    MapLocation *fromLocation;
+    MapLocation *toLocation;
     if (primaryMap.Get() != 0)
     {
         MapLocation loc(0xffffffff);

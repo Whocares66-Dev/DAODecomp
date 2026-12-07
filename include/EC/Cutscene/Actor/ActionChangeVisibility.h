@@ -10,7 +10,7 @@ namespace Cutscene
 class Actor::ActionChangeVisibility : public Actor::Action
 {
   public:
-    ActionChangeVisibility(void *gffStruct, void *actor);
+    ActionChangeVisibility(Gff4::StructReader *gffStruct, Actor *actor);
     virtual ~ActionChangeVisibility();
     virtual void Update(float dt, float tLocal);
     virtual void Reset();

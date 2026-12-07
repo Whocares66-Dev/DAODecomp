@@ -9,7 +9,7 @@ class GoToQuestMessage : public Messages::Message
   public:
     GoToQuestMessage();
     GoToQuestMessage(const GoToQuestMessage &other);
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -35,7 +35,7 @@ class GoToQuestMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToQuestMessage");
         return &s_name;
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

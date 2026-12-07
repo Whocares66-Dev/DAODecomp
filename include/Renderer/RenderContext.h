@@ -24,8 +24,8 @@ class RenderContext
   public:
     int *GetViewMatrix();
     void SetCurrentShaderParam(void *param);
-    int GetCurrentShaderParam();
-    void *GetCameraPosition();
+    void *GetCurrentShaderParam();
+    Vector4f *GetCameraPosition();
     void SetViewMatrix(void *matrix);
     RenderContext();
     ~RenderContext()

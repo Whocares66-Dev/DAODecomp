@@ -132,7 +132,7 @@ void *CraftItemMessage::Create()
 
 // From src/Messaging/0x00725C10_CountIngredientsMessage_GetType.cpp
 // FUNCTION: 0x00725C10
-void *CountIngredientsMessage::GetType()
+void *CountIngredientsMessage::GetType() const
 {
     if ((CountIngredientsMessage::GetType::s_guard & 1) == 0)
     {
@@ -170,7 +170,7 @@ void *CountIngredientsMessage::GetName()
 
 // From src/Messaging/0x00725D40_CraftItemMessage_GetType.cpp
 // FUNCTION: 0x00725D40
-void *CraftItemMessage::GetType()
+void *CraftItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

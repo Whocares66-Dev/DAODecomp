@@ -5,7 +5,7 @@
 #include "CVirtualMachineScript.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/ECMemory.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>

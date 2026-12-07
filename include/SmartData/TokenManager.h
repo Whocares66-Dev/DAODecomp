@@ -47,7 +47,7 @@ class TokenManager
     void RemoveRoot(unsigned int key);
     void *FindRoot(unsigned int key);
     SmartObject *GetObject(unsigned int key);       // 0x005C6230: FindRoot(key), then its Get
-    unsigned int GetObjectByName(unsigned int key); // 0x00650F70: tokens.GetMemberId(key), then GetObject
+    SmartObject *GetObjectByName(ECBase::ECString *name); // 0x00650F70: tokens.GetMemberId(key), then GetObject
     unsigned int FindKeyOfObject(void *object);     // 0x005C6550: 0xFFFFFFFF when absent
                                                     // (~SmartObject 0x005C5B30)
     void SetPlaceholderObject(unsigned int key);    // 0x005C6750: SetObject(key, &placeholder)

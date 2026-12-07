@@ -8,10 +8,10 @@ class DisplayInformationDialogMessage : public Messages::Message
     {
         dialogId = 0;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
     struct GetType

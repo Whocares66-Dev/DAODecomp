@@ -32,11 +32,6 @@ class GUICharGenBase : public GUI::GUIScene
     bool HandleMessage(const ::CharGenAssignAttributeMessage &message); // 0x007FCD90
     bool HandleMessage(const ::CharGenEndMessage &message);             // 0x007FCA90
     bool HandleMessage(const ::ResetMessage &message);                  // 0x007FC540
-    void RegisterHandler_AutoLevelUpMessage();                          // 0x007FD250
-    void RegisterHandler_CharGenAssignAbilityMessage();                 // 0x007FD1C0
-    void RegisterHandler_CharGenAssignAttributeMessage();               // 0x007FD130
-    void RegisterHandler_CharGenEndMessage();                           // 0x007FD0A0
-    void RegisterHandler_ResetMessage();                                // 0x007FD010
 
     int field0xC0; // +0xC0
 };

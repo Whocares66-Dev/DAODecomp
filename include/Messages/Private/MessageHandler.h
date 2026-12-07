@@ -2,6 +2,8 @@
 
 namespace Messages
 {
+class Message;
+class MessageReceiver;
 namespace Private
 {
 // What the message registry holds per receiver class and message class. The handler template
@@ -13,7 +15,7 @@ class MessageHandler
     virtual ~MessageHandler()
     {
     }
-    virtual bool Handle(void *receiver, void *message) = 0;
+    virtual bool Handle(MessageReceiver *receiver, const Message *message) = 0;
 };
 } // namespace Private
 } // namespace Messages

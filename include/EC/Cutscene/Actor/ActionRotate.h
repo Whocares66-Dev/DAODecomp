@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionRotate : public Actor::Action
 {
   public:
-    ActionRotate(void *gffStruct, void *actor);
+    ActionRotate(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene

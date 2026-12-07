@@ -219,7 +219,7 @@ __forceinline void InputMapper::DispatchMapped(ECBase::ECDynArray<ECInput::Event
 void InputMapper::Dispatch()
 {
     ECBase::ECDynArray<ECInput::Event> events(0);
-    static_cast<Input::DeviceStates *>(Input::DeviceStates::Get())->Poll(&events);
+    Input::DeviceStates::Get()->Poll(&events);
     ECBase::ECDynArray<Messages::Message *> messages(0);
     if (!remapping)
     {

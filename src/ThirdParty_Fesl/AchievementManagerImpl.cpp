@@ -371,7 +371,6 @@ static void AssignText(char (&text)[32], const char *source)
         strncpy(text, source, sizeof(text));
 }
 
-#include <intrin.h>
 #include "Fesl/Collection.h"
 #include "Fesl/FeslUnknown_00438300.h"
 #include "Fesl/FeslUnknown_004384C0.h"
@@ -2349,11 +2348,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
     {
         ExceptionListReader it;
         it.index = 0;
-        struct
-        {
-            int data[8];
-        } namebuf;
-        char *name = (char *)&namebuf;
+        char name[32];
         name[0] = 0;
         int value = 0;
         it.owner = input;

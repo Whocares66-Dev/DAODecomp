@@ -81,14 +81,6 @@ void GUI::ScaleformTokenObserver::OnTokenChanged(void *value)
 
 // From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
 
-namespace Messages
-{
-// "Receiver.Path MessageName args": the receiver the token path names and the
-// message the rest of the text builds.
-PostedMessage FromCallbackText(const ECBase::ECString &text);
-
-} // namespace Messages
-
 // FUNCTION: 0x00524BE0
 Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
 {

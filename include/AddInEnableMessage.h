@@ -10,10 +10,10 @@ class AddInEnableMessage : public Messages::Message
     }
     static void *Create();
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     AddInEnableMessage(const AddInEnableMessage &other) : Messages::Message(other)
     {
         contentIndex = other.contentIndex;
