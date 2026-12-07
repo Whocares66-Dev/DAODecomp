@@ -329,7 +329,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
             v.e.ref.block = (Gff4::Block *)p[1];
             if (v.e.tag != 0)
             {
-                v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::Handle *)&v.tmp);
+                v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
                 if (v.sub.block != 0)
                 {
                     v.def = 0xffff;
@@ -358,7 +358,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
                 v.e.ref.block = (Gff4::Block *)p[1];
                 if (v.e.tag != 0)
                 {
-                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::Handle *)&v.tmp);
+                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
@@ -388,7 +388,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
                 v.e.ref.block = (Gff4::Block *)p[1];
                 if (v.e.tag != 0)
                 {
-                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::Handle *)&v.tmp);
+                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
@@ -631,18 +631,18 @@ static __forceinline Gff4::BlockRef &AsBlockRef(Gff4::RefOut &ref)
     return *reinterpret_cast<Gff4::BlockRef *>(&ref);
 }
 
-static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::RefOut &element, Gff4::Handle &resolved)
+static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::RefOut &element, Gff4::BlockRef &resolved)
 {
-    const Gff4::Handle &handle = *AsBlockRef(element).ResolveStruct(&resolved);
+    const Gff4::BlockRef &handle = *AsBlockRef(element).ResolveStruct(&resolved);
     target.block = handle.block;
     target.blockOffset = handle.blockOffset;
-    target.offset = handle.typeWord.value;
+    target.offset = handle.offset;
 }
 
 struct CreaturePropertySaveList
 {
     Gff4::BlockRef target;
-    Gff4::Handle resolved;
+    Gff4::BlockRef resolved;
     __declspec(align(8)) ECBase::ECDynArray<unsigned short> pending;
 
     CreaturePropertySaveList(Gff4::BlockRef *list, unsigned int &oldCount)

@@ -1550,11 +1550,11 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 list.GetGenericListElement(fieldBuf, j);
                                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                                 {
-                                    Gff4::Handle resolved;
-                                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                                    Gff4::BlockRef resolved;
+                                    const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
                                     element.block = source->block;
                                     element.blockOffset = source->blockOffset;
-                                    element.offset = source->typeWord;
+                                    element.offset = source->offset;
                                 }
                                 const wchar_t *fallback;
                                 if (element.block &&
@@ -1590,11 +1590,11 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                 generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
                 {
-                    Gff4::Handle resolved;
-                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                    Gff4::BlockRef resolved;
+                    const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
                     element.block = source->block;
                     element.blockOffset = source->blockOffset;
-                    element.offset = source->typeWord;
+                    element.offset = source->offset;
                 }
                 element.SetStringById(Gff4::FieldId::ScriptVarTableName,
                                       &static_cast<const ScriptVariableKey &>(variable.id).GetName());
@@ -1631,7 +1631,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 Gff4::Block *block;
                 unsigned int offset;
             } generic;
-            Gff4::Handle resolved;
+            Gff4::BlockRef resolved;
             static_cast<Gff4::BlockRef *>(list.GetGenericListElement(&generic, i))->ResolveStruct(&resolved);
             Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(&resolved);
 

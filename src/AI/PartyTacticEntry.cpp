@@ -25,7 +25,6 @@ class CCItem;
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CRules.h"
-#include "SaveEntry.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 
@@ -1467,25 +1466,22 @@ void PartyTactics::ResizeEntries(ECBase::ECDynArray<PartyTacticEntry *> *entries
 // FUNCTION: 0x007AF420
 void PartyTactics::ReadEntriesFromSave(void *saveBlock, ECBase::ECDynArray<PartyTacticEntry *> *entryVector)
 {
-    SaveEntry entry;
+    Gff4::BlockRef entry;
     Gff4::BlockRef list;
-    SaveEntry elem;
+    Gff4::BlockRef elem;
 
     ((Gff4::BlockRef *)saveBlock)->GetStructListField(&list, 0x41b8);
     if (list.block != 0)
     {
-        entry.a = 0;
-        entry.b = 0;
-        entry.c = 0;
+        entry.block = 0;
+        entry.blockOffset = 0;
+        entry.offset = 0;
         unsigned int n = list.GetListCount();
         ResizeEntries(entryVector, n);
         for (unsigned int index = 0; index < n; ++index)
         {
-            SaveEntry *src = (SaveEntry *)list.GetStructListElement(&elem, index);
-            entry.a = src->a;
-            entry.b = src->b;
-            entry.c = src->c;
-            if (entry.a != 0)
+            entry = *list.GetStructListElement(&elem, index);
+            if (entry.block != 0)
             {
                 (*entryVector)[index]->ReadFromSave(&entry);
             }

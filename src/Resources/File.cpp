@@ -2059,7 +2059,7 @@ bool Gff4::BlockRef::RemoveListElement(unsigned int index)
 
 // From src/Resources/0x004DD910_Gff4_BlockRef_AppendStructListElement.cpp
 // FUNCTION: 0x004DD910
-void *Gff4::BlockRef::AppendStructListElement(void *outRef)
+Gff4::BlockRef *Gff4::BlockRef::AppendStructListElement(BlockRef *outRef)
 {
     unsigned int n = GetListCount();
     n = n + 1;

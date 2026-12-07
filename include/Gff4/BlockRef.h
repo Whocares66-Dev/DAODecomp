@@ -124,7 +124,7 @@ class BlockRef
     void NewStructBlock(unsigned int structType);                  // 0x004DD940
 
     // references
-    Handle *ResolveStruct(Handle *out); // 0x00642D10
+    BlockRef *ResolveStruct(BlockRef *out); // 0x00642D10
     Handle ResolveReference();          // 0x00643220
     void AllocateReferenced();          // 0x00642D90
     bool IsReferenceNull();             // 0x00642DC0
@@ -134,7 +134,7 @@ class BlockRef
     unsigned int GetListCount();                                 // 0x004DB2A0
     void ResizeList(unsigned int count);                         // 0x004DD730
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
-    void *AppendStructListElement(void *outRef);                 // 0x004DD910
+    BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
     void *GetGenericListElement(void *out, unsigned int index);  // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0

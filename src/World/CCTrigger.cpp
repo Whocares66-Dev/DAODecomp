@@ -511,7 +511,7 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct,
 void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
 {
     Gff4::BlockRef list;
-    int elem[3];
+    Gff4::BlockRef elem;
     unsigned int index;
 
     ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
@@ -523,7 +523,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
         {
             do
             {
-                list.GetStructListElement(elem, index);
+                list.GetStructListElement(&elem, index);
                 unsigned int *p;
                 if (index >= sounds.count)
                 {
@@ -536,7 +536,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
                 CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(*p);
                 if (obj != 0)
                 {
-                    obj->SaveToStruct(elem);
+                    obj->SaveToStruct(&elem);
                 }
                 index = index + 1;
             } while (index < sounds.count);
@@ -800,7 +800,7 @@ void CCTriggerAudioVolume::SaveToStruct(void *blockRef)
 int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
 {
     Gff4::BlockRef list;
-    int elem[3];
+    Gff4::BlockRef elem;
 
     if (*(int *)blockRef != 0)
     {
@@ -814,12 +814,12 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
             blockRef = (void *)0xffffffff;
             do
             {
-                list.GetStructListElement(elem, index);
-                int objId = ((Gff4::BlockRef *)elem)->GetRawDword(0x17, (unsigned int *)&blockRef);
+                list.GetStructListElement(&elem, index);
+                int objId = elem.GetRawDword(0x17, (unsigned int *)&blockRef);
                 CCSoundObject *obj = new CCSoundObjectPannable(this, objId);
                 if (obj != 0)
                 {
-                    if (obj->LoadFromSaveStruct(elem) != 0)
+                    if (obj->LoadFromSaveStruct(&elem) != 0)
                     {
                         ((CCObject *)obj)->SetPosition(&position, false);
                         unsigned int id = obj->CGameObject_data.Get();
