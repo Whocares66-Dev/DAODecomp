@@ -30,7 +30,7 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 }
 
 // FUNCTION: 0x00526830 stdext::_Hash::insert
-template __declspec(noinline) std::pair<AtlasRecordMap::iterator, bool> AtlasRecordMap::_Mybase::insert(
+template std::pair<AtlasRecordMap::iterator, bool> AtlasRecordMap::_Mybase::insert(
     const AtlasRecordMap::value_type &);
 
 // From src/GUI/0x00526DE0_ScaleformAtlasMap_Insert.cpp
