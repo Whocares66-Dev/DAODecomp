@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -166,8 +167,6 @@ extern CRules *g_rules;
 
 extern CTlkTable *g_tlkTable;
 
-extern unsigned int g_inventoryFlags;
-
 extern ECBase::ECString g_partyPickerName;
 
 extern const bool DAT_00AF1110;
@@ -238,19 +237,6 @@ static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it
 {
     return it.handle ? (unsigned int)static_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
 }
-
-struct InventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 0x100;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
 {
@@ -428,19 +414,6 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-struct InventoryFlagsLoadGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsLoadGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsLoadGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
@@ -3612,7 +3585,7 @@ void CCParty::Load()
 
         if (inventory)
         {
-            InventoryFlagsLoadGuard guard;
+            InventoryFlagsGuard guard(2);
             inventory->Load(&root);
         }
 
@@ -3939,7 +3912,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         inventory->backpack.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -3971,7 +3944,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         follower->equipment.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -4005,7 +3978,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         for (unsigned int i = 0; i < items.size(); ++i)
         {
             ItemLocation::MoveItemFindingPlace(items[i], dst);

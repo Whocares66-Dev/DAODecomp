@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include <set>
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -193,8 +194,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
@@ -264,33 +263,6 @@ struct TemplateText
     __forceinline operator const ECBase::ECString &() const
     {
         return value;
-    }
-};
-
-struct InventoryFlagRestore
-{
-    unsigned int saved;
-    InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    ~InventoryFlagRestore()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
     }
 };
 
@@ -2103,7 +2075,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         if (!blockRef->block)
             goto done;
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(2);
         unsigned int defaultValue = 0;
         reinterpret_cast<CResRef &>(templateRef)
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
@@ -2502,7 +2474,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     if (item)
     {
         ItemLocation *holder = item->location;
-        InventoryFlagRestore restore(0x400);
+        InventoryFlagsGuard restore(0x400);
         ItemMove result = MoveItemIn(item);
         if (!result.success && !CallVectorEmpty(reinterpret_cast<std::vector<void *> *>(&result.displaced)))
             result.MoveItemsTo(holder);

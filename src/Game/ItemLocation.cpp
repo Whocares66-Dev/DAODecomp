@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "CCParty.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/Vector3f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "ItemLocation.h"
@@ -18,8 +19,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
     this->reserve(this->size() + other->size());
     this->insert(this->end(), other->begin(), other->end());
 }
-
-extern unsigned int g_inventoryFlags;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -49,19 +48,6 @@ static __forceinline void IterNext(const ItemIteratorHandle &it)
 }
 
 // Sets bits of g_inventoryFlags for the scope.
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    InventoryFlagGuard(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags = g_inventoryFlags | bits;
-    }
-    ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 static __forceinline void AddListField(Gff4::Template *schema, Gff4::RootedFile *file, Gff4::Template *t,
                                        unsigned int id)
 {
@@ -303,7 +289,7 @@ ItemMove ItemLocation::AddItemFindingPlace(CCItem *item)
 {
     if (item != 0)
     {
-        InventoryFlagGuard guard(8);
+        InventoryFlagsGuard guard(8);
         return Add(item, FindLocationForOrInvalid(item));
     }
     return ItemMove();
@@ -648,7 +634,7 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
         if (list.block != 0)
         {
             DestroyAllItems();
-            InventoryFlagGuard guard(0x40);
+            InventoryFlagsGuard guard(0x40);
             unsigned int count = list.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
             {
@@ -739,7 +725,7 @@ ItemMove __cdecl ItemLocation::AddItemTo(CCItem *item, ItemLocation *dest)
 {
     if (item != 0)
     {
-        InventoryFlagGuard guard(8);
+        InventoryFlagsGuard guard(8);
         return TryAddItem(item, dest, dest->FindLocationForOrInvalid(item));
     }
     return ItemMove();
@@ -750,7 +736,7 @@ ItemMove ItemLocation::MoveItemFindingPlace(void *item, ItemLocation *dest)
 {
     if (item != 0)
     {
-        InventoryFlagGuard guard(8);
+        InventoryFlagsGuard guard(8);
         ItemMove moved = MoveItemTo((CCItem *)item, dest, &dest->FindLocationForOrInvalid((CCItem *)item));
         if (dest != 0)
         {

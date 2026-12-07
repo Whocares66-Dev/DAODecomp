@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <limits>
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "ECBase/ECDynArray.h"
@@ -63,8 +64,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
-
-extern unsigned int g_inventoryFlags;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -2207,19 +2206,6 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
     }
 }
 
-struct ItemInventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    __forceinline ~ItemInventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 {
@@ -2496,7 +2482,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
             {
                 if (g_clientExoApp->GetParty()->inventory != 0)
                 {
-                    ItemInventoryFlagsGuard flags(0x14);
+                    InventoryFlagsGuard flags(0x14);
                     {
                         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
                         ItemMove move = ItemLocation::AddItemTo(item, dest);

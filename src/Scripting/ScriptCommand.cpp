@@ -2,6 +2,7 @@
 // 0x0064DC30 and 0x00653650), functions in exe order.
 
 #include "PCH/ScriptingPCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 
@@ -1315,8 +1316,6 @@ extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
 
-extern unsigned int g_inventoryFlags;
-
 #pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
@@ -1324,22 +1323,6 @@ bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
 unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 int __stdcall GetCreatureProperty(float *value);
-
-class InventoryFlagsGuard
-{
-  public:
-    __forceinline InventoryFlagsGuard(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-
-  private:
-    unsigned int saved;
-};
 
 static __forceinline unsigned int ReadObjectId(const volatile int &id)
 {

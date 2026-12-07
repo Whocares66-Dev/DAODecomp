@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 
 #include "Equipment.h"
 #include "CClientOptions.h"
@@ -15,8 +16,6 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CRules *g_rules;
-
-extern unsigned int g_inventoryFlags;
 
 namespace
 {
@@ -73,19 +72,6 @@ struct TargetIteratorWorkspace
 };
 
 #pragma pack(pop)
-
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    __forceinline ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 } // namespace
 
@@ -450,7 +436,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
         if (setIndex != activeWeaponSet.Get())
         {
             switching = true;
-            InventoryFlagGuard guard(0x202);
+            InventoryFlagsGuard guard(0x202);
             {
                 IteratorWorkspace workspace(reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &it = workspace.first;
@@ -478,7 +464,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                         unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
                         if (!ok)
                         {
-                            InventoryFlagGuard innerGuard(0x10);
+                            InventoryFlagsGuard innerGuard(0x10);
                             ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
                         }
                     }

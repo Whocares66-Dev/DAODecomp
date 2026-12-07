@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <new>
+#include "InventoryFlagsGuard.h"
 #include <cstddef>
 #include <cstring>
 #include <algorithm>
@@ -377,54 +378,10 @@ bool Send(const GUI::InvokeCallbackMessage &, void *);
 
 unsigned int g_inventoryFlags;
 
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int old;
-    __forceinline InventoryFlagsGuard(unsigned int flags = 0x424) : old(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = old;
-    }
-};
-
 static __forceinline unsigned int CreatureOwnerId(CCCreature *c)
 {
     return c->CGameObject_data.Get();
 }
-
-extern unsigned int g_inventoryFlags;
-
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    InventoryFlagGuard()
-    {
-        g_inventoryFlags = (saved = g_inventoryFlags) | 2;
-    }
-    ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagScope
-{
-  public:
-    unsigned int saved;
-    InventoryFlagScope(unsigned int bits)
-    {
-        saved = g_inventoryFlags;
-        g_inventoryFlags = g_inventoryFlags | bits;
-    }
-    ~InventoryFlagScope()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 class CreaturePool;
 
@@ -3165,7 +3122,7 @@ bool CCCreature::HeadTransform(float *out)
 // FUNCTION: 0x006A1FD0
 bool CCCreature::HandleMessage(const AcquireAllItemsMessage &msg)
 {
-    InventoryFlagsGuard guard;
+    InventoryFlagsGuard guard(0x424);
     ItemMove move = MoveAllItemsIn(msg.sourceId);
     if (!move.success)
     {
@@ -3683,7 +3640,7 @@ void CCCreature::OnItemAdded(void *item)
             return;
         }
     }
-    InventoryFlagGuard guard;
+    InventoryFlagsGuard guard(2);
     ItemPossessor::OnItemAdded(item);
 }
 
@@ -3696,7 +3653,7 @@ void CCCreature::OnItemRemoved(void *item)
         unsigned int id = CGameObject_data.Get();
         if (!GetParty()->IsInParty(id))
         {
-            InventoryFlagScope scope(2);
+            InventoryFlagsGuard scope(2);
             ItemPossessor::OnItemRemoved(item);
             return;
         }
@@ -5630,7 +5587,7 @@ bool CCCreature::HandleMessage(const AcquireItemMessage &msg)
     if (item != 0)
     {
         GUI::GUIManager::Get()->PlayGUISound(0x12, L"Click");
-        InventoryFlagsGuard restore;
+        InventoryFlagsGuard restore(0x424);
         ItemLocation *holder = item->location;
         ItemMove result = MoveItemIn(item);
         if (result.success == 0)
@@ -5656,7 +5613,7 @@ bool CCCreature::HandleMessage(const DropItemMessage &msg)
     CCItem *item = static_cast<CCItem *>(g_clientExoApp->GetItemById(msg.itemId));
     if (item != 0)
     {
-        InventoryFlagScope scope(0x400);
+        InventoryFlagsGuard scope(0x400);
         ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, -1);
         if (move.success)
         {
@@ -8878,19 +8835,6 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 // 0x00758340 CCItem::LoadFromStruct left standalone: address library misnames
 // 0x00756510 as std::vector::ReserveIfLarger.
 
-struct ItemInventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    __forceinline ~ItemInventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 // From src/Game/0x006AF430_CCCreature_RaiseAbilityImpact.cpp
 
 // FUNCTION: 0x006AF430
@@ -11327,7 +11271,7 @@ inline __declspec(noinline) ItemLocationKey ItemLocation::FindItemLocationOrInva
 // FUNCTION: 0x006B7690
 ItemMove CCCreature::Unequip(CCItem *item)
 {
-    InventoryFlagScope guard(0x42);
+    InventoryFlagsGuard guard(0x42);
 
     unsigned int slot = 0xFF;
     int weaponSet = -1;
@@ -12963,7 +12907,7 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
 unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
 {
     CCItem *localItem = item;
-    InventoryFlagScope guard(0x52);
+    InventoryFlagsGuard guard(0x52);
 
     if (item->GetBaseItemType() == 7 && !item->defaultAmmo.Get())
     {
@@ -13004,7 +12948,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
     {
         __pragma(inline_depth(0)) if (!move.displaced.empty())
         {
-            __pragma(inline_depth()) InventoryFlagScope displacedFlags(0x10);
+            __pragma(inline_depth()) InventoryFlagsGuard displacedFlags(0x10);
             SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup> &holder = inventory.Get()->backpack;
             move.MoveItemsTo(holder.Get());
         }

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ListItemLocation.h"
+#include "InventoryFlagsGuard.h"
 #include <vector>
 #include "ListItemIteratorImpl.h"
 #include "ItemMove.h"
@@ -13,22 +14,6 @@
 #include "Gff4/Template.h"
 #include "ItemLocationKey.h"
 #include "ECBase/ECDynArrayOps.h"
-
-extern unsigned int g_inventoryFlags;
-
-class FlagGuard
-{
-  public:
-    unsigned int saved;
-    FlagGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags = g_inventoryFlags | 0x46;
-    }
-    ~FlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 // From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
 // FUNCTION: 0x007CA4D0
@@ -121,7 +106,7 @@ void *ListItemLocation::LocationToPosition(void *outPosition, void *location)
 // FUNCTION: 0x007CA770
 void ListItemLocation::ReAddItem(void *item)
 {
-    FlagGuard guard;
+    InventoryFlagsGuard guard(0x46);
     Remove((CCItem *)item, -1);
     AddItemFindingPlace((CCItem *)item);
 }
