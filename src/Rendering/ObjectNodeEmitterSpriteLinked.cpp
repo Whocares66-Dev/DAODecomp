@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"

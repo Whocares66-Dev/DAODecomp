@@ -1919,7 +1919,7 @@ void EclipseGame::CreateScenes()
     Graphics::ISceneInstance *s = CreateScene(true, true);
     mainScene = s;
     s->SetName(L"MainScene");
-    Graphics::ICamera *g = static_cast<Graphics::ICamera *>(mainScene->GetCamera());
+    Graphics::ICamera *g = mainScene->GetCamera();
     guiScene = g->GetScene();
     static_cast<Graphics::ISceneInstance *>(guiScene)->SetName(L"GUIScene");
     g_graphics->SetCurrentScene(mainScene);
@@ -2295,9 +2295,9 @@ void EclipseGame::RemoveQueuedSceneObjects()
     int count = vec1F8.size();
     for (int i = 0; i < count; ++i)
     {
-        GraphicsStructures::Object *&slot = vec1F8[i];
+        Graphics::IBaseObject *&slot = vec1F8[i];
         Eclipse::IGraphicsInternal *graphics = g_graphics;
-        GraphicsStructures::Object *object = slot;
+        Graphics::IBaseObject *object = slot;
         graphics->GetCurrentScene()->RemoveObject(object, false);
         delete object;
     }

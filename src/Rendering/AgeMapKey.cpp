@@ -867,7 +867,7 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
 gridDone:
 
     unsigned i = 0;
-    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0));
+    Physics::IPhysicsScene *scene = owner->GetScene()->GetPhysicsScene(0);
     Math::CollisionOutputParameter collisionResult;
     for (; i < points.size; ++i)
     {

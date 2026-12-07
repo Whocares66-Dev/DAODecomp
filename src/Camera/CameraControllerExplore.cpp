@@ -1053,7 +1053,7 @@ static __forceinline Vector3 *AsPlanePointMut(Math::Vector4f *p)
 // FUNCTION: 0x007703F0
 void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *target, PartyMembers *party)
 {
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     if (camera == 0)
         return;
 

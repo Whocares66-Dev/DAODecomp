@@ -139,7 +139,7 @@ void GameModeFlyCam::Enter()
         ActivateInputMode(0, L"GameModeFlyCam");
     }
     cameraRig->SetCollisionMode(0, true);
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     camera->SetNearFar(0.01f, 4000.0f);
 }
 
@@ -150,7 +150,7 @@ void GameModeFlyCam::Leave(int arg)
     {
         DeactivateInputMode(0, L"GameModeFlyCam");
     }
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     camera->SetNearFar(0.25f, 4000.0f);
     GameMode::Leave(arg);
 }

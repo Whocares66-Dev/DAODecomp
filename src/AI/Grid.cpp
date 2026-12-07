@@ -540,7 +540,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
     Graphics::ISceneInstance *scene = static_cast<Graphics::ISceneInstance *>(static_cast<void *>(area));
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
     {
-        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
             Math::Vector4f origin(position[0], position[1], static_cast<float>(position[2] + 1.0));

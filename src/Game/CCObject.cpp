@@ -1339,7 +1339,7 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
 void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *__restrict camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    Graphics::ICamera *__restrict camera = scene->GetCamera();
     if (!camera)
         return;
 

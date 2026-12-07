@@ -897,7 +897,7 @@ void GameModePartyPicker::SetStageCamera()
 
     float distance = s_distanceNarrow;
     Graphics::ICamera *camera =
-        static_cast<Graphics::ICamera *>(static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera());
+        static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera();
     if (camera && camera->GetAspectRatio() >= 1.600000023841858)
         distance = s_distanceWide;
 
@@ -1021,7 +1021,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     World::RaycastHit *hits = query.hits;
     query.axis = 0x2b;
     Input::Get()->AxisPair(out, &query.axis);
-    Graphics::ICamera *q = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
     if (out[0] <= -1)
         return 0;
     if (out[1] <= -1)

@@ -1248,7 +1248,7 @@ void CutscenePlayer::GetCameraView(void *outPosition, void *outOrientation, floa
     o[1] = viewOrientation.y;
     o[2] = viewOrientation.z;
     o[3] = viewOrientation.w;
-    Graphics::ICamera *cfg = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *cfg = g_graphics->GetCurrentScene()->GetCamera();
     double fov = viewFov;
     *outFov = (float)(fov / cfg->GetAspectRatio());
 }
@@ -5188,7 +5188,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
 bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 {
     static const float s_noGroundHeight = -100000.0f;
-    Physics::IPhysicsScene *scene = (Physics::IPhysicsScene *)player->scene->GetPhysicsScene(0);
+    Physics::IPhysicsScene *scene = player->scene->GetPhysicsScene(0);
     if (scene == 0)
         return false;
 

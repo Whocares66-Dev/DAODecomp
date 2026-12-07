@@ -188,7 +188,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
 float __cdecl World::DistanceToCamera(CCObject *object, ...)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    Graphics::ICamera *camera = scene->GetCamera();
     Math::Vector4f position;
     position.x = 0.0f;
     position.y = 0.0f;
@@ -204,7 +204,7 @@ int __cdecl World::ObjectScreenX(CCObject *object)
     int y = 0;
     char inFront = 0;
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    Graphics::ICamera *camera = scene->GetCamera();
     camera->ProjectToScreenInt(
         ProjectablePosition(Math::Vector4f(object->position.x, object->position.y, object->position.z, 1.0f)), &x, &y,
         &inFront);

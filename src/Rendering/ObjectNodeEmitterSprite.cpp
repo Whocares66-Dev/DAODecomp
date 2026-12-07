@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
@@ -1726,7 +1727,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);
@@ -1890,7 +1891,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);
