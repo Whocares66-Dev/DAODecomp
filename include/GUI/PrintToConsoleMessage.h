@@ -10,7 +10,7 @@ class PrintToConsoleMessage : public GUIMessage
   public:
     PrintToConsoleMessage(const ECBase::ECString &text, int kind, float seconds);
     PrintToConsoleMessage(const PrintToConsoleMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *ar);

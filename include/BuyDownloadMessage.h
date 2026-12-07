@@ -12,7 +12,7 @@ class BuyDownloadMessage : public Messages::Message
     BuyDownloadMessage();
     BuyDownloadMessage(const BuyDownloadMessage &other);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
 

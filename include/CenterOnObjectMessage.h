@@ -7,7 +7,7 @@ class CenterOnObjectMessage : public Messages::GameMessage
     {
         objectId = 0;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

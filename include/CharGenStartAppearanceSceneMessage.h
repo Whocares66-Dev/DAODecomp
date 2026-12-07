@@ -10,7 +10,7 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
         skipDefaultAppearance = 0;
     }
     static void *Create(void);
-    virtual void *GetType();
+    virtual void *GetType() const;
     struct GetType
     {
         static int s_guard;

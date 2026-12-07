@@ -2019,7 +2019,7 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
-void *AutoLevelUpMessage::GetType()
+void *AutoLevelUpMessage::GetType() const
 {
     if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -2064,7 +2064,7 @@ void *AutoLevelUpMessage::Clone()
 
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
-void *OpenStoreMessage::GetType()
+void *OpenStoreMessage::GetType() const
 {
     if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
     {
@@ -2149,7 +2149,7 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
 
 // From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
-void *ShowPartyPickerMessage::GetType()
+void *ShowPartyPickerMessage::GetType() const
 {
     if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -2813,7 +2813,7 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 
 // From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
 // FUNCTION: 0x0064F650
-void *DisplayFloatyMessage::GetType()
+void *DisplayFloatyMessage::GetType() const
 {
     if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -3319,7 +3319,7 @@ TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideIn
 
 // From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
-void *TakeScreenshotMessage::GetType()
+void *TakeScreenshotMessage::GetType() const
 {
     if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
     {
@@ -10493,7 +10493,7 @@ int ScriptCommand::OPENINVENTORY(int, int argc)
         placeable->cannotAddItems = (canAdd == 0);
 
     Messages::Send(&GUI::ShowContainerGUIMessage(ReadObjectId(container), canAdd || false),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11875,7 +11875,7 @@ int ScriptCommand::OPENCHANTERSGUI(int, int)
 int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"GeneralScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11884,7 +11884,7 @@ int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 int ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"ChampionshipScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11893,7 +11893,7 @@ int ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 int ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"TournamentScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 

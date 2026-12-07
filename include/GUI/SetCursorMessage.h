@@ -11,7 +11,7 @@ class SetCursorMessage : public Messages::Message
   public:
     SetCursorMessage();
     SetCursorMessage(const SetCursorMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

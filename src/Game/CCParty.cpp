@@ -465,7 +465,7 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
 
 // From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
 // FUNCTION: 0x0062EAB0
-void *FocusCameraOnObject::GetType()
+void *FocusCameraOnObject::GetType() const
 {
     if ((FocusCameraOnObject::GetType::s_guard & 1) == 0)
     {
@@ -660,7 +660,7 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
-void *HideAlertMessage::GetType()
+void *HideAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -689,7 +689,7 @@ void HideAlertMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
-void *HideUberAlertMessage::GetType()
+void *HideUberAlertMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

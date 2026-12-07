@@ -4,7 +4,7 @@ class CharGenSelectBackgroundMessage : public Messages::GameMessage
 {
   public:
     CharGenSelectBackgroundMessage();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

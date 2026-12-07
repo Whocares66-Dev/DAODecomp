@@ -16,7 +16,7 @@ class CharGenEndMessage : public Messages::GameMessage
         confirmed = other.confirmed;
     }
     static void *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

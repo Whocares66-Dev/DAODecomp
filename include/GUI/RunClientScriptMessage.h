@@ -9,7 +9,7 @@ class RunClientScriptMessage : public GUIMessage
   public:
     RunClientScriptMessage();
     RunClientScriptMessage(const RunClientScriptMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     struct GetType
     {
         static unsigned int s_guard;

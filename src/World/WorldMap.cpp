@@ -143,7 +143,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) :
 
 // From src/Messaging/0x006FFB90_HideGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x006FFB90
-void *HideGUIScreenMessage::GetType()
+void *HideGUIScreenMessage::GetType() const
 {
     if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -189,7 +189,7 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 
 // From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
 // FUNCTION: 0x006FFCA0
-void *WorldMapClosedMessage::GetType()
+void *WorldMapClosedMessage::GetType() const
 {
     if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -227,7 +227,7 @@ void WorldMapClosedMessage::InitType()
 
 // From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
 // FUNCTION: 0x006FFD40
-void *WorldMapPreTransitionMessage::GetType()
+void *WorldMapPreTransitionMessage::GetType() const
 {
     if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
     {
@@ -265,7 +265,7 @@ void WorldMapPreTransitionMessage::InitType()
 
 // From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
 // FUNCTION: 0x006FFDE0
-void *WorldMapSwapMapsMessage::GetType()
+void *WorldMapSwapMapsMessage::GetType() const
 {
     if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
     {

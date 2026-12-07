@@ -215,12 +215,6 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 }
 
-namespace Messages
-{
-bool Send(Message *msg, void *receiver);
-
-}
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *registry);
@@ -821,7 +815,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType()
+void *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
@@ -2973,7 +2967,7 @@ CCPlaceable::~CCPlaceable()
         {
             HideFullScreenGUIMessage msg;
             void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, gui);
+            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
         }
         ClearNamedTokenObject(L"Container");
     }

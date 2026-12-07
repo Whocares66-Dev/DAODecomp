@@ -59,7 +59,7 @@ void *ShowItemExamineMessage::Create()
 }
 
 // FUNCTION: 0x0071FEA0
-void *ShowItemExamineMessage::GetType()
+void *ShowItemExamineMessage::GetType() const
 {
     if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0)
     {

@@ -8,7 +8,7 @@ class RotatePaperdollCameraMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     struct GetType
     {
         static int s_guard;

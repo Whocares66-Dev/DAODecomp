@@ -5,7 +5,7 @@ class MarkCodexAsReadMessage : public Messages::GameMessage
 {
   public:
     MarkCodexAsReadMessage();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

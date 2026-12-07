@@ -7,7 +7,7 @@ class ShowItemExamineMessage : public Messages::Message
   public:
     ShowItemExamineMessage();
     ShowItemExamineMessage(const ShowItemExamineMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

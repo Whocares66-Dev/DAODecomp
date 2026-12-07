@@ -8,7 +8,7 @@ class ShowAllGuiLabelsMessage : public Messages::GameMessage
         showLabels = 0;
     }
     static void *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

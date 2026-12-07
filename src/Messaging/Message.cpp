@@ -53,7 +53,7 @@ Messages::Message::~Message()
 }
 
 // FUNCTION: 0x004D20B0
-void *Messages::Message::GetType()
+void *Messages::Message::GetType() const
 {
     return &s_classInfo;
 }
@@ -74,7 +74,7 @@ int Messages::Message::s_instanceCount;
 
 // From src/Messaging/0x004D20C0_Messages_Send.cpp
 // FUNCTION: 0x004D20C0
-bool Messages::Send(Message *message, MessageReceiver *receiver)
+bool Messages::Send(const Message *message, MessageReceiver *receiver)
 {
     if (receiver != 0)
         return MessageRegistry::Get()->Dispatch(receiver, message);

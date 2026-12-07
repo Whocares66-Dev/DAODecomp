@@ -230,7 +230,7 @@ void *CloseStoreMessage::Create()
 
 // From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
-void *BuyItemMessage::GetType()
+void *BuyItemMessage::GetType() const
 {
     if ((BuyItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -268,7 +268,7 @@ void *BuyItemMessage::GetName()
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
-void *SellItemMessage::GetType()
+void *SellItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

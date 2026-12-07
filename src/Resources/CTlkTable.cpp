@@ -54,7 +54,7 @@ template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::RemoveAt(unsigned int 
 typedef std::vector<CTlkTable::TlkEntry> TlkEntries;
 
 // FUNCTION: 0x004E4230
-void *RimLoadedMessage::GetType()
+void *RimLoadedMessage::GetType() const
 {
     if ((RimLoadedMessage::GetType::s_guard & 1) == 0)
     {
@@ -72,7 +72,7 @@ void *RimLoadedMessage::GetType()
 }
 
 // FUNCTION: 0x004E4270
-void *RimUnloadedMessage::GetType()
+void *RimUnloadedMessage::GetType() const
 {
     if ((RimUnloadedMessage::GetType::s_guard & 1) == 0)
     {

@@ -240,7 +240,7 @@ void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
 
 // From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
 // FUNCTION: 0x007654B0
-void *SubmitPartyChangesMessage::GetType()
+void *SubmitPartyChangesMessage::GetType() const
 {
     if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0)
     {
@@ -257,7 +257,7 @@ void *SubmitPartyChangesMessage::GetType()
 
 // From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x007654F0
-void *ExitPartyPickerMessage::GetType()
+void *ExitPartyPickerMessage::GetType() const
 {
     if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -295,7 +295,7 @@ void ExitPartyPickerMessage::InitType()
 
 // From src/Messaging/0x00765590_UnselectPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00765590
-void *UnselectPartyMemberMessage::GetType()
+void *UnselectPartyMemberMessage::GetType() const
 {
     if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0)
     {
@@ -340,7 +340,7 @@ void UnselectPartyMemberMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x00765650
-void *ClearPartyPickerMessage::GetType()
+void *ClearPartyPickerMessage::GetType() const
 {
     if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0)
     {

@@ -5,7 +5,7 @@
 class StoreChangedMessage : public Messages::Message
 {
   public:
-    virtual void *GetType(); // override slot 0, matched, 0x00729160
+    virtual void *GetType() const; // override slot 0, matched, 0x00729160
     virtual void *Clone();   // override slot 1, matched, 0x00729190
     virtual void InitType(); // override slot 2, matched, 0x00729200
     virtual void Read(Messages::DataStream *stream)

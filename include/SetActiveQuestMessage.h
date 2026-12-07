@@ -6,7 +6,7 @@ class SetActiveQuestMessage : public Messages::GameMessage
   public:
     SetActiveQuestMessage();
     SetActiveQuestMessage(const SetActiveQuestMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

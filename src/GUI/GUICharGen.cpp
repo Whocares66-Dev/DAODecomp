@@ -254,7 +254,7 @@ void GUI::GUICharGen::UpdatePaperdoll(float dt)
 
 // From src/Messaging/0x007343E0_UpdateHeroAppearanceMessage_GetType.cpp
 // FUNCTION: 0x007343E0
-void *UpdateHeroAppearanceMessage::GetType()
+void *UpdateHeroAppearanceMessage::GetType() const
 {
     if ((UpdateHeroAppearanceMessage::GetType::s_guard & 1) == 0)
     {
@@ -271,7 +271,7 @@ void *UpdateHeroAppearanceMessage::GetType()
 
 // From src/Messaging/0x00734420_ImportHeroMessage_GetType.cpp
 // FUNCTION: 0x00734420
-void *ImportHeroMessage::GetType()
+void *ImportHeroMessage::GetType() const
 {
     if ((ImportHeroMessage::GetType::s_guard & 1) == 0)
     {
@@ -288,7 +288,7 @@ void *ImportHeroMessage::GetType()
 
 // From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
 // FUNCTION: 0x00734460
-void *CharGenUpdateBeardMessage::GetType()
+void *CharGenUpdateBeardMessage::GetType() const
 {
     if ((CharGenUpdateBeardMessage::GetType::s_guard & 1) == 0)
     {
@@ -361,7 +361,7 @@ GUI::GUICharGen::SliderEntry &GUI::GUICharGen::SliderEntry::operator=(const Slid
 
 // From src/Messaging/0x007346E0_CharGenResetCreatureMessage_GetType.cpp
 // FUNCTION: 0x007346E0
-void *CharGenResetCreatureMessage::GetType()
+void *CharGenResetCreatureMessage::GetType() const
 {
     if ((CharGenResetCreatureMessage::GetType::s_guard & 1) == 0)
     {
@@ -418,7 +418,7 @@ inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 
 // From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
 // FUNCTION: 0x00734810
-void *CharGenSelectGenderMessage::GetType()
+void *CharGenSelectGenderMessage::GetType() const
 {
     if ((CharGenSelectGenderMessage::GetType::s_guard & 1) == 0)
     {
@@ -504,7 +504,7 @@ inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 
 // From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp
 // FUNCTION: 0x00734940
-void *CharGenSelectRaceMessage::GetType()
+void *CharGenSelectRaceMessage::GetType() const
 {
     if ((CharGenSelectRaceMessage::GetType::s_guard & 1) == 0)
     {
@@ -587,7 +587,7 @@ inline CharGenSelectClassMessage::CharGenSelectClassMessage()
 
 // From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
 // FUNCTION: 0x00734A70
-void *CharGenSelectClassMessage::GetType()
+void *CharGenSelectClassMessage::GetType() const
 {
     if ((CharGenSelectClassMessage::GetType::s_guard & 1) == 0)
     {
@@ -662,7 +662,7 @@ void CharGenSelectClassMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00734B80_CharGenSelectSpecializationMessage_GetType.cpp
 // FUNCTION: 0x00734B80
-void *CharGenSelectSpecializationMessage::GetType()
+void *CharGenSelectSpecializationMessage::GetType() const
 {
     if ((CharGenSelectSpecializationMessage::GetType::s_guard & 1) == 0)
     {
@@ -752,7 +752,7 @@ inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 
 // From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
 // FUNCTION: 0x00734CB0
-void *CharGenSelectBackgroundMessage::GetType()
+void *CharGenSelectBackgroundMessage::GetType() const
 {
     if ((CharGenSelectBackgroundMessage::GetType::s_guard & 1) == 0)
     {
@@ -832,7 +832,7 @@ void CharGenSelectBackgroundMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00734E10_CharGenStartAppearanceSceneMessage_GetType.cpp
 // FUNCTION: 0x00734E10
-void *CharGenStartAppearanceSceneMessage::GetType()
+void *CharGenStartAppearanceSceneMessage::GetType() const
 {
     if ((CharGenStartAppearanceSceneMessage::GetType::s_guard & 1) == 0)
     {
@@ -917,7 +917,7 @@ CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMes
 // From
 // src/Messaging/0x00734F80_CharGenSelectAppearanceAndSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00734F80
-void *CharGenSelectAppearanceAndSoundSetMessage::GetType()
+void *CharGenSelectAppearanceAndSoundSetMessage::GetType() const
 {
     if ((CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1004,7 +1004,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x007351A0_CharGenSelectNameMessage_GetType.cpp
 // FUNCTION: 0x007351A0
-void *CharGenSelectNameMessage::GetType()
+void *CharGenSelectNameMessage::GetType() const
 {
     if ((CharGenSelectNameMessage::GetType::s_guard & 1) == 0)
     {
@@ -1076,7 +1076,7 @@ void CharGenSelectNameMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp
 // FUNCTION: 0x007352B0
-void *CharGenUploadInfoMessage::GetType()
+void *CharGenUploadInfoMessage::GetType() const
 {
     if ((CharGenUploadInfoMessage::GetType::s_guard & 1) == 0)
     {
@@ -1142,7 +1142,7 @@ void CharGenUploadInfoMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x007353C0_CharGenSaveInfoMessage_GetType.cpp
 // FUNCTION: 0x007353C0
-void *CharGenSaveInfoMessage::GetType()
+void *CharGenSaveInfoMessage::GetType() const
 {
     if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0)
     {

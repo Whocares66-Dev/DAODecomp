@@ -1,13 +1,7 @@
 #include "PCH/GUIPCH.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
-
-namespace Messages
-{
-class Message;
-class MessageReceiver;
-bool Send(Message *message, MessageReceiver *receiver);
-} // namespace Messages
+#include "MessageRegistry.h"
 
 // From src/Messaging/0x004C5080_Messages_MessageObserver_MessageObserver.cpp
 // FUNCTION: 0x004C5080

@@ -9,7 +9,7 @@ class HideInventoryGUIMessage : public Messages::Message
     HideInventoryGUIMessage()
     {
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

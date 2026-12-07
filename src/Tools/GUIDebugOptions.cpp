@@ -52,7 +52,7 @@ void *TestMessage::Create()
 }
 
 // FUNCTION: 0x0072A340
-void *TestMessage::GetType()
+void *TestMessage::GetType() const
 {
     if ((TestMessage::GetType::s_guard & 1) == 0)
     {

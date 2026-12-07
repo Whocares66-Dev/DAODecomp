@@ -394,7 +394,7 @@ SetActiveQuestMessage::SetActiveQuestMessage()
 
 // From src/Messaging/0x006EAD60_SetActiveQuestMessage_GetType.cpp
 // FUNCTION: 0x006EAD60
-void *SetActiveQuestMessage::GetType()
+void *SetActiveQuestMessage::GetType() const
 {
     if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
     {

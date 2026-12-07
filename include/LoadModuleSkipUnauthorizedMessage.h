@@ -14,7 +14,7 @@ class LoadModuleSkipUnauthorizedMessage : public Messages::Message
     {
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;

@@ -67,7 +67,7 @@ void *ScriptDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00709100
-void *ScriptDialogResultMessage::GetType()
+void *ScriptDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

@@ -303,7 +303,7 @@ inline __declspec(noinline) Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...
 
 // From src/Messaging/0x00619B50_DoLoginMessage_GetType.cpp
 // FUNCTION: 0x00619B50
-void *DoLoginMessage::GetType()
+void *DoLoginMessage::GetType() const
 {
     if ((DoLoginMessage::GetType::s_guard & 1) == 0)
     {
@@ -341,7 +341,7 @@ void *DoLoginMessage::GetName()
 
 // From src/Messaging/0x00619C80_DoLogoutMessage_GetType.cpp
 // FUNCTION: 0x00619C80
-void *DoLogoutMessage::GetType()
+void *DoLogoutMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -380,7 +380,7 @@ void *DoLogoutMessage::GetName()
 
 // From src/Messaging/0x00619DB0_DoCancelLoginMessage_GetType.cpp
 // FUNCTION: 0x00619DB0
-void *DoCancelLoginMessage::GetType()
+void *DoCancelLoginMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -418,7 +418,7 @@ void *DoCancelLoginMessage::GetName()
 
 // From src/Messaging/0x00619EE0_BeginAccountCreationFlowMessage_GetType.cpp
 // FUNCTION: 0x00619EE0
-void *BeginAccountCreationFlowMessage::GetType()
+void *BeginAccountCreationFlowMessage::GetType() const
 {
     if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -456,7 +456,7 @@ void *BeginAccountCreationFlowMessage::GetName()
 
 // From src/Messaging/0x0061A010_DoCreateAccountMessage_GetType.cpp
 // FUNCTION: 0x0061A010
-void *DoCreateAccountMessage::GetType()
+void *DoCreateAccountMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -494,7 +494,7 @@ void *DoCreateAccountMessage::GetName()
 
 // From src/Messaging/0x0061A140_CancelAccountCreationMessage_GetType.cpp
 // FUNCTION: 0x0061A140
-void *CancelAccountCreationMessage::GetType()
+void *CancelAccountCreationMessage::GetType() const
 {
     if ((CancelAccountCreationMessage::GetType::s_guard & 1) == 0)
     {
@@ -532,7 +532,7 @@ void *CancelAccountCreationMessage::GetName()
 
 // From src/Messaging/0x0061A270_ViewTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A270
-void *ViewTOSMessage::GetType()
+void *ViewTOSMessage::GetType() const
 {
     if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -570,7 +570,7 @@ void *ViewTOSMessage::GetName()
 
 // From src/Messaging/0x0061A3A0_CancelTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A3A0
-void *CancelTOSMessage::GetType()
+void *CancelTOSMessage::GetType() const
 {
     if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -608,7 +608,7 @@ void *CancelTOSMessage::GetName()
 
 // From src/Messaging/0x0061A4D0_AcceptTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A4D0
-void *AcceptTOSMessage::GetType()
+void *AcceptTOSMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -646,7 +646,7 @@ void *AcceptTOSMessage::GetName()
 
 // From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
-void *UpdateCountrySelectionMessage::GetType()
+void *UpdateCountrySelectionMessage::GetType() const
 {
     if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
     {
@@ -690,7 +690,7 @@ void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A730
-void *UpdateLanguageSelectionMessage::GetType()
+void *UpdateLanguageSelectionMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -734,7 +734,7 @@ void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860
-void *ErrorResultMessage::GetType()
+void *ErrorResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -779,7 +779,7 @@ void *ErrorResultMessage::GetName()
 
 // From src/Messaging/0x0061A9C0_HandleOptionChangesMessage_GetType.cpp
 // FUNCTION: 0x0061A9C0
-void *HandleOptionChangesMessage::GetType()
+void *HandleOptionChangesMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -817,7 +817,7 @@ void *HandleOptionChangesMessage::GetName()
 
 // From src/Messaging/0x0061AAF0_SetForwardingIdMessage_GetType.cpp
 // FUNCTION: 0x0061AAF0
-void *SetForwardingIdMessage::GetType()
+void *SetForwardingIdMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

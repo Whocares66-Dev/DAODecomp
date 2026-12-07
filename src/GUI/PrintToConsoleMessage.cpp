@@ -191,7 +191,7 @@ void *GUI::SetCursorMessage::Create()
 
 // From src/GUI/0x00525830_GUI_PrintToConsoleMessage_GetType.cpp
 // FUNCTION: 0x00525830
-void *GUI::PrintToConsoleMessage::GetType()
+void *GUI::PrintToConsoleMessage::GetType() const
 {
     if ((GUI::PrintToConsoleMessage::GetType::s_guard & 1) == 0)
     {
@@ -245,7 +245,7 @@ void GUI::PrintToConsoleMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x00525980_GUI_PrintToLogMessage_GetType.cpp
 // FUNCTION: 0x00525980
-void *GUI::PrintToLogMessage::GetType()
+void *GUI::PrintToLogMessage::GetType() const
 {
     if ((GUI::PrintToLogMessage::GetType::s_guard & 1) == 0)
     {
@@ -298,7 +298,7 @@ void GUI::PrintToLogMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x00525AC0_GUI_RunConsoleCommandMessage_GetType.cpp
 // FUNCTION: 0x00525AC0
-void *GUI::RunConsoleCommandMessage::GetType()
+void *GUI::RunConsoleCommandMessage::GetType() const
 {
     if ((GUI::RunConsoleCommandMessage::GetType::s_guard & 1) == 0)
     {
@@ -350,7 +350,7 @@ void GUI::RunConsoleCommandMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x00525C10_GUI_RunClientScriptMessage_GetType.cpp
 // FUNCTION: 0x00525C10
-void *GUI::RunClientScriptMessage::GetType()
+void *GUI::RunClientScriptMessage::GetType() const
 {
     if ((GUI::RunClientScriptMessage::GetType::s_guard & 1) == 0)
     {
@@ -398,7 +398,7 @@ void GUI::RunClientScriptMessage::InitType()
 
 // From src/GUI/0x00525D20_GUI_RunScriptMessage_GetType.cpp
 // FUNCTION: 0x00525D20
-void *GUI::RunScriptMessage::GetType()
+void *GUI::RunScriptMessage::GetType() const
 {
     if ((GUI::RunScriptMessage::GetType::s_guard & 1) == 0)
     {
@@ -449,7 +449,7 @@ void GUI::SetCursorMessage::Read(Messages::DataStream *stream)
 
 // From src/GUI/0x00525E30_GUI_SetCursorMessage_GetType.cpp
 // FUNCTION: 0x00525E30
-void *GUI::SetCursorMessage::GetType()
+void *GUI::SetCursorMessage::GetType() const
 {
     if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
     {

@@ -8,7 +8,7 @@ class SetItemListFilterMessage : public Messages::Message
         static unsigned int s_guard;
     };
     typedef struct GetType GetTypeGuard;
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

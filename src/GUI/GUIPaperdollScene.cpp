@@ -844,7 +844,7 @@ void *SetCameraPresetMessage::Create()
 // FUNCTION: 0x007B1CA0 SmartData::operator==<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x007B1E10
-void *EquipmentChangedMessage::GetType()
+void *EquipmentChangedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -878,7 +878,7 @@ void *EquipmentChangedMessage::GetName()
 }
 
 // FUNCTION: 0x007B1F40
-void *SetCameraPresetMessage::GetType()
+void *SetCameraPresetMessage::GetType() const
 {
     if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
     {

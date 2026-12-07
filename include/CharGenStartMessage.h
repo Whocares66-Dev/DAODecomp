@@ -15,7 +15,7 @@ class CharGenStartMessage : public Messages::GameMessage
         creatureId = other.creatureId;
         isLevelUp = other.isLevelUp;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

@@ -173,7 +173,7 @@ void FUN_00AD8660();
 
 // From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
-void *DirtyPresetMessage::GetType()
+void *DirtyPresetMessage::GetType() const
 {
     if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -215,7 +215,7 @@ unsigned int LoadPresetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC0C0_LoadPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC0C0
-void *LoadPresetMessage::GetType()
+void *LoadPresetMessage::GetType() const
 {
     if ((LoadPresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -257,7 +257,7 @@ unsigned int SavePresetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC160_SavePresetMessage_GetType.cpp
 // FUNCTION: 0x007AC160
-void *SavePresetMessage::GetType()
+void *SavePresetMessage::GetType() const
 {
     if ((SavePresetMessage::GetType::s_guard & 1) == 0)
     {
@@ -299,7 +299,7 @@ unsigned int SetBehaviourMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC200_SetBehaviourMessage_GetType.cpp
 // FUNCTION: 0x007AC200
-void *SetBehaviourMessage::GetType()
+void *SetBehaviourMessage::GetType() const
 {
     if ((SetBehaviourMessage::GetType::s_guard & 1) == 0)
     {
@@ -341,7 +341,7 @@ unsigned int RefreshTacticsDataMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC2A0_RefreshTacticsDataMessage_GetType.cpp
 // FUNCTION: 0x007AC2A0
-void *RefreshTacticsDataMessage::GetType()
+void *RefreshTacticsDataMessage::GetType() const
 {
     if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0)
     {
@@ -408,7 +408,7 @@ unsigned int ValidateActionMessage::GetType::s_guard;
 
 // From src/Messaging/0x007AC340_ValidateActionMessage_GetType.cpp
 // FUNCTION: 0x007AC340
-void *ValidateActionMessage::GetType()
+void *ValidateActionMessage::GetType() const
 {
     if ((ValidateActionMessage::GetType::s_guard & 1) == 0)
     {

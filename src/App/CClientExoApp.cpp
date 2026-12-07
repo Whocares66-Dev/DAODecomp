@@ -255,7 +255,7 @@ SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), 
 
 // From src/Messaging/0x005D4170_SaveGameMessage_GetType.cpp
 // FUNCTION: 0x005D4170
-void *SaveGameMessage::GetType()
+void *SaveGameMessage::GetType() const
 {
     if ((SaveGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -319,7 +319,7 @@ void CClientExoApp::DestroyInstance()
 
 // From src/Messaging/0x005D42E0_ResumeGameMessage_GetType.cpp
 // FUNCTION: 0x005D42E0
-void *ResumeGameMessage::GetType()
+void *ResumeGameMessage::GetType() const
 {
     if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -363,7 +363,7 @@ LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
 
 // From src/Messaging/0x005D43E0_LoadExternalSaveMessage_GetType.cpp
 // FUNCTION: 0x005D43E0
-void *LoadExternalSaveMessage::GetType()
+void *LoadExternalSaveMessage::GetType() const
 {
     if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
     {
@@ -499,7 +499,7 @@ GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
 }
 
 // FUNCTION: 0x005D48E0
-void *GUIDialogResultMessage::GetType()
+void *GUIDialogResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -527,7 +527,7 @@ GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &oth
 
 // From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
-void *LoadModuleSkipUnauthorizedMessage::GetType()
+void *LoadModuleSkipUnauthorizedMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

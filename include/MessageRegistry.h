@@ -14,7 +14,7 @@ namespace Private
 {
 class MessageHandler;
 }
-bool Send(Message *message, MessageReceiver *receiver);
+bool Send(const Message *message, MessageReceiver *receiver);
 } // namespace Messages
 
 class MessageRegistry
@@ -50,7 +50,7 @@ class MessageRegistry
     inline __declspec(noinline) SlotVectorBase &GetRow(unsigned int index);
     bool HasHandler(Messages::ClassInfo *a, Messages::ClassInfo *b);
     RegistryHandler *Find(Messages::ClassInfo *a, Messages::ClassInfo *b);
-    bool Dispatch(Messages::MessageReceiver *receiver, Messages::Message *message);
+    bool Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message);
     void Post(const Messages::PostedMessage &message); // 0x004D8C60: appends to posted deque
     void DeliverPosted();
     void Register(Messages::ClassInfo *receiverClass, Messages::ClassInfo *messageClass, RegistryHandler *handler);

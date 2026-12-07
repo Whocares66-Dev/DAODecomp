@@ -13,7 +13,7 @@ class ShowItemSplitDialogMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream)
     {
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

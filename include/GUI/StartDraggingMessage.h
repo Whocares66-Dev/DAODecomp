@@ -9,7 +9,7 @@ class StartDraggingMessage : public Messages::Message
     StartDraggingMessage() : Messages::Message(), x(0.0f), y(0.0f)
     {
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0)

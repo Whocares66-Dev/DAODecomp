@@ -11,7 +11,7 @@ class ShowJournalGUIMessage : public Messages::Message
     {
     }
     static Messages::Message *Create();
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

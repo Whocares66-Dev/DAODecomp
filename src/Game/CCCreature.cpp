@@ -369,12 +369,6 @@ static __forceinline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAn
     return skeleton->FindNodeByName(&name);
 }
 
-namespace Messages
-{
-bool Send(const GUI::InvokeCallbackMessage &, void *);
-
-}
-
 unsigned int g_inventoryFlags;
 
 class InventoryFlagsGuard
@@ -1049,7 +1043,7 @@ unsigned char CreaturePoolRef::GetAvailable()
 
 // From src/Messaging/0x0069E320_AcquireItemMessage_GetType.cpp
 // FUNCTION: 0x0069E320
-void *AcquireItemMessage::GetType()
+void *AcquireItemMessage::GetType() const
 {
     if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1066,7 +1060,7 @@ void *AcquireItemMessage::GetType()
 
 // From src/Messaging/0x0069E360_DropItemMessage_GetType.cpp
 // FUNCTION: 0x0069E360
-void *DropItemMessage::GetType()
+void *DropItemMessage::GetType() const
 {
     if ((DropItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1083,7 +1077,7 @@ void *DropItemMessage::GetType()
 
 // From src/Messaging/0x0069E3A0_UnequipItemMessage_GetType.cpp
 // FUNCTION: 0x0069E3A0
-void *UnequipItemMessage::GetType()
+void *UnequipItemMessage::GetType() const
 {
     if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -1100,7 +1094,7 @@ void *UnequipItemMessage::GetType()
 
 // From src/Messaging/0x0069E3E0_SwitchWeaponSetMessage_GetType.cpp
 // FUNCTION: 0x0069E3E0
-void *SwitchWeaponSetMessage::GetType()
+void *SwitchWeaponSetMessage::GetType() const
 {
     if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1503,7 +1497,7 @@ unsigned char CCCreature::RenderPortrait()
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x0069ED70
-void *HideAbilityHeaderMessage::GetType()
+void *HideAbilityHeaderMessage::GetType() const
 {
     if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
     {

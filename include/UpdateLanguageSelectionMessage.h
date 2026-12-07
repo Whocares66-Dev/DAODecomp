@@ -11,7 +11,7 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     {
         languageIndex = other.languageIndex;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

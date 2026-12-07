@@ -16,7 +16,7 @@ class LoadPresetMessage : public Messages::GameMessage
     static void *Create();
     virtual void Read(Messages::DataStream *ar);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf1C(int, int);

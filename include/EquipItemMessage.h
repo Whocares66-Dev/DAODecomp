@@ -9,7 +9,7 @@ class EquipItemMessage : public Messages::GameMessage
         itemId = 0;
         equipSlot = 0;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

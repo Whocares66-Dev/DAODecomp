@@ -7,7 +7,7 @@ class LoadExternalSaveMessage : public Messages::GameMessage
   public:
     LoadExternalSaveMessage();
     LoadExternalSaveMessage(const LoadExternalSaveMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     struct GetType
     {
         static unsigned int s_guard;

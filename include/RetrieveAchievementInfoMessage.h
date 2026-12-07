@@ -13,7 +13,7 @@ class RetrieveAchievementInfoMessage : public Messages::Message
         achievementIndex = other.achievementIndex;
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

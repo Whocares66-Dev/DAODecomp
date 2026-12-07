@@ -169,7 +169,7 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 
 // From src/Messaging/0x0051B260_PushGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x0051B260
-void *PushGUIScreenMessage::GetType()
+void *PushGUIScreenMessage::GetType() const
 {
     if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -540,7 +540,7 @@ void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned co
 
 // From src/Messaging/0x0051C890_PlayMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C890
-void *PlayMovieMessage::GetType()
+void *PlayMovieMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -584,7 +584,7 @@ void PlayMovieMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C9E0
-void *StopMovieMessage::GetType()
+void *StopMovieMessage::GetType() const
 {
     if ((StopMovieMessage::GetType::s_guard & 1) == 0)
     {

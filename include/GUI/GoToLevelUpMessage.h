@@ -11,7 +11,7 @@ class GoToLevelUpMessage : public Messages::Message
         creatureId = 0;
         preferControlledCreature = false;
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

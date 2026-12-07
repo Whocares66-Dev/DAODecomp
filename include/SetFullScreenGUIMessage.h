@@ -7,7 +7,7 @@ class SetFullScreenGUIMessage : public Messages::GameMessage
     SetFullScreenGUIMessage();
     SetFullScreenGUIMessage(const ECBase::ECString &);
     SetFullScreenGUIMessage(const SetFullScreenGUIMessage &);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

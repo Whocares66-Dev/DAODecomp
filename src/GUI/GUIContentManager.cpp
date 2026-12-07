@@ -26,12 +26,6 @@ unsigned int AddInDetailsMessage::GetType::s_guard;
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -230,7 +224,7 @@ void *GUIPRCDialogResultMessage::Create()
 }
 
 // FUNCTION: 0x00722E00
-void *GoToRedeemCodeMessage::GetType()
+void *GoToRedeemCodeMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -267,7 +261,7 @@ void *GoToRedeemCodeMessage::GetName()
 }
 
 // FUNCTION: 0x00722F30
-void *AddInEnableMessage::GetType()
+void *AddInEnableMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -304,7 +298,7 @@ void *AddInEnableMessage::GetName()
 }
 
 // FUNCTION: 0x00723060
-void *AddInDisableMessage::GetType()
+void *AddInDisableMessage::GetType() const
 {
     if ((AddInDisableMessage::GetType::s_guard & 1) == 0)
     {
@@ -341,7 +335,7 @@ void *AddInDisableMessage::GetName()
 }
 
 // FUNCTION: 0x00723190
-void *AddInDetailsMessage::GetType()
+void *AddInDetailsMessage::GetType() const
 {
     if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
     {
@@ -378,7 +372,7 @@ void *AddInDetailsMessage::GetName()
 }
 
 // FUNCTION: 0x007232E0
-void *AddInStatusMessage::GetType()
+void *AddInStatusMessage::GetType() const
 {
     if ((AddInStatusMessage::GetType::s_guard & 1) == 0)
     {
@@ -415,7 +409,7 @@ void *AddInStatusMessage::GetName()
 }
 
 // FUNCTION: 0x00723410
-void *GUIPRCDialogResultMessage::GetType()
+void *GUIPRCDialogResultMessage::GetType() const
 {
     if ((GUIPRCDialogResultMessage::GetType::s_guard & 1) == 0)
     {
@@ -570,7 +564,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, sys);
+        Messages::Send(&closed, static_cast<Messages::MessageReceiver *>(sys));
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)

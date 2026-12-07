@@ -6,7 +6,7 @@ class GiftItemMessage : public Messages::GameMessage
     GiftItemMessage() : Messages::GameMessage(), recipientId(0), itemId(0)
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

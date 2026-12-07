@@ -6,7 +6,7 @@ class TakeScreenshotMessage : public Messages::GameMessage
   public:
     TakeScreenshotMessage();                              // 0x00650CE0
     TakeScreenshotMessage(const TakeScreenshotMessage &); // 0x00650E50
-    virtual void *GetType();                              // 0x00650D60
+    virtual void *GetType() const;                              // 0x00650D60
     virtual void *Clone();                                // 0x00658C50
     virtual void InitType();                              // 0x00650DA0
     virtual void vf0C();

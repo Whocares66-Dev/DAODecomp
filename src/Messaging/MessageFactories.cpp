@@ -172,7 +172,7 @@ void *OpenConsoleMessage::Create()
 
 // From src/Messaging/0x00771540_SetGameModeMessage_GetType.cpp
 // FUNCTION: 0x00771540
-void *SetGameModeMessage::GetType()
+void *SetGameModeMessage::GetType() const
 {
     if ((SetGameModeMessage::GetType::s_guard & 1) == 0)
     {
@@ -229,7 +229,7 @@ unsigned int PerformDefaultActionOnTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007715E0_PerformDefaultActionOnTargetMessage_GetType.cpp
 // FUNCTION: 0x007715E0
-void *PerformDefaultActionOnTargetMessage::GetType()
+void *PerformDefaultActionOnTargetMessage::GetType() const
 {
     if ((PerformDefaultActionOnTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -320,7 +320,7 @@ unsigned int PerformSecondaryActionOnTargetMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00771680_PerformSecondaryActionOnTargetMessage_GetType.cpp
 // FUNCTION: 0x00771680
-void *PerformSecondaryActionOnTargetMessage::GetType()
+void *PerformSecondaryActionOnTargetMessage::GetType() const
 {
     if ((PerformSecondaryActionOnTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -381,7 +381,7 @@ unsigned int PreMoveCharacterToLocationMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771720_PreMoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x00771720
-void *PreMoveCharacterToLocationMessage::GetType()
+void *PreMoveCharacterToLocationMessage::GetType() const
 {
     if ((PreMoveCharacterToLocationMessage::GetType::s_guard & 1) == 0)
     {
@@ -458,7 +458,7 @@ unsigned int MoveCharacterToLocationMessage::GetType::s_guard;
 
 // From src/Messaging/0x007717C0_MoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x007717C0
-void *MoveCharacterToLocationMessage::GetType()
+void *MoveCharacterToLocationMessage::GetType() const
 {
     if ((MoveCharacterToLocationMessage::GetType::s_guard & 1) == 0)
     {
@@ -513,7 +513,7 @@ Messages::ClassInfo ToggleRunWalkMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771860_ToggleRunWalkMessage_GetType.cpp
 // FUNCTION: 0x00771860
-void *ToggleRunWalkMessage::GetType()
+void *ToggleRunWalkMessage::GetType() const
 {
     if ((ToggleRunWalkMessage::GetType::s_guard & 1) == 0)
     {
@@ -595,7 +595,7 @@ unsigned int ToggleTacticalCameraMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771900_ToggleTacticalCameraMessage_GetType.cpp
 // FUNCTION: 0x00771900
-void *ToggleTacticalCameraMessage::GetType()
+void *ToggleTacticalCameraMessage::GetType() const
 {
     if ((ToggleTacticalCameraMessage::GetType::s_guard & 1) == 0)
     {
@@ -652,7 +652,7 @@ unsigned int CursorMovedMessage::GetType::s_guard;
 
 // From src/Messaging/0x007719A0_CursorMovedMessage_GetType.cpp
 // FUNCTION: 0x007719A0
-void *CursorMovedMessage::GetType()
+void *CursorMovedMessage::GetType() const
 {
     if ((CursorMovedMessage::GetType::s_guard & 1) == 0)
     {
@@ -727,7 +727,7 @@ Messages::ClassInfo NextPageMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771A40_NextPageMessage_GetType.cpp
 // FUNCTION: 0x00771A40
-void *NextPageMessage::GetType()
+void *NextPageMessage::GetType() const
 {
     if ((NextPageMessage::GetType::s_guard & 1) == 0)
     {
@@ -782,7 +782,7 @@ Messages::ClassInfo PrevPageMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771AE0_PrevPageMessage_GetType.cpp
 // FUNCTION: 0x00771AE0
-void *PrevPageMessage::GetType()
+void *PrevPageMessage::GetType() const
 {
     if ((PrevPageMessage::GetType::s_guard & 1) == 0)
     {
@@ -857,7 +857,7 @@ Messages::ClassInfo GUICursorLeftButtonDownMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771B80_GUICursorLeftButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771B80
-void *GUICursorLeftButtonDownMessage::GetType()
+void *GUICursorLeftButtonDownMessage::GetType() const
 {
     if ((GUICursorLeftButtonDownMessage::GetType::s_guard & 1) == 0)
     {
@@ -912,7 +912,7 @@ Messages::ClassInfo GUICursorLeftButtonUpMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771C20_GUICursorLeftButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771C20
-void *GUICursorLeftButtonUpMessage::GetType()
+void *GUICursorLeftButtonUpMessage::GetType() const
 {
     if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -987,7 +987,7 @@ Messages::ClassInfo GUICursorLeftButtonDblClickMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0
-void *GUICursorLeftButtonDblClickMessage::GetType()
+void *GUICursorLeftButtonDblClickMessage::GetType() const
 {
     if ((GUICursorLeftButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
@@ -1042,7 +1042,7 @@ Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
-void *GUICursorMiddleButtonDownMessage::GetType()
+void *GUICursorMiddleButtonDownMessage::GetType() const
 {
     if ((GUICursorMiddleButtonDownMessage::GetType::s_guard & 1) == 0)
     {
@@ -1122,7 +1122,7 @@ Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771E00
-void *GUICursorMiddleButtonUpMessage::GetType()
+void *GUICursorMiddleButtonUpMessage::GetType() const
 {
     if ((GUICursorMiddleButtonUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -1180,7 +1180,7 @@ Messages::ClassInfo GUICursorMiddleButtonDblClickMessage::s_classInfo = {-1, 0};
 // From
 // src/Messaging/0x00771EA0_GUICursorMiddleButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771EA0
-void *GUICursorMiddleButtonDblClickMessage::GetType()
+void *GUICursorMiddleButtonDblClickMessage::GetType() const
 {
     if ((GUICursorMiddleButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
@@ -1258,7 +1258,7 @@ Messages::ClassInfo GUICursorRightButtonDownMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771F40
-void *GUICursorRightButtonDownMessage::GetType()
+void *GUICursorRightButtonDownMessage::GetType() const
 {
     if ((GUICursorRightButtonDownMessage::GetType::s_guard & 1) == 0)
     {
@@ -1313,7 +1313,7 @@ Messages::ClassInfo GUICursorRightButtonUpMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00771FE0_GUICursorRightButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771FE0
-void *GUICursorRightButtonUpMessage::GetType()
+void *GUICursorRightButtonUpMessage::GetType() const
 {
     if ((GUICursorRightButtonUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -1388,7 +1388,7 @@ Messages::ClassInfo GUICursorRightButtonDblClickMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00772080_GUICursorRightButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00772080
-void *GUICursorRightButtonDblClickMessage::GetType()
+void *GUICursorRightButtonDblClickMessage::GetType() const
 {
     if ((GUICursorRightButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
@@ -1447,7 +1447,7 @@ unsigned int GUICursorMovedMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772120_GUICursorMovedMessage_GetType.cpp
 // FUNCTION: 0x00772120
-void *GUICursorMovedMessage::GetType()
+void *GUICursorMovedMessage::GetType() const
 {
     if ((GUICursorMovedMessage::GetType::s_guard & 1) == 0)
     {
@@ -1522,7 +1522,7 @@ Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007721C0_GUICursorScrollUpMessage_GetType.cpp
 // FUNCTION: 0x007721C0
-void *GUICursorScrollUpMessage::GetType()
+void *GUICursorScrollUpMessage::GetType() const
 {
     if ((GUICursorScrollUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -1577,7 +1577,7 @@ Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260
-void *GUICursorScrollDownMessage::GetType()
+void *GUICursorScrollDownMessage::GetType() const
 {
     if ((GUICursorScrollDownMessage::GetType::s_guard & 1) == 0)
     {
@@ -1654,7 +1654,7 @@ unsigned int ActivateLinearTargetModeMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772300_ActivateLinearTargetModeMessage_GetType.cpp
 // FUNCTION: 0x00772300
-void *ActivateLinearTargetModeMessage::GetType()
+void *ActivateLinearTargetModeMessage::GetType() const
 {
     if ((ActivateLinearTargetModeMessage::GetType::s_guard & 1) == 0)
     {
@@ -1711,7 +1711,7 @@ unsigned int ActivateAnalogTargetModeMessage::GetType::s_guard;
 
 // From src/Messaging/0x007723A0_ActivateAnalogTargetModeMessage_GetType.cpp
 // FUNCTION: 0x007723A0
-void *ActivateAnalogTargetModeMessage::GetType()
+void *ActivateAnalogTargetModeMessage::GetType() const
 {
     if ((ActivateAnalogTargetModeMessage::GetType::s_guard & 1) == 0)
     {
@@ -1786,7 +1786,7 @@ Messages::ClassInfo SkipDialogMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp
 // FUNCTION: 0x00772440
-void *SkipDialogMessage::GetType()
+void *SkipDialogMessage::GetType() const
 {
     if ((SkipDialogMessage::GetType::s_guard & 1) == 0)
     {
@@ -1842,7 +1842,7 @@ void *SkipDialogMessage::GetName()
 
 // From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp
 // FUNCTION: 0x007724E0
-void *SelectResponseMessage::GetType()
+void *SelectResponseMessage::GetType() const
 {
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
     {
@@ -1916,7 +1916,7 @@ void GUICursorLeftButtonDblClickMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00772580_RequestTargetMessage_GetType.cpp
 // FUNCTION: 0x00772580
-void *RequestTargetMessage::GetType()
+void *RequestTargetMessage::GetType() const
 {
     if ((RequestTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1969,7 +1969,7 @@ void *RequestTargetMessage::GetName()
 
 // From src/Messaging/0x00772620_PerformAbilityMessage_GetType.cpp
 // FUNCTION: 0x00772620
-void *PerformAbilityMessage::GetType()
+void *PerformAbilityMessage::GetType() const
 {
     if ((PerformAbilityMessage::GetType::s_guard & 1) == 0)
     {
@@ -2047,7 +2047,7 @@ void GUICursorMiddleButtonDownMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x007726C0_GiftItemMessage_GetType.cpp
 // FUNCTION: 0x007726C0
-void *GiftItemMessage::GetType()
+void *GiftItemMessage::GetType() const
 {
     if ((GiftItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -2100,7 +2100,7 @@ void *GiftItemMessage::GetName()
 
 // From src/Messaging/0x00772760_IsValidTargetMessage_GetType.cpp
 // FUNCTION: 0x00772760
-void *IsValidTargetMessage::GetType()
+void *IsValidTargetMessage::GetType() const
 {
     if ((IsValidTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -2173,7 +2173,7 @@ void GUICursorMiddleButtonUpMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00772800_SelectNextHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x00772800
-void *SelectNextHostileTargetMessage::GetType()
+void *SelectNextHostileTargetMessage::GetType() const
 {
     if ((SelectNextHostileTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -2226,7 +2226,7 @@ void *SelectNextHostileTargetMessage::GetName()
 
 // From src/Messaging/0x007728A0_SelectPreviousHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x007728A0
-void *SelectPreviousHostileTargetMessage::GetType()
+void *SelectPreviousHostileTargetMessage::GetType() const
 {
     if ((SelectPreviousHostileTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -2299,7 +2299,7 @@ void GUICursorMiddleButtonDblClickMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00772940_SelectNextUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x00772940
-void *SelectNextUsableObjectMessage::GetType()
+void *SelectNextUsableObjectMessage::GetType() const
 {
     if ((SelectNextUsableObjectMessage::GetType::s_guard & 1) == 0)
     {
@@ -2352,7 +2352,7 @@ void *SelectNextUsableObjectMessage::GetName()
 
 // From src/Messaging/0x007729E0_SelectPreviousUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x007729E0
-void *SelectPreviousUsableObjectMessage::GetType()
+void *SelectPreviousUsableObjectMessage::GetType() const
 {
     if ((SelectPreviousUsableObjectMessage::GetType::s_guard & 1) == 0)
     {
@@ -2425,7 +2425,7 @@ void GUICursorRightButtonDownMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00772A80_SelectNextCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772A80
-void *SelectNextCreatureTargetMessage::GetType()
+void *SelectNextCreatureTargetMessage::GetType() const
 {
     if ((SelectNextCreatureTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -2478,7 +2478,7 @@ void *SelectNextCreatureTargetMessage::GetName()
 
 // From src/Messaging/0x00772B20_SelectPreviousCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772B20
-void *SelectPreviousCreatureTargetMessage::GetType()
+void *SelectPreviousCreatureTargetMessage::GetType() const
 {
     if ((SelectPreviousCreatureTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -2625,7 +2625,7 @@ void GUICursorRightButtonDblClickMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00772D50_DisplayLastFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00772D50
-void *DisplayLastFullScreenGUIMessage::GetType()
+void *DisplayLastFullScreenGUIMessage::GetType() const
 {
     if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -2678,7 +2678,7 @@ void *DisplayLastFullScreenGUIMessage::GetName()
 
 // From src/Messaging/0x00772DF0_ToggleMainInterfaceMessage_GetType.cpp
 // FUNCTION: 0x00772DF0
-void *ToggleMainInterfaceMessage::GetType()
+void *ToggleMainInterfaceMessage::GetType() const
 {
     if ((ToggleMainInterfaceMessage::GetType::s_guard & 1) == 0)
     {
@@ -2808,7 +2808,7 @@ void *PopGUIScreenMessage::GetName()
 
 // From src/Messaging/0x00772FB0_ConsumeTutorialMessage_GetType.cpp
 // FUNCTION: 0x00772FB0
-void *ConsumeTutorialMessage::GetType()
+void *ConsumeTutorialMessage::GetType() const
 {
     if ((ConsumeTutorialMessage::GetType::s_guard & 1) == 0)
     {
@@ -2917,7 +2917,7 @@ void *CycleFullScreenGUILeftMessage::GetName()
 
 // From src/Messaging/0x007730B0_CycleFullScreenGUIRightMessage_GetType.cpp
 // FUNCTION: 0x007730B0
-void *CycleFullScreenGUIRightMessage::GetType()
+void *CycleFullScreenGUIRightMessage::GetType() const
 {
     if ((CycleFullScreenGUIRightMessage::GetType::s_guard & 1) == 0)
     {
@@ -2990,7 +2990,7 @@ void GUICursorScrollDownMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00773150_SetSaveLoadModeMessage_GetType.cpp
 // FUNCTION: 0x00773150
-void *SetSaveLoadModeMessage::GetType()
+void *SetSaveLoadModeMessage::GetType() const
 {
     if ((SetSaveLoadModeMessage::GetType::s_guard & 1) == 0)
     {
@@ -3043,7 +3043,7 @@ void *SetSaveLoadModeMessage::GetName()
 
 // From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp
 // FUNCTION: 0x007731F0
-void *DeleteSaveGameMessage::GetType()
+void *DeleteSaveGameMessage::GetType() const
 {
     if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -3116,7 +3116,7 @@ void ActivateLinearTargetModeMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00773290_SaveKeyFrameMessage_GetType.cpp
 // FUNCTION: 0x00773290
-void *SaveKeyFrameMessage::GetType()
+void *SaveKeyFrameMessage::GetType() const
 {
     if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0)
     {
@@ -3295,7 +3295,7 @@ void *SelectHeroMessage::GetName()
 
 // From src/Messaging/0x00773450_DeleteHeroMessage_GetType.cpp
 // FUNCTION: 0x00773450
-void *DeleteHeroMessage::GetType()
+void *DeleteHeroMessage::GetType() const
 {
     if ((DeleteHeroMessage::GetType::s_guard & 1) == 0)
     {
@@ -3458,7 +3458,7 @@ void CraftItemMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00773620_UsePlotActionMessage_GetType.cpp
 // FUNCTION: 0x00773620
-void *UsePlotActionMessage::GetType()
+void *UsePlotActionMessage::GetType() const
 {
     if ((UsePlotActionMessage::GetType::s_guard & 1) == 0)
     {
@@ -3582,7 +3582,7 @@ void *AcquireItemMessage::GetName()
 
 // From src/Messaging/0x00773720_AcquireAllItemsMessage_GetType.cpp
 // FUNCTION: 0x00773720
-void *AcquireAllItemsMessage::GetType()
+void *AcquireAllItemsMessage::GetType() const
 {
     if ((AcquireAllItemsMessage::GetType::s_guard & 1) == 0)
     {
@@ -3704,7 +3704,7 @@ void *DropItemMessage::GetName()
 
 // From src/Messaging/0x00773820_EquipItemMessage_GetType.cpp
 // FUNCTION: 0x00773820
-void *EquipItemMessage::GetType()
+void *EquipItemMessage::GetType() const
 {
     if ((EquipItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -3824,7 +3824,7 @@ void *UnequipItemMessage::GetName()
 
 // From src/Messaging/0x00773950_SwitchWeaponSetNowMessage_GetType.cpp
 // FUNCTION: 0x00773950
-void *SwitchWeaponSetNowMessage::GetType()
+void *SwitchWeaponSetNowMessage::GetType() const
 {
     if ((SwitchWeaponSetNowMessage::GetType::s_guard & 1) == 0)
     {
@@ -3877,7 +3877,7 @@ void *SwitchWeaponSetNowMessage::GetName()
 
 // From src/Messaging/0x007739F0_DisplayContextMenuMessage_GetType.cpp
 // FUNCTION: 0x007739F0
-void *DisplayContextMenuMessage::GetType()
+void *DisplayContextMenuMessage::GetType() const
 {
     if ((DisplayContextMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -3954,7 +3954,7 @@ unsigned int IsValidTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x00773A90_HideContextMenuMessage_GetType.cpp
 // FUNCTION: 0x00773A90
-void *HideContextMenuMessage::GetType()
+void *HideContextMenuMessage::GetType() const
 {
     if ((HideContextMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -4007,7 +4007,7 @@ void *HideContextMenuMessage::GetName()
 
 // From src/Messaging/0x00773B30_PerformUseObjectMessage_GetType.cpp
 // FUNCTION: 0x00773B30
-void *PerformUseObjectMessage::GetType()
+void *PerformUseObjectMessage::GetType() const
 {
     if ((PerformUseObjectMessage::GetType::s_guard & 1) == 0)
     {
@@ -4128,7 +4128,7 @@ void *InventoryClosedMessage::GetName()
 
 // From src/Messaging/0x00773C70_SelectCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773C70
-void *SelectCharacterMessage::GetType()
+void *SelectCharacterMessage::GetType() const
 {
     if ((SelectCharacterMessage::GetType::s_guard & 1) == 0)
     {
@@ -4181,7 +4181,7 @@ void *SelectCharacterMessage::GetName()
 
 // From src/Messaging/0x00773D10_SelectNextCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773D10
-void *SelectNextCharacterMessage::GetType()
+void *SelectNextCharacterMessage::GetType() const
 {
     if ((SelectNextCharacterMessage::GetType::s_guard & 1) == 0)
     {
@@ -4258,7 +4258,7 @@ void *SelectNextCharacterMessage::GetName()
 
 // From src/Messaging/0x00773DB0_SelectPreviousCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773DB0
-void *SelectPreviousCharacterMessage::GetType()
+void *SelectPreviousCharacterMessage::GetType() const
 {
     if ((SelectPreviousCharacterMessage::GetType::s_guard & 1) == 0)
     {
@@ -4312,7 +4312,7 @@ void *SelectPreviousCharacterMessage::GetName()
 
 // From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp
 // FUNCTION: 0x00773E50
-void *ToggleFullPartySelectMessage::GetType()
+void *ToggleFullPartySelectMessage::GetType() const
 {
     if ((ToggleFullPartySelectMessage::GetType::s_guard & 1) == 0)
     {
@@ -4389,7 +4389,7 @@ void *ToggleFullPartySelectMessage::GetName()
 
 // From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp
 // FUNCTION: 0x00773EF0
-void *ToggleHoldPartyMessage::GetType()
+void *ToggleHoldPartyMessage::GetType() const
 {
     if ((ToggleHoldPartyMessage::GetType::s_guard & 1) == 0)
     {
@@ -4442,7 +4442,7 @@ void *ToggleHoldPartyMessage::GetName()
 
 // From src/Messaging/0x00773F90_SelectPartyMemberUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00773F90
-void *SelectPartyMemberUnderCursorMessage::GetType()
+void *SelectPartyMemberUnderCursorMessage::GetType() const
 {
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -4527,7 +4527,7 @@ void IsValidTargetMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00774050_SelectHostileUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00774050
-void *SelectHostileUnderCursorMessage::GetType()
+void *SelectHostileUnderCursorMessage::GetType() const
 {
     if ((SelectHostileUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -4609,7 +4609,7 @@ unsigned int SelectNextCreatureTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x007740F0_CenterOnObjectUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x007740F0
-void *CenterOnObjectUnderCursorMessage::GetType()
+void *CenterOnObjectUnderCursorMessage::GetType() const
 {
     if ((CenterOnObjectUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -4662,7 +4662,7 @@ void *CenterOnObjectUnderCursorMessage::GetName()
 
 // From src/Messaging/0x00774190_CenterOnMainPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00774190
-void *CenterOnMainPartyMemberMessage::GetType()
+void *CenterOnMainPartyMemberMessage::GetType() const
 {
     if ((CenterOnMainPartyMemberMessage::GetType::s_guard & 1) == 0)
     {
@@ -4739,7 +4739,7 @@ unsigned int SelectPreviousCreatureTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x00774230_CenterOnObjectMessage_GetType.cpp
 // FUNCTION: 0x00774230
-void *CenterOnObjectMessage::GetType()
+void *CenterOnObjectMessage::GetType() const
 {
     if ((CenterOnObjectMessage::GetType::s_guard & 1) == 0)
     {
@@ -4792,7 +4792,7 @@ void *CenterOnObjectMessage::GetName()
 
 // From src/Messaging/0x007742D0_AcceptChantersQuestMessage_GetType.cpp
 // FUNCTION: 0x007742D0
-void *AcceptChantersQuestMessage::GetType()
+void *AcceptChantersQuestMessage::GetType() const
 {
     if ((AcceptChantersQuestMessage::GetType::s_guard & 1) == 0)
     {
@@ -4865,7 +4865,7 @@ void SelectPreviousCreatureTargetMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x00774370_ClearChanterBoardMessage_GetType.cpp
 // FUNCTION: 0x00774370
-void *ClearChanterBoardMessage::GetType()
+void *ClearChanterBoardMessage::GetType() const
 {
     if ((ClearChanterBoardMessage::GetType::s_guard & 1) == 0)
     {
@@ -4918,7 +4918,7 @@ void *ClearChanterBoardMessage::GetName()
 
 // From src/Messaging/0x00774410_ApplyPartyPickerChangesMessage_GetType.cpp
 // FUNCTION: 0x00774410
-void *ApplyPartyPickerChangesMessage::GetType()
+void *ApplyPartyPickerChangesMessage::GetType() const
 {
     if ((ApplyPartyPickerChangesMessage::GetType::s_guard & 1) == 0)
     {
@@ -4973,7 +4973,7 @@ void *ApplyPartyPickerChangesMessage::GetName()
 
 // From src/Messaging/0x007744B0_MakeDonationMessage_GetType.cpp
 // FUNCTION: 0x007744B0
-void *MakeDonationMessage::GetType()
+void *MakeDonationMessage::GetType() const
 {
     if ((MakeDonationMessage::GetType::s_guard & 1) == 0)
     {
@@ -5033,7 +5033,7 @@ MarkCodexAsReadMessage::MarkCodexAsReadMessage()
 
 // From src/Messaging/0x007745B0_MarkCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007745B0
-void *MarkCodexAsReadMessage::GetType()
+void *MarkCodexAsReadMessage::GetType() const
 {
     if ((MarkCodexAsReadMessage::GetType::s_guard & 1) == 0)
     {
@@ -5121,7 +5121,7 @@ void *MarkCodexAsReadMessage::GetName()
 
 // From src/Messaging/0x007746C0_MarkAllCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007746C0
-void *MarkAllCodexAsReadMessage::GetType()
+void *MarkAllCodexAsReadMessage::GetType() const
 {
     if ((MarkAllCodexAsReadMessage::GetType::s_guard & 1) == 0)
     {
@@ -5201,7 +5201,7 @@ Messages::ClassInfo ToggleMainInterfaceMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00774760_PauseMessage_GetType.cpp
 // FUNCTION: 0x00774760
-void *PauseMessage::GetType()
+void *PauseMessage::GetType() const
 {
     if ((PauseMessage::GetType::s_guard & 1) == 0)
     {
@@ -5254,7 +5254,7 @@ void *PauseMessage::GetName()
 
 // From src/Messaging/0x00774800_UnpauseMessage_GetType.cpp
 // FUNCTION: 0x00774800
-void *UnpauseMessage::GetType()
+void *UnpauseMessage::GetType() const
 {
     if ((UnpauseMessage::GetType::s_guard & 1) == 0)
     {
@@ -5741,7 +5741,7 @@ void *PerformAbilityOnTargetUnderCursorMessage::GetName()
 
 // From src/Messaging/0x00774D60_CancelAbilityTargetingMessage_GetType.cpp
 // FUNCTION: 0x00774D60
-void *CancelAbilityTargetingMessage::GetType()
+void *CancelAbilityTargetingMessage::GetType() const
 {
     if ((CancelAbilityTargetingMessage::GetType::s_guard & 1) == 0)
     {
@@ -5795,7 +5795,7 @@ void *CancelAbilityTargetingMessage::GetName()
 // From
 // src/Messaging/0x00774E00_PerformSecondaryActionOnTargetUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00774E00
-void *PerformSecondaryActionOnTargetUnderCursorMessage::GetType()
+void *PerformSecondaryActionOnTargetUnderCursorMessage::GetType() const
 {
     if ((PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
@@ -5875,7 +5875,7 @@ void *PerformSecondaryActionOnTargetUnderCursorMessage::GetName()
 // From
 // src/Messaging/0x00774EA0_PerformAbilityOnSelectedTargetMessage_GetType.cpp
 // FUNCTION: 0x00774EA0
-void *PerformAbilityOnSelectedTargetMessage::GetType()
+void *PerformAbilityOnSelectedTargetMessage::GetType() const
 {
     if ((PerformAbilityOnSelectedTargetMessage::GetType::s_guard & 1) == 0)
     {
@@ -5932,7 +5932,7 @@ void *PerformAbilityOnSelectedTargetMessage::GetName()
 
 // From src/Messaging/0x00774F40_PerformAbilityOnPlayerMessage_GetType.cpp
 // FUNCTION: 0x00774F40
-void *PerformAbilityOnPlayerMessage::GetType()
+void *PerformAbilityOnPlayerMessage::GetType() const
 {
     if ((PerformAbilityOnPlayerMessage::GetType::s_guard & 1) == 0)
     {
@@ -6022,7 +6022,7 @@ DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
 
 // From src/Messaging/0x00775050_ShowFloatyMessage_GetType.cpp
 // FUNCTION: 0x00775050
-void *ShowFloatyMessage::GetType()
+void *ShowFloatyMessage::GetType() const
 {
     if ((ShowFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -6105,7 +6105,7 @@ Messages::ClassInfo SaveKeyFrameMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007750F0_HideFloatyMessage_GetType.cpp
 // FUNCTION: 0x007750F0
-void *HideFloatyMessage::GetType()
+void *HideFloatyMessage::GetType() const
 {
     if ((HideFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -6158,7 +6158,7 @@ void *HideFloatyMessage::GetName()
 
 // From src/Messaging/0x00775190_ShowAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x00775190
-void *ShowAllFloatiesMessage::GetType()
+void *ShowAllFloatiesMessage::GetType() const
 {
     if ((ShowAllFloatiesMessage::GetType::s_guard & 1) == 0)
     {
@@ -6267,7 +6267,7 @@ void *HideAllFloatiesMessage::GetName()
 
 // From src/Messaging/0x00775290_SkipCutsceneMessage_GetType.cpp
 // FUNCTION: 0x00775290
-void *SkipCutsceneMessage::GetType()
+void *SkipCutsceneMessage::GetType() const
 {
     if ((SkipCutsceneMessage::GetType::s_guard & 1) == 0)
     {
@@ -6419,7 +6419,7 @@ Messages::ClassInfo DeleteHeroMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007753F0_LeftThumbstickMessage_GetType.cpp
 // FUNCTION: 0x007753F0
-void *LeftThumbstickMessage::GetType()
+void *LeftThumbstickMessage::GetType() const
 {
     if ((LeftThumbstickMessage::GetType::s_guard & 1) == 0)
     {
@@ -6472,7 +6472,7 @@ void *LeftThumbstickMessage::GetName()
 
 // From src/Messaging/0x00775490_RightThumbstickMessage_GetType.cpp
 // FUNCTION: 0x00775490
-void *RightThumbstickMessage::GetType()
+void *RightThumbstickMessage::GetType() const
 {
     if ((RightThumbstickMessage::GetType::s_guard & 1) == 0)
     {
@@ -6525,7 +6525,7 @@ void *RightThumbstickMessage::GetName()
 
 // From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp
 // FUNCTION: 0x00775530
-void *TeleportPlayerMessage::GetType()
+void *TeleportPlayerMessage::GetType() const
 {
     if ((TeleportPlayerMessage::GetType::s_guard & 1) == 0)
     {
@@ -6605,7 +6605,7 @@ void *TeleportPlayerMessage::GetName()
 
 // From src/Messaging/0x007755D0_DeathResurrectPartyMessage_GetType.cpp
 // FUNCTION: 0x007755D0
-void *DeathResurrectPartyMessage::GetType()
+void *DeathResurrectPartyMessage::GetType() const
 {
     if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0)
     {
@@ -6844,7 +6844,7 @@ void *RestoreDefaultsMessage::GetName()
 
 // From src/Messaging/0x00775920_CharGenGoBackMessage_GetType.cpp
 // FUNCTION: 0x00775920
-void *CharGenGoBackMessage::GetType()
+void *CharGenGoBackMessage::GetType() const
 {
     if ((CharGenGoBackMessage::GetType::s_guard & 1) == 0)
     {
@@ -6970,7 +6970,7 @@ void HideAbilityHeaderMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00775A50_ShowAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x00775A50
-void *ShowAbilityHeaderMessage::GetType()
+void *ShowAbilityHeaderMessage::GetType() const
 {
     if ((ShowAbilityHeaderMessage::GetType::s_guard & 1) == 0)
     {
@@ -7045,7 +7045,7 @@ void *ShowAbilityHeaderMessage::GetName()
 
 // From src/Messaging/0x00775AF0_ShowAllGuiLabelsMessage_GetType.cpp
 // FUNCTION: 0x00775AF0
-void *ShowAllGuiLabelsMessage::GetType()
+void *ShowAllGuiLabelsMessage::GetType() const
 {
     if ((ShowAllGuiLabelsMessage::GetType::s_guard & 1) == 0)
     {
@@ -7132,7 +7132,7 @@ Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00775BB0_RawInputMessage_GetType.cpp
 // FUNCTION: 0x00775BB0
-void *RawInputMessage::GetType()
+void *RawInputMessage::GetType() const
 {
     if ((RawInputMessage::GetType::s_guard & 1) == 0)
     {
@@ -7223,7 +7223,7 @@ Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00775CB0_EnableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775CB0
-void *EnableKeyRemappingMessage::GetType()
+void *EnableKeyRemappingMessage::GetType() const
 {
     if ((EnableKeyRemappingMessage::GetType::s_guard & 1) == 0)
     {
@@ -7319,7 +7319,7 @@ Messages::ClassInfo UnequipItemMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00775DF0_DisableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775DF0
-void *DisableKeyRemappingMessage::GetType()
+void *DisableKeyRemappingMessage::GetType() const
 {
     if ((DisableKeyRemappingMessage::GetType::s_guard & 1) == 0)
     {
@@ -7480,7 +7480,7 @@ void *ClearPartyPickerMessage::GetName()
 
 // From src/Messaging/0x00775F50_OpenConsoleMessage_GetType.cpp
 // FUNCTION: 0x00775F50
-void *OpenConsoleMessage::GetType()
+void *OpenConsoleMessage::GetType() const
 {
     if ((OpenConsoleMessage::GetType::s_guard & 1) == 0)
     {

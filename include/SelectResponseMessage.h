@@ -6,7 +6,7 @@ class SelectResponseMessage : public Messages::GameMessage
     SelectResponseMessage() : responseIndex(0)
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

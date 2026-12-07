@@ -8,7 +8,7 @@ class SwitchWeaponSetNowMessage : public Messages::GameMessage
     {
         weaponSet = 0;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

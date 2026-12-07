@@ -7,7 +7,7 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
     {
         craftingSkillId = 0;
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

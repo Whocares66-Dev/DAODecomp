@@ -8,7 +8,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
   public:
     GoToGuiWithFollowerMessage();
     GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other);
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

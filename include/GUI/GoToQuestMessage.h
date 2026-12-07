@@ -9,7 +9,7 @@ class GoToQuestMessage : public Messages::Message
   public:
     GoToQuestMessage();
     GoToQuestMessage(const GoToQuestMessage &other);
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {

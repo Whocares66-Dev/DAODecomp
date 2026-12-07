@@ -10,7 +10,7 @@ class FindAbilityChainsMessage : public Messages::GameMessage
         showInCharGenMask = 0;
     }
     static void *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

@@ -2,6 +2,7 @@
 #include "Math/MathEpsilon.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+#include "MessageRegistry.h"
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -136,11 +137,6 @@ extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-} // namespace Messages
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

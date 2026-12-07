@@ -247,11 +247,6 @@ enum AIEventKind
 
 } // namespace
 
-namespace Messages
-{
-bool Send(Message *message, MessageReceiver *receiver);
-
-} // namespace Messages
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
@@ -525,7 +520,7 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 
 // From src/Messaging/0x00605C40_RotatePaperdollLeftMessage_GetType.cpp
 // FUNCTION: 0x00605C40
-void *RotatePaperdollLeftMessage::GetType()
+void *RotatePaperdollLeftMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -548,7 +543,7 @@ void RotatePaperdollLeftMessage::InitType()
 
 // From src/Messaging/0x00605C90_RotatePaperdollRightMessage_GetType.cpp
 // FUNCTION: 0x00605C90
-void *RotatePaperdollRightMessage::GetType()
+void *RotatePaperdollRightMessage::GetType() const
 {
     if ((RotatePaperdollRightMessage::GetType::s_guard & 1) == 0)
     {
@@ -571,7 +566,7 @@ void RotatePaperdollRightMessage::InitType()
 
 // From src/Messaging/0x00605CE0_RotatePaperdollCameraMessage_GetType.cpp
 // FUNCTION: 0x00605CE0
-void *RotatePaperdollCameraMessage::GetType()
+void *RotatePaperdollCameraMessage::GetType() const
 {
     if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
     {
@@ -608,7 +603,7 @@ void GUI::StartDraggingMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00605D60_UpdatePortraitMessage_GetType.cpp
 // FUNCTION: 0x00605D60
-void *UpdatePortraitMessage::GetType()
+void *UpdatePortraitMessage::GetType() const
 {
     if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
@@ -638,7 +633,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString &n) : Me
 
 // From src/Messaging/0x00605E10_SetFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605E10
-void *SetFullScreenGUIMessage::GetType()
+void *SetFullScreenGUIMessage::GetType() const
 {
     if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -687,7 +682,7 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const SetFullScreenGUIMessage &
 
 // From src/Messaging/0x00605F20_ToggleFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F20
-void *ToggleFullScreenGUIMessage::GetType()
+void *ToggleFullScreenGUIMessage::GetType() const
 {
     if ((ToggleFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -704,7 +699,7 @@ void *ToggleFullScreenGUIMessage::GetType()
 
 // From src/Messaging/0x00605F60_HideFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00605F60
-void *HideFullScreenGUIMessage::GetType()
+void *HideFullScreenGUIMessage::GetType() const
 {
     if ((HideFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -742,7 +737,7 @@ void HideFullScreenGUIMessage::InitType()
 
 // From src/Messaging/0x00606000_PopGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x00606000
-void *PopGUIScreenMessage::GetType()
+void *PopGUIScreenMessage::GetType() const
 {
     if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
@@ -759,7 +754,7 @@ void *PopGUIScreenMessage::GetType()
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x00606040
-void *ShowCraftingGUIMessage::GetType()
+void *ShowCraftingGUIMessage::GetType() const
 {
     if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -797,7 +792,7 @@ void ShowCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x006060E0_HideCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x006060E0
-void *HideCraftingGUIMessage::GetType()
+void *HideCraftingGUIMessage::GetType() const
 {
     if ((HideCraftingGUIMessage::GetType::s_guard & 1) == 0)
     {
@@ -838,7 +833,7 @@ void HideCraftingGUIMessage::InitType()
 
 // From src/Messaging/0x00606180_CycleFullScreenGUILeftMessage_GetType.cpp
 // FUNCTION: 0x00606180
-void *CycleFullScreenGUILeftMessage::GetType()
+void *CycleFullScreenGUILeftMessage::GetType() const
 {
     if ((CycleFullScreenGUILeftMessage::GetType::s_guard & 1) == 0)
     {
@@ -855,7 +850,7 @@ void *CycleFullScreenGUILeftMessage::GetType()
 
 // From src/Messaging/0x006061C0_RepairItemMessage_GetType.cpp
 // FUNCTION: 0x006061C0
-void *RepairItemMessage::GetType()
+void *RepairItemMessage::GetType() const
 {
     if ((RepairItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -893,7 +888,7 @@ void RepairItemMessage::InitType()
 
 // From src/Messaging/0x00606260_AttachRuneToItemMessage_GetType.cpp
 // FUNCTION: 0x00606260
-void *AttachRuneToItemMessage::GetType()
+void *AttachRuneToItemMessage::GetType() const
 {
     if ((AttachRuneToItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -931,7 +926,7 @@ void AttachRuneToItemMessage::InitType()
 
 // From src/Messaging/0x00606300_DetachRuneFromItemMessage_GetType.cpp
 // FUNCTION: 0x00606300
-void *DetachRuneFromItemMessage::GetType()
+void *DetachRuneFromItemMessage::GetType() const
 {
     if ((DetachRuneFromItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -978,7 +973,7 @@ SetSoundSetMessage::SetSoundSetMessage()
 
 // From src/Messaging/0x00606400_SetSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00606400
-void *SetSoundSetMessage::GetType()
+void *SetSoundSetMessage::GetType() const
 {
     if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
     {
@@ -1023,7 +1018,7 @@ SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other) : Messag
 
 // From src/Messaging/0x00606510_PlaySoundSetEntryMessage_GetType.cpp
 // FUNCTION: 0x00606510
-void *PlaySoundSetEntryMessage::GetType()
+void *PlaySoundSetEntryMessage::GetType() const
 {
     if ((PlaySoundSetEntryMessage::GetType::s_guard & 1) == 0)
     {
@@ -1331,11 +1326,10 @@ bool GUI::DragonAgeGUISystem::ShowPopup(void *popupData)
 // FUNCTION: 0x00606C40
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ForceInventoryRefreshMessage &message_)
 {
-    void *message = (void *)&message_;
-    void *p = Scene(ScriptConst::GUI_INVENTORY);
+    GUI::GUIScene *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
-        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
+        Messages::Send(&message_, p);
     }
     return true;
 }
@@ -1421,7 +1415,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
-inline void *GUI::ForceInventoryRefreshMessage::GetType()
+inline void *GUI::ForceInventoryRefreshMessage::GetType() const
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
@@ -1750,7 +1744,7 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage()
 
 // From src/GUI/0x006080C0_GUI_InvokeCallbackMessage_GetType.cpp
 // FUNCTION: 0x006080C0
-void *GUI::InvokeCallbackMessage::GetType()
+void *GUI::InvokeCallbackMessage::GetType() const
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
     {
@@ -1972,7 +1966,7 @@ void GUI::ShowContainerGUIMessage::Read(Messages::DataStream *stream)
 
 // From src/GUI/0x00608CF0_GUI_ShowContainerGUIMessage_GetType.cpp
 // FUNCTION: 0x00608CF0
-void *GUI::ShowContainerGUIMessage::GetType()
+void *GUI::ShowContainerGUIMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -2089,7 +2083,7 @@ void GUI::GoToCodexMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360
-void *GUI::GoToJournalPRCTabMessage::GetType()
+void *GUI::GoToJournalPRCTabMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {

@@ -9,7 +9,7 @@ class SelectCharacterMessage : public Messages::GameMessage
         characterId = 0;
     }
     static void *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void vf0C();

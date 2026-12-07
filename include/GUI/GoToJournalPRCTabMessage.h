@@ -10,7 +10,7 @@ class GoToJournalPRCTabMessage : public Messages::Message
     GoToJournalPRCTabMessage();
     GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

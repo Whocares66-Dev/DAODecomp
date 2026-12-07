@@ -7,7 +7,7 @@ class StopMovieMessage : public Messages::Message
     StopMovieMessage(const ECBase::ECString &source);
     StopMovieMessage(const StopMovieMessage &source);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
 

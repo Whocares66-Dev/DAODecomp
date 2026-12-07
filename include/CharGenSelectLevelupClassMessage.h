@@ -20,7 +20,7 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

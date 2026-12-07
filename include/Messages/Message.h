@@ -17,7 +17,7 @@ class Message
   public:
     Message();                       // 0x004D2070: ++s_instanceCount
     Message(const Message &other);   // 0x004D2080
-    virtual void *GetType();         // slot 0, 0x004D20B0: &s_classInfo
+    virtual void *GetType() const;         // slot 0, 0x004D20B0: &s_classInfo
     virtual void *Clone() = 0;       // slot 1 (_purecall in the base table)
     virtual void InitType();         // slot 2
     virtual void vf0C();             // slot 3

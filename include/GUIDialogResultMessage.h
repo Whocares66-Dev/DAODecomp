@@ -13,7 +13,7 @@ class GUIDialogResultMessage : public Messages::Message
         static unsigned int s_guard;
     };
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

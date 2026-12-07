@@ -8,7 +8,7 @@ class ErrorResultMessage : public Messages::Message
     ErrorResultMessage();
     ErrorResultMessage(const ErrorResultMessage &other);
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);

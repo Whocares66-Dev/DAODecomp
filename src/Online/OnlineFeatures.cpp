@@ -648,7 +648,7 @@ OnlineFeatures::Achievement::~Achievement()
 
 // From src/Messaging/0x004744B0_ReConnectMessage_GetType.cpp
 // FUNCTION: 0x004744B0
-void *ReConnectMessage::GetType()
+void *ReConnectMessage::GetType() const
 {
     if ((ReConnectMessage::GetType::s_guard & 1) == 0)
     {

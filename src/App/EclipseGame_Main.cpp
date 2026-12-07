@@ -96,6 +96,7 @@ bool IsLogSuppressed();
 #include "Gff4/FlatFile.h"
 #include <math.h>
 #include "ECResMan.h"
+#include "MessageRegistry.h"
 
 bool g_splashScreenActive = true;
 
@@ -344,16 +345,6 @@ ECBase::ECString LookupText(int id)
 
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
-
-namespace Messages
-{
-class Message;
-
-class MessageReceiver;
-
-bool Send(Message *message, MessageReceiver *receiver);
-
-} // namespace Messages
 
 extern bool g_splashScreenActive;
 

@@ -9,7 +9,7 @@ class RunConsoleCommandMessage : public GUIMessage
   public:
     RunConsoleCommandMessage();
     RunConsoleCommandMessage(const RunConsoleCommandMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();

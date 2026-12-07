@@ -74,7 +74,7 @@ GUILevelUp::~GUILevelUp()
 
 // From src/Messaging/0x00733990_CharGenSelectLevelupClassMessage_GetType.cpp
 // FUNCTION: 0x00733990
-void *CharGenSelectLevelupClassMessage::GetType()
+void *CharGenSelectLevelupClassMessage::GetType() const
 {
     if ((CharGenSelectLevelupClassMessage::GetType::s_guard & 1) == 0)
     {

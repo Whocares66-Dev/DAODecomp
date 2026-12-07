@@ -9,7 +9,7 @@ class RunScriptMessage : public GUIMessage
   public:
     RunScriptMessage();
     RunScriptMessage(const RunScriptMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
