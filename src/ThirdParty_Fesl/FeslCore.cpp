@@ -10022,15 +10022,15 @@ void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigne
 void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned gid, const __int64 *values,
                                         unsigned count, int action, unsigned timo)
 {
-    int buffer[64];
+    char buffer[256];
     obj->Clear();
     obj->SetMessageType(0x52455356);
     obj->SetUnk28(3);
-    ((char *)buffer)[0] = 0;
-    FUN_00420C20(values, count, (char *)buffer, 256, 59);
+    buffer[0] = 0;
+    FUN_00420C20(values, count, buffer, 256, 59);
     obj->SetNumber("LID", lid);
     obj->SetNumber("GID", gid);
-    obj->SetString("UIDS", (char *)buffer);
+    obj->SetString("UIDS", buffer);
     obj->SetNumber("TIMO", timo);
     switch (action)
     {
@@ -10058,15 +10058,15 @@ void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
 // FUNCTION: 0x004295E0
 void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid, int reason)
 {
-    int buffer[4];
+    char buffer[16];
     p->Clear();
     p->SetMessageType(0x514b434b);
     p->SetUnk28(3);
     p->SetNumber("LID", lid);
     p->SetNumber("GID", gid);
     p->SetNumber("PID", pid);
-    sprintf((char *)buffer, "%d", reason);
-    p->SetString("REASON", (char *)buffer);
+    sprintf(buffer, "%d", reason);
+    p->SetString("REASON", buffer);
 }
 
 // FUNCTION: 0x00429660
@@ -10726,7 +10726,7 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 // FUNCTION: 0x0042A810
 void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
-    int local_30[12];
+    char local_30[48];
     char *txn = const_cast<char *>(g_acctCmdNuCreateEncryptedToken.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
@@ -10735,10 +10735,10 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
     fields->SetNumber("attributes.[]", count);
     for (unsigned i = 0; i < count; ++i)
     {
-        sprintf((char *)local_30, "attributes.%u.name", i);
-        fields->SetString((char *)local_30, attributes[i * 2]);
-        sprintf((char *)local_30, "attributes.%u.value", i);
-        fields->SetString((char *)local_30, attributes[i * 2 + 1]);
+        sprintf(local_30, "attributes.%u.name", i);
+        fields->SetString(local_30, attributes[i * 2]);
+        sprintf(local_30, "attributes.%u.value", i);
+        fields->SetString(local_30, attributes[i * 2 + 1]);
     }
 }
 
@@ -11094,14 +11094,8 @@ void Fesl::AccountService::vf2C(TxnPacket *fields)
 void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
                                 __int64 *xuids, unsigned nxuids)
 {
-    struct Buffer32
-    {
-        int data[8];
-    } value;
-    struct Buffer256
-    {
-        int data[64];
-    } key;
+    char value[32];
+    char key[256];
     const char *txn = g_acctCmdNuLookupUserInfo.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
@@ -11113,9 +11107,9 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
         fields->SetNumber("userInfo.[]", nids);
         for (unsigned i = 0; i < nids; ++i)
         {
-            sprintf((char *)&key, "userInfo.%i.userId", i);
-            sprintf((char *)&value, "%I64d", ids[i]);
-            fields->SetString((char *)&key, (char *)&value);
+            sprintf(key, "userInfo.%i.userId", i);
+            sprintf(value, "%I64d", ids[i]);
+            fields->SetString(key, value);
         }
     }
     if (nnames > 0)
@@ -11125,8 +11119,8 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
         fields->SetNumber("userInfo.[]", nnames);
         for (unsigned i = 0; i < nnames; ++i)
         {
-            sprintf((char *)&key, "userInfo.%i.userName", i);
-            fields->SetString((char *)&key, names[i]);
+            sprintf(key, "userInfo.%i.userName", i);
+            fields->SetString(key, names[i]);
         }
     }
     if (nxuids > 0)
@@ -11136,9 +11130,9 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
         fields->SetNumber("userInfo.[]", nxuids);
         for (unsigned i = 0; i < nxuids; ++i)
         {
-            sprintf((char *)&key, "userInfo.%i.xuid", i);
-            sprintf((char *)&value, "%I64d", xuids[i]);
-            fields->SetString((char *)&key, (char *)&value);
+            sprintf(key, "userInfo.%i.xuid", i);
+            sprintf(value, "%I64d", xuids[i]);
+            fields->SetString(key, value);
         }
     }
     return;
@@ -11930,15 +11924,15 @@ void Fesl::RankingService::GetStatsForOwners(TxnPacket *fields, const StatOwner 
 void Fesl::RankingService::GetRankedStats(TxnPacket *fields, const StatOwner *owner, const RankedKey *keys,
                                           unsigned keyCount, unsigned periodId, int periodPast)
 {
-    int storage[8];
+    char storage[32];
     const char *txn = g_rankCmdGetRankedStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
     if (owner)
     {
-        sprintf((char *)storage, "%I64d", owner->persona);
-        fields->SetString("owner", (char *)storage);
+        sprintf(storage, "%I64d", owner->persona);
+        fields->SetString("owner", storage);
         fields->SetNumber("ownerType", owner->type);
     }
     fields->SetNumber("periodId", FUN_0041E160(periodId));
@@ -12267,12 +12261,12 @@ void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, uns
 void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
                                         void *attrs, __int64 *groups, unsigned count, int playerType, __int64 groupId)
 {
-    int buf[8];
+    char buf[32];
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
-    sprintf((char *)buf, "%I64d", userId);
-    fields->SetString("UID", (char *)buf);
-    sprintf((char *)buf, "%I64d", userId);
-    fields->SetString("R-UID", (char *)buf);
+    sprintf(buf, "%I64d", userId);
+    fields->SetString("UID", buf);
+    sprintf(buf, "%I64d", userId);
+    fields->SetString("R-UID", buf);
     switch (type)
     {
     case 0:

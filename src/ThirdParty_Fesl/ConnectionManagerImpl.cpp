@@ -2305,11 +2305,8 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     ErrorContainerReader fields(input);
     count = 0;
     value = 0;
-    struct Buffer
-    {
-        int data[32];
-    } buffer;
-    char *name = (char *)&buffer;
+    char buffer[128];
+    char *name = buffer;
     char *names[32];
     AccountErrorField pairs[32];
     while (fields.ReadNext(name, &value, 128))
