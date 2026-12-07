@@ -115,7 +115,7 @@ typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compa
     InputBindingMapTraits;
 
 // FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
-template __declspec(noinline) stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
+template stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
                                                                           const InputBindingMap::allocator_type &);
 
 // FUNCTION: 0x00891B40
@@ -203,7 +203,7 @@ int Input::IntValue(int *param_1)
     if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
         return 0;
     BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
+    unsigned int idx = static_cast<unsigned int &>(lst->front());
     InputBinding *b;
     b = (InputBinding *)&bindings[idx];
     int *p = b->FirstKey((int *)&param_1);
@@ -221,7 +221,7 @@ float Input::FloatValue(int *param_1)
     if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
         return 0.0f;
     BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
+    unsigned int idx = static_cast<unsigned int &>(lst->front());
     InputBinding *b;
     b = (InputBinding *)&bindings[idx];
     int *p = b->FirstKey((int *)&param_1);
@@ -239,7 +239,7 @@ int *Input::AxisPair(int *out, int *key)
     if (((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)k))
     {
         BindingList *lst = &map[*k];
-        unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
+        unsigned int idx = static_cast<unsigned int &>(lst->front());
         InputBinding *b;
         b = (InputBinding *)&bindings[idx];
         if (*b->FirstKey((int *)&key) != 0)
