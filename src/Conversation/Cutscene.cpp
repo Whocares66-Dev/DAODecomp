@@ -188,7 +188,6 @@ static __forceinline bool IsPartyLeader(CCObject *object)
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
 extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
 
-extern const double g_secondsPerAnimationFrame;
 
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
@@ -5218,12 +5217,12 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
         {
             float t = (int)(prev * 30.0 + 0.5) / 30.0f;
             while (t < prev)
-                t += g_secondsPerAnimationFrame;
+                t += 0.033333335071802139;
             while (t < time)
             {
                 if (!times.VectorContains(t))
                     outTimes.push_back(t);
-                t += g_secondsPerAnimationFrame;
+                t += 0.033333335071802139;
             }
         }
     }
