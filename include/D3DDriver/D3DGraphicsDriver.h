@@ -94,7 +94,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     {
         return reinterpret_cast<Graphics::GraphicsCapabilitiesDriver *>(capsDriver);
     } // 0x0081B2C0 (folded GetDword_0xFC)
-    virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, IDirect3DTexture9 * usage, int formatIndex,
+    virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                                  int pool); // 0x00868FB0
     virtual Graphics::TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
                                                            unsigned int format,

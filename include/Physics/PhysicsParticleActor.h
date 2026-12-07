@@ -18,6 +18,13 @@ struct Vector3f;
 namespace Physics
 {
 class PhysicsScene;
+} // namespace Physics
+namespace GraphicsStructures
+{
+class PhysicsSpriteParticle;
+} // namespace GraphicsStructures
+namespace Physics
+{
 class RigidBodyPrototype;
 class ShapePrototype;
 

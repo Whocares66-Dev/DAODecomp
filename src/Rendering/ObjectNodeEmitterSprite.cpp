@@ -1799,7 +1799,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                                     Math::Vector4f point;
                                     spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }
-                                SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                                SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                             }
                         }
                     }
@@ -1963,7 +1963,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                                     Math::Vector4f point;
                                     spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }
-                                SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                                SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                             }
                         }
                     }

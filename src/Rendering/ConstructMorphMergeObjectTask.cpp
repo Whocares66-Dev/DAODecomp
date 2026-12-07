@@ -217,7 +217,7 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-extern ECFileAccess::ImageTextInfo * g_primitiveDebugScene;
+extern int g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
 
@@ -663,7 +663,7 @@ static inline bool MorphParseSucceeded(bool value)
 
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x005733C0
-void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
+void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, int a3, int a4, int a5,
                                                                        int a6)
 {
     Graphics::IBaseObject *target = a3;
@@ -871,7 +871,7 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
 }
 
 // FUNCTION: 0x00575170
-void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c, int d)
+void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(ECBase::ECString *name, int a, int b, int c, int d)
 {
     if (name->empty())
     {
@@ -1598,7 +1598,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 
 // FUNCTION: 0x00579960
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::
-    FindOrLoadMesh(ECBase::ECString *name, int * unused)
+    FindOrLoadMesh(ECBase::ECString *name, int unused)
 {
     Multithreading::SynchSafePointer<Mesh> local = this->FindMesh(name);
     if (local.target != 0)
@@ -1741,7 +1741,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 
 // FUNCTION: 0x0057A180
 unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, int a, int b,
-                                                                               unsigned int * c)
+                                                                               int c)
 {
     if (object8)
     {

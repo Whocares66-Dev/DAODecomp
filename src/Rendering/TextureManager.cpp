@@ -444,7 +444,7 @@ void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference
         Math::Float4 b;
         Math::Float4 sum;
         reinterpret_cast<Math::VectorUA4f *>(Math::Vector4f::Scaled_cdecl(AsVec4(&b), t, AsVec4(&c[1])))
-            ->Add(&sum, Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0])));
+            ->Add(&sum, &Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0]))->x);
         unsigned int color = dev->PackColor(&sum.x);
         for (int k = 0; k < count; ++k)
         {
@@ -809,7 +809,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 
 // FUNCTION: 0x00846460
 SSP TexManager::TextureManager::CreateTexture(const ECBase::ECString &name, int width, int height, int mipLevels,
-                                              IDirect3DTexture9 * usage, int format)
+                                              unsigned int usage, int format)
 {
     Multithreading::ScopedLock lock(&mutexB0, true);
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();

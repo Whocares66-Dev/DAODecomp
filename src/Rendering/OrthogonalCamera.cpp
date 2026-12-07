@@ -131,7 +131,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     v.z = 0.0f;
     Quaternion::RotateVector((Vector3 *)&n, &q, (const Vector3 *)&v.x);
     d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[0].SetFromNormalDistance(&n, -d, false);
+    planes[0].SetFromNormalDistance(&n.x, -d, false);
 
     v.x = right;
     v.y = 0.0f;
@@ -149,7 +149,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     COPY(p, &vec);
     COPY(n, Quaternion::RotateVector((Vector3 *)&outv, &q, (const Vector3 *)&v.x));
     d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[1].SetFromNormalDistance(&n, -d, false);
+    planes[1].SetFromNormalDistance(&n.x, -d, false);
 
     vec.y = bottom;
     v.x = 0.0f;
@@ -167,7 +167,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     v.z = 0.0f;
     COPY(p, &vec);
     COPY(n, Quaternion::RotateVector((Vector3 *)&outv, &q, (const Vector3 *)&v.x));
-    planes[2].SetFromNormalDistance(&n, n.y * p.y + n.x * p.x + n.z * p.z, false);
+    planes[2].SetFromNormalDistance(&n.x, n.y * p.y + n.x * p.x + n.z * p.z, false);
 
     vec.y = top;
     v.x = 0.0f;
@@ -185,7 +185,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     v.z = 0.0f;
     COPY(p, &vec);
     COPY(n, Quaternion::RotateVector((Vector3 *)&outv, &q, (const Vector3 *)&v.x));
-    planes[3].SetFromNormalDistance(&n, n.y * p.y + n.x * p.x + n.z * p.z, false);
+    planes[3].SetFromNormalDistance(&n.x, n.y * p.y + n.x * p.x + n.z * p.z, false);
 
     vec.z = nearDistance;
     v.x = 0.0f;
@@ -204,7 +204,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     COPY(p, &vec);
     COPY(n, Quaternion::RotateVector((Vector3 *)&outv, &q, (const Vector3 *)&v.x));
     d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[4].SetFromNormalDistance(&n, -d, false);
+    planes[4].SetFromNormalDistance(&n.x, -d, false);
 
     vec.z = farDistance;
     v.x = 0.0f;
@@ -223,7 +223,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planesOut)
     COPY(p, &vec);
     COPY(n, Quaternion::RotateVector((Vector3 *)&outv, &q, (const Vector3 *)&v.x));
     d = n.y * p.y + n.x * p.x + n.z * p.z;
-    planes[5].SetFromNormalDistance(&n, -d, false);
+    planes[5].SetFromNormalDistance(&n.x, -d, false);
 }
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)

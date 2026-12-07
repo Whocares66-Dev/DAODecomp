@@ -227,31 +227,31 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     n.y = m[13] + m[1];
     n.z = m[14] + m[2];
     d = m[15] + m[3];
-    planes[0].SetFromNormalDistance(&n, d, true);
+    planes[0].SetFromNormalDistance(&n.x, d, true);
 
     n.x = m[12] - m[0];
     n.y = m[13] - m[1];
     n.z = m[14] - m[2];
     d = m[15] - m[3];
-    planes[1].SetFromNormalDistance(&n, d, true);
+    planes[1].SetFromNormalDistance(&n.x, d, true);
 
     n.x = m[12] - m[4];
     n.y = m[13] - m[5];
     n.z = m[14] - m[6];
     d = m[15] - m[7];
-    planes[2].SetFromNormalDistance(&n, d, true);
+    planes[2].SetFromNormalDistance(&n.x, d, true);
 
     n.x = m[4] + m[12];
     n.y = m[5] + m[13];
     n.z = m[6] + m[14];
     d = m[7] + m[15];
-    planes[3].SetFromNormalDistance(&n, d, true);
+    planes[3].SetFromNormalDistance(&n.x, d, true);
 
     n.x = m[8] + m[12];
     n.y = m[9] + m[13];
     n.z = m[10] + m[14];
     d = m[11] + m[15];
-    planes[4].SetFromNormalDistance(&n, d, true);
+    planes[4].SetFromNormalDistance(&n.x, d, true);
 
     Vector3 &fwd = n;
     GetForward(&fwd.x);
@@ -279,7 +279,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     unusedN.z = normalZ;
     d = ((const volatile Math::Vector4f &)off).x * pos.x + ((const volatile Math::Vector4f &)off).y * pos.y +
         ((const volatile Math::Vector4f &)off).z * pos.z;
-    planes[5].SetFromNormalDistance(&unusedN, -d, true);
+    planes[5].SetFromNormalDistance(&unusedN.x, -d, true);
 }
 
 // FUNCTION: 0x00A262D0

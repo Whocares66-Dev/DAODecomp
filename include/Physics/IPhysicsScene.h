@@ -1,4 +1,5 @@
 #pragma once
+namespace ECBase { class ECString; }
 namespace ECBase { template <class T> class ECDynArray; }
 class NxMaterial;
 #include <vector>
@@ -76,8 +77,8 @@ class IPhysicsScene
     virtual bool SweepBox(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *start, const float *end, float height, float width, unsigned mask,
                           std::vector<unsigned int> *filter) = 0;                           // slot 16, ret 0x1C
     virtual unsigned CreateMaterial(MaterialPrototype *prototype) = 0; // slot 17, ret 4
-    virtual void ReleaseMaterial(NxMaterial *name) = 0;                      // slot 18, ret 4
-    virtual void ReleaseMaterialAndPrototype(NxMaterial *name) = 0;          // slot 19, ret 4
+    virtual void ReleaseMaterial(ECBase::ECString *name) = 0;                      // slot 18, ret 4
+    virtual void ReleaseMaterialAndPrototype(ECBase::ECString *name) = 0;          // slot 19, ret 4
     virtual void ReleaseAllMaterials() = 0;                            // slot 20
     virtual void EnableSimulation() = 0;                               // slot 21: +0xAC = 1
     virtual void DisableSimulation() = 0;                              // slot 22: +0xAC = 0

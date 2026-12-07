@@ -123,7 +123,7 @@ int *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
         flag = 1;
     }
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    int *r = drv->LockBuffer(vertexStream, off, total, flag);
+    void *r = drv->LockBuffer(vertexStream, off, total, flag);
     vertexLockOffset = off;
     vertexLockStride = stride;
     return r;

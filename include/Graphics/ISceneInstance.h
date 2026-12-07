@@ -51,6 +51,13 @@ class ICameraInternal;
 namespace Graphics
 {
 class ISceneSubManager;
+} // namespace Graphics
+namespace Renderer
+{
+class Renderer;
+} // namespace Renderer
+namespace Graphics
+{
 }
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"

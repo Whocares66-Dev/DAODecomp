@@ -173,7 +173,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
         }
         Math::Vector4f homogeneous;
         eff->CCObject::SetPosition(static_cast<Math::Vector4f *>(
-                                       reinterpret_cast<Vector3 *>(&homogeneous)->FromHomogeneous(&model->GetPlace())),
+                                       reinterpret_cast<Vector3 *>(&homogeneous)->FromHomogeneous(&model->GetPlace().x)),
                                    false);
         unsigned int key = eff->row;
         VisualEffectCache::VisualEffectEntry *entry =

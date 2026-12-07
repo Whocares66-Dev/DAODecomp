@@ -15,6 +15,7 @@
 #include "Renderer/LightState.h"
 #include <stddef.h>
 namespace Math { class Vector4f; }
+class WideStringStream;
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
 namespace Graphics { class GraphicsDriver; }
@@ -61,7 +62,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Graphics::IBaseObject *CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
                                      ECBase::ECString *replaceNode, ECBase::ECString *variant,
                                      void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
-    virtual void *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
+    virtual void *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, int a3, int a4, int a5,
                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool,
                                           int w1, int w2, int w3); // slot 6, 0x00579EB0 (ret 0x20)
@@ -80,7 +81,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                             // call (0x004C0DB0)
     virtual Graphics::IBaseObject *CreateMergeObjectDirect(void *partNames, ECBase::ECString *objectName, int a3, int pool, int w1, int w2,
                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
-    virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c,
+    virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, int a, int b, int c,
                                              int d); // slot 13, 0x00575170 (ret 0x14)
     virtual void ApplyLightmapToExistingModel(void *object, void *block, int a3,
                                               int pool);                  // slot 14, 0x00573880 (ret 0x10)
@@ -95,14 +96,14 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual unsigned char ExportObjectMorphXml(Graphics::IBaseObject *object8, ECBase::ECString *name,
                                                WideStringStream *arg); // slot 17, 0x0057A0A0 (ret 0xC)
     virtual unsigned char ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, int a, int b,
-                                            unsigned int * c); // slot 18, 0x0057A180 (ret 0x14)
+                                            int c); // slot 18, 0x0057A180 (ret 0x14)
     virtual bool FindObjectsByModelName(ECBase::ECString *name,
                                         void *outVector); // slot 19, 0x00578780 (ret 8)
-    virtual void *GetObject(ECBase::ECString * handle);                  // slot 20, 0x00572590 (ret 4): calls this->slot 10
+    virtual void *GetObject(int handle);                  // slot 20, 0x00572590 (ret 4): calls this->slot 10
                                                           // (FindByName) and returns the result minus 8
-    virtual void *GetRenderable(ECBase::ECString * handle);              // slot 21, 0x005725B0 (ret 4)
+    virtual void *GetRenderable(int handle);              // slot 21, 0x005725B0 (ret 4)
     virtual bool DestroyObject(Graphics::IBaseObject *objectIface,
-                               Graphics::ISceneInstance * batched); // slot 22, 0x00572530 (ret 8)
+                               int batched); // slot 22, 0x00572530 (ret 8)
     virtual void vf23();                     // slot 23, folded no op 0x005BDCF0 (a plain ret; the
                                              // address library calls it a folded no-op)
     virtual Graphics::Batch *GetUnitSphereDeviceMesh(); // slot 24, 0x00573010: unitSphereDeviceMesh, made
@@ -122,7 +123,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Multithreading::SynchSafePointer<Mesh> FindMesh(
         ECBase::ECString *name); // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
     virtual Multithreading::SynchSafePointer<Mesh> FindOrLoadMesh(ECBase::ECString *name,
-                                                                  int * unused); // slot 33, 0x00579960 (ret 0xC; the
+                                                                  int unused); // slot 33, 0x00579960 (ret 0xC; the
                                                                                // third argument is not read)
     virtual void AddMesh(void *handle); // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then
                                         // MakeWeak on the new last element

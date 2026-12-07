@@ -481,7 +481,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                                 spawnPosition = *reinterpret_cast<const Vector3f *>(
                                     actor->GetRandomPointInShape(&point.x, shape->ptr));
                             }
-                            SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                            SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                         }
                     }
                 }
