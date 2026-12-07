@@ -1623,7 +1623,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
         unsigned int count = list.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef generic;
+            unsigned int genericBuf[2];
+            Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(genericBuf);
             Gff4::BlockRef resolved;
             list.GetGenericListElement(&generic, i)->ResolveStruct(&resolved);
             Gff4::BlockRef &element = resolved;
