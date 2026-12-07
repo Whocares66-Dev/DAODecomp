@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00840B00..0x008449A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #include "PCH/AppPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #define NOMINMAX
 #include "Console/Console.h"
 #include "Console/TemplateConsoleFunc.h"
