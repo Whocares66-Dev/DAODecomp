@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/MemoryFootprintTally.h"
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
@@ -103,13 +104,6 @@ class VSlots
     virtual void vf70(void *visitor);
 };
 
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
-};
-
 } // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
@@ -131,7 +125,7 @@ namespace GraphicsStructures
 {
 
 // FUNCTION: 0x0055D760
-void *ObjectNode::GetName()
+ECBase::ECString *ObjectNode::GetName()
 {
     return blueprint->GetAddress_0xC0();
 }
@@ -306,7 +300,8 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
 }
 
 // FUNCTION: 0x0055DCB0
-void *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(void *name, void *values)
+ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(
+    const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
     if (materialInstance == 0)
     {
@@ -317,7 +312,7 @@ void *GraphicsStructures::ObjectNode::SetVector4ArrayParameter(void *name, void 
 }
 
 // FUNCTION: 0x0055DCF0
-void *GraphicsStructures::ObjectNode::GetDrawBatch()
+Graphics::Batch *GraphicsStructures::ObjectNode::GetDrawBatch()
 {
     if (drawBatch != 0)
     {
@@ -392,18 +387,9 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
         animationTranslation.simd = other->animationTranslation.simd;
         faceTranslation.simd = other->faceTranslation.simd;
         localTranslationSum.simd = other->localTranslationSum.simd;
-        objectWorldMatrix.row[0] = other->objectWorldMatrix.row[0];
-        objectWorldMatrix.row[1] = other->objectWorldMatrix.row[1];
-        objectWorldMatrix.row[2] = other->objectWorldMatrix.row[2];
-        objectWorldMatrix.row[3] = other->objectWorldMatrix.row[3];
-        worldMatrix.row[0] = other->worldMatrix.row[0];
-        worldMatrix.row[1] = other->worldMatrix.row[1];
-        worldMatrix.row[2] = other->worldMatrix.row[2];
-        worldMatrix.row[3] = other->worldMatrix.row[3];
-        modelSpaceMatrix.row[0] = other->modelSpaceMatrix.row[0];
-        modelSpaceMatrix.row[1] = other->modelSpaceMatrix.row[1];
-        modelSpaceMatrix.row[2] = other->modelSpaceMatrix.row[2];
-        modelSpaceMatrix.row[3] = other->modelSpaceMatrix.row[3];
+        objectWorldMatrix = other->objectWorldMatrix;
+        worldMatrix = other->worldMatrix;
+        modelSpaceMatrix = other->modelSpaceMatrix;
     }
 }
 
@@ -499,7 +485,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
     {
         return 0;
     }
-    if (static_cast<ECBase::ECString *>(GetName())->EqualsNoCase(*(ECBase::ECString *)name))
+    if (GetName()->EqualsNoCase(*(ECBase::ECString *)name))
     {
         return this;
     }
@@ -521,7 +507,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
 }
 
 // FUNCTION: 0x0055E310
-void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
+void GraphicsStructures::ObjectNode::CreatePhysicsActors(Physics::PhysicsObject *physicsScene)
 {
     int count = children.size();
     for (int i = 0; i < count; ++i)
@@ -532,16 +518,15 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
     if (blueprint->physicsDescription != 0)
     {
         unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
-        Physics::PhysicsObject *scene = (Physics::PhysicsObject *)physicsScene;
+        Physics::PhysicsObject *scene = physicsScene;
         bool flag = (flags & 0x40) > 0;
-        Physics::PhysicsActor *actor = scene->CreateActor((Physics::RigidBodyPrototype *)blueprint->physicsDescription,
-                                         *(const ECBase::ECString *)GetName(), flag);
+        Physics::PhysicsActor *actor = scene->CreateActor(blueprint->physicsDescription, *GetName(), flag);
         SetPhysicsActor(actor);
     }
 }
 
 // FUNCTION: 0x0055E3D0
-void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
+void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject *physicsScene)
 {
     int count = children.size();
     for (int i = 0; i < count; ++i)
@@ -550,12 +535,10 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
         elem = &children[i];
         (*elem)->AttachPhysicsActors(physicsScene);
     }
-    PhysicsDescription *description = blueprint->physicsDescription;
+    Physics::RigidBodyPrototype *description = blueprint->physicsDescription;
     if (description)
     {
-        Physics::PhysicsActor *actor =
-            ((Physics::PhysicsObject *)physicsScene)
-                ->FindActorByLooseName(reinterpret_cast<Physics::RigidBodyPrototype *>(description)->GetName());
+        Physics::PhysicsActor *actor = physicsScene->FindActorByLooseName(description->GetName());
         if (actor != 0)
         {
             SetPhysicsActor(actor);
@@ -581,9 +564,9 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void *arg)
 }
 
 // FUNCTION: 0x0055E4E0
-void GraphicsStructures::ObjectNode::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Visitor *v = (Visitor *)visitor;
+    Graphics::MemoryFootprintTally *v = visitor;
     unsigned saved = v->flags;
     if (baked != 0)
     {
@@ -941,19 +924,20 @@ void GraphicsStructures::ObjectNode::AddChild(ObjectNode *child)
 }
 
 // FUNCTION: 0x0055F080
-ECBase::ECDynArray<Math::Float4> *GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(
+ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::GetOrCreateVector4ArrayParameter(
     const ECBase::ECString &name)
 {
     if (!materialInstance)
         return 0;
 
-    if (!materialInstance->GetVector4ArrayParameter((void *)&name))
+    if (!materialInstance->GetVector4ArrayParameter(&name))
     {
         ECBase::ECDynArray<Math::Float4> values(0);
         values.push_back(*Math::Float4::Zero());
-        materialInstance->SetVector4ArrayParameter((void *)&name, &values, false);
+        materialInstance->SetVector4ArrayParameter(&name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values),
+                                                   false);
     }
-    return static_cast<ECBase::ECDynArray<Math::Float4> *>(materialInstance->GetVector4ArrayParameter((void *)&name));
+    return materialInstance->GetVector4ArrayParameter(&name);
 }
 
 template <>

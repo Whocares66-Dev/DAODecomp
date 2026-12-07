@@ -4,6 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/LightState.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 // From src/Rendering/0x0046A430_Renderer_LightSlot_SetFadeState.cpp
 
@@ -682,7 +683,7 @@ void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outDat
 // From
 // src/Rendering/0x0046BE70_Renderer_LightState_SetShaderControlBooleans.cpp
 // FUNCTION: 0x0046BE70
-void Renderer::LightState::SetShaderControlBooleans(ShaderControlBooleans *booleans, bool asFloat)
+void Renderer::LightState::SetShaderControlBooleans(Graphics::MaterialObjectInstance *booleans, bool asFloat)
 {
     bool value = !dynamicGroup.slots.empty() && dynamicGroup[0]->fadeState != 0;
     booleans->SetBoolean(0, asFloat, value);

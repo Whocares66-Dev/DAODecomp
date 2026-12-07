@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <limits>
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "ECBase/ECDynArray.h"
@@ -63,8 +64,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
-
-extern unsigned int g_inventoryFlags;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -827,7 +826,7 @@ void CCItem::SaveToStruct(void *saveBlock)
             block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, &byte);
         }
     }
-    Gff4::Field *field = static_cast<Gff4::Field *>(block->GetField(Gff4::FieldId::ItemSubitemsResRefs));
+    Gff4::Field *field = block->GetField(Gff4::FieldId::ItemSubitemsResRefs);
     if (field && (field->typeWord & 0xffff) == 14)
     {
         Gff4::BlockRef list;
@@ -945,8 +944,8 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&viewBuf))->FindFieldById(1000);
-    int v = reader->ReadDword((unsigned int *)field, (unsigned int *)&b);
+    Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+    int v = reader->ReadDword(field, (unsigned int *)&b);
     ((CItem *)this)->SetBaseItem(v);
     C2DASource *table = g_rules->gdaStore->FindTable(6);
     if (table != 0)
@@ -1255,9 +1254,9 @@ fail:
 }
 
 // FUNCTION: 0x00755CB0
-int CCItem::CanStack(void *other)
+int CCItem::CanStack(CCItem *other)
 {
-    CCItem *o = (CCItem *)other;
+    CCItem *o = other;
     if (o->IsStackable())
     {
         if (IsStackable())
@@ -1303,7 +1302,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (volatile int &)values.maxStack;
+                    int limit = (int &)values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();
@@ -1562,7 +1561,7 @@ CCItem::CCItem(const CCItem &other)
 }
 
 // FUNCTION: 0x007570F0
-void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
+void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
     CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
     CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);
@@ -2020,7 +2019,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
             heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, &defaults.low.byte);
         }
 
-        Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
+        Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
         if (field && (field->typeWord & 0xFFFF) == 14)
         {
             source->GetStructFieldRef(&lists.runes, Gff4::FieldId::ItemSubitemsResRefs);
@@ -2051,7 +2050,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
                         {
                             rune->wsD = name;
                             int runeId = rune->CGameObject_data.Get();
-                            *(unsigned int *)slots->At(i) = runeId;
+                            *slots->At(i) = runeId;
                         }
                     }
                 }
@@ -2207,19 +2206,6 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
     }
 }
 
-struct ItemInventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    __forceinline ~ItemInventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 {
@@ -2251,12 +2237,12 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
             unsigned int crc = str.ToLowerAscii().Crc32();
             if (crc == 0x861984a9)
             {
-                f0 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f0 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             else if (crc == 0x9f02b5e8)
             {
-                f1 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f1 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             effect->SetInteger(0, i0);
@@ -2432,7 +2418,6 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
         unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
         unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
                                ? (_ReadBarrier(), first[j])
                                : ECBase::ECDynArray<unsigned int>::s_default;
@@ -2464,7 +2449,7 @@ bool CCItem::HandleMessage(const AttachRuneToItemMessage &msg)
             {
                 RemoveCreatedEffects(c, 0xffffffff);
             }
-            *static_cast<unsigned int *>(slots->At(msg.slotIndex)) = msg.runeItemId;
+            *slots->At(msg.slotIndex) = msg.runeItemId;
             if (c != 0)
             {
                 ApplyProperties(c, this);
@@ -2496,7 +2481,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
             {
                 if (g_clientExoApp->GetParty()->inventory != 0)
                 {
-                    ItemInventoryFlagsGuard flags(0x14);
+                    InventoryFlagsGuard flags(0x14);
                     {
                         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
                         ItemMove move = ItemLocation::AddItemTo(item, dest);
@@ -2506,7 +2491,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
                             {
                                 RemoveCreatedEffects(creature, 0xffffffff);
                             }
-                            *static_cast<unsigned int *>(runes->At(msg.slotIndex)) = 0xffffffff;
+                            *runes->At(msg.slotIndex) = 0xffffffff;
                             if (creature != 0)
                             {
                                 ApplyProperties(creature, this);

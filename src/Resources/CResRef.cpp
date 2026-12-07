@@ -9,7 +9,7 @@ int __cdecl tolower(int c);
 // FUNCTION: 0x00A29F60
 int CResRef::IsNotEmpty() const
 {
-    return ((ResRef *)this)->name[0] != 0;
+    return name[0] != 0;
 }
 
 // From src/Resources/0x00A29F70_CResRef_GetLength.cpp
@@ -19,7 +19,7 @@ unsigned char CResRef::GetLength() const
     unsigned char i = 0;
     do
     {
-        if (((ResRef *)this)->name[i] == 0)
+        if (name[i] == 0)
         {
             break;
         }
@@ -36,7 +36,7 @@ int CResRef::IsNotEqualNoCase(char *name)
     do
     {
         int a = tolower((int)name[i]);
-        int b = tolower((int)(unsigned char)((ResRef *)this)->name[i]);
+        int b = tolower((int)(unsigned char)this->name[i]);
         if (a != b)
         {
             return 1;
@@ -54,15 +54,15 @@ int CResRef::IsNotEqualNoCase(char *name)
 // FUNCTION: 0x00A29FE0
 int CResRef::Equals(void *other)
 {
-    return memcmp(((ResRef *)other)->name, ((ResRef *)this)->name, 0x20) == 0;
+    return memcmp(static_cast<const CResRef *>(other)->name, name, 0x20) == 0;
 }
 
 // From src/Resources/0x00A2A090_CResRef_CopyLowered.cpp
 // FUNCTION: 0x00A2A090
 CResRef CResRef::CopyLowered(const CResRef &src)
 {
-    char *p = (char *)this + 0x21;
-    int off = (const char *)&src - (const char *)this;
+    char *p = name;
+    int off = src.name - name;
     int n = 0x20;
     do
     {
@@ -77,7 +77,7 @@ CResRef CResRef::CopyLowered(const CResRef &src)
 // FUNCTION: 0x00A2A0D0
 CResRef CResRef::SetFromCString(const char *name)
 {
-    memset(((ResRef *)this)->name, 0, 0x20);
+    memset(this->name, 0, 0x20);
     if (name != 0)
     {
         unsigned i = 0;
@@ -88,7 +88,7 @@ CResRef CResRef::SetFromCString(const char *name)
                 break;
             }
             int c = tolower((int)name[i]);
-            ((ResRef *)this)->name[i] = (char)c;
+            this->name[i] = (char)c;
             ++i;
         } while (i < 0x20);
     }
@@ -99,8 +99,7 @@ CResRef CResRef::SetFromCString(const char *name)
 // FUNCTION: 0x00A2A140
 CResRef CResRef::SetFromWideCString(const wchar_t *name)
 {
-    char *data = (char *)this;
-    memset(data + 0x21, 0, 0x20);
+    memset(this->name, 0, 0x20);
     if (name != 0)
     {
         int len = (int)wcslen(name);
@@ -111,7 +110,7 @@ CResRef CResRef::SetFromWideCString(const wchar_t *name)
             {
                 break;
             }
-            data[0x21 + i] = (char)tolower((int)(char)name[i]);
+            this->name[i] = (char)tolower((int)(char)name[i]);
             i++;
         } while (i < 0x20);
     }
@@ -146,7 +145,7 @@ int CResRef::IsNotEqual(void *other)
 CResRef CResRef::SetFromWString(const ECBase::ECString &name)
 {
     unsigned len = (unsigned)name.size();
-    memset(((ResRef *)this)->name, 0, 32);
+    memset(this->name, 0, 32);
     if (len > 0)
     {
         unsigned i = 0;
@@ -167,7 +166,7 @@ CResRef CResRef::SetFromWString(const ECBase::ECString &name)
                 c = 0;
             }
             int t = tolower((char)c);
-            ((ResRef *)this)->name[i] = (char)t;
+            this->name[i] = (char)t;
             ++i;
         }
     }
@@ -189,7 +188,7 @@ int CResRef::EqualsWString(void *wstring)
     ECBase::PoolCharString narrow = str->ToNarrow();
     unsigned len = (unsigned)str->size();
     unsigned n = (len + 1 > 0x20) ? 0x20 : len + 1;
-    int r = memcmp(narrow.c_str(), (const unsigned char *)this + 0x21, n);
+    int r = memcmp(narrow.c_str(), name, n);
     return r == 0;
 }
 

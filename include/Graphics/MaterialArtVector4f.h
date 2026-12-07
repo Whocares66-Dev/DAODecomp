@@ -18,7 +18,7 @@ class MaterialArtVector4f : public MaterialArtParameter
     virtual ~MaterialArtVector4f();
     virtual void GetMemoryFootprint(int *own, int *children);
     virtual int GetType();
-    virtual void SetDefault(void *text);
+    virtual void SetDefault(ECBase::ECString *text);
     virtual bool Validate();
     virtual void *GetValuePointer();
 

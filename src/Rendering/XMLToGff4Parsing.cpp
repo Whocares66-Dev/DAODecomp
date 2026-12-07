@@ -334,7 +334,7 @@ static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fie
     ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
 }
 
-__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {

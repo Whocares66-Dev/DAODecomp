@@ -7,33 +7,6 @@
 
 namespace Pathfinding
 {
-struct Block3
-{
-    int *first;
-    int *last;
-    int *end;
-    void Tidy()
-    {
-        if (first != 0)
-        {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-};
-
-struct BlockList
-{
-    int *first;
-    int *last;
-    unsigned size() const
-    {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-};
-
 } // namespace Pathfinding
 
 void __cdecl _invalid_parameter_noinfo();
@@ -50,37 +23,6 @@ struct Binding
     unsigned char pad[3];
 };
 
-struct BindingVec
-{
-    Binding *first;
-    Binding *last;
-    Binding *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    Binding &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
-};
-
 struct SuperPlace
 {
     unsigned int block;
@@ -89,62 +31,7 @@ struct SuperPlace
     unsigned char pad[3];
 };
 
-struct SuperPlaceVec
-{
-    SuperPlace *first;
-    SuperPlace *last;
-    SuperPlace *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    SuperPlace &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
-};
-
-struct ListRef
-{
-    union {
-        unsigned int *ptr;
-        unsigned int count;
-    };
-    int index;
-    int pad[2];
-};
-
 } // namespace Pathfinding
-
-struct UintVec
-{
-    unsigned int *first;
-    unsigned int *last;
-    __forceinline unsigned int &operator[](unsigned int i)
-    {
-        if (!(i < (first == 0 ? 0u : (unsigned int)(last - first))))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return *(first + i);
-    }
-};
 
 __forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
 {
@@ -169,6 +56,7 @@ __forceinline short addBlock(int block, int delta)
 #include <math.h>
 #include <algorithm>
 #include "Pathfinding/AreaGridMap.h"
+#include "Gff4/ListReader.h"
 #include "Math/Vector3f.h"
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
@@ -479,10 +367,10 @@ void Pathfinding::MapAbstraction::RestoreSuperEntrancePlaces()
 // FUNCTION: 0x00A4A540
 Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::vector<Block> &sectors,
                                             const std::vector<unsigned char> &mem)
-    : blockSize(sectorSize), grid((Grid *)g)
+    : blockSize(sectorSize), grid(g)
 {
-    blockColumns = (((Grid *)g)->columns - 1 + sectorSize) / sectorSize;
-    blockRows = (((Grid *)g)->rows - 1 + sectorSize) / sectorSize;
+    blockColumns = (g->columns - 1 + sectorSize) / sectorSize;
+    blockRows = (g->rows - 1 + sectorSize) / sectorSize;
     blocks = sectors;
     memory = mem;
     wrapIndex = 0x7fffffff;
@@ -562,31 +450,34 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
 Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *param2)
 {
     unsigned int count;
-    ListRef a;
+    // One slot serves both reads: the ListPointer from MakeListReader occupies the first 8 bytes of the ListReader that
+    // ReadList then fills (ListReader has a constructor, so the two cannot share a union).
+    Gff4::ListReader list;
+    Gff4::StructReader::ListPointer &a = *(Gff4::StructReader::ListPointer *)&list;
     Gff4::TemplateView bufA;
     Gff4::TemplateView bufB;
     sr->MakeListReader(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc18));
-    if (a.ptr)
+    if (a.data)
     {
-        int off = a.index;
+        int off = a.offset;
         if (off != -1)
         {
-            unsigned int *__restrict base = a.ptr;
-            sr->ReadList(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
-            if (a.ptr != 0)
+            char *__restrict base = a.data;
+            sr->ReadList(&list, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
+            if (list.first != 0)
             {
-                unsigned int *res = a.ptr;
-                const unsigned char *listBytes = (const unsigned char *)base;
-                unsigned int *after = (unsigned int *)(listBytes + off + 4);
+                unsigned int *res = list.first;
+                const char *listBytes = base;
+                const unsigned char *after = (const unsigned char *)(listBytes + off + 4);
                 unsigned int value = *(const unsigned int *)(listBytes + off);
-                a.count = *res;
+                list.listAddress = *res;
                 unsigned int *next = res + 1;
                 {
                     unsigned int dw = 0x10;
-                    unsigned int *field = (unsigned int *)sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
+                    Gff4::Field *field = sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
-                return new MapAbstraction(param2, count, (const Block *)next, a.count, (const unsigned char *)after,
+                return new MapAbstraction(param2, count, (const Block *)next, list.listAddress, after,
                                           value);
             }
         }

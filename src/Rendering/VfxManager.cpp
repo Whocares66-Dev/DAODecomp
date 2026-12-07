@@ -126,7 +126,7 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
 // FUNCTION: 0x0079D4D0
 void VfxManager::StartCameraShake(int durationMs, float a, float b, float c, float d)
 {
-    CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+    CameraRig *camera = g_clientExoApp->GetCamera();
     if (camera != 0)
     {
         camera->StartShake(a, b, c, d, (float)((double)durationMs / 1000.0));
@@ -433,7 +433,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         }
         if (cache->InlineSize() >= self->keptCap)
         {
-            KeptEffect *entry = static_cast<KeptEffect *>(cache->At(oldestIndex));
+            KeptEffect *entry = cache->At(oldestIndex);
             self->pool.Release(&entry->second);
             entry->first = tick;
             entry->second = destroyed;
@@ -882,7 +882,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
                                     value.ReleaseTint();
                                 }
                             } params;
-                            CCVisualEffect *effect = *static_cast<CCVisualEffect **>(effects.At(index));
+                            CCVisualEffect *effect = *effects.At(index);
                             params.value.f0 = effect->row;
                             params.value.owner = newOwner;
                             Graphics::IBaseObject *target = toObject;

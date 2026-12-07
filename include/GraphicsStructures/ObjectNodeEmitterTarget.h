@@ -29,7 +29,7 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
             ((Uwt)(*slot))(child, &worldMatrix, &objectWorldMatrix, m);
         }
     }
-    __forceinline ObjectNodeEmitterTarget(void *owner, void *blueprint)
+    ObjectNodeEmitterTarget(void *owner, void *blueprint)
         : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint))
     {
         followDependency = 0;

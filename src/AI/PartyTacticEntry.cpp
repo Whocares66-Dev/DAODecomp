@@ -25,7 +25,6 @@ class CCItem;
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CRules.h"
-#include "SaveEntry.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 
@@ -923,7 +922,7 @@ int PartyTactics::GetPresetId()
         int count = ids->size();
         if (presetIndex.Get() >= count)
             break;
-        result = static_cast<SmartData::Attribute<int> *>(ids->GetAt(presetIndex.Get()))->Get();
+        result = ids->GetAt(presetIndex.Get())->Get();
     } while (0);
     return result;
 }
@@ -1120,7 +1119,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             int count = ids->InlineSize();
             if (index < count)
             {
-                SmartData::Attribute<int> *a = (SmartData::Attribute<int> *)ids->GetAt(index);
+                SmartData::Attribute<int> *a = ids->GetAt(index);
                 int presetId = a->Get();
                 if (presetId != 0)
                 {
@@ -1466,25 +1465,22 @@ void PartyTactics::ResizeEntries(ECBase::ECDynArray<PartyTacticEntry *> *entries
 // FUNCTION: 0x007AF420
 void PartyTactics::ReadEntriesFromSave(void *saveBlock, ECBase::ECDynArray<PartyTacticEntry *> *entryVector)
 {
-    SaveEntry entry;
+    Gff4::BlockRef entry;
     Gff4::BlockRef list;
-    SaveEntry elem;
+    Gff4::BlockRef elem;
 
     ((Gff4::BlockRef *)saveBlock)->GetStructListField(&list, 0x41b8);
     if (list.block != 0)
     {
-        entry.a = 0;
-        entry.b = 0;
-        entry.c = 0;
+        entry.block = 0;
+        entry.blockOffset = 0;
+        entry.offset = 0;
         unsigned int n = list.GetListCount();
         ResizeEntries(entryVector, n);
         for (unsigned int index = 0; index < n; ++index)
         {
-            SaveEntry *src = (SaveEntry *)list.GetStructListElement(&elem, index);
-            entry.a = src->a;
-            entry.b = src->b;
-            entry.c = src->c;
-            if (entry.a != 0)
+            entry = *list.GetStructListElement(&elem, index);
+            if (entry.block != 0)
             {
                 (*entryVector)[index]->ReadFromSave(&entry);
             }
@@ -1573,7 +1569,7 @@ bool __cdecl PartyTactics::ListItems(int target, ECBase::ECDynArray<int> *out)
                         {
                             return true;
                         }
-                        CCItem &current = **static_cast<CCItem **>(items.At(index));
+                        CCItem &current = **items.At(index);
                         const unsigned int &id = current.CGameObject_data.Get();
                         out->push_back(reinterpret_cast<const int &>(id));
                     }

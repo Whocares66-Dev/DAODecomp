@@ -59,17 +59,17 @@ unsigned ObjectNodeWeapontrailBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x005B0C70
-void ObjectNodeWeapontrail::RenderPasses(void *context, void *pass, void *index)
+void ObjectNodeWeapontrail::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     if (enabled || fading)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, 1, static_cast<Graphics::MaterialPass *>(pass),
-                                       reinterpret_cast<unsigned int>(index));
+        materialInstance->RenderPasses(GetDrawBatch(), context, 1, pass,
+                                       index);
     }
 }
 
 // FUNCTION: 0x005B0CB0
-bool ObjectNodeMesh::RemoveTextureParameter(void *name)
+bool ObjectNodeMesh::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -100,9 +100,9 @@ void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
 }
 
 // FUNCTION: 0x005B0D50
-void ObjectNodeWeapontrail::CollectResourceFootprint(void *visitor)
+void ObjectNodeWeapontrail::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     ObjectNode::CollectResourceFootprint(visitor);
     if (positionStream != 0)
     {
@@ -225,7 +225,7 @@ __forceinline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
 } // namespace
 
 // FUNCTION: 0x005B0F00
-void *GraphicsStructures::ObjectNodeWeapontrail::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeWeapontrail::GetName()
 {
     return ObjectNode::GetName();
 }
@@ -394,7 +394,7 @@ void ObjectNodeWeapontrail::UpdateBonePalette()
 }
 
 // FUNCTION: 0x005B1840
-void ObjectNodeWeapontrail::Render(void *context)
+void ObjectNodeWeapontrail::Render(Renderer::RenderContext *context)
 {
     if (enabled || fading)
     {
@@ -534,7 +534,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
 
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
-    node->materialInstance = static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(&name2));
+    node->materialInstance = mgr->CreateInstance(&name2);
     node->length = length;
 
     unsigned count = children.InlineSize();
@@ -570,12 +570,12 @@ float *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
     return reinterpret_cast<float *>(&worldMatrix);
 }
 
-void *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
+Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
 {
     return materialInstance;
 }
 
-bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(void *name)
+bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)

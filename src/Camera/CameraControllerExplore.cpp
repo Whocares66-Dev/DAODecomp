@@ -7,8 +7,6 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
@@ -129,13 +127,6 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 struct __declspec(align(16)) AlignedBuf
 {
     int v[4];
-};
-
-class CArea
-{
-  public:
-    char pad0[0x658];
-    void *chunkManager;
 };
 
 // FUNCTION: 0x0076EA20
@@ -275,7 +266,7 @@ Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *fr
     __m128 d = _mm_sub_ps(to->v, fr);
     Vec4 dv;
     _mm_store_ps(&dv.x, d);
-    Vec4 v;
+    Math::Vector4f v;
     v.x = dv.x * f;
     v.y = dv.y * f;
     v.z = dv.z * f;
@@ -590,10 +581,10 @@ void *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
     CCModule *module = g_clientExoApp->GetModule();
     if (module != 0)
     {
-        CArea *area = (CArea *)(module->CurrentArea());
+        CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            result = area->chunkManager;
+            result = area->chunkManager_658;
         }
     }
     return result;
@@ -1049,14 +1040,14 @@ static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCO
            controller->PanClearsLevel(&offset);
 }
 
-template <class T> static __forceinline const Math::Vector3 *AsPlanePoint(const T *p)
+template <class T> static __forceinline const Vector3 *AsPlanePoint(const T *p)
 {
-    return reinterpret_cast<const Math::Vector3 *>(p);
+    return reinterpret_cast<const Vector3 *>(p);
 }
 
-static __forceinline Math::Vector3 *AsPlanePointMut(Math::Vector4f *p)
+static __forceinline Vector3 *AsPlanePointMut(Math::Vector4f *p)
 {
-    return reinterpret_cast<Math::Vector3 *>(p);
+    return reinterpret_cast<Vector3 *>(p);
 }
 
 // FUNCTION: 0x007703F0

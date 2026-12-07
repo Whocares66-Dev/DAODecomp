@@ -29,9 +29,9 @@ template <class T> class ObjectNodeEmitterMesh : public ObjectNodeEmitter
     virtual void RegisterPhysics(void *physicsWorld);   // 0x00455850 (folded no-op (ret 4))
     virtual void UnregisterPhysics(void *physicsWorld); // 0x00455850 (folded no-op (ret 4))
     virtual unsigned int GetParticleCount();            // 0x00550300 (folded with the sprite emitter)
-    virtual void Render(void *context);                 // 0x00583640
+    virtual void Render(Renderer::RenderContext *context);                 // 0x00583640
     virtual void UpdateBonePalette();                   // 0x005BDCF0 (folded no op)
-    virtual void RenderPasses(void *, void *, void *);  // 0x00583960
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);  // 0x00583960
     virtual void SpawnParticle(void *position, void *direction, void *updateContext,
                                bool directionGiven); // 0x00583DC0
 

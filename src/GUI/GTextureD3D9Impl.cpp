@@ -26,7 +26,7 @@ void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
 
 namespace
 {
-__forceinline void RemoveTextureNode(GRendererNode *node)
+inline void RemoveTextureNode(GRendererNode *node)
 {
     reinterpret_cast<GRendererNode *>(node->pPrev)->pNext = node->pNext;
     node->pNext->pPrev = node->pPrev;
@@ -86,12 +86,12 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
         GSize<int> size(rect.Width(), rect.Height());
         GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
         Graphics::LockedRect locked;
-        driver->vfunction91(d3dTexture, reinterpret_cast<void *>(level), &dest, &locked, 0);
+        driver->vfunction91(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
         for (int row = 0; row < size.Height; ++row)
             memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
                    image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
                    image->GetBytesPerPixel() * size.Width);
-        driver->UploadTextureLevel(d3dTexture, level, &dest.Left, reinterpret_cast<int>(&locked), 0);
+        driver->UploadTextureLevel(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
     }
 }
 

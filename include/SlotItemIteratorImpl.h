@@ -6,6 +6,6 @@
 class SlotItemIteratorImpl : public MapItemIteratorImpl
 {
   public:
-    SlotItemIteratorImpl(void *map);
+    SlotItemIteratorImpl(ItemMap *map);
     virtual ItemLocationKey CurrentLocation();
 };
