@@ -60,7 +60,7 @@ class IGraphicsInternal : public IGraphics
     virtual void UpdateFrame(bool stepWorld);
     virtual void RenderFrame(bool present);
     virtual void EndFrame(bool present);
-    virtual void PresentRect(ECFileAccess::ImageTextInfo *a, ECFileAccess::ImageTextInfo *b, ECFileAccess::ImageTextInfo *c, ECFileAccess::ImageTextInfo *d, HWND__ *e);
+    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e);
     virtual Renderer::Renderer *GetRenderer();
     virtual void AdvanceApplicationTime(float dt);
     virtual void SetSceneTime(double time);
@@ -87,7 +87,7 @@ class IGraphicsInternal : public IGraphics
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value);
     virtual IExternalDeviceCaps *GetDisplayEnumerator();
     virtual Graphics::IMoviePlayer *GetMoviePlayer();
-    virtual void ForwardToRenderers(ECFileAccess::ImageTextInfo *x);
+    virtual void ForwardToRenderers(void *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
                              const Multithreading::SynchSafePointer<int> &renderTarget); // 0x0052B490
@@ -180,7 +180,7 @@ class IGraphicsInternal : public IGraphics
     ECBase::ECString screenshotName;                     // +0x12C
     int f148;                                            // +0x148
     int f14C;                                            // +0x14C
-    ECFileAccess::ImageTextInfo * f150;                                            // +0x150
+    int f150;                                            // +0x150
     unsigned char hideInterface;                         // +0x154
     char pad155[3];
     Renderer::SubmissionQueueNULL *field158;                          // +0x158

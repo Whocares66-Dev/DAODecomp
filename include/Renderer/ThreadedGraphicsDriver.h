@@ -87,7 +87,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                           int value);                // 0x00A220E0
     virtual void SetSamplerState(int sampler, int state, int value); // 0x00A230E0
     virtual Graphics::GraphicsCapabilitiesDriver *GetCapabilities(); // 0x00A22110
-    virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, IDirect3DTexture9 * usage, int formatIndex,
+    virtual Graphics::Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
                                                  int pool); // 0x00A21FE0
     virtual Graphics::TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
                                                            unsigned int format,

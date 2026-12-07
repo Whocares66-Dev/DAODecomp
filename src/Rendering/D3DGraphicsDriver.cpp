@@ -684,7 +684,7 @@ void D3DDriver::D3DGraphicsDriver::SetSamplerStateUnchecked(int sampler, int sta
 
 // FUNCTION: 0x00868FB0
 Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, int height, int levels,
-                                                                   IDirect3DTexture9 * usage, int formatIndex, int pool)
+                                                                   unsigned int usage, int formatIndex, int pool)
 {
     unsigned inputUsage = usage;
     unsigned flags = ConvertUsage(inputUsage);
