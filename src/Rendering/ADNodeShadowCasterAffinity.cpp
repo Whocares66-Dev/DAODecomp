@@ -84,8 +84,8 @@ bool Renderer::ADAttributeAffinity::vf08()
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    MaterialObjectRef *ref = static_cast<MaterialObjectRef *>(node->GetMaterialInstance());
-    char r = ((ECBase::ECString *)ref->GetName())->EqualsNoCase(name);
+    char r = ((ECBase::ECString *)static_cast<MaterialObjectRef *>(node->GetMaterialInstance())->GetName())
+                 ->EqualsNoCase(name);
     if (r == 1)
         return true;
     return false;
