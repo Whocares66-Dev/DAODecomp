@@ -1808,17 +1808,13 @@ static inline const float *VertexFloats(const unsigned char *base, unsigned shor
 }
 
 // FUNCTION: 0x0086B610
-bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(ECBase::ECString * filename, int positions, int normals, int tangents,
-                                                     int binormals, int textures, ECBase::ECDynArray<unsigned int> * indices)
+bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *filename, AttributeArray *positionValues,
+                                                     AttributeArray *normalValues, AttributeArray *tangentValues,
+                                                     AttributeArray *binormalValues,
+                                                     GraphicsStructures::Array<AttributeArray> *textureSets,
+                                                     ECBase::ECDynArray<unsigned> *indexValues)
 {
     const ECBase::ECString &file = *filename;
-    AttributeArray *positionValues = reinterpret_cast<AttributeArray *>(positions);
-    AttributeArray *normalValues = reinterpret_cast<AttributeArray *>(normals);
-    AttributeArray *tangentValues = reinterpret_cast<AttributeArray *>(tangents);
-    AttributeArray *binormalValues = reinterpret_cast<AttributeArray *>(binormals);
-    GraphicsStructures::Array<AttributeArray> *textureSets =
-        reinterpret_cast<GraphicsStructures::Array<AttributeArray> *>(textures);
-    ECBase::ECDynArray<unsigned> *indexValues = indices;
     D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
     D3DINDEXBUFFER_DESC indexDesc;
     struct

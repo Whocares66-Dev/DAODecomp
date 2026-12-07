@@ -160,7 +160,7 @@ void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, void
     Gff4::BlockRef a;
     Gff4::BlockRef b;
 
-    unsigned int *ps = (void *)parentStruct;
+    unsigned int *ps = parentStruct;
 
     if ((*(int *)blockRef != 0)
             ? (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, true)

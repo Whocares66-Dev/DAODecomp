@@ -6633,7 +6633,7 @@ void CCCreature::RemoveVisualEffects()
 
 // From src/Game/0x006A9480_CCCreature_UpdateMapIconPosition.cpp
 // FUNCTION: 0x006A9480
-void *CCCreature::UpdateMapIconPosition(float dt)
+float *CCCreature::UpdateMapIconPosition(float dt)
 {
     if (dt >= 0.0f)
     {

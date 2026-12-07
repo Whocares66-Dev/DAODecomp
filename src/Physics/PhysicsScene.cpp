@@ -845,7 +845,7 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
                 int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != -1)
                     iVar4 = (int)ref.list.data + offset + 4;
-                this->LoadStaticPhysics((void *)iVar4, false);
+                this->LoadStaticPhysics((char *)iVar4, false);
             }
         }
     }
@@ -1713,7 +1713,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
 }
 
 // FUNCTION: 0x00829B30
-void Physics::PhysicsScene::ReleaseMaterialAndPrototype(NxMaterial *name)
+void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -2737,7 +2737,7 @@ inline void Physics::PhysicsScene::Step()
 }
 
 // FUNCTION: 0x0082D800
-void Physics::PhysicsScene::ReleaseMaterial(NxMaterial *name)
+void Physics::PhysicsScene::ReleaseMaterial(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);

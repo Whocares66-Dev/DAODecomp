@@ -100,8 +100,8 @@ class PhysicsScene : public IPhysicsScene
     virtual bool SweepBox(void *hits, const float *start, const float *end, float height, float width, unsigned mask,
                           std::vector<unsigned int> *filter);                           // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype *prototype); // slot 17, 0x0082D0B0
-    virtual void ReleaseMaterial(NxMaterial *name);                      // slot 18, 0x0082D800
-    virtual void ReleaseMaterialAndPrototype(NxMaterial *name);          // slot 19, 0x00829B30
+    virtual void ReleaseMaterial(ECBase::ECString *name);                      // slot 18, 0x0082D800
+    virtual void ReleaseMaterialAndPrototype(ECBase::ECString *name);          // slot 19, 0x00829B30
     virtual void ReleaseAllMaterials();                            // slot 20, 0x0082D270
     virtual void EnableSimulation();                               // slot 21, 0x0082D7B0
     virtual void DisableSimulation();                              // slot 22, 0x0082D7C0

@@ -458,7 +458,7 @@ bool WorldDatabase::TakeId(unsigned int id, int group)
 }
 
 // FUNCTION: 0x004D5EB0
-CGameObject *WorldDatabase::FindObject(unsigned int id, bool take)
+void *WorldDatabase::FindObject(unsigned int id, bool take)
 {
     if (id == 0xffffffff)
     {

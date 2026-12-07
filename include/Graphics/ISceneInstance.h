@@ -46,7 +46,6 @@ Graphics::ICamera *ResolveCamera(SceneNode *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();
 class ICameraInternal;
-class Renderer;
 } // namespace Renderer
 #include "Renderer/SubmissionQueue.h"
 #include "Graphics/ICamera.h"
@@ -83,7 +82,7 @@ class ISceneInstance
     ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
-    void SetFocusObject(IRoomLayout *);
+    void SetFocusObject(unsigned);
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);

@@ -90,7 +90,7 @@ unsigned GraphicsStructures::ObjectNodeClothBlueprint::GetNodeSize()
 
 // FUNCTION: 0x005B36C0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
+    char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
 {
     i190 = reinterpret_cast<int>(readerWord);
     if (sim == 0)

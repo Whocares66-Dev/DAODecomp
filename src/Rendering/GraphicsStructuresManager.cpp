@@ -90,7 +90,7 @@ void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int seg
 
 void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
 
-void *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 

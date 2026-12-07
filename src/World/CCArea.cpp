@@ -1222,7 +1222,7 @@ void KDCreatureBranch::GetSplit(int *outAxis, float *outSplit) const
 
 // From src/AI/0x0067A2F0_KDCreatureNode_SetCreature.cpp
 // FUNCTION: 0x0067A2F0
-void KDCreatureNode::SetCreature(void *creature, int unused)
+void KDCreatureNode::SetCreature(CCCreature *creature, int unused)
 {
     flags = 0;
     nextByX = 0;
@@ -1410,10 +1410,10 @@ int CCArea::ApplyEffectsAfterLoad()
 }
 
 // FUNCTION: 0x0067AB40
-int CCArea::CreateVisualForEffect(void *effect)
+int CCArea::CreateVisualForEffect(CGameEffect *effect)
 {
     ScopedVisualEffectParams p;
-    CGameEffect *obj = (CGameEffect *)effect;
+    CGameEffect *obj = effect;
     GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
     return CreateVisual(&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
@@ -3018,7 +3018,7 @@ KDCreatureBranch::KDCreatureBranch() throw()
 
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
-RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, void *node)
+RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
 {
     if (static_cast<IKDNode *>(node)->vf04() == 1)
     {
@@ -3248,7 +3248,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
 
 // From src/AI/0x0067F960_KDCreatureBranch_Set.cpp
 // FUNCTION: 0x0067F960
-void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
+void KDCreatureBranch::Set(IKDNode *param_1, IKDNode *param_2, int param_3, float param_4)
 {
     RoomMask a;
     RoomMask b;
@@ -4860,8 +4860,8 @@ KDCreatureBranch *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a,
         KDCreatureList L5;
         KDCreatureList L6;
         KDCreatureList::SplitAtMiddle(list, flag, &L1, &L2);
-        void *c1;
-        void *c2;
+        IKDNode *c1;
+        IKDNode *c2;
         float fv;
         if (flag == 1)
         {
@@ -5637,7 +5637,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     ScriptVariableTable *vt = &variableTable;
     if (vt != 0)
     {
-        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
+        vt->ReadFromGff3(this, areStruct, 1, false);
         vt->ReadFromSave(save, 0, true);
         unsigned int key[2] = {0, 2};
         areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);

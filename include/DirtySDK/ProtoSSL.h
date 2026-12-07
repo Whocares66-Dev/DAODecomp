@@ -1,5 +1,4 @@
 #pragma once
-struct sockaddr;
 // DirtySDK ProtoSSL: the TLS client/server layer used by ProtoAries and
 // ProtoHttp. All __cdecl. Read from the exe; the signatures were read from the
 // instructions and the call sites (parameter names are descriptive). Functions
@@ -17,7 +16,7 @@ int __cdecl ProtoSSLParseCertificate(void *ssl, void *cert, unsigned char *der,
                                      int length);                                                   // 0x0044CD90
 ProtoSSLRef *__cdecl ProtoSSLCreate();                                                              // 0x0044DB90
 void __cdecl ProtoSSLDestroy(ProtoSSLRef *ref);                                                     // 0x0044DBD0
-ProtoSSLRef *__cdecl ProtoSSLAccept(ProtoSSLRef *listener, int secure, sockaddr *address, int *length); // 0x0044DC00
+ProtoSSLRef *__cdecl ProtoSSLAccept(ProtoSSLRef *listener, int secure, void *address, int *length); // 0x0044DC00
 unsigned int __cdecl ProtoSSLConnect(ProtoSSLRef *ref, int secure, const char *host, unsigned int address,
                                      int port);              // 0x0044DC80
 int __cdecl ProtoSSLDisconnect(ProtoSSLRef *ref);            // 0x0044DE00; reads its argument at [esp+4]; calls

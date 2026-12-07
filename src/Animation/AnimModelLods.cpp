@@ -582,7 +582,7 @@ bool AnimModelLods::LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, i
 {
     ReleaseCurrentLod();
     pendingModel =
-        (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromFile((void *)a, (void *)b, crustTarget, c, d, e);
+        (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
 }
@@ -774,7 +774,7 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 {
     if (lod != -1)
     {
-        int a = (int)currentModel->slot02();
+        ECBase::ECString *a = currentModel->slot02();
         int iVar1 = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
         int b = currentModel->slot15();
         int c = -1;
@@ -788,7 +788,7 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 }
 
 // FUNCTION: 0x00A68430
-void AnimModelLods::RequestLodModel(int level, int role, ECBase::ECString * a, int b, int c, int d)
+void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString *a, int b, int c, int d)
 {
     if (level == -1)
         return;

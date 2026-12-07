@@ -122,8 +122,12 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual unsigned int PackColor(const float *color); // 0x008699F0
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00868550
-    virtual bool LoadMeshFromXFile(ECBase::ECString * a1, int a2, int a3, int a4, int a5, int a6,
-                                   ECBase::ECDynArray<unsigned int> * a7);            // 0x0086B610 (LoadMeshFromXFile)
+    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename, GraphicsStructures::Array<Math::Point4f> *positions,
+                                   GraphicsStructures::Array<Math::Point4f> *normals,
+                                   GraphicsStructures::Array<Math::Point4f> *tangents,
+                                   GraphicsStructures::Array<Math::Point4f> *binormals,
+                                   GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> > *textures,
+                                   ECBase::ECDynArray<unsigned int> *indices); // 0x0086B610 (LoadMeshFromXFile)
     virtual void *GetDevice();                         // 0x0086B500
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage); // 0x00869890
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat); // 0x00868E10

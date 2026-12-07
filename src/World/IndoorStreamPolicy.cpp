@@ -28,7 +28,7 @@ EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance
 
 // From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0
-void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, Chunk *c, int *out)
+void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, IRoomLayout *c, int *out)
 {
     if (a != 0 && a->holder4e0 != 0)
     {

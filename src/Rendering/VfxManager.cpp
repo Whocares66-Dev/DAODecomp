@@ -608,7 +608,7 @@ VfxManager *VfxManager::Get()
 // Separate from VfxManager.cpp so template/inline boundaries match the exe's
 // register coloring in CreateEffect (0x0079E8A0).
 // FUNCTION: 0x0079E8A0
-CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, CGameEffect * heldMode, const Math::Vector4f *position,
+CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *position,
                                          const Math::Vector4f *orientation, Graphics::IBaseObject * crustTarget)
 {
     VfxManager *volatile manager = this;
@@ -790,7 +790,7 @@ int FinalizeVFXTask::Execute(float unused)
 }
 
 // FUNCTION: 0x0079EDC0
-int VfxManager::Place(VisualEffectParams *params, int id, CGameEffect * mode, const Math::Vector4f *pos,
+int VfxManager::Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos,
                       const Math::Vector4f *dir, Graphics::IBaseObject * arg)
 {
     if (Find(id) != 0)

@@ -450,7 +450,7 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    constructedObject = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
+    constructedObject = mgr->CreateObjectDirect(&unk20.name, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
                                                 unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
@@ -490,7 +490,7 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
     constructedObject = mgr->CreateMergeObjectDirect(field20, &field30, field58, field5C, field4C, field50, field54);
-    static_cast<MorphObject *>(constructedObject)->Slot49(&field24, field2C);
+    constructedObject->SetMorph(&field24, field2C);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (field1C != 0)
@@ -568,7 +568,7 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
         hi.x = 0.5f;
         hi.y = 0.5f;
         hi.z = 0.5f;
-        unitBoxDeviceMesh = GraphicsStructures::CreateBoxDeviceMesh(&lo, &hi);
+        unitBoxDeviceMesh = GraphicsStructures::CreateBoxDeviceMesh(&lo.x, &hi.x);
     }
     return unitBoxDeviceMesh;
 }
@@ -760,8 +760,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::FindByName
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (reinterpret_cast<Graphics::IBaseObject *>(*objects.GetOrDefault(i))->slot02()
-                ->EqualsNoCase(*name))
+        if ((*objects.GetOrDefault(i))->slot02()->EqualsNoCase(*name))
         {
             return *objects.GetOrDefault(i);
         }
@@ -821,7 +820,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int *tota
         {
             if (objects[i])
             {
-                reinterpret_cast<Graphics::IBaseObject *>(objects[i])->GetMemoryFootprint(&systemBytes, &videoBytes);
+                objects[i]->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *total += systemBytes;
                 *other += videoBytes;
             }
@@ -893,11 +892,11 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
 }
 
 // FUNCTION: 0x00575250
-void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(void *object)
+void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(Graphics::IBaseObject *object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.RemoveValue(*reinterpret_cast<Object **>(&object));
+    objects.RemoveValue(object);
 }
 
 // FUNCTION: 0x005752D0
@@ -1247,7 +1246,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
 }
 
 // FUNCTION: 0x00578340
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObject(ECBase::ECString *objectParams)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObject(ObjectParams *objectParams)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
@@ -1257,10 +1256,10 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
         s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return (void *)s_task.constructedObject;
+        return s_task.constructedObject;
     }
-    ObjectParams *o = static_cast<ObjectParams *>(objectParams);
-    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->objectId,
+    ObjectParams *o = objectParams;
+    return this->CreateObjectDirect(&o->name, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->objectId,
                                     o->detailParam, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
@@ -1282,7 +1281,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005785B0
-void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(Math::Vector4f *points, unsigned int count, Math::Vector4f * a, Math::Vector4f * b)
+void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *points, unsigned int count, Math::Vector4f *a, Math::Vector4f *b)
 {
     unsigned int index = 0;
     Array<Math::Vector4f> triangles(0);
@@ -1316,16 +1315,16 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(Math::V
     {
         this_00 = 0;
     }
-    this_00->CreateTriggerSubObject(points, &triangles[0], count, (unsigned int)triangles.size);
+    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, (unsigned int)triangles.size);
     return prim;
 }
 
 // FUNCTION: 0x00578700
-void GraphicsStructures::GraphicsStructuresManager::RegisterObject(void *object)
+void GraphicsStructures::GraphicsStructuresManager::RegisterObject(Graphics::IBaseObject *object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.push_back(*reinterpret_cast<Object **>(&object));
+    objects.push_back(object);
 }
 
 // FUNCTION: 0x00578780
@@ -1333,13 +1332,12 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBas
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<Object *> *out = static_cast<ECBase::ECDynArray<Object *> *>(outVector);
+    ECBase::ECDynArray<Graphics::IBaseObject *> *out = static_cast<ECBase::ECDynArray<Graphics::IBaseObject *> *>(outVector);
     out->Clear(false);
     unsigned int count = objects.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (reinterpret_cast<Graphics::IBaseObject *>(objects[i])->GetModelName()
-                ->EqualsNoCase(*name))
+        if (objects[i]->GetModelName()->EqualsNoCase(*name))
         {
             out->push_back(objects[i]);
         }
@@ -1506,7 +1504,7 @@ Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLigh
 // FUNCTION: 0x005794F0
 GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask(
     Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
-    Multithreading::SynchSafePointer<Morph> morphHandle, unsigned char flag, const ECBase::ECString &name, int w58,
+    Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int w58,
     int pool, int w4c, int w50, int w54)
     : ConstructTask(), field1C(event), field20(0), field24(morphHandle), field2C(flag), field30(name)
 {
@@ -1598,7 +1596,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 
 // FUNCTION: 0x00579960
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::
-    FindOrLoadMesh(ECBase::ECString *name, int * unused)
+    FindOrLoadMesh(ECBase::ECString *name, Graphics::GraphicsDriver *unused)
 {
     Multithreading::SynchSafePointer<Mesh> local = this->FindMesh(name);
     if (local.target != 0)
@@ -1834,7 +1832,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
         unsigned char hasPhy = 0;
         if (mmhOk && conv.BuildPHY(&phyData, &phySize, &hasPhy, 0x20204350))
         {
-            ModelHierarchyReader reader((unsigned int)driver);
+            ModelHierarchyReader reader(driver);
             if (reader.ReadGff4(mmhData, mmhSize))
             {
                 result = reader.GetBlueprint();
@@ -1848,7 +1846,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     }
     else
     {
-        ModelHierarchyReader reader((unsigned int)driver);
+        ModelHierarchyReader reader(driver);
         if (reader.LoadModelHierarchy(&path))
         {
             result = reader.GetBlueprint();
@@ -1966,7 +1964,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::
 // FUNCTION: 0x0057AFB0
 unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTargets(Graphics::IBaseObject *object8,
                                                                                    const ECBase::ECString &name,
-                                                                                   void *preset)
+                                                                                   GUI::HeadPreset *preset)
 {
     if (!object8)
         return 0;
@@ -2072,7 +2070,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x0057B5A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void *partNames, ECBase::ECString *objectName, int a3,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void *partNames, const ECBase::ECString *objectName, int a3,
                                                                              int pool, int w1, int w2, int w3)
 {
     ECMemory::PoolScope guard(pool);

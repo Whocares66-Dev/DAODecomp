@@ -274,9 +274,9 @@ static __forceinline const wchar_t *GffString(const char *base, int offset)
     return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
 }
 
-static __forceinline bool SetConvertedImage(Gff4::ImageView &image, Gff4::FileHeader *data, unsigned int size, bool written)
+static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, unsigned int size, bool written)
 {
-    image.data = data;
+    image.data = static_cast<Gff4::FileHeader *>(data);
     image.size = size;
     if (written && static_cast<unsigned char>(reinterpret_cast<const Gff4::StructReader &>(image).HasGff4Header()))
         return true;
@@ -292,7 +292,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     Names &nodes = *static_cast<Names *>(nodeNames);
     Names &clips = *static_cast<Names *>(clipNames);
     bool result = false;
-    Gff4::FileHeader *converted = 0;
+    void *converted = 0;
     unsigned int convertedSize = 0;
     Gff4::ImageView image;
     Gff4::StructReader root;
@@ -423,7 +423,7 @@ void Animation::AnimationManager::PurgeReleased()
 }
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, AnimationEvent *which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, void *which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void *>::Cursor found;
@@ -433,12 +433,12 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && which->ownerId == owner)
+        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
         {
             key.second = found.second;
             key.first = found.first;
-            AnimationEvent *next = *list->GetNext_0xC(&found);
-            out.push_back(which);
+            void *next = *list->GetNext_0xC(&found);
+            out.push_back(reinterpret_cast<AnimationEvent *const &>(which));
             list->erase(&key);
             which = next;
         }
