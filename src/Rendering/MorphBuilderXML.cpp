@@ -607,6 +607,7 @@ static inline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
     out.z = value.z;
 }
 
+// NONMATCHING: 3 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (two independent stack loads edx/eax after GetListReaderById swap, and the commutative lea operands follow)
 // FUNCTION: 0x00588A60
 bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reader)
 {
