@@ -214,7 +214,7 @@ void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, CResRef *itemTe
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*itemTemplate,
+    ItemTemplate::ReadDisplay(itemTemplate,
                               instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
                               &description, &abilityId);
 }
