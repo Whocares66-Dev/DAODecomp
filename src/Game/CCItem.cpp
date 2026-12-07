@@ -945,8 +945,8 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&viewBuf))->FindFieldById(1000);
-    int v = reader->ReadDword((unsigned int *)field, (unsigned int *)&b);
+    Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+    int v = reader->ReadDword(field, (unsigned int *)&b);
     ((CItem *)this)->SetBaseItem(v);
     C2DASource *table = g_rules->gdaStore->FindTable(6);
     if (table != 0)

@@ -264,7 +264,7 @@ inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
     Gff4::StructReader out1;
     Gff4::TemplateView out2;
     Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(&out1, line));
-    void *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
 
@@ -508,7 +508,7 @@ void *Conversation::GetVOBank()
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);
-    void *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
+    Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
     return root.ReadStringPtr(field, &defaultValue);
 }
 
@@ -719,7 +719,7 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
         (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
+    Gff4::Field *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
                       ->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;

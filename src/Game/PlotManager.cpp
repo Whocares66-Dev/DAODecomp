@@ -27,7 +27,7 @@ static __forceinline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Curs
 static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
     Gff4::TemplateView view;
-    void *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &defaultValue));
 }
 
@@ -45,14 +45,14 @@ inline Resources::~Resources()
 static __forceinline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader.GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return reader.ReadDword(field, &fallback);
 }
 
 static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
 {
     Gff4::TemplateView view;
-    void *field = reader.GetTemplateView(&view)->FindFieldById(id);
+    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
 }
 
@@ -862,14 +862,14 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
     }
 }
 
-__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
+__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
 {
     if (field != 0)
     {
         Gff4::ImageView buf;
         Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
         char *base = reinterpret_cast<char *>(p) + p->dataBase;
-        int offset = (int)dataPtr + ((int *)field)[2] - (int)base;
+        int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
     return *(void **)defaultValue;

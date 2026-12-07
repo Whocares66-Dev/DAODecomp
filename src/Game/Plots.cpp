@@ -186,14 +186,14 @@ bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const E
 
 // From src/Resources/0x0075C030_Gff4_StructReader_ReadLocalisedString.cpp
 // FUNCTION: 0x0075C030
-LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const LocString &defaultValue)
+LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
 {
     ImageView local;
     if (descriptor != 0)
     {
         ImageHeader *obj = GetQword_0x0(&local)->data;
         char *base = (char *)obj + obj->dataBase;
-        int offset = ((const Field *)descriptor)->offset + (int)dataPtr - (int)base;
+        int offset = descriptor->offset + (int)dataPtr - (int)base;
         return LocalisedString::ReadGFF4(base, offset);
     }
     return defaultValue;
