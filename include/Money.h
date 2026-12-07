@@ -5,7 +5,11 @@
 #include "SmartData/SmartObject.h"
 #include "DirtyFlaggable.h"
 #include <stddef.h>
-#include "Gff4/BlockRef.h"
+
+namespace Gff4
+{
+class BlockRef;
+}
 
 class Money : public SmartData::SmartObject, public DirtyFlaggable
 {
