@@ -1243,7 +1243,7 @@ unsigned char CCObject::SetModelLodLevel(int level)
 int CCObject::CreateVisualForEffect(CGameEffect *effect)
 {
     ScopedVisualEffectParams p;
-    CGameEffect *e = (CGameEffect *)effect;
+    CGameEffect *e = effect;
     int out;
     // GetVisualParams does not use its this; the exe passes the SEffectsHolder
     // (+0x70) pointer it was called with, with no null test

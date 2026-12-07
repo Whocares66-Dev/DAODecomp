@@ -1410,10 +1410,10 @@ int CCArea::ApplyEffectsAfterLoad()
 }
 
 // FUNCTION: 0x0067AB40
-int CCArea::CreateVisualForEffect(void *effect)
+int CCArea::CreateVisualForEffect(CGameEffect *effect)
 {
     ScopedVisualEffectParams p;
-    CGameEffect *obj = (CGameEffect *)effect;
+    CGameEffect *obj = effect;
     GetVisualParams(obj, &p, (int *)&effect);
     int h = obj->vfxHandle;
     return CreateVisual(&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
