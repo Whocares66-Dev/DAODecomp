@@ -287,7 +287,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
         D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         unsigned a2 = Read<unsigned>(ring);
-        a0->SetParameterData(a1, ring->readCursor, a2);
+        a0->SetParameterData(a1, static_cast<const unsigned int *>(ring->readCursor), a2);
         ring->SkipBytes(a2);
         break;
     }

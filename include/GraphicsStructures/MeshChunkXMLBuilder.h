@@ -7,7 +7,6 @@
 
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "Gff4/FlatRef.h"
-struct AttrList;
 namespace GraphicsStructures
 {
 class MeshChunk;
@@ -52,8 +51,8 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual void SetName(const ECBase::ECString &name);   // 0x0057F630
     virtual MeshChunk *TakeMeshChunk();                   // 0x0057F640
     virtual void AddStream(StreamDataXMLBuilder *stream); // 0x00580250
-    virtual void ReadAttributes(AttrList *);
-    virtual void *StartChildElement(const wchar_t *, AttrList *);
+    virtual void ReadAttributes(void *);
+    virtual void *StartChildElement(const wchar_t *, void *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
     void WriteBounds(const float *, const float *, const float *);

@@ -160,7 +160,7 @@ GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 }
 
 // FUNCTION: 0x00562B40
-float *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outId)
+void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outId)
 {
     if (slotCapacity <= usedSlotCount)
     {
@@ -208,7 +208,7 @@ float *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *out
         firstSlot = 0;
         nextSlot = usedSlotCount;
     }
-    float *base = sourceVertices + nextSlot * stride;
+    void *base = sourceVertices + nextSlot * stride;
     unsigned &id = reinterpret_cast<unsigned &>(nextSlotId);
     void *&slot = slotById.entries[id];
     slot = reinterpret_cast<void *>(nextSlot);

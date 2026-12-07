@@ -277,7 +277,7 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
             FARPROC enumEx = GetProcAddress(module, "DirectDrawEnumerateExA");
             if (enumEx != 0)
             {
-                typedef HRESULT(WINAPI * CreateEx)(GUID *, void **, REFIID, IUnknown *);
+                typedef HRESULT(WINAPI * CreateEx)(GUID *, IDirectDraw7 **, REFIID, IUnknown *);
                 CreateEx directDrawCreateEx = reinterpret_cast<CreateEx>(createEx);
                 if (SUCCEEDED(directDrawCreateEx(0, &ddRaw, IID_IDirectDraw7, 0)))
                 {

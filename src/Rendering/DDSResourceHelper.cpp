@@ -191,18 +191,18 @@ bool __cdecl TexManager::DDS::IsR8G8B8(const unsigned char *ddspf)
 }
 
 // FUNCTION: 0x0084AFA0
-bool __cdecl TexManager::DDS::IsX8R8G8B8(const unsigned int *ddspf)
+bool __cdecl TexManager::DDS::IsX8R8G8B8(const unsigned char *ddspf)
 {
-    const unsigned int *p = ddspf;
+    const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) == 0 && p[3] == 0x20 && p[4] == 0xff0000 && p[5] == 0xff00 && p[6] == 0xff)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AFE0
-bool __cdecl TexManager::DDS::IsA4R4G4B4(const unsigned int *ddspf)
+bool __cdecl TexManager::DDS::IsA4R4G4B4(const unsigned char *ddspf)
 {
-    const unsigned int *p = ddspf;
+    const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) != 0 && p[3] == 0x10 && p[4] == 0xf00 && p[5] == 0xf0 && p[6] == 0xf &&
         p[7] == 0xf000)
         return true;
@@ -219,9 +219,9 @@ bool __cdecl TexManager::DDS::IsFloatFourCC(const unsigned char *ddspf)
 }
 
 // FUNCTION: 0x0084B040
-bool __cdecl TexManager::DDS::IsL8(const int *ddspf)
+bool __cdecl TexManager::DDS::IsL8(const unsigned char *ddspf)
 {
-    const int *p = ddspf;
+    const int *p = (const int *)ddspf;
     if (p[3] == 8 && p[4] == 0xff && p[5] == 0 && p[6] == 0)
         return true;
     return false;

@@ -1487,7 +1487,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     else if (mode == 2)
         ((CutAwayFn)(*(void ***)object)[82])(object, true);
     object->SetUserParametersOnNodes((char *)placement + 0x5c);
-    object->SetRoom(parent);
+    object->SetRoom(static_cast<IRoomLayout *>(parent));
     AddObject(object, true);
 }
 

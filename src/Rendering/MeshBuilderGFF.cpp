@@ -195,7 +195,7 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
         Math::Vector4f v = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1));
         box.max.v = AsPoint(v).v;
     }
-    sphere.SetCenterRadius(&ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)));
+    sphere.SetCenterRadius(ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)).v.m128_f32);
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);
     if (static_cast<int>(value) > 0)
