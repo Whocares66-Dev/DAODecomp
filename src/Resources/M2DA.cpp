@@ -115,7 +115,7 @@ ECBase::ECString __cdecl ReadStringAt(unsigned int *base, unsigned int offset)
 
 namespace Gff4
 {
-unsigned int ReadDwordAt(char *base, unsigned int offset);
+unsigned int ReadDwordAt(void *base, unsigned int offset);
 
 }
 
@@ -131,7 +131,7 @@ namespace Gff4
 {
 // From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
 // FUNCTION: 0x004EBD00
-ECBase::ECString __cdecl ReadWString(unsigned int *base, int fieldOffset)
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 {
     return ReadStringAt(base, *reinterpret_cast<unsigned int *>(static_cast<char *>(base) + fieldOffset));
 }
@@ -140,19 +140,19 @@ ECBase::ECString __cdecl ReadWString(unsigned int *base, int fieldOffset)
 namespace Gff4
 {
 // FUNCTION: 0x004EBD30
-__declspec(noinline) float ReadFloat(char *base, int fieldOffset)
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)(base + fieldOffset);
+    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 
-unsigned char ReadByte(unsigned char *base, int fieldOffset);
+unsigned char ReadByte(void *base, int fieldOffset);
 
 } // namespace Gff4
 
 // FUNCTION: 0x004EBD40
-unsigned char Gff4::ReadByte(unsigned char *base, int fieldOffset)
+unsigned char Gff4::ReadByte(void *base, int fieldOffset)
 {
-    return base[fieldOffset];
+    return static_cast<const unsigned char *>(base)[fieldOffset];
 }
 
 // The out-of-line copy of C2DASource's inline destructor: the unwind funclets
