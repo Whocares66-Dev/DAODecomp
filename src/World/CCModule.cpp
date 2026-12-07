@@ -1386,7 +1386,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
     names.push_back(L"PATCH:");
     names.push_back(L"ADDINS:");
     names.push_back(L"BUILD_ADDINS:");
-    reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(flag);
+    EclipseGame::Get()->LoadAddInsXml(flag);
     if (flag && EclipseGame::Get())
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();

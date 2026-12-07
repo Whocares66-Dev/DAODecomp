@@ -2750,7 +2750,7 @@ bool CClientExoApp::Initialize()
         aiMaster = new AIMaster;
     }
     if (EclipseGame::Get())
-        reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(false);
+        EclipseGame::Get()->LoadAddInsXml(false);
     ProfileLoadTag(8);
     LogInitializeStep(0x2a1, L"Initialize - Scripting Engine");
     g_pVirtualMachine = new CVirtualMachine(Extension(L".ncs"), Extension(L".nss"), Extension(L".ndb"));
