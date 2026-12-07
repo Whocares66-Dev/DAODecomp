@@ -25,7 +25,6 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Float4.h"
-namespace CSpeedTreeRT { struct SMapBank; }
 namespace Graphics
 {
 class MaterialObjectInstance;

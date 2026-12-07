@@ -269,7 +269,7 @@ void LockerManager::DeleteFileById(int id)
 {
     if (transfer.api != 0)
     {
-        LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
+        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
         if (obj != 0 && obj->numFiles > 0)
         {
             for (int i = 0; i < obj->numFiles; ++i)
@@ -289,7 +289,7 @@ void LockerManager::DeleteFileById(int id)
 void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
 {
     LockerDirectory *obj =
-        DirtySDK::LockerApiGetDirectory(event->api);
+        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(event->api));
     int i = 0;
     if (obj != 0)
     {
@@ -438,7 +438,7 @@ void LockerManager::ShowTransferProgress(LockerTransfer *transfer, DirtySDK::Loc
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(transfer.api);
+    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
     if (obj != 0 && obj->numFiles > 0)
     {
         LockerDirectoryEntry *entryPtr = obj->files;
@@ -532,7 +532,7 @@ bool LockerManager::StartDownload()
     }
 
     LockerDownloadRequest request(*downloadQueue.At(0));
-    LockerDirectory *directory = DirtySDK::LockerApiGetDirectory(transfer.api);
+    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(transfer.api));
     if (directory == 0)
     {
         OnlineDebugOutput(0, "StartDownload() failed! No Directory");
@@ -959,7 +959,7 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
     DirtySDK::LockerApiRef **api = locker;
     LockerDirectory *directory =
-        api != 0 && *api != 0 ? DirtySDK::LockerApiGetDirectory(*api) : 0;
+        api != 0 && *api != 0 ? static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*api)) : 0;
     struct
     {
         int index;

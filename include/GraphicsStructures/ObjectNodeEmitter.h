@@ -73,10 +73,10 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
     virtual void Update(bool presimulate, float presimulateTime) = 0;
     virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0;   // 35
-    virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
+    virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
-        void *position, void *direction, void *updateContext,
+        float *position, float *direction, void *updateContext,
         bool directionGiven) = 0;            // 38 (bool:
                                              // ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle
                                              // 0x005525B0 hands it to Birth's bool
