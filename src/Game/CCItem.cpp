@@ -1303,7 +1303,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (volatile int &)values.maxStack;
+                    int limit = (int &)values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();

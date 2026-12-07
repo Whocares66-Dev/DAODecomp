@@ -83,14 +83,14 @@ bool ArrayItemIteratorImpl::IsValid()
 // FUNCTION: 0x007642F0
 MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
 {
-    ItemMap *m = *(ItemMap *volatile *)&map;
+    ItemMap *m = map;
     if (m->empty())
     {
-        *(volatile bool *)&cursor.second = false;
+        cursor.second = false;
         return;
     }
     cursor.first = m->begin();
-    *(volatile bool *)&cursor.second = true;
+    cursor.second = true;
 }
 
 // From src/Game/0x00764330_MapItemIteratorImpl_Next.cpp
