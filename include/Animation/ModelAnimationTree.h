@@ -45,7 +45,7 @@ class ModelAnimationTree : public IModelAnimationTree
         void Advance(double dt, unsigned int flags);            // 0x00811BE0
         void RetireIfFinished(GraphicsStructures::Object *model, unsigned int flags); // 0x00811C70
         float GetClipLength();                                  // 0x00811CE0
-        void FireEvents(void *sink, wchar_t *nodeName, unsigned int flags,
+        void FireEvents(void *sink, const wchar_t *nodeName, unsigned int flags,
                         double dt);           // 0x00811D10
         void SetTime(float *seconds);         // 0x00813670
         void SetPreviousTime(float *seconds); // 0x008136C0
@@ -71,31 +71,31 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual ~ModelAnimationTree();                           // slot 0
     virtual void GetMemoryFootprint(int *bytes, int *other); // slot 1, 0x00814160
     virtual void *GetTreeHandle(void *out);                  // slot 2, 0x00814FD0
-    virtual void *GetEntry(wchar_t *name);                      // slot 3, 0x00814080
-    virtual bool SetWeight(wchar_t *node, float target,
+    virtual void *GetEntry(const wchar_t *name);                      // slot 3, 0x00814080
+    virtual bool SetWeight(const wchar_t *node, float target,
                            float blend); // slot 4, 0x00813740
-    virtual bool SetWeightEased(wchar_t *name, float target,
+    virtual bool SetWeightEased(const wchar_t *name, float target,
                                 float blend); // slot 5, 0x008137E0
-    virtual bool SetWeightCurve(wchar_t *node, float *curve,
+    virtual bool SetWeightCurve(const wchar_t *node, float *curve,
                                 bool fadeIn);              // slot 6, 0x00813860
     virtual float GetWeightByName(const wchar_t *name);       // slot 7, 0x00813630
-    virtual bool SetNotifyTime(wchar_t *name, float seconds); // slot 8, 0x008138D0
+    virtual bool SetNotifyTime(const wchar_t *name, float seconds); // slot 8, 0x008138D0
     virtual void Advance(double dt, bool fireEvents);      // slot 9, 0x00814260
     virtual void UpdateWeights();                          // slot 10, 0x00814340
     virtual const wchar_t *GetTreeName();                             // slot 11, 0x00813710
-    virtual bool PlayNode(wchar_t *node, float speed,
+    virtual bool PlayNode(const wchar_t *node, float speed,
                           float startTime);         // slot 12, 0x00813D70
-    virtual bool StopNode(wchar_t *name);              // slot 13, 0x00813A00
-    virtual bool SetSpeed(wchar_t *name, float speed); // slot 14, 0x00813A80
-    virtual bool Seek(wchar_t *name, float seconds,
+    virtual bool StopNode(const wchar_t *name);              // slot 13, 0x00813A00
+    virtual bool SetSpeed(const wchar_t *name, float speed); // slot 14, 0x00813A80
+    virtual bool Seek(const wchar_t *name, float seconds,
                       bool fireEvents);      // slot 15, 0x00813B00
-    virtual float GetTime(wchar_t *name);       // slot 16, 0x00813C10
-    virtual float GetClipLength(wchar_t *node); // slot 17, 0x00813E60
-    virtual bool IsAdditive(wchar_t *node,
+    virtual float GetTime(const wchar_t *name);       // slot 16, 0x00813C10
+    virtual float GetClipLength(const wchar_t *node); // slot 17, 0x00813E60
+    virtual bool IsAdditive(const wchar_t *node,
                             unsigned char *out); // slot 18, 0x00813EE0
-    virtual bool IsOverride(wchar_t *node,
+    virtual bool IsOverride(const wchar_t *node,
                             unsigned char *out);              // slot 19, 0x00813F70
-    virtual bool IsLooping(wchar_t *name, bool *looping);        // slot 20, 0x00813CA0
+    virtual bool IsLooping(const wchar_t *name, bool *looping);        // slot 20, 0x00813CA0
     virtual bool HasNode(const wchar_t *nameKey);                // slot 21, 0x00813650
     virtual int CountClips();                                 // slot 22, 0x00814000
     virtual bool GetClipNames(ECBase::ECDynArray<unsigned int> *out);                     // slot 23, 0x00813D10
