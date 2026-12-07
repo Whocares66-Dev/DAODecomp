@@ -427,10 +427,10 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetKillerDeathAnimation();                                // 0x006BF8A0
     int GetLevel();                                               // 0x00630460
     LookAt *GetLookAt();                                          // 0x0069E9D0
-    void *GetMainHandAttackRecord();                              // 0x006A0160
+    AttackRecord *GetMainHandAttackRecord();                              // 0x006A0160
     int GetMinimapFlags();                                        // 0x006A4270
     bool GetMoveToLocationTarget(Math::Vector4f *targetOut);      // 0x006AD9A0 (writes the whole 16-byte vector)
-    void *GetOffHandAttackRecord();                               // 0x006A0170
+    AttackRecord *GetOffHandAttackRecord();                               // 0x006A0170
     CCParty *GetParty();                                          // 0x006A2CC0
     int GetRacialType();                                          // 0x006A7D90
     CCCreatureStats *GetStats();                                  // 0x0069FE20
@@ -523,7 +523,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool PlaceInPartyFormation(CCCreature *controlled, float *arg); // 0x006AA440
     void PlaceObstacle();                                           // 0x006A3BC0
     int PlayAttackAnimationRow(int row);                            // 0x006A41A0
-    bool PlayMissEvadeReaction(void *event, void *handRecord);      // 0x006AAE20
+    bool PlayMissEvadeReaction(void *event, AttackRecord *handRecord);      // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
                                    void **out);                 // 0x006AA940
     void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740

@@ -9527,23 +9527,23 @@ int ScriptCommand::SETATTACKRESULT(int, int)
         CDataArrays *array = 0;
         if (cmd != 0 && (array = cmd->data, (obj = array->GetObject(0)) != -1))
         {
-            int *rec = (int *)creature->GetMainHandAttackRecord();
-            rec[1] = obj;
-            rec[0] = resultMain;
+            AttackRecord *rec = creature->GetMainHandAttackRecord();
+            rec->targetId = obj;
+            rec->result = resultMain;
             if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
             {
                 int id = effectMain->id;
-                rec[2] = id;
+                rec->effectId = id;
                 CGameEffect *e = new CGameEffect(*effectMain);
                 creature->combatData->StoreImpactEffect(e);
             }
-            rec = (int *)creature->GetOffHandAttackRecord();
-            rec[1] = obj;
-            rec[0] = resultOff;
+            rec = creature->GetOffHandAttackRecord();
+            rec->targetId = obj;
+            rec->result = resultOff;
             if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
             {
                 int id = effectOff->id;
-                rec[2] = id;
+                rec->effectId = id;
                 CGameEffect *e = new CGameEffect(*effectOff);
                 creature->combatData->StoreImpactEffect(e);
             }

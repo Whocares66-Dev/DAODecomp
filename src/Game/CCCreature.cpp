@@ -2098,14 +2098,14 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
 
 // From src/Game/0x006A0160_CCCreature_GetMainHandAttackRecord.cpp
 // FUNCTION: 0x006A0160
-void *CCCreature::GetMainHandAttackRecord()
+AttackRecord *CCCreature::GetMainHandAttackRecord()
 {
     return attackRecords.Get(0);
 }
 
 // From src/Game/0x006A0170_CCCreature_GetOffHandAttackRecord.cpp
 // FUNCTION: 0x006A0170
-void *CCCreature::GetOffHandAttackRecord()
+AttackRecord *CCCreature::GetOffHandAttackRecord()
 {
     return attackRecords.Get(1);
 }
@@ -2199,7 +2199,7 @@ bool CCCreature::BuildAttackImpactSoundKey(void *event, void *key)
     unsigned int uVar5 = 0;
     unsigned int uVar4 = 0;
     unsigned int local = 0;
-    void *record;
+    AttackRecord *record;
     if (SwingIsMainHand(event))
     {
         record = GetMainHandAttackRecord();
@@ -4280,15 +4280,15 @@ bool CCCreature::GetSwingResults(int *result, int *wieldMask)
 {
     unsigned mainType = 0;
     unsigned offType = 0;
-    void *mainRec = GetMainHandAttackRecord();
+    AttackRecord *mainRec = GetMainHandAttackRecord();
     if (mainRec != 0)
     {
-        mainType = *(int *)mainRec;
+        mainType = mainRec->result;
     }
-    void *offRec = GetOffHandAttackRecord();
+    AttackRecord *offRec = GetOffHandAttackRecord();
     if (offRec != 0)
     {
-        offType = *(int *)offRec;
+        offType = offRec->result;
     }
     if (mainType != 0 || offType != 0)
     {
@@ -5150,7 +5150,7 @@ void CCCreature::OnAnimEventAttackImpact(void *event)
         if (s.Find(L"Left", 0) != -1)
             useMain = false;
     }
-    void *impact;
+    AttackRecord *impact;
     if (useMain)
         impact = GetMainHandAttackRecord();
     else
@@ -7078,7 +7078,7 @@ void CCCreature::SetCursorTargeted(bool targeted)
 
 // From src/Game/0x006AAE20_CCCreature_PlayMissEvadeReaction.cpp
 // FUNCTION: 0x006AAE20
-bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
+bool CCCreature::PlayMissEvadeReaction(void *event, AttackRecord *handRecord)
 {
     CCCreature *self = this;
     if (event == 0 || handRecord == 0 || *(int *)handRecord == 0)
@@ -7102,8 +7102,8 @@ bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
                 unsigned int target = data->attackTargetId;
                 if (target == CGameObject_data.Get() && !c->HasRangedWeapon())
                 {
-                    int mainType = *(int *)c->GetMainHandAttackRecord();
-                    int offType = *(int *)c->GetOffHandAttackRecord();
+                    int mainType = c->GetMainHandAttackRecord()->result;
+                    int offType = c->GetOffHandAttackRecord()->result;
                     bool a = (mainType == 3 || mainType == 0);
                     bool b = (offType == 3 || offType == 0);
                     if (a && b)
@@ -7146,7 +7146,7 @@ void CCCreature::OnAttackImpactReactionEvent(void *event)
         if (name.Find(L"Left", 0) != -1)
             useMain = false;
     }
-    void *handRecord;
+    AttackRecord *handRecord;
     if (useMain)
         handRecord = GetMainHandAttackRecord();
     else
@@ -11014,11 +11014,11 @@ LAB_709f:
         if (flags.type == 1)
         {
             ar = proj->records.Get(0);
-            mh = static_cast<AttackRecord *>(GetMainHandAttackRecord());
+            mh = GetMainHandAttackRecord();
             ar->result = mh->result;
             ar->targetId = mh->targetId;
             ar->effectId = mh->effectId;
-            mh2 = static_cast<AttackRecord *>(GetMainHandAttackRecord());
+            mh2 = GetMainHandAttackRecord();
             mh2->targetId = -1;
             mh2->effectId = -1;
             mh2->result = 0;

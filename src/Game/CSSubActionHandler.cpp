@@ -2698,7 +2698,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     }
     else
     {
-        *(int *)creature->GetMainHandAttackRecord() = mode;
+        creature->GetMainHandAttackRecord()->result = mode;
     }
     if (ready)
     {

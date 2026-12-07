@@ -2050,11 +2050,11 @@ int CSCommandHandler::EndShared(Command *command, CCObject *object)
         SetAimLoopDuration(creature->combatData, 0);
         creature->ResumeLookAt();
         creature->ResetTwitchCountdown(0);
-        AttackRecord *record = (AttackRecord *)creature->GetMainHandAttackRecord();
+        AttackRecord *record = creature->GetMainHandAttackRecord();
         record->result = 0;
         record->targetId = -1;
         record->effectId = -1;
-        record = (AttackRecord *)creature->GetOffHandAttackRecord();
+        record = creature->GetOffHandAttackRecord();
         record->result = 0;
         record->targetId = -1;
         record->effectId = -1;
