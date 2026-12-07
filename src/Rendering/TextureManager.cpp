@@ -809,7 +809,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 
 // FUNCTION: 0x00846460
 SSP TexManager::TextureManager::CreateTexture(const ECBase::ECString &name, int width, int height, int mipLevels,
-                                              IDirect3DTexture9 * usage, int format)
+                                              int usage, int format)
 {
     Multithreading::ScopedLock lock(&mutexB0, true);
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();

@@ -1,4 +1,5 @@
 #pragma once
+namespace ECBase { class ECString; }
 #include <xmmintrin.h>
 #include <math.h>
 #include "Graphics/IWindInstanceContainer.h"
@@ -35,7 +36,6 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     struct Vector3;
 #define DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
 #include "CSpeedTreeWind/ClothParameters.h"
-namespace ECBase { class ECString; }
 #undef DAO_CSPEEDTREEWIND_CLOTH_PARAMETERS_SCOPE
     CSpeedTreeWind(int);
     virtual ~CSpeedTreeWind();
