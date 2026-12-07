@@ -69,6 +69,11 @@ int ProjectileLoadTask::Execute(float dt)
     return 3;
 }
 
+inline ProjectileInitTask::ProjectileInitTask(CProjectile *projectile, CCArea *area)
+    : Multithreading::Task(1), projectile(projectile), area(area)
+{
+}
+
 // From src/Game/0x006797D0_CProjectileManager_PickTargetHook.cpp
 // FUNCTION: 0x006797D0
 unsigned int CProjectileManager::PickTargetHook(int result)

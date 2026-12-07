@@ -286,6 +286,14 @@ void *ECBase::ECDynArray<
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
 
+// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
+// FUNCTION: 0x0064DC30
+inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
+{
+    this->value = value;
+}
+
+
 unsigned int DisplayFloatyMessage::GetType::s_guard;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
@@ -2007,13 +2015,6 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 {
     this->container = container;
     this->canAddItems = canAddItems;
-}
-
-// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
-// FUNCTION: 0x0064DC30
-inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
-{
-    this->value = value;
 }
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp

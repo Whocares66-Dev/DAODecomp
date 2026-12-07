@@ -4,9 +4,6 @@
 class PartyBackpackChangedMessage : public Messages::Message
 {
   public:
-    PartyBackpackChangedMessage()
-    {
-    }
     virtual void Read(void *stream)
     {
     }
