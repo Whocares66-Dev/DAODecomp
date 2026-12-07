@@ -75,7 +75,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
-    void *GetNearestPointInList(void *out, void *position);      // 0x0074F650
+    void *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position);      // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60
     virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
     virtual void AddToScene(void *scene);                        // slot 65, 0x0074F7A0
@@ -111,7 +111,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                              ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
-    virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
+    virtual void SetLocString_0x590(unsigned char *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
     virtual CCItem *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
@@ -165,9 +165,9 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
                                       unsigned int param_4,
-                                      int param_5); // 0x0074EFE0
+                                      ECBase::ECString * param_5); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
-                                 void *position);               // 0x0074F900
+                                 Math::Vector4f *position);               // 0x0074F900
     void ForScript_SetPlaceableState(int param_1, int param_2); // 0x0074F9D0
     void SnapToCurrentState();                                  // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);       // 0x0074FBD0

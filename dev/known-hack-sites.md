@@ -167,3 +167,13 @@ A site is listed when removing it changes at least one function. Sites whose rem
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<void *>::push_back(void *const &);` |
 | src/Save/SaveLoadLookAt.cpp | volatile | `static_cast<volatile float &>(eyeRotation.w) = 1.0; and ((volatile float &)eyeRotation.w) = one;  (kept as a pair)` |
+
+## Stand-ins in src/Game/CCPlaceable.cpp (attempted replacements, all negative)
+
+All measured with daocheck on CCPlaceable.cpp; every variant was reverted.
+
+| Stand-in | Real code wanted | Variants tried and result |
+| --- | --- | --- |
+| `SaveTemplate : Gff4::Template` (adapter around AddField) in BuildSaveTemplate 0x00751c30 | plain `Gff4::Template` with `local.AddField(id, Gff4::FieldType(n))` | The exe calls Template::AddField out of line (0x004860F0, `ret 8`), building the by-value FieldType in place (`push ecx; mov eax,esp; mov [eax],n`) with NO `mov [esp+0x3c],esp`. Variants: AddField moved out of line (defined in OnlineFeatures.cpp under the 0x004860F0 annotation) with the head's FieldType (user copy ctor): 670 bytes vs 614, extra esp store before every call. Same with a `throw()` copy ctor, and with a ctor body assignment: 670. FieldType without a copy ctor (trivial copy): esp store gone, but the temp is no longer built in place (`mov eax,5; push eax`), score 286 / 282 bytes differ. Missing piece: a by-value 4-byte class built in place, with no destructor and no EH bookkeeping. |
+| `TemplateText` (ECString wrapper built from `const char *`, converts to `const ECString &`) in LoadTemplate | the original's temporary class | A plain ECString temporary: LoadTemplate 343 vs 347 bytes. The exe emits `lea edx,[esp+0x1c]; push edx` before operator=, so the temporary is a class that converts to `const ECString &`. No such real class exists; the only `operator const ECBase::ECString &` in include/ is the `__forceinline` wrapper in MovementAnimController.h:226 (itself a stand-in). |
+| `PositionReference` (holds `const Vector4f &`) for CheckReach/InMeleeReach 0x0074d0a0 | by-value position parameter | `Math::Vector4f` by value: C2719 (aligned type as formal parameter). `const Vector4f &` parameters: InMeleeReach load order changes. `Math::VectorUA4f` by value (copy-constructed from the Vector4f): compiles but InMeleeReach is 298 bytes vs 268 and needs reinterpret_casts back to Vector4f. |
