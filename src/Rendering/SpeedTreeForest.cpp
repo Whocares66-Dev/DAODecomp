@@ -438,7 +438,7 @@ void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, float *src, int count)
             v[3] = 1.0f;
             Math::FloatsToHalfFloats((unsigned short *)dst, v, 4);
             dst = (char *)dst + 8;
-            src = (char *)src + 12;
+            src += 3;
         } while (--count != 0);
     }
 }
@@ -1096,9 +1096,9 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // FUNCTION: 0x0052CE50
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(float *vertices)
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {
-    float *v = vertices;
+    float *v = static_cast<float *>(vertices);
     v[0x1C / 4] = billboardFade;
     v[0x6C / 4] = billboardFade;
     v[0xBC / 4] = billboardFade;
@@ -1739,7 +1739,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD50 = (unsigned int *)((Graphics::MaterialPass *)((Graphics::MaterialTechnique
+                field_0xD50 = ((Graphics::MaterialPass *)((Graphics::MaterialTechnique
                                                                                *)((Graphics::MaterialSemantic *)
                                                                                       leafCardMaterial->GetSemantic())
                                                                               ->GetTechnique())
@@ -1892,7 +1892,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
             {
                 double d = alpha * 255.0;
                 unsigned int v = (unsigned int)d;
-                field_0xD50[1] = v;
+                field_0xD50->second = v;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
@@ -2904,7 +2904,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
             if (selectedKind == 2 && field_0xD4C != 0)
             {
                 int v = (int)(unsigned)(alpha * 255.0);
-                field_0xD4C[1] = v;
+                field_0xD4C->second = v;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
@@ -3301,10 +3301,10 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 // From
 // src/Rendering/0x005318E0_GraphicsStructures_SpeedTreeInstance_BuildBillboardData.cpp
 // FUNCTION: 0x005318E0
-void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(Math::VectorUA4f *out, unsigned short id)
+void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
 {
     billboardId = id;
-    model->FillBillboardInstance(this, out);
+    model->FillBillboardInstance(this, static_cast<Math::VectorUA4f *>(out));
 }
 
 // FUNCTION: 0x00531AC0
@@ -4282,7 +4282,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         {
             break;
         }
-        const char *source;
+        const void *source;
         unsigned int size;
         switch (ElementAt(*geom, e).usage)
         {
@@ -4338,7 +4338,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         }
         if (source != 0)
         {
-            CopyAttribute(dest, *geom, source, size, e);
+            CopyAttribute(dest, *geom, static_cast<const char *>(source), size, e);
         }
     }
     for (unsigned int i = 0; i < packed.InlineSize(); ++i)
@@ -5086,9 +5086,8 @@ Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(float *position)
 {
     void *mem = ::operator new(0x30);
     WindProxy *proxy = mem ? ::new (mem, inPlace) WindProxy(this, position) : 0;
-    position = proxy;
     proxy->UpdateWind();
-    windProxies.push_back((WindProxy *&)position);
+    windProxies.push_back(proxy);
     return proxy;
 }
 

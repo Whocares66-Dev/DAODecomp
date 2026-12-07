@@ -224,7 +224,7 @@ bool Renderer::SubmissionGroup::Classify(void *node)
     for (; stageBegin != stageEnd; ++stageBegin)
     {
         SubmissionStage *stage = reinterpret_cast<SubmissionStage *>(*stageBegin);
-        if (stage->AcceptsNode(item))
+        if (stage->AcceptsNode(static_cast<Graphics::IRenderableNode *>(node)))
         {
             item->classes.push_back(stage);
             if (!reinterpret_cast<SubmissionClass *>(stage)->KeepsCopy())

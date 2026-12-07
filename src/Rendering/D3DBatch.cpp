@@ -311,7 +311,7 @@ int Graphics::Batch::GetResourceContext()
     return 0;
 }
 
-void Graphics::Batch::SetIndexStream(Graphics::IndexRenderStream *)
+void Graphics::Batch::SetIndexStream(Graphics::RenderStream *)
 {
 }
 

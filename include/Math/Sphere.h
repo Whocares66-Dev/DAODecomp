@@ -12,7 +12,7 @@ __declspec(align(16)) class Sphere
     {
     }
     Sphere();
-    void SetCenterRadius(const float *centerRadius);
+    void SetCenterRadius(const void *centerRadius);
     void Set(const __m128 *c, const float *r);
     Sphere &operator=(const Sphere &other);
     Sphere(const void *center, const float *radius);

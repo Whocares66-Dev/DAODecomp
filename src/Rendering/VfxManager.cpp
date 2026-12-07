@@ -83,7 +83,7 @@ LoadVFXTask::~LoadVFXTask()
 }
 
 // FUNCTION: 0x0079D410
-bool VfxManager::AddEffectToScene(CCObject *effect, Graphics::IBaseObject *ownerInterface)
+bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInterface)
 {
     void *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
@@ -119,7 +119,7 @@ bool VfxManager::AddEffectToScene(CCObject *effect, Graphics::IBaseObject *owner
     }
     if (scene != 0)
     {
-        effect->AddToScene(scene);
+        static_cast<CCObject *>(effect)->AddToScene(scene);
         return true;
     }
     return false;
@@ -186,7 +186,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
 }
 
 // FUNCTION: 0x0079D690
-bool VfxManager::AttachToOwnerModel(CCObject *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
+bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, Graphics::IBaseObject *ownerModel)
 {
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
@@ -198,7 +198,7 @@ bool VfxManager::AttachToOwnerModel(CCObject *effect, unsigned int ownerId, Grap
         }
         if (model != 0)
         {
-            CCObject *effectObject = effect;
+            CCObject *effectObject = static_cast<CCObject *>(effect);
             __assume(effectObject != 0);
             AnimBase *animation = static_cast<SEffectsHolder *>(effectObject)->GetAnimation();
             Graphics::IBaseObject *effectModel = animation->modelLods->currentModel;
@@ -650,8 +650,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
     {
         unsigned id = effect.CGameObject_data.Get();
         VfxManager *receiver = manager;
-        crustTarget = static_cast<int>(id);
-        receiver->pendingLoads.push_back(reinterpret_cast<const unsigned &>(crustTarget));
+        receiver->pendingLoads.push_back(id);
         g_visualEffectCache.AddReference(descriptor->f0);
         LoadVFXTask *waiter = new LoadVFXTask(reinterpret_cast<unsigned>(allocated),
                                               reinterpret_cast<const VFXParams *>(descriptor), scale);
@@ -702,7 +701,7 @@ void VfxManager::DispatchAnimationEvents()
             if (effect->active == 1)
             {
                 Animation::AnimationManager *manager = Animation::AnimationManager::Get();
-                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<void *>(1));
+                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<AnimationEvent *>(1));
                 unsigned int count = events.InlineSize();
                 unsigned int j = 0;
                 if (count > 0)
@@ -782,7 +781,7 @@ int FinalizeVFXTask::Execute(float unused)
     void *local = (void *)this->holder->attr.Get();
     VfxManager::Get()->pendingLoads.RemoveValue((unsigned int)local);
     static_cast<TwoDimArrayCache *>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
-    VfxManager::Get()->FinishPlacement((void **)&this->holder, this->ownerId, this->loaded, (void *)0);
+    VfxManager::Get()->FinishPlacement((void **)&this->holder, this->ownerId, this->loaded, 0);
     delete this;
     return 3;
 }

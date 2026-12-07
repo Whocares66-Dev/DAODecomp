@@ -711,11 +711,11 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
         delete oldSphere;
         boundSphere = 0;
     }
-    Math::Sphere *mem = ::operator new(0x30);
+    void *mem = ::operator new(0x30);
     Math::Sphere *ns;
     if (mem != 0)
     {
-        ns = mem;
+        ns = (Math::Sphere *)mem;
         float radius = sph->radius;
         ns->Math::Sphere::Sphere(&v, &radius);
     }

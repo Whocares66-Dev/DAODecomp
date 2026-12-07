@@ -32,7 +32,7 @@ class SpriteParticle
     void Update(void *updateContext, void *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(void *params, void *unused,
                              float dt) __restrict;                                                 // 0x0057C340
-    void InitOrientation(float *updateContext, void *params, float base, float range, Quaternion *frame); // 0x0057C520
+    void InitOrientation(void *updateContext, void *params, float base, float range, Quaternion *frame); // 0x0057C520
     void UpdateOrientation(void *updateContext, void *params,
                            float dt); // 0x0057C7B0
 

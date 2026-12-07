@@ -411,13 +411,13 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // From
 // src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
-Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(char *resource, void *filter, wchar_t *param)
+Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void *resource, void *filter, wchar_t *param)
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        this->srcBase = resource;
+        this->srcBase = (char *)resource;
         ::Renderer::FrameBufferFilter *f = (::Renderer::FrameBufferFilter *)filter;
         this->dest = f->GetVector4Parameter(&name);
         if (this->dest == 0)

@@ -508,7 +508,7 @@ void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
 {
-    Renderer::LightManagerDefault *manager = scene->GetManager(1);
+    Renderer::LightManagerDefault *manager = static_cast<Renderer::LightManagerDefault *>(scene->GetManager(1));
     if (manager != 0)
         manager->ApplyQuality();
 }

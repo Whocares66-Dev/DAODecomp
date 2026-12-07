@@ -78,7 +78,7 @@ struct Vector3
     static float Magnitude(const Vector3 &v); // 0x00451990
     static Vector3 *Cross(Vector3 *out, const Vector3 *a,
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
-    void *FromHomogeneous(float *v);                          // 0x004CB4D0
+    void *FromHomogeneous(void *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
     static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
     static float *Scale3(float *out, const float *v, float s); // 0x008D8B00

@@ -266,7 +266,7 @@ float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name
 }
 
 // FUNCTION: 0x004FF2C0
-Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
+void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
@@ -783,7 +783,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             if (param->IsDefault())
                 matrix = static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer();
             else
-                matrix = static_cast<const float *>(Math::Matrix4x4f::GetIdentity());
+                matrix = Math::Matrix4x4f::GetIdentity()->m;
             SetMatrixParameter(name, matrix);
         }
     }

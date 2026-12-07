@@ -40,7 +40,7 @@ void *__cdecl CopyFloatVector4At(void *out, char *data, int offset);
 float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
 void *__cdecl ReadFloatVector4At(void *out, char *data, int offset);
 void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset);
-void *__cdecl ReadVector4At(unsigned int *out, unsigned char *base, int offset);
+void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
 
 class StructReader
 {
@@ -127,8 +127,8 @@ class StructReader
     Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId, const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
-    void *ReadVector4(unsigned int *out, Field *field, void *defaultValue);
-    __declspec(noalias) void *ReadVector4ById(unsigned int *out, unsigned int id, void *defaultValue); // 0x0058D060
+    void *ReadVector4(void *out, Field *field, void *defaultValue);
+    __declspec(noalias) void *ReadVector4ById(void *out, unsigned int id, void *defaultValue); // 0x0058D060
     LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);

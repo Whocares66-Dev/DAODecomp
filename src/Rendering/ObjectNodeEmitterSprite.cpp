@@ -1432,7 +1432,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 // FUNCTION: 0x005525B0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle(
-    float *position, float *direction, float *updateContext, bool directionGiven)
+    float *position, float *direction, void *updateContext, bool directionGiven)
 {
     if (GetParticleCount() < 0x100)
     {
@@ -1626,7 +1626,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(float *position,
                                                                                                     float *direction,
-                                                                                                    float *updateContext,
+                                                                                                    void *updateContext,
                                                                                                     bool directionGiven)
 {
     unsigned n = GetParticleCount();

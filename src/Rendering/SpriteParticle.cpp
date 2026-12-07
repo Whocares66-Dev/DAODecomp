@@ -362,10 +362,10 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
 #pragma inline_depth(0)
 
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(float *a0, void *parameters, float base, float range,
+void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *parameters, float base, float range,
                                                          Quaternion *frame)
 {
-    float *a = a0;
+    float *a = static_cast<float *>(a0);
     EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     struct Locals
     {
