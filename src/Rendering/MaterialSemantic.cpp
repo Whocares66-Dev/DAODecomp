@@ -31,11 +31,6 @@
 
 namespace Graphics
 {
-static wchar_t s_buffer[512];
-}
-
-namespace Graphics
-{
 unsigned long long ParseMaterialCategories(const wchar_t *text);
 
 }
@@ -315,6 +310,7 @@ void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int
 // FUNCTION: 0x004F6B40
 unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list)
 {
+    static wchar_t s_buffer[512];
     union {
         unsigned long long q;
         struct
