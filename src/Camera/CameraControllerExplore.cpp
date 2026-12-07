@@ -1041,14 +1041,14 @@ static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCO
            controller->PanClearsLevel(&offset);
 }
 
-template <class T> static __forceinline const Math::Vector3 *AsPlanePoint(const T *p)
+template <class T> static __forceinline const Vector3 *AsPlanePoint(const T *p)
 {
-    return reinterpret_cast<const Math::Vector3 *>(p);
+    return reinterpret_cast<const Vector3 *>(p);
 }
 
-static __forceinline Math::Vector3 *AsPlanePointMut(Math::Vector4f *p)
+static __forceinline Vector3 *AsPlanePointMut(Math::Vector4f *p)
 {
-    return reinterpret_cast<Math::Vector3 *>(p);
+    return reinterpret_cast<Vector3 *>(p);
 }
 
 // FUNCTION: 0x007703F0

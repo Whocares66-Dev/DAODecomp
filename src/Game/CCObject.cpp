@@ -1350,10 +1350,9 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     Vector3f second;
     second = last - corner;
     first = next - corner;
-    plane.SetFromPointNormal(reinterpret_cast<const Math::Vector3 *>(&corner),
-                             reinterpret_cast<const Math::Vector3 *>(Vector3::Cross(
-                                 reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
-                                 reinterpret_cast<const Vector3 *>(&second))));
+    plane.SetFromPointNormal(reinterpret_cast<const Vector3 *>(&corner),
+                             Vector3::Cross(reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
+                                            reinterpret_cast<const Vector3 *>(&second)));
 }
 
 } // namespace
@@ -1399,7 +1398,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
 
     float nearestDistance = FLT_MAX;
     Vector3f nearestPoint;
-    const Math::Vector3 *rayStart = reinterpret_cast<const Math::Vector3 *>(&center);
+    const Vector3 *rayStart = reinterpret_cast<const Vector3 *>(&center);
     for (int i = 0; i < 4; ++i)
     {
         Vector3f intersection;
@@ -1407,8 +1406,8 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
         Math::Plane &plane = planes[i];
         if (plane.IntersectSegment(
                 rayStart,
-                static_cast<const Math::Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
-                reinterpret_cast<Math::Vector3 *>(&intersection), true))
+                static_cast<const Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
+                reinterpret_cast<Vector3 *>(&intersection), true))
         {
             float distance =
                 Math::Vector4f::DistanceSquared(&center, reinterpret_cast<const Math::Vector4f *>(&intersection));
