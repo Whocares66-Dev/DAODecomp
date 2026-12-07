@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/MemoryFootprintTally.h"
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
@@ -101,13 +102,6 @@ class VSlots
     virtual void vf68();
     virtual void vf6C();
     virtual void vf70(void *visitor);
-};
-
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
 };
 
 } // namespace GraphicsStructures
@@ -583,9 +577,9 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(void *arg)
 }
 
 // FUNCTION: 0x0055E4E0
-void GraphicsStructures::ObjectNode::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Visitor *v = (Visitor *)visitor;
+    Graphics::MemoryFootprintTally *v = visitor;
     unsigned saved = v->flags;
     if (baked != 0)
     {

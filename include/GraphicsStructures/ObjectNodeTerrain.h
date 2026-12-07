@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::ObjectNodeTerrain: the terrain's render node, an
 // ObjectNode (0x180 bytes) with the IObjectNodeTerrain interface at +0x180
 // (Graphics::IRenderableNode, 0x2C). Size 0x470: the node blueprint's
@@ -47,7 +51,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual bool slot1E();                                            // secondary table thunk 0x005B2450
     ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2720
     virtual ~ObjectNodeTerrain();                                     // slot 0, 0x005B2700 (body 0x005B2300)
-    virtual void CollectResourceFootprint(void *visitor);             // 0x005B2210
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);             // 0x005B2210
     virtual void GetMemoryFootprint(int *size, int *shared);          // 0x005B1F50
     // Overrides in the interface table at +0x180 ("this" there is the interface).
     virtual void Render(void *context);                           // 0x005B2010

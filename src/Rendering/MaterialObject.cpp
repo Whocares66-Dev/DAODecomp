@@ -195,7 +195,7 @@ void Graphics::MaterialObject::SetSemantic(void *sem)
 // FUNCTION: 0x004FEA00 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
 
 // FUNCTION: 0x004FEFD0
-void Graphics::MaterialObject::CollectResourceFootprint(void *collector)
+void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
     Multithreading::SynchSafePointer<int> *material = &handle;
     if (material->target)

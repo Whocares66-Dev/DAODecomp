@@ -488,9 +488,9 @@ void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStruct
 // From
 // src/Rendering/0x0055A900_GraphicsStructures_ObjectNodeMesh_CollectResourceFootprint.cpp
 // FUNCTION: 0x0055A900
-void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = (Graphics::MemoryFootprintTally *)visitor;
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned saved = tally->flags;
     if (baked != 0)
     {

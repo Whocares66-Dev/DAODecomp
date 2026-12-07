@@ -76,7 +76,7 @@ void ObjectNodeMeshBlueprint::AttachToObject(void *owner, void *node)
 }
 
 // FUNCTION: 0x0057CC70
-void ObjectNodeMeshBlueprint::CollectResourceFootprint(void *collector)
+void ObjectNodeMeshBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
     ObjectNodeBlueprint::CollectResourceFootprint(collector);
     CollectTextureFootprint(diffuseMap, collector);
@@ -84,7 +84,7 @@ void ObjectNodeMeshBlueprint::CollectResourceFootprint(void *collector)
     CollectTextureFootprint(specularMask, collector);
     CollectTextureFootprint(tintMask, collector);
     CollectTextureFootprint(heraldryMap, collector);
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(collector);
+    Graphics::MemoryFootprintTally *tally = collector;
     if (indexBuffer != 0)
     {
         static_cast<Graphics::IndexRenderStream *>(indexBuffer)->CollectResourceFootprint(tally);

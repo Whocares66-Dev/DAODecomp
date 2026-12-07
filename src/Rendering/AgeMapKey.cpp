@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/MemoryFootprintTally.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -175,17 +176,16 @@ typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 
 // Preserve the executable's out-of-line library calls.
 // FUNCTION: 0x0053EB80
-void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(void *context)
+void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::MemoryFootprintTally *context)
 {
-    int *ctx = static_cast<int *>(context);
-    int saved = ctx[9];
-    ctx[9] = 4;
+    unsigned int saved = context->flags;
+    context->flags = 4;
     ObjectNode::CollectResourceFootprint(context);
     if (emitterBlueprint)
     {
         emitterBlueprint->CollectResourceFootprint(context);
     }
-    ctx[9] = saved;
+    context->flags = saved;
 }
 
 // FUNCTION: 0x0053EBC0

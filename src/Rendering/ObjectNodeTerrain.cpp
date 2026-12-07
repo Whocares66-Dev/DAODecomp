@@ -195,9 +195,9 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
 }
 
 // FUNCTION: 0x005B2210
-void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned int saved = tally->flags;
     if (baked != 0)
         tally->flags = saved | 1;

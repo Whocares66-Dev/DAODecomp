@@ -36,7 +36,7 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()
 }
 
 // FUNCTION: 0x0055F710
-void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint(void *collector)
+void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
     ObjectNodeBlueprint::CollectResourceFootprint(collector);
     if (envMapHandle.target != 0)

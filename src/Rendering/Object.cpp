@@ -1374,7 +1374,7 @@ void GraphicsStructures::Object::SetClothSimulationEnabled(bool enabled)
 // From
 // src/Rendering/0x00543E30_GraphicsStructures_Object_CollectResourceFootprint.cpp
 // FUNCTION: 0x00543E30
-void GraphicsStructures::Object::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::Object::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
     if (rootNode)
     {

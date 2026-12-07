@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::Object, from the exe.
 // - Size 0x310 (0x00568678 push 0x310 before operator new and the constructor
 // 0x0054F990).
@@ -289,7 +293,7 @@ class Object : public Graphics::IAnimatable,
     virtual void PresimulateEmitters();                                                 // slot 85, 0x00548320
     virtual void ReloadEmitterParameters();                                             // slot 86, 0x005483B0
     virtual void SetVfxMeshColorOnNodes(void *color);                                   // slot 88, 0x005465F0
-    virtual void CollectResourceFootprint(void *visitor);                               // slot 89, 0x00543E30
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);                               // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount();                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts();                                          // slot 91, 0x00546210
     virtual int SumNodeBatchVertexCounts();                                             // slot 92, 0x00546280
