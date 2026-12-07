@@ -8,9 +8,9 @@
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
-#include "GUI/GUIPaperdoll.h"
 
 extern CRules *g_rules;
+bool IsLogSuppressed();
 
 static inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {

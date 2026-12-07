@@ -9,6 +9,7 @@
 #include "GraphicsStructures/ObjectParams.h"
 #include "Math/VectorUA4f.h"
 #include "Gff4/ListReader.h"
+namespace Graphics { class IBaseObject; }
 namespace Gff4
 {
 class StructReader;
@@ -49,7 +50,7 @@ class __declspec(align(16)) ModelPlacement
   public:
     typedef MeshLightmapRecord LightmapAtlas;
 
-    static void *CreateObject(void *);                      // 0x005CC5D0
+    static Graphics::IBaseObject *CreateObject(void *);                      // 0x005CC5D0
     ~ModelPlacement();                                      // 0x005CD610
     ModelPlacement();                                       // 0x005CE8A0
     ModelPlacement &operator=(const ModelPlacement &other); // 0x005CEDD0

@@ -30,7 +30,11 @@ extern const unsigned char DAT_00AF0460;
 
 namespace ECMemory
 {
+void __cdecl PushPoolId(unsigned int id);
 
+void __cdecl PopPoolId(unsigned int id) throw();
+
+unsigned int __cdecl GetCurrentPoolId();
 
 inline PoolScope::~PoolScope()
 {
@@ -349,7 +353,7 @@ void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, i
 
 // From src/Resources/0x004EA350_ECResMan_ReadRequestTask_CreateForPath.cpp
 // FUNCTION: 0x004EA350
-void *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b, Multithreading::Task * c)
+Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b, Multithreading::Task * c)
 {
     ReadRequestTask *task = s_taskPool.NewReadRequestTask();
     if (task != 0)

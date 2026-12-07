@@ -46,7 +46,7 @@ void SwapMatrix4x4fArray(void *data, int count)
 } // namespace Gff4
 
 // FUNCTION: 0x004D33C0
-void *Math::Matrix4x4f::GetZero(void)
+Math::Matrix4x4f *Math::Matrix4x4f::GetZero(void)
 {
     __declspec(align(16)) static float s_zero[16];
     static int s_guard;
@@ -55,7 +55,7 @@ void *Math::Matrix4x4f::GetZero(void)
         s_guard = s_guard | 1;
         *(Matrix4x4f *)s_zero = g_zeroMatrix4x4;
     }
-    return &s_zero;
+    return reinterpret_cast<Matrix4x4f *>(&s_zero);
 }
 
 // FUNCTION: 0x004D33F0
@@ -207,7 +207,7 @@ float *Math::Matrix4x4f::InverseRigid(float *out)
 }
 
 // FUNCTION: 0x004D38E0
-void *Math::Matrix4x4f::GetIdentity(void)
+Math::Matrix4x4f *Math::Matrix4x4f::GetIdentity(void)
 {
     static Matrix4x4f s_identity;
     static bool s_built;
@@ -277,7 +277,7 @@ float *__cdecl Math::Matrix4x4f::PerspectiveFovRH(float *out, float fovY, float 
 // FUNCTION: 0x004D3AE0
 float *__cdecl Math::Matrix4x4f::FromScale(float *out, float *scale)
 {
-    Matrix4x4f *id = (Matrix4x4f *)GetIdentity();
+    Matrix4x4f *id = GetIdentity();
     *(Matrix4x4f *)out = *id;
     out[0] = scale[0];
     out[5] = scale[1];
@@ -289,7 +289,7 @@ float *__cdecl Math::Matrix4x4f::FromScale(float *out, float *scale)
 float *__cdecl Math::Matrix4x4f::FromTranslation(float *out, float *translation)
 {
     Matrix4x4f *m = (Matrix4x4f *)out;
-    *m = *(const Matrix4x4f *)GetIdentity();
+    *m = *GetIdentity();
     out[3] = translation[0];
     out[7] = translation[1];
     out[11] = translation[2];

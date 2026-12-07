@@ -329,10 +329,10 @@ const ECBase::ECString *SmartData::TokenManager::GetName()
 
 // FUNCTION: 0x005C7450
 template <>
-void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::GetTextInto(void *out)
+ECBase::ECString *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                           SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
 {
-    IntegerToECString((int)Get(), (ECBase::ECString *)out);
+    IntegerToECString((int)Get(), out);
     return out;
 }
 

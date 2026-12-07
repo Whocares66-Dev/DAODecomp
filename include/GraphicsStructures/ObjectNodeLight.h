@@ -5,6 +5,7 @@
 // its destructor. The point, ambient and probe lights derive from it (their own
 // headers).
 #include "GraphicsStructures/ObjectNode.h"
+class IRoomLayout;
 
 class CRoom;
 namespace Math
@@ -39,7 +40,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
                                     int *b) = 0; // IMemoryFootprint slot 1 (_purecall on abstract base)
     virtual int GetKind();
     virtual void *GetExportValue(int id, unsigned char *type); // 0x0053C860
-    virtual void SetRoom(void *room);                          // 0x0053D150
+    virtual void SetRoom(IRoomLayout *room);                          // 0x0053D150
     virtual void Score(const Math::Vector4f *center, float size, int room,
                        int otherRoom) = 0; // slot 33
     virtual void RefreshBrightness();      // slot 34
@@ -61,9 +62,3 @@ class ObjectNodeLight : public ObjectNode, public ILight
 }; // 0x1A0 bytes (16-aligned through ObjectNode)
 typedef char ObjectNodeLight_size_check[sizeof(ObjectNodeLight) == 0x1A0 ? 1 : -1];
 } // namespace GraphicsStructures
-
-// Free functions defined in ObjectNodeLight.cpp, declared here once for all users.
-namespace Math
-{
-float FastSqrtNoRefine(float);
-} // namespace Math

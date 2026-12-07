@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { struct DeviceStatePair; }
 #include <stddef.h>
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -73,7 +74,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
                                                             // (0x0053581F), -1 in the destructor 0x00535850
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
-    void FillBillboardInstance(void *, void *);             // 0x00530A20
+    void FillBillboardInstance(void *, Math::VectorUA4f *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                         // 0x0052CC50
     void SetEnabled(bool enabled);                                  // 0x0052C070
@@ -236,8 +237,8 @@ class SpeedTreeModel : public CSpeedTreeRT
     Graphics::MaterialObjectInstance *leafMeshMaterial;    // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
     Graphics::MaterialObjectInstance *selectedMaterial;    // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
     ECBase::ECDynArray<Graphics::RenderStream *> indexBufferHandles; // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
-    void *field_0xD4C;         // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
-    unsigned int *field_0xD50; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
+    Graphics::DeviceStatePair *field_0xD4C;        // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
+    Graphics::DeviceStatePair *field_0xD50; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
     char pad_0D54[0x4];        // +0xD54: no row in structs.csv covers these bytes
     unsigned char d58;         // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
     char pad_0D59[0x7];        // +0xD59: no row in structs.csv covers these bytes

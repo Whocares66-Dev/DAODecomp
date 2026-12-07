@@ -25,10 +25,12 @@
 
 namespace Multithreading
 {
+void __cdecl Yield();
 }
 
 namespace RimRefCount
 {
+void __cdecl Release(ECBase::ECString *name);
 }
 
 // FUNCTION: 0x00706360

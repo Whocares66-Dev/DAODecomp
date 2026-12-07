@@ -35,11 +35,6 @@
 #include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GeometryQueries.h"
-#include "GraphicsStructures.h"
-#include "Geometry.h"
-#include "Math/Math.h"
 namespace GraphicsStructures
 {
 class ObjectNodeCrust;
@@ -85,6 +80,7 @@ class ObjectNodeCrust;
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
 #include <stdlib.h>
+class IRoomLayout;
 namespace Graphics { class IAnimatableNode; }
 namespace GUI { class HeadPreset; }
 namespace Physics { class PhysicsActor; }
@@ -275,6 +271,8 @@ static __forceinline void Homog(const float *v, float *out)
 
 namespace Geometry
 {
+int __cdecl SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
+                                     const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal);
 
 } // namespace Geometry
 extern ECBase::ECString g_headBaseNodeName;
@@ -285,6 +283,7 @@ extern ECBase::ECString g_neckNodeName;
 
 namespace Math
 {
+float __cdecl FastSqrt(float);
 
 } // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
@@ -307,6 +306,8 @@ __forceinline float Midpoint(float a, float b)
 
 namespace GraphicsStructures
 {
+Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                         bool flagA, bool flagB, float lifetime);
 
 } // namespace GraphicsStructures
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -327,7 +328,9 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 namespace GraphicsStructures
 {
+void SetPrimitiveColor(const void *colour);
 
+void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 
 } // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -341,6 +344,8 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 
 namespace Geometry
 {
+bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
+                       Math::Vector4f *, Math::Vector4f *);
 
 } // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -1176,11 +1181,11 @@ GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
 }
 
 // FUNCTION: 0x00543910
-unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(Math::Vector4f *startPtr, void *endPtr,
+unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(Math::Vector4f *startPtr, Math::Vector4f *endPtr,
                                                                        int *outVertexIndex, void *outHit)
 {
     const Math::Vector4f *start = startPtr;
-    const Math::Vector4f *end = static_cast<const Math::Vector4f *>(endPtr);
+    const Math::Vector4f *end = endPtr;
     *outVertexIndex = -1;
     float length;
     Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(*end, start->v), length);
@@ -1447,7 +1452,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *GraphicsS
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-void GraphicsStructures::Object::slot70(int)
+void GraphicsStructures::Object::slot70(float *)
 {
 }
 
@@ -3314,17 +3319,17 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 }
 
 // attachedObjects' first element as DetachFromPhysicsScene and
-// ReleaseNodePhysicsActor read it: the second default slot when empty
+// ReleaseNodePhysicsActor read it (an ECDynArray<Object *>, whose default is 0x00C318D0)
 static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     if (objects.InlineSize() != 0)
         return objects.CheckedAt(0);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 }
 
 // FUNCTION: 0x00547780
-bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
+bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *physicsScene)
 {
     unsigned i = 0;
     if (physicsObject != 0)
@@ -3342,7 +3347,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
         ObjectNodeEmitter *em = emitters[i];
         if (em->emitterBlueprint->flags130 & 1)
         {
-            em->UnregisterPhysics((Physics::IPhysicsScene *)physicsScene);
+            em->UnregisterPhysics(physicsScene);
         }
     }
     return true;
@@ -3888,9 +3893,9 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
 
 // From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
-void GraphicsStructures::Object::SetRoom(void *newRoom)
+void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
 {
-    void *r = newRoom;
+    IRoomLayout *r = newRoom;
     if (r != room)
     {
         GraphicsStructures::ObjectNode *node = rootNode;
@@ -4844,6 +4849,7 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 namespace GraphicsStructures
 {
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color);
 
 } // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
@@ -4861,7 +4867,7 @@ static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh
 }
 
 // FUNCTION: 0x0054CE30
-ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::GetBoundingShapeObjects()
+ECBase::ECDynArray<Graphics::IBaseObject *> *GraphicsStructures::Object::GetBoundingShapeObjects()
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = GetRenderableNodes();
     Graphics::IRenderableNode *const *data = nodes->GetData();
@@ -4886,14 +4892,12 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::Ge
                     mesh->GetBounds(&sphere, &bounds);
                     ReadPlacement(mesh, this, place, orientation);
                     Graphics::IBaseObject *box = CreateBoxPrimitive(&bounds.min, &bounds.max, false, -1, false, false, 10.0f);
-                    // The array stores the IBaseObject subobject address.
-                    Object *shape = reinterpret_cast<Object *>(box);
                     Math::VectorUA4f color(1, 1, 1, 1);
                     SetColor(box, &color);
                     box->SetPlace(&place);
                     box->SetOrientation(&orientation);
                     static_cast<Object &>(*box).UpdateTransforms(0);
-                    boundingShapeObjects.push_back(shape);
+                    boundingShapeObjects.push_back(box);
                 }
             }
         }
@@ -4908,10 +4912,9 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::Ge
                 if (mesh->GetMeshChunkFlag_0x1D0())
                 {
                     ReadPlacement(mesh, this, place, orientation);
-                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetPlace(&place);
-                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetOrientation(&orientation);
-                    static_cast<Object *>(reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i]))
-                        ->UpdateTransforms(0);
+                    boundingShapeObjects[i]->SetPlace(&place);
+                    boundingShapeObjects[i]->SetOrientation(&orientation);
+                    static_cast<Object *>(boundingShapeObjects[i])->UpdateTransforms(0);
                 }
             }
         }
@@ -5033,6 +5036,7 @@ void GraphicsStructures::Object::BuildClipLists(double)
     }
 }
 
+void ProfileLoadTag(int);
 
 // From
 // src/Rendering/0x0054D730_GraphicsStructures_Object_CreateNodePhysicsActors.cpp
@@ -5528,7 +5532,7 @@ bool GraphicsStructures::Object::ClearMorph()
 
 // From src/Rendering/0x0054EE40_GraphicsStructures_Object_AddMorphTargets.cpp
 // FUNCTION: 0x0054EE40
-bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
+bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *preset)
 {
     typedef ECBase::ECDynArray<ECBase::ECString> ParameterArray;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -5536,7 +5540,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     if (morphRef.target == 0)
     {
         morphRef = new Morph(driver);
-        morphRef.Get()->AddTargets(static_cast<const GUI::HeadPreset *>(preset));
+        morphRef.Get()->AddTargets(preset);
         existing = 0;
     }
     Morph *morph = morphRef.Get();
@@ -5581,7 +5585,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
             for (ObjectNode **i = node->children.Begin(); i != node->children.End(); ++i)
                 queue.push_back(*i);
         }
-        rootNode->UpdateBindPose((void *)Math::Matrix4x4f::GetIdentity());
+        rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
     }
     return true;
 }

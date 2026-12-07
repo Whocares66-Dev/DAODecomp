@@ -30,8 +30,6 @@
 #include "WideStringStream.h"
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "GUIPaperdollScene.h"
-#include "Renderer/SubmissionQueueProgram.h"
 
 template <>
 PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
@@ -78,7 +76,11 @@ __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase:
 
 namespace CharGen
 {
+void __cdecl ReleaseRims();
 
+void __cdecl PreloadRims();
+
+void __cdecl WaitForRims();
 
 } // namespace CharGen
 
@@ -129,6 +131,7 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
+void ReleaseRims();
 
 } // namespace CharGen
 
@@ -139,7 +142,9 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

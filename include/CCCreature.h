@@ -268,7 +268,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                           // on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(
-        std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
+        std::vector<Graphics::IBaseObject *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
                                                                // into it with std::vector<GraphicsStructures::Object
                                                                // *>::push_back 0x0049D170)
     virtual void SetTag(ECBase::ECString *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
@@ -1066,19 +1066,3 @@ typedef char CCCreature_modelOnScreen_at_0xCFC[offsetof(CCCreature, modelOnScree
 typedef char CCCreature_timeSinceFullUpdate_at_0xD00[offsetof(CCCreature, timeSinceFullUpdate) == 0xD00 ? 1 : -1];
 typedef char CCCreature_mapIconPosition_at_0xD10[offsetof(CCCreature, mapIconPosition) == 0xD10 ? 1 : -1];
 typedef char CCCreature_size_0xD20[sizeof(CCCreature) == 0xD20 ? 1 : -1];
-
-// Free functions defined in CCCreature.cpp, declared here once for all users.
-namespace Gff4
-{
-class RootedFile;
-} // namespace Gff4
-
-namespace SaveSchema
-{
-unsigned int MakeCRL1Template(void *);
-} // namespace SaveSchema
-
-namespace SaveSchema
-{
-unsigned int MakeCRE1Template(::Gff4::RootedFile *);
-} // namespace SaveSchema

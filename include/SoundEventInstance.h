@@ -6,6 +6,11 @@
 namespace EclipsePrivate
 {
 class CContent;
+struct ParamInfo;
+}
+namespace FMOD
+{
+class Event;
 }
 class SoundDuck;
 struct Vector3;
@@ -59,9 +64,9 @@ class SoundEventInstance
     bool SetParameter(void *name, float value, bool arg);              // 0x005B66B0
     int GetParameterIndex(void *name);                                 // 0x005B66E0
     bool GetProperty(ECBase::ECString *name, void *out);               // 0x005B6700
-    bool GetParameterInfoByIndex(int index, void *info);               // 0x005B6720
+    bool GetParameterInfoByIndex(int index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
     unsigned char SetParameterByIndex(int index, const void *info);    // 0x005B6740
-    bool GetGroupName(void *out);                                      // 0x005B6760
+    bool GetGroupName(ECBase::ECString *out);                                      // 0x005B6760
     void Set3DVelocity(const Math::Vector4f *velocity);                // 0x005B6780
     void Set3DPosition(const Math::Vector4f *position);                // 0x005B67D0
     void Set3DOrientation(const Math::Vector4f *forward);              // 0x005B67F0
@@ -74,7 +79,7 @@ class SoundEventInstance
     bool ApplyReverbInstance();                                     // 0x005B69D0
     void GetOcclusion(float *a, float *b);                          // 0x005B69F0
     void SetOcclusion(float direct, float reverb);                  // 0x005B6A10
-    void *GetEvent();                                               // 0x005B6A40
+    FMOD::Event *GetEvent();                                               // 0x005B6A40
     bool GetEventProperties(void *out, bool fromEvent);             // 0x005B6A60
     bool SetEventProperties(void *block);                           // 0x005B6AB0
     bool ApplyMaxDistanceScale();                                   // 0x005B6AF0

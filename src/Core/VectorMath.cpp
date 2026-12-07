@@ -18,13 +18,13 @@
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
-void *Vector3::CopyXYZ(const void *src)
+float *Vector3::CopyXYZ(const void *src)
 {
     const float *s = (const float *)src;
     x = s[0];
     y = s[1];
     z = s[2];
-    return this;
+    return &x;
 }
 
 // From src/Core/0x004D45A0_Vector3_FromVector4Homogeneous.cpp

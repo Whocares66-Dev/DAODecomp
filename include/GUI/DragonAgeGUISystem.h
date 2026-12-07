@@ -340,8 +340,3 @@ class DragonAgeGUISystem : public GUISystem
         attr268; // +0x268
 };
 } // namespace GUI
-
-// Free functions defined in DragonAgeGUISystem.cpp, declared here once for all users.
-class CCParty;
-
-int __fastcall ControlledCreatureId(::CCParty *);

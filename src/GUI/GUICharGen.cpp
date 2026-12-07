@@ -5,8 +5,6 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUIPaperdollScene.h"
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
 template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
@@ -32,6 +30,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 namespace Online
 {
+void __cdecl UploadCharacterInfo(bool silent);
 
 }
 
@@ -83,6 +82,7 @@ Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
 namespace GUI
 {
+bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
 
 }
 
@@ -2608,10 +2608,10 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value)
 namespace SmartData
 {
 // FUNCTION: 0x0073AFA0
-void ConvertBoolFromString(void *text, unsigned char *out)
+void ConvertBoolFromString(const ECBase::ECString *text, unsigned char *out)
 {
     std::wstringstream stream;
-    static_cast<const ECBase::ECString *>(text)->WriteTo(stream);
+    text->WriteTo(stream);
     FUN_004D29F0(stream, *out);
 }
 
@@ -2694,7 +2694,7 @@ void GUI::GUICharGen::RegisterMessageHandlers()
 // FUNCTION: 0x0073B200
 template <>
 inline void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>::SetFromText(void *text)
+                                 SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
 {
     unsigned char val = Get();
     SmartData::ConvertBoolFromString(text, &val);
@@ -2703,11 +2703,11 @@ inline void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, Smart
 
 // FUNCTION: 0x0073B240
 template <>
-inline void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::GetTextInto(void *out)
+inline ECBase::ECString *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
 {
     unsigned char val = Get();
-    SmartData::ConvertBoolToString(&val, static_cast<ECBase::ECString *>(out));
+    SmartData::ConvertBoolToString(&val, out);
     return out;
 }
 
@@ -2724,20 +2724,20 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned char,
 // FUNCTION: 0x0073B300
 template <>
 void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::SetFromText(void *text)
+                          SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
 {
     float value = Get();
-    String::ToFloat(*static_cast<const ECBase::ECString *>(text), &value);
+    String::ToFloat(*text, &value);
     Set(value);
 }
 
 // FUNCTION: 0x0073B340
 template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::GetTextInto(void *out)
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
 {
     float v = Get();
-    String::FromFloat(&v, static_cast<ECBase::ECString *>(out));
+    String::FromFloat(&v, out);
     return out;
 }
 

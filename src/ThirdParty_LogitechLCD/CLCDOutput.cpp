@@ -4,7 +4,6 @@
 #include "lgLcdBitmap160x43x1.h"
 #include "lgLcdDeviceDescExW.h"
 #include <string.h>
-#include "LgLcdServerLoader.h"
 
 // The constructor writes the last DWORD at +0xcc. CEzLcd embeds the output
 // at +0x214 and its next member at +0x2e4.
@@ -12,9 +11,29 @@ C_ASSERT(sizeof(CLCDOutput) == 0xd0);
 
 C_ASSERT(sizeof(lgLcdDeviceDescExW) == 0x224);
 
+DWORD WINAPI lgLcdConnectExW(lgLcdConnectContextExW *);
+
+unsigned long __stdcall FUN_00908FF7(int, int, int);
+
+DWORD WINAPI lgLcdEnumerateExW(int connection, int index, lgLcdDeviceDescExW *description);
+
+DWORD WINAPI lgLcdOpen(lgLcdOpenContext *);
+
+DWORD WINAPI lgLcdClose(int);
+
+DWORD WINAPI lgLcdSetAsLCDForegroundApp(int, BOOL);
 
 LONG g_lcdInitRefCount; // the LCD library's initialization count
 
+int FUN_00908F6F();
+
+DWORD WINAPI lgLcdDeInit();
+
+DWORD WINAPI lgLcdDisconnect(int);
+
+DWORD WINAPI lgLcdUpdateBitmap(int device, const lgLcdBitmapHeader *bitmap, DWORD priority);
+
+DWORD WINAPI lgLcdReadSoftButtons(int, DWORD *);
 
 // FUNCTION: 0x00898570
 void CLCDOutput::OnLCDButtonDown(int button)

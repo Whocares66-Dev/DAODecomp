@@ -6,7 +6,6 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-#include "CCCreature.h"
 
 class CCCreature;
 
@@ -179,9 +178,11 @@ extern const bool DAT_00AF1111;
 
 namespace SaveSchema
 {
+unsigned int __cdecl MakeCRL1Template(void *registry);
 
 }
 
+int __fastcall ControlledCreatureId(CCParty *party);
 
 struct FocusMessageScope
 {
@@ -2704,7 +2705,7 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 
 // FUNCTION: 0x006354E0
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(void *text)
+void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(const ECBase::ECString *text)
 {
     ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
     SmartData::ArrayFromText(text, &local);

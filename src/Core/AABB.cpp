@@ -7,7 +7,6 @@
 #include "Math/Vector3.h"
 #include "Gff4/FlatFile.h"
 #include <limits>
-#include "Geometry.h"
 
 namespace Math
 {
@@ -25,6 +24,8 @@ class Vector4f;
 
 namespace Geometry
 {
+bool __cdecl ClipSegmentToAABB(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *mn,
+                               const Math::Vector4f *mx, Math::Vector4f *hit, Math::Vector4f *unk);
 
 }
 

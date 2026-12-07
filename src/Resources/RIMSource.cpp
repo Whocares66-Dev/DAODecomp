@@ -13,8 +13,8 @@
 #include "Compression.h"
 #include "TexManager.h"
 #include <limits>
-#include "GUI/GUIPaperdoll.h"
 
+void ProfileLoadTag(int);
 
 extern const unsigned char DAT_00AF0460;
 
@@ -22,6 +22,7 @@ extern ECBase::ECString g_ddsExtension;
 
 namespace ECMemory
 {
+void __cdecl PopPoolId(unsigned int id) throw();
 
 inline PoolScope::~PoolScope()
 {

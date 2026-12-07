@@ -10,19 +10,19 @@
 #include "ECResMan/RIMSource.h"
 #include "WStringMap.h"
 #include <string.h>
-#include "ECResMan.h"
-#include "Resources.h"
 #undef Yield
 
 namespace Multithreading
 {
 void Yield();
 
+unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 
 namespace ECResMan
 {
+ECBase::ECString GetFileExtension(ECBase::ECString *path);
 
 }
 

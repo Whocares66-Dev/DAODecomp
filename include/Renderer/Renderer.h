@@ -12,6 +12,7 @@
 #include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
 namespace ECFileAccess { class ImageTextInfo; }
+namespace Graphics { class MemoryFootprintTally; }
 namespace Graphics { class ICamera; }
 
 struct HWND__;
@@ -52,7 +53,7 @@ class Renderer
     virtual void RenderMovieFrame();                         // slot 3, 0x00459B90
     virtual void ResetDisplay();                             // slot 4, 0x004594D0
     virtual bool AttachWindow(HWND__ *hwnd, int *width, int *height,
-                              int flag); // slot 5, 0x00459570
+                              bool flag); // slot 5, 0x00459570
     virtual void PresentSurfaceRect(int a, int b, int c, int d,
                                     HWND__ *e);            // slot 6, 0x00459460
     virtual void PresentSurface();                         // slot 7, 0x00459440
@@ -63,7 +64,7 @@ class Renderer
     virtual Multithreading::SynchSafePointer<void> *GetTargetTexture(Multithreading::SynchSafePointer<void> *out);             // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
     virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
-    virtual void CollectResourceFootprint(int arg);        // slot 15, 0x00459860
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *arg);        // slot 15, 0x00459860
     virtual ~Renderer();                                   // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
 
     static void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
@@ -130,30 +131,4 @@ template <class T> class VectorAtOrEmpty : public std::vector<T>
     static T s_default;
 };
 template <class T> T VectorAtOrEmpty<T>::s_default;
-} // namespace Renderer
-
-// Free functions defined in Renderer.cpp, declared here once for all users.
-namespace Graphics
-{
-class GraphicsDriver;
-} // namespace Graphics
-struct HWND__;
-namespace Renderer
-{
-class Renderer;
-} // namespace Renderer
-
-namespace Renderer
-{
-void SetMultisampleRequest(int);
-} // namespace Renderer
-
-namespace Renderer
-{
-Renderer * CreateRenderer(::Graphics::GraphicsDriver *, ::HWND__ *, void *, int, int, int, int, int, int, int, bool);
-} // namespace Renderer
-
-namespace Renderer
-{
-Renderer * CreateOverlayRenderer(Renderer *);
 } // namespace Renderer

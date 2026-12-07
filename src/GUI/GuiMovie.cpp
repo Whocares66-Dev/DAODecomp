@@ -394,7 +394,7 @@ void GuiMovie::DeliverTokens(bool force)
 // FUNCTION: 0x00519EC0
 GuiMovie::~GuiMovie()
 {
-    renderTarget = (int *)0;
+    renderTarget = 0;
 }
 
 // FUNCTION: 0x00519FD0 stdext::_Hash<>::erase
@@ -421,7 +421,7 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
     {
         int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
         int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
-        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(renderTarget) =
+        renderTarget =
             TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
     }
     movieView->SetUserData(this);
@@ -496,11 +496,11 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
 }
 
 // FUNCTION: 0x0051A5D0
-Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName, int width,
+Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName, int width,
                                                                       int height)
 {
     static int s_nameCounter;
-    Multithreading::SynchSafePointer<int> handle(0);
+    Multithreading::SynchSafePointer<Graphics::Texture> handle(0);
     GFxImageResource *image = (GFxImageResource *)movieView->GetMovieDef()->GetResource(imageName.ToNarrow().c_str());
     if (image != 0 && (image->GetResourceTypeCode() & 0xFF00) == 0x100)
     {
@@ -514,7 +514,7 @@ Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBa
         }
         ECBase::ECString label;
         ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(), s_nameCounter++);
-        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(handle) =
+        handle =
             TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1);
         GPtr<Renderer::GTextureD3D9Impl> texture =
             *(Renderer::GTextureD3D9Impl *)g_graphics->GetScaleformRenderer()->CreateTexture();

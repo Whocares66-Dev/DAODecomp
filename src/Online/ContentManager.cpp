@@ -3,7 +3,6 @@
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "MessageRegistry.h"
-#include "CCModule.h"
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -121,6 +120,7 @@ extern CClientExoApp *g_clientExoApp;
 
 namespace ECResMan
 {
+void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 unsigned int __cdecl Crc32Wide(const unsigned char *data, int length);
@@ -254,6 +254,8 @@ bool ContentManager::OpenRedeemCodePage()
 // FUNCTION: 0x004A97D0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
+
+
 
 
 namespace

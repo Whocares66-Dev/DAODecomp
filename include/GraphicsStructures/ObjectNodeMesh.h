@@ -19,6 +19,7 @@ namespace GraphicsStructures { class ObjectNodeBlueprint; }
 namespace Math
 {
 class VectorUA4f;
+struct Float4;
 }
 namespace ECBase
 {
@@ -109,7 +110,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     {
         float rows[3][4];
     };
-    int ptr1B0;                                   // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
+    Math::Float4 *ptr1B0;                             // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                       // +0x1B4
     unsigned short word1B6;                       // +0x1B6 (frame stamp in UpdateBonePalette
                                                   // 0x0055B180; zeroed in ctor 0x0055B860)

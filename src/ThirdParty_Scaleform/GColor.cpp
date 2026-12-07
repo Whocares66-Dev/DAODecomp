@@ -1,7 +1,7 @@
 #include "GColor.h"
 #include <math.h>
-#include "gfx/GStd.h"
 
+unsigned int __cdecl gfc_sprintf(char *dst, unsigned int size, const char *format, ...);
 
 inline unsigned char blend(float a, float b, float t)
 {

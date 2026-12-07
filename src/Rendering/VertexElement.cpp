@@ -4,7 +4,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "ECBase/ECDynArray.h"
-#include "GraphicsStructures/MeshChunk.h"
 
 typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 
@@ -17,6 +16,7 @@ namespace GraphicsStructures
 {
 bool __cdecl GetVertexElementMasks(void *, unsigned int *, unsigned int *, unsigned char *);
 
+unsigned int __cdecl CountVertexElements(void *);
 
 unsigned int __cdecl GetVertexStride(VertexElement *);
 

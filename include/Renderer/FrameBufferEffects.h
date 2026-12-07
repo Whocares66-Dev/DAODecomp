@@ -110,8 +110,8 @@ int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effec
 FrameBufferEffect *LoadFBEffectFromGFF(Gff4::StructReader *gffStruct);
 class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;
-extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
-extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture, g_defaultColorCurveTexture;
+extern WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets;
+extern Multithreading::SynchSafePointer<Graphics::Texture> g_areaColorCurveTexture, g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer
@@ -125,14 +125,3 @@ extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBuf
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 extern Renderer::TreeNode *DAT_00C1EA84;
 extern int DAT_00C1EA88;
-
-// Free functions defined in FrameBufferEffects.cpp, declared here once for all users.
-namespace Renderer
-{
-void SetFlag_0xC1E8B7(unsigned char);
-} // namespace Renderer
-
-namespace Renderer
-{
-int ParseFBEffectEvent(const wchar_t *);
-} // namespace Renderer

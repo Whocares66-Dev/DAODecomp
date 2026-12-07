@@ -16,7 +16,6 @@
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
-#include "AreaObjectsIterator.h"
 
 int g_debugPartyFollowFormation;
 
@@ -30,6 +29,7 @@ static inline __m128 SubtractVector(__m128 left, __m128 right)
     return _mm_sub_ps(left, right);
 }
 
+unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 // FUNCTION: 0x00760460
 void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)

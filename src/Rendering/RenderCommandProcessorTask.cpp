@@ -11,7 +11,7 @@
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 {
     T value = *(T *)r->readCursor;
-    r->readCursor = (char *)r->readCursor + sizeof(T);
+    r->readCursor += sizeof(T) / 4;
     return value;
 }
 
@@ -73,7 +73,7 @@ void Renderer::GraphicsCommandRing::SkipBytes(unsigned int byteCount)
     {
         pad = 4 - rem;
     }
-    this->readCursor = (void *)((int)this->readCursor + pad + byteCount);
+    this->readCursor = (unsigned int *)((int)this->readCursor + pad + byteCount);
 }
 
 // FUNCTION: 0x00A1ECE0
@@ -87,7 +87,7 @@ void Renderer::RenderCommandProcessorTask::DrainAndReset()
             return;
         Multithreading::Yield();
     }
-    ring->readCursor = ring;
+    ring->readCursor = ring->commandBuffer;
     ring->writeCursor = ring;
     ring->freeBytes = 0x600000;
 }
@@ -314,23 +314,23 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroySwapChain: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroySwapChain((Graphics::SwapChain *)a0);
+        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->DestroySwapChain(a0);
         break;
     }
     case CmdDestroyViewport: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyViewport((Graphics::IViewport *)a0);
+        Graphics::IViewport *a0 = Read<Graphics::IViewport *>(ring);
+        wrappedDriver->DestroyViewport(a0);
         break;
     }
     case CmdDestroyStream: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyStream((Graphics::RenderStream *)a0);
+        Graphics::RenderStream *a0 = Read<Graphics::RenderStream *>(ring);
+        wrappedDriver->DestroyStream(a0);
         break;
     }
     case CmdDestroyBatch: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyBatch((Graphics::Batch *)a0);
+        Graphics::Batch *a0 = Read<Graphics::Batch *>(ring);
+        wrappedDriver->DestroyBatch(a0);
         break;
     }
     case CmdDestroyShader: {
@@ -344,8 +344,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroyRenderTarget: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyRenderTarget((Graphics::RenderTarget *)a0);
+        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
+        wrappedDriver->DestroyRenderTarget(a0);
         break;
     }
     case CmdDestroyFontGlyphBatch: {
@@ -394,7 +394,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         Graphics::SwapChain *obj = Read<Graphics::SwapChain *>(ring);
         wchar_t path[512];
         memcpy(path, ring->readCursor, 1024);
-        ring->readCursor = (char *)ring->readCursor + 1024;
+        ring->readCursor += 1024 / 4;
         unsigned a0 = Read<unsigned>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
@@ -415,7 +415,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         Graphics::RenderTarget *obj = Read<Graphics::RenderTarget *>(ring);
         wchar_t path[512];
         memcpy(path, ring->readCursor, 1024);
-        ring->readCursor = (char *)ring->readCursor + 1024;
+        ring->readCursor += 1024 / 4;
         unsigned a0 = Read<unsigned>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);

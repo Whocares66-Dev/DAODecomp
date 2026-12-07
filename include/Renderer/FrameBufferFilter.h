@@ -31,7 +31,7 @@ class FrameBufferFilter
     Multithreading::SynchSafePointer<Graphics::Texture> *GetTextureParameter(const ECBase::ECString *name);               // 0x0045D150
     float *SetFloatParameter(const ECBase::ECString *name, float initial);      // 0x0045D170
     Math::VectorUA4f *SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f *initial);   // 0x0045D1B0
-    Multithreading::SynchSafePointer<Graphics::Texture> *SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<int> *handle);      // 0x0045D1F0
+    Multithreading::SynchSafePointer<Graphics::Texture> *SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<Graphics::Texture> *handle);      // 0x0045D1F0
     Graphics::MaterialSemantic *FindSemantic(wchar_t *name);                        // 0x0045D230
     void Refresh();                                           // 0x0045F550
     void Execute();                                           // 0x0045FBD0

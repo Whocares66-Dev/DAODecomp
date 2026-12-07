@@ -31,10 +31,6 @@ namespace ECFileAccess { class ImageTextInfo; }
 namespace GraphicsStructures { class ObjectNode; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
 
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 
@@ -56,11 +52,11 @@ ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
 }
 
-static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, void *collector)
+static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, Graphics::MemoryFootprintTally *collector)
 {
     if (texture.IsValid())
     {
-        texture.Get()->CollectResourceFootprint(reinterpret_cast<int>(collector));
+        texture.Get()->CollectResourceFootprint(collector);
     }
 }
 
@@ -292,7 +288,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         if (boneIndices.InlineSize() != 0)
         {
             unsigned int n = 3 * boneIndices.InlineSize();
-            node->ptr1B0 = reinterpret_cast<int>(new Math::Float4[n]);
+            node->ptr1B0 = new Math::Float4[n];
             node->word1B4 = static_cast<unsigned short>(n);
         }
     }

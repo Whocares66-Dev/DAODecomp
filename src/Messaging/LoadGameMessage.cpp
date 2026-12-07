@@ -19,12 +19,12 @@
 #include "CCObject.h"
 #include "CCCombatData.h"
 #include "ECResMan/NameList.h"
-#include "CCModule.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 
 namespace ECResMan
 {
+void __cdecl ReloadChangedResources(bool flag);
 }
 
 extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);

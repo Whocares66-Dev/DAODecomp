@@ -211,9 +211,3 @@ typedef char
 typedef char
     Renderer__ScaleformRenderer_off_textures[offsetof(Renderer::ScaleformRenderer, textures) == 0x400 ? 1 : -1];
 typedef char Renderer__ScaleformRenderer_size[sizeof(Renderer::ScaleformRenderer) == 0x408 ? 1 : -1];
-
-// Free functions defined in ScaleformRenderer.cpp, declared here once for all users.
-namespace Renderer
-{
-void MipDownsample2xA8(int *, int *, unsigned char *);
-} // namespace Renderer

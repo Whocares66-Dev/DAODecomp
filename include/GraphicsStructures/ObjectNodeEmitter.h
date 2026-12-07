@@ -163,6 +163,3 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     static float s_infinity;
 };
 } // namespace GraphicsStructures
-
-// Free functions defined in ObjectNodeEmitter.cpp, declared here once for all users.
-unsigned int RandomBelow(unsigned int);

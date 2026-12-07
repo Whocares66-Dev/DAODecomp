@@ -28,7 +28,6 @@
 #include "TutorialControl.h"
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
-#include "GUI/GUIPaperdoll.h"
 
 namespace ECBase
 {
@@ -1115,6 +1114,7 @@ void CCCreatureStats::ReapplyPassivesForCondition()
     }
 }
 
+bool IsLogSuppressed();
 
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)

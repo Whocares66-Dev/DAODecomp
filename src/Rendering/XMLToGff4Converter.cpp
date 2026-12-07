@@ -17,7 +17,6 @@
 #include "Physics/ClothMeshPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Gff4/FlatFile.h"
-#include "Math_SphereVolume.h"
 
 // External COMDAT owned by GUIPaperdollScene.cpp.
 typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
@@ -70,7 +69,11 @@ float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
 namespace Math
 {
+float __cdecl SphereVolume(float radius);
 
+float __cdecl BoxVolume(float *extents);
+
+float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
 

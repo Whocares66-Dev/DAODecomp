@@ -11,6 +11,7 @@
 // PhysicsSpriteParticle's destructor 0x00553FF0 calls it (folded with
 // folded no op 0x005BDCF0).
 #include <xmmintrin.h>
+class Quaternion;
 
 struct Vector3f;
 
@@ -31,7 +32,7 @@ class SpriteParticle
     void Update(void *updateContext, void *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(void *params, void *unused,
                              float dt) __restrict;                                                 // 0x0057C340
-    void InitOrientation(void *updateContext, void *params, float base, float range, void *frame); // 0x0057C520
+    void InitOrientation(void *updateContext, void *params, float base, float range, Quaternion *frame); // 0x0057C520
     void UpdateOrientation(void *updateContext, void *params,
                            float dt); // 0x0057C7B0
 

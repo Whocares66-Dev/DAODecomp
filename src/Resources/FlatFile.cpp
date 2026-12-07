@@ -8,7 +8,6 @@
 #include "Gff4/FlatRef.h"
 #include <wchar.h>
 #include "Gff4/TypeWord.h"
-#include "Math/Matrix4x4f.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -39,6 +38,7 @@ enum FieldTypeCode
 
 namespace Gff4
 {
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 void __cdecl _invalid_parameter_noinfo();

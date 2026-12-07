@@ -17,19 +17,19 @@
 #include "Math/Matrix4x4f.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ShadowMaps.h"
 
 namespace Renderer
 {
 namespace ShadowMaps
 {
+void __cdecl SetEnabled(unsigned char enabled);
 
+void SetDetailLevel(int level);
 
 } // namespace ShadowMaps
 
 class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 
@@ -140,6 +140,7 @@ namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
 } // namespace GraphicsStructures
 

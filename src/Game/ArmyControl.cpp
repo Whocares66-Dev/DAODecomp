@@ -249,6 +249,7 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
     }
 }
 
+unsigned int Crc32Wide(const void *data, int length);
 
 static inline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
                                                      SmartData::IAttribute *member)

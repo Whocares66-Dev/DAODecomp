@@ -31,7 +31,6 @@
 #include "RefHandle.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-#include "Renderer/SubmissionQueueProgram.h"
 namespace Graphics { class GraphicsDriver; }
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
@@ -43,7 +42,7 @@ template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int,
 
 extern const unsigned int DAT_00AF046C;
 
-typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
+typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
 
 // TextureParameterMap has the same tree, default key and default handle as this
@@ -55,7 +54,9 @@ static inline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // folded with CLCDBase's 0x004FE8F0
@@ -197,9 +198,9 @@ void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 // FUNCTION: 0x004FEFD0
 void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
-    Multithreading::SynchSafePointer<int> *material = &handle;
+    Multithreading::SynchSafePointer<Material> *material = &handle;
     if (material->target)
-        reinterpret_cast<Material *>(material->Get())->VisitPassShaders(collector);
+        material->Get()->VisitPassShaders(collector);
     MaterialSemantic *materialSemantic = reinterpret_cast<MaterialSemantic *>(semantic);
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
@@ -218,11 +219,10 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
         {
             if ((scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr).target)
             {
-                Texture *texture =
-                    reinterpret_cast<Texture *>(const_cast<Multithreading::SynchSafePointer<int> &>(
-                                                    scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
-                                                    .Get());
-                texture->CollectResourceFootprint(reinterpret_cast<int>(collector));
+                Texture *texture = const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(
+                                       scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
+                                       .Get();
+                texture->CollectResourceFootprint(collector);
             }
             if (!scan.valid)
                 break;
@@ -544,9 +544,9 @@ template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Floa
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 {
     MaterialManager *manager = MaterialManager::Get();
-    reinterpret_cast<MaterialHandle &>(handle) =
+    handle =
         manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
-    Material *material = reinterpret_cast<MaterialHandle &>(handle).Get();
+    Material *material = handle.Get();
     semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
 }
 
@@ -623,7 +623,7 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
       declaredTextures(0)
 {
     materialId = resource_context;
-    handle = (int *)0;
+    handle = 0;
     field10 = 1;
     serial = s_nextId;
     ++s_nextId;
@@ -674,7 +674,7 @@ Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const Te
 {
     if (this != &other)
     {
-        std::map<unsigned int, Multithreading::SynchSafePointer<int> >::operator=(other);
+        std::map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::operator=(other);
         defaultKey = other.defaultKey;
         defaultValue.ptr = other.defaultValue.ptr;
     }
@@ -687,8 +687,8 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(*name);
-    Multithreading::SynchSafePointer<int> &handle = textureDefaults[id];
-    handle = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(texture);
+    Multithreading::SynchSafePointer<Graphics::Texture> &handle = textureDefaults[id];
+    handle = texture;
 }
 
 // FUNCTION: 0x00502840
@@ -783,7 +783,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             if (param->IsDefault())
                 matrix = static_cast<MaterialArtMatrix4x4f *>(param)->GetValuePointer();
             else
-                matrix = static_cast<const float *>(Math::Matrix4x4f::GetIdentity());
+                matrix = Math::Matrix4x4f::GetIdentity()->m;
             SetMatrixParameter(name, matrix);
         }
     }
@@ -795,13 +795,13 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
 // FUNCTION: 0x00502BB0
 bool Graphics::MaterialObject::ApplyMaterialDefaults()
 {
-    if (!handle.IsValid() || !((Material *)handle.Get())->IsValid())
+    if (!handle.IsValid() || !handle.Get()->IsValid())
     {
         field10 = false;
     }
     if (field10)
     {
-        ECBase::ECDynArray<MaterialSemantic *> *semantics = ((Material *)handle.Get())->GetSemantics();
+        ECBase::ECDynArray<MaterialSemantic *> *semantics = handle.Get()->GetSemantics();
         for (unsigned int i = semantics->Count(); i != 0;)
         {
             MaterialTechnique *technique = (MaterialTechnique *)(*semantics)[--i]->GetTechnique();

@@ -78,8 +78,8 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
-#include "GUI/GUIPaperdoll.h"
 
+bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
@@ -1122,7 +1122,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     info->map[L"Title"] = AsECString(msg.title);
     info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
-    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), (int)info,
+    Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), info,
                                     AsECString(msg.screenshotType).size() != 0, -1);
     g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);
     SaveGame *save;

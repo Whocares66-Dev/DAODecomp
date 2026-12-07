@@ -44,6 +44,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 
@@ -151,7 +152,7 @@ float ModelAnimationTree::Entry::GetClipLength()
 }
 
 // FUNCTION: 0x00811D10
-void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, void *nodeName, unsigned int flags, double dt)
+void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeName, unsigned int flags, double dt)
 {
     if (!IsValid())
         return;
@@ -173,7 +174,7 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, void *nodeName
     }
 
     eventIndex = static_cast<ModelAnimation *>(static_cast<void *>(Get()))
-                     ->SweepEvents((unsigned int)sink, static_cast<const wchar_t *>(nodeName), dt,
+                     ->SweepEvents((unsigned int)sink, nodeName, dt,
                                    (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime,
                                    notifyTime, eventIndex, (flags & 1) == 0, tween.currentWeight > 0.0f);
 }
@@ -208,7 +209,7 @@ ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafe
 
 // From src/Animation/0x00811F70_Animation_AnimationTree_GetNodeName.cpp
 // FUNCTION: 0x00811F70
-void *Animation::AnimationTree::GetNodeName(unsigned int index)
+wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 {
     int value = ((int *)nodes)[index * 7];
     if (value == -1)
@@ -312,7 +313,7 @@ bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> 
     for (unsigned int index = 0; index < nodeCount; ++index)
     {
         const wchar_t **dst = &(*outVector)[index];
-        const wchar_t *n = static_cast<const wchar_t *>(GetNodeName(index));
+        const wchar_t *n = GetNodeName(index);
         *dst = n;
     }
     return true;
@@ -404,7 +405,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
     {
         do
         {
-            nodeIndex[(const wchar_t *)GetNodeName(i)] = i;
+            nodeIndex[GetNodeName(i)] = i;
             const wchar_t *clip = GetNodeClipName(i);
             if (clip != 0)
             {

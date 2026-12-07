@@ -37,7 +37,6 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
-#include "Renderer/EclipseUmbraCommander.h"
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class ICamera; }
 
@@ -85,6 +84,7 @@ void __cdecl SetGraphicsDetailLevel(int level);
 namespace Renderer
 {
 class RenderContext;
+RenderContext *__cdecl GetViewState();
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();
@@ -93,9 +93,12 @@ void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
 void ReleaseDriverManagerObject();
+Graphics::ICamera *ResolveCamera(Graphics::ICamera *node);
 
 namespace ShadowMaps
 {
+void __cdecl SetEnabled(unsigned char enabled);
+void SetDetailLevel(int level);
 } // namespace ShadowMaps
 } // namespace Renderer
 
@@ -379,7 +382,7 @@ void Renderer::Renderer::ResetDisplay()
 }
 
 // FUNCTION: 0x00459570
-bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, int flag)
+bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, bool flag)
 {
     Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
     g_graphics->WaitForRenderThread();
@@ -465,7 +468,7 @@ void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 }
 
 // FUNCTION: 0x00459860
-void Renderer::Renderer::CollectResourceFootprint(int arg)
+void Renderer::Renderer::CollectResourceFootprint(Graphics::MemoryFootprintTally *arg)
 {
     if (synch14.target != 0)
     {

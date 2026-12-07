@@ -6,7 +6,6 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "MapLocation.h"
 
 // External COMDAT owned by AIMaster.cpp.
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
@@ -187,6 +186,8 @@ enum FieldTypeCode
 namespace Gff4
 {
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
@@ -856,12 +857,12 @@ bool CCModule::ReadFromSave()
 // FUNCTION: 0x005FFD50
 void CCModule::UnregisterEventListener(void *listener, int eventId)
 {
-    void *pvVar1 = FindEventListener(eventId);
+    EventListener *pvVar1 = FindEventListener(eventId);
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>((char *)pvVar1 + 4)
-            ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(pvVar1->objects)
+            .RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
 
@@ -1225,7 +1226,7 @@ struct ReloadModelLocals
 {
     int pad[3];
     Quaternion orientation;
-    ECBase::ECDynArray<GraphicsStructures::Object *> ids;
+    ECBase::ECDynArray<Graphics::IBaseObject *> ids;
     ECBase::ECString *key;
     ReloadModelLocals(ECBase::ECString *p) : ids((key = p, 0))
     {
@@ -1260,14 +1261,14 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resourc
     for (int i = 0; i < count; ++i)
     {
         Graphics::IBaseObject *obj;
-        GraphicsStructures::Object **entry;
-        GraphicsStructures::Object **first = ctx.ids.RawFirst();
+        Graphics::IBaseObject **entry;
+        Graphics::IBaseObject **first = ctx.ids.RawFirst();
         unsigned size = first ? ctx.ids.RawLast() - first : 0;
         if ((unsigned)i < size)
             entry = first + i;
         else
-            entry = &ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
-        obj = reinterpret_cast<Graphics::IBaseObject *>(*entry);
+            entry = &ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
+        obj = *entry;
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
         name = *static_cast<const ECBase::ECString *>(obj->slot02());
@@ -1319,7 +1320,9 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 
 namespace Gff4
 {
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 
 } // namespace Gff4
 
@@ -1419,6 +1422,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
 
 namespace SpellRimSlots
 {
+void ReleaseAll();
 
 }
 

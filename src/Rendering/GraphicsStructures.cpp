@@ -7,6 +7,7 @@
 #include "Physics/MemoryStream.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/Font.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "D3DDriver/D3DBatch.h"
@@ -20,7 +21,6 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Gff4/FlatFile.h"
-#include "GraphicsStructures.h"
 namespace ECFileAccess { class ImageTextInfo; }
 
 int g_primitiveSegments;
@@ -53,7 +53,7 @@ Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-int g_primitiveDebugScene;
+GraphicsStructures::Font *g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
@@ -1132,7 +1132,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
 #pragma optimize("y", on)
 
 // FUNCTION: 0x005590E0
-void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, int a, int segments)
+void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *a, int segments)
 {
     g_primitiveGraphicsDriver = device;
     g_primitiveSegments = segments;

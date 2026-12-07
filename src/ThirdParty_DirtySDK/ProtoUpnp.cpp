@@ -84,6 +84,13 @@ ProtoUpnpRef *g_protoUpnp;
 
 char g_protoUpnpScratchBuf[16];
 
+unsigned char *ds_stristr(unsigned char *, unsigned char *);
+
+int ds_strnicmp(const char *, const char *, unsigned int);
+
+char *ds_strnzcpy(char *, const char *, size_t);
+
+int ds_snzprintf(char *, int, const char *, ...);
 
 } // namespace DirtySDK
 

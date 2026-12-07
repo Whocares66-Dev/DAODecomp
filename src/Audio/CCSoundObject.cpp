@@ -298,10 +298,10 @@ CCSoundObject::~CCSoundObject()
 }
 
 // FUNCTION: 0x007C2880
-int CCSoundObject::LoadFromAreaStruct(void *gff, void *gffStruct)
+int CCSoundObject::LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct)
 {
     ResRef res;
-    int r = ReadFields((CResGFF *)gff, (unsigned int *)gffStruct, 2);
+    int r = ReadFields(gff, gffStruct, 2);
     int b = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);
     ECBase::ECString text;
@@ -464,11 +464,11 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
 }
 
 // FUNCTION: 0x007C3110
-void CCSoundObject::AddToArea(void *area)
+void CCSoundObject::AddToArea(CCArea *area)
 {
-    CCObject::SetLocation((CCArea *)area, &position, 0);
+    CCObject::SetLocation(area, &position, 0);
     unsigned int id = CGameObject_data.Get();
-    ECBase::ECDynArray<unsigned int> &list = ((CCArea *)area)->soundObjectIds;
+    ECBase::ECDynArray<unsigned int> &list = area->soundObjectIds;
     if (list.IndexOf(id) == -1)
     {
         list.push_back(id);

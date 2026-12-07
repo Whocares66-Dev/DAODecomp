@@ -81,6 +81,7 @@ template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshPa
 
 namespace Renderer
 {
+void *__cdecl CreateAffinityDirective(int type, void *arg);
 
 } // namespace Renderer
 // FUNCTION: 0x00583420

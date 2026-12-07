@@ -11,6 +11,7 @@
 
 namespace DirtySDK
 {
+unsigned int ds_strtotime(const char *);
 static const char s_requestNames[4][6] = {"HEAD", "GET", "POST", "PUT"};
 
 unsigned char *TagFieldReserve(unsigned int, unsigned int, unsigned int, unsigned int);
@@ -21,11 +22,15 @@ extern int g_tagFieldSeparatorEnabled;
 
 extern unsigned char g_tagFieldSeparator;
 
+int __cdecl ds_stricmp(const char *a, const char *b);
+
+char *__cdecl ds_strnzcpy(char *dest, const char *source, unsigned int count);
 
 } // namespace DirtySDK
 
 namespace DirtySDK
 {
+int ds_snzprintf(char *, int, const char *, ...);
 }
 
 // URL-encoding byte classification table (0x00BF1EA8..0x00BF1FA7) and hex digit string (0x00BF1FA8..0x00BF1FB8).
@@ -44,6 +49,7 @@ char g_protoHttpHexDigits[] = "0123456789ABCDEF";
 
 namespace DirtySDK
 {
+char *ds_strnzcpy(char *, const char *, size_t);
 }
 
 namespace DirtySDK

@@ -2,7 +2,6 @@
 #include "Gff4/BlockRef.h"
 #include "EC/WorldTimer.h"
 #include "Gff4/RootedFile.h"
-#include "EngineServices.h"
 inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
@@ -10,6 +9,7 @@ inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 
 namespace Clock
 {
+unsigned __int64 Microseconds();
 }
 
 typedef __int64 i64;

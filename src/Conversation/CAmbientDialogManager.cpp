@@ -35,7 +35,6 @@
 #include "GameModeDialog.h"
 #include "LocString.h"
 #include "Math/Vector3.h"
-#include "GUI/GUIPaperdoll.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -68,6 +67,7 @@ static inline void UnloadBank(const ECBase::ECString &bank)
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
+bool IsLogSuppressed();
 
 // Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here lets VC8 lay out
 // the stack slots in Arm identically to the original (same pattern as GameModeDialog.cpp / CCCreature.cpp).

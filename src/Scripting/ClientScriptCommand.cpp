@@ -84,8 +84,6 @@
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-#include "GUI/GUIPaperdoll.h"
-#include "Multithreading/Thread.h"
 
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -325,6 +323,7 @@ extern const unsigned char DAT_00B59400;
 
 extern const float g_lineOfSightEyeHeight;
 
+bool IsLogSuppressed();
 
 static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
 {
@@ -353,6 +352,7 @@ static __forceinline ResRef CopyResRef(const void *p)
     return *static_cast<const ResRef *>(p);
 }
 
+bool IsLogSuppressed();
 
 #pragma inline_depth(0)
 #include "ECResMan/ResMan.h"
@@ -408,6 +408,7 @@ static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECSt
 
 namespace ECResMan
 {
+void __cdecl ReloadChangedResources(bool flag);
 
 }
 
@@ -478,7 +479,9 @@ inline size_t hash_value(const ECString &value)
 
 namespace Multithreading
 {
+unsigned int GetCurrentThreadId();
 
+void Yield();
 
 } // namespace Multithreading
 

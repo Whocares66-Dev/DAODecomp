@@ -1,5 +1,4 @@
 #include "GRenderer.h"
-#include "gfx/GStd.h"
 
 inline float clamp(float x)
 {
@@ -15,6 +14,7 @@ inline float clamp(float x)
 // addresses): compiled together, the constructor knows SetIdentity keeps ecx
 // (call SetIdentity; mov eax, ecx), as the original does.
 
+unsigned int __cdecl gfc_sprintf(char *buffer, unsigned size, const char *format, ...);
 
 // FUNCTION: 0x00978FC0
 void GRenderer::Cxform::Concatenate(const Cxform &other)

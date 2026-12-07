@@ -37,6 +37,7 @@
 
 namespace Console
 {
+void Print(const ECBase::ECString &text, int channel, float seconds);
 
 }
 
@@ -56,6 +57,7 @@ int __cdecl ToNxPlatform(int *platform);
 
 namespace ECMemory
 {
+void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 
 }
 

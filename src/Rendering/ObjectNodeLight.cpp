@@ -11,10 +11,13 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
-#include "Math/Math.h"
+class IRoomLayout;
 
 namespace Math
 {
+float __cdecl ReciprocalNR(float x);
+float __cdecl FastSqrt(float x);
+inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
 } // namespace Math
 
 static inline double AbsSum2(float a, float b)
@@ -380,7 +383,7 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 }
 
 // FUNCTION: 0x0053D150
-void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
+void GraphicsStructures::ObjectNodeLight::SetRoom(IRoomLayout *roomArg)
 {
     CRoom *r = (CRoom *)roomArg;
     int id = -1;

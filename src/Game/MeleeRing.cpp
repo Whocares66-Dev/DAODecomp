@@ -12,8 +12,6 @@
 #include "Pathfinding/World.h"
 #include <algorithm>
 #include <utility>
-#include "Angle.h"
-#include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
 
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
@@ -37,6 +35,7 @@ template <> void list<unsigned int>::push_back(const unsigned int &);
 
 namespace Angle
 {
+float Wrap(float, float, float);
 
 }
 
@@ -44,7 +43,11 @@ extern CClientExoApp *g_clientExoApp;
 
 namespace Geometry
 {
+bool __cdecl SegmentMeetsCircle(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, float);
 
+bool __cdecl PointInTriangle(Math::Vector4f *, Math::Vector4f *, Math::Vector4f *, Math::Vector4f *);
+
+int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *, float);
 
 } // namespace Geometry
 

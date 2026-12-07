@@ -2,7 +2,6 @@
 
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -156,6 +155,7 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "World/HitResult.h"
 #include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "CRoom.h"
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
@@ -175,6 +175,9 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
+unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
+
+unsigned int __cdecl RandomBelow(unsigned int max);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // CastCursorRay / UpdateAim. Kept out of line, as in the executable.
@@ -3058,7 +3061,7 @@ void GameModeExplore::MarkAimedArea()
     if (!room)
         return;
 
-    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(&room->masks, &sphere);
     const unsigned count = entries->size();
     const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
     for (unsigned i = 0; i < count; ++i)

@@ -27,14 +27,14 @@ class Matrix4x4f
         *this = *(const Matrix4x4f *)src;
     }
     static Matrix4x4f *__cdecl Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b);
-    static void *__cdecl GetIdentity();
+    static Matrix4x4f *__cdecl GetIdentity();
     static void __cdecl OrthographicOffCenter(float *out, float left, float right, float bottom, float top, float zNear,
                                               float zFar);
     void Inverse(float *out,
                  float *in); // 0x004662D0: __thiscall ret 8, this unused
                              // (UpdateUmbraCamera loads ecx before the call)
     Matrix4x4f &operator=(const float *src);
-    static void *GetZero(void);
+    static Matrix4x4f *GetZero(void);
     float *ToQuaternion(float *out,
                         float scale); // returns out (ICameraInternal::GetOrientation
                                       // tail-returns eax)
@@ -97,9 +97,3 @@ class Matrix4x4f
     };
 };
 } // namespace Math
-
-// Free functions defined in Matrix4x4f.cpp, declared here once for all users.
-namespace Gff4
-{
-void SwapMatrix4x4fArray(void *, int);
-} // namespace Gff4

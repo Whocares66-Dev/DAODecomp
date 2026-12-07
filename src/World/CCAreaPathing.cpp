@@ -2,8 +2,8 @@
 #include "Math/MathEpsilon.h"
 #include "NoWinClassMacros.h"
 #include "ECBase/ECDynArray.h"
+#include "IRoomLayout.h"
 #include "ECBase/ECString.h"
-#include "CCAreaPathing.h"
 
 class CCCreature;
 
@@ -560,7 +560,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.y = y0;
                 p.z = GetGridHeightAt(&p);
                 if (IsLocationSafe(&p, path, check) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
+                    (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
                     out->v = p.v;
@@ -570,7 +570,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.y = y1;
                 p.z = GetGridHeightAt(&p);
                 if (IsLocationSafe(&p, path, check) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
+                    (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
                     out->v = p.v;
@@ -589,7 +589,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
                 if (IsLocationSafe(&p, path, check) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
+                    (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
                     out->v = p.v;
@@ -599,7 +599,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
                 if (IsLocationSafe(&p, path, check) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
+                    (!reachable || IsSegmentClearExceptMover(position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
                     out->v = p.v;
@@ -896,10 +896,10 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
         }
     } wrapper(static_cast<CCObject *>(creature)->position, radius);
 
-    int room = RoomAt(&static_cast<CCObject *>(creature)->position);
+    IRoomLayout *room = RoomAt(&static_cast<CCObject *>(creature)->position);
     if (room != 0)
     {
-        Hdr *q = (Hdr *)(SpatialQuerySphere(room + 0x278, (Math::Sphere *)wrapper.storage));
+        Hdr *q = (Hdr *)(SpatialQuerySphere(&room->masks, (Math::Sphere *)wrapper.storage));
         unsigned int count = q->size();
         SpatialHitEntry *base = q->data();
         for (unsigned int i = 0; i < count; ++i)

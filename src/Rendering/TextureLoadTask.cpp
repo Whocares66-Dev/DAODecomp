@@ -21,6 +21,7 @@
 
 namespace Multithreading
 {
+void Yield();
 }
 
 typedef stdext::_Hmap_traits<ECBase::ECString, TexManager::TextureLoadTask *,

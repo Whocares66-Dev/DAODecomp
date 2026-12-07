@@ -37,10 +37,6 @@
 #include "GraphicsStructures/ModelNodeRecord.h"
 #include "IntLimits.h"
 #include "Gff4/RootedFile.h"
-#include "ECMemory/ECMemory.h"
-#include "MapLocation.h"
-#include "Math/Matrix4x4f.h"
-#include "WorldMap.h"
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -123,6 +119,7 @@ namespace Gff4
 
 namespace ECMemory
 {
+unsigned int GetCurrentPoolId();
 
 } // namespace ECMemory
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
@@ -352,6 +349,9 @@ unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
+
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -551,6 +551,7 @@ void __cdecl FUN_004E9A50(double *data, int count);
 
 namespace Gff4
 {
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 // FUNCTION: 0x0058CBD0

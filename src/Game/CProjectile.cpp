@@ -15,7 +15,6 @@
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
 #include "VfxManager.h"
-#include "Math_HomogeneousLength.h"
 
 extern const float DAT_00B23A50;
 
@@ -207,6 +206,7 @@ static __forceinline float Length(const Vector4f &vector, Vector4f &components)
 
 namespace Math
 {
+float __cdecl HomogeneousLength(float *v);
 
 }
 

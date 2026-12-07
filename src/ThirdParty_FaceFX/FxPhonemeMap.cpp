@@ -4,7 +4,6 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxPhonemeMap.h"
-#include "OC3Ent/Face/FxAnim.h"
 
 namespace OC3Ent
 {
@@ -38,6 +37,7 @@ template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
     count = 0;
 }
 
+void ConstructAtFxName(FxName *name);
 
 template <class T> static inline void SwapStorage(T *&left, T *&right)
 {

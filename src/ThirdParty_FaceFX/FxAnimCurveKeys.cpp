@@ -1,7 +1,6 @@
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
-#include "FxAnimCurveKeys.h"
 
 namespace OC3Ent
 {

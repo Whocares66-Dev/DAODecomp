@@ -16,7 +16,7 @@ class PHYLoaderPart;
 class PHYLoader
 {
   public:
-    PHYLoader(Multithreading::SynchSafePointer<int> safePointer); // 0x0058BD60 (ret 8: the 8-byte holder, by value,
+    PHYLoader(Multithreading::SynchSafePointer<ObjectBlueprint> safePointer); // 0x0058BD60 (ret 8: the 8-byte holder, by value,
                                                                   // is its only argument)
     ~PHYLoader();                                                 // 0x0058B9A0
     bool LoadFromResource(const ECBase::ECString *name, int unused);          // 0x0058BF00
@@ -28,6 +28,6 @@ class PHYLoader
     void ReadPHYJoint(Gff4::StructReader *reader);                // 0x0058A550
 
     PHYBuilder *part;                           // +0x0
-    Multithreading::SynchSafePointer<int> sync; // +0x4
+    Multithreading::SynchSafePointer<ObjectBlueprint> sync; // +0x4
 };
 } // namespace GraphicsStructures

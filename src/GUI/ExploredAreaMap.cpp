@@ -8,7 +8,6 @@
 #include "MinimapRefreshOperation.h"
 #include "Journal.h"
 #include "MapNoteList.h"
-#include "GUIPaperdollScene.h"
 namespace GUI { class GUIMap; }
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -37,6 +36,7 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
+void ReleaseRims();
 
 } // namespace CharGen
 

@@ -27,7 +27,6 @@
 #include "Renderer/Renderer.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
-#include "Renderer/EclipseUmbraCommander.h"
 
 #undef FindResource
 
@@ -51,6 +50,7 @@ struct ValueBlock
     int base; // +0x18
 };
 
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -59,11 +59,13 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void *__cdecl GetColorCurveTextureRef(void);
+void __cdecl ClearAuxRenderTargets(void);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
@@ -105,8 +107,8 @@ RenderContext s_renderContext; // 0x00ACE530, .bss 0x00C1E930
 
 SmartData::SmartObject s_smartObject; // 0x00ACE550, .bss 0x00C1E8D8
 
-WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets(
-    Multithreading::SynchSafePointer<int>(0)); // 0x00ACE570, .bss 0x00C1EA80
+WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets(
+    Multithreading::SynchSafePointer<Graphics::Texture>(0)); // 0x00ACE570, .bss 0x00C1EA80
 } // namespace Renderer
 
 Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                     // 0x00ACE5A0, .bss 0x00C1EAB0
@@ -114,8 +116,8 @@ Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                     
 ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0); // 0x00ACE5E0, .bss 0x00C1EAD8
 Multithreading::Mutex g_renderTargetMutex(1, 0);                                // 0x00ACE600, .bss 0x00C1EAE8
 ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    // 0x00ACE620, .bss 0x00C1EB08
-Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
-Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
+Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
+Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
 
 static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 {
@@ -1434,8 +1436,8 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     ::Renderer::s_sharedTargets.map.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
-    ::Renderer::g_areaColorCurveTexture = static_cast<void *>(0);
-    ::Renderer::g_defaultColorCurveTexture = static_cast<void *>(0);
+    ::Renderer::g_areaColorCurveTexture = 0;
+    ::Renderer::g_defaultColorCurveTexture = 0;
     s_started = 0;
     g_frameEffectsEnabled = 0;
 }
@@ -1467,18 +1469,17 @@ namespace Renderer
 // FUNCTION: 0x00458990
 void FrameBufferEffects::SetAreaColorCurve(ECBase::ECString *name)
 {
-    reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_areaColorCurveTexture)
-        .operator=(TexManager::TextureManager::Get()->Load(*name, 1, 0));
+    g_areaColorCurveTexture = TexManager::TextureManager::Get()->Load(*name, 1, 0);
 }
 
 // FUNCTION: 0x00458A10
 void FrameBufferEffects::ClearAreaColorCurve(void)
 {
-    g_areaColorCurveTexture = static_cast<void *>(0);
+    g_areaColorCurveTexture = 0;
 }
 } // namespace Renderer
 
-// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<int> >::~WStringMap<Multithreading::SynchSafePointer<int> >
+// FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::~WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >
 
 // FUNCTION: 0x00458B10
 void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects)
@@ -1517,7 +1518,7 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
         RegisterTokenObject(L"FrameBuffer", &::Renderer::s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
-        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_defaultColorCurveTexture) =
+        g_defaultColorCurveTexture =
             TexManager::TextureManager::Get()->Load(static_cast<const ECBase::ECString &>(L"da_defaultcc"), 1, 0);
         s_started = 1;
         g_frameEffectsEnabled = 1;
@@ -1527,11 +1528,11 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
 namespace Renderer
 {
 // FUNCTION: 0x00458E50
-void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle)
+void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<Graphics::Texture> *handle)
 {
     if (handle->target != 0)
     {
-        Multithreading::SynchSafePointer<int> &entry = s_sharedTargets.map[name];
+        Multithreading::SynchSafePointer<Graphics::Texture> &entry = s_sharedTargets.map[name];
         entry = *handle;
     }
 }
@@ -1539,6 +1540,6 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 // FUNCTION: 0x00458E80
 Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name)
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(&s_sharedTargets.map[*name]);
+    return &s_sharedTargets.map[*name];
 }
 } // namespace Renderer

@@ -21,8 +21,6 @@
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
-#include "Graphics_ProvideMatrixParameter.h"
-#include "Renderer/EclipseUmbraCommander.h"
 namespace Graphics { class Batch; }
 namespace Renderer { class FrameBufferResource; }
 
@@ -67,6 +65,7 @@ class RenderContext;
 
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 } // namespace Renderer
 
@@ -74,6 +73,8 @@ namespace Graphics
 {
 class MaterialParameterBlock;
 
+bool __cdecl ProvideShaderParameter(MaterialParam *param, Renderer::RenderContext *renderContext,
+                                    MaterialParameterBlock *block);
 
 } // namespace Graphics
 extern unsigned int g_materialApplyGeneration;

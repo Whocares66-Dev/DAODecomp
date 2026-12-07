@@ -29,6 +29,8 @@ template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(cons
 }
 
 
+
+
 namespace TexManager
 {
 extern bool g_texturePoolEnabled;

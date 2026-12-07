@@ -49,7 +49,6 @@
 #include <xmmintrin.h>
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
-#include "GUI/GUIPaperdoll.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -591,6 +590,7 @@ ECBase::ECString ValueRef::ReadString()
 }
 } // namespace Gff4
 
+bool IsLogSuppressed();
 
 // FUNCTION: 0x00702E90
 int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)

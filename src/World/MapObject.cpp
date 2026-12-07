@@ -41,7 +41,6 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
-#include "WorldMap.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -204,6 +203,7 @@ namespace Gff4
 {
 class RootedFile;
 
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *);
 
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *);
 
@@ -560,6 +560,7 @@ MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsig
 
 namespace Gff4
 {
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
 // FUNCTION: 0x007C7230 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 

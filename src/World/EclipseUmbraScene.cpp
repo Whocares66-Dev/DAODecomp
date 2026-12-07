@@ -29,7 +29,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"
-#include "SpeedTree.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -81,6 +80,7 @@ inline Math::AABB &Math::AABB::operator=(const AABB &source)
 
 namespace SpeedTree
 {
+void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 } // namespace SpeedTree
 
@@ -856,7 +856,7 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     center.z = 0.0f;
     center.y = 0.0f;
     center.x = 0.0f;
-    Umbra::Matrix4x4 transform = *static_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
+    Umbra::Matrix4x4 transform = *reinterpret_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
     unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);
@@ -1005,7 +1005,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     case 0x15: {
         object = Umbra::Object::create(unitSphereModel);
-        Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+        Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
         object->setObjectToCellMatrix(identity.m);
         object->set(7, true);
         enabled = false;
@@ -1030,7 +1030,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         }
         else
         {
-            Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+            Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
             object->setObjectToCellMatrix(identity.m);
             object->set(7, true);
         }

@@ -4,10 +4,10 @@
 #include <stddef.h>
 #include "DirtySDK/Crypt.h"
 #include <stdlib.h>
-#include "DirtyLibWin.h"
 
 namespace DirtySDK
 {
+unsigned int NetTick();
 
 // FUNCTION: 0x00450390
 static void CryptSha1ToBytes(CryptSha1 *ctx, unsigned char *out, unsigned int length)

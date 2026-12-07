@@ -1,7 +1,8 @@
 #pragma once
 #include <hash_map>
 #include <wchar.h>
-#include "ECBase/ECString.h"
+
+unsigned int __cdecl Crc32Wide(const void *data, int length);
 
 namespace ECBase
 {

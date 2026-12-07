@@ -56,7 +56,6 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
-#include "GUI/GUIPaperdoll.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -107,6 +106,7 @@ unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
 
+bool IsLogSuppressed();
 
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {

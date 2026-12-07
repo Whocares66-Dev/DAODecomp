@@ -73,7 +73,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
                                                          GraphicsStructures::Object::GetSimulatableUserData
                                                        */
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // override slot 4, matched, 0x00531E90
-    virtual bool DetachFromPhysicsScene(void *scene); // override slot 5, matched, 0x0052E350
+    virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // override slot 5, matched, 0x0052E350
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(
         const ECBase::ECString *name);                 // override slot 6, matched, 0x0052E150
     virtual void vf1C(unsigned int value);             /* override slot 7, not yet matched */

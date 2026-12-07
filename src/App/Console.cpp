@@ -12,7 +12,6 @@
 #include "WideStringStream.h"
 #include "PtrVector.h"
 #include <limits>
-#include "CCModule.h"
 namespace Graphics { class IFont; }
 namespace Renderer { class RenderContext; }
 
@@ -73,6 +72,7 @@ static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &t
 
 namespace ECResMan
 {
+void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;

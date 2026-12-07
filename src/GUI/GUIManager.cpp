@@ -8,8 +8,6 @@
 #include "C2DASource.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/PrintToConsoleMessage.h"
 namespace ECBase { class ECString; }
 
 Messages::ClassInfo GUI::GUIManager::s_classInfo = {-1, 0};
@@ -29,10 +27,11 @@ static inline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *graphics)
 }
 
 extern CRules *g_rules;
+void __cdecl ProfileLoadTag(int) throw();
 
 namespace GUI
 {
- // 0x00526430
+void RegisterMessageFactories(); // 0x00526430
 }
 
 // From src/GUI/0x005229C0_GUI_GUIManager_GUIManager.cpp

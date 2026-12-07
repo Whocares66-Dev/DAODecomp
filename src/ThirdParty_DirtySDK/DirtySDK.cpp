@@ -7,7 +7,6 @@
 #include <string.h>
 #include "dao_vc8_intrin.h"
 #include <time.h>
-#include "DirtyMem.h"
 
 namespace DirtySDK
 {
@@ -18,6 +17,7 @@ extern const int g_daysInMonthTable[2][12] = {31, 29, 31, 30, 31, 30, 31, 31, 30
 
 namespace DirtySDK
 {
+int DirtyMemGroupQuery();
 
 const char *g_dirtySdkDayNames[8] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 0};
 

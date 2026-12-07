@@ -56,6 +56,8 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -91,6 +93,7 @@ template <class Node> static inline AttrList::const_iterator First(Node *head, c
 }
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
 
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
@@ -244,7 +247,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
         Gff4::FileHeader *header = GetQword_0x0(&local)->data;
         int base = (int)header + header->dataOffset;
         int offset = (int)dataPtr + valueRef->offset - base;
-        CopyFloatVector3(&outVector3->x, (const void *)base, offset);
+        CopyFloatVector3(&outVector3->x, (const char *)base, offset);
         return outVector3;
     }
     outVector3->x = defaultValue[0];

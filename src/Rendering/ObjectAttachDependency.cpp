@@ -121,7 +121,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     bool r = targetNode->EnsureTransformsUpdated();
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot.x);
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (void *)Math::Vector4f::UnitW()))
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (float *)Math::Vector4f::UnitW()))
     {
         __declspec(align(16)) Math::Float4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, (float *)Math::VectorUA4f::UnitW()))

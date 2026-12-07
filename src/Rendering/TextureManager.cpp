@@ -190,6 +190,9 @@ namespace TexManager
 {
 struct DDSFileHeader;
 
+Graphics::TextureInternal *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
+
+Graphics::Texture2D *CreateTextureFromTGA(void *header, Graphics::GraphicsDriver *driver);
 
 } // namespace TexManager
 
@@ -219,6 +222,7 @@ template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::
     }
 }
 
+// FUNCTION: 0x00569130
 template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) const
 {
     return target == other.target;
@@ -1048,7 +1052,7 @@ TexManager::TextureManager::TextureManager()
       field_0xa8(1), flagA9(0), mutexB0(true, 0)
 {
     mipSkip = g_textureQuality != 0 ? 1 : 2;
-    defaultTexture = static_cast<Graphics::Texture *>(0);
+    defaultTexture = 0;
     defaultTextureName = g_defaultMissingTextureName;
     mutexB0.SetLockLevel(14);
     DDSResourceHelper *helper = new DDSResourceHelper();

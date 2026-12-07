@@ -143,6 +143,7 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
     return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 
+unsigned char ReadByte(void *base, int fieldOffset);
 
 } // namespace Gff4
 

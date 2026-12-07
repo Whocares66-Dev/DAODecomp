@@ -2799,6 +2799,8 @@ void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
 
 // FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
 
+bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterface *pthis, GASEnvironment *penv,
+                      const char *methodArgFmt, va_list args);
 
 // Parses invocation arguments, reverses them on the stack, invokes the target,
 // and pops them.

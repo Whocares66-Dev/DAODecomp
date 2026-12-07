@@ -11,7 +11,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan.h"
 #include "Math/VectorUA4f.h"
-#include "Resources.h"
 namespace Multithreading { class Task; }
 class Resource;
 
@@ -29,6 +28,7 @@ inline size_t hash_value(const ECString &value)
 
 namespace Multithreading
 {
+unsigned int GetCurrentThreadId();
 
 void Yield();
 

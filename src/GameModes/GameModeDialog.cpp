@@ -5,6 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "Gff4/FlatFile.h"
 
+bool IsLogSuppressed();
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
@@ -145,12 +146,11 @@
 #include "Messages/Observable.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
-#include "ECMemory/ECMemory.h"
-#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadBarrier)
 
 namespace ECMemory
 {
+void __cdecl Free(void *p);
 
 }
 

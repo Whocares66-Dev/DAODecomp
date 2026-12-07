@@ -1,5 +1,6 @@
 #pragma once
 class IRoomLayout;
+namespace EC { class ModelPlacement; }
 #include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
@@ -81,7 +82,7 @@ class ISceneInstance
     ISceneSubManager *GetManager(int);
     bool IsActive();
     void ClearDrawFlag();
-    void SetFocusObject(unsigned);
+    void SetFocusObject(IRoomLayout *);
     bool ObjectLacksFlag0x100(IBaseObject *, void *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
@@ -106,7 +107,7 @@ class ISceneInstance
     void AddObject(IBaseObject *, bool);
     void RemoveLayoutObjects(IRoomLayout *);
     static ISceneInstance *Create(bool);
-    void PlaceModelObject(IBaseObject *, void *, void *);
+    void PlaceModelObject(IBaseObject *, IRoomLayout *, EC::ModelPlacement *);
     struct PlayerPosition
     {
         float x, y, z, w;
@@ -153,10 +154,4 @@ class ISceneInstance
     ECBase::ECDynArray<IRenderable *> pendingObjects;
     int padf4[3];
 };
-} // namespace Graphics
-
-// Free functions defined in ISceneInstance.cpp, declared here once for all users.
-namespace Graphics
-{
-void SetFogOverride(const void *);
 } // namespace Graphics

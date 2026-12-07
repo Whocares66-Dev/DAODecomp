@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include "ECMemory/ECMemory.h"
 
 struct GlobalContext
 {
@@ -28,6 +27,7 @@ void FUN_00AD8FB0()
 
 namespace ECMemory
 {
+void __cdecl Free(void *p);
 }
 void *DAT_00C3EC64 = 0;
 int DAT_00C3EC58 = 0;

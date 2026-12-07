@@ -69,6 +69,7 @@ static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 
 #include <float.h>
 
+unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 #include "gfx/GFxText.h"
 #include "gfx/GFxShapeWithStyles.h"

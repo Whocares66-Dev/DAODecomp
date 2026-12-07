@@ -121,9 +121,3 @@ typedef char CCAreaOfEffectObject_flags_at_0x4DC[offsetof(CCAreaOfEffectObject, 
 typedef char
     CCAreaOfEffectObject_stampedGridCells_at_0x4E0[offsetof(CCAreaOfEffectObject, stampedGridCells) == 0x4E0 ? 1 : -1];
 typedef char CCAreaOfEffectObject_size_0x4F0[sizeof(CCAreaOfEffectObject) == 0x4F0 ? 1 : -1];
-
-// Free functions defined in CCAreaOfEffectObject.cpp, declared here once for all users.
-namespace SaveSchema
-{
-unsigned int MakeAOE1Template(void *);
-} // namespace SaveSchema

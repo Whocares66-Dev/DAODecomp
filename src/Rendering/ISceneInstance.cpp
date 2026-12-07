@@ -15,10 +15,6 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "SpeedTree.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -44,6 +40,7 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 
 namespace Graphics
 {
+unsigned __int64 ParseMaterialCategories(const wchar_t *);
 
 }
 
@@ -97,6 +94,7 @@ namespace Graphics
 {
 bool g_fogOverrideEnabled;
 
+bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 
 } // namespace Graphics
 
@@ -142,6 +140,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -159,6 +158,8 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -170,10 +171,13 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetNearPartition();
 
+void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -221,6 +225,7 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
+unsigned int GetCurrentThreadId();
 
 }
 
@@ -557,9 +562,9 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 }
 
 // FUNCTION: 0x00537F70
-void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
+void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
 {
-    focusObject = (IRoomLayout *)object;
+    focusObject = object;
 }
 
 // FUNCTION: 0x00537F80
@@ -642,7 +647,7 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSiz
 // FUNCTION: 0x005380D0
 EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
 {
-    return (EC::ModelPlacement *)((char *)base + index * 0x140);
+    return base + index;
 }
 
 #pragma inline_depth(0)
@@ -658,6 +663,7 @@ namespace Graphics
 {
 class IRenderable;
 
+bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 
@@ -815,9 +821,9 @@ void Graphics::ISceneInstance::UpdatePhysics()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
 {
-    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
+    Math::CollisionOutputParameter *s = src;
     volatileWrittenFields = s->volatileWrittenFields;
     pointX = s->pointX;
     pointY = s->pointY;
@@ -1180,8 +1186,8 @@ void Graphics::ISceneInstance::OnObjectRemoved(Graphics::IBaseObject *objectInte
         emitterManager->RemoveObject(pvVar1);
         return;
     }
-    void *object = objectInterface ? (char *)objectInterface - 8 : 0;
-    void *renderable = object ? (char *)object + 4 : 0;
+    char *object = objectInterface ? (char *)objectInterface - 8 : 0;
+    void *renderable = object ? object + 4 : 0;
     reinterpret_cast<ECBase::ECDynArray<void *> &>(pendingObjects).RemoveValue(renderable);
 }
 
@@ -1401,13 +1407,13 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout *roomLayout)
 {
     if (roomLayout != 0)
     {
-        ECBase::ECDynArray<GraphicsStructures::Object *> *vec = roomLayout->GetSceneObjectVector();
+        ECBase::ECDynArray<Graphics::IBaseObject *> *vec = roomLayout->GetSceneObjectVector();
         unsigned n = vec->size();
         for (unsigned i = 0; i < n; ++i)
         {
             if ((*vec)[i] != 0)
             {
-                RemoveObject(reinterpret_cast<IBaseObject *>((*vec)[i]), false);
+                RemoveObject((*vec)[i], false);
             }
         }
         vec->DeleteAll(false);
@@ -1422,10 +1428,9 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 }
 
 // FUNCTION: 0x0053A510
-void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *parent, void *placement)
+void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout *parent, EC::ModelPlacement *placement)
 {
     float *p = (float *)parent;
-    float *q = (float *)placement;
     Math::Vector4f pos;
     pos.x = p[8];
     pos.y = p[9];
@@ -1436,7 +1441,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     rot.z = p[14];
     rot.w = p[15];
     __declspec(align(16)) Vector3 rv;
-    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)placement);
+    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->transform);
     *(__m128 *)&pos = _mm_add_ps(*(__m128 *)r, *(__m128 *)&pos);
     Math::Vector4f dest;
     dest.x = pos.x;
@@ -1445,18 +1450,18 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     dest.w = 1.0f;
     object->SetPlaceTeleport(&dest);
     object->SetOrientation(Quaternion::Multiply((Quaternion *)&rv, rot,
-                                                *(Quaternion *)(q + 4))); // the exe reuses rv's slot as Multiply's out
-    if (q[8] > 0.0f)
-        object->SetUniformScale(q[8]);
+                                                *(Quaternion *)&placement->transform.orientationX)); // the exe reuses rv's slot as Multiply's out
+    if (placement->transform.scale > 0.0f)
+        object->SetUniformScale(placement->transform.scale);
     bool lacks = ObjectLacksFlag0x100(object, placement);
-    bool has = *(int *)(q + 14) != 0;
+    bool has = !placement->defaultAnimation.empty();
     if (lacks && !has)
         object->BakeStatic();
     else if (has)
     {
         Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
-            mgr->GetTree(*(ECBase::ECString *)(q + 16) + L".anb");
+            mgr->GetTree(placement->blendTreeName + L".anb");
         // IBaseObject slot 19 (0x0054F790, Object::AsAnimatable: lea eax,[ecx-8])
         // is not settled in IBaseObject.h
         typedef Graphics::IAnimatable *(__thiscall * AsAnimatableFn)(Graphics::IBaseObject *);
@@ -1467,12 +1472,12 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
         Graphics::IAnimatable *anim = 0;
         if (tree.target &&
             ((AddTreeFn)(*(void ***)(anim = ((AsAnimatableFn)(*(void ***)object)[19])(object)))[6])(anim, tree) &&
-            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode((ECBase::ECString *)(q + 16), (ECBase::ECString *)(q + 9),
+            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode(&placement->blendTreeName, &placement->defaultAnimation,
                                                                                  1.0f, 0.0f))
             ((AsAnimatableFn)(*(void ***)object)[19])(object)->SetAnimationNodeWeight(
-                (ECBase::ECString *)(q + 16), *(ECBase::ECString *)(q + 9), 1.0f, -1.0f);
+                &placement->blendTreeName, placement->defaultAnimation, 1.0f, -1.0f);
     }
-    unsigned char mode = *((unsigned char *)placement + 0x13c);
+    unsigned char mode = placement->cutAwayOverride;
     // IBaseObject slot 82 (0x00546650, Object::SetEnvModelCutAwayOverride) takes
     // a bool; not settled in IBaseObject.h
     typedef void(__thiscall * CutAwayFn)(Graphics::IBaseObject *, bool);
@@ -1480,7 +1485,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
         ((CutAwayFn)(*(void ***)object)[82])(object, false);
     else if (mode == 2)
         ((CutAwayFn)(*(void ***)object)[82])(object, true);
-    object->SetUserParametersOnNodes((char *)placement + 0x5c);
+    object->SetUserParametersOnNodes(&placement->overrides);
     object->SetRoom(parent);
     AddObject(object, true);
 }

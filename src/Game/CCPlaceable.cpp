@@ -8,9 +8,6 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
-#include "AI.h"
-#include "GUI/GUIPaperdoll.h"
-#include "Math_IsWithinTolerance.h"
 class ItemRepository;
 struct AnimationRequest;
 struct Command;
@@ -218,7 +215,11 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
+void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+
+void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -488,11 +489,13 @@ static __forceinline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
+bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 
 namespace Math
 {
+int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -508,6 +511,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -519,6 +523,7 @@ template void list<unsigned int>::pop_front();
 
 } // namespace std
 
+bool IsLogSuppressed();
 
 namespace std
 {
@@ -1266,7 +1271,7 @@ template <>
 inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                                   SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    void *owner = value;
+    ItemRepository *owner = value;
     if (owner != 0)
     {
         void *mem = ::operator new(0xc);
@@ -1274,7 +1279,7 @@ inline void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMem
         {
             ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)
                 ->PointerArrayMemberIteratorImpl<ItemRepository>::PointerArrayMemberIteratorImpl();
-            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = (ItemRepository *)owner;
+            ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->view = owner;
             ((PointerArrayMemberIteratorImpl<ItemRepository> *)mem)->index = 0;
             return mem;
         }
@@ -2008,7 +2013,7 @@ void CCPlaceable::InitFields()
 
 // FUNCTION: 0x0074EFE0
 unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
-                                               unsigned int param4, int param5)
+                                               unsigned int param4, ECBase::ECString * param5)
 {
     int success;
     ResRef templateRef;
@@ -2019,7 +2024,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
             .CopyLowered(
                 gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, ResRef("")));
         if (success)
-            result = LoadTemplate(&templateRef, false, (ECBase::ECString *)param5);
+            result = LoadTemplate(&templateRef, false, param5);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
@@ -2033,7 +2038,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         unsigned int defaultValue = 0;
         templateRef
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
-        result = LoadTemplate(&templateRef, true, (ECBase::ECString *)param5);
+        result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }
 done:
@@ -2201,9 +2206,9 @@ static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::V
 }
 
 // FUNCTION: 0x0074F650
-void *CCPlaceable::GetNearestPointInList(void *out, void *query)
+void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *query)
 {
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f *result = out;
     result->x = 0.0f;
     result->y = 0.0f;
     result->z = 0.0f;
@@ -2220,7 +2225,7 @@ void *CCPlaceable::GetNearestPointInList(void *out, void *query)
         Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
         __m128 vertexValue = vertex->v;
         Math::Vector4f delta;
-        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
+        delta.v = _mm_sub_ps(query->v, vertexValue);
         float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
         volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
         float distance = root;
@@ -2801,10 +2806,10 @@ inline int *CCPlaceable::GetLocString_0x590()
 }
 
 // FUNCTION: 0x00750F00
-inline void CCPlaceable::SetLocString_0x590(void *record)
+inline void CCPlaceable::SetLocString_0x590(unsigned char *record)
 {
-    unsigned char *r = (unsigned char *)record;
-    locString590.resolved = *(unsigned char *)record;
+    unsigned char *r = record;
+    locString590.resolved = *record;
     locString590.stringId = *(int *)(r + 4);
     locString590.text = *(ECBase::ECString *)(r + 8);
     locString590.tlkFlag = *(r + 0x24);

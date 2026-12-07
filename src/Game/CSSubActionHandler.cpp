@@ -45,10 +45,6 @@
 #include "Game/ScriptConstants.h"
 #include "AppearanceCache.h"
 #include "Geometry.h"
-#include "Angle.h"
-#include "CCAreaPathing.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
@@ -57,6 +53,11 @@ template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::ope
 template __declspec(noinline) void std::vector<CSSubActionHandler::ProgressType>::push_back(
     const CSSubActionHandler::ProgressType &value);
 
+int __cdecl RandomSymmetric(int n);
+
+unsigned int __cdecl RandomBelow(unsigned int param_1);
+
+int __fastcall ControlledCreatureId(CCParty *party);
 
 extern CRules *g_rules;
 
@@ -308,6 +309,7 @@ static inline float AngleBetweenSwingVec4(const Vector3 *a, const Math::Vector4f
 
 namespace Angle
 {
+float Wrap(float angle, float lo, float hi);
 
 }
 

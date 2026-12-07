@@ -5,8 +5,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Renderer/FrameBufferEffects.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<int>::push_back(const int &);
@@ -21,9 +19,11 @@ inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &na
 }
 namespace Graphics
 {
+unsigned __int64 ParseMaterialCategory(const wchar_t *);
 }
 namespace Renderer
 {
+int __cdecl ParseFBEffectEvent(const wchar_t *);
 } // namespace Renderer
 
 // FUNCTION: 0x00472490

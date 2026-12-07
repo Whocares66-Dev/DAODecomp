@@ -22,7 +22,7 @@ ECBase::ECString SmartData::NullAttribute::GetText()
 
 // From src/Data/0x005C5F40_SmartData_NullAttribute_GetTextInto.cpp
 // FUNCTION: 0x005C5F40
-void *SmartData::NullAttribute::GetTextInto(void *outText)
+ECBase::ECString *SmartData::NullAttribute::GetTextInto(ECBase::ECString *outText)
 {
     ECBase::ECString::Format(outText, L"NULL (%ls)", name.c_str());
     return outText;
@@ -80,7 +80,7 @@ void SmartData::NullAttribute::RemoveMember(unsigned int)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void SmartData::NullAttribute::SetFromText(void *)
+void SmartData::NullAttribute::SetFromText(const ECBase::ECString *)
 {
 }
 

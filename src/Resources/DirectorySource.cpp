@@ -37,6 +37,7 @@ extern const unsigned int DAT_00AF0458;
 
 namespace ECResMan
 {
+bool __cdecl IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 
 static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
 {
@@ -80,8 +81,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             if (!closed && open)
             {
                 Multithreading::Task *task = b;
-                task = static_cast<Multithreading::Task *>(
-                    ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task));
+                task = ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task);
                 Multithreading::Task *req = resource->GetReadRequest();
                 if (wait)
                 {

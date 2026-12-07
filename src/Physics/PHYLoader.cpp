@@ -149,7 +149,7 @@ void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 }
 
 // FUNCTION: 0x00589CE0
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
+void *__cdecl ReadFloatVector4At(void *out, char *data, int offset)
 {
     CopyFloatVector4At(out, data, offset);
     return out;
@@ -874,7 +874,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
 
 // From src/Physics/0x0058BD60_GraphicsStructures_PHYLoader_PHYLoader.cpp
 // FUNCTION: 0x0058BD60
-GraphicsStructures::PHYLoader::PHYLoader(Multithreading::SynchSafePointer<int> safePointer) : part(0), sync(safePointer)
+GraphicsStructures::PHYLoader::PHYLoader(Multithreading::SynchSafePointer<ObjectBlueprint> safePointer) : part(0), sync(safePointer)
 {
 }
 
@@ -888,7 +888,7 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
     if (type == 1)
     {
         PHYToBlueprintBuilder *p = new PHYToBlueprintBuilder();
-        p->SetBlueprint(*reinterpret_cast<Multithreading::SynchSafePointer<ObjectBlueprint> *>(&sync));
+        p->SetBlueprint(sync);
         part = p;
     }
     else if (type == 0)

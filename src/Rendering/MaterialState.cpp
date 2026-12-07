@@ -57,10 +57,6 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -78,6 +74,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -94,6 +91,8 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -104,19 +103,16 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetNearPartition();
 
+void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
-
-namespace std
-{
-
-
-} // namespace std
 
 extern bool g_forceSimplePixelShader;
 
@@ -124,6 +120,7 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
+unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 extern unsigned int g_graphicsThreadId;
@@ -178,14 +175,16 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 extern const unsigned int DAT_00AF046C;
 
-typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
+typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // Out of line in the exe for this element (0x004F8DC0), defined after
@@ -875,9 +874,7 @@ bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
     {
         return false;
     }
-    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
-    if (!shader.IsValid() || reinterpret_cast<G2DA *>(shader.Get())->G2DA::GetColumnCount() !=
-                                 reinterpret_cast<G2DA *>(candidate->Get())->G2DA::GetColumnCount())
+    if (!shader.IsValid() || shader.Get()->GetSerial() != candidate->Get()->GetSerial())
     {
         shader = *candidate;
         shader.MakeWeak();

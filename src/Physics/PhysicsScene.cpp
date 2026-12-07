@@ -565,7 +565,7 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 cou
 // FUNCTION: 0x00821AD0
 Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
 {
-    return new PhysicsTrigger((int)CreateActor((RigidBodyPrototype *)a));
+    return new PhysicsTrigger(CreateActor((RigidBodyPrototype *)a));
 }
 
 // FUNCTION: 0x00821B40

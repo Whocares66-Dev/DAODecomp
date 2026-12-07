@@ -2,8 +2,6 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Array.h"
-#include "GraphicsStructures.h"
-#include "Renderer/SubmissionQueueProgram.h"
 
 namespace GraphicsStructures
 {
@@ -142,6 +140,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
+unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -160,8 +159,9 @@ void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::V
 
 Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 
-void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant);
+void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
+Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -178,7 +178,9 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
+IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 
+void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -215,7 +217,8 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-extern int g_primitiveDebugScene;
+namespace GraphicsStructures { class Font; }
+extern GraphicsStructures::Font *g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
 
@@ -223,7 +226,13 @@ extern float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
+void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
 
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
+
+void __cdecl SetColor(Graphics::IBaseObject *, const Math::VectorUA4f *);
+
+void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
 
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
 
@@ -305,11 +314,13 @@ template void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
+void __cdecl BuildCircleVertices(const float *, float, int, float *);
 
 }
 
 namespace ECMemory
 {
+unsigned int GetCurrentPoolId();
 
 }
 
@@ -576,6 +587,9 @@ static SphereCount SphereDoubleCount(int count)
     return result;
 }
 
+void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value);
+
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value);
 
 static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
@@ -627,9 +641,9 @@ template <> Array<Math::Point4f>::Array(unsigned int n)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00573380
-void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, ECBase::ECString *variant)
+void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant)
 {
-    Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
+    Graphics::IBaseObject *target = object;
     ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
     if (records && !LightmapRecordsEmpty(records))
     {
@@ -650,7 +664,7 @@ static inline bool MorphParseSucceeded(bool value)
 
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x005733C0
-void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
                                                                        int a6)
 {
     Graphics::IBaseObject *target = a3;
@@ -731,18 +745,12 @@ template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00573880
-void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(void *object, void *block, int a3,
+void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object, void *block, int a3,
                                                                                  int pool)
 {
     ECMemory::PoolScope scope(pool);
     ObjectParams *params = static_cast<ObjectParams *>(block);
     ::GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
-}
-
-// The exe stores the IBaseObject sub-object pointer (Object + 8) in an ECDynArray<Object *>, unadjusted and unchecked (dev/known-hack-sites.md).
-static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(obj);
 }
 
 // FUNCTION: 0x005738F0
@@ -753,9 +761,9 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::FindByName
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (AsBaseObject(*objects.GetOrDefault(i))->slot02()->EqualsNoCase(*name))
+        if ((*objects.GetOrDefault(i))->slot02()->EqualsNoCase(*name))
         {
-            return AsBaseObject(*objects.GetOrDefault(i));
+            return *objects.GetOrDefault(i);
         }
     }
     return 0;
@@ -813,7 +821,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int *tota
         {
             if (objects[i])
             {
-                AsBaseObject(objects[i])->GetMemoryFootprint(&systemBytes, &videoBytes);
+                objects[i]->GetMemoryFootprint(&systemBytes, &videoBytes);
                 *total += systemBytes;
                 *other += videoBytes;
             }
@@ -875,8 +883,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
         return 0;
     }
     Morph *data = morph.Get();
-    Graphics::IBaseObject *p = static_cast<Graphics::IBaseObject *>(
-        CreateMergeObject(&data->partNames, *a, b, c, d));
+    Graphics::IBaseObject *p = CreateMergeObject(&data->partNames, *a, b, c, d);
     if (p != 0)
     {
         p->SetMorph(&morph, 0);
@@ -889,7 +896,7 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(Graphics::I
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.RemoveValue(reinterpret_cast<GraphicsStructures::Object *&>(object));
+    objects.RemoveValue(object);
 }
 
 // FUNCTION: 0x005752D0
@@ -1001,7 +1008,7 @@ GraphicsStructures::DependencyList::~DependencyList()
 }
 
 // FUNCTION: 0x005771B0
-void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
                                                                        int d, int e)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
@@ -1013,7 +1020,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return (void *)s_task.constructedObject;
+        return s_task.constructedObject;
     }
     return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }
@@ -1044,7 +1051,7 @@ void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event
 // FUNCTION: 0x00577550
 GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject,
                                                                                                  void *event,
-                                                                                                 void *params, int word,
+                                                                                                 Graphics::IBaseObject *params, int word,
                                                                                                  int pool)
     : GraphicsStructures::ConstructObjectTask(existingObject, event, word, pool)
 {
@@ -1311,7 +1318,7 @@ void GraphicsStructures::GraphicsStructuresManager::RegisterObject(Graphics::IBa
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    objects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(object));
+    objects.push_back(object);
 }
 
 // FUNCTION: 0x00578780
@@ -1319,12 +1326,12 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(ECBas
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ECBase::ECDynArray<GraphicsStructures::Object *> *out = static_cast<ECBase::ECDynArray<GraphicsStructures::Object *> *>(outVector);
+    ECBase::ECDynArray<Graphics::IBaseObject *> *out = static_cast<ECBase::ECDynArray<Graphics::IBaseObject *> *>(outVector);
     out->Clear(false);
     unsigned int count = objects.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (AsBaseObject(objects[i])->GetModelName()->EqualsNoCase(*name))
+        if (objects[i]->GetModelName()->EqualsNoCase(*name))
         {
             out->push_back(objects[i]);
         }
@@ -1825,7 +1832,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
                 result = reader.GetBlueprint();
                 if (result.target != 0 && hasPhy != 0)
                 {
-                    PHYLoader loader(*(Multithreading::SynchSafePointer<int> *)&result);
+                    PHYLoader loader(result);
                     loader.LoadPHY(phyData, phySize, 1);
                 }
             }
@@ -1841,7 +1848,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
             {
                 if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId || g_vfxModelLoadInProgress == 0)
                 {
-                    PHYLoader loader(*(Multithreading::SynchSafePointer<int> *)&result);
+                    PHYLoader loader(result);
                     ECBase::ECString phyPath = path.Left(path.length() - 4) + s_phyExtension;
                     loader.LoadFromResource(&phyPath, 1);
                 }

@@ -15,7 +15,7 @@
 #include "Renderer/ADMaterialNameAffinity.h"
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADMultiPassAffinity.h"
-#include "Renderer/SQObject.h"
+#include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
 namespace Graphics { class IRenderableNode; }
@@ -69,13 +69,13 @@ void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
 
 // From src/Rendering/0x0046C790_Renderer_SQObject_GetClasses.cpp
 // FUNCTION: 0x0046C790
-void Renderer::SQObject::GetClasses(unsigned int *count, void ***data)
+void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
 {
-    unsigned int n = classes.size();
+    unsigned int n = items.size();
     *count = n;
     if (n > 0)
     {
-        *data = VectorData(classes);
+        *data = VectorData(items);
     }
 }
 
@@ -175,8 +175,8 @@ template <> inline void std::vector<void *>::_Tidy() throw()
 // FUNCTION: 0x0046CB00
 void Renderer::SubmissionQueueProgram::Classify(void *obj)
 {
-    SQObject *o = (SQObject *)obj;
-    ((ECBase::ECDynArray<void *> *)&o->classes)->Clear(false);
+    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    o->items.Clear(false);
     unsigned count = activeList->size();
     SubmissionGroup **first = VectorData(*activeList);
     for (unsigned i = 0; i < count; ++i)
@@ -184,17 +184,17 @@ void Renderer::SubmissionQueueProgram::Classify(void *obj)
         if (first[i]->Classify(obj))
             break;
     }
-    o->version = version;
+    o->stamp = version;
 }
 
 // From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
 // FUNCTION: 0x0046CBB0
 void Renderer::SubmissionQueueProgram::Submit(void *obj)
 {
-    SQObject *o = (SQObject *)obj;
-    if (o->version != version)
+    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    if (o->stamp != version)
         Classify(obj);
-    unsigned int n = (unsigned int)o->classes.size();
+    unsigned int n = (unsigned int)o->items.size();
     unsigned int count = n;
     void **data;
     o->GetClasses(&count, &data);

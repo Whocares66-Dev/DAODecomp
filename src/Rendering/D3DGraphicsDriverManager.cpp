@@ -14,6 +14,7 @@
 #include <vector>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriverManager.h"
+struct IDirectDraw7;
 
 using Graphics::DisplayModeEntry;
 
@@ -44,9 +45,9 @@ void __stdcall ChooseBehaviorFlags(CreationParameters *, D3DCAPS9 *);
 
 } // namespace D3DDriver
 
-static inline IDirect3D9 *AsD3D9(int raw)
+static inline IDirect3D9 *AsD3D9(IDirect3D9 * raw)
 {
-    return reinterpret_cast<IDirect3D9 *>(raw);
+    return raw;
 }
 
 namespace D3DDriver
@@ -264,7 +265,7 @@ void __stdcall ChooseBehaviorFlags(CreationParameters *out, D3DCAPS9 *src)
 void D3DGraphicsDriverManager::QueryVideoMemory()
 {
     videoMemoryMiB = 0;
-    void *ddRaw = 0;
+    IDirectDraw7 *ddRaw = 0;
     DWORD total;
     DWORD freeMem;
     HMODULE module = LoadLibraryW(L"ddraw.dll");
@@ -276,33 +277,33 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
             FARPROC enumEx = GetProcAddress(module, "DirectDrawEnumerateExA");
             if (enumEx != 0)
             {
-                typedef HRESULT(WINAPI * CreateEx)(GUID *, void **, REFIID, IUnknown *);
+                typedef HRESULT(WINAPI * CreateEx)(GUID *, IDirectDraw7 **, REFIID, IUnknown *);
                 CreateEx directDrawCreateEx = reinterpret_cast<CreateEx>(createEx);
                 if (SUCCEEDED(directDrawCreateEx(0, &ddRaw, IID_IDirectDraw7, 0)))
                 {
-                    static_cast<IDirectDraw7 *>(ddRaw)->SetCooperativeLevel(0, 8);
+                    ddRaw->SetCooperativeLevel(0, 8);
                     total = 0;
 
                     unsigned int best = 0xffffffff;
                     DDSCAPS2 caps;
                     ZeroMemory(&caps, sizeof(caps));
                     caps.dwCaps = 0x4200;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10007000;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10005000;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
                     caps.dwCaps = 0x10004040;
-                    static_cast<IDirectDraw7 *>(ddRaw)->GetAvailableVidMem(&caps, &total, &freeMem);
+                    ddRaw->GetAvailableVidMem(&caps, &total, &freeMem);
                     if (total > 0 && total < best)
                         best = total;
 
@@ -325,7 +326,7 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
                     }
                     videoMemoryMiB = rounded >> 20;
 
-                    static_cast<IDirectDraw7 *>(ddRaw)->Release();
+                    ddRaw->Release();
                 }
             }
         }

@@ -68,7 +68,6 @@
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
-#include "GUI/GUIPaperdoll.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -76,11 +75,13 @@ int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
+void __cdecl SetAllocator();
 
 }
 
 namespace EC
 {
+void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 
@@ -180,6 +181,7 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
 
+void ProfileLoadTag(int);
 
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0

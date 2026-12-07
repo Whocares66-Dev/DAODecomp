@@ -4612,7 +4612,9 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
 
 namespace Messages
 {
+BindingTextRegistry *GetBindingTextRegistry();
 
+void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
 static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()

@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 // The engine's graphics interface: the base of Eclipse::IGraphicsInternal (the
 // object g_graphics points to). One declaration for the whole program; all 65
 // slots and the virtual destructor (slot 65) of the vftable 0x00AF6B4C (66
@@ -9,6 +10,8 @@
 #include "gfx/GRefCount.h"
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
+namespace Renderer { struct ClearColor; }
+namespace Graphics { class MemoryFootprintTally; }
 class IExternalDeviceCaps;
 namespace Graphics { class ICamera; }
 #include <vector>
@@ -46,7 +49,7 @@ class IGraphics
   public:
     virtual void EnableGameRendering() = 0;
     virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f) = 0;
-    virtual bool ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen) = 0;
+    virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen) = 0;
     virtual bool StopRenderer() = 0;
     virtual bool DestroyRegisteredObjects() = 0;
     virtual void ApplyLightQuality() = 0;
@@ -67,7 +70,7 @@ class IGraphics
     virtual void UpdateFrame(bool stepWorld) = 0;
     virtual void RenderFrame(bool present) = 0;
     virtual void EndFrame(bool present) = 0;
-    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e) = 0;
+    virtual void PresentRect(int a, int b, int c, int d, HWND__ *e) = 0;
     virtual Renderer::Renderer *GetRenderer() = 0;
     virtual void AdvanceApplicationTime(float dt) = 0;
     virtual void SetSceneTime(double time) = 0;
@@ -78,9 +81,9 @@ class IGraphics
     virtual void *CreateDebugMesh(std::vector<float> *points) = 0;
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5) = 0;
-    virtual void *CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5) = 0;
-    virtual void *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6) = 0;
-    virtual void RequestScreenshot(void *request, bool deferred, bool hideInterface) = 0;
+    virtual Graphics::IBaseObject *CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5) = 0;
+    virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6) = 0;
+    virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface) = 0;
     virtual void SaveScreenshots() = 0;
     virtual void SetScreenshotSequence(const ECBase::ECString &name) = 0;
     virtual void SetWorldVisible(bool visible) = 0;
@@ -94,16 +97,16 @@ class IGraphics
     virtual ECBase::ECString &SetString_0xD0(const ECBase::ECString &value) = 0;
     virtual IExternalDeviceCaps *GetDisplayEnumerator() = 0;
     virtual Graphics::IMoviePlayer *GetMoviePlayer() = 0;
-    virtual void ForwardToRenderers(void *x) = 0;
+    virtual void ForwardToRenderers(Graphics::MemoryFootprintTally *x) = 0;
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer() = 0;
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
-                             const Multithreading::SynchSafePointer<int> &renderTarget) = 0;
+                             const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget) = 0;
     virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie) = 0;
     virtual void MarkMixGuiMoviesDirty() = 0;
     virtual bool GetFlag_0xCB() = 0;
     virtual void SetFlag_0xCB(bool value) = 0;
     virtual void ResetDevice() = 0;
-    virtual void SetClearColor(float *rgba) = 0;
+    virtual void SetClearColor(const Renderer::ClearColor *rgba) = 0;
     virtual void AddEndFrameTask(IGameRenderOperation *task) = 0;
     virtual void RemoveEndFrameTask(IGameRenderOperation *task) = 0;
     virtual void SetLoadingScreenRendering(bool on) = 0;

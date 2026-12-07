@@ -295,9 +295,9 @@ Renderer::GDynamicVertexStream::~GDynamicVertexStream()
 }
 
 // FUNCTION: 0x00A26A70
-bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(void *drawParams)
+bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
 {
-    const int *params = static_cast<const int *>(drawParams);
+    const int *params = drawParams;
     drawBaseVertex = params[0];
     drawMinIndex = params[1];
     drawNumVertices = params[2];

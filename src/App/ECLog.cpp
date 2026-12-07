@@ -22,8 +22,8 @@
 #include "Gff4/FlatFile.h"
 #include <sstream>
 #include <vector>
-#include "GUI/GUIPaperdoll.h"
 
+bool IsLogSuppressed();
 
 extern ECBase::ECString g_emptyString;
 

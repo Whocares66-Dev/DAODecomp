@@ -84,10 +84,10 @@ class IRoomLayout
     virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
     virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
-    virtual bool LoadRml(const ResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
+    virtual bool LoadRml(const ResRef &filename, EC::ChunkManager *owner) = 0; // slot 3 (CRoom 0x005D3750)
     virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
-    virtual void Load(int index, void *layout,
+    virtual void Load(int index, IAreaLayout *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
@@ -128,7 +128,7 @@ class IRoomLayout
     // 0x005D3750); the bodies do not read it.
     void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
     void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
-    ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector();          // 0x00A285C0
+    ECBase::ECDynArray<Graphics::IBaseObject *> *GetSceneObjectVector();          // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0
@@ -191,7 +191,7 @@ class IRoomLayout
                     // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
                     // BuildVisibilityMasks 0x00A29025
     int poolIds[4]; // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
-    ECBase::ECDynArray<GraphicsStructures::Object *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
+    ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                                    // (structs.csv sceneObjects)
     char pad_02B8[8];                                              // +0x2B8
     Math::Vector4f boundsCenter;                                   // +0x2C0: 0.0f x3 in the constructor

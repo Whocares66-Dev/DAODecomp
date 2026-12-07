@@ -286,11 +286,11 @@ bool AnimBase::HasAnyLodSlot()
 
 // From src/Animation/0x00A5CB30_AnimBase_CallModelSlot37.cpp
 // FUNCTION: 0x00A5CB30
-void AnimBase::CallModelSlot37(Graphics::IBaseObject *model, int arg)
+void AnimBase::CallModelSlot37(Graphics::IBaseObject *model, IRoomLayout *arg)
 {
     if (model != 0)
     {
-        model->SetRoom((void *)arg);
+        model->SetRoom(arg);
     }
 }
 
@@ -780,7 +780,7 @@ void AnimBase::OnModelActivated(int state)
     {
         Math::VectorUA4f previous(&color);
         color.Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 0.0f, -1.0f));
-        SetColor(&previous);
+        SetColor(&previous.x);
         SetTintColor(&tintColor, true);
     }
 }
@@ -831,15 +831,15 @@ void AnimBase::SetColorAlpha(float a)
 
 // From src/Animation/0x00A5D7A0_AnimBase_SetColor.cpp
 // FUNCTION: 0x00A5D7A0
-void AnimBase::SetColor(void *vec4)
+void AnimBase::SetColor(float *vec4)
 {
-    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(vec4), &color.x))
+    if (Math::VectorUA4f::NotEquals4(vec4, &color.x))
     {
         color.Math::VectorUA4f::VectorUA4f(vec4);
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {
-            model->slot70(reinterpret_cast<int>(vec4));
+            model->slot70(vec4);
         }
     }
 }
@@ -889,7 +889,7 @@ void AnimBase::SetAnimationPaused(unsigned char paused)
 
 // From src/Animation/0x00A5D870_AnimBase_ForwardModel37.cpp
 // FUNCTION: 0x00A5D870
-void AnimBase::ForwardModel37(unsigned int arg)
+void AnimBase::ForwardModel37(IRoomLayout *arg)
 {
     CallModelSlot37(modelLods->currentModel, arg);
 }
@@ -944,7 +944,7 @@ static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out,
 
 // From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
-void *AnimBase::GetPosition(Math::Vector4f *outPosition)
+Math::Vector4f *AnimBase::GetPosition(Math::Vector4f *outPosition)
 {
     Math::Vector4f *__restrict out = outPosition;
     AnimModelLods *lods = modelLods;
@@ -1016,7 +1016,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
             offset.z = 1.8f;
             Math::Vector4f cur;
             Math::Vector4f pos;
-            pos.v = _mm_add_ps(static_cast<Math::Vector4f *>(GetPosition(&cur))->v, offset.v);
+            pos.v = _mm_add_ps(GetPosition(&cur)->v, offset.v);
             voiceEmitter->SetPosition(&pos);
         }
     }
@@ -2527,10 +2527,10 @@ bool AnimBase::SetFlaggedMeshValue(int value)
 }
 
 // FUNCTION: 0x00A61940
-inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
+inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<Animation::AnimationTree> treeRef)
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    const wchar_t *s = reinterpret_cast<Animation::AnimationTree *>(treeRef.Get())->treeName;
+    const wchar_t *s = treeRef.Get()->treeName;
     bool missing = !treeNames.Contains(s);
     if (missing)
     {

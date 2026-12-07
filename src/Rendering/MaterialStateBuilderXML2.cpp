@@ -9,7 +9,6 @@
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
-#include "IniFile.h"
 namespace XMLParser2 { class IXMLParser; }
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
@@ -21,7 +20,7 @@ template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(con
 template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,
                                                 ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t *);
 
- // 0x004E13D0, returns -1
+int __cdecl FUN_004E13D0(); // 0x004E13D0, returns -1
 
 namespace Graphics
 {

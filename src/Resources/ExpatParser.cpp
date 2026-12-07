@@ -4,7 +4,6 @@
 #include "PCH/ResourcesPCH.h"
 #include "XMLParser2/ExpatParser.h"
 #include "ECMemory/Pools.h"
-#include "Renderer/SubmissionQueueProgram.h"
 
 extern "C"
 {
@@ -38,7 +37,9 @@ template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>:
 
 namespace XMLParser2
 {
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
 } // namespace XMLParser2
 

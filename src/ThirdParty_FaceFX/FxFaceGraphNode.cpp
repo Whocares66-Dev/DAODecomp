@@ -29,6 +29,7 @@ template <class T> static inline void SerializeGraphElement(T *node, FxArchive &
     node->Serialize(arc);
 }
 
+FxClass *FUN_00A0DBC0(const FxName &name);
 
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *);
 

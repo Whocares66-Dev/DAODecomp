@@ -104,14 +104,3 @@ typedef char ResMan_off[(offsetof(ECResMan::ResMan, rimMutex) == 0xE8 && offseto
                          offsetof(ECResMan::ResMan, lockMutex) == 0x5C)
                             ? 1
                             : -1];
-
-// Free functions defined in ResMan.cpp, declared here once for all users.
-namespace ECBase
-{
-class ECString;
-} // namespace ECBase
-
-namespace ECResMan
-{
-bool IsValidResourceName(const ::ECBase::ECString &, bool);
-} // namespace ECResMan

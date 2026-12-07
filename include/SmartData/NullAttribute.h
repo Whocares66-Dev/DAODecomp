@@ -17,8 +17,8 @@ class NullAttribute : public IAttribute
     void GetMemberName();
     virtual bool vf20();
     virtual void NotifyObservers();
-    virtual void SetFromText(void *text);
-    virtual void *GetTextInto(void *outText);
+    virtual void SetFromText(const ECBase::ECString *text);
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *outText);
     virtual ECBase::ECString GetText(); // 0x005C5EB0
     virtual double GetNumber();
     virtual int *GetTypeTag();

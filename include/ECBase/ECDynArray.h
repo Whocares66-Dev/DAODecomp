@@ -30,8 +30,9 @@ template <class T> class ECDynArray : public std::vector<T>
     void ClearStorage(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
-    // A second default slot is referenced by the duplicate ECString* At at 0x00A2DAE0.
-    static T s_default2;
+    // 0x00634DB0 (<unsigned int>): __cdecl, the first argument unused, the array second; the address library
+    // names it ClearAndFree (Reset 0x004ACAC0 has the same shape for <int>).
+    static void __cdecl ClearAndFree(int unused, ECDynArray *self);
     // the vector's first and last words as engine code reads them (e.g.
     // GameModeCutscene::Update 0x00692C60 copies the start before adding the
     // index, which no vector member does): a derived class can read the protected
@@ -244,7 +245,6 @@ template <class T> class ECDynArray : public std::vector<T>
 
 // Each instance's out-of-range element: every unit that reads one instantiates it (a COMDAT the link keeps once).
 template <class T> T ECDynArray<T>::s_default;
-template <class T> T ECDynArray<T>::s_default2;
 
 template <class T> bool ECDynArray<T>::operator==(const ECDynArray &other)
 {
@@ -639,9 +639,6 @@ template <class T> void __cdecl ECDynArray<T>::Reset(int first, void *vec)
 
 namespace ECBase
 {
-// Defined out of line in src/Core/ECDynArray.cpp (frees raw pointer elements stored as unsigned int; 0x00843090).
-template <> void ECDynArray<unsigned int>::DeleteAll(bool release);
-
 // Defined out of line in src/Core/ECDynArray.cpp (0x0076B540); keeps callers from
 // emitting an aux copy whose push_back target (0x006F1340) differs from 0x0049D170.
 template <> int ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value);

@@ -19,7 +19,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
-#include "Renderer/EclipseUmbraCommander.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -36,11 +35,12 @@ namespace Renderer
 struct SOMaterialSortNodes
 {
     int unk0;
-    SQObject **first;
-    SQObject **last;
+    Graphics::IRenderableNode **first;
+    Graphics::IRenderableNode **last;
 };
 
 class RenderContext;
+RenderContext *GetViewState();
 
 } // namespace Renderer
 
@@ -60,6 +60,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+bool IsEnabled();
 
 }
 
@@ -524,7 +525,7 @@ int Renderer::SSShadowsEnabled::vf08()
 
 // From src/Rendering/0x0046F760_Renderer_SOMaterialSort_Less.cpp
 // FUNCTION: 0x0046F760
-bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
+bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
     Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
     Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
@@ -573,15 +574,15 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 }
 
 // FUNCTION: 0x00470920
-bool Renderer::SubmissionStage::AcceptsNode(void *item)
+bool Renderer::SubmissionStage::AcceptsNode(Graphics::IRenderableNode *item)
 {
-    if (static_cast<Graphics::IRenderableNode *>(item)->GetMaterialInstance())
+    if (item->GetMaterialInstance())
     {
         IAffinityDirective **first = CheckedData(items0);
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            if (first[i]->Matches(static_cast<Graphics::IRenderableNode *>(item)))
+            if (first[i]->Matches(item))
                 return true;
         }
     }
@@ -1140,8 +1141,8 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
         unsigned char c;
         ::Renderer::SOMaterialSort::Less less;
     } flag;
-    ::Renderer::SQObject **last;
-    ::Renderer::SQObject **first;
+    ::Graphics::IRenderableNode **last;
+    ::Graphics::IRenderableNode **first;
     flag.c = 0;
     last = n->last;
     if (n->first > last)

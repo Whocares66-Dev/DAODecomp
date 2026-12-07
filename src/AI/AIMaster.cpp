@@ -21,7 +21,6 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "EngineServices.h"
 
 class CVirtualMachineScript;
 
@@ -35,6 +34,7 @@ class DeletableObject
 
 namespace Clock
 {
+unsigned __int64 Microseconds();
 
 }
 
@@ -575,10 +575,10 @@ void AIMaster::UpdateObjects()
     }
     bool unlimited = g_clientExoApp->GetGameMode() == 9;
     Update(!unlimited);
-    void *area = g_clientExoApp->GetControlledCreatureArea();
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        ((CCArea *)area)->RebuildCreatureTree();
+        area->RebuildCreatureTree();
     }
     int first;
     int carry = 0;

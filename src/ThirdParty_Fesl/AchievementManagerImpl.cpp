@@ -6,7 +6,6 @@
 #include <EASTL/list.h>
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "FeslCore.h"
 
 template <> inline eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::~ListBase()
 {
@@ -81,6 +80,7 @@ typedef Fesl::GroupMap GroupMap;
 
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
 
+int FUN_0041E7B0(int type, int key, const char *text);
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 
@@ -419,6 +419,7 @@ static __forceinline void AppendGroupEntries(GroupMap::iterator group,
 }
 
 } // namespace Fesl
+int FUN_0041E7B0(int, int, const char *);
 
 struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 {
@@ -857,6 +858,7 @@ void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
     }
 }
 
+__int64 FUN_00420BC0(short *, unsigned int);
 
 static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, DefinitionMap *, char *out, int *storage)
 {
@@ -2165,6 +2167,7 @@ Fesl::AchievementDefinitionEntry &Fesl::AchievementDefinitionEntry::operator=(co
     return *this;
 }
 
+void *FUN_0041E210(size_t);
 
 struct InlineString : eastl::string
 {

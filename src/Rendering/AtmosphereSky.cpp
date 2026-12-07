@@ -250,7 +250,7 @@ void AtmosphereSky::SetDefaults(int preset)
     m18 = 1.0f;
     m24 = 0.2f;
 
-    const __m128 *id = static_cast<const __m128 *>(Math::Matrix4x4f::GetIdentity());
+    const __m128 *id = Math::Matrix4x4f::GetIdentity()->row;
     Math::Vector4f up;
     _mm_store_ps(v120.m128_f32, _mm_load_ps(id[0].m128_f32));
     up.x = 0.0f;

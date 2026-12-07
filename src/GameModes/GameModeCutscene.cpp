@@ -4,6 +4,7 @@
 #include "PCH/GamePCH.h"
 #define LOCSTRING_ASSIGN
 
+bool IsLogSuppressed();
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
@@ -57,7 +58,6 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
-#include "GUI/GUIPaperdoll.h"
 
 unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)
@@ -431,8 +431,8 @@ void GameModeCutscene::Update(float dt)
                 if (area != 0)
                 {
                     Graphics::ISceneInstance *scene = area->scene;
-                    unsigned int focus = (unsigned int)scene->focusObject;
-                    unsigned int obj = (unsigned int)area->RoomAt(&cameraRig->finalPosition);
+                    IRoomLayout *focus = scene->focusObject;
+                    IRoomLayout *obj = area->RoomAt(&cameraRig->finalPosition);
                     if (focus != obj)
                     {
                         scene->SetFocusObject(obj);

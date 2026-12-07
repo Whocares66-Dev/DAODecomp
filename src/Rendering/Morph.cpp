@@ -69,7 +69,7 @@ template __forceinline void MorphTargetTable::_Mybase::clear();
 
 typedef Graphics::TextureParameterMap TextureParameterMap;
 
-typedef Multithreading::SynchSafePointer<int> StoredTextureHandle;
+typedef Multithreading::SynchSafePointer<Graphics::Texture> StoredTextureHandle;
 
 typedef TexManager::TextureManager::TexturePtr TexturePtr;
 
@@ -112,7 +112,7 @@ static __forceinline const TexturePtr &TextureParameterValue(const TextureParame
                                                              const TextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
-    return reinterpret_cast<const TexturePtr &>(handle);
+    return handle;
 }
 
 template <class MapT> struct ConstMapIter
@@ -197,7 +197,7 @@ static __forceinline const TexturePtr &XmlTextureParameterValue(const TexturePar
                                                                 const XmlTextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
-    return reinterpret_cast<const TexturePtr &>(handle);
+    return handle;
 }
 
 static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, const char *v)
@@ -545,12 +545,6 @@ void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 }
 
 } // namespace GraphicsStructures
-
-// FUNCTION: 0x00569130
-template <> bool Multithreading::SynchSafePointer<int>::operator==(const SynchSafePointer &other) const
-{
-    return target == other.target;
-}
 
 // From src/Resources/0x00569170_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x00569170
@@ -1676,9 +1670,9 @@ template <> NodeParameters::~StringMap()
 // FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
 
 // FUNCTION: 0x00570B30
-void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
+void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *source)
 {
-    const GUI::HeadPreset *preset = static_cast<const GUI::HeadPreset *>(source);
+    const GUI::HeadPreset *preset = source;
     NodeParameters values(static_cast<const ParameterMap &>(ParameterMap(ParameterArray(0u))));
 
     for (unsigned i = 0; i < preset->values.size(); ++i)

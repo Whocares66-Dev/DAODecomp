@@ -39,10 +39,10 @@ class AnimBaseWield : public AnimBase
     virtual void SetTintColor(const Vector3 *color,
                               bool skipCompare);                  // 0x00A67010
     virtual void SetColorAlpha(float a);                          // 0x00A67080
-    virtual void SetColor(void *colour);                          // 0x00A670D0
+    virtual void SetColor(float *colour);                          // 0x00A670D0
     virtual unsigned int GetModelStateBits();                     // 0x00A67130
     virtual bool SetFlaggedMeshValue(int v);                      // 0x00A67180
-    virtual void ForwardModel37(unsigned int arg);                // 0x00A671D0
+    virtual void ForwardModel37(IRoomLayout *arg);                // 0x00A671D0
     virtual void UpdateModelLoads();                              // 0x00A66990
     virtual char LodLevelFromBand(int level, bool band);          // 0x00A669C0
     virtual void ReleaseModelLod(int lod);                        // 0x00A66A00

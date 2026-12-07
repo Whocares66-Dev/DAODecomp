@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 #pragma push_macro("ResourceHandle")
 #undef ResourceHandle
 #include "ResourceHandle.h"
@@ -8,7 +9,7 @@
 
 struct TextureParameterMapResourceHandle
 {
-    Multithreading::SynchSafePointer<int> ptr;
+    Multithreading::SynchSafePointer<Graphics::Texture> ptr;
     TextureParameterMapResourceHandle() : ptr(0)
     {
     }
@@ -37,10 +38,10 @@ struct TreeIter
 };
 namespace Graphics
 {
-class TextureParameterMap : public std::map<unsigned int, Multithreading::SynchSafePointer<int> >
+class TextureParameterMap : public std::map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >
 {
   public:
-    TextureParameterMap(Multithreading::SynchSafePointer<int> handle_object);
+    TextureParameterMap(Multithreading::SynchSafePointer<Graphics::Texture> handle_object);
     ~TextureParameterMap();
     TextureParameterMap &operator=(const TextureParameterMap &other); // 0x005027B0
     unsigned int defaultKey;

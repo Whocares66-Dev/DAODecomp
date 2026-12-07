@@ -4,7 +4,6 @@
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
-#include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent
 {
@@ -82,6 +81,7 @@ FxBone::FxBone(const FxBone &other)
 {
 }
 
+void ConstructAtFxBone(FxBone *);
 
 // FUNCTION: 0x00A14C00
 template <> FxArray<FxBone>::~FxArray()

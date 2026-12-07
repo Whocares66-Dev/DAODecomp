@@ -15,9 +15,6 @@
 #include "GameModeLoadingState.h"
 #include "SaveGame.h"
 #include "Command.h"
-#include "MapLocation.h"
-#include "Math/Matrix4x4f.h"
-#include "WorldMap.h"
 
 extern const int DAT_00B5940C;
 
@@ -28,6 +25,7 @@ extern CRules *g_rules;
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
+class CCObject;
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -65,6 +63,7 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 
@@ -72,6 +71,9 @@ unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
+
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -81,6 +83,7 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 
@@ -191,7 +194,7 @@ void CCPlayer::WriteToSave()
 }
 
 // FUNCTION: 0x0069D540
-void CCPlayer::SetControlled(void *creature)
+void CCPlayer::SetControlled(CCObject *creature)
 {
     CCObject *cur = GetControlledCreature();
     if (creature == 0 || creature == (void *)cur)
@@ -204,7 +207,7 @@ void CCPlayer::SetControlled(void *creature)
     {
         oldArea = cur->Area();
     }
-    CCObject *c = (CCObject *)creature;
+    CCObject *c = creature;
     controlledId = c->CGameObject_data.Get();
     if (c->AsObject() != 0)
     {
@@ -300,7 +303,7 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int a
 }
 
 // FUNCTION: 0x0069DA70
-void CCPlayer::RaiseEntryEvents(void *creature)
+void CCPlayer::RaiseEntryEvents(CCObject *creature)
 {
     CCModule *module = g_clientExoApp->GetModule();
     CScriptEvent *ev = 0;
@@ -313,13 +316,13 @@ void CCPlayer::RaiseEntryEvents(void *creature)
         {
             ev = new CScriptEvent();
             ev->type = 8;
-            ev->creator = ((CCObject *)creature)->CGameObject_data.Get();
+            ev->creator = creature->CGameObject_data.Get();
             int a = module->CGameObject_data.Get();
             int pid = playerId;
             AIMaster *am = g_clientExoApp->aiMaster;
             am->AddEventDeltaTime(0, 0, pid, a, 10, ev);
         }
-        CCObject *obj = (CCObject *)creature;
+        CCObject *obj = creature;
         if (obj->ForScript_IsDead() == 1)
         {
             if (obj->IsEventEnabled(4) == 1)
@@ -437,10 +440,10 @@ void CCPlayer::DestroyParty()
 }
 
 // FUNCTION: 0x0069DF10
-int CCPlayer::CreateHeroFromChargen(void *saveGame, bool appearanceOnly)
+int CCPlayer::CreateHeroFromChargen(SaveGame *saveGame, bool appearanceOnly)
 {
     int result = 1;
-    SaveGame *save = static_cast<SaveGame *>(saveGame);
+    SaveGame *save = saveGame;
     Gff4::BlockRef creatureRecord = save->GetPlayerCharCharStruct();
     Gff4::BlockRef partyRecord;
     if (creatureRecord.block == 0)
@@ -535,5 +538,7 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder)
     return builder->AddTemplate(&t);
 }
 
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 } // namespace Gff4

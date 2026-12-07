@@ -77,8 +77,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
     virtual int CreateVisualForEffect(CGameEffect *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
-                             int a4); // 0x00697830
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3,
+                             Math::Vector4f *a4); // 0x00697830
     virtual void RemoveVfx(int handle,
                            int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(CGameEffect *effect);           // 0x00695FE0
@@ -198,8 +198,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                           // 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(
-        std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
-                                                               // std::vector<GraphicsStructures::Object *>::push_back
+        std::vector<Graphics::IBaseObject *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
+                                                               // std::vector<Graphics::IBaseObject *>::push_back
                                                                // 0x0049D170
     void SetModelRoom();                                       // 0x006951A0
     void UpdateGlow();                                         // 0x006965E0
@@ -622,24 +622,3 @@ inline void CCObject::RunEventScript(int event_id)
 {
     RunEventScript(reinterpret_cast<CScriptEvent *&>(event_id));
 }
-
-// Free functions defined in CCObject.cpp, declared here once for all users.
-namespace Gff4
-{
-class Template;
-} // namespace Gff4
-
-namespace SaveSchema
-{
-void AddObjectEventScriptField(::Gff4::Template *, void *);
-} // namespace SaveSchema
-
-namespace SaveSchema
-{
-void AddCommandListAndActionQueueFields(::Gff4::Template *, void *);
-} // namespace SaveSchema
-
-namespace SaveSchema
-{
-void AddObjectNameField(::Gff4::Template *, void *);
-} // namespace SaveSchema

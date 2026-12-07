@@ -9,7 +9,6 @@
 #include "GameModeController.h"
 #include "LodManager.h"
 #include "PortraitSettings.h"
-#include "GUIPaperdollScene.h"
 
 extern LodManager g_lodManager;
 
@@ -2457,7 +2456,11 @@ static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
 }
 
 // The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
+bool IsLogSuppressed();
 
+void ProfileLoadTag(int);
+
+void OnlineDebugOutput(int, const char *);
 
 // FUNCTION: 0x007BB080
 void GUI::GUIPaperdoll::ShutdownInstance()
@@ -2660,7 +2663,7 @@ void GUI::GUIPaperdoll::Setup()
 // FUNCTION: 0x007BBD40 MessageFactoryRegistry::RegisterText<SetCameraPresetMessage>
 
 // FUNCTION: 0x007BBF80
-void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<int> handlePtr)
+void GUI::GUIPaperdoll::SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture> handlePtr)
 {
     if (renderTargetHandle.target != 0)
     {
@@ -2793,7 +2796,7 @@ void GUI::GUIPaperdoll::BindToMovie(GuiMovie *movie)
 {
     if (movie == 0)
     {
-        SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
+        SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(movie));
         return;
     }
     SetTextureHandle(movie->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
@@ -2847,7 +2850,7 @@ GUI::GUIPaperdoll::~GUIPaperdoll()
         commands[0]->Finish();
     commands.DeleteAllVirtual(false);
     Teardown();
-    SetTextureHandle(Multithreading::SynchSafePointer<int>(0));
+    SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture>(0));
     attr100.GetValueAddress()->DestroyAll(false);
     attr100.NotifyObservers();
     delete headMorphModel;
@@ -3228,7 +3231,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
                 s_screenshotIndex = value + 1;
                 ss.stream.clear();
                 ss.stream << value;
-                reinterpret_cast<TexManager::TextureManager::TexturePtr &>(sync310) =
+                sync310 =
                     TexManager::TextureManager::Get()->CreateRenderTarget(AsECStringPtr(ss.str()), 0x100, 0x200, 1, 3,
                                                                           0, 1, 0);
             }

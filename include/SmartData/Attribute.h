@@ -60,8 +60,8 @@ template <> struct AttributeArg<TlkString, true>
     virtual void *GetMemberName(unsigned int);                                                                         \
     virtual bool vf20();                                                                                               \
     virtual void NotifyObservers();                                                                                    \
-    virtual void SetFromText(void *);                                                                                  \
-    virtual void *GetTextInto(void *);                                                                                 \
+    virtual void SetFromText(const ECBase::ECString *);                                                                                  \
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);                                                                                 \
     virtual ECBase::ECString GetText();                                                                                \
     virtual double GetNumber();                                                                                        \
     virtual int *GetTypeTag();                                                                                         \
@@ -144,7 +144,7 @@ class Attribute<ECBase::ECDynArray<E>, L, S, N>
 // 0x004ACAC0 for ECDynArray<ECString>): the array emptied by assigning a new
 // one (`*array = A(0)`), the text unused. The array attributes' SetFromText
 // call it on a copy of the value.
-template <class A> void ArrayFromText(void *text, A *array);
+template <class A> void ArrayFromText(const ECBase::ECString *text, A *array);
 template <template <class> class L, template <class> class S, class N>
 class Attribute<ECBase::ECString, L, S, N>
     : public IAttribute, public L<ECBase::ECString>, public S<ECBase::ECString>, public N
@@ -178,8 +178,8 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual void *GetMemberName(unsigned int);
     virtual bool vf20();
     virtual void NotifyObservers();
-    virtual void SetFromText(void *);
-    virtual void *GetTextInto(void *);
+    virtual void SetFromText(const ECBase::ECString *);
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
     virtual ECBase::ECString GetText();
     virtual double GetNumber();
     virtual int *GetTypeTag();
@@ -263,8 +263,8 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual void SetMemberName(void *, unsigned int);
     virtual void *GetMemberName(unsigned int);
     virtual bool vf20();
-    virtual void SetFromText(void *);
-    virtual void *GetTextInto(void *);
+    virtual void SetFromText(const ECBase::ECString *);
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
     // inline: the table has no text; each user emits it (0x00403260 from EclipseGame's object), ICF folds the copies
     virtual ECBase::ECString GetText()
     {
@@ -290,7 +290,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     // 0x004134C0, __cdecl (SetFromText pops 8): parses the text and assigns the
     // result to *out (self-checked operator=, _Hash::_Copy 0x0040ABF0)
     static void MembersFromString(
-        void *text, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out);
+        const ECBase::ECString *text, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out);
     void AddNamedMember(const ECBase::ECString &name, IAttribute *member)
     {
         unsigned int id = Crc32Wide(name.c_str(), name.size());
@@ -302,8 +302,8 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
 
 void __cdecl ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value);
 void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
-void __cdecl ParseBoolFromWString(void *text, bool *out);
-void __cdecl FormatBoolToWString(bool *value, void *out);
+void __cdecl ParseBoolFromWString(const ECBase::ECString *text, bool *out);
+void __cdecl FormatBoolToWString(bool *value, ECBase::ECString *out);
 void __cdecl IntegerToECString(int value, ECBase::ECString *out);
 class AbilityInstance;
 namespace String
@@ -336,7 +336,7 @@ inline void ValueToString(SmartObject **value, ECBase::ECString *out)
 {
     IntegerToECString(reinterpret_cast<int>(*value), out);
 }
-void ConvertBoolFromString(void *string, unsigned char *out);
+void ConvertBoolFromString(const ECBase::ECString *string, unsigned char *out);
 void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString);
 
 namespace Detail
@@ -347,7 +347,7 @@ template <class T> struct ValueTraits
     {
         return 0.0;
     }
-    static void FromText(void *, T *)
+    static void FromText(const ECBase::ECString *, T *)
     {
     }
     static void ToText(T *, ECBase::ECString *)
@@ -361,7 +361,7 @@ template <class T> struct ValueTraits<T *>
     {
         return 0.0;
     }
-    static void FromText(void *, T **)
+    static void FromText(const ECBase::ECString *, T **)
     {
     }
     static void ToText(T **val, ECBase::ECString *out)
@@ -376,9 +376,9 @@ template <> struct ValueTraits<int>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, int *v)
+    static void FromText(const ECBase::ECString *text, int *v)
     {
-        String::TextToInt(*static_cast<const ECBase::ECString *>(text), v);
+        String::TextToInt(*text, v);
     }
     static void ToText(int *v, ECBase::ECString *out)
     {
@@ -392,9 +392,9 @@ template <> struct ValueTraits<unsigned int>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, unsigned int *v)
+    static void FromText(const ECBase::ECString *text, unsigned int *v)
     {
-        ParseUIntFromWString(*static_cast<const ECBase::ECString *>(text), v);
+        ParseUIntFromWString(*text, v);
     }
     static void ToText(unsigned int *v, ECBase::ECString *out)
     {
@@ -408,9 +408,9 @@ template <> struct ValueTraits<float>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, float *v)
+    static void FromText(const ECBase::ECString *text, float *v)
     {
-        String::ToFloat(*static_cast<const ECBase::ECString *>(text), v);
+        String::ToFloat(*text, v);
     }
     static void ToText(float *v, ECBase::ECString *out)
     {
@@ -424,9 +424,9 @@ template <> struct ValueTraits<short>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, short *v)
+    static void FromText(const ECBase::ECString *text, short *v)
     {
-        SmartData::StringToValue<short>(*static_cast<const ECBase::ECString *>(text), v);
+        SmartData::StringToValue<short>(*text, v);
     }
     static void ToText(short *v, ECBase::ECString *out)
     {
@@ -440,9 +440,9 @@ template <> struct ValueTraits<unsigned short>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, unsigned short *v)
+    static void FromText(const ECBase::ECString *text, unsigned short *v)
     {
-        Convert::StringToUint16(*static_cast<const ECBase::ECString *>(text), v);
+        Convert::StringToUint16(*text, v);
     }
     static void ToText(unsigned short *v, ECBase::ECString *out)
     {
@@ -456,7 +456,7 @@ template <> struct ValueTraits<unsigned char>
     {
         return static_cast<double>(v);
     }
-    static void FromText(void *text, unsigned char *v)
+    static void FromText(const ECBase::ECString *text, unsigned char *v)
     {
         SmartData::ConvertBoolFromString(text, v);
     }
@@ -472,7 +472,7 @@ template <> struct ValueTraits<bool>
     {
         return v ? 1.0 : 0.0;
     }
-    static void FromText(void *text, bool *v)
+    static void FromText(const ECBase::ECString *text, bool *v)
     {
         ParseBoolFromWString(text, v);
     }
@@ -660,7 +660,7 @@ void Attribute<T, L, S, N>::NotifyObservers()
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void Attribute<T, L, S, N>::SetFromText(void *text)
+void Attribute<T, L, S, N>::SetFromText(const ECBase::ECString *text)
 {
     T val = Get();
     Detail::ValueTraits<T>::FromText(text, &val);
@@ -668,10 +668,10 @@ void Attribute<T, L, S, N>::SetFromText(void *text)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<T, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
     T val = Get();
-    Detail::ValueTraits<T>::ToText(&val, static_cast<ECBase::ECString *>(out));
+    Detail::ValueTraits<T>::ToText(&val, out);
     return out;
 }
 
@@ -754,7 +754,7 @@ Attribute<T, L, S, N> *Attribute<T, L, S, N>::Set(typename AttributeArg<T>::Type
 }
 
 // Out-of-line member definitions for Attribute<ECBase::ECDynArray<E>, L, S, N>.
-template <class A> void ArrayFromText(void *, A *array)
+template <class A> void ArrayFromText(const ECBase::ECString *, A *array)
 {
     *array = A(0);
 }
@@ -849,7 +849,7 @@ void Attribute<ECBase::ECDynArray<E>, L, S, N>::NotifyObservers()
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromText(void *text)
+void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromText(const ECBase::ECString *text)
 {
     T local(*GetValueAddress());
     ArrayFromText(text, &local);
@@ -857,7 +857,7 @@ void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromText(void *text)
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
     return out;
 }
@@ -1025,17 +1025,17 @@ void Attribute<ECBase::ECString, L, S, N>::NotifyObservers()
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECString, L, S, N>::SetFromText(void *text)
+void Attribute<ECBase::ECString, L, S, N>::SetFromText(const ECBase::ECString *text)
 {
     ECBase::ECString local(*GetValueAddress());
-    local = *static_cast<const ECBase::ECString *>(text);
+    local = *text;
     Set(local);
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECString, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
-    *static_cast<ECBase::ECString *>(out) = *GetValueAddress();
+    *out = *GetValueAddress();
     return out;
 }
 
@@ -1163,8 +1163,8 @@ template <> inline float *Attribute<float, NoMemberLookup, CustomStorage, Observ
 template <>
 Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification> *Attribute<float, NoMemberLookup, CustomStorage,
                                                                                  ObserverNotification>::Set(float);
-template <> void Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromText(void *);
-template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(void *);
+template <> void Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromText(const ECBase::ECString *);
+template <> ECBase::ECString *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(ECBase::ECString *);
 template <> ECBase::ECString Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetText();
 template <> double Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetNumber();
 template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromAttribute(void *);

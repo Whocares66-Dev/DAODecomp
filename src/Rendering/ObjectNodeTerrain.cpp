@@ -599,14 +599,11 @@ inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, 
                                                                     void **bitsA, void **bitsA2)
 {
     Multithreading::SynchSafePointer<Graphics::Texture> s1(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameV)));
+        *materialInstance->GetTextureParameter(&maskNameV));
     Multithreading::SynchSafePointer<Graphics::Texture> s2(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameA)));
+        *materialInstance->GetTextureParameter(&maskNameA));
     Multithreading::SynchSafePointer<Graphics::Texture> s3(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameA2)));
+        *materialInstance->GetTextureParameter(&maskNameA2));
     if (s1.target != 0 && s2.target != 0 && s3.target != 0)
     {
         s1.Get()->Lock(width, height, pitch, bitsV);
@@ -621,14 +618,11 @@ inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, 
 inline bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
 {
     Multithreading::SynchSafePointer<Graphics::Texture> p1(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameV)));
+        *materialInstance->GetTextureParameter(&maskNameV));
     Multithreading::SynchSafePointer<Graphics::Texture> p2(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameA)));
+        *materialInstance->GetTextureParameter(&maskNameA));
     Multithreading::SynchSafePointer<Graphics::Texture> p3(
-        *static_cast<const Multithreading::SynchSafePointer<Graphics::Texture> *>(
-            materialInstance->GetTextureParameter(&maskNameA2)));
+        *materialInstance->GetTextureParameter(&maskNameA2));
     if (p1.target != 0 && p2.target != 0 && p3.target != 0)
     {
         Graphics::Texture *t;

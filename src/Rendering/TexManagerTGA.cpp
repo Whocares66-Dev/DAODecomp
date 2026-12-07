@@ -14,7 +14,7 @@ bool __cdecl TGA::IsRLETrueColor(void *header)
 }
 
 // FUNCTION: 0x0084C0F0
-void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, const TGAFmt *format)
+void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr *header, const TGAFmt *format)
 {
     unsigned row, col, srow, w, ht, srcBpp, dstBpp;
     unsigned char *d;
@@ -36,7 +36,7 @@ void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, 
     for (row = 0; row < ht; ++row)
     {
         srow = flip ? (ht - row - 1) : row;
-        s = (const unsigned char *)pixels + w * srow * srcBpp;
+        s = pixels + w * srow * srcBpp;
         for (col = 0; col < header->width; ++col)
         {
             memcpy(d, s, srcBpp);
@@ -52,9 +52,9 @@ void *__cdecl TGA::DecodeUncompressed(const void *pixels, const TGAHdr *header, 
 }
 
 // FUNCTION: 0x0084C220
-void *__cdecl TGA::DecodeRLE(void *pixels, void *header, void *format)
+void *__cdecl TGA::DecodeRLE(unsigned char *pixels, void *header, void *format)
 {
-    const unsigned char *src = (const unsigned char *)pixels;
+    const unsigned char *src = pixels;
     const TGAHdr *h = (const TGAHdr *)header;
     const TGAFmt *f = (const TGAFmt *)format;
     unsigned size = (unsigned)h->height * (unsigned)h->width * (unsigned)f->dstBpp;

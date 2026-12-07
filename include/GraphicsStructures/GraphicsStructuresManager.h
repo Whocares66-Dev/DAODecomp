@@ -64,7 +64,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Graphics::IBaseObject *CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
                                      ECBase::ECString *replaceNode, ECBase::ECString *variant,
                                      void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
-    virtual void *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
+    virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool,
                                           int w1, int w2, int w3); // slot 6, 0x00579EB0 (ret 0x20)
@@ -75,7 +75,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                  // mutex, RemoveValue on +0x78
     virtual Graphics::IBaseObject *FindByName(ECBase::ECString *name);        // slot 10, 0x005738F0: walks +0x78
                                                  // comparing names with EqualsNoCase
-    virtual void *CreateMergeObject(void *a, const ECBase::ECString &name, int c, int d,
+    virtual Graphics::IBaseObject *CreateMergeObject(void *a, const ECBase::ECString &name, int c, int d,
                                     int e); // slot 11, 0x005771B0 (ret 0x14): the second argument is read as
                                             // a string (ConstructMergeObjectTask::Reset);
                                             // GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes an
@@ -85,7 +85,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c,
                                              int d); // slot 13, 0x00575170 (ret 0x14)
-    virtual void ApplyLightmapToExistingModel(void *object, void *block, int a3,
+    virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, void *block, int a3,
                                               int pool);                  // slot 14, 0x00573880 (ret 0x10)
     virtual Multithreading::SynchSafePointer<Morph> GetMorph(ECBase::ECString *name); // slot 15, 0x00579A30 (ret 8): a morph by
                                                                           // name through slot 36
@@ -166,7 +166,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >
         objectBlueprints;                 // +0x68 (AddObjectBlueprint; FindObjectBlueprint walks
                                           // +0x6C/+0x70)
-    ECBase::ECDynArray<GraphicsStructures::Object *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
+    ECBase::ECDynArray<Graphics::IBaseObject *> objects; // +0x78 (ctor 0x0040D610(0); RegisterObject push_back,
                                           // FindByName walks +0x7C/+0x80 with a 4-byte stride)
     Multithreading::Mutex mutex;          // +0x88 (ctor 0x004CB280(1, 0); 0x20 bytes): taken by a ScopedLock
                                           // in every slot that touches the arrays

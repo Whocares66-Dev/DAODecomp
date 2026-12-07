@@ -160,7 +160,6 @@
 #include "Messages/DataStream.h"
 #include "Messages/InputStringDataStream.h"
 #include <new>
-#include "MessageFactories.h"
 
 Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 
@@ -10314,7 +10313,9 @@ void SelectPartyMemberIndexMessage::vf20(int, int, int, int)
 
 namespace Messages
 {
+BindingTextRegistry *GetBindingTextRegistry();
 
+void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 template <class T> inline __declspec(noinline) ClassInfo *__cdecl GetType()
 {

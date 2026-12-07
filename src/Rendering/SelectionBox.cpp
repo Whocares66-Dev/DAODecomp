@@ -11,11 +11,11 @@
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
-#include "Renderer/EclipseUmbraCommander.h"
 
 namespace Renderer
 {
 class RenderContext;
+RenderContext *GetViewState();
 }
 
 namespace GraphicsStructures

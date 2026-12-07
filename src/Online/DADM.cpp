@@ -4,8 +4,6 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
-#include "CCModule.h"
-#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -52,6 +50,7 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include "GameModeController.h"
 #include <shlobj.h>
 
+bool IsLogSuppressed();
 
 // Out-of-line COMDATs defined by other units (0x004AC7F0 in ContentManager.cpp,
 // 0x004A68B0 in GuiMovie.cpp, and ModuleInfo* DeleteAll in CClientExoApp.cpp / AddInsManager.cpp).
@@ -61,6 +60,7 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include <tinyxml.h>
 namespace ECResMan
 {
+void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \

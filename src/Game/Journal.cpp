@@ -353,7 +353,9 @@ static inline void RegisterConversationLines(SmartData::SmartObject *object, con
 
 namespace Convert
 {
+void StringToUint16(const ECBase::ECString &text, unsigned short *value);
 
+void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
 
 } // namespace Convert
 #include "TutorialControl.h"

@@ -31,10 +31,6 @@
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
-#include "AI.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
 class CreatureProperty;
 // Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
@@ -255,6 +251,9 @@ inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_
 extern CClientExoApp *g_clientExoApp;
 
 
+
+
+
 // CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F268/6C/80/84 are in
 // GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
 // the non-COMDAT .rdata block intact.
@@ -396,7 +395,7 @@ unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature); // 0x007C4A
 
 namespace Lod
 {
- // 0x007C4990 (no header yet)
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object); // 0x007C4990 (no header yet)
 
 }
 
@@ -509,6 +508,7 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
 
+bool IsLogSuppressed();
 
 namespace std
 {
@@ -564,6 +564,7 @@ __forceinline int MaxInt(int a, int b)
 
 namespace Items
 {
+ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation);
 }
 
 using ECBase::ECString;
@@ -659,6 +660,7 @@ static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
     return field->offset;
 }
 
+unsigned __cdecl RandomBelow(unsigned limit);
 
 inline SoundPlayParams::SoundPlayParams()
 {
@@ -790,9 +792,11 @@ void SetActorObjectId(NxActor *actor, int objectId);
 
 } // namespace Physics
 
+bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
 
 namespace AI
 {
+int __cdecl AdjustAILevelForBand(CCCreature *creature, int baseLevel);
 
 }
 
@@ -802,6 +806,7 @@ __forceinline const T &AttrValueRef(SmartData::Attribute<T, L, S, N> &a)
     return *a.GetValueAddress();
 }
 
+int __fastcall ControlledCreatureId(CCParty *party);
 
 static __forceinline CreatureProperty *&CreaturePropAt(CreatureProperties *props, unsigned int index)
 {
@@ -4501,7 +4506,7 @@ void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventor
 // FUNCTION: 0x006A47F0 SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006A4860
-void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
+void Gff4::BlockRef::SetSint16(unsigned int fieldId, unsigned short *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -4520,7 +4525,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 3)
             return;
-        block->WriteUInt16(GetFieldOffset(field) + blockOffset, (unsigned short *)value);
+        block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
     }
 }
 
@@ -9719,7 +9724,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 static_cast<const Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned int value = static_cast<unsigned short>(headers[i].Get());
+            unsigned short value = static_cast<unsigned short>(headers[i].Get());
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
         }
     }
@@ -9736,7 +9741,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             const Gff4::BlockRef *__restrict src =
                 static_cast<const Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
             Gff4::BlockRef element = *src;
-            unsigned int value = static_cast<unsigned short>(headers[i].Get());
+            unsigned short value = static_cast<unsigned short>(headers[i].Get());
             element.SetSint16(Gff4::FieldId::SavegameCreatureAbilityHeaderID, &value);
         }
     }
@@ -10800,7 +10805,7 @@ void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int f
         CCArea *a = Area();
         if (a != 0)
         {
-            void *room = (void *)a->RoomAt(&this->position);
+            IRoomLayout *room = a->RoomAt(&this->position);
             a->SetFocusObject(room);
         }
     }
@@ -11045,15 +11050,15 @@ LAB_709f:
 }
 
 // FUNCTION: 0x006B7330
-void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *outVector)
+void CCCreature::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
     AnimBaseWield *anim = (AnimBaseWield *)GetAnimation();
     if (anim != 0)
     {
-        GraphicsStructures::Object *model;
+        Graphics::IBaseObject *model;
         if (anim->flags & 4)
         {
-            model = reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel);
+            model = anim->modelLods->currentModel;
             if (model != 0)
             {
                 outVector->push_back(model);
@@ -11062,8 +11067,7 @@ void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *o
             int count = 2;
             do
             {
-                GraphicsStructures::Object *weapon =
-                    reinterpret_cast<GraphicsStructures::Object *>(anim->GetWeapon(slot));
+                Graphics::IBaseObject *weapon = anim->GetWeapon(slot);
                 if (weapon != 0)
                 {
                     outVector->push_back(weapon);
@@ -11073,7 +11077,7 @@ void CCCreature::AppendModelObjects(std::vector<GraphicsStructures::Object *> *o
             } while (count != 0);
             return;
         }
-        model = reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel);
+        model = anim->modelLods->currentModel;
         if (model != 0)
         {
             outVector->push_back(model);
@@ -11579,7 +11583,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
 
     Math::Sphere sphere(&position, &range);
 
-    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
     unsigned count = results->size();
     query.entries = results->size() ? &*results->begin() : 0;
     struct

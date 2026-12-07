@@ -1,3 +1,4 @@
+#include "Rect.h"
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
@@ -7,7 +8,6 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#include "AreaObjectsIterator.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
@@ -113,6 +113,7 @@ inline Math::Plane::~Plane()
 {
 }
 
+unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -1232,10 +1233,10 @@ bool CameraControllerExplore::IsHostileTargetInCentre(CCCreature *leader, PartyM
                 ids.push_back(id);
             }
         }
-        RECT rect;
+        Rect rect;
         EclipseGame::Get()->GetClientRect(&rect);
-        int marginX = (int)(rect.right * s_hostileInCentreMarginFraction);
-        int marginY = (int)(rect.bottom * s_hostileInCentreMarginFraction);
+        int marginX = (int)(rect.w * s_hostileInCentreMarginFraction);
+        int marginY = (int)(rect.h * s_hostileInCentreMarginFraction);
         for (unsigned int k = 0; k < ids.InlineSize(); ++k)
         {
             CCCreature *creature = g_clientExoApp->GetCreatureById(ids[k]);
@@ -1276,21 +1277,21 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
     local.delta.z = 0.0f;
     if (IsHostileTargetInCentre(leader, partyList))
     {
-        RECT rect;
+        Rect rect;
         EclipseGame::Get()->GetClientRect(&rect);
         int marginX = 0;
         Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatRight);
         float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
         if (len > 0.0f)
         {
-            marginX = (int)((float)rect.right * s_keepInViewMarginFraction);
+            marginX = (int)((float)rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
         Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta, (const Vector3 *)&flatForward);
         len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
         if (len > 0.0f)
         {
-            marginY = (int)((float)rect.bottom * s_keepInViewMarginFraction);
+            marginY = (int)((float)rect.h * s_keepInViewMarginFraction);
         }
         PartyMembers &party = *partyList;
         for (unsigned int i = 0; i < party.size(); ++i)

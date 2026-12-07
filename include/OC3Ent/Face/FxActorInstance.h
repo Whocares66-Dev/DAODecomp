@@ -86,20 +86,3 @@ class FxActorInstance : public FxNamedObject
 typedef char FxActorInstancePlaybackState_size[sizeof(OC3Ent::Face::FxActorInstancePlaybackState) == 0x28 ? 1 : -1];
 
 typedef char FxActorInstance_size[sizeof(OC3Ent::Face::FxActorInstance) == 0x48 ? 1 : -1];
-
-// Free functions defined in FxActorInstance.cpp, declared here once for all users.
-namespace OC3Ent
-{
-namespace Face
-{
-class FxClass;
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
-FxClass * FUN_00A0B8A0();
-} // namespace Face
-} // namespace OC3Ent

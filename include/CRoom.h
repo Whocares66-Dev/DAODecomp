@@ -9,6 +9,8 @@
 #include "Math/SineFade.h"
 #include "Multithreading/Event.h"
 #include <stddef.h>
+namespace EC { class ChunkManager; }
+class IAreaLayout;
 namespace Graphics
 {
 class IBaseObject;
@@ -24,8 +26,8 @@ class CRoom : public IRoomLayout
     virtual ~CRoom();        // override slot 0, 0x005D32F0 (body); deleting destructor
                              // at 0x005D3410
     virtual bool IsLoaded(); // override slot 1, 0x004137C0
-    virtual bool LoadRml(const ResRef &filename, void *owner); // override slot 3, 0x005D3750
-    virtual void Load(int index, void *layout,
+    virtual bool LoadRml(const ResRef &filename, EC::ChunkManager *owner); // override slot 3, 0x005D3750
+    virtual void Load(int index, IAreaLayout *layout,
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused);             // override slot 7, 0x005D31D0
@@ -70,7 +72,7 @@ class CRoom : public IRoomLayout
     int index;                                                       // +0x320 structs.csv
     Graphics::IBaseObject **modelHandles;                            // +0x324 structs.csv
     Math::SineFade darknessFade;                                     // +0x328 structs.csv
-    ECBase::ECDynArray<GraphicsStructures::Object *> pendingObjects; // +0x348 structs.csv
+    ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348 structs.csv
     EC::ModelPlacementArray modelPlacements;                         // +0x358, constructed at 0x005D3682
     float darknessLevel;                                             // +0x364 structs.csv
     unsigned char objectsPending;                                    // +0x368 structs.csv
@@ -97,14 +99,3 @@ typedef char CRoom_off_appliedDarkness[offsetof(CRoom, appliedDarkness) == 0x36C
 typedef char CRoom_off_shown[offsetof(CRoom, shown) == 0x370 ? 1 : -1];
 typedef char CRoom_off_loadingInBackground[offsetof(CRoom, loadingInBackground) == 0x371 ? 1 : -1];
 typedef char CRoom_size[sizeof(CRoom) == 0x380 ? 1 : -1];
-
-// Free functions defined in CRoom.cpp, declared here once for all users.
-namespace ECBase
-{
-class ECString;
-} // namespace ECBase
-
-namespace EC
-{
-void GetRoomResourceSizes(int, ::ECBase::ECString *, bool, int *, int *);
-} // namespace EC

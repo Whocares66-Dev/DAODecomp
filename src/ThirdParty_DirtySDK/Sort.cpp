@@ -6,7 +6,6 @@
 #include <ctype.h>
 #include <string.h>
 #include <time.h>
-#include "DirtyMem.h"
 
 namespace DirtySDK
 {
@@ -16,6 +15,7 @@ extern const int g_daysInMonthTable[2][12];
 
 namespace DirtySDK
 {
+int DirtyMemGroupQuery();
 
 // FUNCTION: 0x0044F160
 void MergeSort(void *context, char *base, int count, int size, int (*compare)(void *, const void *, const void *))

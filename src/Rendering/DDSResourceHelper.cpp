@@ -134,27 +134,27 @@ bool __cdecl TexManager::DDS::IsDXT1(const unsigned char *ddspf)
 }
 
 // FUNCTION: 0x0084AE90
-bool __cdecl TexManager::DDS::IsDXT3(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT3(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((p[4] & 4) != 0 && *(const unsigned int *)(p + 8) == 0x33545844)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AEB0
-bool __cdecl TexManager::DDS::IsDXT5(const void *ddspf)
+bool __cdecl TexManager::DDS::IsDXT5(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x35545844)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084AED0
-bool __cdecl TexManager::DDS::IsATI2(const void *ddspf)
+bool __cdecl TexManager::DDS::IsATI2(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((p[4] & 4) != 0 && *(const int *)(p + 8) == 0x32495441)
         return true;
     return false;
@@ -169,9 +169,9 @@ bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned int formatId)
 }
 
 // FUNCTION: 0x0084AF10
-bool __cdecl TexManager::DDS::IsA8R8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsA8R8G8B8(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) != 0 &&
         *(const int *)(p + 0xc) == 0x20 && *(const int *)(p + 0x10) == 0xff0000 && *(const int *)(p + 0x14) == 0xff00 &&
         *(const int *)(p + 0x18) == 0xff && *(const int *)(p + 0x1c) == (int)0xff000000)
@@ -180,9 +180,9 @@ bool __cdecl TexManager::DDS::IsA8R8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AF60
-bool __cdecl TexManager::DDS::IsR8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsR8G8B8(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((*(const unsigned int *)(p + 4) & 0x40) != 0 && (*(const unsigned int *)(p + 4) & 1) == 0 &&
         *(const int *)(p + 0xc) == 0x18 && *(const int *)(p + 0x10) == 0xff0000 && *(const int *)(p + 0x14) == 0xff00 &&
         *(const int *)(p + 0x18) == 0xff)
@@ -191,7 +191,7 @@ bool __cdecl TexManager::DDS::IsR8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AFA0
-bool __cdecl TexManager::DDS::IsX8R8G8B8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsX8R8G8B8(const unsigned char *ddspf)
 {
     const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) == 0 && p[3] == 0x20 && p[4] == 0xff0000 && p[5] == 0xff00 && p[6] == 0xff)
@@ -200,7 +200,7 @@ bool __cdecl TexManager::DDS::IsX8R8G8B8(const void *ddspf)
 }
 
 // FUNCTION: 0x0084AFE0
-bool __cdecl TexManager::DDS::IsA4R4G4B4(const void *ddspf)
+bool __cdecl TexManager::DDS::IsA4R4G4B4(const unsigned char *ddspf)
 {
     const unsigned int *p = (const unsigned int *)ddspf;
     if ((p[1] & 0x40) != 0 && (p[1] & 1) != 0 && p[3] == 0x10 && p[4] == 0xf00 && p[5] == 0xf0 && p[6] == 0xf &&
@@ -210,16 +210,16 @@ bool __cdecl TexManager::DDS::IsA4R4G4B4(const void *ddspf)
 }
 
 // FUNCTION: 0x0084B020
-bool __cdecl TexManager::DDS::IsFloatFourCC(const void *ddspf)
+bool __cdecl TexManager::DDS::IsFloatFourCC(const unsigned char *ddspf)
 {
-    const unsigned char *p = (const unsigned char *)ddspf;
+    const unsigned char *p = ddspf;
     if ((p[4] & 4) != 0 && (p[8] & 0x71) != 0)
         return true;
     return false;
 }
 
 // FUNCTION: 0x0084B040
-bool __cdecl TexManager::DDS::IsL8(const void *ddspf)
+bool __cdecl TexManager::DDS::IsL8(const unsigned char *ddspf)
 {
     const int *p = (const int *)ddspf;
     if (p[3] == 8 && p[4] == 0xff && p[5] == 0 && p[6] == 0)

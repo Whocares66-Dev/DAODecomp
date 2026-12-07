@@ -22,6 +22,7 @@ void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, i
 
 namespace Renderer
 {
+void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
 
 }
 

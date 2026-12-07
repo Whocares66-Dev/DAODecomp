@@ -623,7 +623,7 @@ ModelAnimationTree::~ModelAnimationTree()
 // FUNCTION: 0x00814710
 void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines)
 {
-    void *dc = outLines;
+    ECBase::ECDynArray<ECBase::ECString> *dc = outLines;
     ECBase::ECString line;
     ECBase::ECString nodes(L"     Nodes: | ");
     ECBase::ECString fmt;
@@ -656,7 +656,7 @@ head:
             if (state.w > 0.0f)
             {
                 hasNodes = true;
-                const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
+                const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
                 nodes.append(name);
                 ECBase::ECString::Format(&fmt, L" %.4f | ", (double)state.w);
                 nodes.append(fmt);
@@ -676,7 +676,7 @@ head:
                 }
                 if (e->GetClipLength() > -1.0f)
                 {
-                    const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
+                    const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
                     line.append(name);
                     line.append(L"");
                     unsigned short ph = e->GetPlayhead();
@@ -684,7 +684,7 @@ head:
                     ECBase::ECString::Format(&fmt, L"   \tPos: %.2f   \tWt: %.4f", (double)pos, (double)state.w);
                     line.append(fmt);
                 }
-                ((ECBase::ECDynArray<ECBase::ECString> *)dc)->push_back(line);
+                dc->push_back(line);
             }
         }
         i = i + 1;
@@ -694,7 +694,7 @@ head:
 done:
     if (hasNodes)
     {
-        ((ECBase::ECDynArray<ECBase::ECString> *)dc)->InsertAt(nodes, 0);
+        dc->InsertAt(nodes, 0);
     }
 }
 

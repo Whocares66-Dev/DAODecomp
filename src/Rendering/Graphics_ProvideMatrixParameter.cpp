@@ -54,11 +54,6 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
-#include "Graphics_ProvideMatrixParameter.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -81,6 +76,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -98,6 +94,8 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -109,10 +107,13 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
+void *__cdecl GetNearPartition();
 
+void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -214,7 +215,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
             (Math::Matrix4x4f *)renderContext->partMatrix);
-        local310 = *(Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+        local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
         local310.row2.w = local2d0.row2.w;
@@ -244,6 +245,7 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
+unsigned int GetCurrentThreadId();
 
 }
 
@@ -299,14 +301,16 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 extern const unsigned int DAT_00AF046C;
 
-typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
+typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -377,7 +381,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     switch (usage)
     {
     case 0x12:
-        *outData = (void *)static_cast<GraphicsStructures::ObjectNodeMesh *>(
+        *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(
                        renderContext->drawnObject)
                        ->ptr1B0;
         *outSize = (unsigned int)static_cast<GraphicsStructures::ObjectNodeMesh *>(

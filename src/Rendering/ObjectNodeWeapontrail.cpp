@@ -19,7 +19,6 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
-#include "Math/Math.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
@@ -160,6 +159,7 @@ float *ObjectNodeMesh::GetModelWorldMatrix()
 
 namespace Math
 {
+float __cdecl FastSqrt(float x);
 
 }
 

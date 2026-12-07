@@ -8,8 +8,6 @@
 #include "CClientExoApp.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "ECMemory/ECMemory.h"
-#include "Math_HomogeneousLength.h"
 
 inline void *operator new(unsigned int, Quaternion *p)
 {
@@ -20,6 +18,7 @@ extern CRules *g_rules;
 
 namespace Math
 {
+float __cdecl HomogeneousLength(float *);
 
 }
 
@@ -60,6 +59,7 @@ static inline void SetIdentity(Math::Vector4f &value)
 
 namespace ECMemory
 {
+void Free(void *p);
 
 }
 

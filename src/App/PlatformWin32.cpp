@@ -23,8 +23,6 @@
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
 #include "Gff4/FlatFile.h"
-#include "ECMemory/ECMemory.h"
-#include "EclipseGame_Main.h"
 struct HWND__;
 struct HINSTANCE__;
 struct HICON__;
@@ -32,9 +30,11 @@ struct HICON__;
 
 namespace ECMemory
 {
+void __cdecl Free(void *p);
 
 }
 
+EclipseGame *GetEclipseGame();
 
 extern CClientOptions *g_ClientOptions;
 

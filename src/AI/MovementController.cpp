@@ -12,7 +12,6 @@
 #include "Math/Float4.h"
 #include <math.h>
 #include <xmmintrin.h>
-#include "Angle.h"
 
 extern CRules *g_rules;
 
@@ -29,6 +28,7 @@ extern const float kMovementFacingEpsilon = 1e-6f;      // 0x00B596B8
 
 namespace Angle
 {
+float Wrap(float angle, float lo, float hi);
 }
 
 static inline void SetVector3(Vector3 &v, float a, float b, float c)

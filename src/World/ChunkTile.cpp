@@ -86,12 +86,10 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
-#include "GraphicsStructures/ObjectNodeLight.h"
-#include "Math_IsWithinTolerance.h"
-#include "Math/Math.h"
 
 namespace ECMemory
 {
+unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -123,6 +121,7 @@ template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
 namespace Multithreading
 {
+void Yield();
 
 }
 
@@ -158,6 +157,7 @@ typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts
 
 namespace Math
 {
+float __cdecl ReciprocalNR(float x);
 
 }
 
@@ -180,6 +180,7 @@ bool g_shadowPartitionActive;
 
 namespace Math
 {
+int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -465,7 +466,9 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
 
 namespace Math
 {
+float __cdecl FastSqrtNoRefine(float x);
 
+float __stdcall Lerp(float a, float b, float t);
 
 } // namespace Math
 
@@ -493,10 +496,10 @@ void Math::SineFade::Advance(float dt)
 
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
-void *EC::ModelPlacement::CreateObject(void *placement)
+Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 {
     ModelPlacement *self = (ModelPlacement *)placement;
-    void *result = 0;
+    Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -508,7 +511,7 @@ void *EC::ModelPlacement::CreateObject(void *placement)
 namespace EC
 {
 // FUNCTION: 0x005CC600
-void __cdecl ChunkTile::ReplaceModelResource(void *model, void *detailRecord)
+void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, void *detailRecord)
 {
     ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
     if (rec->objectParams.name.size() != 0)
@@ -590,7 +593,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         return;
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        reinterpret_cast<Graphics::IRenderable *>(reinterpret_cast<char *>(model) - 4)->GetRenderableNodes();
+        static_cast<GraphicsStructures::Object *>(model)->GetRenderableNodes();
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;
@@ -693,7 +696,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag
         Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
         if (!model->IsInScene(scene))
         {
-            scene->PlaceModelObject(model, ownerChunk, (char *)this + currentDetail * 0x140);
+            scene->PlaceModelObject(model, ownerChunk, &records[currentDetail]);
         }
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
@@ -754,7 +757,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
     previousDetail = currentDetail;
     currentDetail = d;
     int old = previousDetail;
-    void *oldModel = detail[old];
+    Graphics::IBaseObject *oldModel = detail[old];
     (void)0;
     if (((int *)&records[d].objectParams)[5] == 0)
     {
@@ -780,7 +783,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
+            PlaceModel(oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
@@ -795,8 +798,8 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         ownerChunk->AddDetailRef(currentDetail);
         if (block == 1)
         {
-            void *m = ModelPlacement::CreateObject(&records[d]);
-            PlaceModel((Graphics::IBaseObject *)m, layout, 0);
+            Graphics::IBaseObject *m = ModelPlacement::CreateObject(&records[d]);
+            PlaceModel(m, layout, 0);
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
@@ -1201,7 +1204,7 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
 // FUNCTION: 0x005CE3D0
 inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
-    return reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[index]);
+    return sceneObjects[index];
 }
 
 // FUNCTION: 0x005CE410
@@ -1212,7 +1215,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
         cutoffFade = g_cutoffFade;
         collisionTreeForest->stamp = -1;
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
     position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
@@ -1257,7 +1260,7 @@ inline void EC::CExteriorChunk::Unload(void *layout, int flag)
     {
         for (unsigned i = 0; i < sceneObjects.size(); ++i)
         {
-            area->scene->RemoveObject(reinterpret_cast<Graphics::IBaseObject *>(sceneObjects[i]), false);
+            area->scene->RemoveObject(sceneObjects[i], false);
             delete sceneObjects[i];
         }
         sceneObjects.Clear(false);
@@ -1402,13 +1405,13 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
                 ReadScatterObject(&item, &placement);
             }
 
-            void *created = EC::ModelPlacement::CreateObject(&placement);
-            Graphics::IBaseObject *sceneObject = static_cast<Graphics::IBaseObject *>(created);
+            Graphics::IBaseObject *created = EC::ModelPlacement::CreateObject(&placement);
+            Graphics::IBaseObject *sceneObject = created;
             if (created != 0)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
                 scene->PlaceModelObject(sceneObject, this, &placement);
-                sceneObjects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(sceneObject));
+                sceneObjects.push_back(sceneObject);
             }
         }
         // VC8 folds these two paths into a single pair of increments. Merging them in the source changes register
@@ -1697,7 +1700,7 @@ EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString
     }
 }
 
-void EC::CExteriorChunk::Load(int, void *, bool)
+void EC::CExteriorChunk::Load(int, IAreaLayout *, bool)
 {
 }
 
@@ -1716,7 +1719,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 
 // Folded with Stub::ReturnTrue_8 at 0x00821560.
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const ResRef &, void *)
+bool EC::CExteriorChunk::LoadRml(const ResRef &, EC::ChunkManager *)
 {
     return true;
 }

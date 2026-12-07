@@ -9,8 +9,6 @@
 #include "Graphics/MaterialBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
-#include "Graphics.h"
-#include "Renderer/SubmissionQueueProgram.h"
 namespace Graphics { class GraphicsDriver; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -163,12 +161,15 @@ inline void Graphics::MaterialManager::PurgeExpired()
 
 namespace Graphics
 {
+bool __cdecl IsValidResourceName(const ECBase::ECString &name);
 
 } // namespace Graphics
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 extern const unsigned int DAT_00AF046C;

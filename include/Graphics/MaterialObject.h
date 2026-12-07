@@ -89,7 +89,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     static unsigned int s_nextId;           // 0x00C310BC
     static int s_instanceCount;             // 0x00C310C0
 
-    Multithreading::SynchSafePointer<int> handle;                                  // +0x08
+    Multithreading::SynchSafePointer<Material> handle;                                  // +0x08
     bool field10;                                                                  // +0x10 (set to 1)
     unsigned int field14;                                                          // +0x14
     int field18;                                                                   // +0x18 (-1)

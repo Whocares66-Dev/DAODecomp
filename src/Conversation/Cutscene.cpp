@@ -8,10 +8,6 @@
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include "CameraRig.h"
-#include "ECMemory/ECMemory.h"
-#include "FreeFunctions.h"
-#include "GUI/GUIPaperdoll.h"
-#include "Graphics/ISceneInstance.h"
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {
@@ -253,6 +249,7 @@ template <class T> int __fastcall VectorIndexOf(std::vector<T> *records, void *,
 
 namespace Graphics
 {
+void SetFogOverride(const void *fog_or_null);
 
 }
 
@@ -291,6 +288,7 @@ static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &va
 
 namespace ECResMan
 {
+ResMan *Manager();
 
 }
 
@@ -333,11 +331,15 @@ const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 
 namespace ECMemory
 {
+void __cdecl Free(void *p);
 
 }
 
 typedef std::vector<float *> NoiseVector;
 
+void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
+                                     bool correlated, float roughness, float rampIn, float rampOut, float **table,
+                                     unsigned int *count);
 
 static __forceinline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
 {
@@ -986,6 +988,9 @@ void EC::Cutscene::Actor::SetMappedObject(unsigned int objectId)
     modelNotOwned = true;
 }
 
+void ProfileLoadTag(int);
+
+bool IsLogSuppressed();
 
 // From src/Conversation/0x007CD160_EC_Cutscene_Actor_ForceModelLevel.cpp
 // FUNCTION: 0x007CD160
@@ -1271,7 +1276,7 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
             if (creature != 0)
             {
                 Math::Vector4f local;
-                float *r = static_cast<float *>(creature->GetAnimation()->GetPosition(&local));
+                float *r = &creature->GetAnimation()->GetPosition(&local)->x;
                 _mm_store_ps(&out.x, _mm_load_ps(r));
                 return out;
             }
@@ -1285,15 +1290,15 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
     {
         AlignedVec3 v;
         float *r = static_cast<float *>(((Vector3 *)&v)
-                                            ->FromHomogeneous(const_cast<Math::Vector4f *>(
-                                                &static_cast<const Math::Vector4f &>(model->GetPlace()))));
+                                            ->FromHomogeneous(&const_cast<Math::Vector4f *>(
+                                                &static_cast<const Math::Vector4f &>(model->GetPlace()))->x));
         _mm_store_ps(&out.x, _mm_load_ps(r));
         return out;
     }
     if (assembledEntity != 0)
     {
         Math::Vector4f v;
-        float *r = static_cast<float *>(assembledEntity->GetPosition(&v));
+        float *r = &assembledEntity->GetPosition(&v)->x;
         _mm_store_ps(&out.x, _mm_load_ps(r));
     }
     return out;
@@ -2589,14 +2594,14 @@ void EC::Cutscene::Actor::UpdateRoom()
         return;
     }
     CCArea *area = player->area;
-    int r = area->RoomAt(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(GetPosition())));
+    IRoomLayout *r = area->RoomAt(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(GetPosition())));
     if (entity != 0)
     {
         entity->ForwardModel37(r);
     }
     else if (mh != 0)
     {
-        mh->SetRoom((void *)r);
+        mh->SetRoom(r);
     }
     if (r != 0)
     {
@@ -3688,7 +3693,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         }
         else
         {
-            char *entry = (char *)area->FindNearestNamedEntry((void *)&tag, &creature->position.x);
+            char *entry = (char *)area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x);
             if (*(int *)(entry + 0x48) == 0)
                 return false;
 
@@ -4189,10 +4194,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 {
                     Quaternion tmp3;
                     actor->SetModelPlace((Math::Vector4f *)((Vector3 *)&tmp3)
-                                             ->FromHomogeneous(Math::Vector4f::AddHomogeneous(
-                                                 (Math::Vector4f *)&conj, &p,
-                                                 (Math::Vector4f *)Quaternion::RotateVector4(
-                                                     (Math::Float4 *)&rotations.rot, &q, (Math::Float4 *)&pos))),
+                                             ->FromHomogeneous(&Math::Vector4f::AddHomogeneous(
+                                                      (Math::Vector4f *)&conj, &p,
+                                                      (Math::Vector4f *)Quaternion::RotateVector4(
+                                                          (Math::Float4 *)&rotations.rot, &q, (Math::Float4 *)&pos))
+                                                      ->x),
                                          1);
                 }
                 {
@@ -8059,8 +8065,7 @@ bool EC::Cutscene::Actor::Bind()
                     if (target)
                     {
                         Graphics::IBaseObject *handle = target->GetModelHandle();
-                        model = static_cast<Graphics::IBaseObject *>(
-                            g_graphics->CreateModelNodeFromFile(&modelResRef, &modelResRef, handle, -1, -1, 0));
+                        model = g_graphics->CreateModelNodeFromFile(&modelResRef, &modelResRef, handle, -1, -1, 0);
                     }
                 }
             }

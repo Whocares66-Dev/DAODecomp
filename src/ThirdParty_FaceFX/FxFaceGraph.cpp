@@ -7,7 +7,6 @@
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <string.h>
-#include "OC3Ent/Face/FxLinkFn.h"
 
 namespace OC3Ent
 {
@@ -78,6 +77,7 @@ template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
     count = 0;
 }
 
+FxArchive &FUN_00A11620(FxArchive &, FxFaceGraphNode *&);
 
 static __forceinline bool WriteNodes(FxArray<FxFaceGraphNode *> &nodes, FxArchive &archive, unsigned &count)
 {

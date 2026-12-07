@@ -13,6 +13,7 @@
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
 // CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
 
+bool IsLogSuppressed();
 
 #include "SetClientOptionMessage.h"
 #include "SmartData/MemberIterator.h"
@@ -40,8 +41,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "GUI/GUIPaperdoll.h"
-#include "Renderer/Renderer.h"
 
 inline IniFile::~IniFile()
 {
@@ -64,6 +63,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 namespace Renderer
 {
+void __cdecl SetMultisampleRequest(int level);
 
 }
 
@@ -328,11 +328,11 @@ float CClientOptions::GetGamma()
 // FUNCTION: 0x005DDD70 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x005DDE30
-template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
+template <> inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
 {
     LocString *loc = (LocString *)this->GetValueAddress();
     ECBase::ECString *text = loc->GetText();
-    ((ECBase::ECString *)out)->operator=(*text);
+    (out)->operator=(*text);
     return out;
 }
 

@@ -10,7 +10,6 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
-#include "Renderer/SubmissionQueueProgram.h"
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 
@@ -22,7 +21,9 @@ class Resource;
 
 namespace XMLParser2
 {
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
+void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

@@ -46,9 +46,6 @@
 #include <EASTL/algorithm.h>
 #include <math.h>
 #include "dao_vc8_intrin.h"
-#include "Fesl/AchievementManagerImpl.h"
-#include "FeslCore.h"
-#include "ProtoName.h"
 
 extern unsigned char DAT_00BF1DE8;
 
@@ -275,11 +272,11 @@ using namespace Fesl;
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
 
- // 0x00443550
+Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub); // 0x00443550
 
 void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
- // 0x0042F070: logs a packet
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x0042F070: logs a packet
 
 #include "Fesl/GameSummaryService.h"
 
@@ -299,6 +296,7 @@ class AchievementManagerImpl;
 
 }
 
+Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub);
 
 #include "Fesl/RankingService.h"
 #include "DirtySDK/Util.h"
@@ -729,12 +727,14 @@ static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
     p->debugError = 0;
 }
 
+int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
 #include "DirtySDK/Socket.h"
 #include "DirtySDK/SocketLookup.h"
 
 namespace DirtySDK
 {
+SocketLookupRec *__cdecl ProtoNameAsync(const char *name, int timeout);
 }
 
 namespace Fesl

@@ -91,7 +91,7 @@ class ChunkTile
     Multithreading::Event waitEvent;
     char pad2F4[0xc];
     void SetBounds(const void *, float);
-    static void __cdecl ReplaceModelResource(void *, void *);
+    static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, void *);
     void RemoveOtherDetailModels(void *);
     void SetModelOpacity(Graphics::IBaseObject *, float, bool);
     void PlaceModel(Graphics::IBaseObject *, void *, bool);

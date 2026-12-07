@@ -49,7 +49,7 @@ class XMLToGff4Converter
     int ParseEmitterAttachmentType(ECBase::ECString *name);               // 0x00597000
     void ReadIntListFromStream(WideStringStream *stream, void *list);     // 0x005B4160
     void ReadFloatListFromStream(WideStringStream *stream, void *list);   // 0x005B4200
-    void ReadUShortListFromStream(WideStringStream *stream, void *list);  // 0x005B42A0
+    void ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *list);  // 0x005B42A0
     int GetCurrentNodeType();                                             // 0x00599E80
     void PopNodeType();                                                   // 0x00599F00
     void PushNodeType(const ECBase::ECString &name);                      // 0x0059D380

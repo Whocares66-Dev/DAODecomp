@@ -2,10 +2,11 @@
 #include "DirtySDK/NetCrit.h"
 #include "DirtySDK/Net.h"
 #include <windows.h>
-#include "DirtyLibWin.h"
 
 namespace DirtySDK
 {
+void NetIdleCall();
+void NetIdleReset();
 
 NetCrit g_netCrit = {0};
 NetCrit g_netIdleCrit = {0};

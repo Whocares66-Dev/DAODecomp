@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class Texture; }
 #include <stddef.h>
 // One open Scaleform movie of the GUI (ScaleformManager's movie set). No RTTI
 // and no virtual functions: the exe stores no vftable pointer at +0 (the
@@ -102,7 +103,7 @@ class GuiMovie
     void RemoveTokenObserver(ECBase::ECString *label); // 0x0051AB70, ret 4 (the key of
                                                        // StringMap::FindOrDefault 0x00680000)
     void RemoveTokenObserverByID(unsigned int id);     // 0x0051ABC0, ret 4
-    Multithreading::SynchSafePointer<int> BindRenderTargetImage(const ECBase::ECString &imageName, int width,
+    Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage(const ECBase::ECString &imageName, int width,
                                                                 int height); // 0x0051A5D0
 
     ECBase::ECString name;        // +0x00, 0x1C: copy constructor 0x004C2510 at
@@ -151,7 +152,7 @@ class GuiMovie
     // class is not shown by the exe (the library writes SynchSafePointer<?>);
     // <int> is the spelling this project's other holders of the same handle use
     // (GuiMovieEntry::safePtr, FBRenderTargetResource).
-    Multithreading::SynchSafePointer<int> renderTarget;      // +0x9C
+    Multithreading::SynchSafePointer<Graphics::Texture> renderTarget;      // +0x9C
     ECBase::ECDynArray<unsigned int> pendingTokenIds;        // +0xA4: IndexOf<unsigned int> 0x0063C4B0 at 0x00519AB1
                                                              // in QueueTokenValue
     ECBase::ECDynArray<ECBase::ECString> pendingTokenValues; // +0xB4: ECDynArray<ECString> constructor 0x0040D670

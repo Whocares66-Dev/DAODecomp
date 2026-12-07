@@ -78,8 +78,6 @@
 #include "Graphics/MaterialPassTemp.h"
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
-#include "AI.h"
-#include "GUI/GUIPaperdoll.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -95,6 +93,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
+unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 } // namespace Lod
 extern LodManager g_lodManager;
@@ -106,6 +105,7 @@ namespace std
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
+bool IsLogSuppressed();
 
 void *operator new(unsigned int size);
 
@@ -142,6 +142,7 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
 
 namespace Gff4
 {
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 
 } // namespace Gff4
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
@@ -474,7 +475,7 @@ void CCObject::SetModelRoom()
 {
     if (animBase != 0)
     {
-        animBase->ForwardModel37((unsigned int)room);
+        animBase->ForwardModel37(room);
     }
 }
 
@@ -1182,7 +1183,7 @@ void CCObject::SetRoom(CRoom *r)
         {
             // AnimBase.h declares the slot's argument unsigned int; here it is the
             // room
-            a->ForwardModel37((unsigned int)r);
+            a->ForwardModel37(r);
         }
         room = r;
         roomId = id;
@@ -2014,7 +2015,7 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 
 // From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3, int a4)
+int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3, Math::Vector4f *a4)
 {
     int result = a1;
     CCArea *area = GetArea();
@@ -3188,9 +3189,9 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 // FUNCTION: 0x0069A100 CCObject::GetModelObject
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-static __forceinline Graphics::IBaseObject *AsBaseObject(GraphicsStructures::Object *obj)
+static __forceinline Graphics::IBaseObject *CurrentModelOf(AnimModelLods *lods)
 {
-    return reinterpret_cast<Graphics::IBaseObject *>(obj);
+    return lods->currentModel;
 }
 
 // FUNCTION: 0x0069A110 CCObject::SetMouseOver
@@ -3368,7 +3369,7 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 void CCObject::ApplyShownInRoomFlag()
 {
     bool shown = GetShownInRoom();
-    ECBase::ECDynArray<GraphicsStructures::Object *> models(0);
+    ECBase::ECDynArray<Graphics::IBaseObject *> models(0);
     AppendModelObjects(&models);
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
     unsigned int objectId = CGameObject_data.Get();
@@ -3382,7 +3383,7 @@ void CCObject::ApplyShownInRoomFlag()
             AnimBase *anim = holder->GetAnimation();
             if (anim != 0)
             {
-                models.push_back(reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel));
+                models.push_back(CurrentModelOf(anim->modelLods));
             }
         }
     }
@@ -3392,11 +3393,11 @@ void CCObject::ApplyShownInRoomFlag()
         {
             if (shown)
             {
-                AsBaseObject(models[i])->SetFlagBits(1);
+                models[i]->SetFlagBits(1);
             }
             else
             {
-                AsBaseObject(models[i])->ClearFlagBits(1);
+                models[i]->ClearFlagBits(1);
             }
         }
     }
@@ -3404,11 +3405,11 @@ void CCObject::ApplyShownInRoomFlag()
 
 // From src/Game/0x0069A920_CCObject_AppendModelObjects.cpp
 // FUNCTION: 0x0069A920
-void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *outVector)
+void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
+        Graphics::IBaseObject *model = CCObject::GetCurrentModel();
         outVector->push_back(model);
     }
 }

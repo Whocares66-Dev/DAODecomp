@@ -5,9 +5,9 @@
 
 struct PooledListNode
 {
-    void *unk0;
-    void *unk4;
-    void *owner;
+    void *prev;
+    void *next;
+    void *value;
 };
 
 class PooledListNodePool
@@ -16,7 +16,7 @@ class PooledListNodePool
     void FreeNode(void **node);
     ~PooledListNodePool();
     void FreeAll();
-    void *AllocateSlot();
+    PooledListNode *AllocateSlot();
     void *AllocateNode();
     bool Grow(unsigned int nodeCount);
     PooledListNodePool(unsigned int initialNodes);

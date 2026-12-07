@@ -187,9 +187,3 @@ class ScaleformManager : public Messages::MessageReceiver
 };
 } // namespace GUI
 typedef char ScaleformManager_size[sizeof(GUI::ScaleformManager) == 0x204 ? 1 : -1];
-
-// Free functions defined in ScaleformManager.cpp, declared here once for all users.
-namespace GUI
-{
-void InstallScaleformAllocators();
-} // namespace GUI
