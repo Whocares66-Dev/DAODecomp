@@ -334,7 +334,7 @@ GraphicsStructures::ObjectNodeLightProbe::ObjectNodeLightProbe(Object *owner, Ob
 }
 
 // FUNCTION: 0x0053CF40
-inline GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
+GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
 {
 }
 
@@ -345,7 +345,7 @@ GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object *owner
 }
 
 // FUNCTION: 0x0053D010
-inline GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
+GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
 {
 }
 
