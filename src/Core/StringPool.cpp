@@ -59,8 +59,8 @@ bool ECPrivate::StringPool::FormatArena()
     {
         unkFC = 0;
         void *p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
-        unsigned int *hdr = (unsigned int *)((char *)p - 0x10);
-        unsigned int n = (arenaSize * 8 / 10) / *hdr;
+        Block *hdr = static_cast<Block *>(p) - 1;
+        unsigned int n = (arenaSize * 8 / 10) / hdr->size;
         do
         {
             p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
@@ -76,15 +76,15 @@ bool ECPrivate::StringPool::FormatArena()
         } while (p != 0);
     rebuildFreeLists:
         ECMemory::SetPoolFallback(false);
-        for (p = GetNextBlock(0); p != 0; p = GetNextBlock(p))
+        for (Block *b = GetNextBlock(0); b != 0; b = GetNextBlock(b))
         {
-            if (static_cast<Block *>(p)->flags != 0)
+            if (b->flags != 0)
             {
-                this->AddFreeBlock(p);
+                this->AddFreeBlock(b);
             }
             else
             {
-                this->RemoveFreeBlock(p);
+                this->RemoveFreeBlock(b);
             }
         }
         unkF0 = 0;
@@ -101,15 +101,14 @@ void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Block *block = 0;
-    if ((size > smallStringMaxBytes || (block = reinterpret_cast<Block *>(freeLists[smallStringFreeListIndex])) == 0) &&
-        (size >= largeStringMaxBytes || (block = reinterpret_cast<Block *>(freeLists[largeStringFreeListIndex])) == 0))
+    if ((size > smallStringMaxBytes || (block = freeLists[smallStringFreeListIndex]) == 0) &&
+        (size >= largeStringMaxBytes || (block = freeLists[largeStringFreeListIndex]) == 0))
     {
         return 0;
     }
     this->RemoveFreeBlock(block);
     block->flags = 1;
-    void *footer = reinterpret_cast<Block *>(this)->GetFooter(block);
-    ((unsigned int *)footer)[1] = size;
+    GetFooter(block)->tag = size;
     int alignment = 1 << this->alignShift;
     int m32 = alignment;
     m32 = m32 - 1;
@@ -122,29 +121,29 @@ void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
 void *ECPrivate::StringPool::Reallocate(void *ptr, unsigned int newSize)
 {
     void *dst;
-    unsigned int *footer;
+    Block::Footer *footer;
     if (ptr != 0)
     {
-        Multithreading::ScopedLock lock((char *)this + 0x100, false);
+        Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        unsigned char *blk = (unsigned char *)ptr - 0x10;
-        footer = (unsigned int *)((ECPrivate::Block *)this)->GetFooter(blk);
-        if (*(unsigned int *)blk < newSize)
+        Block *blk = static_cast<Block *>(ptr) - 1;
+        footer = GetFooter(blk);
+        if (blk->size < newSize)
         {
-            int align = blk[6];
-            unsigned int tagA = blk[4];
-            unsigned int tagB = blk[5];
+            int align = blk->shift;
+            unsigned int tagA = blk->tagA;
+            unsigned int tagB = blk->tagB;
             dst = this->Allocate(newSize, tagB, tagA, align);
             if (dst != 0)
             {
-                memcpy(dst, ptr, footer[1]);
+                memcpy(dst, ptr, footer->tag);
                 this->Free(ptr);
             }
         }
         else
         {
             dst = ptr;
-            footer[1] = newSize;
+            footer->tag = newSize;
         }
         return dst;
     }
@@ -159,8 +158,8 @@ void ECPrivate::StringPool::Free(void *ptr)
     {
         Multithreading::ScopedLock lock(&this->mutex, false);
         lock.Lock(-1);
-        char *block = (char *)ptr - 0x10;
-        if (block[7] != 0)
+        Block *block = static_cast<Block *>(ptr) - 1;
+        if (block->flags != 0)
         {
             this->AddFreeBlock(block);
         }
@@ -215,7 +214,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\nString Pool: %ls\n", name);
         unsigned int limit = static_cast<unsigned int>(largeStringMaxBytes) + 0x18;
         int count = 0, freeCount = 0;
-        Block *block = static_cast<Block *>(GetNextBlock(0));
+        Block *block = GetNextBlock(0);
         while (block)
         {
             if (block->size < limit)
@@ -231,12 +230,12 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
                     ++count;
                 }
             }
-            block = static_cast<Block *>(GetNextBlock(block));
+            block = GetNextBlock(block);
         }
         LogPrintf(L"\n Total %d small strings allocated, %d are free. \n\n", count, freeCount);
 
         freeCount = count = 0;
-        block = static_cast<Block *>(GetNextBlock(0));
+        block = GetNextBlock(0);
         while (block)
         {
             if (block->size >= limit)
@@ -252,7 +251,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
                     ++count;
                 }
             }
-            block = static_cast<Block *>(GetNextBlock(block));
+            block = GetNextBlock(block);
         }
         LogPrintf(L"\n Total %d large strings allocated, %d are free. \n\n", count, freeCount);
         unsigned int used = GetUsedBytes();
@@ -264,14 +263,14 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\nString Pool: %ls (sorted by contents)\r\n", name);
         unsigned int total = 0, length = 0;
         Block *block;
-        for (block = static_cast<Block *>(GetNextBlock(0)); block; block = static_cast<Block *>(GetNextBlock(block)))
+        for (block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
             if (block->flags & 2)
             {
                 SetBlockFlags(block, GetBlockFlags(block) & ~2);
             }
         }
-        for (block = static_cast<Block *>(GetNextBlock(0)); block; block = static_cast<Block *>(GetNextBlock(block)))
+        for (block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
             if (block->flags && !(block->flags & 2))
             {
@@ -281,8 +280,8 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
                 unsigned int stringLength = wcslen(contents);
                 ++total;
                 length += stringLength;
-                for (Block *other = static_cast<Block *>(GetNextBlock(block)); other;
-                     other = static_cast<Block *>(GetNextBlock(other)))
+                for (Block *other = GetNextBlock(block); other;
+                     other = GetNextBlock(other))
                 {
                     if (other->flags && !(other->flags & 2))
                     {

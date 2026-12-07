@@ -84,12 +84,12 @@ template __declspec(noinline) bool std::vector<char *>::empty() const;
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 
 // The vector's size and checked start as the exe's inline code computes them.
-static inline unsigned StageCount(StageArray &v)
+static __forceinline unsigned StageCount(StageArray &v)
 {
     return v.RawFirst() == 0 ? 0 : v.RawLast() - v.RawFirst();
 }
 
-static inline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
+static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
 {
     Renderer::FrameBufferStage **begin = v.RawFirst();
     if (begin != 0 && i < StageCount(v))
@@ -121,7 +121,7 @@ Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
     return &vertexStreamMask;
 }
 
-static inline const ECBase::ECString &AsECString(const std::wstring &name)
+static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
 {
     return reinterpret_cast<const ECBase::ECString &>(name);
 }
@@ -256,13 +256,13 @@ void Graphics::MaterialPass::VisitShaders(void *visitor)
 
 // Both shader types use the same linker-folded device handle getter.
 // FUNCTION: 0x00503BB0
-void *Graphics::MaterialPass::GetVertexShaderHandle()
+Graphics::VertexShader *Graphics::MaterialPass::GetVertexShaderHandle()
 {
     return vertexShader.Get()->GetDeviceShader();
 }
 
 // FUNCTION: 0x00503BC0
-void *Graphics::MaterialPass::GetPixelShaderHandle()
+Graphics::PixelShader *Graphics::MaterialPass::GetPixelShaderHandle()
 {
     return pixelShader.Get()->GetDeviceShader();
 }
@@ -560,8 +560,8 @@ static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConsta
 // FUNCTION: 0x005049B0
 void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
 {
-    void *vs;
-    void *ps;
+    VertexShader *vs;
+    PixelShader *ps;
     GraphicsDriver *driver;
     MaterialParam **begin;
     MaterialParam **end;
@@ -828,9 +828,9 @@ void Graphics::MaterialPass::ResolveParameters()
 {
     GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     typedef ECBase::ECDynArray<D3DDriver::ShaderConstant> ShaderConstants;
-    VertexShader *vs = reinterpret_cast<VertexShader *>(vertexShader.Get()->GetDeviceShader());
+    VertexShader *vs = vertexShader.Get()->GetDeviceShader();
     const ShaderConstants *vsRecords = vs->GetConstants();
-    PixelShader *ps = reinterpret_cast<PixelShader *>(pixelShader.Get()->GetDeviceShader());
+    PixelShader *ps = pixelShader.Get()->GetDeviceShader();
     const ShaderConstants *psRecords = reinterpret_cast<const ShaderConstants *>(ps->GetConstants());
 
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
@@ -860,8 +860,8 @@ void Graphics::MaterialPass::ResolveParameters()
             }
             else
             {
-                unsigned int vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
-                unsigned int psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
+                D3DDriver::ShaderParameter *psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
                 param->vertexShaderHandle = vsHandle;
                 param->pixelShaderHandle = psHandle;
                 if (paramType == 1 || paramType == 2 || paramType == 3 || paramType == 4 || paramType == 5 ||
@@ -938,8 +938,8 @@ void Graphics::MaterialPass::ResolveParameters()
         MaterialArtParameter *artParam = artParameters[i];
         int artType = artParam->GetType();
         MaterialParam *created = 0;
-        unsigned int vsHandle = 0;
-        unsigned int psHandle = 0;
+        D3DDriver::ShaderParameter *vsHandle = 0;
+        D3DDriver::ShaderParameter *psHandle = 0;
 
         if (artType == 0)
         {
@@ -1174,18 +1174,13 @@ bool Graphics::MaterialEffectPass::AddAllStages()
     return false;
 }
 
-static inline int DeviceShaderHandle(void *shader)
-{
-    return reinterpret_cast<int>(shader);
-}
-
-static inline bool IsShaderValid(Graphics::MaterialShader *shader)
+static __forceinline bool IsShaderValid(Graphics::MaterialShader *shader)
 {
     return reinterpret_cast<Renderer::FrameBufferResource *>(shader)->IsValid();
 }
 
 template <class T>
-static inline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
+static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
                                        const Multithreading::SynchSafePointer<Graphics::MaterialShader> &src)
 {
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;
@@ -1200,8 +1195,8 @@ bool Graphics::MaterialEffectPass::Load()
 // FUNCTION: 0x00505ED0
 void Graphics::MaterialPass::Rebind()
 {
-    unk4C = DeviceShaderHandle(vertexShader.Get()->GetDeviceShader());
-    unk50 = DeviceShaderHandle(pixelShader.Get()->GetDeviceShader());
+    deviceVertexShader = vertexShader.Get()->GetDeviceShader();
+    devicePixelShader = pixelShader.Get()->GetDeviceShader();
     ResolveParameters();
 }
 
@@ -1217,8 +1212,8 @@ Graphics::MaterialPass::MaterialPass() : registers(0)
     vertexShader = 0;
     pixelShader = 0;
     state = 0;
-    unk4C = 0;
-    unk50 = 0;
+    deviceVertexShader = 0;
+    devicePixelShader = 0;
     unkEC = 0;
     valid = true;
 }
@@ -1245,7 +1240,7 @@ bool Graphics::MaterialPass::ApplyState()
 // FUNCTION: 0x00506110
 bool Graphics::MaterialPass::LoadVertexShader()
 {
-    unk4C = 0;
+    deviceVertexShader = 0;
     if (vertexShader.target == 0 && !vertexShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
@@ -1260,7 +1255,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
                 return false;
             }
             AssignShader(vertexShader, shader);
-            unk4C = DeviceShaderHandle(vertexShader.Get()->GetDeviceShader());
+            deviceVertexShader = vertexShader.Get()->GetDeviceShader();
             return true;
         }
     }
@@ -1270,7 +1265,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
 // FUNCTION: 0x00506200
 bool Graphics::MaterialPass::LoadPixelShader()
 {
-    unk50 = 0;
+    devicePixelShader = 0;
     if (pixelShader.target == 0 && !pixelShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
@@ -1285,7 +1280,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
                 return false;
             }
             AssignShader(pixelShader, shader);
-            unk50 = DeviceShaderHandle(pixelShader.Get()->GetDeviceShader());
+            devicePixelShader = pixelShader.Get()->GetDeviceShader();
             return true;
         }
     }
@@ -1354,14 +1349,14 @@ bool Graphics::MaterialPass::Apply(void *batch, void *context, int instanceCount
     MaterialParam **end;
     bool notSame = this != g_lastAppliedMaterialPass;
     fieldA8.GetRange(&begin, &end);
-    unsigned int local4C = unk4C;
-    unsigned int local50 = unk50;
+    VertexShader *local4C = deviceVertexShader;
+    PixelShader *local50 = devicePixelShader;
     GraphicsDriver *device = GetCurrentDriver();
     {
         MaterialParam **it = begin;
         for (; it < end; ++it)
         {
-            (*it)->Apply(reinterpret_cast<void *>(local4C), reinterpret_cast<void *>(local50), block, device);
+            (*it)->Apply(local4C, local50, block, device);
         }
     }
     g_materialApplyGeneration = g_materialApplyGeneration + 1;

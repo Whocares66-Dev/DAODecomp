@@ -10,12 +10,12 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     virtual ~CCTriggerAudioMusicVolume()
     {
     }
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799FA0
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799FA0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x00799AD0
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079AAA0
-    virtual int Load(void *gff, void *gffStruct,
-                     int mode);  // slot 112, 0x0079A480 (jmp CCTrigger::Load)
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0079AAA0
+    virtual int Load(CResGFF *gff, unsigned int *gffStruct,
+                     Gff4::BlockRef *mode);  // slot 112, 0x0079A480 (jmp CCTrigger::Load)
     virtual int GetDataClass();  // slot 114, 0x0079B4A0
     virtual int GetTriggerKind() // slot 115: returns 5 (folded with the other constant-returning stubs)
     {

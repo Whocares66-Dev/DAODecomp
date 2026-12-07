@@ -392,7 +392,7 @@ LookAt::LookAt(CCCreature *creature)
     eyeOrientation.x = 0.0;
     eyeOrientation.y = 0.0;
     eyeOrientation.z = 0.0;
-    static_cast<volatile float &>(eyeOrientation.w) = 1.0;
+    static_cast<float &>(eyeOrientation.w) = 1.0;
     static_cast<volatile float &>(eyeRotation.w) = 1.0;
     eyeRotation.x = 0.0;
     eyeRotation.y = 0.0;
@@ -408,7 +408,7 @@ LookAt::LookAt(CCCreature *creature)
     neutralOffset.y = 0.0;
     neutralOffset.z = 0.0;
     static_cast<volatile float &>(neutralOffset.w) = 1.0;
-    static_cast<volatile float &>(targetRotation.w) = 1.0;
+    static_cast<float &>(targetRotation.w) = 1.0;
     targetRotation.x = 0.0;
     targetRotation.y = 0.0;
     targetRotation.z = 0.0;
@@ -428,7 +428,7 @@ LookAt::LookAt(AnimBase *model)
     eyeOrientation.x = zero;
     eyeOrientation.y = zero;
     eyeOrientation.z = zero;
-    ((volatile float &)eyeOrientation.w) = one;
+    ((float &)eyeOrientation.w) = one;
     ((volatile float &)eyeRotation.w) = one;
     eyeRotation.x = zero;
     eyeRotation.y = zero;
@@ -444,7 +444,7 @@ LookAt::LookAt(AnimBase *model)
     neutralOffset.y = zero;
     neutralOffset.z = zero;
     ((volatile float &)neutralOffset.w) = one;
-    ((volatile float &)targetRotation.w) = one;
+    ((float &)targetRotation.w) = one;
     targetRotation.x = zero;
     targetRotation.y = zero;
     targetRotation.z = zero;
@@ -627,7 +627,7 @@ float RandomUnitFloat();
 extern float g_lookDistanceLimitsSquared[4];
 
 // SAMEUNIT 0x0045B080: Math::Vector4f::DistanceSquared's body, visible here as a COMDAT.
-inline __declspec(noinline) float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
+inline float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
 {
     __m128 va = _mm_load_ps(&a->x);
     __m128 vb = _mm_load_ps(&b->x);

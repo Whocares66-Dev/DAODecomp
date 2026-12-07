@@ -2,8 +2,8 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "ResRef.h"
 #include "CResRef.h"
+#include "ResRef.h"
 // Resources.h's own declarations stay out: CResLST.h needs only its Resources
 // member.
 #pragma push_macro("DAO_ADOPT_AREA_LOAD_TYPES")
@@ -37,7 +37,7 @@ class CSAreaList : public CResLST
         __forceinline Entry &operator=(const Entry &rhs)
         {
             id = rhs.id;
-            reinterpret_cast<CResRef *>(&ref)->CopyLowered(reinterpret_cast<const CResRef &>(rhs.ref));
+            ref.CopyLowered(rhs.ref);
             return *this;
         }
     };

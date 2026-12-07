@@ -37,15 +37,7 @@ class VertexShader : public Shader
     {
     }
     virtual int vf04();
-    virtual void *GetParameterByName(const char *) = 0;
-    virtual void SetParameterData(D3DDriver::ShaderParameter *, unsigned int, unsigned int) = 0;
-    virtual void SetParameterBool(unsigned int, int) = 0;
-    virtual void SetParameterMatrix(int, int) = 0;
-    virtual void SetParameterVector(unsigned int, unsigned int) = 0;
-    virtual void SetParameterVector2(unsigned int, int) = 0;
-    virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
-    virtual bool IsValid() const = 0;
-    virtual void GetMemoryFootprint(void *) = 0;
+    virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
 };
 } // namespace Graphics
@@ -59,21 +51,21 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
                     D3DGraphicsDriver *);
     D3DVertexShader(const unsigned long *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DVertexShader();
-    virtual void *GetParameterByName(const char *);
-    virtual void SetParameterData(ShaderParameter *, unsigned int, unsigned int);
-    virtual void SetParameterBool(unsigned int, int);
-    virtual void SetParameterMatrix(int, int);
-    virtual void SetParameterVector(unsigned int, unsigned int);
-    virtual void SetParameterVector2(unsigned int, int);
-    virtual void SetParameterScalar(unsigned int, unsigned int);
+    virtual ShaderParameter *GetParameterByName(const ECBase::PoolCharString &);
+    virtual void SetParameterData(ShaderParameter *, const void *, unsigned int);
+    virtual void SetParameterBool(ShaderParameter *, bool);
+    virtual void SetParameterMatrix(ShaderParameter *, const float *);
+    virtual void SetParameterVector(ShaderParameter *, const float *);
+    virtual void SetParameterVector2(ShaderParameter *, const float *);
+    virtual void SetParameterScalar(ShaderParameter *, const float *);
     virtual bool IsValid() const;
-    virtual void GetMemoryFootprint(void *);
+    virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
-    void SetFloatConstant(ShaderParameter *, unsigned int, unsigned int);
-    void SetIntConstant(ShaderParameter *, unsigned int, unsigned int);
-    void SetBoolConstant(ShaderParameter *, int, int);
+    void SetFloatConstant(ShaderParameter *, const void *, unsigned int);
+    void SetIntConstant(ShaderParameter *, const void *, unsigned int);
+    void SetBoolConstant(ShaderParameter *, const void *, unsigned int);
 
     ID3DXBuffer *compiledBytecode;
     IDirect3DVertexShader9 *shader;

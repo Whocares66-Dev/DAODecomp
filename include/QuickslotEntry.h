@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "ECBase/ECString.h"
 #include "CResRef.h"
+#include "ResRef.h"
 
 class QuickslotEntry
 {
@@ -10,7 +11,7 @@ class QuickslotEntry
     QuickslotEntry();
     int abilityId;         // +0x0
     ECBase::ECString name; // +0x4
-    CResRef resRef;        // +0x20
+    ResRef resRef;        // +0x20
     int errorReason;       // +0x64
     bool flag68;           // +0x68
 };

@@ -67,19 +67,6 @@ static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/Text/GFxStyleSheet.h"
 
-struct GFxASCharacterComdatAccessor : public GFxASCharacter
-{
-    bool CallIsUsedAsMask() const
-    {
-        return GFxASCharacter::IsUsedAsMask();
-    }
-
-    static GeomDataType MakeGeomData()
-    {
-        return GeomDataType();
-    }
-};
-
 #include <float.h>
 
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);

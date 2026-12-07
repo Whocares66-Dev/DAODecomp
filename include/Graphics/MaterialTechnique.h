@@ -17,7 +17,7 @@ class MaterialTechnique : public IMemoryFootprint
     virtual void GetMemoryFootprint(int *, int *);
     virtual std::wstring *GetName();                         // 0x006EF100
     virtual ECBase::ECDynArray<MaterialPass *> *GetPasses(); // 0x0050FC90
-    virtual void *GetPass(unsigned int);
+    virtual MaterialPass *GetPass(unsigned int);
     bool ValidatePasses();
     bool Validate();
     bool IsValid(); // folded getter of +0x20

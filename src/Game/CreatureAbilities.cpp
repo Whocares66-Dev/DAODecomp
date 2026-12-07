@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "CreatureAbilities.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
@@ -113,9 +114,8 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPo
 }
 
 // FUNCTION: 0x00629FD0
-QuickslotEntry::QuickslotEntry() : abilityId(0)
+QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
 {
-    resRef.FromCString("");
     errorReason = -1;
     flag68 = true;
 }
@@ -211,11 +211,11 @@ unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
+void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const ResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
+    ItemTemplate::ReadDisplay(*itemTemplate,
                               instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
                               &description, &abilityId);
 }
@@ -577,7 +577,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     SaveQuickbarString(item, 0x3fb8, entry->name);
                     if (item.HasField(0x3fbf))
                     {
-                        SaveQuickbarString(item, 0x3fbf, ECString(static_cast<ResRef *>(entry->resRef)->ToCString()));
+                        SaveQuickbarString(item, 0x3fbf, ECString(entry->resRef.ToCString()));
                     }
                     if (item.HasField(0x3fcb))
                     {
@@ -1162,7 +1162,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
 
 // FUNCTION: 0x0062D960
 AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                                      ResRef *resRef)
+                                                      const ResRef *resRef)
 {
     AbilityInstance *result = 0;
     hint = GetAbilityType(abilityId, hint);
@@ -1491,7 +1491,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                         if (e->resRef.IsNotEmpty())
                         {
                             value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
-                                e->abilityId, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
+                                e->abilityId, 0, e->name, &e->resRef);
                         }
                     }
                 }

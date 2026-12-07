@@ -17,6 +17,7 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Gff4/FlatFile.h"
 
@@ -150,7 +151,7 @@ struct SphereCount
 {
     int value;
 };
-static inline SphereCount SphereDoubleCount(int count)
+static __forceinline SphereCount SphereDoubleCount(int count)
 {
     SphereCount result = {count * 2};
     return result;
@@ -239,7 +240,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     ObjectNode *n = node;
     if (n->materialInstance != 0)
     {
-        n->materialInstance->SetFloatParameter((void *)&name, &value, false);
+        n->materialInstance->SetFloatParameter(&name, &value, false);
     }
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
@@ -247,7 +248,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     }
 }
 
-static inline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
+static __forceinline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
     Object *owner = static_cast<Object *>(object);
     ObjectNode *node = owner->rootNode;
@@ -268,11 +269,11 @@ void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 }
 
 // FUNCTION: 0x00555ED0
-void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value)
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value)
 {
     ObjectNode *n = node;
     if (n->materialInstance != 0)
-        n->materialInstance->SetParameter(name, value, 0);
+        n->materialInstance->SetParameter(*name, *value, false);
     for (unsigned i = 0; i < n->children.size(); ++i)
     {
         SetNodeTreeParameter(n->children[i], name, value);
@@ -287,10 +288,10 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static inline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
+    SetNodeTreeParameter(owner->rootNode, &name, value);
 }
 
 // From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
@@ -328,13 +329,13 @@ void __cdecl SetPrimitiveMaterialFlags(bool wireframe, bool flagB)
 }
 
 // FUNCTION: 0x00556170
-void __cdecl SetColor(Graphics::IBaseObject *object, void *color)
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color)
 {
     SetNamedParameter("color", object, color);
 }
 
 // FUNCTION: 0x00556250
-void __cdecl SetNodeTreeMaterial(void *node, void *materialName)
+void __cdecl SetNodeTreeMaterial(void *node, const ECBase::ECString *materialName)
 {
     ObjectNode *n = static_cast<ObjectNode *>(node);
     Graphics::MaterialObjectInstance *mat = n->materialInstance;
@@ -392,12 +393,12 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     elems[0].usageIndex = 0;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(vbData, vbCount * 12, 2, 1, 0, 0);
     g_primitiveSphereVertexBuffer = vb;
-    D3DDriver::VertexStreamBinding ref;
-    ref.offset = 0;
+    Renderer::VertexStreamEntry ref;
+    ref.byteOffset = 0;
     ref.number = 0;
     ref.stride = 12;
-    ref.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> vbs(0);
+    ref.stream = vb;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> vbs(0);
     vbs.push_back(ref);
     g_primitiveSphereIndexBuffer = g_primitiveGraphicsDriver->CreateIndexStream(indices, icount * 2, 2, 0);
     Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(g_primitiveSphereIndexBuffer, &vbs, icount, 0,
@@ -455,12 +456,12 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1)
     decl[1].stream = -1;
     Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(s_corners, 0x60, 2, 1, 0, 0);
     g_primitiveBoxVertexBuffer = vb;
-    D3DDriver::VertexStreamBinding src;
-    src.offset = 0;
+    Renderer::VertexStreamEntry src;
+    src.byteOffset = 0;
     src.number = 0;
     src.stride = 0xc;
-    src.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
+    src.stream = vb;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(src);
     Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_deviceBoxIndices, 0x48, 2, 0);
     g_primitiveBoxIndexBuffer = ib;
@@ -972,7 +973,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     return result;
 }
 
-static inline unsigned int PackColorComponents(float a, float r, float g, float b)
+static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
 {
     int ia = DAO_FloatToInt(a);
     int ir = DAO_FloatToInt(r);
@@ -1164,7 +1165,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
-static inline Vector3f HalfOf(__m128 v)
+static __forceinline Vector3f HalfOf(__m128 v)
 {
     float *p = (float *)&v;
     float a = p[0] * 0.5;
@@ -1177,7 +1178,7 @@ static inline Vector3f HalfOf(__m128 v)
     return r;
 }
 
-static inline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
+static __forceinline void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
 {
     shape->collisionMask = owner;
 }
@@ -1188,7 +1189,7 @@ struct ShapeRange
     Physics::ShapePrototype **last;
 };
 
-static inline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
+static __forceinline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
 {
     Physics::ShapePrototype **first;
     Physics::ShapePrototype **last;
@@ -1199,7 +1200,7 @@ static inline ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *>
 
 // the vector's first element or 0, with the checked iterator's tests inline
 // (the exe's code)
-template <class V> inline typename V::value_type *PrimitiveData(V *v)
+template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
 {
     if (v->size() > 0)
         return &*v->begin();
@@ -1229,7 +1230,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
         for (Physics::ShapePrototype **p = range.first; p != range.last; ++p)
             SetShapeOwner(*p, ownerId);
         Multithreading::SynchSafePointer<ObjectBlueprint> mesh = CreateBoxMesh();
-        mesh.Get()->rootNodeBlueprint->physicsDescription = reinterpret_cast<PhysicsDescription *>(rb);
+        mesh.Get()->rootNodeBlueprint->physicsDescription = rb;
         ECBase::ECString matName(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
         SetNodeTreeMaterialName(mesh.Get()->rootNodeBlueprint, matName);
         obj = mesh.Get()->Instantiate(L"BoxPhysics", -1, -1, 0,
@@ -1249,10 +1250,10 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
     return iface;
 }
 
-static inline Physics::RigidBodyPrototype *RigidBodyOf(
+static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
     Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
 {
-    return reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+    return blueprint.Get()->rootNodeBlueprint->physicsDescription;
 }
 
 // FUNCTION: 0x00559620
@@ -1311,10 +1312,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         mesh->SetMesh(new Physics::MemoryStream);
         Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
         manager->CookTriangleMesh(mesh, mesh->GetMesh());
-        blueprint.Get()->rootNodeBlueprint->physicsDescription =
-            reinterpret_cast<PhysicsDescription *>(new Physics::RigidBodyPrototype);
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->AddShape(mesh);
+        blueprint.Get()->rootNodeBlueprint->physicsDescription = new Physics::RigidBodyPrototype;
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->AddShape(mesh);
         {
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->bodyType = 2;
@@ -1327,8 +1326,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->collisionResponseEnabled = false;
         }
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->SetName(L"TriangleMeshPrimitive");
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->SetName(L"TriangleMeshPrimitive");
     }
     delete[] indices;
     if (colours != values)

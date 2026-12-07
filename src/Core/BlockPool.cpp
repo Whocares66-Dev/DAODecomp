@@ -105,11 +105,10 @@ void ECPrivate::BlockPool::DestroySubPool(unsigned int id)
 // FUNCTION: 0x004BB8C0
 bool ECPrivate::BlockPool::FormatArena()
 {
-    Pool *self = (Pool *)this;
-    if (self->Pool::FormatArena())
+    if (Pool::FormatArena())
     {
         subPoolCount = arenaSize / granule;
-        subPools = (Pool *)self->Pool::Allocate(subPoolCount * sizeof(Pool), 4, 6, -1);
+        subPools = static_cast<Pool *>(Pool::Allocate(subPoolCount * sizeof(Pool), 4, 6, -1));
         if (subPools != 0)
         {
             for (int i = 0; i < subPoolCount; ++i)

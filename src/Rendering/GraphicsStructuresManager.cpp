@@ -150,11 +150,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -312,11 +307,6 @@ inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
         return name.textref()[i];
     return 0;
 }
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 // Device state ids returned by Graphics::ParseDeviceStateName.
 enum DeviceStateId

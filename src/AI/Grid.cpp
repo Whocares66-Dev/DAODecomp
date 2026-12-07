@@ -78,7 +78,7 @@ void Pathfinding::Grid::SetNormal(Math::Vector4f *normal)
 {
     *(__m128 *)&this->normal = *(__m128 *)normal;
     Math::Vector4f tmp;
-    *(__m128 *)&this->normal = *(__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&this->normal);
+    *(__m128 *)&this->normal = Vector3::Normalized(&tmp, &this->normal)->v;
 }
 
 // FUNCTION: 0x00A48FB0
@@ -312,7 +312,7 @@ float *Pathfinding::Grid::CellCentreXY(float *out, int row, int column)
 
 // From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp
 // FUNCTION: 0x00A49410
-int Pathfinding::Grid::RowOfPoint(float *point)
+int Pathfinding::Grid::RowOfPoint(const float *point)
 {
     int row = (int)(((point[1] - cellPadding) - originY) / cellSize + 0.5);
     return row < 0 ? 0 : row;
@@ -320,7 +320,7 @@ int Pathfinding::Grid::RowOfPoint(float *point)
 
 // From src/AI/0x00A49440_Pathfinding_Grid_ColumnOfPoint.cpp
 // FUNCTION: 0x00A49440
-int Pathfinding::Grid::ColumnOfPoint(float *point)
+int Pathfinding::Grid::ColumnOfPoint(const float *point)
 {
     int col = (int)(((*point - cellPadding) - originX) / cellSize + 0.5);
     return col < 0 ? 0 : col;
@@ -540,7 +540,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
     Graphics::ISceneInstance *scene = static_cast<Graphics::ISceneInstance *>(static_cast<void *>(area));
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
     {
-        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
             Math::Vector4f origin(position[0], position[1], static_cast<float>(position[2] + 1.0));

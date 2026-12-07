@@ -3,7 +3,7 @@
 
 #include "PCH/PhysicsPCH.h"
 #include "Physics/DebugLineBatch.h"
-#include "MaterialObjectRef.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "ECBase/ECString.h"
 #include <string.h>
 #include "Graphics/GraphicsDriver.h"
@@ -21,9 +21,9 @@ typedef void(__thiscall *DrawFn)(void *self, void *decl, void *context, int flag
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned count);
 
-static inline bool SelectSemanticNamed(MaterialObjectRef *m, const ECBase::ECString &name)
+static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
 {
-    return m->SelectSemantic((void *)&name);
+    return m->SelectSemantic(&name);
 }
 
 namespace GraphicsStructures
@@ -68,7 +68,7 @@ void Physics::DebugLineBatch::Draw(void *materialInstance, void *context)
         memcpy(dst, cpuBuffer, count);
         device->UnlockBuffer(vertexBuffer);
         unsigned int lines = usedLines * 2;
-        SelectSemanticNamed((MaterialObjectRef *)materialInstance, L"Default");
+        SelectSemanticNamed((Graphics::MaterialObjectInstance *)materialInstance, L"Default");
         vertexDeclaration->SetElementCount(lines);
         ((DrawFn)(*(int **)materialInstance)[2])(materialInstance, vertexDeclaration, context, 1);
     }

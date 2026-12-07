@@ -46,7 +46,6 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 
 } // namespace
 
-template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
 
 // FUNCTION: 0x00764200
 void ArrayItemIteratorImpl::Next()
@@ -82,16 +81,16 @@ bool ArrayItemIteratorImpl::IsValid()
 
 // From src/Game/0x007642F0_MapItemIteratorImpl_MapItemIteratorImpl.cpp
 // FUNCTION: 0x007642F0
-MapItemIteratorImpl::MapItemIteratorImpl(void *pmap) : map((ItemMap *)pmap)
+MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
 {
-    ItemMap *m = *(ItemMap *volatile *)&map;
+    ItemMap *m = map;
     if (m->empty())
     {
-        *(volatile bool *)&cursor.second = false;
+        cursor.second = false;
         return;
     }
     cursor.first = m->begin();
-    *(volatile bool *)&cursor.second = true;
+    cursor.second = true;
 }
 
 // From src/Game/0x00764330_MapItemIteratorImpl_Next.cpp
@@ -140,8 +139,7 @@ ArrayItemIteratorImpl::~ArrayItemIteratorImpl()
 }
 
 // FUNCTION: 0x007644A0
-ArrayItemIteratorImpl::ArrayItemIteratorImpl(void *itemArray)
-    : items(*static_cast<ECBase::ECDynArray<CCItem *> *>(itemArray))
+ArrayItemIteratorImpl::ArrayItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemArray) : items(*itemArray)
 {
     index = 0;
 }

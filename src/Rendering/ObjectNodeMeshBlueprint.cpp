@@ -28,7 +28,7 @@
 #include "Gff4/FlatFile.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
+template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
@@ -53,11 +53,11 @@ ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
 }
 
-static inline void CollectTextureFootprint(Multithreading::SynchSafePointer<void> &texture, void *collector)
+static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, void *collector)
 {
     if (texture.IsValid())
     {
-        static_cast<Graphics::Texture *>(texture.Get())->CollectResourceFootprint(reinterpret_cast<int>(collector));
+        texture.Get()->CollectResourceFootprint(reinterpret_cast<int>(collector));
     }
 }
 
@@ -76,7 +76,7 @@ void ObjectNodeMeshBlueprint::AttachToObject(void *owner, void *node)
 }
 
 // FUNCTION: 0x0057CC70
-void ObjectNodeMeshBlueprint::CollectResourceFootprint(void *collector)
+void ObjectNodeMeshBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
 {
     ObjectNodeBlueprint::CollectResourceFootprint(collector);
     CollectTextureFootprint(diffuseMap, collector);
@@ -84,7 +84,7 @@ void ObjectNodeMeshBlueprint::CollectResourceFootprint(void *collector)
     CollectTextureFootprint(specularMask, collector);
     CollectTextureFootprint(tintMask, collector);
     CollectTextureFootprint(heraldryMap, collector);
-    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(collector);
+    Graphics::MemoryFootprintTally *tally = collector;
     if (indexBuffer != 0)
     {
         static_cast<Graphics::IndexRenderStream *>(indexBuffer)->CollectResourceFootprint(tally);
@@ -179,17 +179,17 @@ ECBase::ECString s_specularMaskName(L"mml_tSpecularMask");
 ECBase::ECString s_tintMaskName(L"mml_tTintMask");
 ECBase::ECString s_heraldryMapName(L"mml_tHeraldryMap");
 
-static inline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
+static __forceinline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer1;
 }
 
-static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
+static __forceinline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::Mesh &mesh)
 {
     return mesh.deviceBuffer0;
 }
 
-static inline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
+static __forceinline GraphicsStructures::ObjectNodeMesh *ConstructMeshNode(
     GraphicsStructures::ObjectNodeMeshBlueprint *self, char **cursor, GraphicsStructures::Object *owner)
 {
     GraphicsStructures::ObjectNodeMesh *node = static_cast<GraphicsStructures::ObjectNodeMesh *>(
@@ -273,7 +273,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
 
         node->CreateMaterialInstance(&materialName);
         Graphics::MaterialObjectInstance *material =
-            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+            node->GetMaterialInstance();
         if (material)
         {
             material->ApplyDeclaredTextures(L"");
@@ -344,7 +344,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     e.byteOffset = kind0;
     e.stride = stride0;
     list.push_back(e);
-    void *param3 = 0;
+    VertexElement *param3 = 0;
     counter = node->owner->GetMorphSafePointer();
     if (counter->target != 0)
     {
@@ -404,7 +404,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     }
     if (counter->target != 0)
     {
-        void *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
+        VertexElement *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
         if ((unsigned)boundingShape->indexCount > 0)
         {
             node->drawBatch = pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount,
@@ -457,12 +457,12 @@ namespace GraphicsStructures
 unsigned GetVertexStride(VertexElement *);
 typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
-static inline float *PositionAt(void *buffer, unsigned offset)
+static __forceinline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static inline float *PositionAt2(unsigned offset, void *buffer)
+static __forceinline float *PositionAt2(unsigned offset, void *buffer)
 {
     offset += reinterpret_cast<unsigned>(buffer);
     return reinterpret_cast<float *>(offset);
@@ -477,17 +477,17 @@ static __forceinline VertexElement *FindPosition(VertexElement *element)
     }
     return 0;
 }
-static inline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
+static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<GUI::HeadPreset::ModelWeight &>(weight).handle.Get();
 }
-static inline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
+static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
     const GUI::HeadPreset::ModelWeight &weight)
 {
     return const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(weight.handle);
 }
 
-static inline bool EqualComponent(const float &input, const float &previous)
+static __forceinline bool EqualComponent(const float &input, const float &previous)
 {
     return previous == input;
 }

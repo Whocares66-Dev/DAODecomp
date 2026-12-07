@@ -42,8 +42,8 @@ class IAreaLayout
     // the layout chunk
     virtual void *RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point);
     virtual IRoomLayout *GetRoomAtIndex(int index); // slot 3, 0x005CFAC0
-    virtual void *GetRoomById(int id);              // slot 4, 0x005CFAF0
-    virtual void *GetLayoutChunk();                 // slot 5 (folded Stub::ReturnZero)
+    virtual IRoomLayout *GetRoomById(int id);              // slot 4, 0x005CFAF0
+    virtual IRoomLayout *GetLayoutChunk();                 // slot 5 (folded Stub::ReturnZero)
     virtual bool Load(void *name, int arg2);        // slot 6, 0x005D1290
     virtual void Clear();                           // slot 7, 0x005CFA40
     void UnloadRooms();                             // 0x005C81D0

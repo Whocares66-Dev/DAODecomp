@@ -20,15 +20,15 @@ template __declspec(noinline) std::vector<VectorParameterArray *>::~vector();
 
 template __declspec(noinline) std::vector<Math::VectorUA4f>::~vector();
 
-template inline ECBase::ECDynArray<const float *>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<const float *>::~ECDynArray();
 
-template inline ECBase::ECDynArray<unsigned>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
 
-template inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
-template inline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
 
-template inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
 
 #include "GraphicsStructures/Morph.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -81,7 +81,7 @@ struct TextureParameterIterator
     bool valid;
 };
 
-static inline void BeginTextureParameters(const TextureParameterMap &map, TextureParameterIterator &it)
+static __forceinline void BeginTextureParameters(const TextureParameterMap &map, TextureParameterIterator &it)
 {
     if (map.size() == 0)
         it.valid = false;
@@ -92,7 +92,7 @@ static inline void BeginTextureParameters(const TextureParameterMap &map, Textur
     }
 }
 
-static inline void NextTextureParameter(const TextureParameterMap &map, TextureParameterIterator &it)
+static __forceinline void NextTextureParameter(const TextureParameterMap &map, TextureParameterIterator &it)
 {
     if (it.valid)
     {
@@ -102,13 +102,13 @@ static inline void NextTextureParameter(const TextureParameterMap &map, TextureP
     }
 }
 
-static inline const unsigned int &TextureParameterKey(const TextureParameterMap &map,
+static __forceinline const unsigned int &TextureParameterKey(const TextureParameterMap &map,
                                                              const TextureParameterIterator &it)
 {
     return it.valid ? it.current->first : map.defaultKey;
 }
 
-static inline const TexturePtr &TextureParameterValue(const TextureParameterMap &map,
+static __forceinline const TexturePtr &TextureParameterValue(const TextureParameterMap &map,
                                                              const TextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
@@ -121,13 +121,13 @@ template <class MapT> struct ConstMapIter
     bool valid;
 };
 
-template <class MapT> static inline void BeginConstMap(const MapT &m, ConstMapIter<MapT> &i)
+template <class MapT> static __forceinline void BeginConstMap(const MapT &m, ConstMapIter<MapT> &i)
 {
     i.current = m.entries.begin();
     i.valid = true;
 }
 
-template <class MapT> static inline void NextConstMap(const MapT &m, ConstMapIter<MapT> &i)
+template <class MapT> static __forceinline void NextConstMap(const MapT &m, ConstMapIter<MapT> &i)
 {
     if (i.valid)
     {
@@ -138,13 +138,13 @@ template <class MapT> static inline void NextConstMap(const MapT &m, ConstMapIte
 }
 
 template <class MapT>
-static inline const typename MapT::Tree::key_type &KeyConstMap(const MapT &m, const ConstMapIter<MapT> &i)
+static __forceinline const typename MapT::Tree::key_type &KeyConstMap(const MapT &m, const ConstMapIter<MapT> &i)
 {
     return i.valid ? i.current->first : m.key;
 }
 
 template <class MapT>
-static inline const typename MapT::Tree::mapped_type &ValueConstMap(const MapT &m, const ConstMapIter<MapT> &i)
+static __forceinline const typename MapT::Tree::mapped_type &ValueConstMap(const MapT &m, const ConstMapIter<MapT> &i)
 {
     return i.valid ? i.current->second : m.defaultValue;
 }
@@ -157,7 +157,7 @@ struct Float4ArrayView : VectorParameterArray
             _invalid_parameter_noinfo();
         return *reinterpret_cast<const Math::VectorUA4f *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
     }
-    inline const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
+    __forceinline const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
     {
         if (index < InlineSize())
             return CheckedAtOffset(index, byteOffset);
@@ -171,13 +171,13 @@ struct XmlTextureParameterIterator
     bool valid;
 };
 
-static inline void BeginXmlTextureParameters(const TextureParameterMap &map, XmlTextureParameterIterator &it)
+static __forceinline void BeginXmlTextureParameters(const TextureParameterMap &map, XmlTextureParameterIterator &it)
 {
     it.current = map.begin();
     it.valid = true;
 }
 
-static inline void NextXmlTextureParameter(const TextureParameterMap &map, XmlTextureParameterIterator &it)
+static __forceinline void NextXmlTextureParameter(const TextureParameterMap &map, XmlTextureParameterIterator &it)
 {
     if (it.valid)
     {
@@ -187,13 +187,13 @@ static inline void NextXmlTextureParameter(const TextureParameterMap &map, XmlTe
     }
 }
 
-static inline const unsigned int &XmlTextureParameterKey(const TextureParameterMap &map,
+static __forceinline const unsigned int &XmlTextureParameterKey(const TextureParameterMap &map,
                                                                 const XmlTextureParameterIterator &it)
 {
     return it.valid ? it.current->first : map.defaultKey;
 }
 
-static inline const TexturePtr &XmlTextureParameterValue(const TextureParameterMap &map,
+static __forceinline const TexturePtr &XmlTextureParameterValue(const TextureParameterMap &map,
                                                                 const XmlTextureParameterIterator &it)
 {
     const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
@@ -207,7 +207,7 @@ static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, co
     return s;
 }
 
-static inline void WriteMorphXmlFloat(WideStringStream *s, float v)
+static __forceinline void WriteMorphXmlFloat(WideStringStream *s, float v)
 {
     s->stream.clear();
     s->stream << v;
@@ -219,7 +219,7 @@ unsigned int GetVertexStride(VertexElement *);
 
 }
 
-static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
+static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
 {
     WriteMorphXmlFloat(s, v);
     return s;
@@ -228,11 +228,6 @@ static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const
 #include "Math/Point4f.h"
 
 void __cdecl _invalid_parameter_noinfo();
-
-struct FlatRefLocal
-{
-    int v[4];
-};
 
 void _invalid_parameter_noinfo();
 
@@ -244,7 +239,7 @@ void _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
+static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
     field.label = id;
@@ -252,7 +247,7 @@ static inline void InitializeField(Field &field, unsigned int id, unsigned int t
     field.offset = offset;
 }
 
-static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
+static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
     if (idx == -1)
@@ -289,7 +284,7 @@ typedef StringMap<GraphicsStructures::Morph::TargetNode, ECBase::ECString>::Map 
 typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::TargetNode, TargetNodeTable::key_compare,
                              TargetNodeTable::allocator_type, false>
     TargetNodeTraits;
-template <> inline TargetNodeTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline TargetNodeTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 // The engine's string-keyed hash traits carry no comparator state, so _Copy
@@ -354,7 +349,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, ParameterMap, NodeParameterTable:
                              NodeParameterTable::allocator_type, false>
     NodeParameterTraits;
 
-template <> inline ParameterTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline ParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 template <> inline void stdext::_Hash<ParameterTraits>::_Copy(const _Myt &_Right)
@@ -383,7 +378,7 @@ template <> inline void stdext::_Hash<ParameterTraits>::_Copy(const _Myt &_Right
         else
             ++_Whereto, ++_Wherefrom;
 }
-template <> inline NodeParameterTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline NodeParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -397,13 +392,13 @@ typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 
 
 template <class M>
-static inline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)
+static __forceinline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)
 {
     return cursor.second ? cursor.first->first : map.name;
 }
 
 template <class M>
-static inline typename M::Map::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
+static __forceinline typename M::Map::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
 {
     if (!parameters.map.empty())
     {
@@ -473,10 +468,6 @@ struct Color4f;
 
 } // namespace Math
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // the address library's String: the engine's text-to-number helpers, called on
 // an ECString
 
@@ -511,29 +502,12 @@ void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file
 
 namespace Graphics
 {
-class ShaderParamValue
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void *v);
-};
-
 } // namespace Graphics
 
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090
-ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
+ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(const ECBase::ECString *name)
 {
     if (!material)
         return 0;
@@ -561,12 +535,12 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 }
 
 // FUNCTION: 0x00569110
-void Morph::NodeInfo::VisitResources(void *visitor)
+void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     if (vertexStream)
     {
         static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
-            ->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(visitor));
+            ->CollectResourceFootprint(visitor);
     }
 }
 
@@ -591,7 +565,7 @@ void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
 
 // From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
 // FUNCTION: 0x005691A0
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
 {
     if (field)
     {
@@ -602,7 +576,7 @@ inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const
 
 // From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
 // FUNCTION: 0x005691C0
-inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
 {
     if (field != 0)
     {
@@ -630,7 +604,7 @@ void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+template <> inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
@@ -682,7 +656,7 @@ void Morph::NodeInfo::Release(void *manager)
 }
 
 // FUNCTION: 0x00569680
-void Morph::VisitResources(void *visitor)
+void Morph::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     NodeMap::Cursor pos = nodes.First();
     while (pos.second)
@@ -693,9 +667,8 @@ void Morph::VisitResources(void *visitor)
 }
 
 // FUNCTION: 0x005696E0
-void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
+void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool remove)
 {
-    Graphics::MaterialObjectInstance *instance = static_cast<Graphics::MaterialObjectInstance *>(materialInstance);
     if (!material || !instance)
         return;
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
@@ -704,10 +677,10 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         TextureParameterIterator it;
         for (BeginTextureParameters(m, it); it.valid; NextTextureParameter(m, it))
         {
-            void *name = names->GetName(TextureParameterKey(m, it));
+            ECBase::ECString *name = names->GetName(TextureParameterKey(m, it));
             if (!remove && TextureParameterValue(m, it).target)
                 instance->SetTextureParameter(
-                    *static_cast<const ECBase::ECString *>(name),
+                    *name,
                     TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
             else
                 instance->RemoveTextureParameter(name);
@@ -718,7 +691,7 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
@@ -731,11 +704,11 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, Math::Float4>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4Parameter(name);
             else
-                instance->SetParameter(name, const_cast<Math::Float4 *>(&m.Value(it)), false);
+                instance->SetParameter(*name, *reinterpret_cast<const Math::VectorUA4f *>(&m.Value(it)), false);
         }
     }
     {
@@ -743,7 +716,7 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, float>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveFloatParameter(name);
             else
@@ -755,11 +728,11 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         Map<unsigned, void *>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
-            void *name = names->GetName(m.Key(it));
+            ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveMatrixParameter(name);
             else
-                instance->SetMatrixParameter(name, m.Value(it), false);
+                instance->SetMatrixParameter(name, static_cast<const float *>(m.Value(it)), false);
         }
     }
 }
@@ -826,7 +799,7 @@ typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map Mo
 typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::NodeInfo, MorphNodeTable::key_compare,
                              MorphNodeTable::allocator_type, false>
     MorphNodeTraits;
-template <> inline MorphNodeTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline MorphNodeTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -1157,31 +1130,31 @@ void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
 
 namespace Gff4
 {
-static inline void *FindField(FlatRef &ref, unsigned id)
+static __forceinline Field *FindField(FlatRef &ref, unsigned id)
 {
     TemplateView view;
     return ref.GetTemplateView(&view)->FindFieldById(id);
 }
 
-static inline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
+static __forceinline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
 {
     FlatFile *file = ref.file;
     return file->AllocStructArray(index, count, 0);
 }
 
-static inline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
+static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
 {
     FlatFile *file = ref.file;
     return static_cast<FlatListRef *>(file->GetOffsetFirstRefAt(static_cast<void *>(&out), offset));
 }
 
-static inline void SetStringOffset(FlatRef &ref, void *field, const wchar_t *value)
+static __forceinline void SetStringOffset(FlatRef &ref, void *field, const wchar_t *value)
 {
     if (field)
         ref.SetOffsetField(field, ref.file->AddString(&value));
 }
 
-static inline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
+static __forceinline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     TemplateView view;
     void *field = ref.GetTemplateView(&view)->FindFieldById(id);
@@ -1192,7 +1165,7 @@ static inline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString
 
 namespace GraphicsStructures
 {
-static inline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+static __forceinline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
                                              ECBase::ECDynArray<VectorParameterArray *> &arrays,
                                              const ECBase::ECString &name, VectorParameterArray *values,
                                              const Math::VectorUA4f &value)
@@ -1202,7 +1175,7 @@ static inline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &name
     arrays.push_back(values);
 }
 
-static inline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+static __forceinline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
                                             ECBase::ECDynArray<VectorParameterArray *> &arrays,
                                             const ECBase::ECString &name, VectorParameterArray *values)
 {
@@ -1442,7 +1415,7 @@ typedef TargetMap::Map TargetTable;
 typedef stdext::_Hmap_traits<ECBase::ECString, TargetEntry, TargetTable::key_compare, TargetTable::allocator_type,
                              false>
     TargetTraits;
-template <> inline TargetTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline TargetTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -1510,7 +1483,7 @@ int Gff4::FlatFile::AddSortedTemplate(const Template *def)
 
 namespace GraphicsStructures
 {
-static inline void AddNodeField(Gff4::Template &node, unsigned int id, unsigned int type)
+static __forceinline void AddNodeField(Gff4::Template &node, unsigned int id, unsigned int type)
 {
     node.AddField(id, Gff4::FieldType(type));
 }
@@ -1563,7 +1536,7 @@ static __forceinline unsigned int AllocStringList(Gff4::FlatFile *file, unsigned
     return offset;
 }
 
-static inline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
+static __forceinline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
 {
     Gff4::TemplateView view;
     root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
@@ -1571,12 +1544,12 @@ static inline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned i
 
 typedef std::pair<Gff4::FlatFile *, unsigned int> StringListRef;
 
-static inline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
+static __forceinline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
 {
     return file->AddString(&text);
 }
 
-static inline void StoreListString(StringListRef list, unsigned int i, const ECBase::ECString &str)
+static __forceinline void StoreListString(StringListRef list, unsigned int i, const ECBase::ECString &str)
 {
     int value = AddListString(list.first, str.c_str());
     unsigned char *base = list.first->data.Begin();
@@ -1787,7 +1760,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
             if (array.InlineSize() == 1)
                 node.material->SetVector4Parameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)),
-                    reinterpret_cast<const Math::Float4 &>(array[0]));
+                    array[0]);
             else
                 node.material->SetVector4ArrayParameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)), &array);

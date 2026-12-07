@@ -39,7 +39,7 @@ Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
 
 // Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
-template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
+template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
 
 extern ECBase::ECString g_emptyString;
 
@@ -142,10 +142,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 class PRCInstalledContent;
 
@@ -311,7 +307,7 @@ template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName
 }
 
 // FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
-template void *ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
+template PRCInstalledContent **ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
 
 extern __declspec(selectany) bool (*const g_emit_ECStringAttr_eq)(const SmartData::ECStringAttribute &,
                                                                   const SmartData::ECStringAttribute &) =
@@ -322,10 +318,10 @@ extern __declspec(selectany) bool (*const g_emit_ECStringAttr_eq)(const SmartDat
 int PRCContent::s_nextId;
 
 // FUNCTION: 0x004A9840 ECBase::ECDynArray<PRCDownloadingContent* >::At
-template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
+template PRCDownloadingContent **ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
 
 // FUNCTION: 0x004A9870 ECBase::ECDynArray<PRCOffer* >::At
-template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
+template PRCOffer **ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004A98A0
 template <>
@@ -496,7 +492,7 @@ void ContentManager::MarkStatusDirty()
 }
 
 // FUNCTION: 0x004AA9A0
-template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
+template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
 {
     const AddInItem *result;
     if (index < InlineSize())
@@ -561,9 +557,9 @@ void ContentManager::RefreshPurchaseOffer()
                         else
                         {
                             const ECBase::ECDynArray<AddInItem> *constItems = items;
-                            field_0x104.Set(static_cast<const AddInItem *>(constItems->At(index))->w00);
-                            field_0x12C.Set(static_cast<const AddInItem *>(constItems->At(index))->w118);
-                            field_0x154.Set(static_cast<const AddInItem *>(constItems->At(index))->w1c);
+                            field_0x104.Set(constItems->At(index)->w00);
+                            field_0x12C.Set(constItems->At(index)->w118);
+                            field_0x154.Set(constItems->At(index)->w1c);
                             return;
                         }
                     } while (index < items->GetCount());
@@ -786,7 +782,7 @@ void ContentManager::RefreshPurchaseState()
                 ECBase::ECString *target = field_0xDC.GetValueAddress();
                 do
                 {
-                    if (((AddInItem *)addins->At(i))->w38 == *target)
+                    if ((addins->At(i))->w38 == *target)
                     {
                         bool all = true;
                         unsigned int j = 0;
@@ -1542,7 +1538,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                     if (i != (unsigned)-1)
                     {
                         AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-                        AddInItem *a = static_cast<AddInItem *>(arr->At(i));
+                        AddInItem *a = arr->At(i);
                         int n = (int)a->v1c0.InlineSize();
                         j = 0;
                         if (0 < n)
@@ -1621,9 +1617,9 @@ int ContentManager::ValidatePurchase()
     bool foundItem = false;
     for (unsigned i = 0; i < items->GetCount(); ++i)
     {
-        if (static_cast<AddInItem *>(items->At(i))->w38 == *field_0xDC.GetValueAddress())
+        if (items->At(i)->w38 == *field_0xDC.GetValueAddress())
         {
-            item = *static_cast<AddInItem *>(items->At(i));
+            item = *items->At(i);
             foundItem = true;
             break;
         }

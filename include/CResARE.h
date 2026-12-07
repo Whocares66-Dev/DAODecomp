@@ -1,4 +1,5 @@
 #pragma once
+class ResRef;
 
 #include "CResGFF.h"
 
@@ -7,5 +8,5 @@
 class CResARE : public CResGFF
 {
   public:
-    CResARE(void *arg);
+    CResARE(const ResRef *arg);
 };

@@ -12,7 +12,7 @@ struct ListPtr
     Block *block;             // +0x4
     unsigned int imageSize;   // +0x8
 
-    __forceinline unsigned Count() const
+    unsigned Count() const
     {
         return list ? *list : 0;
     }

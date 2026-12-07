@@ -1,4 +1,5 @@
 #include "PCH/WorldPCH.h"
+#include "ResRef.h"
 #include "ECBase/ECString.h"
 #include "CSAreaList.h"
 #include "CCArea.h"
@@ -19,27 +20,27 @@ extern ECBase::ECString g_emptyString;
 
 struct WideString : ECBase::ECString
 {
-    inline WideString(const wchar_t *s) : ECBase::ECString(s)
+    __forceinline WideString(const wchar_t *s) : ECBase::ECString(s)
     {
     }
-    inline ~WideString()
+    __forceinline ~WideString()
     {
     }
 };
 struct StackString : ECBase::ECString
 {
     wchar_t stackBuffer[0];
-    inline StackString()
+    __forceinline StackString()
     {
     }
-    inline ~StackString()
+    __forceinline ~StackString()
     {
     }
     using ECBase::ECString::operator=;
 };
 template <class T> struct VectorAccess : std::vector<T>
 {
-    static inline bool HasEntries(std::vector<T> &v)
+    static __forceinline bool HasEntries(std::vector<T> &v)
     {
         T *std::vector<T>::*first = &VectorAccess::_Myfirst;
         T *std::vector<T>::*last = &VectorAccess::_Mylast;
@@ -49,7 +50,7 @@ template <class T> struct VectorAccess : std::vector<T>
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
-CResLST::CResLST(ResRef *arg) : CResGFF(0x814, L"LST ", arg)
+CResLST::CResLST(const ResRef *arg) : CResGFF(0x814, L"LST ", arg)
 {
     strncpy((char *)this + 0x58, "LST ", 4);
 }
@@ -145,7 +146,7 @@ int CSAreaList::UpdateStep()
     if (index < count && index >= 0)
     {
         CClientExoApp *app = g_clientExoApp;
-        CSAreaList::Entry *e = (CSAreaList::Entry *)entries.At(index);
+        CSAreaList::Entry *e = entries.At(index);
         CCArea *area = app->GetAreaById(e->id);
         if (area != 0)
         {
@@ -192,7 +193,7 @@ CCArea *CSAreaList::GetAreaByIndex(int index)
     {
         if (index < (int)entries.size())
         {
-            CSAreaList::Entry *e = (CSAreaList::Entry *)entries.At(index);
+            CSAreaList::Entry *e = entries.At(index);
             return app->GetAreaById(e->id);
         }
     }
@@ -276,7 +277,7 @@ int CSAreaList::LoadAreas()
         ECBase::ECString::Format(&msg, L"CSAreaList::LoadAreas() Trying to load an already loaded area! %i", id);
         return 0x12;
     }
-    area = new CCArea(reinterpret_cast<CResRef &>(((Entry *)entries.At(buildCursor))->ref), 0, id);
+    area = new CCArea(((Entry *)entries.At(buildCursor))->ref, 0, id);
     if (!area)
         return 0x12;
     if (!area->Load())
@@ -285,7 +286,7 @@ int CSAreaList::LoadAreas()
         return 0x12;
     }
     int v = area->CGameObject_data.Get();
-    static_cast<Entry *>(entries.At(buildCursor))->id = v;
+    entries.At(buildCursor)->id = v;
     ++buildCursor;
     return 0;
 }
@@ -293,9 +294,8 @@ int CSAreaList::LoadAreas()
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
 // BlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
-static inline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &result)
+static __forceinline void ResolveListElement(Gff4::BlockRef &element, Gff4::BlockRef &result)
 {
-    Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(generic);
     Gff4::Block *child = 0;
     unsigned int flags, value;
     if (element.block->FindChild(element.blockOffset + 4, &child) &&
@@ -314,7 +314,7 @@ static inline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &res
 
 // The three words of a struct reference (a resolved Handle or a list element
 // written through its out pointer), copied into a BlockRef.
-static inline void CopyRef(Gff4::BlockRef &to, const void *from)
+static __forceinline void CopyRef(Gff4::BlockRef &to, const void *from)
 {
     const Gff4::BlockRef &source = *static_cast<const Gff4::BlockRef *>(from);
     Gff4::Block *block = source.block;
@@ -372,8 +372,8 @@ void CSAreaList::PrepareSaveStructs()
                 do
                 {
                     unsigned int elemBuf[2];
-                    genericList.GetGenericListElement(elemBuf, j);
-                    Gff4::RefOut &element = *reinterpret_cast<Gff4::RefOut *>(elemBuf);
+                    Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(elemBuf);
+                    genericList.GetGenericListElement(&element, j);
                     ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
@@ -421,10 +421,10 @@ void CSAreaList::PrepareSaveStructs()
             if (genericList.block)
             {
                 unsigned int genericBuf[2];
-                genericList.GetGenericListElement(genericBuf, start + i);
-                BlockRef &element = reinterpret_cast<BlockRef &>(genericBuf);
+                BlockRef &element = *reinterpret_cast<BlockRef *>(genericBuf);
+                genericList.GetGenericListElement(&element, start + i);
                 element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
-                Gff4::Handle handle;
+                Gff4::BlockRef handle;
                 CopyRef(record, element.ResolveStruct(&handle));
             }
             else if (structList.block)
@@ -538,8 +538,7 @@ int CSAreaList::ReadAreas(void *)
             {
                 GetListElement(&element, &list, i);
                 entry.id = ReadFieldDWORD(&element, "Area_ID", &ok, -1);
-                CResRef *ref = (CResRef *)&entry.ref;
-                ref->CopyLowered((const CResRef &)ReadFieldCResRef(&element, "Area_Name", &ok, CResRef("")));
+                entry.ref.CopyLowered(ReadFieldCResRef(&element, "Area_Name", &ok, ResRef("")));
                 if (ok)
                     e.push_back(entry);
             }
@@ -559,7 +558,7 @@ int CSAreaList::ReadAreas(void *)
         {
             name = names.PopFront();
             name = name.CheckedSubstring(0u, name.rfind(L'.'));
-            ((CResRef *)&entry.ref)->SetFromWString(name);
+            entry.ref.SetFromWString(name);
             e.push_back(entry);
         }
     }

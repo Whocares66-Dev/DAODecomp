@@ -40,21 +40,21 @@ namespace Math
 {
 float __cdecl FastSqrt(float x);
 
-inline Vector4f operator-(const Vector4f &a, const Vector4f &b)
+__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
-inline Vector4f operator+(const Vector4f &a, const Vector4f &b)
+__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
     return r;
 }
 
-inline Vector4f operator*(const Vector4f &a, double s)
+__forceinline Vector4f operator*(const Vector4f &a, double s)
 {
     Vector4f r;
     r.x = a.x * s;
@@ -63,7 +63,7 @@ inline Vector4f operator*(const Vector4f &a, double s)
     return r;
 }
 
-inline Vector4f operator*(const Vector4f &a, float s)
+__forceinline Vector4f operator*(const Vector4f &a, float s)
 {
     Vector4f r;
     r.x = s * a.x;
@@ -76,7 +76,7 @@ inline Vector4f operator*(const Vector4f &a, float s)
 struct __declspec(align(16)) V3
 {
     float x, y, z;
-    inline void Set(float a, float b, float c)
+    __forceinline void Set(float a, float b, float c)
     {
         x = a;
         y = b;
@@ -92,7 +92,7 @@ struct __declspec(align(16)) A16
 struct V4
 {
     float x, y, z, w;
-    inline void Set(float a, float b, float c)
+    __forceinline void Set(float a, float b, float c)
     {
         x = a;
         y = b;
@@ -171,7 +171,6 @@ extern "C"
 #include "GraphicsStructures/Mesh.h"
 #include "Renderer/SOSMResetInvisibles.h"
 #include "Graphics/IRenderableNode.h"
-#include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include <stddef.h>
 #include "Graphics/MaterialObject.h"
@@ -231,15 +230,14 @@ void __cdecl StripPathAndExtension(ECBase::ECString *s);
 
 namespace
 {
-inline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
+__forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
                                                                        const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 } // namespace
-inline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
+__forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
 {
     dst->Math::VectorUA4f::VectorUA4f(&src);
 }
@@ -293,7 +291,7 @@ extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeIn
 
 namespace
 {
-template <class T> inline T *GetData(ECBase::ECDynArray<T> &a)
+template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 {
     return a.size() ? &*a.begin() : 0;
 }
@@ -333,7 +331,7 @@ enum InPlace
 };
 
 } // namespace
-inline void *operator new(size_t, void *storage, InPlace) throw()
+__forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -344,7 +342,7 @@ float g_debugSpeedTreeWorldTime;
 
 void operator delete(void *) throw();
 
-inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     d->row[0] = s->row[0];
     d->row[1] = s->row[1];
@@ -372,7 +370,7 @@ class Axis3
     Axis3(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
-    inline operator const float *() const
+    __forceinline operator const float *() const
     {
         return &x;
     }
@@ -402,7 +400,7 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigne
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
-template <class T> static inline T *VectorData(std::vector<T> &values)
+template <class T> static __forceinline T *VectorData(std::vector<T> &values)
 {
     if (!values.empty())
         return &*values.begin();
@@ -1216,7 +1214,7 @@ namespace Math
 float __cdecl SineEaseLookup(float t);
 
 } // namespace Math
-static inline float Rsqrt(float x)
+static __forceinline float Rsqrt(float x)
 {
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
@@ -1521,49 +1519,13 @@ void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
 
 extern float g_debugSpeedTreeWorldTime;
 
-inline void *operator new(unsigned int, Math::Vector4f *storage)
+__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 extern ECBase::ECString g_emptyString;
 
-namespace Graphics
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectInstance *GetMaterialObjectInstance();
-};
-
-} // namespace Graphics
-
-namespace Renderer
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectRef *GetMaterialObjectRef();
-};
-
-} // namespace Renderer
 struct Matrix44
 {
     float m[4][4];
@@ -1579,40 +1541,8 @@ class IRenderable
 
 void __cdecl _invalid_parameter_noinfo();
 
-class EyeTarget
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void SetEye(Vector3 *eye);
-};
-
 namespace Renderer
 {
-class ISortable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
-
 namespace ShadowMaps
 {
 void StartPartition(void *partition);
@@ -1624,7 +1554,8 @@ void BlurPartition(void *partition);
 void BindBackbuffer();
 
 } // namespace ShadowMaps
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 
 } // namespace Renderer
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
@@ -1681,38 +1612,6 @@ using ECBase::ECString;
 
 extern unsigned int DAT_00c33ae4;
 
-
-struct Driver
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void DestroyBatch(void *b);
-};
 
 struct __declspec(align(16)) LightDirVectorStorage
 {
@@ -1955,21 +1854,21 @@ typedef SpeedTreeModel::KindGeometry KindGeometry;
 
 typedef SpeedTreeModel::LodMeshArray LodMeshArray;
 
-static inline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
+static __forceinline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
 {
     if (index >= meshes.count)
         return &LodMeshArray::s_default;
     return meshes.data + index;
 }
 
-static inline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
+static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
 {
     return *reinterpret_cast<LodMeshArray *>(&geometry->indices);
 }
 
 // From src/Rendering/0x0052DE10_GraphicsStructures_SpeedTreeModel_DrawLeafInstance.cpp
 // FUNCTION: 0x0052DE10
-void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg)
+void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg)
 {
     if (g_inUmbraDepthPass)
     {
@@ -1986,7 +1885,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
     }
     if (level > -1)
     {
-        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
         if (value != 0)
         {
             if (field_0xD50 != 0)
@@ -2010,7 +1909,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
     }
     if (level > -1)
     {
-        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
         if (value != 0)
         {
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
@@ -2251,21 +2150,21 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
     }
 }
 
-static inline Math::VectorUA4f &AtOrDefault(ECBase::ECDynArray<Math::VectorUA4f> &a, unsigned int n)
+static __forceinline Math::VectorUA4f &AtOrDefault(ECBase::ECDynArray<Math::VectorUA4f> &a, unsigned int n)
 {
     if (n < a.InlineSize())
         return a.CheckedAt(n);
     return ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
-static inline float &AtOrDefault(ECBase::ECDynArray<float> &a, unsigned int n)
+static __forceinline float &AtOrDefault(ECBase::ECDynArray<float> &a, unsigned int n)
 {
     if (n < a.InlineSize())
         return a.CheckedAt(n);
     return ECBase::ECDynArray<float>::s_default;
 }
 
-static inline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
+static __forceinline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2273,7 +2172,7 @@ static inline GraphicsStructures::SpeedTreeModel *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::s_default;
 }
 
-static inline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
+static __forceinline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2281,7 +2180,7 @@ static inline GraphicsStructures::SpeedTreeInstance *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::s_default;
 }
 
-static inline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
+static __forceinline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2289,7 +2188,7 @@ static inline GraphicsStructures::SpeedTreeForest::ModelGroup *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::s_default;
 }
 
-static inline GraphicsStructures::SpeedTreeWorld::WindProxy *&AtOrDefault(
+static __forceinline GraphicsStructures::SpeedTreeWorld::WindProxy *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeWorld::WindProxy *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -2517,17 +2416,17 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
 
 namespace
 {
-inline Math::VectorUA4f *AsVector4(float (&components)[4])
+__forceinline Math::VectorUA4f *AsVector4(float (&components)[4])
 {
     return reinterpret_cast<Math::VectorUA4f *>(components);
 }
 
-inline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
+__forceinline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
 {
     return *reinterpret_cast<const Math::VectorUA4f *>(components);
 }
 
-inline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
+__forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
 {
     return value;
 }
@@ -2537,23 +2436,23 @@ inline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
 class StackMaterialStringW
 {
   public:
-    inline StackMaterialStringW()
+    __forceinline StackMaterialStringW()
     {
         Get().ECBase::ECString::ECString();
     }
-    explicit inline StackMaterialStringW(const wchar_t *text)
+    explicit __forceinline StackMaterialStringW(const wchar_t *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    explicit inline StackMaterialStringW(const char *text)
+    explicit __forceinline StackMaterialStringW(const char *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    inline ~StackMaterialStringW()
+    __forceinline ~StackMaterialStringW()
     {
         Get().~ECString();
     }
-    inline ECBase::ECString &Get()
+    __forceinline ECBase::ECString &Get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
@@ -2567,23 +2466,23 @@ class StackMaterialStringW
 class StackMaterialStringU
 {
   public:
-    inline StackMaterialStringU()
+    __forceinline StackMaterialStringU()
     {
         Get().ECBase::ECString::ECString();
     }
-    explicit inline StackMaterialStringU(const wchar_t *text)
+    explicit __forceinline StackMaterialStringU(const wchar_t *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    explicit inline StackMaterialStringU(const char *text)
+    explicit __forceinline StackMaterialStringU(const char *text)
     {
         Get().ECBase::ECString::ECString(text);
     }
-    inline ~StackMaterialStringU()
+    __forceinline ~StackMaterialStringU()
     {
         Get().~ECString();
     }
-    inline ECBase::ECString &Get()
+    __forceinline ECBase::ECString &Get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
@@ -2811,7 +2710,8 @@ bool SpeedTreeModel::SetupMaterials()
 }
 
 // FUNCTION: 0x00530960
-void SpeedTreeModel::CreateLeafCardLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -2926,7 +2826,7 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
             const char *dataBytes = reinterpret_cast<const char *>(billboardGeometry.sdkGeometry.billboardData);
             const float *data = reinterpret_cast<const float *>(dataBytes + inputOffset);
             coords.u0 = data[4];
-            Math::Float4 *begin = billboards->billboardTexCoords.RawFirst();
+            Math::VectorUA4f *begin = billboards->billboardTexCoords.RawFirst();
             coords.v0 = data[5];
             coords.u1 = data[0];
             coords.v1 = data[1];
@@ -2953,15 +2853,15 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 // From
 // src/Rendering/0x00530C20_GraphicsStructures_SpeedTreeModel_DrawInstance.cpp
 // FUNCTION: 0x00530C20
-void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *drawArg)
+void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instance, Renderer::RenderContext *drawArg)
 {
-    void *drawArg_00 = drawArg;
-    void *pvVar4 = instance;
+    Renderer::RenderContext *drawArg_00 = drawArg;
+    SpeedTreeInstance *pvVar4 = instance;
     if (g_inUmbraDepthPass && g_cutoffFade < 1.0f)
     {
         return;
     }
-    static_cast<Renderer::RenderContext *>(drawArg_00)->speedTreeInstance = static_cast<SpeedTreeInstance *>(pvVar4);
+    drawArg_00->speedTreeInstance = pvVar4;
     if (currentGeometry == 0)
     {
         return;
@@ -2970,7 +2870,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     int kind = selectedKind;
     if (kind == 4 || kind == 8)
     {
-        DrawLeafInstance((SpeedTreeInstance *)instance, drawArg);
+        DrawLeafInstance(instance, drawArg);
         return;
     }
     float alpha = 0.0f;
@@ -2984,8 +2884,8 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     }
     if ((float)level >= 0.0f)
     {
-        void **mesh = static_cast<void **>(GetLodMeshes(geom).GetAt(level));
-        void *meshVal = *mesh;
+        Graphics::Batch **mesh = static_cast<Graphics::Batch **>(GetLodMeshes(geom).GetAt(level));
+        Graphics::Batch *meshVal = *mesh;
         if (meshVal != 0)
         {
             if ((flags & 0x20000000) == 0)
@@ -2994,7 +2894,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
             }
             if (g_inUmbraDepthPass)
             {
-                void *ov = (selectedKind == 1) ? field_0xD20 : field_0xD24;
+                Graphics::MaterialSemantic *ov = (selectedKind == 1) ? field_0xD20 : field_0xD24;
                 if (ov == 0)
                 {
                     return;
@@ -3526,7 +3426,7 @@ bool GraphicsStructures::SpeedTreeInstance::AttachToPhysicsScene(void *scene)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00531F10
-void *SpeedTreeForest::GetMaterialInstance()
+Graphics::MaterialObjectInstance *SpeedTreeForest::GetMaterialInstance()
 {
     if (this->modelGroups.size() != 0)
     {
@@ -3781,7 +3681,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00532A50
-__declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool perFrame)
+__declspec(noinline) void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perFrame)
 {
     if (g_captureMovie)
     {
@@ -3875,7 +3775,7 @@ namespace GraphicsStructures
 using namespace Graphics;
 
 // FUNCTION: 0x00533360
-bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
+bool SpeedTreeForest::TryDrawStaticBillboards(Renderer::RenderContext *context)
 {
     if (g_captureMovie != 0 || this->drawDisabled != 0)
         return false;
@@ -3891,7 +3791,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
 }
 
 // FUNCTION: 0x005333D0
-void SpeedTreeForest::DrawModels(void *context)
+void SpeedTreeForest::DrawModels(Renderer::RenderContext *context)
 {
     UpdateLightProbe();
     if (!(g_cutoffFade < 1.0f && isPlainForest == 0))
@@ -3978,7 +3878,7 @@ inline int GraphicsStructures::SpeedTreeForest::GetKind()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00533050
-inline void *SpeedTreeForest::GetName()
+inline ECBase::ECString *SpeedTreeForest::GetName()
 {
     return &name;
 }
@@ -3988,7 +3888,7 @@ inline void *SpeedTreeForest::GetName()
 namespace Graphics
 {
 // FUNCTION: 0x00533060
-inline void IRenderableNode::GetUserParamName(void *out)
+inline void IRenderableNode::GetUserParamName(ECBase::ECString *out)
 {
     static_cast<ECBase::ECString *>(out)->Assign(L"");
 }
@@ -4025,7 +3925,7 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 // From
 // src/Rendering/0x00533140_GraphicsStructures_SpeedTreeForest_DrawModelGroup.cpp
 // FUNCTION: 0x00533140
-void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void *context, ModelGroup *group, int kind)
+void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group, int kind)
 {
     if (group != 0 && static_cast<SpeedTreeModel *>(group->model)->IsEnabled())
     {
@@ -4326,9 +4226,9 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
 
 namespace GraphicsStructures
 {
-static inline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
+static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
 {
-    return static_cast<const VertexElement *>(geom.vertexElements)[index];
+    return geom.vertexElements[index];
 }
 
 static __forceinline void WriteWindAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom,
@@ -4355,7 +4255,7 @@ static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGe
     }
 }
 
-static inline bool IsMapped(Map<int, int> &kinds, int index)
+static __forceinline bool IsMapped(Map<int, int> &kinds, int index)
 {
     return static_cast<unsigned char>(kinds.Contains(index)) != 0;
 }
@@ -4447,9 +4347,9 @@ void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeomet
     }
 }
 
-static inline void *ParameterName(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString *ParameterName(const ECBase::ECString &name)
 {
-    return const_cast<ECBase::ECString *>(&name);
+    return &name;
 }
 
 // FUNCTION: 0x00534230
@@ -4514,7 +4414,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
         delete billboardMaterial;
     }
     billboardMaterial =
-        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(ParameterName(L"SPT_Billboards0")));
+        manager->CreateInstance(ParameterName(L"SPT_Billboards0"));
     if (!billboardMaterial)
     {
         return;
@@ -4528,7 +4428,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
     billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_v360TexCoords"), &model->library->billboardTexCoords,
                                                 true);
-    void *irradiance = &modelGroups[0]->model->irradianceParams;
+    ECBase::ECDynArray<Math::VectorUA4f> *irradiance = &modelGroups[0]->model->irradianceParams;
     billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), irradiance, true);
     CSpeedTreeRT::SMapBank maps;
     first->model->GetMapBank(maps);
@@ -4625,7 +4525,7 @@ GraphicsStructures::SpeedTreeForest::ModelGroup::ModelGroup() : model(0)
 }
 
 // FUNCTION: 0x00534CF0
-void __cdecl SpeedTree::DrawFadedInstances(void *renderContext)
+void __cdecl SpeedTree::DrawFadedInstances(Renderer::RenderContext *renderContext)
 {
     __declspec(align(16)) FartherFromPoint pred;
     pred.x = g_speedTreeCameraPosition.x;
@@ -4926,7 +4826,8 @@ void SpeedTreeModel::FillVertexBuffer(void *dest, int kind)
 }
 
 // FUNCTION: 0x00535A80
-void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -4950,10 +4851,11 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
                 }
                 if (n != 0)
                 {
-                    mesh = driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(mesh));
+                    Graphics::IndexRenderStream *indexStream =
+                        driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                    indexBufferHandles.push_back(indexStream);
                     mesh =
-                        driver->CreateIndexedBatch(mesh, buffer, n, 0, baseOffset, 0, 0,
+                        driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
                                                    leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
                 }
             }
@@ -5205,7 +5107,7 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
 }
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
-static inline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
+static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
 {
     target->name = name;
 }
@@ -5319,7 +5221,8 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00536E80
-void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex, unsigned int kind)
+void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers,
+                                       unsigned int baseVertex, unsigned int kind)
 {
     if ((kindMask & kind) == 0)
     {
@@ -5361,8 +5264,8 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
             if (lists->stripCounts[i] != 0)
             {
                 int n = lists->stripLengths[i][0];
-                void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
-                indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(buf));
+                Graphics::IndexRenderStream *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
+                indexBufferHandles.push_back(buf);
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);
@@ -5390,7 +5293,7 @@ void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *__restr
 }
 
 // FUNCTION: 0x005370D0
-void SpeedTreeForest::Render(void *renderContext)
+void SpeedTreeForest::Render(Renderer::RenderContext *renderContext)
 {
     if (g_inUmbraDepthPass == 0 || (g_depthPassColorWrite != 0 && this->allBillboards == 0))
     {

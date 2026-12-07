@@ -86,13 +86,13 @@ bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *paperdoll);
 
 }
 
-static inline void ClearToken(const ECBase::ECString &name)
+static __forceinline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-static inline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
+static __forceinline void RegisterTokenObject(const ECBase::ECString &name, SmartData::SmartObject *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide((void *)name.c_str(), (int)name.size());
@@ -100,12 +100,12 @@ static inline void RegisterTokenObject(const ECBase::ECString &name, SmartData::
     tm->tokens.SetMemberName((void *)&name, hash);
 }
 
-static inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
 
-static inline CCCreature *GetHeroCreature(CClientExoApp *app)
+static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
@@ -2262,9 +2262,6 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
 
-template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
-    GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
-
 namespace GUI
 {
 namespace AddAppearanceSlider
@@ -2341,7 +2338,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static inline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -2349,7 +2346,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -2450,7 +2447,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
         {
             pd->sourceCreature->modelBuildAllowed = 0;
             Graphics::IBaseObject *model =
-                static_cast<Graphics::IBaseObject *>(paperdoll110->sourceCreature->CCObject::GetCurrentModel());
+                paperdoll110->sourceCreature->CCObject::GetCurrentModel();
             model->ClearMorph();
             CCCreature *creature = paperdoll110->sourceCreature;
             creature->appearance->ResetHead();
@@ -2769,18 +2766,18 @@ void GUI::GUICharGen::RegisterClass()
     }
 }
 
-static inline void AppendSliderGroup(ECBase::ECDynArray<GUI::AppearanceSliderGroup *> &groups,
+static __forceinline void AppendSliderGroup(ECBase::ECDynArray<GUI::AppearanceSliderGroup *> &groups,
                                             GUI::AppearanceSliderGroup *group)
 {
     groups.push_back(group);
 }
 
-static inline const ECBase::ECString &CharGenSceneName(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString &CharGenSceneName(const ECBase::ECString &name)
 {
     return name;
 }
 
-static inline const LocString *SliderGroupName(const LocString &name)
+static __forceinline const LocString *SliderGroupName(const LocString &name)
 {
     return &name;
 }

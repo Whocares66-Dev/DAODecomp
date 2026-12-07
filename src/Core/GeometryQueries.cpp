@@ -73,11 +73,6 @@ static inline float Range(float &t, const double &hi, const double &lo)
     return t;
 }
 
-struct Vec2f
-{
-    float x, y;
-};
-
 namespace Geometry
 {
 bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);

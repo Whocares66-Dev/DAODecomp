@@ -36,8 +36,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ResourceHandle.h"
-#pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Multithreading/SynchSafePointer.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
@@ -121,22 +119,6 @@ extern const int DAT_00B2B4C0;
 
 namespace TexManager
 {
-struct TGAHdr
-{
-    int prefix[3];
-    unsigned short width;
-    unsigned short height;
-    unsigned char bpp;
-    unsigned char desc;
-};
-
-struct TGAFmt
-{
-    int srcBpp;
-    int dstBpp;
-    int format;
-};
-
 } // namespace TexManager
 
 namespace
@@ -693,6 +675,7 @@ void TexManager::TextureManager::AddCreatedTexture(const ECBase::ECString &name,
     }
 }
 
+// NONMATCHING: 8 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (independent loads esi=[esp+0x18] and edi=[esp+0x38] swap at +0x17f and +0x4a0)
 // FUNCTION: 0x00845D80
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::Load(const ECBase::ECString &name,
                                                                                      int flags,

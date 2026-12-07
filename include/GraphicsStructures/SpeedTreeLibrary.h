@@ -73,7 +73,7 @@ class SpeedTreeLibrary
     Multithreading::SynchSafePointer<Mesh> leafCardMesh;  // +0x1E4
     Multithreading::SynchSafePointer<Mesh> leafMeshMesh;  // +0x1EC
     ECBase::ECDynArray<SpeedTreeModel *> models;          // +0x1F4
-    ECBase::ECDynArray<Math::Float4> billboardTexCoords;  // +0x204
+    ECBase::ECDynArray<Math::VectorUA4f> billboardTexCoords;  // +0x204
     union {
         unsigned int flags; // +0x214
         struct

@@ -66,10 +66,6 @@
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace Physics
 {
 class PhysicsNxActorVariableSet_Unknown16;
@@ -375,10 +371,10 @@ DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *
     Physics::PhysicsActor *const &key);
 
 // Forward declarations for template specializations defined in GOG order below.
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
-template <> void *ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxMat34> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxQuat> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
+template <> Physics::PhysicsNxActorVariableSet<NxVec3> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
+template <> Physics::PhysicsNxClothVariableSet<float> **ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
 template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &);
 template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &);
 template <> void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
@@ -695,14 +691,14 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
     v.z = t * dir.z;
     *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(vs, *(__m128 *)&v), *(const __m128 *)point);
     Math::Vector4f n;
-    Vector3 *nn = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
+    Math::Vector4f *nn = Vector3::Normalized(&n, &v);
     __m128 pv = _mm_load_ps(&point->x);
     v.x = nn->x * distance;
     v.y = nn->y * distance;
     v.z = nn->z * distance;
     *(__m128 *)&v = _mm_sub_ps(_mm_add_ps(pv, *(__m128 *)&v), *(const __m128 *)start);
-    Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
-    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
+    Math::Vector4f *nd2 = Vector3::Normalized(&n, &dir);
+    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
 }
 
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
@@ -804,7 +800,7 @@ void Physics::PhysicsScene::AddRadialImpulse(const float *position, float magnit
 }
 
 #define DEFINE_VSP_AT(T)                                                                                               \
-    template <> void *ECBase::ECDynArray<T *>::At(unsigned int n)                                                      \
+    template <> T **ECBase::ECDynArray<T *>::At(unsigned int n)                                                      \
     {                                                                                                                  \
         if (n < this->size())                                                                                          \
             return &std::vector<T *>::operator[](n);                                                                   \
@@ -829,29 +825,24 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
 {
     if (g_ClientOptions->debugOptions.useOptimizedPhysics.Get())
     {
-        struct ListRef
+        union
         {
-            char *a;
-            int b;
-            int c;
-            int d;
-            __forceinline void GetData(int &out) const
-            {
-                if (a != 0 && b != -1)
-                    out = (int)a + b + 4;
-            }
+            Gff4::TemplateView view;
+            Gff4::StructReader::ListPointer list;
         } ref;
-        Gff4::Field *f1 = in->GetTemplateView(&ref)->FindFieldById(0xc26);
+        Gff4::Field *f1 = in->GetTemplateView(&ref.view)->FindFieldById(0xc26);
         if (f1 != 0)
         {
             Gff4::StructReader local20 = in->GetStructField(f1);
-            Gff4::Field *f2 = local20.GetTemplateView(&ref)->FindFieldById(0xea0);
+            Gff4::Field *f2 = local20.GetTemplateView(&ref.view)->FindFieldById(0xea0);
             if (f2 != 0)
             {
                 Gff4::StructReader local10 = local20.GetStructField(f2);
                 int iVar4 = 0;
-                local10.GetListReaderById(&ref, 0xea1);
-                ref.GetData(iVar4);
+                local10.GetListReaderById(&ref.list, 0xea1);
+                int offset = ref.list.offset;
+                if (ref.list.data != 0 && offset != -1)
+                    iVar4 = (int)ref.list.data + offset + 4;
                 this->LoadStaticPhysics((void *)iVar4, false);
             }
         }

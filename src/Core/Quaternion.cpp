@@ -45,11 +45,6 @@ inline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
 extern const wchar_t DAT_00af0c94[];
@@ -414,7 +409,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     zdown.z = -1.0f;
     zdown.w = 0.0f;
     Math::Vector4f::Cross(&cross, &zdown, dir);
-    Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)&cross);
+    Vector3::Normalized(&zdown, &cross);
     volatile float dot = -dir->z;
     float ang = (float)acos((double)dot);
     q->FromAxisAngle(&zdown.x, ang);

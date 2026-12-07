@@ -560,7 +560,7 @@ void ArmyControl::ForScript_SetPlotActionSet(int value)
 void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
     Gff4::BlockRef list;
-    int tmp[3];
+    Gff4::BlockRef tmp;
     Gff4::BlockRef cur;
     ArmyInfo *info;
     if (saveStruct->block != 0)
@@ -574,7 +574,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
             unsigned int count = list.GetListCount();
             for (unsigned int index = 0; index < count; index++)
             {
-                Gff4::BlockRef *elem = (Gff4::BlockRef *)list.GetStructListElement(tmp, index);
+                Gff4::BlockRef *elem = list.GetStructListElement(&tmp, index);
                 cur = *elem;
                 if (cur.block != 0)
                 {

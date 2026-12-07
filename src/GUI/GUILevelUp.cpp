@@ -38,28 +38,6 @@ template <>
 unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                   SmartData::ObserverNotification>::Get() const throw();
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenStartMessage,
-                                                        &GUI::GUILevelUp::HandleMessage>
-    StartHandler;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenSelectLevelupClassMessage,
-                                                        &GUI::GUILevelUp::HandleMessage>
-    SelectClassHandler;
-
-static inline void LinkGameMessage(unsigned int &guard, Messages::ClassInfo &info)
-{
-    if ((guard & 1) == 0)
-    {
-        guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        info.parent = &Messages::GameMessage::s_classInfo;
-    }
-}
-
 namespace GUI
 {
 // The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
@@ -197,7 +175,7 @@ GUILevelUp::GUILevelUp(const GUILevelUp &src) : GUICharGenBase(src)
 }
 
 // FUNCTION: 0x00733D10
-bool GUILevelUp::HandleMessage_CharGenStartMessage(const CharGenStartMessage &message)
+bool GUILevelUp::HandleMessage(const ::CharGenStartMessage &message)
 {
     CCModule *module = g_clientExoApp->GetModule();
     ObjectId creator = module->CGameObject_data.Get();
@@ -211,7 +189,7 @@ bool GUILevelUp::HandleMessage_CharGenStartMessage(const CharGenStartMessage &me
 }
 
 // FUNCTION: 0x00733DD0
-bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSelectLevelupClassMessage &message)
+bool GUILevelUp::HandleMessage(const ::CharGenSelectLevelupClassMessage &message)
 {
     CCModule *module = g_clientExoApp->GetModule();
     ObjectId creator = module->CGameObject_data.Get();
@@ -222,42 +200,6 @@ bool GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage(const CharGenSel
     event->SetInteger(0, message.classId);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
-}
-
-} // namespace GUI
-
-template <> inline StartHandler::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUILevelUp::*cb)(const CharGenStartMessage &) = &GUI::GUILevelUp::HandleMessage_CharGenStartMessage;
-    SetHandlerFn(cb);
-}
-
-template <> inline SelectClassHandler::MemberFunctionMessageHandler()
-{
-    bool (GUI::GUILevelUp::*cb)(const CharGenSelectLevelupClassMessage &) =
-        &GUI::GUILevelUp::HandleMessage_CharGenSelectLevelupClassMessage;
-    SetHandlerFn(cb);
-}
-
-namespace GUI
-{
-// FUNCTION: 0x00733E90
-void GUILevelUp::RegisterHandler_CharGenStartMessage()
-{
-    StartHandler *handler = new StartHandler;
-    LinkGameMessage(CharGenStartMessage::GetType::s_guard, CharGenStartMessage::s_classInfo);
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenStartMessage::s_classInfo, handler);
-}
-
-// FUNCTION: 0x00733F40
-void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
-{
-    SelectClassHandler *handler = new SelectClassHandler;
-    LinkGameMessage(CharGenSelectLevelupClassMessage::GetType::s_guard, CharGenSelectLevelupClassMessage::s_classInfo);
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenSelectLevelupClassMessage::s_classInfo,
-                                                        handler);
 }
 
 // FUNCTION: 0x00733FF0
@@ -272,14 +214,17 @@ SmartData::SmartObject *GUILevelUp::Clone()
     return new GUILevelUp(*this);
 }
 
+// FUNCTION: 0x00733E90 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenStartMessage,{GUI::GUILevelUp::HandleMessage,0}>
+
+// FUNCTION: 0x00733F40 MessageRegistry::RegisterHandler<GUI::GUILevelUp,CharGenSelectLevelupClassMessage,{GUI::GUILevelUp::HandleMessage,0}>
+
 // FUNCTION: 0x007340F0
 void GUILevelUp::RegisterMessageHandlers()
 {
     GUICharGenBase::RegisterMessageHandlers();
-    GUILevelUp *self = reinterpret_cast<GUILevelUp *>(MessageRegistry::Get());
-    self->RegisterHandler_CharGenStartMessage();
-    self = reinterpret_cast<GUILevelUp *>(MessageRegistry::Get());
-    self->RegisterHandler_CharGenSelectLevelupClassMessage();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUILevelUp, CharGenStartMessage, &GUI::GUILevelUp::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<GUI::GUILevelUp, CharGenSelectLevelupClassMessage, &GUI::GUILevelUp::HandleMessage>();
 }
 
 // FUNCTION: 0x00734110

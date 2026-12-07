@@ -301,7 +301,7 @@ void Floaty::Update(float dt)
     bool onScreen = false;
     bool bVar3 = false;
     Graphics::ISceneInstance *obj2 = g_graphics->GetCurrentScene();
-    Graphics::ICamera *piVar4 = static_cast<Graphics::ICamera *>(obj2->GetCamera());
+    Graphics::ICamera *piVar4 = obj2->GetCamera();
     if (piVar4 != 0)
     {
         FloatyLayer::Get()->WorldToStage((const float *)&pos, &local40.x, &local40.y, &onScreen);

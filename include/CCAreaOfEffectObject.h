@@ -9,12 +9,12 @@ class CCAreaOfEffectObject : public CCObject
     virtual ~CCAreaOfEffectObject();                      // 0x007E5770 (deleting destructor in slot 0
                                                           // at 0x007E5930)
     virtual CCAreaOfEffectObject *AsAreaOfEffectObject(); // slot 3 (CGameObject), 0x0079AF30 (returns this)
-    virtual void SaveToStruct(void *saveStruct);          // override slot 21, matched, 0x007E4C70
-    virtual void OnPositionChanged(void *position,
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct);          // override slot 21, matched, 0x007E4C70
+    virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // override slot 31, matched, 0x007E64A0
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // override slot 50, matched, 0x007E4A50
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x007E60D0
     virtual void RemoveFromArea();      // override slot 63, matched, 0x007E5670
     virtual void RestoreState();        // override slot 86, matched, 0x007E6410
@@ -26,7 +26,7 @@ class CCAreaOfEffectObject : public CCObject
     // matched methods not in the vtable listing above (exact signatures)
     void AttachToObject(unsigned int ownerId);                                                     // 0x007E64D0
     CCAreaOfEffectObject(unsigned int id);                                                         // 0x007E5F10
-    static void CornerFromLocal(__m128 *base, const Quaternion *q, float x, float y, __m128 *out); // 0x007E4730
+    static void CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out); // 0x007E4730
     void ExitListedCreatures(int unused);                                                          // 0x007E5560
     void FreeStateBuffers();                                                                       // 0x007E45E0
     void GetCreaturesInside(void *outIds);                                                         // 0x007E5E60

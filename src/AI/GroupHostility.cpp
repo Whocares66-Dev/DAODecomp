@@ -427,11 +427,11 @@ void HostilityRow::Load(void *saveStruct)
     {
         unsigned int tmp = (unsigned int)groupId;
         groupId = (int)r->GetRawDword(0x4043, &tmp);
-        int sub[3];
-        r->GetStructFieldRef(sub, 0x4044);
-        if (sub[0] != 0)
+        Gff4::BlockRef sub;
+        r->GetStructFieldRef(&sub, 0x4044);
+        if (sub.block != 0)
         {
-            Gff4::BlockRef *list = (Gff4::BlockRef *)sub;
+            Gff4::BlockRef *list = &sub;
             unsigned int count = list->GetListCount();
             unsigned int n = 0;
             if (count > 0)

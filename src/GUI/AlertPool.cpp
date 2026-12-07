@@ -39,7 +39,7 @@ static __forceinline unsigned int BoundsSize(ECBase::ECDynArray<Alert *> *v)
     return b.first ? (unsigned int)(b.last - b.first) : 0u;
 }
 
-static inline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     if (i < BoundsSize(v))
     {
@@ -80,13 +80,12 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
 
 // the element's slot at a byte offset, or the static default (inline in the
 // exe's pool growth)
-static inline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
+static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
                                        const volatile unsigned int &off, Alert **&result)
 {
     if (idx < a.size())
     {
         result = a.RawFirst();
-        _ReadWriteBarrier();
         result = (Alert **)((char *)result + off);
     }
     else
@@ -95,7 +94,7 @@ static inline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx
     }
 }
 
-static inline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
+static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 {
     Alert **first = array.RawFirst();
     if (!first)
@@ -112,7 +111,7 @@ static inline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-static inline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     if (i < BoundsSize(v))
     {
@@ -122,7 +121,7 @@ static inline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static inline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
     Alert **first = v->RawFirst();
     unsigned int count = first != 0 ? (unsigned int)(v->RawLast() - first) : 0u;
@@ -134,12 +133,12 @@ static inline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static inline const ECBase::ECString &AsStringRef(unsigned int address)
+static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
 {
     return *reinterpret_cast<const ECBase::ECString *>(address);
 }
 
-static inline void SetWasUberRaw(Alert *alert, unsigned int value)
+static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
 {
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
@@ -148,11 +147,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static inline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
-    static inline int Size(T *v)
+    static int Size(T *v)
     {
         return SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
@@ -160,14 +159,14 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
         return (void *)0;
     }
-    static inline int Size(ECBase::ECDynArray<E> *v)
+    static int Size(ECBase::ECDynArray<E> *v)
     {
         return (int)v->size();
     }
@@ -292,7 +291,7 @@ void AlertPool::ReleaseAll()
 
 // FUNCTION: 0x00628920 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-static inline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
+static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
 {
     pool.Release(reinterpret_cast<void **>(slot));
 }
@@ -347,7 +346,6 @@ bool AlertPool::Grow(unsigned int n)
         {
             Alert **slot;
             SlotAtOffset(freeList, idx, n, slot);
-            _ReadWriteBarrier();
             n = n + 4;
             *slot = (Alert *)p;
             idx = idx + 1;
@@ -383,7 +381,7 @@ Alert *AlertPool::Acquire()
             {
                 idx = count;
                 count = idx + 1;
-                result = *(Alert **)freeList.At(idx);
+                result = *freeList.At(idx);
             }
         }
         lock.Unlock();
@@ -631,7 +629,7 @@ void Notifications::SetLevelUp(unsigned int id, Alert *p)
             if (index != -1)
             {
                 unsigned int v = vec58.Back();
-                Alert *a = *static_cast<Alert **>(alerts.GetValueAddress()->At(index));
+                Alert *a = *alerts.GetValueAddress()->At(index);
                 a->objectId.Set(v);
             }
         }

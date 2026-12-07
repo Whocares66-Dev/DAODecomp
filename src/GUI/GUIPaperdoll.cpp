@@ -110,7 +110,7 @@ template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigne
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 
-static inline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
+static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
     CCCreature *c)
 {
     return &c->stats;
@@ -170,17 +170,17 @@ __forceinline void EnsureOne(std::vector<ECBase::ECString> &entries)
 
 #include "String/String.h"
 
-static inline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
+static __forceinline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
 {
     return String::EqualsNoCase(&a, &b);
 }
 
-static inline void PushStr(ECBase::ECDynArray<ECBase::ECString> &arr, const ECBase::ECString &val)
+static __forceinline void PushStr(ECBase::ECDynArray<ECBase::ECString> &arr, const ECBase::ECString &val)
 {
     arr.push_back(val);
 }
 
-static inline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const unsigned int &val)
+static __forceinline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const unsigned int &val)
 {
     arr.push_back(val);
 }
@@ -1179,12 +1179,12 @@ __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase:
     return GUI::GUIPaperdoll::TattooEntry(name, component);
 }
 
-static inline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
+static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
 {
     return ref.GetTemplateView().FindFieldById(id);
 }
 
-static inline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
+static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
 {
     ref.SetFloatField(FindField(ref, id), &value);
 }
@@ -1450,7 +1450,7 @@ float GUI::GUIPaperdoll::GetNeckThickness()
 void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
                              int srcWidth, int srcHeight, int srcPitch, int mode);
 
-static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
@@ -1516,7 +1516,7 @@ void GUI::GUIPaperdoll::SetPortraitExpression(float value)
     paperCreature.Get()->RenderPortrait();
 }
 
-static inline unsigned VolatileWeightSize(GUI::HeadPreset *h)
+static __forceinline unsigned VolatileWeightSize(GUI::HeadPreset *h)
 {
     GUI::HeadPreset::ModelWeight *volatile *fp = &h->weights.RawFirstRef();
     GUI::HeadPreset::ModelWeight *volatile *lp = &h->weights.RawLastRef();
@@ -1524,7 +1524,7 @@ static inline unsigned VolatileWeightSize(GUI::HeadPreset *h)
     return f == 0 ? 0 : (unsigned)(*lp - f);
 }
 
-static inline GUI::HeadPreset::ModelWeight *VolatileWeightAt(GUI::HeadPreset *h, unsigned i)
+static __forceinline GUI::HeadPreset::ModelWeight *VolatileWeightAt(GUI::HeadPreset *h, unsigned i)
 {
     if (i < VolatileWeightSize(h))
     {
@@ -1681,8 +1681,8 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
         {
             for (unsigned int index = 0; index < partNames->size(); ++index)
             {
-                if (static_cast<ECBase::ECString *>(partNames->At(index))
-                        ->operator!=(static_cast<ECBase::ECString *>(storedPartNames->At(index))))
+                if (partNames->At(index)
+                        ->operator!=(storedPartNames->At(index)))
                 {
                     changed = true;
                     break;
@@ -2037,7 +2037,7 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
     return result;
 }
 
-static inline unsigned PushBackTexIndex(ECBase::ECDynArray<GUI::HeadPreset::Texture> &v,
+static __forceinline unsigned PushBackTexIndex(ECBase::ECDynArray<GUI::HeadPreset::Texture> &v,
                                                const GUI::HeadPreset::Texture &val)
 {
     unsigned n = v.InlineSize();
@@ -2091,7 +2091,7 @@ void GUI::GUIPaperdoll::SetMorphMaterialFloat(const ECBase::ECString &part, cons
 
 // From src/GUI/0x00802AB0_GUI_GUIPaperdoll_SetMorphMaterialVector.cpp
 
-static inline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector> &materials,
+static __forceinline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector> &materials,
                                                    const GUI::HeadPreset::MaterialVector &entry)
 {
     const unsigned count = materials.InlineSize();
@@ -2121,7 +2121,7 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
     target.vector.Math::VectorUA4f::VectorUA4f(vector4);
 }
 
-static inline void AddPaperdollCommand(GUI::GUIPaperdoll *pd, GUI::GUIPaperdoll::Command *c)
+static __forceinline void AddPaperdollCommand(GUI::GUIPaperdoll *pd, GUI::GUIPaperdoll::Command *c)
 {
     pd->commands.push_back(c);
 }
@@ -2168,9 +2168,8 @@ int GUI::ComposeMorphTask::Execute(float unused)
     return 3;
 }
 
-static inline AnimBase *GetCreatureAnimBarrier(CCCreature *creature)
+static __forceinline AnimBase *GetCreatureAnimBarrier(CCCreature *creature)
 {
-    _ReadWriteBarrier();
     return creature->GetAnimation();
 }
 
@@ -2193,7 +2192,7 @@ static __forceinline unsigned CmdSizeBarrier(const ECBase::ECDynArray<GUI::GUIPa
     return count;
 }
 
-static inline GUI::GUIPaperdoll::Command **CmdAtBarrier(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &a,
+static __forceinline GUI::GUIPaperdoll::Command **CmdAtBarrier(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &a,
                                                                unsigned i)
 {
     if (i < a.InlineSize())
@@ -2544,7 +2543,7 @@ void GUI::GUIPaperdoll::SetNeckThickness(float value)
     QueueMorphUpdate();
 }
 
-static inline void SetTattooOpacity(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
+static __forceinline void SetTattooOpacity(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
                                            const ECBase::ECString &parameter, int component)
 {
     doll->SetMorphMaterialFloat(part, parameter, component, doll->tattooIntensity);
@@ -2595,7 +2594,7 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
 
 // The morph material's part and parameter names are the caller's temporaries
 // (the parameter is built first).
-static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
+static __forceinline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
                                            const ECBase::ECString &parameter, float value)
 {
     doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
@@ -2674,17 +2673,17 @@ GUI::CharGenMorphConfig *__cdecl GUI::CharGenMorphConfig::Get()
 
 // The configuration's tattoo names, read through the const vector: size() and
 // the checked const operator[] (BuildTattooList 0x00804390).
-static inline unsigned ConfigTattooCount(const GUI::CharGenMorphConfig *cfg)
+static __forceinline unsigned ConfigTattooCount(const GUI::CharGenMorphConfig *cfg)
 {
     return cfg->tattoos.size();
 }
 
-static inline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConfig *cfg, unsigned i)
+static __forceinline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConfig *cfg, unsigned i)
 {
     return cfg->tattoos[i];
 }
 
-static inline ECBase::ECString &DynStrAtVolatile(ECBase::ECDynArray<ECBase::ECString> &arr, unsigned idx)
+static __forceinline ECBase::ECString &DynStrAtVolatile(ECBase::ECDynArray<ECBase::ECString> &arr, unsigned idx)
 {
     if (arr.RawFirst() != 0 && idx < arr.InlineSize())
     {
@@ -2819,7 +2818,7 @@ void GUI::GUIPaperdoll::SetEyebrowColor(float value)
     QueueMorphUpdate();
 }
 
-static inline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigned int index)
+static __forceinline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigned int index)
 {
     int race = doll->GetHeroRaceGenderIndex();
     GUI::CharGenMorphConfig *__restrict config = GUI::CharGenMorphConfig::Get();
@@ -2851,7 +2850,7 @@ void GUI::GUIPaperdoll::SetHair(float value)
     QueueMorphUpdate();
 }
 
-static inline unsigned int FloatToUInt(float f)
+static __forceinline unsigned int FloatToUInt(float f)
 {
     return (unsigned int)f;
 }
@@ -2867,12 +2866,12 @@ void GUI::GUIPaperdoll::SetBeard(float value)
     {
         hr = GetHeroRaceGenderIndex();
         cfg = CharGenMorphConfig::Get();
-        *static_cast<ECBase::ECString *>(morphRecipe->names.At(3)) =
-            *static_cast<ECBase::ECString *>(cfg->beards[hr].At(idx));
+        *morphRecipe->names.At(3) =
+            *cfg->beards[hr].At(idx);
         QueueMorphUpdate();
         return;
     }
-    static_cast<ECBase::ECString *>(morphRecipe->names.At(3))->Assign(L"");
+    morphRecipe->names.At(3)->Assign(L"");
     QueueMorphUpdate();
 }
 
@@ -2889,7 +2888,7 @@ void GUI::GUIPaperdoll::SetHairColor(float value)
     QueueMorphUpdate();
 }
 
-static inline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
+static __forceinline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
 {
     if (i <= s.size())
         return s[i];
@@ -2899,7 +2898,7 @@ static inline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
 class SkinString : public ECBase::ECString
 {
   public:
-    inline SkinString(const wchar_t *s) : ECBase::ECString(s)
+    __forceinline SkinString(const wchar_t *s) : ECBase::ECString(s)
     {
     }
 };
@@ -2963,7 +2962,7 @@ void GUI::GUIPaperdoll::SetBlushColor(float value)
     QueueMorphUpdate();
 }
 
-static inline void SetLipTint(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
+static __forceinline void SetLipTint(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
                                      const ECBase::ECString &parameter)
 {
     doll->SetMorphMaterialFloat(part, parameter, 0, doll->lipIntensity);
@@ -2987,17 +2986,17 @@ void GUI::GUIPaperdoll::SetLipColor(float value)
     QueueMorphUpdate();
 }
 
-static inline ECBase::ECDynArray<ECBase::ECString> &GetHairModels(GUI::CharGenMorphConfig *config, int index)
+static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetHairModels(GUI::CharGenMorphConfig *config, int index)
 {
     return config->list70[index];
 }
 
-static inline ECBase::ECDynArray<unsigned int> &GetHairSubIndices(GUI::CharGenMorphConfig *config, int index)
+static __forceinline ECBase::ECDynArray<unsigned int> &GetHairSubIndices(GUI::CharGenMorphConfig *config, int index)
 {
     return config->listD0[index];
 }
 
-static inline ECBase::ECDynArray<ECBase::ECString> &GetBeards(GUI::CharGenMorphConfig *config, int index)
+static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetBeards(GUI::CharGenMorphConfig *config, int index)
 {
     return config->beards[index];
 }
@@ -3020,8 +3019,8 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
 
     eyeColor =
-        GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(2)), CharGenMorphConfig::Get()->eyeColors);
-    eyeShadowColor = GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(4)),
+        GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
+    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4),
                                   CharGenMorphConfig::Get()->eyeShadowColors);
     eyeShadowIntensity = 1.0f;
     int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
@@ -3193,16 +3192,15 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     }
 }
 
-static inline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &target,
+static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &target,
                                            const ECBase::ECString &name)
 {
     doll->SetMorphTargetWeight(target, doll->GetMorphTargetWeight(name), true);
 }
 
 // Inline variant used by LoadHeadPresetFile (0x00809F50).
-static inline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, void *valueRef)
+static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff4::Field *field)
 {
-    const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
         int fieldOffset = field->offset;
@@ -3211,7 +3209,7 @@ static inline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, voi
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
             unsigned imageAddress = reinterpret_cast<unsigned>(reader->image);
-            unsigned data = reader->image->dataBase + imageAddress;
+            unsigned data = reader->image->dataOffset + imageAddress;
             unsigned address = data + listOffset;
             return Gff4::ListReader(address, imageAddress, reader->imageSize, elementType);
         }
@@ -3219,29 +3217,29 @@ static inline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, voi
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static inline unsigned int StringCount(const Gff4::StructReader::ListPointer &list, bool valid)
+static __forceinline unsigned int StringCount(const Gff4::StructReader::ListPointer &list, bool valid)
 {
     return valid ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
 }
 
-static inline unsigned int StructCount(const Gff4::ListReader &list)
+static __forceinline unsigned int StructCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
 }
 
-static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &defaultValue);
 }
 
-static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float *defaultValue)
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float *defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, defaultValue);
 }
 
-static inline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int defaultValue)
+static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadDword(field, &defaultValue);
@@ -3270,7 +3268,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             index = (int)data->weights.InlineSize();
             data->weights.push_back(mw);
         }
-        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+        HeadPreset::ModelWeight *p = morphRecipe->weights.At((unsigned)index);
         if (add)
         {
             p = (HeadPreset::ModelWeight *)&p->weight;
@@ -3284,7 +3282,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         if (q->weight > -0.0010000000474974513f)
         {
             HeadPreset::ModelWeight *r =
-                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+                morphRecipe->weights.At((unsigned)index);
             if (r->weight < 0.0010000000474974513f)
             {
                 morphRecipe->weights.RemoveAt((unsigned)index);
@@ -3630,7 +3628,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     if (paperdollMode == 1)
     {
         CCCreature *o4 = paperCreature.Get();
-        Graphics::IBaseObject *mo = static_cast<Graphics::IBaseObject *>(o4->CCObject::GetCurrentModel());
+        Graphics::IBaseObject *mo = o4->CCObject::GetCurrentModel();
         GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(mo);
         x->SetPlaceXYZ(&creaturePosition.x);
         x->SetOrientation(&creatureOrientation);
@@ -3785,34 +3783,31 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
         return;
     {
         unsigned size = (unsigned)name.Size();
-        void *data = name.Data();
-        Gff4::ImageView view;
-        view.data = data;
-        view.size = size;
-        if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+        Gff4::ImageView view(name.Data(), size);
+        if (view.IsValid())
         {
-            int reader[4];
-            view.GetRootStructReader(reader);
-            LoadHeadPresetFile(reader, true);
+            Gff4::StructReader reader;
+            view.GetRootStructReader(&reader);
+            LoadHeadPresetFile(&reader, true);
         }
     }
 }
 
 // Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
-Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
 {
     Gff4::ListReader out;
     if (valueRef != 0)
     {
-        int listOffset = *(const int *)(dataPtr + static_cast<const Gff4::Field *>(valueRef)->offset);
+        int listOffset = *(const int *)(dataPtr + valueRef->offset);
         if (listOffset != -1)
         {
             unsigned int elementType =
-                static_cast<unsigned short>(static_cast<const Gff4::Field *>(valueRef)->typeWord);
+                static_cast<unsigned short>(valueRef->typeWord);
             _ReadBarrier();
-            Gff4::ImageHeader *img = this->image;
+            Gff4::FileHeader *img = this->image;
             unsigned int size = imageSize;
-            out.listAddress = (int)img + listOffset + img->dataBase;
+            out.listAddress = (int)img + listOffset + img->dataOffset;
             out.elementType = elementType;
             out.imageAddress = (unsigned int)img;
             out.imageSize = size;
@@ -3836,7 +3831,7 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
             if (paperCreature.Get() != 0)
             {
                 CCObject *o = paperCreature.Get();
-                Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(o->CCObject::GetCurrentModel());
+                Graphics::IBaseObject *m = o->CCObject::GetCurrentModel();
                 m->ClearMorph();
             }
         }
@@ -3872,7 +3867,7 @@ void GUI::GUIPaperdoll::SetHeadPreset(float value)
     LoadHeadPreset(value, true, true);
 }
 
-static inline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GUI::CharGenMorphConfig::*colors)
+static __forceinline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GUI::CharGenMorphConfig::*colors)
 {
     const GUI::CharGenMorphConfig *config = GUI::CharGenMorphConfig::Get();
     return (config->*colors).size();

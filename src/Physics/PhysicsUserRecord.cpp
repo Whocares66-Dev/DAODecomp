@@ -9,10 +9,6 @@
 #include "Math/Vector3f.h"
 #include "ECBase/ECDynArrayOps.h"
 
-class __declspec(align(16)) AlignedQuaternion : public Quaternion
-{
-};
-
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min

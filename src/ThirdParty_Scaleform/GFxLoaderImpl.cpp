@@ -666,19 +666,8 @@ void GFxMovieImageLoadTask::Execute()
     GImage *decoded = OpenImage(file, fileType, pLoadStates->pLog, pLoadStates->pJpegSupport, pLoadStates->pPngSupport);
     if (decoded)
     {
-        GUI::ImageCreateInfo info;
-        GFxRenderConfig *config = pLoadStates->GetRenderConfig();
-        info.type = GFxImageCreateInfo::Input_Image;
-        info.image = decoded;
-        info.fileInfo = 0;
-        info.mode = GFxResource::Use_None;
-        info.opener = 0;
-        info.log = 0;
-        info.jpeg = 0;
-        info.png = 0;
-        info.render = reinterpret_cast<RenderInfo *>(config);
-        info.flag = false;
-        info.flag = pLoadStates->IsThreadedLoading();
+        GFxImageCreateInfo info(decoded, GFxResource::Use_None, pLoadStates->GetRenderConfig());
+        info.ThreadedLoading = pLoadStates->IsThreadedLoading();
         image = static_cast<GImageInfoBase *>(pLoadStates->pBindStates->pImageCreator->CreateImage(info));
         if (image)
             imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);

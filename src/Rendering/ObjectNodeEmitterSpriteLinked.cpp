@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -21,6 +22,9 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 
 namespace GraphicsStructures
 {
@@ -52,7 +56,7 @@ template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCou
     return count;
 }
 
-template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(Renderer::RenderContext *context)
 {
     float zero = 0.0f;
     if (opacity > zero)
@@ -65,7 +69,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
     }
 }
 
-template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
+template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *b, unsigned int c)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -74,8 +78,8 @@ template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *
         {
             if (GetParticleCount() > 0)
             {
-                materialInstance->RenderPasses(GetDrawBatch(), a, 1, static_cast<Graphics::MaterialPass *>(b),
-                                               reinterpret_cast<unsigned>(c));
+                materialInstance->RenderPasses(GetDrawBatch(), a, 1, b,
+                                               c);
             }
         }
     }
@@ -329,27 +333,27 @@ static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static inline Math::Vector4f &AsColorVec4(Math::Float4 &v)
+static __forceinline Math::Vector4f &AsColorVec4(Math::Float4 &v)
 {
     return reinterpret_cast<Math::Vector4f &>(v);
 }
 
-static inline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
+static __forceinline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
 {
     return reinterpret_cast<Math::PointUA4f &>(v);
 }
 
-static inline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
+static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
 {
     memcpy(&dst, &src, sizeof(dst));
 }
 
-static inline const Math::PointUA4f &AsPointUA4f(const float *p)
+static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
 {
     return *reinterpret_cast<const Math::PointUA4f *>(p);
 }
 
-static inline Vector3 &AsVector3(Math::Vector4f &v)
+static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
 {
     return reinterpret_cast<Vector3 &>(v);
 }
@@ -359,7 +363,7 @@ static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
 
-static inline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
+static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
 {
     Math::Float4 t;
     t.x = u;
@@ -621,26 +625,27 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
 } // namespace GraphicsStructures
 // the particle pool's indexed batch: the arguments are evaluated before the
 // call's constant pushes (the exe keeps the zero in a register for them)
-static inline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
-                                                          void *streams, void *declaration)
+static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device,
+                                                          Graphics::IndexRenderStream *indexBuffer,
+                                                          ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
+                                                          GraphicsStructures::VertexElement *declaration)
 {
     return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
 }
 
 // FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(VertexElement *declaration)
 {
     this->ReleaseDrawBatch();
     int stride = this->GetVertexStride();
-    D3DDriver::VertexStreamBinding elem;
-    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->vertexBuffer);
+    Renderer::VertexStreamEntry elem;
+    elem.stream = g_particleStandardVertexPool->vertexBuffer;
     elem.number = 0;
-    elem.offset = 0;
+    elem.byteOffset = 0;
     elem.stride = stride;
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> batch(0);
     batch.push_back(elem);
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    this->drawBatch = CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->indexBuffer),
-                                          &batch, declaration);
+    this->drawBatch = CreateParticleBatch(device, g_particleStandardVertexPool->indexBuffer, &batch, declaration);
     return true;
 }

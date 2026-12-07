@@ -89,7 +89,7 @@ template <class T> T *ChunkPool<T>::Acquire()
             {
                 idx = usedCount;
                 usedCount = idx + 1;
-                result = *static_cast<T **>(records.At(idx));
+                result = *records.At(idx);
             }
         }
         lock.Unlock();

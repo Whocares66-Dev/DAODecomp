@@ -35,7 +35,7 @@ static inline D3DDriver::ShaderConstantTable *ParameterTable(
 
 // From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
 // FUNCTION: 0x008740A0
-void *Graphics::Shader::GetParameterByName(const std::string &name)
+D3DDriver::ShaderParameter *Graphics::Shader::GetParameterByName(const ECBase::PoolCharString &name)
 {
     D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
     return ParameterTable(self->parameters)->FindParameterByName(name);
@@ -67,7 +67,7 @@ void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9 *device)
 
 // From src/Rendering/0x00874100_D3DDriver_D3DVertexShader_SetFloatConstant.cpp
 // FUNCTION: 0x00874100
-void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, unsigned int a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param)
     {
@@ -84,7 +84,7 @@ void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, unsign
 
 // From src/Rendering/0x00874150_D3DDriver_D3DVertexShader_SetIntConstant.cpp
 // FUNCTION: 0x00874150
-void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, unsigned int a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param != 0)
     {
@@ -101,7 +101,7 @@ void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, unsigned
 
 // From src/Rendering/0x008741A0_D3DDriver_D3DVertexShader_SetBoolConstant.cpp
 // FUNCTION: 0x008741A0
-void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, int a, int b)
+void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param != 0)
     {
@@ -119,21 +119,21 @@ void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, int a, 
 // From
 // src/Rendering/0x008741F0_D3DDriver_D3DVertexShader_SetParameterScalar.cpp
 // FUNCTION: 0x008741F0
-void D3DDriver::D3DVertexShader::SetParameterScalar(unsigned int reg, unsigned int value)
+void D3DDriver::D3DVertexShader::SetParameterScalar(ShaderParameter *parameter, const float *value)
 {
-    SetFloatConstant(reinterpret_cast<ShaderParameter *>(reg), value, 4u);
+    SetFloatConstant(parameter, value, 4u);
 }
 
 // From src/Rendering/0x00874210_D3DDriver_D3DVertexShader_SetParameterBool.cpp
 // FUNCTION: 0x00874210
-void D3DDriver::D3DVertexShader::SetParameterBool(unsigned int reg, int value)
+void D3DDriver::D3DVertexShader::SetParameterBool(ShaderParameter *parameter, bool value)
 {
-    SetBoolConstant(reinterpret_cast<ShaderParameter *>(reg), reinterpret_cast<int>(&value), 1);
+    SetBoolConstant(parameter, &value, 1);
 }
 
 // From src/Rendering/0x00874230_D3DDriver_D3DVertexShader_SetParameterData.cpp
 // FUNCTION: 0x00874230
-void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, unsigned int a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, const void *a, unsigned int b)
 {
     if (param != 0 && a != 0)
     {
@@ -155,17 +155,17 @@ void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, unsign
 // From
 // src/Rendering/0x00874290_D3DDriver_D3DVertexShader_SetParameterVector.cpp
 // FUNCTION: 0x00874290
-void D3DDriver::D3DVertexShader::SetParameterVector(unsigned int a, unsigned int b)
+void D3DDriver::D3DVertexShader::SetParameterVector(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), b, 0x10u);
+    SetFloatConstant(parameter, b, 0x10u);
 }
 
 // From
 // src/Rendering/0x008742B0_D3DDriver_D3DVertexShader_SetParameterMatrix.cpp
 // FUNCTION: 0x008742B0
-void D3DDriver::D3DVertexShader::SetParameterMatrix(int a, int b)
+void D3DDriver::D3DVertexShader::SetParameterMatrix(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), static_cast<unsigned int>(b), 0x40u);
+    SetFloatConstant(parameter, b, 0x40u);
 }
 
 // From src/Rendering/0x008742D0_D3DDriver_D3DVertexShader_D3DVertexShader.cpp
@@ -261,16 +261,15 @@ void D3DDriver::D3DVertexShader::OnDeviceLost(int)
 }
 
 // folded in the exe with D3DVertexShader::SetParameterVector (0x00874290)
-void D3DDriver::D3DVertexShader::SetParameterVector2(unsigned int a, int b)
+void D3DDriver::D3DVertexShader::SetParameterVector2(ShaderParameter *parameter, const float *b)
 {
-    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), static_cast<unsigned int>(b), 0x10u);
+    SetFloatConstant(parameter, b, 0x10u);
 }
 
 // folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
-void *D3DDriver::D3DVertexShader::GetParameterByName(const char *name)
+D3DDriver::ShaderParameter *D3DDriver::D3DVertexShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
-    return reinterpret_cast<ShaderConstantTable *>(&params)->FindParameterByName(
-        *reinterpret_cast<const std::string *>(name));
+    return reinterpret_cast<ShaderConstantTable *>(&params)->FindParameterByName(name);
 }
 
 // folded in the exe with Graphics::Shader::IsValid (0x008740B0)
@@ -284,13 +283,13 @@ bool D3DDriver::D3DVertexShader::IsValid() const
 }
 
 // folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
-void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
+void D3DDriver::D3DVertexShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
 {
     if (compiledBytecode != 0 && shader != 0)
     {
         unsigned int local = 0;
         shader->GetFunction(0, &local);
-        static_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
+        tally->Add(reinterpret_cast<unsigned int>(shader), local);
     }
 }
 

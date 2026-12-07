@@ -54,7 +54,7 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
@@ -235,29 +235,28 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 // From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
 // FUNCTION: 0x00587F20
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
-                                                                       const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
+                                                                                 const Field *valueRef,
+                                                                                 const float *defaultValue)
 {
     if (valueRef != 0)
     {
-        unsigned int local[2];
-        int *p = (int *)GetQword_0x0(local);
-        int q = *p;
-        int base = q + *(int *)(q + 0x18);
-        int *ref = (int *)valueRef;
-        int offset = (int)dataPtr + ref[2] - base;
-        CopyFloatVector3((float *)outVector3, (const void *)base, offset);
+        Gff4::ImageView local;
+        Gff4::FileHeader *header = GetQword_0x0(&local)->data;
+        int base = (int)header + header->dataOffset;
+        int offset = (int)dataPtr + valueRef->offset - base;
+        CopyFloatVector3(&outVector3->x, (const void *)base, offset);
         return outVector3;
     }
-    ((float *)outVector3)[0] = defaultValue[0];
-    ((float *)outVector3)[1] = defaultValue[1];
-    ((float *)outVector3)[2] = defaultValue[2];
+    outVector3->x = defaultValue[0];
+    outVector3->y = defaultValue[1];
+    outVector3->z = defaultValue[2];
     return outVector3;
 }
 
 // Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
 // signatures, so strong definitions would be duplicate symbols.
-void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const void *vref, const float *def)
+void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, Math::Vector4f *out, const Gff4::Field *vref, const float *def)
 {
     r->ReadFloatVector3(out, vref, def);
 }
@@ -309,21 +308,19 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 
 // From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
 // FUNCTION: 0x00588290
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
-                                                                           const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3,
+                                                                                     int fieldId,
+                                                                                     const float *defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
     return outVector3;
 }
 
 // Kept: the exe's shape is a plain definition, but src/World/CRoom.cpp still defines an inline COMDAT copy of the
 // same signature, so a strong definition would be a duplicate symbol.
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
-    void *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
+extern __declspec(selectany) Math::Vector4f *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
+    Math::Vector4f *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
 
 // From
 // src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
@@ -436,7 +433,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
         nodeInfo.Release(owner);
         return;
     }
-    nodeInfo.vertexCount = (*(StreamDataXMLBuilder **)list.At(0))->GetElementCount();
+    nodeInfo.vertexCount = (*list.At(0))->GetElementCount();
     int total = 0;
     unsigned int i = 0;
     for (; i < list.InlineSize(); ++i)
@@ -526,16 +523,16 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 }
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *fallback)
 {
     if (field)
     {
-        unsigned int imageWords[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
-        char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
+        Gff4::ImageView imageWords;
+        Gff4::FileHeader *header = GetQword_0x0(&imageWords)->data;
+        char *base = reinterpret_cast<char *>(header) + header->dataOffset;
+        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
-    return *static_cast<void **>(fallback);
+    return *static_cast<const wchar_t **>(fallback);
 }
 
 namespace GraphicsStructures
@@ -548,7 +545,7 @@ static inline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
+    return reader->ReadStringPtr(field, &fallback);
 }
 
 static inline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
@@ -590,10 +587,14 @@ static __forceinline unsigned int ListCountAt(const char *data, unsigned int off
 
 static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
-    Vector3 result;
+    Math::Vector4f read;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     Gff4::TemplateView view;
-    reader->ReadFloatVector3(&result, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    reader->ReadFloatVector3(&read, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    Vector3 result;
+    result.x = read.x;
+    result.y = read.y;
+    result.z = read.z;
     return result;
 }
 
@@ -678,7 +679,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                     if ((__assume(data.offset != ~0u), ListCountAt(base, data.offset)) > 1)
                         nodeInfo.material->SetVector4ArrayParameter(&key, &values);
                     else
-                        nodeInfo.material->SetVector4Parameter(&key, reinterpret_cast<const Math::Float4 &>(values[0]));
+                        nodeInfo.material->SetVector4Parameter(&key, values[0]);
                 }
             }
 
@@ -837,7 +838,7 @@ static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructR
     {
         const int offset = MorphListOffset(reader, *field);
         const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataBase;
+        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataOffset;
         list.imageAddress = reinterpret_cast<unsigned int>(reader.image);
         list.imageSize = reader.imageSize;
         list.elementType = type;
@@ -885,7 +886,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         image->GetRootStructReader(&root);
         names.data = 0;
         Gff4::Field *field = root.GetTemplateView().FindFieldById(2);
-        const wchar_t *name = static_cast<const wchar_t *>(root.ReadStringPtr(field, &names.data));
+        const wchar_t *name = root.ReadStringPtr(field, &names.data);
         morph->name.Assign(name);
         unsigned int pos = morph->name.find(g_morphBuilderMorExtension, 0);
         if (pos != ~0u)
@@ -898,7 +899,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         unsigned int elementOffset = offset + sizeof(unsigned int);
         for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
         {
-            const wchar_t *partName = static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(base, elementOffset));
+            const wchar_t *partName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(partName), false);
         }
 
@@ -910,7 +911,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         elementOffset = offset + sizeof(unsigned int);
         for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
         {
-            const wchar_t *tintName = static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(base, elementOffset));
+            const wchar_t *tintName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(tintName), true);
         }
 
@@ -1025,9 +1026,7 @@ bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
         return false;
     }
     int size = const_cast<Resources *>(r)->Size();
-    Gff4::ImageView src;
-    src.data = const_cast<Resources *>(r)->Data();
-    src.size = size;
+    Gff4::ImageView src(const_cast<Resources *>(r)->Data(), size);
     return Load(&src);
 }
 

@@ -3611,11 +3611,11 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
                         unsigned int count = syncPoints.size();
                         for (unsigned int i = 0; i < count; ++i)
                         {
-                            if (*(unsigned int *)syncPoints.At(i) > pos + 400)
+                            if (*syncPoints.At(i) > pos + 400)
                             {
-                                if (*(unsigned int *)syncPoints.At(i) - pos < 15000)
+                                if (*syncPoints.At(i) - pos < 15000)
                                 {
-                                    syncPositionMs = *(unsigned int *)syncPoints.At(i);
+                                    syncPositionMs = *syncPoints.At(i);
                                 }
                                 break;
                             }

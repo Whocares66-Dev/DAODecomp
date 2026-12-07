@@ -9,6 +9,7 @@
 #include "Gff4/FlatFile.h"
 namespace Gff4
 {
+class Field;
 struct FlatListRef;
 struct FieldRef
 {
@@ -49,10 +50,10 @@ class FlatRef
     void *GetFieldPtr(void *);
     void SetVector4Field(void *, const float *);
     void SetVector4Field(FieldRef *, const float *);
-    void SetDwordField(void *, const unsigned int *);
-    void SetDwordField(void *, const unsigned int &);
-    void SetFloatField(void *, const float *);
-    TemplateView *GetTemplateView(void *);
+    void SetDwordField(Field *, const unsigned int *);
+    void SetDwordField(Field *, const unsigned int &);
+    void SetFloatField(Field *, const float *);
+    TemplateView *GetTemplateView(TemplateView *);
     TemplateView GetTemplateView();
     void SetOffsetField(void *, unsigned int);
     void SetOffsetFieldById(int, unsigned int);
@@ -63,7 +64,7 @@ class FlatRef
     inline __declspec(noinline) void SetStringField(unsigned int fieldId, void *text)
     {
         Gff4::TemplateView buf;
-        void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(fieldId);
+        Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
         void *s;
         s = (void *)((ECBase::ECString *)text)->c_str();
         if (field)
@@ -72,8 +73,8 @@ class FlatRef
             SetOffsetField(field, off);
         }
     }
-    void SetByteField(void *, const unsigned char *);
-    __forceinline void SetByteFieldById(unsigned int id, const unsigned char &value)
+    void SetByteField(Field *, const unsigned char *);
+    void SetByteFieldById(unsigned int id, const unsigned char &value)
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);
     }
@@ -81,9 +82,9 @@ class FlatRef
     void *GetFieldRefById(FieldRef *, unsigned int);
     void SetStructRefField(void *);
     void SetStructRefFieldById(unsigned int, void *);
-    void SetDword4Field(void *, const unsigned int *);
+    void SetDword4Field(Field *, const unsigned int *);
     void SetFloat16Field(unsigned int, float *);
-    void SetFloat4Field(void *, const float *);
+    void SetFloat4Field(Field *, const float *);
     void *GetFieldRef(void *, void *);
     void *GetDataPtr();
     void SetGenericRef(void *, unsigned int, unsigned int);

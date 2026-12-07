@@ -2,7 +2,9 @@
 // (tools/tu_restore.py).
 
 #include <limits>
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
+#include "ResRef.h"
 #include "Math/MathPi.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -64,8 +66,6 @@ extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const unsigned char DAT_00B593FD;
@@ -107,12 +107,12 @@ void __cdecl AddObjectNameField(void *builder, void *registry);
 
 namespace
 {
-inline void GetWearer(unsigned int id, CCCreature *&out)
+__forceinline void GetWearer(unsigned int id, CCCreature *&out)
 {
     out = g_clientExoApp->GetCreatureById(id);
 }
 
-inline bool HasRunes(ScriptVariableTable *table)
+__forceinline bool HasRunes(ScriptVariableTable *table)
 {
     if (!table)
         return false;
@@ -132,7 +132,7 @@ __forceinline float GetCreaturePropertyValue(CreatureProperties &props, unsigned
     return 0.0f;
 }
 
-inline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predicate fn, unsigned int id,
+__forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predicate fn, unsigned int id,
                                    bool flag)
 {
     EffectMatcher m;
@@ -142,7 +142,7 @@ inline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predic
     matchers.push_back(m);
 }
 
-inline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
+__forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
 {
     schema->AddField(id, Gff4::FieldType(word));
 }
@@ -151,13 +151,13 @@ typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, Sma
 
 typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
 
-inline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
+__forceinline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
 {
     return reinterpret_cast<PropAttrOpaque *>(&attr)->GetValueAddress();
 }
 
-inline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
+__forceinline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> &attr)
 {
     return reinterpret_cast<RuneAttrOpaque *>(&attr)->GetValueAddress();
@@ -186,27 +186,27 @@ struct PropertyArrayReserve : PropertyArray
     void ReserveIfLarger(unsigned int count);
 };
 
-inline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
+__forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
 {
     storage = initial;
     return source->GetRawDword(id, &storage);
 }
 
-template <class U> inline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
+template <class U> __forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
 {
     storage.word = initial;
     storage.byte = source->GetUInt8(id, &storage.byte) != 0;
     return storage.flag;
 }
 
-inline CResRef MakeResRef(const ECBase::ECString *name)
+__forceinline ResRef MakeResRef(const ECBase::ECString *name)
 {
-    return CResRef(*name);
+    return ResRef(*name);
 }
 
-inline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
+__forceinline CCItem *CreateItemFromTemplate(const ResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
+    return CCItem::CreateFromTemplate(&rr, (void *)&empty);
 }
 
 using ECBase::ECString;
@@ -505,14 +505,14 @@ struct LoadItemLists
 } // namespace
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
-void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
+void __cdecl ItemTemplate::ReadDisplay(const ResRef &resourceName, ECString *name, ECString *icon,
                                        ECString *description, int *abilityId)
 {
     ECString *p3 = icon;
     ECString *p4 = description;
     ECString *p2 = name;
     int *p5 = abilityId;
-    CResGFF *self = new CExoGFF((void *)&resourceName, 0x7e9);
+    CResGFF *self = new CExoGFF(&resourceName, 0x7e9);
     if (self->loaded == 0 ? 0 : self->loaded)
     {
         unsigned int root;
@@ -590,15 +590,15 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
+    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, ResRef(""));
     if (success == 0)
     {
-        ((CResRef *)&res1)
-            ->CopyLowered(*(const CResRef *)&gff->ReadFieldCResRef(entry, "InventoryRes", &success, CResRef("")));
+        res1
+            .CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef("")));
         if (success == 0)
             goto fields;
     }
-    if (((CResRef *)&res1)->GetLength() > 0)
+    if (res1.GetLength() > 0)
     {
         int ok = LoadTemplate(&res1, false, 0);
         success = ok;
@@ -755,7 +755,7 @@ unsigned int CCItem::GetRuneSlotCount()
 }
 
 // FUNCTION: 0x00753E70
-void *CCItem::GetModelObject()
+Graphics::IBaseObject *CCItem::GetModelObject()
 {
     if (wearerId == 0xffffffff)
     {
@@ -788,15 +788,15 @@ void *CCItem::GetModelObject()
     }
     if (slot != -1 && (anim->flags & 2) != 0)
     {
-        return (void *)anim->GetWeapon(slot);
+        return anim->GetWeapon(slot);
     }
     return creature->CCObject::GetCurrentModel();
 }
 
 // FUNCTION: 0x00754020
-void CCItem::SaveToStruct(void *saveBlock)
+void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveBlock);
+    Gff4::BlockRef *block = saveBlock;
     if (!block->block)
         return;
     CCObject::SaveToStruct(block);
@@ -827,7 +827,7 @@ void CCItem::SaveToStruct(void *saveBlock)
             block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, &byte);
         }
     }
-    Gff4::Field *field = static_cast<Gff4::Field *>(block->GetField(Gff4::FieldId::ItemSubitemsResRefs));
+    Gff4::Field *field = block->GetField(Gff4::FieldId::ItemSubitemsResRefs);
     if (field && (field->typeWord & 0xffff) == 14)
     {
         Gff4::BlockRef list;
@@ -945,8 +945,8 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&viewBuf))->FindFieldById(1000);
-    int v = reader->ReadDword((unsigned int *)field, (unsigned int *)&b);
+    Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+    int v = reader->ReadDword(field, (unsigned int *)&b);
     ((CItem *)this)->SetBaseItem(v);
     C2DASource *table = g_rules->gdaStore->FindTable(6);
     if (table != 0)
@@ -1146,13 +1146,13 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
 }
 
 // FUNCTION: 0x00755820
-int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagInfo)
 {
-    ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
+    ECBase::ECString *tag = tagInfo;
     if (tag != 0 && tag->size() != 0)
         SetTag(tag);
     ECBase::ECString name;
-    static_cast<ResRef *>(resref)->ToString(&name);
+    resref->ToString(&name);
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
     {
         name.append(L".");
@@ -1255,9 +1255,9 @@ fail:
 }
 
 // FUNCTION: 0x00755CB0
-int CCItem::CanStack(void *other)
+int CCItem::CanStack(CCItem *other)
 {
-    CCItem *o = (CCItem *)other;
+    CCItem *o = other;
     if (o->IsStackable())
     {
         if (IsStackable())
@@ -1303,7 +1303,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (volatile int &)values.maxStack;
+                    int limit = (int &)values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();
@@ -1336,7 +1336,7 @@ bool CCItem::IgnoresRequirements()
 
 // FUNCTION: 0x00755EB0
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+inline void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
 {
     if (this->RawFirst() && index < this->size())
     {
@@ -1562,7 +1562,7 @@ CCItem::CCItem(const CCItem &other)
 }
 
 // FUNCTION: 0x007570F0
-void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
+void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
     CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
     CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);
@@ -1805,7 +1805,7 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
+CCItem *CCItem::CreateFromTemplate(const ResRef *resref, void *tagStruct)
 {
     CCItem *obj = new CCItem(-1, 0);
     if (obj->LoadTemplate(resref, false, 0))
@@ -1818,7 +1818,7 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(tagStruct);
+            obj->SetTag(static_cast<ECBase::ECString *>(tagStruct));
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
@@ -1860,10 +1860,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
             ECBase::ECDynArray<SmartData::Attribute<int> > *arr2 =
-                ((CCItem *volatile &)self)->propertyPowers.GetValueAddress();
+                ((CCItem *&)self)->propertyPowers.GetValueAddress();
             int pw = (*arr2)[i].Get();
             ev->SetInteger(1, pw);
-            unsigned int obj = ((CCItem *volatile &)self)->CGameObject_data.Get();
+            unsigned int obj = ((CCItem *&)self)->CGameObject_data.Get();
             ev->SetObject(1, obj);
             ev->target = param_2[1];
             param_1->push_back(ev);
@@ -1905,9 +1905,9 @@ CCItem *CCItem::Clone()
 // FUNCTION: 0x00758330 CCItem::Clone
 
 // FUNCTION: 0x00758340
-int CCItem::LoadFromStruct(void *sourceArg)
+int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
 {
-    Gff4::BlockRef *source = (Gff4::BlockRef *)sourceArg;
+    Gff4::BlockRef *source = sourceArg;
     struct
     {
         union {
@@ -2020,7 +2020,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
             heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, &defaults.low.byte);
         }
 
-        Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
+        Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
         if (field && (field->typeWord & 0xFFFF) == 14)
         {
             source->GetStructFieldRef(&lists.runes, Gff4::FieldId::ItemSubitemsResRefs);
@@ -2051,7 +2051,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
                         {
                             rune->wsD = name;
                             int runeId = rune->CGameObject_data.Get();
-                            *(unsigned int *)slots->At(i) = runeId;
+                            *slots->At(i) = runeId;
                         }
                     }
                 }
@@ -2207,19 +2207,6 @@ void CCItem::ApplyPropertyVfx(void *itemArg, int index, unsigned int propertyId,
     }
 }
 
-struct ItemInventoryFlagsGuard
-{
-    unsigned int saved;
-    inline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    inline ~ItemInventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 // FUNCTION: 0x00759190
 void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 {
@@ -2251,12 +2238,12 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
             unsigned int crc = str.ToLowerAscii().Crc32();
             if (crc == 0x861984a9)
             {
-                f0 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f0 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             else if (crc == 0x9f02b5e8)
             {
-                f1 *= (float)static_cast<SmartData::Attribute<int> *>(propertyPowers.GetValueAddress()->GetAt(index))
+                f1 *= (float)propertyPowers.GetValueAddress()->GetAt(index)
                           ->Get();
             }
             effect->SetInteger(0, i0);
@@ -2295,7 +2282,7 @@ void CCItem::ApplyProperty(CCObject *target, CCObject *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(void *resref, void *tag, int stackSize, std::vector<CCItem *> *outItems)
+bool __cdecl CCItem::CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize, std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);
     {
@@ -2432,7 +2419,6 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
         unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
         unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
                                ? (_ReadBarrier(), first[j])
                                : ECBase::ECDynArray<unsigned int>::s_default;
@@ -2464,7 +2450,7 @@ bool CCItem::HandleMessage(const AttachRuneToItemMessage &msg)
             {
                 RemoveCreatedEffects(c, 0xffffffff);
             }
-            *static_cast<unsigned int *>(slots->At(msg.slotIndex)) = msg.runeItemId;
+            *slots->At(msg.slotIndex) = msg.runeItemId;
             if (c != 0)
             {
                 ApplyProperties(c, this);
@@ -2496,7 +2482,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
             {
                 if (g_clientExoApp->GetParty()->inventory != 0)
                 {
-                    ItemInventoryFlagsGuard flags(0x14);
+                    InventoryFlagsGuard flags(0x14);
                     {
                         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
                         ItemMove move = ItemLocation::AddItemTo(item, dest);
@@ -2506,7 +2492,7 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
                             {
                                 RemoveCreatedEffects(creature, 0xffffffff);
                             }
-                            *static_cast<unsigned int *>(runes->At(msg.slotIndex)) = 0xffffffff;
+                            *runes->At(msg.slotIndex) = 0xffffffff;
                             if (creature != 0)
                             {
                                 ApplyProperties(creature, this);

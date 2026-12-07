@@ -36,7 +36,7 @@ static inline void SetHeraldryTexture(const ECBase::ECString &name,
     else
         pp = list.RawFirst() + i;
     Graphics::IRenderableNode *obj = *pp;
-    static_cast<Graphics::MaterialObjectInstance *>(obj->GetMaterialInstance())->SetTextureParameter(name, heraldryMap);
+    obj->GetMaterialInstance()->SetTextureParameter(name, heraldryMap);
 }
 
 // FUNCTION: 0x00A66880
@@ -160,7 +160,7 @@ void AnimBaseWield::RemoveWeaponsFromScene()
             AnimModelLods *lod = *p;
             if (lod != 0 && lod->currentModel != 0)
             {
-                void *model = 0;
+                Graphics::IBaseObject *model = 0;
                 AnimModelLods *&other = *p;
                 if (other)
                     model = other->currentModel;
@@ -396,7 +396,7 @@ void AnimBaseWield::SetTintColor(const Vector3 *color, bool skipCompare)
                 Graphics::IBaseObject *model = (*p)->currentModel;
                 if (model != 0)
                 {
-                    model->SetTintColor((void *)color);
+                    model->SetTintColor(color);
                 }
             }
             ++p;
@@ -575,7 +575,7 @@ bool AnimBaseWield::LoadWeapon(void *name, int slot, void *a, void *b, void *c)
                     p = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
                 Graphics::IRenderableNode *obj = *p;
                 Graphics::MaterialObjectInstance *mo =
-                    static_cast<Graphics::MaterialObjectInstance *>(obj->GetMaterialInstance());
+                    obj->GetMaterialInstance();
                 if (mo != 0)
                 {
                     mo->SetTextureParameter(L"mml_tGoreMap", "Gore_Default");

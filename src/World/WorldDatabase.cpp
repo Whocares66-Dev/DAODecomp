@@ -304,26 +304,20 @@ Resources Resources::FindFast(const ECBase::ECString &name)
 void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
 {
     Gff4::BlockRef list;
-    unsigned int local_24[3];
-    unsigned int local_c[3];
+    Gff4::BlockRef local_24;
+    Gff4::BlockRef local_c;
     if (saveRef->block != 0)
     {
         saveRef->GetStructListField(&list, 0x4074);
         if (list.block != 0)
         {
             list.ResizeList(3);
-            list.GetStructListElement(local_24, 0);
-            idPoolGroup1->Save((Gff4::BlockRef *)local_24, 1);
-            unsigned int *p = (unsigned int *)list.GetStructListElement(local_c, 1);
-            local_24[0] = p[0];
-            local_24[1] = p[1];
-            local_24[2] = p[2];
-            idPoolGroup0->Save((Gff4::BlockRef *)local_24, 0);
-            p = (unsigned int *)list.GetStructListElement(local_c, 2);
-            local_24[0] = p[0];
-            local_24[1] = p[1];
-            local_24[2] = p[2];
-            idPoolGroup2->Save((Gff4::BlockRef *)local_24, 2);
+            list.GetStructListElement(&local_24, 0);
+            idPoolGroup1->Save(&local_24, 1);
+            local_24 = *list.GetStructListElement(&local_c, 1);
+            idPoolGroup0->Save(&local_24, 0);
+            local_24 = *list.GetStructListElement(&local_c, 2);
+            idPoolGroup2->Save(&local_24, 2);
         }
     }
 }
@@ -372,8 +366,8 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
                 unsigned int tmp = 0xffffffff;
                 do
                 {
-                    unsigned int buf[3];
-                    Gff4::BlockRef *__restrict p = (Gff4::BlockRef *)list.GetStructListElement(buf, index);
+                    Gff4::BlockRef buf;
+                    Gff4::BlockRef *__restrict p = list.GetStructListElement(&buf, index);
                     Gff4::BlockRef e = *p;
                     unsigned int type = e.GetRawDword(0x4075, &tmp);
                     if (type == 1)

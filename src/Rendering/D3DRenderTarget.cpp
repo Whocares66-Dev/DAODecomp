@@ -99,7 +99,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
     driver->device->GetViewport(&currentViewport);
-    static_cast<D3DViewport *>(viewport)->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
+    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
                                               currentViewport.MaxZ);
 }
 
@@ -145,7 +145,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
     driver->device->GetViewport(&currentViewport);
-    static_cast<D3DViewport *>(viewport)->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
+    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
                                               currentViewport.MaxZ);
 }
 
@@ -245,7 +245,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
     width = w;
     height = h;
 
-    D3DViewport *vp = static_cast<D3DViewport *>(viewport);
+    Graphics::IViewport *vp = viewport;
     if (vp)
     {
         vp->Set(vp->GetLeft(), vp->GetTop(), w, h, vp->GetY(), vp->GetMax());
@@ -332,7 +332,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
                 colorSurface->GetDesc(&desc);
                 width = desc.Width;
                 height = desc.Height;
-                D3DDriver::D3DViewport *vp = static_cast<D3DViewport *>(viewport);
+                Graphics::IViewport *vp = viewport;
                 if (vp != 0)
                 {
                     vp->Set(vp->GetLeft(), vp->GetTop(), desc.Width, desc.Height, vp->GetY(), vp->GetMax());

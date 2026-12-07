@@ -124,7 +124,7 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
         {
             float t = (float)(j * 0.009999999776482582);
             int idx = (int)(t / step);
-            volatile float value =
+            float value =
                 amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
             Accumulate(table + j, value);
         }

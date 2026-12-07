@@ -110,25 +110,25 @@ void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::V
 }
 
 // FUNCTION: 0x00559D80
-void GraphicsStructures::ObjectNodeMesh::Render(void *context)
+void GraphicsStructures::ObjectNodeMesh::Render(Renderer::RenderContext *context)
 {
     if (static_cast<unsigned int>(instanceCount) > 0 && owner != 0)
     {
-        static_cast<Renderer::RenderContext *>(context)->drawnObject = this;
+        context->drawnObject = this;
         UpdateBonePalette();
         materialInstance->Render(GetDrawBatch(), context, instanceCount);
     }
 }
 
 // FUNCTION: 0x00559DD0
-void GraphicsStructures::ObjectNodeMesh::RenderPasses(void *context, void *pass, void *index)
+void GraphicsStructures::ObjectNodeMesh::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     if (static_cast<unsigned int>(instanceCount) > 0)
     {
-        static_cast<Renderer::RenderContext *>(context)->drawnObject = this;
+        context->drawnObject = this;
         materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
-                                       static_cast<Graphics::MaterialPass *>(pass),
-                                       reinterpret_cast<unsigned int>(index));
+                                       pass,
+                                       index);
     }
 }
 
@@ -136,7 +136,7 @@ void GraphicsStructures::ObjectNodeMesh::RenderPasses(void *context, void *pass,
 // FUNCTION: 0x00559E10
 bool GraphicsStructures::ObjectNodeMesh::SetColor(void *value)
 {
-    Graphics::MaterialObjectInstance *m = (Graphics::MaterialObjectInstance *)GetMaterialInstance();
+    Graphics::MaterialObjectInstance *m = GetMaterialInstance();
     if (m != 0)
     {
         m->SetParameter(L"color", *(const Math::VectorUA4f *)value, false);
@@ -147,7 +147,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetColor(void *value)
 // From
 // src/Rendering/0x00559EA0_GraphicsStructures_ObjectNodeMesh_GetBoundingSphere.cpp
 // FUNCTION: 0x00559EA0
-void *GraphicsStructures::ObjectNodeMesh::GetBoundingSphere()
+Math::Sphere *GraphicsStructures::ObjectNodeMesh::GetBoundingSphere()
 {
     return boundSphere;
 }
@@ -170,31 +170,31 @@ void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00559EF0
-unsigned char ObjectNodeMesh::SetVectorParameter(void *name, void *value)
+unsigned char ObjectNodeMesh::SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetParameter(name, value, 0);
+        instance->SetParameter(*name, *value, false);
         return 1;
     }
     return 0;
 }
 
 // FUNCTION: 0x00559F20
-bool ObjectNodeMesh::SetVector4ArrayParameter(int name, void *array)
+bool ObjectNodeMesh::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetVector4ArrayParameter(reinterpret_cast<void *>(name), array, false);
+        instance->SetVector4ArrayParameter(name, array, false);
         return true;
     }
     return false;
 }
 
 // FUNCTION: 0x00559F50
-unsigned char ObjectNodeMesh::SetFloatParameter(void *name, float value)
+unsigned char ObjectNodeMesh::SetFloatParameter(ECBase::ECString *name, float value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -206,12 +206,12 @@ unsigned char ObjectNodeMesh::SetFloatParameter(void *name, float value)
 }
 
 // FUNCTION: 0x00559F80
-bool ObjectNodeMesh::SetTextureParameter(void *name, void *value)
+bool ObjectNodeMesh::SetTextureParameter(ECBase::ECString *name, ECBase::ECString *value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetTextureParameter(*static_cast<ECBase::ECString *>(name), *static_cast<ECBase::ECString *>(value));
+        instance->SetTextureParameter(*name, *value);
         return true;
     }
     return false;
@@ -220,7 +220,7 @@ bool ObjectNodeMesh::SetTextureParameter(void *name, void *value)
 // FUNCTION: 0x00559FA0
 int ObjectNodeMesh::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    Batch *batch = GetDrawBatch();
     int count = 0;
     if (batch != 0)
     {
@@ -267,8 +267,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
     {
         delete materialInstance;
     }
-    Graphics::MaterialObjectInstance *inst = static_cast<Graphics::MaterialObjectInstance *>(
-        mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName)));
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName));
     materialInstance = inst;
     if (inst != 0)
     {
@@ -305,7 +304,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
         {
             owner->SetFlagBits(0x10000);
         }
-        void *found = static_cast<Graphics::MaterialObjectInstance *>(GetMaterialInstance())->FindSemantic(L"PSSM");
+        void *found = GetMaterialInstance()->FindSemantic(L"PSSM");
         if (found != 0)
         {
             Graphics::IRenderableNode *r = static_cast<Graphics::IRenderableNode *>(this);
@@ -355,7 +354,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(void *sphere, void *aabb)
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    void *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
+    Graphics::RenderStream *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
     dev->UnlockBuffer(buf);
@@ -367,7 +366,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    void *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
+    Graphics::RenderStream *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     m->GetCurrentDriver()->UnlockBuffer(v);
 }
@@ -414,18 +413,10 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void *a, void *b, 
     Umbra::Object *obj;
     if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *(Umbra::Object **)umbraBlock))
     {
-        struct MatrixStorage
-        {
-            float m[16];
-        } mStorage, transStorage;
-        Math::Matrix4x4f &m = *(Math::Matrix4x4f *)&mStorage;
+        Math::Matrix4x4f m;
+        Math::Matrix4x4f transposed;
         m = *(Math::Matrix4x4f *)static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
-        Math::Matrix4x4f *t = m.Transpose((Math::Matrix4x4f *)&transStorage);
-        struct Copy
-        {
-            int v[16];
-        };
-        Copy values = *(Copy *)t;
+        Math::Matrix4x4f values = *m.Transpose(&transposed);
         obj->setObjectToCellMatrix((float *)&values);
     }
 }
@@ -453,7 +444,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
 // From
 // src/Rendering/0x0055A7C0_GraphicsStructures_ObjectNodeMesh_MergeVertexDeclarations.cpp
 // FUNCTION: 0x0055A7C0
-void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
+GraphicsStructures::VertexElement *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
                                                                   GraphicsStructures::VertexElement *declB)
 {
     int countA = GraphicsStructures::CountVertexElements(declA);
@@ -498,9 +489,9 @@ void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStruct
 // From
 // src/Rendering/0x0055A900_GraphicsStructures_ObjectNodeMesh_CollectResourceFootprint.cpp
 // FUNCTION: 0x0055A900
-void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = (Graphics::MemoryFootprintTally *)visitor;
+    Graphics::MemoryFootprintTally *tally = visitor;
     unsigned saved = tally->flags;
     if (baked != 0)
     {
@@ -522,26 +513,25 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void *visitor)
 // From
 // src/Rendering/0x0055A970_GraphicsStructures_ObjectNodeMesh_SetTintColor.cpp
 // FUNCTION: 0x0055A970
-bool GraphicsStructures::ObjectNodeMesh::SetTintColor(void *tintPtr)
+bool GraphicsStructures::ObjectNodeMesh::SetTintColor(Math::VectorUA4f *tint)
 {
-    float *tint = (float *)tintPtr;
     // FUNCTION: 0x00AD5E60 `dynamic atexit destructor for 's_tintColorName''
     static ECBase::ECString s_tintColorName(L"mml_vTintColor");
-    if (tint[0] >= 1.0f)
+    if (tint->x >= 1.0f)
     {
-        tint[0] = 0.98f;
+        tint->x = 0.98f;
     }
-    if (tint[1] >= 1.0f)
+    if (tint->y >= 1.0f)
     {
-        tint[1] = 0.98f;
+        tint->y = 0.98f;
     }
-    if (tint[2] >= 1.0f)
+    if (tint->z >= 1.0f)
     {
-        tint[2] = 0.98f;
+        tint->z = 0.98f;
     }
     if (materialInstance != 0)
     {
-        materialInstance->SetParameter(&s_tintColorName, tint, 0);
+        materialInstance->SetParameter(s_tintColorName, *tint, false);
         return true;
     }
     return false;
@@ -577,9 +567,9 @@ void GraphicsStructures::ObjectNodeMesh::SetFlagBit4(unsigned char on)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0055AA90
-void ObjectNodeVFXMesh::Render(void *context)
+void ObjectNodeVFXMesh::Render(Renderer::RenderContext *context)
 {
-    Math::Vector4f &color = static_cast<Renderer::RenderContext *>(context)->externalColor;
+    Math::Vector4f &color = context->externalColor;
     color.x = vfxColor.x;
     color.y = vfxColor.y;
     color.z = vfxColor.z;
@@ -588,9 +578,9 @@ void ObjectNodeVFXMesh::Render(void *context)
 }
 
 // FUNCTION: 0x0055AAD0
-void ObjectNodeVFXMesh::RenderPasses(void *context, void *pass, void *index)
+void ObjectNodeVFXMesh::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
-    Math::Vector4f &color = static_cast<Renderer::RenderContext *>(context)->externalColor;
+    Math::Vector4f &color = context->externalColor;
     color.x = vfxColor.x;
     color.y = vfxColor.y;
     color.z = vfxColor.z;
@@ -742,7 +732,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0055AFA0
-bool ObjectNodeMesh::GetTextureDefaultName(void *name, void *out)
+bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out)
 {
     MaterialObjectInstance *inst = materialInstance;
     if (inst != 0)
@@ -768,7 +758,7 @@ bool ObjectNodeMesh::GetTextureDefaultName(void *name, void *out)
                 for (int k = 0; k < paramCount; ++k)
                 {
                     ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
-                    if (static_cast<ECBase::ECString *>(name)->EqualsNoCase(*paramName) == true)
+                    if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
@@ -900,7 +890,7 @@ float *ObjectNodeMesh::GetWorldMatrix()
 }
 
 // FUNCTION: 0x0055B440
-void *ObjectNodeMesh::GetMaterialInstance()
+Graphics::MaterialObjectInstance *ObjectNodeMesh::GetMaterialInstance()
 {
     return materialInstance;
 }
@@ -941,7 +931,7 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
                                                  ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                  unsigned vertices, unsigned primitiveType, unsigned startIndex,
-                                                 void *elements)
+                                                 GraphicsStructures::VertexElement *elements)
 {
     return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
 }
@@ -950,7 +940,8 @@ static inline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *drive
                                                         GraphicsStructures::ObjectNodeMeshBlueprint *bp,
                                                         ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                         unsigned count, unsigned primitiveType, unsigned baseVertex,
-                                                        unsigned startIndex, void *elements, unsigned vertices)
+                                                        unsigned startIndex, GraphicsStructures::VertexElement *elements,
+                                                        unsigned vertices)
 {
     return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
                                       elements, vertices, 1, false);
@@ -1038,8 +1029,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
         stream.stride = stride;
         stream.byteOffset = 0;
         streams.push_back(stream);
-        VertexElement *merged =
-            static_cast<VertexElement *>(MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration));
+        VertexElement *merged = MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration);
         batchMesh = static_cast<ObjectNodeMeshBlueprint *volatile &>(mesh);
         declaration = merged;
     }
@@ -1099,7 +1089,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void **decl, unsigned
     {
         *byte_size = sp.Get()->vertexByteSize;
     }
-    void *buf = sp.Get()->deviceBuffer0;
+    Graphics::RenderStream *buf = sp.Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     return mgr->GetCurrentDriver()->LockBuffer(buf, 0, 0, 0);
 }
@@ -1120,7 +1110,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
     {
         *a = mesh.Get()->indexFormat;
     }
-    void *handle = mesh.Get()->deviceBuffer1;
+    Graphics::RenderStream *handle = mesh.Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     return mgr->GetCurrentDriver()->LockBuffer(handle, 0, 0, 1);
 }
@@ -1179,7 +1169,7 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
             streams.push_back(stream);
             VertexElement *extraDeclaration = extra->vertexElements;
             VertexElement *baseDeclaration = base->vertexElements;
-            void *elements = MergeVertexDeclarations(baseDeclaration, extraDeclaration);
+            VertexElement *elements = MergeVertexDeclarations(baseDeclaration, extraDeclaration);
             if (drawBatch)
                 Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
             int indexCount = static_cast<int>(base->indexCount);
@@ -1222,7 +1212,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeMesh::GetOwnerObject()
     return owner;
 }
 
-void *GraphicsStructures::ObjectNodeMesh::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeMesh::GetName()
 {
     return ObjectNode::GetName();
 }

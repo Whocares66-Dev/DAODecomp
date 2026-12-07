@@ -2,6 +2,8 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
@@ -9,11 +11,11 @@
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
-#include "GraphicsStructures/VertexElemEntry.h"
 
 namespace Renderer
 {
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 }
 
 namespace GraphicsStructures
@@ -31,8 +33,8 @@ namespace GraphicsStructures
 unsigned int GetVertexStride(VertexElement *elements);
 }
 
-template __declspec(noinline) void std::vector<GraphicsStructures::VertexElemEntry>::push_back(
-    const GraphicsStructures::VertexElemEntry &);
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::push_back(
+    const Renderer::VertexStreamEntry &);
 
 // Integer backing storage retains the original function's non-GS stack frame.
 struct LiteralWString
@@ -55,7 +57,7 @@ struct LiteralWString
 void GraphicsStructures::SelectionBox::ReleaseGraphics()
 {
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyBatch((Graphics::Batch *)this->drawBatch);
+    driver->DestroyBatch(this->drawBatch);
     this->drawBatch = 0;
 }
 
@@ -72,8 +74,7 @@ void GraphicsStructures::SelectionBox::Execute()
     void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockBuffer(this->vertexBuffer);
-    static_cast<Graphics::MaterialObjectInstance *>(this->materialInstance)
-        ->Render(this->drawBatch, Renderer::GetViewState(), 1);
+    this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }
 
 // From
@@ -132,7 +133,7 @@ bool SelectionBox::CreateGraphics()
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
         {
             LiteralWString name(L"ScreenSpace");
-            this->materialInstance = mgr->CreateInstance(name.storage);
+            this->materialInstance = mgr->CreateInstance((ECBase::ECString *)name.storage);
         }
         if (this->materialInstance != 0)
         {
@@ -159,13 +160,13 @@ bool SelectionBox::CreateGraphics()
                     this->vertexBuffer = dev->CreateVertexStream(this->vertices, 100, 3, 1, false, false);
                     if (this->vertexBuffer != 0)
                     {
-                        volatile VertexElemEntry eStorage;
-                        VertexElemEntry &e = const_cast<VertexElemEntry &>(eStorage);
-                        e.z1 = 0;
-                        e.z2 = 0;
+                        volatile Renderer::VertexStreamEntry eStorage;
+                        Renderer::VertexStreamEntry &e = const_cast<Renderer::VertexStreamEntry &>(eStorage);
+                        e.number = 0;
+                        e.byteOffset = 0;
                         eStorage.stride = GraphicsStructures::GetVertexStride(ptr);
-                        e.vb = this->vertexBuffer;
-                        ECBase::ECDynArray<VertexElemEntry> vec(0);
+                        e.stream = this->vertexBuffer;
+                        ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
                         vec.push_back(e);
                         this->drawBatch = dev->CreateBatch(&vec, 5, 4, 0, ptr, 0);
                         if (this->drawBatch == 0)

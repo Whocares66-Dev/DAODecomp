@@ -519,7 +519,7 @@ bool AnimModelLods::LoadModel(void *modelNames, const ECBase::ECString &role, in
     ECBase::ECDynArray<ECBase::ECString> *range = &lodNames[level];
     if (range->RawFirstRef() != 0 && (range->RawLastRef() - range->RawFirstRef()) != 0)
     {
-        ECBase::ECString *elem = static_cast<ECBase::ECString *>(range->At(0));
+        ECBase::ECString *elem = range->At(0);
         if (elem->size() > 0)
         {
             if ((char)d != 0)
@@ -646,7 +646,7 @@ void AnimModelLods::ReloadModel(bool band)
                 if (lodHashes[level] != lodHashes[ownerLodLevel])
                 {
                     Eclipse::IGraphicsInternal *graphics = g_graphics;
-                    pendingModel = graphics->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *role, id,
+                    pendingModel = graphics->CreateModelNode(*names->At(0), *role, id,
                                                              kind, columns);
                 }
                 else
@@ -757,7 +757,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
             else if (names->size() > 0)
             {
                 Eclipse::IGraphicsInternal *gfx = g_graphics;
-                model = gfx->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *name, b, c, d);
+                model = gfx->CreateModelNode(*names->At(0), *name, b, c, d);
             }
             else
             {
@@ -815,7 +815,7 @@ void AnimModelLods::RequestLodModel(int level, int role, int a, int b, int c, in
         {
             if (lodHashes[level] != lodHashes[ownerLodLevel])
             {
-                lodSlots[level] = new AnimModelLod(*static_cast<ECBase::ECString *>(names->At(0)), b, c, d, a);
+                lodSlots[level] = new AnimModelLod(*names->At(0), b, c, d, a);
             }
             else
             {

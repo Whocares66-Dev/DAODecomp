@@ -10,7 +10,6 @@ void __cdecl operator delete(void *) throw();
 #endif
 #include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 struct PropArgs;
 struct PropArgs
 {

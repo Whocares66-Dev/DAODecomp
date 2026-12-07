@@ -39,7 +39,8 @@ struct SOMaterialSortNodes
     SQObject **last;
 };
 
-void *GetViewState();
+class RenderContext;
+RenderContext *GetViewState();
 
 } // namespace Renderer
 
@@ -212,22 +213,20 @@ Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissio
 // FUNCTION: 0x0046F1E0
 void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
 {
-    MaterialObjectRef *r = (MaterialObjectRef *)((Graphics::IRenderableNode *)object)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *r = ((Graphics::IRenderableNode *)object)->GetMaterialInstance();
     if (r != 0)
     {
-        typedef int (MaterialObjectRef::*SlotQuery)();
-        SlotQuery query = reinterpret_cast<SlotQuery>(&MaterialObjectRef::CallShaderSlot3);
-        int slot = (r->*query)();
+        int slot = r->GetMaterialSerial();
         int cur = this->semanticSlot;
         if (cur == -1 || cur != slot)
         {
             this->semanticSlot = slot;
-            this->overrideMaterial = (int)r->FindMaterialById(this->semanticId);
+            this->overrideMaterial = r->FindMaterialById(this->semanticId);
         }
-        void *m = (void *)this->overrideMaterial;
+        Graphics::MaterialSemantic *m = this->overrideMaterial;
         if (m != 0)
         {
-            ((Graphics::MaterialObjectInstance *)r)->SetSemanticOverride(m, 1);
+            r->SetSemanticOverride(m, 1);
         }
     }
 }
@@ -241,13 +240,13 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
     : ISubmissionOperation((void *)1)
 {
     int zero = 0;
-    this->instanceOverride = (void *)zero;
+    this->instanceOverride = (Graphics::MaterialObjectInstance *)zero;
     ECBase::ECString s1(materialObject);
     ECBase::ECString s2(unused);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    void *inst = mgr->CreateInstance(&s1);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&s1);
     this->instanceOverride = inst;
-    if (inst == (void *)zero)
+    if (inst == (Graphics::MaterialObjectInstance *)zero)
     {
         this->enabled = zero != 0;
     }
@@ -257,7 +256,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
         if (semantic != 0)
         {
             ECBase::ECString s3(semantic);
-            ((MaterialObjectRef *)this->instanceOverride)->SelectSemantic(&s3);
+            this->instanceOverride->SelectSemantic(&s3);
         }
     }
 }
@@ -267,8 +266,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
 // FUNCTION: 0x0046F360
 void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(void *object)
 {
-    Graphics::MaterialObjectInstance *inst =
-        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)object)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *inst = ((Graphics::IRenderableNode *)object)->GetMaterialInstance();
     if (this->enabled && inst != 0)
     {
         inst->SetInstanceOverride(this->instanceOverride, 1);
@@ -280,8 +278,8 @@ void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(void *object)
 // FUNCTION: 0x0046F390
 Renderer::SOMaterialObjectInstanceOverride::~SOMaterialObjectInstanceOverride()
 {
-    delete this->subOperation;
-    this->subOperation = 0;
+    delete this->instanceOverride;
+    this->instanceOverride = 0;
 }
 
 // From
@@ -508,10 +506,10 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
             p = v->RawFirst();
         }
         Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
-        void *m = o->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *m = o->GetMaterialInstance();
         if (m != 0)
         {
-            void *r = ((SmartData::Attribute<void *> *)m)->Get();
+            void *r = m->GetSemantic();
             *out = r;
             return r != 0;
         }
@@ -529,10 +527,8 @@ int Renderer::SSShadowsEnabled::vf08()
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 {
-    Graphics::MaterialObjectInstance *x =
-        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)a)->GetMaterialInstance();
-    Graphics::MaterialObjectInstance *y =
-        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)b)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
     void *pvVar1;
     void *pvVar2;
     Graphics::MaterialSemantic *s;
@@ -669,7 +665,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                     ctx->currentNode = objects[i];
                     CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix());
                     CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix());
-                    objects[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIdx));
+                    objects[i]->RenderPasses(ctx, pass, passIdx);
                 }
             }
         }
@@ -703,7 +699,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
     nodeIndex = 0;
     unsigned batchStart = 0;
     Graphics::IRenderableNode *node = nodes[0];
-    MaterialObjectInstance *material = static_cast<MaterialObjectInstance *>(node->GetMaterialInstance());
+    MaterialObjectInstance *material = node->GetMaterialInstance();
     MaterialTechnique *technique = GetTechnique(material);
     unsigned char canBatch = technique->canBatch;
     ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
@@ -722,7 +718,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             ctx->currentNode = node;
             CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
             CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
-            node->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIndex));
+            node->RenderPasses(ctx, pass, passIndex);
 
             unsigned nextIndex = nodeIndex + 1;
             bool lastNode = nextIndex == nodeCount;
@@ -731,7 +727,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             {
                 unsigned index = static_cast<const volatile unsigned &>(nodeIndex);
                 node = nodes[index + 1];
-                material = static_cast<MaterialObjectInstance *>(node->GetMaterialInstance());
+                material = node->GetMaterialInstance();
                 if (material->inst44)
                 {
                     nextTechnique = static_cast<MaterialTechnique *>(material->inst44->ResolveShader());
@@ -856,17 +852,16 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
         do
         {
             Graphics::IRenderableNode *item = f10[i];
-            SmartData::Attribute<Graphics::MaterialSemantic *> *attr =
-                static_cast<SmartData::Attribute<Graphics::MaterialSemantic *> *>(item->GetMaterialInstance());
+            Graphics::MaterialObjectInstance *attr = item->GetMaterialInstance();
             if (attr != 0)
             {
-                Graphics::MaterialSemantic *ms = attr->Get();
+                Graphics::MaterialSemantic *ms = attr->GetSemantic();
                 Graphics::MaterialTechnique *tech = ms->GetTechnique();
-                void *pass = tech->GetPass(self->passIndex);
+                Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
                 ctx->currentNode = f10[i];
                 CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix());
                 CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix());
-                f10[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(self->passIndex));
+                f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;
         } while (i < (unsigned)count10);

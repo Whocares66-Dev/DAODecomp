@@ -755,11 +755,9 @@ bool PRCGUIShared::HandleMessage(const RetryDownloadOrInstallMessage &message)
             int count = downloads->InlineSize();
             if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
-                int requestId = (*static_cast<PRCDownloadingContent **>(
-                                     downloads->At(static_cast<unsigned int>(message.downloadIndex))))
+                int requestId = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))
                                     ->a0d0.Get();
-                int status = (*static_cast<PRCDownloadingContent **>(
-                                  downloads->At(static_cast<unsigned int>(message.downloadIndex))))
+                int status = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))
                                  ->a108.Get();
                 if (requestId != -1)
                 {
@@ -800,8 +798,8 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
             ECBase::ECDynArray<PRCOffer *> offers(*content->field_0xC0.GetValueAddress());
             if (offers.InlineSize() > static_cast<unsigned int>(message.offerIndex))
             {
-                (*static_cast<PRCOffer **>(offers.At(message.offerIndex)))->a78.Set(true);
-                name = *(*static_cast<PRCOffer **>(offers.At(message.offerIndex)))->a0D0.GetValueAddress();
+                (*offers.At(message.offerIndex))->a78.Set(true);
+                name = *(*offers.At(message.offerIndex))->a0D0.GetValueAddress();
             }
             content->field_0xC0.NotifyObservers();
         }
@@ -813,9 +811,9 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
                 int count = items->GetCount();
                 for (int i = 0; i < count; ++i)
                 {
-                    if (static_cast<AddInItem *>(items->At(i))->w38 == name)
+                    if (items->At(i)->w38 == name)
                     {
-                        static_cast<AddInItem *>(items->At(i))->hasBeenSeen = 1;
+                        items->At(i)->hasBeenSeen = 1;
                         break;
                     }
                 }
@@ -841,12 +839,12 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
             if (entries.InlineSize() > static_cast<unsigned int>(request->addInIndex))
             {
-                if (!(*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))->a78.Get())
+                if (!(*entries.At(request->addInIndex))->a78.Get())
                 {
                     content->MarkStatusDirty();
                 }
-                (*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))->a78.Set(true);
-                name = *(*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))
+                (*entries.At(request->addInIndex))->a78.Set(true);
+                name = *(*entries.At(request->addInIndex))
                             ->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }

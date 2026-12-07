@@ -290,7 +290,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static inline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -298,7 +298,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)

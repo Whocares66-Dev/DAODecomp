@@ -185,15 +185,14 @@ bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const E
 
 // From src/Resources/0x0075C030_Gff4_StructReader_ReadLocalisedString.cpp
 // FUNCTION: 0x0075C030
-LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const LocString &defaultValue)
+LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
 {
-    unsigned int local[2];
+    ImageView local;
     if (descriptor != 0)
     {
-        unsigned int *pp = (unsigned int *)GetQword_0x0(local);
-        unsigned int *obj = (unsigned int *)*pp;
-        char *base = (char *)obj + ((ImageHeader *)obj)->dataBase;
-        int offset = ((const Field *)descriptor)->offset + (int)dataPtr - (int)base;
+        FileHeader *obj = GetQword_0x0(&local)->data;
+        char *base = (char *)obj + obj->dataOffset;
+        int offset = descriptor->offset + (int)dataPtr - (int)base;
         return LocalisedString::ReadGFF4(base, offset);
     }
     return defaultValue;
@@ -203,10 +202,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const 
 // FUNCTION: 0x0075C160
 LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadLocalisedString(f, defaultValue);
 }
@@ -230,7 +226,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     else
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
-        list.listAddress = (unsigned int)((char *)root.image + root.image->dataBase + off);
+        list.listAddress = (unsigned int)((char *)root.image + root.image->dataOffset + off);
         list.imageAddress = (unsigned int)root.image;
         list.imageSize = root.imageSize;
         list.elementType = word;
@@ -260,7 +256,7 @@ static inline const wchar_t *ReadStructString(Gff4::StructReader &reader, unsign
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(fieldId);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, defaultValue));
+    return reader.ReadStringPtr(field, defaultValue);
 }
 
 static inline unsigned int ReadStructDword(Gff4::StructReader &reader, unsigned int fieldId,
@@ -386,7 +382,7 @@ const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
     {
         flagId = (int)L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32ca);
-        return (const wchar_t *)local.ReadStringPtr(field, &flagId);
+        return local.ReadStringPtr(field, &flagId);
     }
     return (const wchar_t *)L"";
 }
@@ -407,7 +403,7 @@ int Plots::GetFlagReward(unsigned int plotIndex, int flagId)
 }
 
 // FUNCTION: 0x0075C6C0
-void *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
+const wchar_t *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader local;
     Gff4::TemplateView view;
@@ -447,7 +443,7 @@ bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
 }
 
 // FUNCTION: 0x0075C830
-void *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
+const wchar_t *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
 {
     Gff4::StructReader local;
     Gff4::TemplateView view;

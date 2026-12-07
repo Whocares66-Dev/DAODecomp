@@ -25,11 +25,6 @@ inline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x00A28440
 unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count)
 {

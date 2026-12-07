@@ -100,11 +100,11 @@ void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
 
 // From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230
-Handle Graphics::MaterialObjectManager::Find(void *name)
+Handle Graphics::MaterialObjectManager::Find(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    return materials.GetOrDefault(*(const ECBase::ECString *)name);
+    return materials.GetOrDefault(*name);
 }
 
 // From src/Rendering/0x004F72D0_Graphics_MaterialObjectManager_Load.cpp
@@ -197,12 +197,12 @@ void Graphics::MaterialObjectManager::Register(void *object)
 
 // From src/Rendering/0x004F78E0_Graphics_MaterialObjectManager_GetObject.cpp
 // FUNCTION: 0x004F78E0
-Handle Graphics::MaterialObjectManager::GetObject(void *name)
+Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString *name)
 {
     Handle result = Find(name);
     if (result.target == 0)
     {
-        result = Load((const ECBase::ECString *)name);
+        result = Load(name);
         if (result.target != 0)
         {
             Register(&result);
@@ -210,7 +210,7 @@ Handle Graphics::MaterialObjectManager::GetObject(void *name)
         if (result.target == 0)
         {
             ECBase::ECString *other = GetDefaultMaterialName();
-            if (!((ECBase::ECString *)name)->EqualsNoCase(*other))
+            if (!name->EqualsNoCase(*other))
             {
                 result = GetObject(other);
             }
@@ -228,7 +228,7 @@ done:
 // From
 // src/Rendering/0x004F79E0_Graphics_MaterialObjectManager_CreateInstance.cpp
 // FUNCTION: 0x004F79E0
-void *Graphics::MaterialObjectManager::CreateInstance(void *name)
+Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(const ECBase::ECString *name)
 {
     Handle local = GetObject(name);
     if (local.target == 0)

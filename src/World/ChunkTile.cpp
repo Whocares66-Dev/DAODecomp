@@ -26,6 +26,7 @@
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -78,7 +79,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECMemory/Pools.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include "Map.h"
 #include "WStringMap.h"
 #include "WorldDatabase.h"
@@ -95,20 +95,20 @@ unsigned int __cdecl GetCurrentPoolId();
 
 namespace EC
 {
-inline void ReleaseModel(DetailModel *p)
+__forceinline void ReleaseModel(Graphics::IBaseObject *p)
 {
     if (p != 0)
     {
-        p->vslot0(1);
+        delete p;
     }
 }
 
-inline float Sq(float x)
+__forceinline float Sq(float x)
 {
     return x * x;
 }
 
-inline float LenSq(V4 &d)
+__forceinline float LenSq(V4 &d)
 {
     return (d.y * d.y + d.x * d.x) + d.z * d.z;
 }
@@ -185,7 +185,7 @@ int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
-static inline unsigned int CrcOf(const ECBase::ECString &s)
+static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), (int)s.size());
 }
@@ -552,7 +552,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
 {
     ChunkManager *lay = static_cast<ChunkManager *>(layout);
     int level = 0;
-    DetailModel **slot = detail;
+    Graphics::IBaseObject **slot = detail;
     for (; level < 2; ++level)
     {
         if (level != currentDetail && *slot != 0)
@@ -561,7 +561,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
             scene->RemoveObject(*slot, 0);
             if (*slot != 0)
             {
-                (*slot)->vslot0(1);
+                delete *slot;
             }
             *slot = 0;
             ownerChunk->ReleaseDetailRef(level);
@@ -576,7 +576,7 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
 template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_type std::vector<
     Graphics::IRenderableNode *>::size() const;
 
-static inline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
+static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
                                                         unsigned i)
 {
     if (i < nodes->InlineSize())
@@ -613,10 +613,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (!mso->SetMaterialOpacity(5, opacity))
                     {
@@ -659,10 +659,10 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
             do
             {
                 Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
-                Graphics::MaterialObjectInstance *mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
-                    mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
+                    mi = node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
                     if (mso->mode == 5)
                     {
@@ -682,7 +682,7 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
 }
 
 // FUNCTION: 0x005CC9E0
-void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
+void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag)
 {
     if (detail[currentDetail] != 0 && detail[currentDetail] != model)
     {
@@ -697,7 +697,7 @@ void ChunkTile::PlaceModel(DetailModel *model, void *layout, bool flag)
         Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
         if (!model->IsInScene(scene))
         {
-            scene->PlaceModelObject((Graphics::IBaseObject *)model, ownerChunk, (char *)this + currentDetail * 0x140);
+            scene->PlaceModelObject(model, ownerChunk, (char *)this + currentDetail * 0x140);
         }
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
@@ -784,13 +784,13 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             ReplaceModelResource(oldModel, &records[d]);
-            PlaceModel((DetailModel *)oldModel, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)oldModel, layout, 0);
             return;
         }
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
             &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
-        if (!((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
-            ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())
+        if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
+            (Multithreading::ThreadManager::Get())
                 ->QueueTask((Multithreading::Task *)task, 0);
         return;
     }
@@ -800,17 +800,17 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         if (block == 1)
         {
             void *m = ModelPlacement::CreateObject(&records[d]);
-            PlaceModel((DetailModel *)m, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)m, layout, 0);
             return;
         }
         task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
             &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
-    if (((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->IsShuttingDown())
+    if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
         return;
     }
-    ((Multithreading::ThreadManager *)Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
+    (Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
 }
 
 // FUNCTION: 0x005CCE80
@@ -939,7 +939,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
     {
         if (waitEvent.Wait(0))
         {
-            PlaceModel((DetailModel *)((Job *)task)->child, layout, 0);
+            PlaceModel((Graphics::IBaseObject *)((Job *)task)->child, layout, 0);
             delete task;
             task = 0;
         }
@@ -1020,66 +1020,76 @@ void ChunkTile::CollectModels(void *outVector)
 // FUNCTION: 0x005CD970
 void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager *parent)
 {
-    int scratch[7];
+    struct
+    {
+        int reserved[2];
+        int minusOne;
+        Gff4::TemplateView view;
+    } scratch;
     Math::Vector4f pos;
     Math::Vector4f defA;
     defA.x = 0.0f;
     defA.y = 0.0f;
     defA.z = 0.0f;
-    Math::Vector4f tmp;
-    reader->ReadFloatVector3(&pos, reader->GetTemplateView(&tmp)->FindFieldById(4), &defA.x);
-    *reinterpret_cast<__m128 *>(&positionX) = pos.v;
-    tmp.x = 0.0f;
-    tmp.y = 0.0f;
-    tmp.z = 0.0f;
-    tmp.w = 1.0f;
-    Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
-    rotationX = q->x;
-    rotationY = q->y;
-    rotationZ = q->z;
-    rotationW = q->w;
-    if (parent != 0)
     {
-        parent->GetRoomBoundsMin(&pos, roomId);
-        parent->GetRoomBoundsMax(&defA, roomId);
-        SetBounds(&pos, &defA);
-        tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-        Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch[3], &tmp, 2.0f));
-        *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
+        Gff4::TemplateView first;
+        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&first)->FindFieldById(4), &defA.x);
     }
-    unsigned char def = 1;
-    void *fld0 = reader->GetTemplateView(&scratch[3])->FindFieldById(0xbef);
-    unsigned char flag = reader->ReadByte(fld0, &def);
-    dynShadowEnabled = (signed char)flag > 0;
-    void *f = reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23);
-    if (f != 0)
     {
-        const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
-        defA.x = -unitZW->x;
-        defA.y = -unitZW->y;
-        defA.z = -unitZW->z;
-        defA.w = unitZW->w;
-        reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23), &defA.x);
-        dynShadowDirection = tmp;
+        Math::Vector4f tmp;
+        *reinterpret_cast<__m128 *>(&positionX) = pos.v;
+        tmp.x = 0.0f;
+        tmp.y = 0.0f;
+        tmp.z = 0.0f;
+        tmp.w = 1.0f;
+        Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
+        rotationX = q->x;
+        rotationY = q->y;
+        rotationZ = q->z;
+        rotationW = q->w;
+        if (parent != 0)
+        {
+            parent->GetRoomBoundsMin(&pos, roomId);
+            parent->GetRoomBoundsMax(&defA, roomId);
+            SetBounds(&pos, &defA);
+            tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
+            Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch.view, &tmp, 2.0f));
+            *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
+        }
+        unsigned char def = 1;
+        Gff4::Field *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
+        unsigned char flag = reader->ReadByte(fld0, &def);
+        dynShadowEnabled = (signed char)flag > 0;
+        void *f = reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23);
+        if (f != 0)
+        {
+            const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
+            defA.x = -unitZW->x;
+            defA.y = -unitZW->y;
+            defA.z = -unitZW->z;
+            defA.w = unitZW->w;
+            reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23), &defA.x);
+            dynShadowDirection = tmp;
+        }
+        else
+        {
+            reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee);
+            const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
+            defA.x = -unitZ->x;
+            defA.y = -unitZ->y;
+            defA.z = -unitZ->z;
+            reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee), &defA.x);
+            tmp.x = pos.x;
+            tmp.y = pos.y;
+            tmp.z = pos.z;
+            tmp.w = 0.0f;
+            dynShadowDirection = tmp;
+        }
+        ReadTreeInstances(reader);
+        lightVisList.resize(0);
+        scratch.minusOne = -1;
+        lightVisList.push_back(scratch.minusOne);
     }
-    else
-    {
-        reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee);
-        const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
-        defA.x = -unitZ->x;
-        defA.y = -unitZ->y;
-        defA.z = -unitZ->z;
-        reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch[3])->FindFieldById(0xbee), &defA.x);
-        tmp.x = pos.x;
-        tmp.y = pos.y;
-        tmp.z = pos.z;
-        tmp.w = 0.0f;
-        dynShadowDirection = tmp;
-    }
-    ReadTreeInstances(reader);
-    lightVisList.resize(0);
-    scratch[2] = -1;
-    lightVisList.push_back(scratch[2]);
 }
 
 // From src/World/0x005CE1B0_EC_ModelPlacementArray_ModelPlacementArray.cpp
@@ -1193,7 +1203,7 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
 
 // From src/World/0x005CE3D0_EC_CExteriorChunk_GetSceneObject.cpp
 // FUNCTION: 0x005CE3D0
-inline void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
+inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
     return sceneObjects[index];
 }
@@ -1206,7 +1216,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
         cutoffFade = g_cutoffFade;
         collisionTreeForest->stamp = -1;
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
     position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
@@ -1312,7 +1322,7 @@ EC::ChunkTile::ChunkTile(void *owner)
 
 extern const unsigned int DAT_00AF046C;
 
-static inline int ReadScatterOffset(unsigned int offset, char *data)
+static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
 {
     int value;
     memcpy(&value, data + offset, sizeof(value));
@@ -1320,7 +1330,7 @@ static inline int ReadScatterOffset(unsigned int offset, char *data)
 }
 
 // LoadTileLevel uses the same based-pointer read for the model list offset.
-static inline int ReadModelOffset(unsigned int offset, char *data)
+static __forceinline int ReadModelOffset(unsigned int offset, char *data)
 {
     void *base = reinterpret_cast<void *>(offset);
     int __based(base) *value = (int __based(base) *)(unsigned int)data;
@@ -1343,7 +1353,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;
@@ -1397,11 +1407,11 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
             }
 
             void *created = EC::ModelPlacement::CreateObject(&placement);
-            GraphicsStructures::Object *sceneObject = static_cast<GraphicsStructures::Object *>(created);
+            Graphics::IBaseObject *sceneObject = static_cast<Graphics::IBaseObject *>(created);
             if (created != 0)
             {
                 Graphics::ISceneInstance *scene = parent->scene;
-                scene->PlaceModelObject(static_cast<Graphics::IBaseObject *>(created), this, &placement);
+                scene->PlaceModelObject(sceneObject, this, &placement);
                 sceneObjects.push_back(sceneObject);
             }
         }
@@ -1477,7 +1487,7 @@ void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
     }
 }
 
-static inline int ReadListOffset(unsigned int offset, char *data)
+static __forceinline int ReadListOffset(unsigned int offset, char *data)
 {
     void *base = reinterpret_cast<void *>(offset);
     int __based(base) *value = (int __based(base) *)(unsigned int)data;
@@ -1499,26 +1509,26 @@ static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReade
     {
         unsigned int type = field->typeWord & 0xffff;
         unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataBase + offset;
+        list.listAddress = image + root.image->dataOffset + offset;
         list.imageAddress = image;
         list.imageSize = root.imageSize;
         list.elementType = type;
     }
 }
 
-static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, const_cast<float *>(&fallback));
 }
 
 // FUNCTION: 0x005CF030
-bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, ChunkManager *layout)
+bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkManager *layout)
 {
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
         return false;
-    ResRef *name = const_cast<CResRef &>(resource);
+    const ResRef *name = &resource;
     Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;
@@ -1584,7 +1594,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
 int EC::TileFade::s_activeCount;
 
 // Convert the name before VC8 evaluates the LoadTileLevel arguments.
-static inline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
+static __forceinline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
                                            EC::ChunkManager *&layout)
 {
     return chunk->LoadTileLevel(level, name, layout);
@@ -1710,7 +1720,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 
 // Folded with Stub::ReturnTrue_8 at 0x00821560.
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
+bool EC::CExteriorChunk::LoadRml(const ResRef &, void *)
 {
     return true;
 }

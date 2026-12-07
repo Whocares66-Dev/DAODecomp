@@ -305,17 +305,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-};
-
 namespace
 {
 inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
@@ -3746,7 +3735,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
         }
     } while (true);
 
-    SetSelectedChar(*(unsigned int *)list->At(index));
+    SetSelectedChar(*list->At(index));
     GUIScene *scene = Scene(ScriptConst::GUI_CHARACTER_RECORD);
     if (scene != 0 && scene->shown && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
     {
@@ -3755,7 +3744,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
         CScriptEvent *ev = new CScriptEvent();
         ev->type = ScriptConst::EVENT_TYPE_CHAR_RECORD_OPENED;
         ev->creator = moduleId;
-        ev->SetObject(0, *(unsigned int *)list->At(index));
+        ev->SetObject(0, *list->At(index));
         AIMaster *ai = g_clientExoApp->aiMaster;
         if (ai != 0)
         {
@@ -3768,7 +3757,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 
-static inline void PopBackInline(ECBase::ECDynArray<int> &arr)
+static __forceinline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
     if (arr.InlineSize() != 0)
     {
@@ -3992,11 +3981,11 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static inline bool IsValid(T *v, int i)
+    static bool IsValid(T *v, int i)
     {
         return i >= 0 && i < SmartData::IndexedPointerObjectTraits<T>::Count(v);
     }
-    static inline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -4004,11 +3993,11 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static inline bool IsValid(ECBase::ECDynArray<E> *v, int i)
+    static bool IsValid(ECBase::ECDynArray<E> *v, int i)
     {
         return i >= 0 && i < (int)v->size();
     }
-    static inline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)
@@ -4434,7 +4423,6 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
         return;
     float &timer = field158;
     double delta = dt;
-    _ReadWriteBarrier();
     timer = (float)(delta + timer);
     if (!(timer >= 0.06666667014360428f) && sceneId == 42)
         return;
@@ -4629,7 +4617,7 @@ BindingTextRegistry *GetBindingTextRegistry();
 void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 } // namespace Messages
-static inline Messages::ClassInfo *InlineInvokeCallbackGetType()
+static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()
 {
     if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
     {

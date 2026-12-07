@@ -27,8 +27,8 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
     if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
     {
         result.elementType = static_cast<unsigned short>(field->typeWord);
-        result.imageAddress = reinterpret_cast<int>(reader.image);
-        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
+        result.imageAddress = (int)reader.image;
+        result.listAddress = (int)reader.image + reader.image->dataOffset + offset;
         result.imageSize = reader.imageSize;
     }
     else
@@ -57,7 +57,7 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
     {
         unsigned size = resource.Size();
         Gff4::ImageView view;
-        view.data = resource.Data();
+        view.data = static_cast<Gff4::FileHeader *>(resource.Data());
         view.size = size;
         if (view.IsValid())
         {
@@ -100,7 +100,7 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
             do
             {
                 local_30 = list->GetStructElement(i);
-                void *field = local_30.GetTemplateView().GetFieldByIndex(1);
+                Gff4::Field *field = local_30.GetTemplateView().GetFieldByIndex(1);
                 int id = local_30.ReadDword(field, &local_38.u[0]);
                 if (id == eventId)
                 {

@@ -172,14 +172,6 @@ class NxControllerShapeHitAction
     virtual int onShapeHit(void *hit);
 };
 
-class NxControllerHitTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual int vf08(void *hit);
-};
-
 struct __declspec(align(16)) MyNxVec3
 {
     float x, y, z, w;

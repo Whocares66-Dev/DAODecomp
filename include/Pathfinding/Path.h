@@ -32,7 +32,7 @@ class Path : public PathBase
     void Free();
     // inline in the engine (MovementPath::Reset): the route and search state back
     // to their start
-    __forceinline void Reset()
+    inline void Reset()
     {
         tailLength = -1.0f;
         hasValidSearch = false;

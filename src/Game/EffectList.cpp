@@ -50,18 +50,6 @@ class EffectIndices : public std::vector<unsigned>
     }
 };
 
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
-    {
-        m.fn = f;
-        m.arg = a;
-        m.flag = b;
-        push_back(m);
-    }
-};
-
 class AbilityMatchers : public EffectMatcherVector
 {
   public:

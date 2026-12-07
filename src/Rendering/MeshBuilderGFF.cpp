@@ -31,11 +31,6 @@ extern const unsigned int DAT_00AF046C;
 
 namespace
 {
-struct TemplateViewBuf
-{
-    int a, b, c, d;
-};
-
 using namespace Gff4;
 
 inline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
@@ -47,7 +42,7 @@ inline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
 inline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
 {
     Field *f = r.GetTemplateView().FindFieldById(id);
-    return static_cast<const wchar_t *>(r.ReadStringPtr(f, const_cast<const wchar_t **>(&def)));
+    return r.ReadStringPtr(f, const_cast<const wchar_t **>(&def));
 }
 
 // Convert a copy of the homogeneous vector to a point.
@@ -71,69 +66,67 @@ inline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math::Vecto
 // FUNCTION: 0x0057E6A0
 Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 {
-    TemplateViewBuf buf;
+    Gff4::TemplateView buf;
     return GetStructField(GetTemplateView(&buf)->FindFieldById(id));
 }
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
-void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue)
 {
     if (field != 0)
     {
-        unsigned int buf[2];
-        unsigned int *p = GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*p);
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        int offset = static_cast<Field *>(field)->offset + static_cast<int>(dataPtr - data);
+        ImageView buf;
+        FileHeader *image = GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
+        int offset = field->offset + static_cast<int>(dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;
     }
-    float *o = static_cast<float *>(out);
     const float *d = defaultValue;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
-    o[3] = d[3];
+    out->x = d[0];
+    out->y = d[1];
+    out->z = d[2];
+    out->w = d[3];
     return out;
 }
 
 // From src/Resources/0x0057E750_Gff4_StructReader_GetListReaderById.cpp
 // FUNCTION: 0x0057E750
-inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
 {
-    TemplateViewBuf buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(out, f);
+    MakeListReader(static_cast<ListPointer *>(out), f);
     return out;
 }
 
 // Kept: the exe's shape is a plain definition, but src/AI/AreaGridMap.cpp and src/World/CRoom.cpp still define
 // inline COMDAT copies of the same signature, so a strong definition would be a duplicate symbol.
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
-    void *, unsigned int) = &Gff4::StructReader::GetListReaderById;
+extern __declspec(selectany) Gff4::StructReader::ListPointer *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
+    Gff4::StructReader::ListPointer *, unsigned int) = &Gff4::StructReader::GetListReaderById;
 
 // From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x0057E790
-void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
 {
-    TemplateViewBuf buf;
-    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
-    return out;
+    Gff4::TemplateView buf;
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    return result;
 }
 
 // Unannotated COMDAT body (owned by src/Resources/StructReaderDword.cpp at 0x004E4300)
 // so VC8 keeps ReadMeshChunk's exact frame size (1753 B) and 0 ref problems.
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
 {
     if (field)
     {
-        unsigned buf[2];
+        ImageView buf;
         StructReader *s = this;
-        unsigned *q = s->GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+        FileHeader *image = s->GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }
@@ -168,7 +161,7 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
     {
         unsigned elementType = static_cast<unsigned short>(field->typeWord);
         list.first =
-            reinterpret_cast<unsigned *>(reader.image->dataBase + reinterpret_cast<char *>(reader.image) + listOffset);
+            reinterpret_cast<unsigned *>(reader.image->dataOffset + reinterpret_cast<char *>(reader.image) + listOffset);
         list.imageAddress = reinterpret_cast<unsigned>(reader.image);
         list.imageSize = reader.imageSize;
         list.elementType = elementType;
@@ -225,7 +218,7 @@ static inline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff4::Fiel
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         unsigned int image = reinterpret_cast<unsigned int>(reader.image);
-        return Gff4::ListReader(image + reader.image->dataBase + offset, image, reader.imageSize, type);
+        return Gff4::ListReader(image + reader.image->dataOffset + offset, image, reader.imageSize, type);
     }
     return Gff4::ListReader(0, 0, 0, 0);
 }
@@ -244,7 +237,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
     {
         const wchar_t *defaultName = 0;
         field = structReader.GetTemplateView().FindFieldById(2);
-        const wchar_t *name = static_cast<const wchar_t *>(structReader.ReadStringPtr(field, &defaultName));
+        const wchar_t *name = structReader.ReadStringPtr(field, &defaultName);
         builder->mesh.Get()->name.Assign(name);
     }
     {
@@ -283,7 +276,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
         typedef Gff4::GenericRef (Gff4::ListReader::*ReadElement)(unsigned int);
         ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructReader);
         Gff4::StructReader chunkReader;
-        (chunkList.*readElement)(i).GetStructReader(reinterpret_cast<unsigned int *>(&chunkReader));
+        (chunkList.*readElement)(i).GetStructReader(&chunkReader);
         MeshChunk *chunk = new MeshChunk;
         builder->mesh.Get()->chunks.push_back(chunk);
         if (!builder->ReadMeshChunk(chunkReader, chunk))

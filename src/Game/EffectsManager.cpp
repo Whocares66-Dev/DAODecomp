@@ -78,32 +78,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-class EffectIndices : public std::vector<unsigned>
-{
-  public:
-    unsigned &operator[](unsigned i)
-    {
-        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
-        if (i < count)
-            _ReadWriteBarrier();
-        else
-            _ReadWriteBarrier();
-        return _Myfirst[i];
-    }
-};
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
-    {
-        m.fn = f;
-        m.arg = a;
-        m.flag = b;
-        push_back(m);
-    }
-};
-
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
@@ -128,46 +102,6 @@ typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1
 typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
 
 } // namespace
-
-struct VisualEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline VisualEffectMatchers() : matchers(0)
-    {
-        EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
-        matcher.arg = 0;
-        matcher.flag = false;
-        matchers.push_back(matcher);
-    }
-    ~VisualEffectMatchers()
-    {
-    }
-};
-
-struct DeathEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline DeathEffectMatchers() : matchers(0)
-    {
-        EffectMatcher desc;
-        desc.fn = (void *)EffectMatcher::DurationTypeIs;
-        desc.arg = 6;
-        desc.flag = 0;
-        matchers.push_back(desc);
-    }
-    ~DeathEffectMatchers() throw()
-    {
-    }
-};
-
-struct IdMatchers : public EffectMatcherVector
-{
-    __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
-    {
-        push_back(EffectMatcher(effectId));
-    }
-};
 
 #include "Gff4/RootedFile.h"
 #undef GetObject
@@ -456,7 +390,7 @@ int SEffectsHolder::SyncPartner(CGameEffect *effect)
 }
 
 // FUNCTION: 0x0079F540
-void CGameObject::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
+void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *param_2, int *param_3)
 {
     CDataArrays *a = &self->engineParams;
     if (a->GetInteger(4) != 0)
@@ -623,7 +557,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0 && obj->AsVisualEffect() != 0)
     {
-        CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->AsVisualEffect());
+        CCVisualEffect *vis = obj->AsVisualEffect();
         bool stop1 = vis->GetStopMode() == 1;
         int mode = effect->durationType;
         if (mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
@@ -682,9 +616,9 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
     {
         ScopedEffectVisualParams lp;
         int out;
-        ((CGameObject *)holder)->GetVisualParams(effect, &lp, &out);
+        holder->GetVisualParams(effect, &lp, &out);
         int h = effect->vfxHandle;
-        effect->vfxHandle = holder->CreateVisual((int)&lp, h, out, flag, 0);
+        effect->vfxHandle = holder->CreateVisual(&lp, h, out, flag, 0);
         SelectTopEffectVisual(holder, effect, true);
         return;
     }
@@ -870,7 +804,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
     Math::Vector4f orientation;
     if (effect != 0 && owner != 0)
     {
-        area = reinterpret_cast<CCArea *>(owner->AsArea());
+        area = owner->AsArea();
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -1225,7 +1159,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
 skip:
     if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && effect->started)
     {
-        ObjectTimer *p = (ObjectTimer *)holder->GetObjectTimer();
+        ObjectTimer *p = holder->GetObjectTimer();
         if (p != 0 && effect->started)
         {
             effect->AddElapsed(p->deltaMilliseconds);
@@ -1418,7 +1352,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                 unsigned count = effects.size();
                 for (unsigned index = 0; index < count; ++index)
                 {
-                    CGameEffect *other = *static_cast<CGameEffect **>(effects.At(index));
+                    CGameEffect *other = *effects.At(index);
                     if (count)
                         _ReadWriteBarrier();
                     else

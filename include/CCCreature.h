@@ -1,4 +1,5 @@
 #pragma once
+class ResRef;
 #include <stddef.h>
 #include "CCObject.h"
 #include "SyncAlign.h"
@@ -6,8 +7,6 @@
 #include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 // Kept from the previous form: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument
 // for this element type (an extra push 0), while the exe calls the one-argument resize. Declared before the
 // constructor below, which uses it.
@@ -192,17 +191,17 @@ class CCCreature : public CCObject, public ItemPossessor
     {
         return this;
     }
-    virtual void *GetItemContainer()
+    virtual ItemPossessor *GetItemContainer()
     {
         return static_cast<ItemPossessor *>(this);
     }
-    virtual void SaveToStruct(void *saveBlock);
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
-    virtual void OnPositionChanged(void *position, int flag);
+    virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
-    virtual int LoadFromStruct(void *saveStruct);
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);
     virtual void RemoveVisualEffects();
     virtual bool ShouldShowInteractiveEffect();
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
@@ -217,7 +216,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
-    virtual void SetLocation(CCArea *area, void *position, int flag);
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
@@ -268,7 +267,7 @@ class CCCreature : public CCObject, public ItemPossessor
         std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
                                                                // into it with std::vector<GraphicsStructures::Object
                                                                // *>::push_back 0x0049D170)
-    virtual void SetTag(void *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
+    virtual void SetTag(ECBase::ECString *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
                                                                // argument on to CCObject::SetTag 0x00696590)
     virtual CCCreature *vf1C4()
     {
@@ -280,8 +279,8 @@ class CCCreature : public CCObject, public ItemPossessor
     }
     virtual void ReleaseAnimationState();
     virtual int IsDead();
-    virtual int LoadTemplate(void *resref, bool flag,
-                             void *tag);   // new slot 117, matched, 0x006A27B0
+    virtual int LoadTemplate(const ResRef *resref, bool flag,
+                             ECBase::ECString *tag);   // new slot 117, matched, 0x006A27B0
     virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
@@ -300,8 +299,8 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual int CountItemsByTag(void *tag);                // slot 3, 0x006A2EA0
     virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
     virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
-    virtual void OnItemAdded(void *item);                  // slot 7, 0x006A2EE0
-    virtual void OnItemRemoved(void *item);                // slot 8, 0x006A2FA0
+    virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(CCItem *item);                // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, void *sourceObject); // 0x006A8A70
     void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240
@@ -318,7 +317,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                          // SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
     static void __cdecl ApplyHeadMorph(CAppearance *appearance,
                                        AnimBase *anim);         // 0x006BD700
-    static void ApplyHandItemStealth(void *item);               // 0x006BC360
+    static void ApplyHandItemStealth(CCItem *item);               // 0x006BC360
     void ApplySavedPortraitSettings();                          // 0x006ADA50
     bool ApplySpawnDead();                                      // 0x006BF710
     void ApplyWieldModelTrees(void *item, int kind);            // 0x006B78D0
@@ -350,7 +349,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
     float ClampReach60(float value);              // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
-    static void ClearHandItemStealth(void *item); // 0x006BC340
+    static void ClearHandItemStealth(CCItem *item); // 0x006BC340
     void ClearRootMotionFlags();                  // 0x006A3CD0
     bool ControllerOverlaps(void *position);      // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
@@ -383,7 +382,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                                // PhysicsObject::FindActorByName, slot 25, of the
                                                                // model's physics object +0x1BC)
     int FindDeathblowSyncPlacement(CCCreature *target);        // 0x006A3780
-    void ForEachHandSlotItem(void(__cdecl *callback)(void *)); // 0x006A0ED0
+    void ForEachHandSlotItem(void(__cdecl *callback)(CCItem *)); // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem *item, int propertyId,
                                    int power);      // 0x006AC9A0
     void ForScript_ScaleEquippedItems(int param_1); // 0x006A88F0
@@ -429,10 +428,10 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetKillerDeathAnimation();                                // 0x006BF8A0
     int GetLevel();                                               // 0x00630460
     LookAt *GetLookAt();                                          // 0x0069E9D0
-    void *GetMainHandAttackRecord();                              // 0x006A0160
+    AttackRecord *GetMainHandAttackRecord();                              // 0x006A0160
     int GetMinimapFlags();                                        // 0x006A4270
     bool GetMoveToLocationTarget(Math::Vector4f *targetOut);      // 0x006AD9A0 (writes the whole 16-byte vector)
-    void *GetOffHandAttackRecord();                               // 0x006A0170
+    AttackRecord *GetOffHandAttackRecord();                               // 0x006A0170
     CCParty *GetParty();                                          // 0x006A2CC0
     int GetRacialType();                                          // 0x006A7D90
     CCCreatureStats *GetStats();                                  // 0x0069FE20
@@ -482,8 +481,8 @@ class CCCreature : public CCObject, public ItemPossessor
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
                            bool replaceInventory); // 0x006BCC30
     void LoadEquipmentLayout();                    // 0x006A3EB0
-    int LoadTemplateAndFinish(void *resref, void *fields,
-                              void *tag); // 0x006A2900
+    int LoadTemplateAndFinish(const ResRef *resref, void *fields,
+                              ECBase::ECString *tag); // 0x006A2900
     bool MakeAbilityCastSoundKey(void *eventString,
                                  unsigned int *key); // 0x006A5B00
     void MakeAmmunition(int ammoBaseItem, CCItem *launcher,
@@ -525,7 +524,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool PlaceInPartyFormation(CCCreature *controlled, float *arg); // 0x006AA440
     void PlaceObstacle();                                           // 0x006A3BC0
     int PlayAttackAnimationRow(int row);                            // 0x006A41A0
-    bool PlayMissEvadeReaction(void *event, void *handRecord);      // 0x006AAE20
+    bool PlayMissEvadeReaction(void *event, AttackRecord *handRecord);      // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
                                    void **out);                 // 0x006AA940
     void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
@@ -555,7 +554,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void RefreshHandItemStealth();                            // 0x006BC420
     void RefreshInputEffectGroups();                          // 0x0069F200
     void RefreshPoolMemberState();                            // 0x006BBCB0
-    int RefreshTriggerMembership(void *oldPos, void *newPos); // 0x006B2F70
+    int RefreshTriggerMembership(const Math::Vector4f *oldPos, const Math::Vector4f *newPos); // 0x006B2F70
     void RefreshWeaponStyleTrees();                           // 0x006B8D40
     void RefreshWieldedWeapons(int slot);                     // 0x006A6640
     void ReleaseAreaSlot();                                   // 0x006A0D40
@@ -567,12 +566,12 @@ class CCCreature : public CCObject, public ItemPossessor
                        unsigned char flag);          // 0x006A8A40 (the tag goes on as
                                                      // CCCreatureStats::RemoveAbility 0x0071EF00's tag)
     void RemoveFloaty();                             // 0x0069E4C0
-    static void RemoveItemGhostEffect(void *item);   // 0x006BBF10
+    static void RemoveItemGhostEffect(CCItem *item);   // 0x006BBF10
     static void RemoveItemStealthEffect(void *item); // 0x006BC290
     void RemoveTemporaryAnimationTrees();            // 0x006B5D00
     unsigned char RenderPortrait();                  // 0x0069ED50
     void ReserveAreaSlot(Math::Vector4f *position,
-                         const Vector3 &orientation); // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes
+                         const Math::Vector4f &orientation); // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes
                                                       // the slot position and a local zero Vector3)
     void ResetPooledCreature();                       // 0x006AB900
     void ResetRootMotion();                           // 0x006A2150
@@ -613,7 +612,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetupMovementPath();                                   // 0x006A2A40
     void SignalAttackPending(void *param);                      // 0x006A4000
     int SkipToStateLoop(int from, int to);                      // 0x00696060
-    void SnapToGround(float *position);                         // 0x006A5DE0
+    void SnapToGround(Math::Vector4f *position);                        // 0x006A5DE0
     void SnapToGround(bool skipOverlapTest);                    // 0x006B1790
     void SnapshotAppearance();                                  // 0x0069F3A0
     void StartRootMotionLunge(__m128 *pos);                     // 0x006A3C50

@@ -14,6 +14,9 @@ namespace Gff4
 class RootedFile;
 } // namespace Gff4
 
+class CScriptEvent;
+class CVirtualMachineScript;
+
 typedef unsigned int ObjectId;
 
 class CAIEvent
@@ -38,5 +41,11 @@ class CAIEvent
     ObjectId callerId;   // +0xC
     ObjectId targetId;   // +0x10
     int kind;            // +0x14
-    void *data;          // +0x18
+    // +0x18: the payload, by kind: 1 and 0x1c a saved script situation, 10 and 24 a CScriptEvent,
+    // others (animation event, effect, data arrays, a play id) are plain data
+    union {
+        void *data;
+        CVirtualMachineScript *situation;
+        CScriptEvent *scriptEvent;
+    };
 };

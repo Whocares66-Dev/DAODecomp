@@ -67,7 +67,6 @@ class ObjectNodeCrust;
 #include "Umbra/ReferenceCount.h"
 #include "GraphicsStructures/LightmapRecord.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "MaterialObjectRef.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
@@ -100,21 +99,14 @@ typedef Animation::Animation AnimationController;
 
 namespace
 {
-inline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
+__forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
 {
     result.x = value.x * scalar;
     result.y = value.y * scalar;
     result.z = value.z * scalar;
 }
 
-struct SampleWork
-{
-    Math::Float4 b;
-    Math::Float4 a;
-    Math::Float4 tmp;
-};
-
-inline void CopyRotation(Math::Float4 &dest, const float *src)
+__forceinline void CopyRotation(Math::Float4 &dest, const float *src)
 {
     dest.x = src[0];
     dest.y = src[1];
@@ -122,7 +114,7 @@ inline void CopyRotation(Math::Float4 &dest, const float *src)
     dest.w = src[3];
 }
 
-inline void CopyRotation(float *dest, const float *src)
+__forceinline void CopyRotation(float *dest, const float *src)
 {
     dest[0] = src[0];
     dest[1] = src[1];
@@ -130,7 +122,7 @@ inline void CopyRotation(float *dest, const float *src)
     dest[3] = src[3];
 }
 
-inline void CopyRotation(float *dest, const Math::Float4 &src)
+__forceinline void CopyRotation(float *dest, const Math::Float4 &src)
 {
     dest[0] = src.x;
     dest[1] = src.y;
@@ -162,7 +154,7 @@ inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTre
 
 using namespace GraphicsStructures;
 
-template <> inline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
+template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
 {
 }
 
@@ -250,7 +242,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindRootNodeByName(c
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
 // constructor's returned this.
-static inline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
+static __forceinline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
 {
     return &name;
 }
@@ -264,7 +256,7 @@ class TriggerSubObject;
 } // namespace GraphicsStructures
 extern ECBase::ECString g_emptyString;
 
-static inline void Homog(const float *v, float *out)
+static __forceinline void Homog(const float *v, float *out)
 {
     float inv = (v[3] != 0.0f) ? 1.0f / v[3] : 1.0f;
     out[0] = inv * v[0];
@@ -289,12 +281,12 @@ namespace Math
 float __cdecl FastSqrt(float);
 
 } // namespace Math
-inline float LengthSquared(Math::Matrix4x4f::Row v)
+__forceinline float LengthSquared(Math::Matrix4x4f::Row v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-inline void SetPoint(Math::Vector4f &v, float a, float b, float c, float d)
+__forceinline void SetPoint(Math::Vector4f &v, float a, float b, float c, float d)
 {
     v.x = a;
     v.y = b;
@@ -302,7 +294,7 @@ inline void SetPoint(Math::Vector4f &v, float a, float b, float c, float d)
     v.w = d;
 }
 
-inline float Midpoint(float a, float b)
+__forceinline float Midpoint(float a, float b)
 {
     return a + (b / 2.0);
 }
@@ -324,7 +316,7 @@ enum InPlace
 };
 
 } // namespace
-inline void *operator new(size_t, void *storage, InPlace) throw()
+__forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
@@ -338,7 +330,7 @@ void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 } // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-inline void SetVec3(float *out, float x, float y, float z)
+__forceinline void SetVec3(float *out, float x, float y, float z)
 {
     out[0] = x;
     out[1] = y;
@@ -366,7 +358,7 @@ extern "C" void _ReadWriteBarrier();
 
 namespace GraphicsStructures
 {
-inline void GetExportFootprint(ExportValue &value, int *system, int *other)
+__forceinline void GetExportFootprint(ExportValue &value, int *system, int *other)
 {
     Graphics::MaterialArtVector4f *material = reinterpret_cast<Graphics::MaterialArtVector4f *>(&value);
     switch (value.valueType)
@@ -411,7 +403,7 @@ class ILight;
 
 } // namespace GraphicsStructures
 
-static inline GraphicsStructures::ObjectNode *&AtOrDefault(
+static __forceinline GraphicsStructures::ObjectNode *&AtOrDefault(
     ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -419,7 +411,7 @@ static inline GraphicsStructures::ObjectNode *&AtOrDefault(
     return ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::s_default;
 }
 
-static inline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Animation::ModelAnimationTree *> &a,
+static __forceinline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Animation::ModelAnimationTree *> &a,
                                                                  unsigned int n)
 {
     if (n < a.InlineSize())
@@ -427,7 +419,7 @@ static inline Animation::ModelAnimationTree *&AtOrDefault(ECBase::ECDynArray<Ani
     return ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
 }
 
-static inline Animation::ModelAnimationTree::Entry &AtOrDefault(
+static __forceinline Animation::ModelAnimationTree::Entry &AtOrDefault(
     ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &a, unsigned int n)
 {
     if (n < a.InlineSize())
@@ -436,7 +428,7 @@ static inline Animation::ModelAnimationTree::Entry &AtOrDefault(
 }
 
 // This instantiation also has callers that use the out-of-line vector::size().
-static inline Animation::ModelAnimationTree **AnimationTreeAt(
+static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
     ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees, unsigned int index)
 {
     if (trees.RawFirst() != 0 && index < trees.InlineSize())
@@ -444,13 +436,13 @@ static inline Animation::ModelAnimationTree **AnimationTreeAt(
     return &ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
 }
 
-static inline GraphicsStructures::ObjectNode **RangeBegin(
+static __forceinline GraphicsStructures::ObjectNode **RangeBegin(
     ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
 {
     return v.size() != 0 ? &*v.begin() : 0;
 }
 
-static inline GraphicsStructures::ObjectNode **RangeEnd(ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
+static __forceinline GraphicsStructures::ObjectNode **RangeEnd(ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
 {
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
@@ -465,7 +457,7 @@ template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_
 namespace
 {
 // the children's element range through the vector's own checked iterators
-static inline GraphicsStructures::ObjectNode **ChildrenBegin(
+static __forceinline GraphicsStructures::ObjectNode **ChildrenBegin(
     ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
 {
     if (children.size())
@@ -473,7 +465,7 @@ static inline GraphicsStructures::ObjectNode **ChildrenBegin(
     return 0;
 }
 
-static inline GraphicsStructures::ObjectNode **ChildrenEnd(
+static __forceinline GraphicsStructures::ObjectNode **ChildrenEnd(
     ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
 {
     if (children.size())
@@ -483,7 +475,7 @@ static inline GraphicsStructures::ObjectNode **ChildrenEnd(
 
 } // namespace
 #pragma inline_depth(0)
-static inline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
+static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
 {
     q.clear();
 }
@@ -494,7 +486,7 @@ namespace Graphics
 class ISceneInstance;
 
 } // namespace Graphics
-static inline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
+static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
                                                            unsigned int i)
 {
     if (i < nodes.InlineSize())
@@ -502,7 +494,7 @@ static inline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics:
     return &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
 
-inline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
+__forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
 {
     if (i < nodes.InlineSize())
         return nodes.CheckedAt(i);
@@ -512,7 +504,7 @@ inline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderab
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
     const; // out of line (0x00543F80)
 
-static inline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
+static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
 {
     unsigned old = dst->flags;
     unsigned value = src->flags;
@@ -546,7 +538,7 @@ struct ObjectUmbraProxy
 };
 
 } // namespace
-inline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
+__forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
     if (value.valueType > 3)
         return false;
@@ -567,14 +559,14 @@ inline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *t
     return false;
 }
 
-static inline ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &TreeEntries(
+static __forceinline ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &TreeEntries(
     Animation::ModelAnimationTree *t)
 {
     std::vector<Animation::ModelAnimationTree::Entry> &vec = t->entries;
     return static_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &>(vec);
 }
 
-static inline GraphicsStructures::GraphicsStructuresManager *Identity(
+static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
     GraphicsStructures::GraphicsStructuresManager *manager)
 {
     return manager;
@@ -1118,7 +1110,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
                 {
                     NodeAttachDependency *dep = new NodeAttachDependency(target);
                     dep->Initialize(targetObject, targetNode,
-                                    static_cast<const ECBase::ECString *>(targetNode->GetName()));
+                                    targetNode->GetName());
                     target->SetFollowObject(dep);
                 }
                 result = true;
@@ -1128,7 +1120,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
     return result;
 }
 
-static inline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
+static __forceinline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
 {
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(end.v, start);
@@ -1144,7 +1136,7 @@ static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delt
     return Vector3::Normalized(input);
 }
 
-inline void LoadVector3(Math::Vector4f &v, const void *p)
+__forceinline void LoadVector3(Math::Vector4f &v, const void *p)
 {
     if (!p)
         memset((void *)&v, 0, 12);
@@ -1380,7 +1372,7 @@ void GraphicsStructures::Object::SetClothSimulationEnabled(bool enabled)
 // From
 // src/Rendering/0x00543E30_GraphicsStructures_Object_CollectResourceFootprint.cpp
 // FUNCTION: 0x00543E30
-void GraphicsStructures::Object::CollectResourceFootprint(void *visitor)
+void GraphicsStructures::Object::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
     if (rootNode)
     {
@@ -1393,7 +1385,7 @@ void GraphicsStructures::Object::CollectResourceFootprint(void *visitor)
     }
 }
 
-static inline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
+static __forceinline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
 {
     while (node->parent)
         node = node->parent;
@@ -1815,7 +1807,7 @@ float AnimationController::BlendRotations(void *outValue, void *entries, unsigne
                 ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
                 if (keys != 0)
                 {
-                    float *s = (float *)keys->SampleRotation((void *)&buf, ((TrackEntry *)(p - 3))->time,
+                    float *s = keys->SampleRotation(&buf.x, ((TrackEntry *)(p - 3))->time,
                                                              (unsigned short *)(track + 1), (const void *)(p - 3));
                     sample.x = s[0];
                     sample.y = s[1];
@@ -1856,7 +1848,7 @@ void AnimationController::ApplyAdditiveRotation(void *output, void *entries, uns
                 ::Animation::ModelAnimationNode *node = (::Animation::ModelAnimationNode *)track[0];
                 if (node)
                 {
-                    n = (float *)node->SampleRotation(&buf, e[1], (unsigned short *)(track + 1), (const void *)(e - 8));
+                    n = node->SampleRotation(&buf.x, e[1], (unsigned short *)(track + 1), (const void *)(e - 8));
                     sample.x = n[0];
                     sample.y = n[1];
                     sample.z = n[2];
@@ -1899,8 +1891,8 @@ void AnimationController::BlendTreeRotation(void *output, void *entries, unsigne
                 if (track->keys != 0)
                 {
                     Math::Float4 buffer;
-                    const Math::Float4 *rotation = static_cast<const Math::Float4 *>(
-                        track->keys->SampleRotation(&buffer, node->time, &track->cache, node->sample));
+                    const Math::Float4 *rotation = (const Math::Float4 *)(
+                        track->keys->SampleRotation(&buffer.x, node->time, &track->cache, node->sample));
                     CopyRotation(node->rotation, *rotation);
                 }
                 else
@@ -2204,12 +2196,12 @@ void AnimationController::UpdateVector4Controller(void *p1, unsigned int p2, voi
 
 // From src/Rendering/0x005452C0_GraphicsStructures_Object_ApplyTintColor.cpp
 // FUNCTION: 0x005452C0
-void GraphicsStructures::Object::ApplyTintColor(const void *tint)
+void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
 {
     unsigned count = renderableNodes.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        NodeAt(renderableNodes, i)->SetTintColor(const_cast<void *>(tint));
+        NodeAt(renderableNodes, i)->SetTintColor(tint);
     }
     tintColor.Math::VectorUA4f::VectorUA4f(tint);
 }
@@ -2385,7 +2377,7 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
                 CreateBoxPrimitive(&bounds.corner, &bounds.size, false, -1, false, false, 10.0f)));
             GraphicsStructures::ObjectNode *node = rootNode;
             boundsBox = box;
-            boundsBox->AttachToObjectNode(this, node, static_cast<const ECBase::ECString *>(node->GetName()), 0, 0);
+            boundsBox->AttachToObjectNode(this, node, node->GetName(), 0, 0);
             if (renderableNodes.size() == 0)
             {
                 boundsBox->SetFlagBits(0x1000);
@@ -2448,7 +2440,7 @@ void GraphicsStructures::Object::SetLightmapOnMeshNodes(void *textures, const Ma
             continue;
         ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
         unsigned char has =
-            static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())->HasTextureParameters();
+            mesh->GetMaterialInstance()->HasTextureParameters();
         if (has && emptyName)
         {
             mesh->OverrideTextures(textures);
@@ -2522,7 +2514,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     int count = (int)renderableNodes.size();
     for (int i = 0; i < count; ++i)
     {
-        if (static_cast<ECBase::ECString *>(NodeAt(renderableNodes, i)->GetName())
+        if (NodeAt(renderableNodes, i)->GetName()
                 ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
         {
             return NodeAt(renderableNodes, i);
@@ -2660,7 +2652,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
         do
         {
             Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
-            node->SetUserParameters(parameters);
+            node->SetUserParameters(static_cast<UserParamMap *>(parameters));
             ++i;
         } while (i < count);
     }
@@ -2682,7 +2674,7 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
             do
             {
                 Graphics::MaterialObjectInstance *mi =
-                    static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
+                    NodeAt(renderableNodes, i)->GetMaterialInstance();
                 if (mi != 0)
                 {
                     bool has = mi->GetMaterialObjectHandle()->Get()->HasTextureParameter(
@@ -2714,7 +2706,7 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(void *material)
         for (unsigned i = 0; i < count; ++i)
         {
             Graphics::MaterialObjectInstance *inst =
-                static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
+                NodeAt(renderableNodes, i)->GetMaterialInstance();
             if (inst != 0)
             {
                 bool has = inst->GetMaterialObjectHandle()->Get()->HasTextureParameter(
@@ -2800,7 +2792,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
                     Graphics::MaterialObjectInstance *material = mesh->materialInstance;
                     if (material != 0)
                     {
-                        material->SetParameter(&name, &tintValue, 1);
+                        material->SetParameter(name, tintValue, true);
                     }
                 }
             }
@@ -2814,7 +2806,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 
 // From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920
-void GraphicsStructures::Object::SetTintColor(void *src)
+void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
     __declspec(align(16)) Vector3 local30;
     Math::Vector4f local20;
@@ -2822,7 +2814,7 @@ void GraphicsStructures::Object::SetTintColor(void *src)
     // 0x004D4E90 is named on VectorUA4f by the address library (one folded body);
     // the frame is 16-aligned and builds no VectorUA4f, so the local is a
     // Vector4f
-    void *tint = reinterpret_cast<Math::VectorUA4f *>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
+    Math::VectorUA4f *tint = reinterpret_cast<Math::VectorUA4f *>(&local20)->SetFromVector3W(&local30.x, tintColor.w);
     ApplyTintColor(tint);
 }
 
@@ -2841,7 +2833,7 @@ Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstan
 {
     if (node != 0)
     {
-        if (*static_cast<ECBase::ECString *>(node->GetName()) == nodeName)
+        if (*node->GetName() == nodeName)
         {
             return node->materialInstance;
         }
@@ -2957,7 +2949,7 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString &nodeNa
 // FUNCTION: 0x00546D10
 void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
 {
-    ECBase::ECString *name = reinterpret_cast<ECBase::ECString *>(node->GetName());
+    ECBase::ECString *name = node->GetName();
     if (headBaseNodeIndex == -1)
     {
         bool eq = name->operator==(*(const ECBase::ECString *)GetHeadBaseNodeName());
@@ -3327,7 +3319,7 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it: the second default slot when empty
-static inline GraphicsStructures::Object *&FirstAttachedObject(
+static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     if (objects.InlineSize() != 0)
@@ -3446,7 +3438,7 @@ bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int
             if (NodeAt(renderableNodes, i)->GetKind() == 1)
             {
                 ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(NodeAt(renderableNodes, i));
-                bool hasTex = static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())
+                bool hasTex = mesh->GetMaterialInstance()
                                   ->HasTextureParameters();
                 if (hasTex)
                 {
@@ -3496,8 +3488,7 @@ void *GraphicsStructures::Object::FindCrustHookNode(int hookId)
         CrustHookMap::NodeList *arr = *crustMap->FindSlot(hookId);
         if (arr != 0 && arr->RawFirst() != 0 && (unsigned)(arr->RawLast() - arr->RawFirst()) > 0)
         {
-            void **elem = (void **)arr->At(0);
-            return *elem;
+            return *arr->At(0);
         }
     }
     return 0;
@@ -3516,7 +3507,7 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNo
         {
             for (unsigned i = 0; i < nodes->size(); ++i)
             {
-                if (*static_cast<ECBase::ECString *>((*nodes)[i]->GetName()) == name)
+                if (*(*nodes)[i]->GetName() == name)
                 {
                     return (*nodes)[i];
                 }
@@ -3831,7 +3822,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<Lightma
             if (node->GetKind() == 1)
             {
                 ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
-                if (static_cast<Graphics::MaterialObjectInstance *>(mesh->GetMaterialInstance())
+                if (mesh->GetMaterialInstance()
                         ->HasTextureParameters())
                 {
                     ECBase::ECString *meshName = mesh->GetMeshName();
@@ -4266,7 +4257,7 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     else
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->emitType == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
+            if ((*i)->emitType == 1 && ((*i)->GetName())->EqualsNoCase(name) == 1)
                 (*i)->b410 = true;
     }
 }
@@ -4675,7 +4666,7 @@ unsigned int GraphicsStructures::Object::GetUsePointCount()
     return usePointNodes.InlineSize();
 }
 
-static inline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
+static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
                                          GraphicsStructures::ObjectNode *node, int level)
 {
     FacialAnimation::IFaceAnimatableNode *faceNode = node;
@@ -4714,7 +4705,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         result |= BindFacialBone(player, node, 0);
         for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
         {
-            if (!head && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+            if (!head && *(*it)->GetName() ==
                              *static_cast<const ECBase::ECString *>(GetHeadBaseNodeName()))
                 head = *it;
             else
@@ -4733,7 +4724,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
             result |= BindFacialBone(player, node, 1);
             for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
             {
-                if (!mouth && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+                if (!mouth && *(*it)->GetName() ==
                                   *static_cast<const ECBase::ECString *>(GetMouthBaseNodeName()))
                     mouth = *it;
                 else
@@ -4811,19 +4802,18 @@ void GraphicsStructures::Object::ClearAnimationArrays()
 // From
 // src/Rendering/0x0054CCA0_GraphicsStructures_Object_FindMaterialInstancesByName.cpp
 // FUNCTION: 0x0054CCA0
-ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstancesByName(void *name)
+ECBase::ECDynArray<Graphics::MaterialObjectInstance *> GraphicsStructures::Object::FindMaterialInstancesByName(
+    void *name)
 {
-    ECBase::ECDynArray<unsigned int> result;
+    ECBase::ECDynArray<Graphics::MaterialObjectInstance *> result;
     int count = renderableNodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
         Graphics::IRenderableNode **node = NodePtrAt(renderableNodes, i);
-        unsigned int inst = (unsigned int)(*node)->GetMaterialInstance();
+        Graphics::MaterialObjectInstance *inst = (*node)->GetMaterialInstance();
         if (inst != 0)
         {
-            void *sp = ((MaterialObjectRef *)inst)->GetShaderPointer();
-            Graphics::Material *material =
-                static_cast<Multithreading::SynchSafePointer<Graphics::Material> *>(sp)->Get();
+            Graphics::Material *material = inst->GetShaderPointer()->Get();
             ECBase::ECString *s = material->GetName();
             if (s->EqualsNoCase(*static_cast<ECBase::ECString *>(name)) == true)
             {
@@ -4860,12 +4850,12 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 namespace GraphicsStructures
 {
-void SetColor(Graphics::IBaseObject *object, void *color);
+void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color);
 
 } // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
-static inline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
+static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
                                         Math::Vector4f &place, Quaternion &orientation)
 {
     Math::Matrix4x4f *matrix =
@@ -5217,11 +5207,7 @@ unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void *outNam
         ObjectNode **endp = RangeEnd(physicsNodes);
         if (cur == endp)
             break;
-        // the physics description's shape array (+4): PhysicsDescription has no
-        // header yet
-        ECBase::ECDynArray<Physics::ShapePrototype *> *shapes =
-            reinterpret_cast<ECBase::ECDynArray<Physics::ShapePrototype *> *>(
-                (char *)(*cur)->blueprint->physicsDescription + 4);
+        ECBase::ECDynArray<Physics::ShapePrototype *> *shapes = &(*cur)->blueprint->physicsDescription->shapes;
         for (unsigned int i = 0; i < shapes->size(); ++i)
         {
             Physics::ShapePrototype *shape = (*shapes)[i];
@@ -5287,7 +5273,7 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(void *effectInterface
 }
 
 #pragma inline_depth(0)
-static inline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
+static __forceinline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
 {
     return v.size();
 }
@@ -5382,14 +5368,14 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         {
             Graphics::IRenderableNode *sourceNode = sourceNodes[i];
             Graphics::MaterialObjectInstance *sourceMaterial =
-                static_cast<Graphics::MaterialObjectInstance *>(sourceNode->GetMaterialInstance());
-            ECBase::ECString *name = static_cast<ECBase::ECString *>(sourceNode->GetName());
+                sourceNode->GetMaterialInstance();
+            ECBase::ECString *name = sourceNode->GetName();
             for (unsigned int j = 0; j < destinationCount; ++j)
             {
                 Graphics::IRenderableNode *destinationNode = destinationNodes[j];
                 Graphics::MaterialObjectInstance *destinationMaterial =
-                    static_cast<Graphics::MaterialObjectInstance *>(destinationNode->GetMaterialInstance());
-                if (*name == *static_cast<ECBase::ECString *>(destinationNode->GetName()))
+                    destinationNode->GetMaterialInstance();
+                if (*name == *destinationNode->GetName())
                 {
                     destinationMaterial->CopyParametersFrom(sourceMaterial);
                     CopyRenderableNodeFlags(destinationNode, sourceNodes[i]);
@@ -5581,7 +5567,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     {
         node->blueprint->ApplyMorph(&morphRef, (char *)preset + 0x20, false);
         node->ApplyMorph(morphRef.Get(), 0, existing);
-        if (*static_cast<ECBase::ECString *>(node->GetName()) ==
+        if (*node->GetName() ==
             *static_cast<const ECBase::ECString *>(GetHeadBaseNodeName()))
         {
             head = node;

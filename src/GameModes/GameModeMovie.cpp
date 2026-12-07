@@ -164,7 +164,7 @@ void GameModeMovie::Update(float dt)
             ECBase::ECDynArray<ECBase::ECString> *queue = &movieQueue;
             if (queue->size() != 0)
             {
-                ECBase::ECString name(*static_cast<ECBase::ECString *>(queue->At(0)));
+                ECBase::ECString name(*queue->At(0));
                 queue->RemoveAt(0);
                 StartMovie(&name);
                 return;

@@ -6,11 +6,8 @@
 #undef std
 #pragma push_macro("wstring")
 #undef wstring
-#pragma push_macro("ResRef")
-#undef ResRef
+#include "CResRef.h"
 #include "ResRef.h"
-// CSAreaList callers may still use this spelling after ResRef.h was included.
-typedef ResRef AreaListResRef;
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 // Loading records embed the 0xa0-byte arrival point at +0x30.
@@ -30,6 +27,5 @@ class ArrivalPoint
     ArrivalPoint(const ArrivalPoint &src);
 };
 #pragma pack(pop)
-#pragma pop_macro("ResRef")
 #pragma pop_macro("wstring")
 #pragma pop_macro("std")

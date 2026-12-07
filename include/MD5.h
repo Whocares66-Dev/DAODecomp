@@ -30,6 +30,6 @@ class MD5
     void HashString(WString *s, unsigned char *out);
     unsigned int count[2];  // +0x0
     unsigned int state[4];  // +0x8
-    int buffer[32];         // +0x18
+    unsigned char buffer[0x80]; // +0x18
     unsigned int digest[4]; // +0x98
 };

@@ -449,7 +449,7 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
 
 // From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp
 // FUNCTION: 0x008118D0
-void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short time, unsigned short *cache,
+float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short time, unsigned short *cache,
                                                     const void *entry)
 {
     float local_38;
@@ -488,13 +488,13 @@ void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short ti
     }
     else
     {
-        ((float *)out)[0] = local_34[0];
-        ((float *)out)[1] = local_34[1];
-        ((float *)out)[2] = local_34[2];
-        ((float *)out)[3] = local_34[3];
+        out[0] = local_34[0];
+        out[1] = local_34[1];
+        out[2] = local_34[2];
+        out[3] = local_34[3];
         return out;
     }
-    Quaternion::Slerp(static_cast<Quaternion *>(out), reinterpret_cast<Quaternion *>(local_34),
+    Quaternion::Slerp((Quaternion *)out, reinterpret_cast<Quaternion *>(local_34),
                       reinterpret_cast<Quaternion *>(local_34 + 4), local_38);
     return out;
 }

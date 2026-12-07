@@ -35,12 +35,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-struct HandlerPointer
-{
-    void *address;
-    int adjustment;
-};
-
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())
@@ -88,16 +82,15 @@ void *RimUnloadedMessage::GetType() const
 }
 
 // FUNCTION: 0x004E4300
-inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field, unsigned *value)
 {
     if (field)
     {
-        unsigned buf[2];
+        ImageView buf;
         StructReader *s = this;
-        unsigned *q = s->GetQword_0x0(buf);
-        ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+        FileHeader *image = s->GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
+        return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }
@@ -113,26 +106,23 @@ unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned in
 // The by-value overload: the same code, folded with GetTemplateView(void *) by the linker (/OPT:ICF).
 Gff4::TemplateView Gff4::StructReader::GetTemplateView()
 {
-    struct Q
-    {
-        int lo, hi;
-    } q;
+    ImageView q;
     TemplateView view;
-    ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(&view, typeIndex);
+    GetQword_0x0(&q)->GetTemplateView(&view, typeIndex);
     return view;
 }
 
 // Folded with 0x00880550 (copies the first two dwords into out).
-unsigned int *Gff4::StructReader::GetQword_0x0(unsigned int *out)
+Gff4::ImageView *Gff4::StructReader::GetQword_0x0(ImageView *out)
 {
-    unsigned int *__restrict dst = out;
-    dst[0] = reinterpret_cast<unsigned int>(image);
-    dst[1] = imageSize;
+    ImageView *__restrict dst = out;
+    dst->data = image;
+    dst->size = imageSize;
     return dst;
 }
 
 // FUNCTION: 0x004E45D0
-TlkFile::TlkFile(ECBase::ECString name) : data(0), size(0)
+TlkFile::TlkFile(ECBase::ECString name) : image(0, 0)
 {
     fileName = name;
 }
@@ -146,13 +136,12 @@ TlkFile *TlkFile::Create(ECBase::ECString path)
     {
         result = new TlkFile(path);
         int length = res->length;
-        result->data = res->GetBuffer();
-        result->size = length;
+        result->image = Gff4::ImageView(res->GetBuffer(), length);
     }
     return result;
 }
 
-static inline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
+static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
                                                   unsigned int *fallback)
 {
     Gff4::TemplateView entryTemplate;
@@ -160,7 +149,7 @@ static inline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned i
     return entry.ReadDword(keyField, fallback);
 }
 
-static inline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
+static __forceinline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
 {
     Gff4::TemplateView stringTemplate;
     Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);
@@ -168,12 +157,12 @@ static inline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int 
 }
 
 // FUNCTION: 0x004E47F0
-void *TlkFile::FindString(unsigned int key)
+const wchar_t *TlkFile::FindString(unsigned int key)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
 
-    reinterpret_cast<Gff4::ImageView *>(this)->GetRootStructReader(&root);
+    image.GetRootStructReader(&root);
     Gff4::Field *listField;
     {
         Gff4::TemplateView rootTemplate;
@@ -186,7 +175,7 @@ void *TlkFile::FindString(unsigned int key)
         if (listOffset != -1)
         {
             unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
-            char *data = (char *)root.image + root.image->dataBase;
+            char *data = (char *)root.image + root.image->dataOffset;
             list.imageAddress = reinterpret_cast<unsigned int>(root.image);
             list.base = data + listOffset;
             list.imageSize = root.imageSize;
@@ -241,7 +230,7 @@ bool CTlkTable::GetString(unsigned int strref, ECBase::ECString *out, int unused
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
         const TlkEntry &e = static_cast<const ECBase::ECDynArray<TlkEntry> &>(entries)[i];
-        const wchar_t *pw = (const wchar_t *)e.file->FindString(strref);
+        const wchar_t *pw = e.file->FindString(strref);
         if (pw)
         {
             out->Assign(pw);
@@ -436,8 +425,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
         TlkFile *tlk = new TlkFile(stem);
         int size = res.Size();
         void *data = res.Data();
-        tlk->data = data;
-        tlk->size = size;
+        tlk->image = Gff4::ImageView(data, size);
         TlkEntry entry;
         entry.file = tlk;
         entry.res = res;

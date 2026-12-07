@@ -13,3 +13,20 @@ class VisualEffectParams
     float scale;            // +0x8
     Math::VectorUA4f *tint; // +0xC
 };
+
+// Parameters for one visual effect request: released on scope exit.
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};

@@ -14,7 +14,7 @@ extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 namespace
 {
 
-inline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
+__forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
 {
     return entry->grid;
 }
@@ -28,14 +28,14 @@ union __declspec(align(16)) StraightWalkScratch {
     int ring[8];
 };
 
-inline float Length(StraightWalkScratch::Direction direction)
+__forceinline float Length(StraightWalkScratch::Direction direction)
 {
     Math::Vector4f point;
     point.v = *reinterpret_cast<__m128 *>(&direction);
     return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
 }
 
-inline void CopyCoordinates(Math::Vector4f &out, const float *point)
+__forceinline void CopyCoordinates(Math::Vector4f &out, const float *point)
 {
     out.x = point[0];
     out.y = point[1];
@@ -45,46 +45,46 @@ inline void CopyCoordinates(Math::Vector4f &out, const float *point)
 struct __declspec(align(16)) AlignedWaypoint
 {
     Vector3 point;
-    inline explicit AlignedWaypoint(Vector3 &source)
+    __forceinline explicit AlignedWaypoint(Vector3 &source)
     {
         point.CopyXYZ(&source);
     }
-    inline const float *Coordinates() const
+    __forceinline const float *Coordinates() const
     {
         return &point.x;
     }
 };
 
-inline __m128 Lanes(const AlignedWaypoint &waypoint)
+__forceinline __m128 Lanes(const AlignedWaypoint &waypoint)
 {
     return *reinterpret_cast<const __m128 *>(waypoint.Coordinates());
 }
 
 // The three subtractions of IsGentleTurn 0x00A4C140 differ only in how each side is read; the order of the
 // operand loads in the original needs these three forms.
-inline __m128 Difference(const AlignedWaypoint &left, const AlignedWaypoint &right)
+__forceinline __m128 Difference(const AlignedWaypoint &left, const AlignedWaypoint &right)
 {
     return _mm_sub_ps(_mm_load_ps(left.Coordinates()), _mm_load_ps(right.Coordinates()));
 }
 
-inline __m128 DifferenceFromLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
+__forceinline __m128 DifferenceFromLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
 {
     return _mm_sub_ps(Lanes(left), _mm_load_ps(right.Coordinates()));
 }
 
-inline __m128 DifferenceOfLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
+__forceinline __m128 DifferenceOfLanes(const AlignedWaypoint &left, const AlignedWaypoint &right)
 {
     return _mm_sub_ps(Lanes(left), Lanes(right));
 }
 
-inline void AssignXYZ(Vector3 &out, const Vector3f &v)
+__forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
 {
     out.x = v.x;
     out.y = v.y;
     out.z = v.z;
 }
 
-inline int RangeCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
+__forceinline int RangeCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
 {
     int first = (int)points.RawFirst();
     if (first == 0)
@@ -94,7 +94,7 @@ inline int RangeCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
     return ((int)points.RawLast() - first) / 12;
 }
 
-inline int WaypointCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoints)
+__forceinline int WaypointCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoints)
 {
     int first = (int)waypoints.RawFirst();
     int count;
@@ -109,7 +109,7 @@ inline int WaypointCount(const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoi
     return count;
 }
 
-inline int RecountWaypoints(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
+__forceinline int RecountWaypoints(const ECBase::ECDynArray<Pathfinding::Waypoint> &points)
 {
     if (points.RawFirst() == 0)
         return 0;
@@ -417,7 +417,7 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            int n = (int)*static_cast<Pathfinding::Waypoint **>(&path->waypoints.RawFirstRef());
+            int n = (int)path->waypoints.RawFirstRef();
             if (n == 0)
                 n = 0;
             else
@@ -912,7 +912,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         return 5;
     }
     if (state->incompleteLegCount > 0)
-        env.field_0x8 = true;
+        env.ignoreCellPenalties = true;
     else if (path->wide)
         env.wide = true;
 
@@ -1181,7 +1181,7 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
         return ReplanLongRoute(goal, search);
 
     if (!NeedsSmoothing(search, holder))
-        return RunLeg(search, *static_cast<Path **>(holder));
+        return RunLeg(search, *holder);
     if (!static_cast<unsigned char>(CanCornerPass(search, holder)) && (const int &)smoothingAllowed != 0)
         return SmoothWindow(search, holder);
 

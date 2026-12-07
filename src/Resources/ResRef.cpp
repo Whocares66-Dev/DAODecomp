@@ -1,21 +1,13 @@
 #include "PCH/ResourcesPCH.h"
 #include "ResRef.h"
 #include "ECBase/ECString.h"
-
-namespace ECBase
-{
-}
-
-struct ResRefBlock32
-{
-    int w[8];
-};
+#include <string.h>
 
 // From src/Resources/0x00A29E50_ResRef_ResRef.cpp
 // FUNCTION: 0x00A29E50
 ResRef::ResRef()
 {
-    int *p = (int *)((char *)this + 0x21);
+    int *p = (int *)name;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -28,7 +20,7 @@ ResRef::ResRef()
 
 // From src/Resources/0x00A29E70_ResRef_Set.cpp
 // FUNCTION: 0x00A29E70
-void *ResRef::Set(const char *name, unsigned char length)
+ResRef *ResRef::Set(const char *name, unsigned char length)
 {
     if (name != 0)
     {
@@ -37,7 +29,7 @@ void *ResRef::Set(const char *name, unsigned char length)
             length = 0x20;
         }
         unsigned char count = (unsigned char)(0x20 - length);
-        memset((char *)this + (0x41 - count), 0, count);
+        memset(this->name + (0x20 - count), 0, count);
         memcpy(this->name, name, 0x20 - count);
         return this;
     }
@@ -50,12 +42,12 @@ void *ResRef::Set(const char *name, unsigned char length)
 
 // From src/Resources/0x00A29EE0_ResRef_ToString.cpp
 // FUNCTION: 0x00A29EE0
-void ResRef::ToString(void *outString)
+void ResRef::ToString(ECBase::ECString *outString) const
 {
     char buf[0x21];
-    *(ResRefBlock32 *)buf = *(ResRefBlock32 *)name;
+    memcpy(buf, name, 0x20);
     buf[0x20] = 0;
-    ((ECBase::ECString *)outString)->Assign(buf);
+    outString->Assign(buf);
 }
 
 // From src/Resources/0x00A29F30_ResRef_GetBuffer.cpp
@@ -67,9 +59,9 @@ char *ResRef::GetBuffer()
 
 // From src/Resources/0x00A29F40_ResRef_ToCString.cpp
 // FUNCTION: 0x00A29F40
-char *ResRef::ToCString()
+char *ResRef::ToCString() const
 {
-    *(ResRefBlock32 *)this = *(ResRefBlock32 *)name;
-    unk20 = 0;
-    return (char *)this;
+    memcpy(cstring, name, 0x20);
+    terminator = 0;
+    return cstring;
 }

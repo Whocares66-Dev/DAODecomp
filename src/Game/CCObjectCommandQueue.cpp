@@ -251,15 +251,15 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
 
 // From src/Game/0x0073CB20_CCObject_SetPreviousCommand.cpp
 // FUNCTION: 0x0073CB20
-void CCObject::SetPreviousCommand(void *command)
+void CCObject::SetPreviousCommand(Command *command)
 {
     if (previousCommand != 0)
     {
         g_clientExoApp->aiMaster->commandHandler->pool.Release(&previousCommand);
-        previousCommand = (Command *)command;
+        previousCommand = command;
         return;
     }
-    previousCommand = (Command *)command;
+    previousCommand = command;
 }
 
 // From src/Game/0x0073CB60_CCObject_RunCurrentCommand.cpp

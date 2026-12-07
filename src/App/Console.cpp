@@ -90,12 +90,6 @@ static inline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::
 
 namespace Core
 {
-class QueueItem
-{
-  public:
-    virtual void Execute();
-};
-
 } // namespace Core
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
@@ -437,7 +431,7 @@ void Console::Console::NavigateHistory(bool previous)
             return;
         }
     }
-    inputLine = *static_cast<ECBase::ECString *>(history.At(historyIndex));
+    inputLine = *history.At(historyIndex);
 }
 
 // From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
@@ -476,8 +470,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 0, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
         for (treeB.Begin(it); it.valid; treeB.Next(it))
@@ -487,8 +480,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 1, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
     }
@@ -499,11 +491,10 @@ void Console::Console::DrawStrings()
         {
             x = messagePositions[i]->x;
             y = messagePositions[i]->y;
-            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                           reinterpret_cast<unsigned int>(str->GetColor()));
+            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
+    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<Renderer::RenderContext *>(unk7C));
 }
 
 // FUNCTION: 0x00841FD0
@@ -709,22 +700,6 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
     return ConsoleLineCount(lines);
 }
 
-// A value parameter supplies the insertion slot; keep the result pointer across
-// vector calls.
-static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
-                                      float &seconds)
-{
-    Console::ConsoleString *saved = s;
-    Console::MessagePosition *p = new Console::MessagePosition(x, y);
-    *(unsigned int *)&seconds = (unsigned int)p;
-    Multithreading::ScopedLock lock(&console->mutex, false);
-    lock.Lock(-1);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
-    lock.Unlock();
-    return saved->GetId();
-}
-
 // From src/App/0x008434C0_Console_Console_AddMessage.cpp
 // FUNCTION: 0x008434C0
 int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
@@ -732,7 +707,13 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
     if (text.empty())
         return -1;
     ConsoleString *s = new ConsoleString(text.c_str(), seconds);
-    return StoreMessage(this, s, x, y, seconds);
+    MessagePosition *p = new MessagePosition(x, y);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    messages.push_back(s);
+    messagePositions.push_back(p);
+    lock.Unlock();
+    return s->GetId();
 }
 
 // Update calls both empty() instantiations out of line.
@@ -960,7 +941,7 @@ void Console::Console::AutoComplete()
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
             inputLine =
-                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
+                (inputLine + (*matchingFunctions.At(0))->vf0C()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -1075,7 +1056,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
             quiet = false;
             if (parts.size() > 1)
             {
-                ECBase::ECString arg(*static_cast<ECBase::ECString *>(parts.At(1)));
+                ECBase::ECString arg(*parts.At(1));
                 if (arg == L"-q")
                 {
                     quiet = true;

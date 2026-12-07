@@ -75,9 +75,9 @@ void MapLocation::RegisterObject(int ownerMapId)
 }
 
 // FUNCTION: 0x007F6B60
-void MapLocation::SaveToStruct(void *saveStruct)
+void MapLocation::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *block = saveStruct;
     if (block->block)
     {
         CGameObject::SaveToStruct(block);

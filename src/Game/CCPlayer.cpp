@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "ResRef.h"
 #include "CCPlayer.h"
 #include "AIMaster.h"
 #include "CCArea.h"
@@ -14,8 +15,6 @@
 #include "GameModeLoadingState.h"
 #include "SaveGame.h"
 #include "Command.h"
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;
 
@@ -56,11 +55,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-struct SaveprofileTemplateArg
-{
-    Template *builder;
-};
-
 struct SaveprofileFileArg
 {
     RootedFile *file;
@@ -68,7 +62,7 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 
@@ -246,7 +240,7 @@ CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFlo
 }
 
 // FUNCTION: 0x0069D790
-unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
+unsigned int CCPlayer::LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct, int flag)
 {
     CExoGFF *reader = 0;
     unsigned int root;
@@ -269,8 +263,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
                 }
                 {
                     delete reader;
-                    ResRef *name = (ResRef *)templateName;
-                    char *text = name->ToCString();
+                    char *text = templateName->ToCString();
                     ECBase::ECString tmp(text);
                     cr->wsA = tmp;
                     cr->RestoreState();
@@ -289,9 +282,8 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
 // FUNCTION: 0x0069D910
 CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int arg3)
 {
-    CResRef tmpl;
+    ResRef tmpl(L"default_player");
     CCCreature *hero = 0;
-    tmpl.FromWideCString((unsigned short *)L"default_player");
     if (record->block != 0)
     {
         void *const defaultValue = 0;

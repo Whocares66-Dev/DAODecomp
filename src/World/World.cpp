@@ -113,7 +113,7 @@ Physics::IPhysicsScene *World::CurrentScene()
             Graphics::ISceneInstance *scene = area->scene;
             if (scene != 0)
             {
-                result = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+                result = scene->GetPhysicsScene(0);
             }
         }
     }

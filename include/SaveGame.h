@@ -69,15 +69,15 @@ class SaveGame
     Gff4::BlockRef GetAreaStruct(const ECBase::ECString &areaName,
                                  bool create);         // 0x006439A0
     ECBase::ECString GetCampaignResource();            // 0x006453E0
-    void GetCampaignStruct(void *outHandle);           // 0x00642EF0
-    void GetGameStateStruct(void *outHandle);          // 0x00643040
-    void GetMetaRootStruct(void *outHandle);           // 0x00643120
-    void GetPartyListStruct(void *outHandle);          // 0x00642F60
-    void GetPlayerCharStruct(void *outHandle);         // 0x00642FD0
+    void GetCampaignStruct(Gff4::BlockRef *outHandle);           // 0x00642EF0
+    void GetGameStateStruct(Gff4::BlockRef *outHandle);          // 0x00643040
+    void GetMetaRootStruct(Gff4::BlockRef *outHandle);           // 0x00643120
+    void GetPartyListStruct(Gff4::BlockRef *outHandle);          // 0x00642F60
+    void GetPlayerCharStruct(Gff4::BlockRef *outHandle);         // 0x00642FD0
     Gff4::BlockRef GetPlayerCharCharStruct();          // 0x00643420
     Gff4::BlockRef GetRootStruct();                    // 0x00643180
-    void GetStorySoFarStruct(void *outHandle);         // 0x006431B0
-    Gff4::BlockRef *GetVersionStruct(void *outHandle); // 0x006430B0
+    void GetStorySoFarStruct(Gff4::BlockRef *outHandle);         // 0x006431B0
+    Gff4::BlockRef *GetVersionStruct(Gff4::BlockRef *outHandle); // 0x006430B0
     static void __cdecl AddAppearanceCommonFields(Gff4::Template *tmpl,
                                                   void *writer);              // 0x00749FA0
     static unsigned int __cdecl MakeAppearanceCreatureTemplate(void *writer); // 0x00749FF0

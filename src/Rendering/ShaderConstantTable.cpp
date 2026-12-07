@@ -18,7 +18,7 @@ unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned i
 }
 
 // FUNCTION: 0x0087A0A0
-D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(const std::string &name)
+D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(const ECBase::PoolCharString &name)
 {
     for (unsigned int i = 0; i < parameters.size(); ++i)
     {

@@ -9,7 +9,9 @@
 namespace Gff4
 {
 class BlockRef;
-}
+class Template;
+class RootedFile;
+} // namespace Gff4
 
 class Money : public SmartData::SmartObject, public DirtyFlaggable
 {
@@ -26,7 +28,7 @@ class Money : public SmartData::SmartObject, public DirtyFlaggable
     // 0x007CA1F0 (not declared: secondary table)
     void Add(int amount);                                       // 0x007C9FE0
     Money(int arg1);                                            // 0x007CA240
-    static void SaveSchema(void *saveTemplate, void *registry); // 0x007CA4B0
+    static void SaveSchema(Gff4::Template *saveTemplate, Gff4::RootedFile *registry); // 0x007CA4B0
     void Subtract(int amount);                                  // 0x007CA020
     void UpdateDenominations();                                 // 0x007C9F50
 

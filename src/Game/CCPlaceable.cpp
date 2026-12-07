@@ -2,13 +2,13 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include <set>
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
 class ItemRepository;
-struct EventListenerEntry;
 struct AnimationRequest;
 struct Command;
 
@@ -193,8 +193,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
@@ -240,51 +238,18 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
 
 namespace
 {
-struct TagRec
-{
-    int pad0[5];
-    int length;
-};
-
 struct TemplateText
 {
     ECBase::ECString value;
-    inline TemplateText(const char *text) : value(text)
+    __forceinline TemplateText(const char *text) : value(text)
     {
     }
     ~TemplateText()
     {
     }
-    inline operator const ECBase::ECString &() const
+    __forceinline operator const ECBase::ECString &() const
     {
         return value;
-    }
-};
-
-struct InventoryFlagRestore
-{
-    unsigned int saved;
-    InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    ~InventoryFlagRestore()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int saved;
-    inline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    inline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
     }
 };
 
@@ -296,15 +261,15 @@ static __forceinline bool IsSetAndNotNone(ECBase::ECString &s)
 struct PositionReference
 {
     const Math::Vector4f &value;
-    explicit inline PositionReference(const Math::Vector4f &position) : value(position)
+    explicit __forceinline PositionReference(const Math::Vector4f &position) : value(position)
     {
     }
-    inline PositionReference(const PositionReference &other) : value(other.value)
+    __forceinline PositionReference(const PositionReference &other) : value(other.value)
     {
     }
 };
 
-inline float Length3(__m128 delta)
+__forceinline float Length3(__m128 delta)
 {
     const float squared = (delta.m128_f32[1] * delta.m128_f32[1] + delta.m128_f32[0] * delta.m128_f32[0]) +
                           delta.m128_f32[2] * delta.m128_f32[2];
@@ -328,28 +293,28 @@ __forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference cr
     return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < Math::EPSILON);
 }
 
-inline void ApplyMask(Physics::PhysicsObject *obj, int mask)
+__forceinline void ApplyMask(Physics::PhysicsObject *obj, int mask)
 {
     obj->SetGroupsMask(mask);
 }
 
-inline void Decrement(int &n)
+__forceinline void Decrement(int &n)
 {
     n += -1;
 }
 
-inline int Last(int n)
+__forceinline int Last(int n)
 {
     Decrement(n);
     return n;
 }
 
-inline int LastAgain(int n)
+__forceinline int LastAgain(int n)
 {
     return Last(n);
 }
 
-inline int LastThird(int n)
+__forceinline int LastThird(int n)
 {
     return LastAgain(n);
 }
@@ -364,24 +329,24 @@ struct __declspec(align(16)) CellLocation
     }
 };
 
-inline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
+__forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
 {
     return table->GetStringByRowId(row, 0xfd8403d5, name);
 }
 
-inline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
+__forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
 {
     if (i >= arr.count)
         return *(unsigned int *)&s_defaultWalkPatchSlot;
     return ((unsigned int *)arr.data)[i];
 }
 
-inline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
+__forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
 {
     return anim->modelLods->currentModel;
 }
 
-inline void AssignLocString(LocString &dst, const LocString &rhs)
+__forceinline void AssignLocString(LocString &dst, const LocString &rhs)
 {
     dst.resolved = rhs.resolved;
     dst.stringId = rhs.stringId;
@@ -391,56 +356,56 @@ inline void AssignLocString(LocString &dst, const LocString &rhs)
     dst.isLiteral = rhs.isLiteral;
 }
 
-inline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
+__forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
 {
     return table->GetIntByRowId(row, column, &out);
 }
 
-inline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
+__forceinline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
 {
     return table->GetFloatByRowId(row, column, &out);
 }
 
-inline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
+__forceinline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
 {
     return table->GetStringByRowId(row, column, &out);
 }
 
-inline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
+__forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
                                                            const ECBase::ECString &name)
 {
     return cache->Acquire(&name);
 }
 
-inline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
+__forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-inline void ClearNamedTokenObject(const ECBase::ECString &name)
+__forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
-inline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
+__forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
 {
     return p->LoadModel((void *)&name, (void *)param_2);
 }
 
-inline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
+__forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
 {
     return p->appearance;
 }
 
-inline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
+__forceinline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
 {
     return p->lootableObjectId;
 }
 
 template <class T>
-inline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+__forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     union {
         T field;
@@ -450,78 +415,70 @@ inline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, 
     return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
 }
 
-template <class T> inline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     return gff->ReadFieldINT(h, (char *)label, ok, value);
 }
 
 template <class T>
-inline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
+__forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
     return gff->ReadFieldDWORD(h, (char *)label, ok, value);
 }
 
 template <class T>
-inline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
+__forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
     return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
 }
 
-inline bool IteratorValid(ItemIteratorHandle &it)
+__forceinline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
+    return it.handle && (unsigned char)it.handle->IsValid();
 }
 
-inline CCItem *IteratorCurrent(ItemIteratorHandle &it)
+__forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
-        return ((ItemIteratorImpl *)it.handle)->Current();
+        return it.handle->Current();
     return 0;
 }
 
-inline void IteratorNext(ItemIteratorHandle &it)
+__forceinline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
-        ((ItemIteratorImpl *)it.handle)->Next();
+        it.handle->Next();
 }
-
-__declspec(align(16)) struct Quat4
-{
-    union {
-        float v[4];
-        char raw[16];
-    };
-};
 
 } // namespace
 
-static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
+static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
     return a.y * b.y + b.x * a.x + offsetZ * b.z;
 }
 
-static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
+static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static inline Vector3f Sum(const Vector3f &a, const Vector3f &b)
+static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
 {
     return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
-static inline float Square(float v)
+static __forceinline float Square(float v)
 {
     return v * v;
 }
 
-static inline float LengthSquared(const Vector3f &v)
+static __forceinline float LengthSquared(const Vector3f &v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-static inline float Range(float &t, const double &hi, const double &lo)
+static __forceinline float Range(float &t, const double &hi, const double &lo)
 {
     if (hi < t)
         t = static_cast<float>(hi);
@@ -550,26 +507,6 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
@@ -582,7 +519,7 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) void list<unsigned int>::pop_front();
+template void list<unsigned int>::pop_front();
 
 } // namespace std
 
@@ -590,9 +527,9 @@ bool IsLogSuppressed();
 
 namespace std
 {
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+template void list<SubAction *>::push_front(SubAction *const &);
 
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+template void list<SubAction *>::push_back(SubAction *const &);
 
 } // namespace std
 
@@ -606,9 +543,9 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 extern ECBase::ECString g_emptyString;
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -618,7 +555,7 @@ static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
     return queue.defaultValue;
 }
 
-template <class T> inline void DeleteAndClear(T *&ptr)
+template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -628,7 +565,7 @@ template <class T> inline void DeleteAndClear(T *&ptr)
 }
 
 template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
                                                                                 const int &_Val)
 {
     size_type _Off = size() == 0 ? 0 : _Where - begin();
@@ -637,19 +574,19 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-inline int MaxInt(int a, int b)
+__forceinline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
 
-template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
 // constructor) does not throw: no unwinding state is kept around it.
 
 // The copy constructor copies only x, y and z of its Vector4f members (never w),
 // each in member order: done in place in the following member's initializer.
-static inline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src)
+static __forceinline void CopyXYZ(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     dst.x = src.x;
     dst.y = src.y;
@@ -664,9 +601,9 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(void *a, int b, int c)
+int CCPlaceable::InitFromTemplate(const ResRef *a, int b, int c)
 {
-    if (LoadTemplate((ResRef *)a, false, (void *)c) != 0)
+    if (LoadTemplate(a, false, (ECBase::ECString *)c) != 0)
     {
         FinishLoad((unsigned int)b);
         return 1;
@@ -675,7 +612,7 @@ int CCPlaceable::InitFromTemplate(void *a, int b, int c)
 }
 
 // FUNCTION: 0x0074BB70
-void CCPlaceable::OnPositionChanged(void *position, int flag)
+void CCPlaceable::OnPositionChanged(const Math::Vector4f *position, int flag)
 {
     CCObject::OnPositionChanged(position, flag);
     CCObject::UpdateRoom();
@@ -798,7 +735,7 @@ void CCPlaceable::SetRoomSeenState(int *state)
 }
 
 // FUNCTION: 0x0074BE00
-void CCPlaceable::OnItemAdded(void *item)
+void CCPlaceable::OnItemAdded(CCItem *item)
 {
     ItemPossessor::OnItemAdded(item);
     inventory.NotifyObservers();
@@ -833,7 +770,7 @@ void *InventoryClosedMessage::GetType() const
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0074BEA0
-inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
+inline Messages::ClassInfo *CCPlaceable::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -858,7 +795,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 }
 
 // FUNCTION: 0x0074BFB0
-int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
+int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
     if (gff->loaded == 0)
@@ -876,7 +813,7 @@ int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
     wsA = TemplateText(text);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
-    if (tag != 0 && ((TagRec *)tag)->length != 0)
+    if (tag != 0 && tag->size() != 0)
     {
         this->SetTag(tag);
     }
@@ -1077,11 +1014,10 @@ void CCPlaceable::UpdateInteractionMarker(bool force, bool highlightHeld)
 }
 
 // FUNCTION: 0x0074CB30
-void CCPlaceable::CacheBodyBagAppearanceType(void *creature_)
+void CCPlaceable::CacheBodyBagAppearanceType(CCCreature *creature)
 {
     if (bodyBagAppearanceType == 0)
     {
-        CCCreature *creature = (CCCreature *)creature_;
         if (creature == 0)
             creature = g_clientExoApp->GetCreatureById(lootableObjectId);
         if (creature != 0)
@@ -1092,12 +1028,12 @@ void CCPlaceable::CacheBodyBagAppearanceType(void *creature_)
 }
 
 // FUNCTION: 0x0074CB80
-void CCPlaceable::GetBodyBagModelName(void *out, void *creature)
+void CCPlaceable::GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature)
 {
     CacheBodyBagAppearanceType(creature);
     C2DASource *table = g_rules->gdaStore->FindTable(2);
     table->GetStringByRowId(bodyBagAppearanceType, 0xce39bfcd, out);
-    ECBase::ECString *s = (ECBase::ECString *)out;
+    ECBase::ECString *s = out;
     if (((int *)out)[5] == 0)
     {
         *s = ECBase::ECString("PLC_BonePile_01_0");
@@ -1105,7 +1041,7 @@ void CCPlaceable::GetBodyBagModelName(void *out, void *creature)
 }
 
 // FUNCTION: 0x0074CC30
-float CCPlaceable::GetBodyBagPersonalSpace(void *creature)
+float CCPlaceable::GetBodyBagPersonalSpace(CCCreature *creature)
 {
     CacheBodyBagAppearanceType(creature);
     C2DASource *table = g_rules->gdaStore->FindTable(2);
@@ -1297,7 +1233,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
     Physics::PhysicsObject *w = r->physicsObject;
     if (w == 0)
         return false;
-    ApplyMask(w, blocking ? *(volatile int *)&collisionMask : 1);
+    ApplyMask(w, blocking ? *(int *)&collisionMask : 1);
     return false;
 }
 
@@ -1377,22 +1313,23 @@ Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, int unused)
 
 // From src/Game/0x0074D600_CCPlaceable_SaveToStruct.cpp
 // FUNCTION: 0x0074D600
-void CCPlaceable::SaveToStruct(void *saveStruct)
+void CCPlaceable::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *blk = saveStruct;
+    void *scratch;
     CCObject::SaveToStruct(saveStruct);
-    saveStruct = (void *)GetMaxHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &saveStruct);
-    saveStruct = (void *)GetHealth();
-    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &saveStruct);
-    saveStruct = (void *)(unsigned int)state;
-    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&saveStruct);
-    *(unsigned char *)&saveStruct = interactive;
-    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &saveStruct);
-    *(unsigned char *)&saveStruct = isBodyBag != 0;
-    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &saveStruct);
-    saveStruct = (void *)lootableObjectId;
-    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &saveStruct);
+    scratch = (void *)GetMaxHealth();
+    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &scratch);
+    scratch = (void *)GetHealth();
+    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &scratch);
+    scratch = (void *)(unsigned int)state;
+    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&scratch);
+    *(unsigned char *)&scratch = interactive;
+    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &scratch);
+    *(unsigned char *)&scratch = isBodyBag != 0;
+    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &scratch);
+    scratch = (void *)lootableObjectId;
+    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &scratch);
     if (blk->HasField(Gff4::FieldId::SavegameObjectRank))
     {
         blk->SetInt32(Gff4::FieldId::SavegameObjectRank, &treasureRank);
@@ -1411,8 +1348,8 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     }
     if (blk->HasField(Gff4::FieldId::SavegameIsPlotGiver))
     {
-        *(unsigned char *)&saveStruct = isPlotGiver;
-        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &saveStruct);
+        *(unsigned char *)&scratch = isPlotGiver;
+        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &scratch);
     }
     inventory.Get()->SaveItemList(blk, Gff4::FieldId::SavegameItems);
     blk->SetInt32(Gff4::FieldId::SavegameTeamID, &teamId);
@@ -1422,8 +1359,8 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
     {
-        *(unsigned char *)&saveStruct = trapDetected;
-        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &saveStruct);
+        *(unsigned char *)&scratch = trapDetected;
+        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &scratch);
     }
     if (blk->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
     {
@@ -1460,9 +1397,9 @@ void CCPlaceable::UpdateAILevel()
     g_clientExoApp->aiMaster->ForScript_SetAILevel(this, level);
 }
 
-static inline IRoomLayout *GetLayout(CCArea &area, int id)
+static __forceinline IRoomLayout *GetLayout(CCArea &area, int id)
 {
-    return static_cast<IRoomLayout *>(area.GetRoomById(id));
+    return area.GetRoomById(id);
 }
 
 // FUNCTION: 0x0074D8C0
@@ -1482,7 +1419,7 @@ void CCPlaceable::AIUpdate(float dt)
                 if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON))
                 {
                     roomDarkness = darkness;
-                    Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();
+                    Graphics::IBaseObject *model = CCObject::GetCurrentModel();
                     if (model != 0)
                         model->SetTintAlpha(&roomDarkness);
                 }
@@ -1635,7 +1572,7 @@ bool CCPlaceable::Covers(float *point)
                 float &x2 = pts.At(2)->x;
                 x2 = (volatile float &)half + x2;
                 float &y = pts.At(2)->y;
-                y = (volatile float &)y + half;
+                y = (float &)y + half;
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
@@ -1665,7 +1602,7 @@ bool CCPlaceable::Covers(float *point)
 
 using Math::Vector4f;
 
-static inline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
+static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
 {
     __m128 left = _mm_load_ps(&pos.x);
     __m128 right = rotated->v;
@@ -1988,7 +1925,7 @@ typedef SmartData::Attribute<
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     NamedMembersAttr;
 
-static inline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
+static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), name.size());
     table->AddMember(h, attr);
@@ -2029,7 +1966,7 @@ void CCPlaceable::InitFields()
     reserved640 = 5;
     state = 0;
     baseType = ScriptConst::PLACEABLE_TYPE_INVALID;
-    reinterpret_cast<CResRef &>(artMode).SetFromWideCString(L"");
+    artMode.SetFromWideCString(L"");
     LocString().CopyTo(&locString590);
     LocString().CopyTo(&locPopupText);
     roomDarkness = 0.0f;
@@ -2083,12 +2020,12 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     unsigned int result = 0;
     if (gff)
     {
-        reinterpret_cast<CResRef &>(templateRef)
-            .CopyLowered(reinterpret_cast<const CResRef &>(
-                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, CResRef(""))));
+        templateRef
+            .CopyLowered(
+                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, ResRef("")));
         if (success)
-            result = LoadTemplate(&templateRef, false, (void *)param5);
-        if (CResRef(reinterpret_cast<const CResRef &>(gff->ref68)).IsNotEqual(&templateRef))
+            result = LoadTemplate(&templateRef, false, (ECBase::ECString *)param5);
+        if (CResRef(gff->ref68).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
             result |= 1;
@@ -2097,11 +2034,11 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         if (!blockRef->block)
             goto done;
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(2);
         unsigned int defaultValue = 0;
-        reinterpret_cast<CResRef &>(templateRef)
+        templateRef
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
-        result = LoadTemplate(&templateRef, true, (void *)param5);
+        result = LoadTemplate(&templateRef, true, (ECBase::ECString *)param5);
         result |= LoadFromStruct(blockRef);
     }
 done:
@@ -2135,7 +2072,7 @@ struct PatchUseResult
     int status;
 };
 
-static inline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
+static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
                                                    Math::Vector4f *out, float radius, Math::Vector4f *first,
                                                    Math::Vector4f *second)
 {
@@ -2256,7 +2193,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     return true;
 }
 
-static inline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
+static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
 {
     const void *slot;
     if (index < points.InlineSize())
@@ -2470,20 +2407,20 @@ void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool 
 }
 
 // FUNCTION: 0x0074FC60
-void CCPlaceable::OnItemRemoved(void *item)
+void CCPlaceable::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     inventory.NotifyObservers();
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        unsigned int itemId = static_cast<CCItem *>(item)->CGameObject_data.Get();
+        unsigned int itemId = item->CGameObject_data.Get();
         party->ForgetStoredItem(itemId);
     }
     HandleEmptiedContainer();
 }
 
-template <class T> static inline bool CallVectorEmpty(const std::vector<T> *v)
+template <class T> static __forceinline bool CallVectorEmpty(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) bool b = v->empty();
     __pragma(inline_depth()) return b;
@@ -2496,7 +2433,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     if (item)
     {
         ItemLocation *holder = item->location;
-        InventoryFlagRestore restore(0x400);
+        InventoryFlagsGuard restore(0x400);
         ItemMove result = MoveItemIn(item);
         if (!result.success && !CallVectorEmpty(reinterpret_cast<std::vector<void *> *>(&result.displaced)))
             result.MoveItemsTo(holder);
@@ -2506,12 +2443,12 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
 }
 
 // FUNCTION: 0x0074FE30
-int CCPlaceable::LoadFromStruct(void *input)
+int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
 {
     void *gffStruct;
     if (*(int *)input != 0)
     {
-        Gff4::BlockRef *g = (Gff4::BlockRef *)input;
+        Gff4::BlockRef *g = input;
         spawnHandled = 1;
         state = g->GetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (short *)&state);
         CCObject::LoadFromStruct(g);
@@ -2560,7 +2497,7 @@ int CCPlaceable::LoadFromStruct(void *input)
 }
 
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
-template <> inline __declspec(noinline) void FixedArray<void *>::Resize(unsigned int count)
+template <> inline void FixedArray<void *>::Resize(unsigned int count)
 {
     if (count > 0)
     {
@@ -2608,12 +2545,8 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
         if (resources.resource)
         {
             unsigned int sz = resources.Size();
-            unsigned int viewStorage[2];
-            Gff4::ImageView &view = *(Gff4::ImageView *)viewStorage;
-            view.data = resources.Data();
-            view.size = sz;
-            if (view.data && sz > 0x1c && ((unsigned int *)view.data)[0] == 0x20464647 &&
-                ((unsigned int *)view.data)[1] == 0x302e3456)
+            Gff4::ImageView view(resources.Data(), sz);
+            if (view.IsValid())
             {
                 Gff4::StructReader sr;
                 view.GetRootStructReader(&sr);
@@ -2665,8 +2598,8 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     isStatic = staticValue;
     if (staticValue == 1)
         ForScript_SetPlot(true);
-    reinterpret_cast<CResRef &>(artMode).CopyLowered(reinterpret_cast<const CResRef &>(
-        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, reinterpret_cast<const CResRef &>(ResRef(artMode)))));
+    artMode.CopyLowered(
+        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, ResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);
@@ -2692,7 +2625,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if ((flags & 9) != 9 && inventory.Get())
     {
         unsigned char saved = interactive;
-        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, (int)h);
+        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, h);
         interactive = saved;
     }
     treasureRank = ReadInt(gff, h, "Rank", &ok, treasureRank);
@@ -2778,7 +2711,7 @@ void CCPlaceable::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00750B10
-void CCPlaceable::SetLocation(CCArea *area, void *position, int flag)
+void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     if (area != 0)
     {
@@ -2847,7 +2780,7 @@ inline Messages::ClassInfo *CCPlaceable::GetClassInfo()
 }
 
 // FUNCTION: 0x00750EC0
-void *Store::GetItemContainer()
+ItemPossessor *Store::GetItemContainer()
 {
     return static_cast<ItemPossessor *>(this);
 }
@@ -3088,7 +3021,7 @@ struct SaveTemplate : Gff4::Template
 } // namespace
 
 // FUNCTION: 0x00751C30
-unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
+unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     SaveTemplate local(0x31434c50);
     CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
@@ -3113,7 +3046,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
     local.AddField(Gff4::FieldId::SavegameObjectRank, 5);
     local.AddField(Gff4::FieldId::SavegameObjectPickLock, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTreasureGroup, 5);
-    ListItemLocation::AddSaveFieldsToSchema(&local, (unsigned int)registry, Gff4::FieldId::SavegameItems);
+    ListItemLocation::AddSaveFieldsToSchema(&local, registry, Gff4::FieldId::SavegameItems);
     local.AddField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
     local.AddField(Gff4::FieldId::SavegameTeamID, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);
@@ -3127,7 +3060,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
 // A use point in world space: the homogeneous point divided by its w (w itself left unset).
 struct ProjectedPoint : Math::Vector4f
 {
-    inline explicit ProjectedPoint(const Math::Vector4f &p)
+    __forceinline explicit ProjectedPoint(const Math::Vector4f &p)
     {
         float r;
         if (p.w != 0.0f)
@@ -3257,7 +3190,7 @@ int CCPlaceable::LoadModel(void *param_1, void *param_2)
 }
 
 // FUNCTION: 0x007526F0
-void CCPlaceable::InitBodyBagFromCreature(void *creature)
+void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
 {
     int body = isBodyBag;
     if (body != 0)
@@ -3266,22 +3199,22 @@ void CCPlaceable::InitBodyBagFromCreature(void *creature)
         if (destroyRequested == 0)
         {
             ECBase::ECString name;
-            Quat4 q;
+            Math::Vector4f q;
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
             LoadModel(&name, 0);
-            CCArea *area = ((CCObject *)creature)->GetArea();
+            CCArea *area = creature->GetArea();
             void *scene = area->scene;
             AddToScene(scene);
-            GetAnimation()->SetOrientation(((CCObject *)creature)->GetAnimation()->GetOrientation(&q));
+            GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(&q));
             CCArea *a = GetArea();
             if (a != 0)
             {
-                q.v[0] = position.x;
-                q.v[1] = position.y;
-                q.v[2] = position.z;
-                q.v[2] = a->GroundHeight(&q, 0, 0);
-                CCObject::SetPosition((Math::Vector4f *)&q, false);
+                q.x = position.x;
+                q.y = position.y;
+                q.z = position.z;
+                q.z = a->GroundHeight(&q, 0, 0);
+                CCObject::SetPosition(&q, false);
             }
         }
     }

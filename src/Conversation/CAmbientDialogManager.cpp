@@ -157,12 +157,12 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
         return true;
     }
     LocString line = entry->conversation->GetLineLocString(entry->line);
-    ECBase::ECString bank((const wchar_t *)entry->conversation->GetVOBank());
+    ECBase::ECString bank(entry->conversation->GetVOBank());
     // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
     // different callers.
     if (IsLogSuppressed())
     {
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
+        ECLog::Log(EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
                    L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls", entry->conversation->GetResRef().c_str(),
                    speakerObject->tagText.c_str(), line.GetText()->c_str());
     }
@@ -174,7 +174,7 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
         SoundManager::Get()->LoadProject(&bank, false);
         entry->projectLoaded = true;
     }
-    name.Assign((const wchar_t *)entry->conversation->GetVOBank());
+    name.Assign(entry->conversation->GetVOBank());
     Conversation::BuildVoiceOverName(line.stringId, bank, &eventPath, &lineName);
     name = lineName;
     CCCreature *creature = g_clientExoApp->GetCreatureById(entry->speaker);
@@ -359,7 +359,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
             if (object)
                 object->GetAnimation()->StopVoice(true, flag);
         }
-        UnloadBank((const wchar_t *)entry->conversation->GetVOBank());
+        UnloadBank(entry->conversation->GetVOBank());
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature)
             creature->SetLookAtTarget(-1, 1);
@@ -425,7 +425,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
         if (!entry->projectLoaded)
         {
             ECBase::ECString bankName =
-                ECBase::ECString(static_cast<const wchar_t *>(entry->conversation->GetVOBank())) + L".fev";
+                ECBase::ECString(entry->conversation->GetVOBank()) + L".fev";
             entry->bankResource = Resources::FindNoWait(bankName, DAT_00AF0468);
         }
         entry->armed = true;

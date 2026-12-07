@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
@@ -20,6 +21,9 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Physics/IPhysicsScene.h"
 #include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
@@ -165,7 +169,7 @@ void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 // FUNCTION: 0x005500C0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexStride
 
 // FUNCTION: 0x005500E0
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context)
+template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(Renderer::RenderContext *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -288,7 +292,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemor
     *pb = *pb + baseSecond;
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(void *context)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(Renderer::RenderContext *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -592,27 +596,22 @@ static __forceinline Physics::ShapeRef *RandomShape(Physics::PhysicsActor *actor
     (*reinterpret_cast<const __m128 *>(                                                                                \
         Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&(rot)), &(q), (Vector3 *)&(axis))))
 
-static inline const Vector3f &AsVector3fRef(const float *p)
+static __forceinline const Vector3f &AsVector3fRef(const float *p)
 {
     return *reinterpret_cast<const Vector3f *>(p);
 }
 
-static inline const Vector3f &AsVector3fRef(const __m128 &v)
+static __forceinline const Vector3f &AsVector3fRef(const __m128 &v)
 {
     return *reinterpret_cast<const Vector3f *>(&v);
 }
 
-static inline void *AsBufferPtr(unsigned int handle)
-{
-    return reinterpret_cast<void *>(handle);
-}
-
-static inline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
+static __forceinline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
 {
     return reinterpret_cast<Math::Vector4f &>(c);
 }
 
-static inline const Math::PointUA4f &AsAgeColorMul(const float *m)
+static __forceinline const Math::PointUA4f &AsAgeColorMul(const float *m)
 {
     return *reinterpret_cast<const Math::PointUA4f *>(m);
 }
@@ -643,7 +642,7 @@ static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static inline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
+static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
                                             unsigned int color)
 {
     float z = p.z;
@@ -661,13 +660,13 @@ static inline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &
     v->colour = color;
 }
 
-static inline float Age(const SpriteParticle &particle)
+static __forceinline float Age(const SpriteParticle &particle)
 {
     return particle.age;
 }
 
 // A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
-static inline float PercentLifeElapsed(const SpriteParticle &particle)
+static __forceinline float PercentLifeElapsed(const SpriteParticle &particle)
 {
     float zero = 0.0f;
     float r;
@@ -687,27 +686,27 @@ static inline float PercentLifeElapsed(const SpriteParticle &particle)
 }
 
 // What a particle that has hit the world puts in its vertices' fourth texture coordinate (the physics particles only).
-static inline float TouchedWorld(const SpriteParticle &)
+static __forceinline float TouchedWorld(const SpriteParticle &)
 {
     return 0.0f;
 }
 
-static inline float TouchedWorld(const PhysicsSpriteParticle &particle)
+static __forceinline float TouchedWorld(const PhysicsSpriteParticle &particle)
 {
     return particle.touchedWorld ? 1.0f : 0.0f;
 }
 
 // The physics particles' actors follow the size their quads are drawn with.
-static inline void SetActorRadius(SpriteParticle &, float)
+static __forceinline void SetActorRadius(SpriteParticle &, float)
 {
 }
 
-static inline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
+static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
 {
     particle.SetActorRadius(radius);
 }
 
-static inline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Vector4f &uv,
+static __forceinline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Vector4f &uv,
                                            unsigned int packed, const Vector3f &tangent, const Vector3f &binormal,
                                            const Vector3f &normal)
 {
@@ -716,7 +715,7 @@ static inline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3
         reinterpret_cast<const Vector3 &>(binormal), reinterpret_cast<const Vector3 &>(normal));
 }
 
-static inline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &src)
+static __forceinline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &src)
 {
     dst = reinterpret_cast<const Math::PointUA4f &>(src);
 }
@@ -1203,41 +1202,40 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     array->SetSize(last);
 }
 
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(void *vertexDeclaration)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexElement *vertexDeclaration)
 {
     ReleaseDrawBatch();
-    void *vb;
-    void *ib;
+    Graphics::VertexRenderStream *vb;
+    Graphics::IndexRenderStream *ib;
     if (unk510 == 0)
     {
         ParticleVertexPool *pool = g_particleStandardVertexPool;
-        vb = AsBufferPtr(pool->vertexBuffer);
-        ib = AsBufferPtr(pool->indexBuffer);
+        vb = pool->vertexBuffer;
+        ib = pool->indexBuffer;
     }
     else
     {
         ParticleVertexPool *pool = g_particleTangentVertexPool;
-        vb = AsBufferPtr(pool->vertexBuffer);
-        ib = AsBufferPtr(pool->indexBuffer);
+        vb = pool->vertexBuffer;
+        ib = pool->indexBuffer;
     }
-    D3DDriver::VertexStreamBinding elem;
+    Renderer::VertexStreamEntry elem;
     int stride = GetVertexStride();
-    elem.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
+    elem.stream = vb;
     elem.number = 0;
-    elem.offset = 0;
+    elem.byteOffset = 0;
     elem.stride = stride;
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> batch(0);
     batch.push_back(elem);
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     drawBatch = device->CreateIndexedBatch(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
     return true;
 }
 
-static inline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
+static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
                                                                             const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
@@ -1729,7 +1727,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);
@@ -1893,7 +1891,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)
         {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            Graphics::ICamera *camera = scene->GetCamera();
             if (camera)
             {
                 camera->GetForward(&forward.x);

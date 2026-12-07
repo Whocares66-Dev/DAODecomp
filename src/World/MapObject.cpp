@@ -81,7 +81,7 @@ template <class T> static inline T *TrailAt(ECBase::ECDynArray<T> &array, unsign
 // The library names this MapObject::VectorAtOrEmpty; it is the array's
 // out-of-line At for MapTrail elements.
 // FUNCTION: 0x007C5510
-template <> void *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
+template <> MapTrail *ECBase::ECDynArray<MapTrail>::At(unsigned int index)
 {
     if (index < this->size())
     {
@@ -155,7 +155,7 @@ bool MapPathSearch::TryGetResultTrail(unsigned int index, unsigned int *out)
     bool result = false;
     if (out != 0 && index < resultTrails.InlineSize())
     {
-        *out = *static_cast<unsigned int *>(resultTrails.At(index));
+        *out = *resultTrails.At(index);
         result = true;
     }
     return result;
@@ -318,9 +318,9 @@ MapLocation *MapObject::FindPinByTag(const ECBase::ECString &tag)
 }
 
 // FUNCTION: 0x007C61B0
-void MapObject::SaveToStruct(void *writer)
+void MapObject::SaveToStruct(Gff4::BlockRef *writer)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(writer);
+    Gff4::BlockRef *block = writer;
     if (!block->block)
         return;
     CGameObject::SaveToStruct(writer);
@@ -601,7 +601,7 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
         {
             if (index < v->InlineSize())
             {
-                ((MapTrail *)outTrail)->operator=(*static_cast<MapTrail *>(v->At(index)));
+                ((MapTrail *)outTrail)->operator=(*v->At(index));
                 result = true;
             }
         }
@@ -855,7 +855,7 @@ static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Fie
         if (listOffset != -1)
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
-            char *list = reinterpret_cast<char *>(root.image) + root.image->dataBase + listOffset;
+            char *list = reinterpret_cast<char *>(root.image) + root.image->dataOffset + listOffset;
             return Gff4::ListReader(reinterpret_cast<unsigned>(list), reinterpret_cast<unsigned>(root.image),
                                     root.imageSize, elementType);
         }

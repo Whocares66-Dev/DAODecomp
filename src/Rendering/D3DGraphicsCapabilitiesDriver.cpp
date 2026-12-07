@@ -33,7 +33,7 @@ int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
 
 #define DAO_LOG(line, ...)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
+    ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
 
 #include "Graphics/ISceneInstance.h"
@@ -82,7 +82,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int 
 }
 
 // FUNCTION: 0x0086E0F0
-void *Graphics::ISceneInstance::GetCamera()
+Graphics::ICamera *Graphics::ISceneInstance::GetCamera()
 {
     return camera;
 }

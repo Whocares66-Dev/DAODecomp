@@ -4,6 +4,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include <map>
 #include <xtree>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -32,7 +34,7 @@ bool GraphicsStructures::SplatObjectVertexPool::Unlock()
     {
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        dev->UnlockBuffer((void *)vertexBuffer);
+        dev->UnlockBuffer(vertexBuffer);
         lockedVertices = 0;
         return true;
     }
@@ -140,9 +142,8 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
             }
         }
     }
-    vertexBuffer = reinterpret_cast<unsigned int>(
-        dev->CreateVertexStream(sourceVertices, vertexStride * total, 3, 1, false, false));
-    indexBuffer = reinterpret_cast<unsigned int>(dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0));
+    vertexBuffer = dev->CreateVertexStream(sourceVertices, vertexStride * total, 3, 1, false, false);
+    indexBuffer = dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0);
     usedSlotCount = 0;
     firstSlot = 0;
     nextSlot = 0;
@@ -261,5 +262,5 @@ void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
 void GraphicsStructures::SplatObjectVertexPool::Lock()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = dev->LockBuffer(reinterpret_cast<void *>(vertexBuffer), 0, 0, 1);
+    lockedVertices = dev->LockBuffer(vertexBuffer, 0, 0, 1);
 }

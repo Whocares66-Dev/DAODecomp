@@ -277,7 +277,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     int y = e->callerId;
     int type = e->kind;
     ObjectId objectId = e->targetId;
-    void **p = static_cast<void **>(e->data);
+    void *p = e->data;
     delete e;
     *ev = 0;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);
@@ -295,12 +295,12 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
         }
         if (obj->objectType == 4)
         {
-            ((CCArea *)obj->AsArea())->HandleEvent(type, y, p, a4, a2);
+            (obj->AsArea())->HandleEvent(type, y, p, a4, a2);
             return;
         }
         if (obj->objectType == 3)
         {
-            ((CCModule *)obj->AsModule())->EventHandler(type, y, p, a4, a2);
+            (obj->AsModule())->EventHandler(type, y, p, a4, a2);
             return;
         }
     }
@@ -316,9 +316,9 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
     void *node;
     int elem[2];
     int out[2];
-    Gff4::Handle rec;
+    Gff4::BlockRef rec;
     Gff4::BlockRef list;
-    Gff4::Handle handle;
+    Gff4::BlockRef handle;
     unsigned int index;
     saveRef->GetGenericListField(&list, 0x40f6);
     index = 0;
@@ -328,21 +328,21 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
         AIEventList *q = &eventQueue;
         rec.block = 0;
         rec.blockOffset = 0;
-        rec.typeWord = 0;
+        rec.offset = 0;
         unsigned int n = q->GetCount();
         list.ResizeList(n);
         node = q->GetFrontNode();
         while (node != 0)
         {
             CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
-            int *ep = (int *)list.GetGenericListElement(out, index);
-            elem[0] = ep[0];
-            elem[1] = ep[1];
+            Gff4::BlockRef *ep = list.GetGenericListElement((Gff4::BlockRef *)out, index);
+            elem[0] = (int)ep->block;
+            elem[1] = ep->blockOffset;
             if (elem[0] != 0)
             {
                 unsigned int t = ev->GetSaveStructType();
                 ((Gff4::BlockRef *)&elem)->NewStructBlock(t);
-                Gff4::Handle resolved;
+                Gff4::BlockRef resolved;
                 rec = *((Gff4::BlockRef *)&elem)->ResolveStruct(&resolved);
                 if (rec.block != 0)
                 {
@@ -361,31 +361,31 @@ int AIMaster::Load(Gff4::BlockRef *save)
 {
     int elem[2];
     int elemOut[2];
-    Gff4::Handle handle;
+    Gff4::BlockRef handle;
     Gff4::BlockRef list;
 
     save->GetGenericListField(&list, 0x40f6);
     elem[0] = 0;
     handle.block = 0;
     handle.blockOffset = 0;
-    handle.typeWord = 0;
+    handle.offset = 0;
     unsigned int count = list.GetListCount();
     unsigned int index = 0;
     if (count > 0)
     {
         do
         {
-            int *p = (int *)list.GetGenericListElement(elemOut, index);
-            elem[0] = p[0];
-            elem[1] = p[1];
+            Gff4::BlockRef *p = list.GetGenericListElement((Gff4::BlockRef *)elemOut, index);
+            elem[0] = (int)p->block;
+            elem[1] = p->blockOffset;
             if (elem[0] != 0)
             {
-                Gff4::Handle resolved;
+                Gff4::BlockRef resolved;
                 handle = *((Gff4::BlockRef *)elem)->ResolveStruct(&resolved);
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();
-                    int ok = ev->ReadFromSave((Gff4::BlockRef *)&handle);
+                    int ok = ev->ReadFromSave(&handle);
                     if (ok == 0)
                     {
                         delete ev;

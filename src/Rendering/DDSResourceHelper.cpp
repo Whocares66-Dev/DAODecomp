@@ -27,8 +27,6 @@
 #include <windows.h>
 
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace TexManager
 {
 namespace DDS

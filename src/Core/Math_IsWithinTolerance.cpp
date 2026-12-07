@@ -25,11 +25,6 @@ inline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x004EDDE0
 int __cdecl Math::IsWithinTolerance(float a, float b, float tol)
 {

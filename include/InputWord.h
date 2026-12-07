@@ -8,7 +8,7 @@ class ECString;
 class InputWord
 {
   public:
-    __forceinline InputWord()
+    InputWord()
     {
     }
     InputWord(const unsigned int &encoded); // 0x00A12A40

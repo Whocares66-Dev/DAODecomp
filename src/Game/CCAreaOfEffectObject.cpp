@@ -138,7 +138,7 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 }
 
 // FUNCTION: 0x007E4730
-void CCAreaOfEffectObject::CornerFromLocal(__m128 *base, const Quaternion *q, float x, float y, __m128 *out)
+void CCAreaOfEffectObject::CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
     AlignedVec4 v;
     AlignedVec4 r;
@@ -311,29 +311,30 @@ void CCAreaOfEffectObject::Update()
 
 // From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
 // FUNCTION: 0x007E4C70
-void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
+void CCAreaOfEffectObject::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *this_00 = (Gff4::BlockRef *)saveStruct;
+    Gff4::BlockRef *this_00 = saveStruct;
+    void *scratch;
     CCObject::SaveToStruct(saveStruct);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
-    *(unsigned char *)&saveStruct = this->shape;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &saveStruct);
+    *(unsigned char *)&scratch = this->shape;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &scratch);
     this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
     this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
     this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
-    saveStruct = (void *)this->creatorId;
-    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &saveStruct);
-    saveStruct = (void *)this->durationMs;
-    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &saveStruct);
+    scratch = (void *)this->creatorId;
+    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &scratch);
+    scratch = (void *)this->durationMs;
+    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &scratch);
     this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
-    *(unsigned char *)&saveStruct = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &saveStruct);
+    *(unsigned char *)&scratch = (unsigned char)this->placeAtOwnerPending;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &scratch);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
     this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
     if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
     {
-        *(unsigned char *)&saveStruct = (unsigned char)this->stationary;
-        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &saveStruct);
+        *(unsigned char *)&scratch = (unsigned char)this->stationary;
+        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &scratch);
     }
 }
 
@@ -429,7 +430,7 @@ int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4S
     Gff4::BlockRef *g4 = static_cast<Gff4::BlockRef *>(gff4Struct);
     if (g4->block != 0)
     {
-        local_74 = CCObject::LoadFromStruct(gff4Struct);
+        local_74 = CCObject::LoadFromStruct(g4);
         this->areaEffectId = g4->GetRawDword(0x40db, (unsigned int *)&this->areaEffectId);
         local_75 = this->shape;
         this->shape = g4->GetUInt8(0x40dc, &local_75);
@@ -826,7 +827,7 @@ CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
 }
 
 // FUNCTION: 0x007E60D0
-void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag)
+void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPosition, int flag)
 {
     if (!area)
         return;
@@ -837,7 +838,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag
     }
     CCObject::SetLocation(area, rawPosition, flag);
     scene = area->scene;
-    Math::Vector4f *newPosition = static_cast<Math::Vector4f *>(rawPosition);
+    const Math::Vector4f *newPosition = rawPosition;
     if (shape == 'R' && corners)
     {
         Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
@@ -905,7 +906,7 @@ void CCAreaOfEffectObject::RestoreState()
 }
 
 // FUNCTION: 0x007E64A0
-void CCAreaOfEffectObject::OnPositionChanged(void *pos, int arg)
+void CCAreaOfEffectObject::OnPositionChanged(const Math::Vector4f *pos, int arg)
 {
     CCObject::OnPositionChanged(pos, arg);
     if (areaId != -1)

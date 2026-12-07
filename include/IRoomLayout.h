@@ -41,10 +41,15 @@
 #include "Math/Vector3.h"
 #include "Math/AABB.h"
 #include "CResRef.h"
+#include "ResRef.h"
 #include "RoomMask.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+namespace Graphics
+{
+class IBaseObject;
+}
 
 namespace GraphicsStructures
 {
@@ -80,8 +85,8 @@ class IRoomLayout
     virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
     virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
-    virtual bool LoadRml(const CResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
-    virtual void *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
+    virtual bool LoadRml(const ResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
+    virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
     virtual void Load(int index, void *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
@@ -124,11 +129,11 @@ class IRoomLayout
     // 0x005D3750); the bodies do not read it.
     void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
     void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
-    ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector();          // 0x00A285C0
+    ECBase::ECDynArray<Graphics::IBaseObject *> *GetSceneObjectVector();          // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0
-    void *GetSceneObjectsBegin();                   // 0x00A29230: the scene objects' first element
+    Graphics::IBaseObject **GetSceneObjectsBegin();                 // 0x00A29230: the scene objects' first element
     // 0x005BDCF0, a folded empty member (folded no op) called on the room after its
     // objects are removed (RemoveLayoutObjects 0x0053A491); its own name is not
     // in the address library
@@ -150,7 +155,7 @@ class IRoomLayout
     float fogMaxIntensity;                            // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
     unsigned char dynShadowEnabled;                   // +0x6C: 1 in the constructor (0x00A294D8);
                                                       // LoadRml 0x005D3972 stores it
-    CResRef name;                                    // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
+    ResRef name;                                     // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                                      // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
                                                      // lowers the room's name into it through CResRef::CopyLowered
     char pad_00AE[2];                                // +0xAE
@@ -187,7 +192,7 @@ class IRoomLayout
                     // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
                     // BuildVisibilityMasks 0x00A29025
     int poolIds[4]; // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
-    ECBase::ECDynArray<GraphicsStructures::Object *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
+    ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                                    // (structs.csv sceneObjects)
     char pad_02B8[8];                                              // +0x2B8
     Math::Vector4f boundsCenter;                                   // +0x2C0: 0.0f x3 in the constructor

@@ -11,6 +11,8 @@
 #include "GFxJpegSupport.h"
 #include "GFxPNGSupport.h"
 #include "GImageInfo.h"
+#include "gfx/GFxImageResource.h"
+#include "gfx/GFxRenderConfig.h"
 
 static inline void ReleaseImage(GImage *image)
 {
@@ -184,32 +186,31 @@ GFxLoader::GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSu
 }
 
 // FUNCTION: 0x0090C8B0
-void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
+void *GFxImageCreator::CreateImage(const GFxImageCreateInfo &ci)
 {
     GImage *image;
     int width, height;
-    switch (ci.type)
+    switch (ci.Type)
     {
     default:
         return new GImageInfo((GImage *)0, false);
-    case 2: {
-        char *path = ci.data->path;
-        GFile *file = ci.opener->Open(path + 12);
+    case GFxImageCreateInfo::Input_File: {
+        GFile *file = ci.pFileOpener->OpenFile(ci.pFileInfo->FileName.ToCStr());
         if (!file)
             return 0;
-        image = LoadBuiltinImage(file, ci.data->type, ci.mode, ci.log, ci.jpeg, ci.png);
+        image = LoadBuiltinImage(file, ci.pFileInfo->Format, ci.Use, ci.pLog, ci.pJpegSupport, ci.pPngSupport);
         if (!image)
         {
             ReleaseImage((GImage *)file);
             return 0;
         }
-        width = ci.data->width;
-        height = ci.data->height;
+        width = ci.pFileInfo->TargetWidth;
+        height = ci.pFileInfo->TargetHeight;
         ReleaseImage((GImage *)file);
         break;
     }
-    case 1:
-        image = ci.image;
+    case GFxImageCreateInfo::Input_Image:
+        image = ci.pImage;
         if (image)
             AddImage(image);
         width = image->Width;
@@ -224,18 +225,18 @@ void *GFxImageCreator::CreateImage(GUI::ImageCreateInfo &ci)
         return result;
     }
     GRenderer *renderer;
-    RenderInfo *render = ci.render;
+    GFxRenderConfig *render = ci.pRenderConfig;
     if (!render)
         goto failed;
-    renderer = render->renderer;
+    renderer = render->GetRenderer();
     if (!renderer)
         goto failed;
-    if (render->flags & 0x10000)
+    if (render->GetRendererCapBits() & GRenderer::Cap_CanLoseData)
     {
         result = new GImageInfo(image, width, height, false);
         goto done;
     }
-    if (ci.flag && !(render->flags & 0x100000))
+    if (ci.ThreadedLoading && !(render->GetRendererCapBits() & GRenderer::Cap_ThreadedTextureCreation))
     {
         result = new GImageInfo(image, width, height, true);
         goto done;

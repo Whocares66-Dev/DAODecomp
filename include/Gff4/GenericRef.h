@@ -18,7 +18,7 @@ class GenericRef
   public:
     float GetFloat();                                 // 0x00702840
     int GetInt32();                                   // 0x00702870
-    unsigned int *GetStructReader(unsigned int *out); // 0x004D53E0
+    StructReader *GetStructReader(StructReader *out); // 0x004D53E0
     ECBase::ECString GetWideString();                 // 0x00702560
     void SetFloat(float value);                       // 0x00702800
     void SetInt32(int value);                         // 0x007027C0

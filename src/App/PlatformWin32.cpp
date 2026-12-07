@@ -677,7 +677,7 @@ bool Eclipse::PlatformWin32::PumpMessages(int *exitCode)
         DispatchMessageW(&msg);
         r = PeekMessageW(&msg, 0, 0, 0, 1);
     }
-    Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+    Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
     tm->RequestShutdown();
     *exitCode = msg.wParam;
     return true;
@@ -751,7 +751,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.hotkeyCode = 0xb7;
             ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
                                  &input.hotkeyState.value, 0, 0);
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
         result = DefWindowProcW(hwnd, msg, wp, lp);
@@ -780,7 +780,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.releaseCode = 0xb7;
             ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
                                  &input.releaseState.value, 0, 0);
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
         else
@@ -813,14 +813,14 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         {
             if ((short)wp == 10 || (short)wp == VK_RETURN)
             {
-                static_cast<InputModes *>(InputModes::Get())->Pop(L"Console");
+                InputModes::Get()->Pop(L"Console");
                 EclipseGame::Get()->consoleActive = false;
             }
         }
         else if ((short)wp)
         {
             ECInput::TypedCharacter ch = {(wchar_t)wp};
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->AddTypedCharacter(ch);
         }
         result = DefWindowProcW(hwnd, msg, wp, lp);
@@ -838,7 +838,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         }
         else
         {
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->skipKeyboardRead = true;
             if (g_ClientOptions && self->fullscreen)
                 self->ClipCursorToWindow();
@@ -851,7 +851,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         {
             SetCursor(static_cast<HCURSOR>(self->currentCursor));
             self->cursorInside = true;
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->cursorInside = true;
             SetNamedCursor(self, L"standard");
             TRACKMOUSEEVENT event;
@@ -897,14 +897,14 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         {
             input.heldPoint.x = -1;
             input.heldPoint.y = -1;
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetHeldCursorPoint(&input.heldPoint);
         }
         else
         {
             input.clientPoint.x = (short)lp;
             input.clientPoint.y = (short)HIWORD(lp);
-            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+            static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetHeldCursorPoint(&input.clientPoint);
         }
         break;
@@ -921,9 +921,9 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         self->cursorInside = false;
         input.leavePoint.x = -1;
         input.leavePoint.y = -1;
-        static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+        static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
             ->SetHeldCursorPoint(&input.leavePoint);
-        static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+        static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
             ->cursorInside = false;
         break;
     }

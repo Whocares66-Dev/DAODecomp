@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 
 #include "Equipment.h"
 #include "CClientOptions.h"
@@ -16,33 +17,31 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CRules *g_rules;
 
-extern unsigned int g_inventoryFlags;
-
 namespace
 {
 class IteratorAccess : public ItemIteratorHandle
 {
-    inline ItemIteratorImpl *Impl() const
+    __forceinline ItemIteratorImpl *Impl() const
     {
-        return reinterpret_cast<ItemIteratorImpl *>(handle);
+        return handle;
     }
 
   public:
-    inline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
+    __forceinline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
     {
     }
-    inline bool IsValid() const
+    __forceinline bool IsValid() const
     {
         if (handle)
             return Impl()->IsValidBool();
         return false;
     }
-    inline void Next()
+    __forceinline void Next()
     {
         if (handle)
             Impl()->Next();
     }
-    inline CCItem *Current()
+    __forceinline CCItem *Current()
     {
         if (handle)
             return Impl()->Current();
@@ -56,7 +55,7 @@ struct IteratorWorkspace
 {
     unsigned int pad0;
     IteratorAccess first;
-    inline IteratorWorkspace(ItemLocation *c) : first(c)
+    __forceinline IteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -67,25 +66,12 @@ struct TargetIteratorWorkspace
 {
     IteratorAccess first;
     unsigned char pad4;
-    inline TargetIteratorWorkspace(ItemLocation *c) : first(c)
+    __forceinline TargetIteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
 
 #pragma pack(pop)
-
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    inline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    inline ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 } // namespace
 
@@ -101,26 +87,26 @@ struct SlotSearch
     bool valid;
 };
 
-static inline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
+static __forceinline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
 {
     return current.valid ? current.it->second : owner->slots.defaultValue;
 }
 
-static inline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
+static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
 {
     return current.valid ? current.it->first : owner->slots.key;
 }
 
 
 
-template <class T> static inline void RemoveRegistryValue(const T &value) throw()
+template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
 {
     DirtyFlaggable::s_registry.RemoveValue(value);
 }
 
 void __cdecl _invalid_parameter_noinfo();
 
-static inline ItemLocation *EqSet0Arg(Equipment *eq)
+static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
 {
     if (eq->weaponSets.RawFirstRef() != 0)
     {
@@ -135,7 +121,7 @@ static inline ItemLocation *EqSet0Arg(Equipment *eq)
     return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
-static inline ItemLocation *EqSet1Arg(Equipment *eq)
+static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
 {
     EquipmentSet *b = eq->weaponSets.RawFirstRef();
     if (b && (unsigned)(eq->weaponSets.RawLastRef() - b) > 1)
@@ -325,24 +311,23 @@ unsigned int Equipment::GetActiveWeaponSet()
 }
 
 // FUNCTION: 0x00797420
-ItemLocationKey SlotItemLocation::PositionToLocation(void *position)
+ItemLocationKey SlotItemLocation::PositionToLocation(const Math::Vector4f *position)
 {
-    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    const Math::Vector4f &point = *position;
     unsigned int slot = static_cast<unsigned int>(point.x);
     unsigned int set = static_cast<unsigned int>(point.y);
     return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
 }
 
 // FUNCTION: 0x00797490
-void *SlotItemLocation::LocationToPosition(void *outPosition, void *record)
+Math::Vector4f *SlotItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
 {
-    Vector3 *__restrict out = static_cast<Vector3 *>(outPosition);
-    const ItemLocationKey &location = *static_cast<const ItemLocationKey *>(record);
+    const ItemLocationKey &location = *record;
     out->x = static_cast<float>(location.slot);
     unsigned int set = location.set;
     out->y = static_cast<float>(set);
     out->z = 0.0f;
-    return outPosition;
+    return out;
 }
 
 // FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
@@ -431,7 +416,7 @@ void Equipment::Save(Gff4::BlockRef *saveStruct)
 }
 
 // FUNCTION: 0x00797740
-void *Equipment::CreateIterator()
+ItemIteratorImpl *Equipment::CreateIterator()
 {
     return new EquipmentItemIteratorImpl(this);
 }
@@ -450,7 +435,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
         if (setIndex != activeWeaponSet.Get())
         {
             switching = true;
-            InventoryFlagGuard guard(0x202);
+            InventoryFlagsGuard guard(0x202);
             {
                 IteratorWorkspace workspace(reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &it = workspace.first;
@@ -478,7 +463,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                         unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
                         if (!ok)
                         {
-                            InventoryFlagGuard innerGuard(0x10);
+                            InventoryFlagsGuard innerGuard(0x10);
                             ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
                         }
                     }
@@ -512,7 +497,7 @@ void Equipment::AddAt(CCItem *item, const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x00797B80
-unsigned char Equipment::ContainsItem(void *item)
+unsigned char Equipment::ContainsItem(CCItem *item)
 {
     if ((unsigned char)slots.ContainsItemOrFalse(item))
         return true;
@@ -562,12 +547,11 @@ ItemLocationKey *Equipment::FindItemLocation(ItemLocationKey *out, CCItem *item)
 }
 
 // FUNCTION: 0x00797D10
-void Equipment::OnItemAdded(void *event)
+void Equipment::OnItemAdded(ItemMove *move)
 {
     CCCreature *creature = owner;
     if (creature != 0)
     {
-        const ItemMove *move = static_cast<const ItemMove *>(event);
         unsigned int set = move->key.set;
         if (set >= (unsigned int)GetSetCount())
             set = activeWeaponSet.Get();
@@ -595,12 +579,11 @@ void Equipment::OnItemAdded(void *event)
 }
 
 // FUNCTION: 0x00797E20
-inline void Equipment::OnItemRemoved(void *event)
+inline void Equipment::OnItemRemoved(ItemMove *move)
 {
     CCCreature *creature = owner;
     if (creature != 0)
     {
-        const ItemMove *move = static_cast<const ItemMove *>(event);
         unsigned int set = move->key.set;
         if (set >= (unsigned int)GetSetCount())
             set = activeWeaponSet.Get();
@@ -699,7 +682,7 @@ inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 
 // From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
 // operator[] is a call in this file's other functions; here it is inline
-static inline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
+static __forceinline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
 {
     if (i < sets.size())
         return sets.CheckedAt(i);
@@ -762,7 +745,7 @@ int SlotItemLocation::GetItemCount()
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
-static inline void *OwnerIdOf(CCCreature *o)
+static __forceinline void *OwnerIdOf(CCCreature *o)
 {
     void *id = (void *)o->CGameObject_data.Get();
     return id;
@@ -797,22 +780,21 @@ bool Equipment::vf1C()
 }
 
 // ICF-folded with SlotItemLocation::PositionToLocation (0x00797420)
-ItemLocationKey Equipment::PositionToLocation(void *position)
+ItemLocationKey Equipment::PositionToLocation(const Math::Vector4f *position)
 {
-    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    const Math::Vector4f &point = *position;
     unsigned int slot = static_cast<unsigned int>(point.x);
     unsigned int set = static_cast<unsigned int>(point.y);
     return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
 }
 
 // ICF-folded with SlotItemLocation::LocationToPosition (0x00797490)
-void *Equipment::LocationToPosition(void *outPosition, void *record)
+Math::Vector4f *Equipment::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
 {
-    Vector3 *__restrict out = static_cast<Vector3 *>(outPosition);
-    const ItemLocationKey &location = *static_cast<const ItemLocationKey *>(record);
+    const ItemLocationKey &location = *record;
     out->x = static_cast<float>(location.slot);
     unsigned int set = location.set;
     out->y = static_cast<float>(set);
     out->z = 0.0f;
-    return outPosition;
+    return out;
 }

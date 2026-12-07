@@ -28,15 +28,16 @@ extern const float kSpeedTreeUnitScale = 1.0f;               // 0x00B59358
 
 namespace Gff4
 {
-static inline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
+// The view slot is also passed as a Vector4f's storage, so it is taken untyped.
+static __forceinline float ReadFloatId(StructReader &reader, unsigned id, float *value, void *view)
 {
-    void *field = reader.GetTemplateView(view)->FindFieldById(id);
+    Field *field = reader.GetTemplateView((TemplateView *)view)->FindFieldById(id);
     return reader.ReadFloat(field, value);
 }
 
-static inline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, void *view)
+static __forceinline unsigned char ReadByteId(StructReader &reader, unsigned id, unsigned char *value, TemplateView *view)
 {
-    void *field = reader.GetTemplateView(view)->FindFieldById(id);
+    Field *field = reader.GetTemplateView(view)->FindFieldById(id);
     return reader.ReadByte(field, value);
 }
 } // namespace Gff4
@@ -60,7 +61,7 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     return out;
 }
 
-static inline float *AtFloat(FixedArray<float> &a, unsigned int index)
+static __forceinline float *AtFloat(FixedArray<float> &a, unsigned int index)
 {
     if (index >= a.count)
         return &FixedArray<float>::s_default;
@@ -569,11 +570,7 @@ void Math::Matrix4x4fUA::RotateX(float degrees)
     m.Floats()[8] = 0.0f;
     m.Floats()[9] = -s;
     m.Floats()[10] = c;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From src/Core/0x00A569B0_Math_Matrix4x4f_RotateY.cpp
@@ -592,11 +589,7 @@ void Math::Matrix4x4fUA::RotateY(float degrees)
     m.Floats()[8] = s;
     m.Floats()[9] = 0.0f;
     m.Floats()[10] = c;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From src/Core/0x00A56A60_Math_Matrix4x4f_RotateZ.cpp
@@ -616,11 +609,7 @@ void Math::Matrix4x4fUA::RotateZ(float degrees)
     m.Floats()[8] = 0.0f;
     m.Floats()[9] = 0.0f;
     m.Floats()[10] = 1.0f;
-    struct Mat4
-    {
-        float v[16];
-    };
-    *(Mat4 *)this = *(Mat4 *)&m.Multiply3x3(*this);
+    *this = m.Multiply3x3(*this);
 }
 
 // From
@@ -932,8 +921,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
         } input;
         Gff4::ImageView &image = input.image;
         unsigned size = resource.Size();
-        image.data = resource.Data();
-        image.size = size;
+        image = Gff4::ImageView(resource.Data(), size);
         if (!image.IsValid())
             return false;
         {
@@ -942,21 +930,21 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             struct
             {
                 ClothDirection v;
-                ClothDirection d;
-                int view[4];
+                Math::Vector4f d;
+                Gff4::TemplateView view;
             } vectors;
             ClothDirection &v = vectors.v;
-            ClothDirection &d = vectors.d;
-            ::Vector3 &temp = *(::Vector3 *)vectors.view;
-            int *view = vectors.view;
+            Math::Vector4f &d = vectors.d;
+            ::Vector3 &temp = *(::Vector3 *)&vectors.view;
+            Gff4::TemplateView *view = &vectors.view;
 
             input.settings.def = 0.0f;
-            input.settings.def = Gff4::ReadFloatId(reader, 0x55f3, &input.settings.def, &d);
+            input.settings.def = Gff4::ReadFloatId(reader, 0x55f3, &input.settings.def, &vectors.d);
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.0f;
             reader.ReadFloatVector3(&v, reader.GetTemplateView(view)->FindFieldById(0x55f4), &d.x);
-            *(__m128 *)&v = *(__m128 *)::Vector3::Normalized(&temp, (const ::Vector3 *)&v);
+            v.v = *(__m128 *)::Vector3::Normalized(&temp, (const ::Vector3 *)&v);
             SetStrengthAndDirection(input.settings.def, &v, true);
             input.settings.def = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x55fa, &input.settings.def, view);
@@ -1016,7 +1004,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.c = Gff4::ReadFloatId(reader, 0x5610, &input.settings.c, view);
-            clothParameters.values[0] = Gff4::ReadFloatId(reader, 0x560f, &input.settings.d, &d);
+            clothParameters.values[0] = Gff4::ReadFloatId(reader, 0x560f, &input.settings.d, &vectors.d);
             clothParameters.values[1] = input.settings.c;
             input.settings.c = 0.0f;
             (volatile float &)input.settings.c = Gff4::ReadFloatId(reader, 0x5611, &input.settings.c, view);
@@ -1024,19 +1012,19 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5613, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5612, &input.settings.d, &d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5612, &input.settings.d, &vectors.d);
             clothParameters.values[3] = input.settings.c;
             clothParameters.values[4] = input.settings.a;
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5615, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5614, &input.settings.d, &d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5614, &input.settings.d, &vectors.d);
             clothParameters.values[5] = input.settings.c;
             clothParameters.values[6] = input.settings.a;
             input.settings.c = 0.0f;
             input.settings.d = 0.0f;
             input.settings.a = Gff4::ReadFloatId(reader, 0x5617, &input.settings.c, view);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5616, &input.settings.d, &d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5616, &input.settings.d, &vectors.d);
             clothParameters.values[7] = input.settings.c;
             clothParameters.values[8] = input.settings.a;
             input.settings.c = 0.0f;
@@ -1044,7 +1032,7 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
             d.y = 0.0f;
             d.z = 0.0f;
             reader.ReadFloatVector3(&v, reader.GetTemplateView(view)->FindFieldById(0x5619), &d.x);
-            input.settings.c = Gff4::ReadFloatId(reader, 0x5618, &input.settings.c, &d);
+            input.settings.c = Gff4::ReadFloatId(reader, 0x5618, &input.settings.c, &vectors.d);
             clothParameters.values[9] = input.settings.c;
             clothParameters.direction = v;
             return true;

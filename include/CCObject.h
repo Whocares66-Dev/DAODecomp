@@ -10,6 +10,7 @@
 #include "SmartData/ExternalStorage.h"
 #include "TlkString.h"
 #include "Quaternion.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "ScriptVariableTable.h"
 #include "Core/ListQueue.h"
@@ -24,16 +25,20 @@ class AnimationRequest;
 class EffectList;
 class CRoom;
 class CurrentActionQueue;
-class EventListenerEntry;
 namespace Gff4
 {
 class Template;
+}
+namespace Graphics
+{
+class IBaseObject;
 }
 namespace GraphicsStructures
 {
 class Object;
 }
 class CCCreature;
+class EventListener;
 class CCArea;
 class SubActionProgress;
 class SubAction;
@@ -49,14 +54,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
     virtual void SetId(int id);      // slot 1, 0x00694CD0
     virtual CCObject *AsObject();    // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
-    virtual void *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
+    virtual SEffectsHolder *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
                                      // SEffectsHolder)
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x00697B50
-    virtual void SaveToStruct(void *saveBlock);           // slot 21, 0x00697EE0
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock);           // slot 21, 0x00697EE0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x0069AAD0
-    virtual void GetDebugString(void *outString); // slot 24, 0x00694D10
+    virtual void GetDebugString(ECBase::ECString *outString); // slot 24, 0x00694D10
     // SEffectsHolder's slots CCObject overrides (table at +0x70, 0x00B1FDCC)
     virtual EffectList *vf04();                               // slot 1, 0x0069A0D0
     virtual EffectList *GetEffectList();                      // slot 2, 0x0069A0D0
@@ -65,11 +70,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned char GetObjectType();                    // 0x00699F20
     void GetOffscreenIndicatorPosition(int *outX, int *outY); // 0x006960C0
     virtual void RunEventScript(int event_id);                // slot 10, 0x0069A130 (through an adjustor{112} thunk)
-    virtual void *GetObjectTimer();                           // 0x0069A0C0
+    virtual ObjectTimer *GetObjectTimer();                           // 0x0069A0C0
     virtual void PlayAnimation(unsigned int animId);          // 0x00699F30
     virtual int CreateVisualForEffect(void *effect);          // slot 15, 0x00695E70 (renamed by addr-lib from
                                                               // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(int a0, int a1, int a2, int a3,
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, int a3,
                              int a4); // 0x00697830
     virtual void RemoveVfx(int handle,
                            int immediate);                 // slot 17, 0x00695360 (table 0x00B0ED8C)
@@ -86,11 +91,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            int unused); // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
-    virtual void OnPositionChanged(void *position,
+    virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00698ED0
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
     virtual void vf90(int);
     virtual bool ShouldShowInteractiveEffect();
@@ -109,7 +114,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual bool OnAnimationEvent(void *event, bool skip);
     virtual void vfBC(int);
     virtual void vfC0();
-    virtual void *GetObjectById(unsigned int objectId);
+    virtual CCObject *GetObjectById(unsigned int objectId);
     virtual void EventHandler(int event, int a, void *data, int b, int c);
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord);
     virtual bool FadeOutFinishedAnimation(void *event);
@@ -122,13 +127,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
-    virtual void SetLocation(CCArea *area, void *position, int flag);
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
     virtual short GetAction(unsigned int param_1);
     virtual void AddToScene(void *scene);
     virtual void ResetVisualState();
-    virtual void *GetModelObject(); // slot 67, 0x0069A100: jmp to GetCurrentModel
-    void *GetCurrentModel();        // 0x006958D0: the direct body, called by 49 sites
+    virtual Graphics::IBaseObject *GetModelObject(); // slot 67, 0x0069A100: jmp to GetCurrentModel
+    Graphics::IBaseObject *GetCurrentModel();        // 0x006958D0: the direct body, called by 49 sites
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
@@ -262,7 +267,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void DeliverEventScript(CScriptEvent *&ev,
                             ECBase::ECString *name);   // 0x006985F0
     void DispatchAnimationEvents(bool soundOnly);      // 0x0069A600
-    EventListenerEntry *FindEventEntry(int eventType); // 0x00697350
+    EventListener *FindEventListener(int eventType); // 0x00697350
     int FindNearestByTag(ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
                          unsigned char *found);                  // 0x006973B0
     int ForScript_IsDead();                                      // 0x00695300
@@ -310,7 +315,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void RestoreLodState();                                                                     // 0x006952C0
     void ResumeEffects();                                                                       // 0x006978F0
     int RunCurrentCommand(int a, int b, unsigned int dt);                                       // 0x0073CB60
-    void RunScriptWithEvent(void *scriptEvent, void *script);                                   // 0x00697310
+    void RunScriptWithEvent(CScriptEvent *scriptEvent, void *script);                                   // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
     static void __cdecl SaveSchema_EffectList(void *schema,
                                               void *builder); // 0x00695290
@@ -322,14 +327,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                        int unused);         // 0x0069B760
     static void SaveSchema_Plot(void *builder, int unused); // 0x0069B740
     void SetEventEnabled(int event, int enable);            // 0x00698C00
-    void SetEventScript(void *name);                        // 0x00651A90
+    void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060
     void SetMapNoteVisible(unsigned char visible);          // 0x00697970
     void SetModelFlag0x80(unsigned char set);               // 0x00695C90
-    void SetPreviousCommand(void *command);                 // 0x0073CB20
+    void SetPreviousCommand(Command *command);                 // 0x0073CB20
     void SetRoom(CRoom *r);                                 // 0x00695D10
     void SetSceneControlled(unsigned int scene);            // 0x00698E50
-    void SetTag(void *tag);                                 // 0x00696590
+    void SetTag(ECBase::ECString *tag);                                 // 0x00696590
     void SetUnavailableLevels(unsigned int mask);           // 0x00695220
     void SetVisibilityImmediate(unsigned char visible);     // 0x00695C20
     void SetVisibilityTarget(unsigned char visible);        // 0x00695C00
@@ -423,8 +428,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk28A;
     unsigned char unk28B;
     std::set<int> disabledEvents;                            // +0x28C
-    ECBase::ECDynArray<EventListenerEntry *> eventListeners; // +0x298: FindEventEntry 0x00697350 reads an out-of-range
-                                                             // index as ECDynArray<EventListenerEntry*>::s_default
+    ECBase::ECDynArray<EventListener *> eventListeners; // +0x298: FindEventListener 0x00697350 reads an out-of-range
+                                                             // index as ECDynArray<EventListener*>::s_default
                                                              // 0x00C330E0
     CScriptEvent *currentScriptEvent;                        // +0x2A8
     CScriptEvent *redirectedEvent;                           // +0x2AC
@@ -500,7 +505,7 @@ typedef char CCObject_plot_at_0x2C4[offsetof(CCObject, plot) == 0x2C4 ? 1 : -1];
 typedef char CCObject_previousCommand_at_0x2C8[offsetof(CCObject, previousCommand) == 0x2C8 ? 1 : -1];
 typedef char CCObject_size_0x440[sizeof(CCObject) == 0x440 ? 1 : -1];
 
-inline void *CCObject::AsEffectsHolder()
+inline SEffectsHolder *CCObject::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
 }
@@ -586,7 +591,7 @@ inline Math::Vector4f *CCObject::GetStrikePoint(Math::Vector4f *__restrict out, 
     return out;
 }
 
-inline void *CCObject::GetObjectTimer()
+inline ObjectTimer *CCObject::GetObjectTimer()
 {
     return objectTimer;
 }
@@ -599,7 +604,7 @@ inline unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vect
     return 1;
 }
 
-inline void *CCObject::GetModelObject()
+inline Graphics::IBaseObject *CCObject::GetModelObject()
 {
     return GetCurrentModel();
 }

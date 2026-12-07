@@ -27,6 +27,7 @@
 #include "Multithreading/ThreadManager.h"
 #include <hash_map>
 #include "CResRef.h"
+#include "ResRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/StructReader.h"
@@ -41,7 +42,6 @@
 #include "ECBase/ECDynArrayOps.h"
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
-#include "ResRef.h"
 #include <math.h>
 
 bool CRoom::EnsurePoolId(int index)
@@ -100,7 +100,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
-static inline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
+static __forceinline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsigned int n)
 {
     if (n < v.InlineSize())
         return v.CheckedAt(n);
@@ -108,31 +108,25 @@ static inline unsigned int &RoomVisAt(ECBase::ECDynArray<unsigned int> &v, unsig
 }
 
 // Keep indexed access inline when Unload calls vector::size out of line.
-static inline GraphicsStructures::Object *&RoomObjectAt(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects, unsigned int index)
+static __forceinline Graphics::IBaseObject *&RoomObjectAt(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
+                                                          unsigned int index)
 {
     if (objects.RawFirst() != 0 && index < objects.InlineSize())
         return objects.CheckedAt(index);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
+    return ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
 }
 
-static inline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
-                                                             unsigned int index)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
-}
-
-static inline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
+static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
 {
     return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
 }
 
-static inline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
+static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
 {
     return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
 }
 
-static inline void ResetDarkness(Math::SineFade &fade)
+static __forceinline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
     fade.to = 1.0f;
@@ -292,17 +286,17 @@ bool CRoom::CanSeeRoom(int roomNumber)
 // FUNCTION: 0x005D2360
 void CRoom::Show(bool shown)
 {
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects = *GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> &objects = *GetSceneObjectVector();
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
         if (RoomObjectAt(objects, i) != 0)
         {
-            RoomBaseObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
+            RoomObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
             if (shown)
-                RoomBaseObjectAt(objects, i)->SetFlagBits(1);
+                RoomObjectAt(objects, i)->SetFlagBits(1);
             else
-                RoomBaseObjectAt(objects, i)->ClearFlagBits(1);
+                RoomObjectAt(objects, i)->ClearFlagBits(1);
         }
     }
     NoOp();
@@ -342,7 +336,7 @@ void CRoom::TakeInObjects(EC::ChunkManager *layout)
     EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
     unsigned int count = mpa->count;
     char *placement = static_cast<char *>(mpa->Data());
-    Graphics::IBaseObject **scene = static_cast<Graphics::IBaseObject **>(GetSceneObjectsBegin());
+    Graphics::IBaseObject **scene = GetSceneObjectsBegin();
     int placed = 0;
     unsigned int i = 0;
     if (i < count)
@@ -588,7 +582,7 @@ void CRoom::Load(int index, void *layout, bool background)
 // FUNCTION: 0x005D30E0
 void CRoom::Unload(void *layout, int arg2)
 {
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     for (unsigned int i = 0; i < objects->size(); ++i)
     {
         if (RoomObjectAt(*objects, i))
@@ -788,7 +782,7 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
 
-template __declspec(noinline) void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
+template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
 namespace Gff4
 {
@@ -803,28 +797,28 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 } // namespace Gff4
 
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
-                                                                       const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
+                                                                                 const Field *field,
+                                                                                 const float *defaultValue)
 {
-    if (valueRef != 0)
+    if (field != 0)
     {
-        unsigned int local[2];
-        unsigned int *p = GetQword_0x0(local);
-        ImageHeader *header = reinterpret_cast<ImageHeader *>(*p);
-        const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
-        const Field *field = static_cast<const Field *>(valueRef);
+        ImageView local;
+        FileHeader *header = GetQword_0x0(&local)->data;
+        const char *base = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - base;
-        CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
+        CopyFloatVector3(&outVector3->x, base, offset);
         return outVector3;
     }
-    static_cast<float *>(outVector3)[0] = defaultValue[0];
-    static_cast<float *>(outVector3)[1] = defaultValue[1];
-    static_cast<float *>(outVector3)[2] = defaultValue[2];
+    outVector3->x = defaultValue[0];
+    outVector3->y = defaultValue[1];
+    outVector3->z = defaultValue[2];
     return outVector3;
 }
 
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
-                                                                           const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3,
+                                                                                     int fieldId,
+                                                                                     const float *defaultValue)
 {
     TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -832,14 +826,14 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void 
 }
 
 // FUNCTION: 0x005D3750
-bool CRoom::LoadRml(const CResRef &filename, void *owner)
+bool CRoom::LoadRml(const ResRef &filename, void *owner)
 {
     EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(owner);
     if (rmlLoaded)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    ResRef *fileName = const_cast<CResRef &>(filename);
+    const ResRef *fileName = &filename;
     Gff4::ListReader placements;
     Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
     if (!res.resource)
@@ -851,15 +845,12 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     {
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
         Math::Vector4f pos;
-        _mm_store_ps(
-            &positionX,
-            static_cast<Math::Vector4f *>(root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x))->v);
+        _mm_store_ps(&positionX, root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v);
     }
     {
         Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f rotation;
-        Math::Vector4f *rot = static_cast<Math::Vector4f *>(
-            root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, static_cast<void *>(&identity)));
+        Math::Vector4f *rot = root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &identity);
         rotationX = rot->x;
         rotationY = rot->y;
         rotationZ = rot->z;
@@ -885,15 +876,14 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         const Math::Vector4f *unit = Math::Vector4f::UnitZW();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
         Math::Vector4f dir;
-        dynShadowDirection = *static_cast<Math::Vector4f *>(
-            root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x));
+        dynShadowDirection = *root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
     }
     else
     {
         root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
         const Vector3 *unit = (Vector3 *)&Vector3f::UnitZ();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
-        Vector3 direction;
+        Math::Vector4f direction;
         root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);
         dynShadowDirection = Math::Vector4f(direction.x, direction.y, direction.z, 0.0f);
     }
@@ -907,7 +897,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
             ReadModelPlacement(&item, static_cast<EC::ModelPlacement *>(modelPlacements.GetAt(i)));
         }
     }
-    ECBase::ECDynArray<GraphicsStructures::Object *> *objects = GetSceneObjectVector();
+    ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     unsigned int placementCount = modelPlacements.count;
     objects->resize(placementCount);
     NoOp();

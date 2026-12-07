@@ -3,6 +3,7 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Store.h"
 #include "MapWithDescriptor.h"
 #include "CResGFF.h"
@@ -58,8 +59,6 @@ Messages::ClassInfo Store::s_classInfo = {-1, 0};
 unsigned int BuyItemMessage::GetType::s_guard;
 unsigned int SellItemMessage::GetType::s_guard;
 
-extern unsigned int g_inventoryFlags;
-
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -78,36 +77,23 @@ struct TemplateName
     ECBase::ECString value;
 };
 
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    explicit InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
 // The public handle exposes only the destructor slot; traversal goes through
 // the implementation interface.
 inline bool IteratorValid(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     return handle && handle->IsValidBool();
 }
 
 inline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     return handle ? handle->Current() : 0;
 }
 
 inline void IteratorNext(const ItemIteratorHandle &it)
 {
-    ItemIteratorImpl *handle = reinterpret_cast<ItemIteratorImpl *>(it.handle);
+    ItemIteratorImpl *handle = it.handle;
     if (handle)
         handle->Next();
 }
@@ -316,7 +302,7 @@ void SellItemMessage::Read(Messages::DataStream *input)
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(void *resref, bool skipItems, int unused)
+int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)
@@ -324,13 +310,13 @@ int Store::LoadTemplate(void *resref, bool skipItems, int unused)
         delete gff;
         {
             ECBase::ECString s;
-            ((ResRef *)resref)->ToString(&s);
+            resref->ToString(&s);
         }
         return 0;
     }
     unsigned int root;
     gff->GetRootStruct(&root);
-    const char *text = ((ResRef *)resref)->ToCString();
+    const char *text = resref->ToCString();
     wsA = TemplateName(text).value;
     this->ReadFields(gff, &root, skipItems ? 9u : 1u);
     delete gff;
@@ -350,9 +336,9 @@ ItemLocation *Store::GetItemLocation()
 }
 
 // FUNCTION: 0x007EB510
-void Store::SaveToStruct(void *saveBlock)
+void Store::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
-    Gff4::BlockRef *block = (Gff4::BlockRef *)saveBlock;
+    Gff4::BlockRef *block = saveBlock;
     if (block->block != 0)
     {
         CCObject::SaveToStruct(block);
@@ -419,9 +405,9 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     vf68();
     if (blockRef->block != 0)
     {
-        InventoryFlagGuard guard(2);
+        InventoryFlagsGuard guard(2);
         void *defaultValue = 0;
-        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
+        ResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
                                                     *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
@@ -429,8 +415,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     }
     else
     {
-        CResRef defaultRef;
-        defaultRef.FromCString("");
+        ResRef defaultRef("");
         ResRef templateRef = gff->ReadFieldCResRef(structHandle, "TemplateResRef", &result, defaultRef);
         if (result != 0)
         {
@@ -589,7 +574,7 @@ int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
                 do
                 {
                     gff->GetListElement(&locals.itemStruct, lists.storeList, i);
-                    (*repository)->LoadItemsFromTemplate(gff, reinterpret_cast<int>(&locals.itemStruct));
+                    (*repository)->LoadItemsFromTemplate(gff, &locals.itemStruct);
                     ++i;
                 } while (i < gff->GetListCount(lists.storeList));
             }
@@ -600,9 +585,9 @@ int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
 }
 
 // FUNCTION: 0x007EC0B0
-int Store::LoadFromStruct(void *saveStruct)
+int Store::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    register Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    register Gff4::BlockRef *block = saveStruct;
     if (block->block != 0)
     {
         CCObject::LoadFromStruct(block);
@@ -662,7 +647,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
     {
         if ((unsigned char)WillBuy(item, (int)creature, count))
         {
-            InventoryFlagGuard guard(0x400);
+            InventoryFlagsGuard guard(0x400);
             int price = GetSellPrice(item, count);
             unsigned int flag = item->storeFlag.Get();
             ItemMove removed = RemoveItemFromItsLocation(item, count);
@@ -704,7 +689,7 @@ Store::Store(const Store &source)
 }
 
 // FUNCTION: 0x007EC600
-unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
+unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
 {
     Gff4::Template tmpl(0x314f5453);
     CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
@@ -716,8 +701,8 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
     AddField(&tmpl, 0x3f19, 5);
     AddField(&tmpl, 0x3f1a, 0x80000004);
     AddField(&tmpl, 0x3f1b, 0x80000004);
-    ListItemLocation::AddSaveFieldsToSchema(&tmpl, (unsigned int)schema, 0x3f1c);
-    return ((Gff4::RootedFile *)schema)->AddTemplate(&tmpl);
+    ListItemLocation::AddSaveFieldsToSchema(&tmpl, schema, 0x3f1c);
+    return schema->AddTemplate(&tmpl);
 }
 
 // FUNCTION: 0x007EC740
@@ -779,7 +764,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
-    InventoryFlagGuard guard(6);
+    InventoryFlagsGuard guard(6);
     if (EclipseGame::Get())
     {
         total = 0;
@@ -805,7 +790,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
     }
     for (unsigned i = 0; i < bought.size(); ++i)
     {
-        InventoryFlagGuard flag(16);
+        InventoryFlagsGuard flag(16);
         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
         ItemLocation::AddItemTo(bought[i], dest);
     }
@@ -815,7 +800,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
     }
     for (unsigned i = 0; i < sold.size(); ++i)
     {
-        InventoryFlagGuard flag(16);
+        InventoryFlagsGuard flag(16);
         ItemLocation::AddItemTo(sold[i], inventory.Get());
     }
     {
@@ -837,7 +822,7 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
         Money *wallet = purse->Get();
         if (price <= wallet->total.Get())
         {
-            InventoryFlagGuard guard(0x404);
+            InventoryFlagsGuard guard(0x404);
             unsigned int flag = item->storeFlag.Get();
             ItemMove removed = RemoveItemFromItsLocation(item, count);
             if (removed.success)

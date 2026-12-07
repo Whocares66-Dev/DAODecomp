@@ -37,14 +37,14 @@ void Console::ConsoleString::SetText(const wchar_t *text)
 // FUNCTION: 0x008449B0
 Console::ConsoleString::ConsoleString(const wchar_t *text, float timeToLive)
 {
-    *(float *)&color[0] = 0.0f;
-    *(float *)&color[1] = 0.0f;
-    *(float *)&color[2] = 0.0f;
-    *(float *)&color[3] = 0.0f;
+    color.components[0] = 0.0f;
+    color.components[1] = 0.0f;
+    color.components[2] = 0.0f;
+    color.components[3] = 0.0f;
     SetText(text);
     SetTimeToLive(timeToLive);
     double fade = s_lineFadeSeconds;
-    int *d = color;
+    int *d = color.words;
     const int *sc = s_visibleColor.words;
     d[0] = sc[0];
     d[1] = sc[1];
@@ -61,9 +61,9 @@ Console::ConsoleString::ConsoleString(const wchar_t *text, float timeToLive)
 
 // From src/App/0x00844A80_Console_ConsoleString_GetColor.cpp
 // FUNCTION: 0x00844A80
-int *Console::ConsoleString::GetColor()
+float *Console::ConsoleString::GetColor()
 {
-    return color;
+    return color.components;
 }
 
 // From src/App/0x00844A90_Console_ConsoleString_ConsoleString.cpp
@@ -78,19 +78,19 @@ void Console::ConsoleString::UpdateColor()
 {
     if (remainingSeconds >= 5.0f)
     {
-        color[0] = s_visibleColor.words[0];
-        color[1] = s_visibleColor.words[1];
-        color[2] = s_visibleColor.words[2];
-        color[3] = s_visibleColor.words[3];
+        color.words[0] = s_visibleColor.words[0];
+        color.words[1] = s_visibleColor.words[1];
+        color.words[2] = s_visibleColor.words[2];
+        color.words[3] = s_visibleColor.words[3];
         return;
     }
     float t = remainingSeconds / fadeSeconds;
     if (t < 0.0f)
     {
-        color[0] = s_fadedColor.words[0];
-        color[1] = s_fadedColor.words[1];
-        color[2] = s_fadedColor.words[2];
-        color[3] = s_fadedColor.words[3];
+        color.words[0] = s_fadedColor.words[0];
+        color.words[1] = s_fadedColor.words[1];
+        color.words[2] = s_fadedColor.words[2];
+        color.words[3] = s_fadedColor.words[3];
         return;
     }
     if (t >= 1.0f)
@@ -104,10 +104,10 @@ void Console::ConsoleString::UpdateColor()
                                                                       (const Math::Vector4f *)&s_visibleColor))
                  ->Add(sum, Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledFaded, 1.0f - t,
                                                          (const Math::Vector4f *)&s_fadedColor));
-    color[0] = r[0];
-    color[1] = r[1];
-    color[2] = r[2];
-    color[3] = r[3];
+    color.words[0] = r[0];
+    color.words[1] = r[1];
+    color.words[2] = r[2];
+    color.words[3] = r[3];
 }
 
 // FUNCTION: 0x00844BC0

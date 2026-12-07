@@ -13,13 +13,6 @@ class AnimWeightRequests
         float weight;
         int kind;
     };
-    static Request s_defaultRequest;
-    __forceinline Request &Get(ECBase::ECDynArray<Request> *v, unsigned i)
-    {
-        if (i < v->size())
-            return v->CheckedAt(i);
-        return s_defaultRequest;
-    }
     void Apply(float blendTime);
     ~AnimWeightRequests();
     AnimWeightRequests(AnimBase *owner, unsigned int animId);

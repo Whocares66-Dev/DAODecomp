@@ -10,7 +10,7 @@ class MapSuperAbstractionSearchEnvironment : public SearchEnvironment
     virtual void GetSuccessors(unsigned int node, void *outNodes);
     virtual float Cost(unsigned a, unsigned b, unsigned c);
     virtual bool IsDoorCell(unsigned int node);
-    MapAbstraction *field_0x8;
-    Grid *field_0xC;
+    MapAbstraction *abstraction;
+    Grid *grid;
 };
 } // namespace Pathfinding

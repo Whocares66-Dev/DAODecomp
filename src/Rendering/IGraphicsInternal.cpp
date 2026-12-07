@@ -37,6 +37,8 @@ bool IsLogSuppressed();
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "ResourceHandle.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
@@ -72,13 +74,14 @@ unsigned int GetCurrentThreadId();
 
 namespace Renderer
 {
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 void __cdecl SelectDepthPath();
 
 void __cdecl BindMainRenderTarget(unsigned char flag);
 
-void __cdecl SetRenderTarget(void *, unsigned int);
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 
 void ShutdownUmbra();
 
@@ -138,8 +141,7 @@ void EnableTexturePool();
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
 }
 
 static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
@@ -149,7 +151,7 @@ static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &f
 
 static inline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
 {
-    return static_cast<Graphics::ICamera *>(scene->GetCamera());
+    return scene->GetCamera();
 }
 
 static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
@@ -220,11 +222,6 @@ extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
 void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
-
-struct ColorValue
-{
-    float x, y, z, w;
-};
 
 namespace Renderer
 {
@@ -333,11 +330,6 @@ inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
         return name.textref()[i];
     return 0;
 }
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
@@ -834,7 +826,7 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
     field54 = height;
     if (scene58 != 0 && scene58->GetCamera() != 0)
     {
-        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene58->GetCamera());
+        Graphics::ICamera *camera = scene58->GetCamera();
         camera->SetViewport(0, 0, width, height);
     }
     static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
@@ -924,17 +916,17 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     }
     if (objE != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(objE));
+        submitDriver->DestroyBatch(objE);
         objE = 0;
     }
     if (objD != 0)
     {
-        delete static_cast<Graphics::MaterialObjectInstance *>(objD);
+        delete objD;
         objD = 0;
     }
     if (vignetteMesh != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(vignetteMesh));
+        submitDriver->DestroyBatch(vignetteMesh);
         vignetteMesh = 0;
     }
     if (vignetteMaterial != 0)
@@ -1010,9 +1002,9 @@ static inline int PtrAsInt(const void *p)
 }
 
 // FUNCTION: 0x00527E90
-void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, void *e)
+void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, HWND__ *e)
 {
-    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), PtrAsInt(e));
+    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), e);
 }
 
 // FUNCTION: 0x00527EA0
@@ -1111,7 +1103,7 @@ void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
                                        ->Get(),
                                    0);
 
-    static_cast<Graphics::MaterialObjectInstance *>(objD)->Render(objE, Renderer::GetViewState(), 1);
+    objD->Render(objE, Renderer::GetViewState(), 1);
     renderThreadDriver->SetTexture(0, 0);
 }
 
@@ -1568,7 +1560,7 @@ void Eclipse::IGraphicsInternal::AddOffscreenScene(Graphics::ISceneInstance *val
 void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 {
     if (objE != 0)
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(objE));
+        submitDriver->DestroyBatch(objE);
 
     GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[3];
     elems[2].stream = -1;
@@ -1635,7 +1627,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
 {
     if (vignetteMesh != 0)
     {
-        submitDriver->DestroyBatch(static_cast<Graphics::Batch *>(vignetteMesh));
+        submitDriver->DestroyBatch(vignetteMesh);
     }
 
     GraphicsStructures::VertexElement *elements = new GraphicsStructures::VertexElement[3];
@@ -1794,7 +1786,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
         fieldF0 = new Renderer::ScaleformRenderer();
 
         if (objD)
-            delete static_cast<Graphics::MaterialObjectInstance *>(objD);
+            delete objD;
         Graphics::MaterialObjectManager *mom = Graphics::MaterialObjectManager::Get();
         objD = CreateMaterial(mom, L"MixGUI");
 

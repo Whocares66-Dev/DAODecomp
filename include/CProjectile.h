@@ -27,9 +27,9 @@ class CProjectile : public CCObject
   public:
     CProjectile();             // 0x007E8410
     virtual ~CProjectile();    // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
-    virtual int AsProjectile() // CGameObject slot 8: Stub::ReturnThis 0x0079AF30
+    virtual CProjectile *AsProjectile() // CGameObject slot 8: Stub::ReturnThis 0x0079AF30
     {
-        return (int)this;
+        return this;
     }
     virtual void RestoreState(); // slot 86: folded with Stub::NoOp 0x005BDCF0
     // slot 112 is declared before the Update overrides: VC8 gives a new overload

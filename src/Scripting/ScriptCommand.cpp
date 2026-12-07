@@ -2,6 +2,7 @@
 // 0x0064DC30 and 0x00653650), functions in exe order.
 
 #include "PCH/ScriptingPCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "SaveLoadProxy.h"
@@ -50,7 +51,7 @@ void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAlloc
 #include "ECBase/ECDynArray.h"
 class CreatureProperty;
 template <>
-void *ECBase::ECDynArray<
+std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > **ECBase::ECDynArray<
     std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > *>::At(unsigned int);
 #include "CCArea.h"
 #include "CCModule.h"
@@ -93,10 +94,10 @@ void *ECBase::ECDynArray<
 #include "ItemMove.h"
 #include "GameModeDialogData.h"
 #include "CCParty.h"
+#include "CResRef.h"
 #include "ResRef.h"
 #include "Math/Vector4f.h"
 #include "Console/Console.h"
-#include "CResRef.h"
 #include "GameModeController.h"
 #include "PlotManager.h"
 #include "PartyTacticEntry.h"
@@ -1164,13 +1165,13 @@ CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
 
-inline ECBase::ECString LookupText(int id)
+__forceinline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
@@ -1196,7 +1197,7 @@ namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
 
-template <class T> static inline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
 {
     return &(object->*member);
 }
@@ -1243,12 +1244,6 @@ __declspec(align(16)) struct Vec3f
 
 int _ftol2_sse();
 
-struct ECObject
-{
-    char pad0[0x20];
-    int areaId;
-};
-
 void ForScript_PreloadCharGen();
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
@@ -1257,7 +1252,7 @@ extern CRules *g_rules;
 
 extern const bool DAT_00AF1111;
 
-static inline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
+static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
 {
     t->tlkFlag = flag;
     t->GetString(id, out, 0);
@@ -1268,13 +1263,6 @@ extern CClientOptions *g_ClientOptions;
 class CCObject;
 
 void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
-
-struct __declspec(align(16)) Vec3
-{
-    float x;
-    float y;
-    float z;
-};
 
 extern const float g_lineOfSightEyeHeight;
 
@@ -1296,12 +1284,7 @@ extern const unsigned char DAT_00B59403;
 
 extern const int g_invalidTeamId;
 
-inline ScriptVariableTable *TableAt(int base, int offset)
-{
-    return (ScriptVariableTable *)(base + offset);
-}
-
-static inline ResRef CopyResRef(const void *p)
+static __forceinline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
 }
@@ -1312,8 +1295,6 @@ extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
 
-extern unsigned int g_inventoryFlags;
-
 #pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
@@ -1322,23 +1303,7 @@ unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *o
 
 int __stdcall GetCreatureProperty(float *value);
 
-class InventoryFlagsGuard
-{
-  public:
-    inline InventoryFlagsGuard(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    inline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-
-  private:
-    unsigned int saved;
-};
-
-static inline unsigned int ReadObjectId(const volatile int &id)
+static __forceinline unsigned int ReadObjectId(const volatile int &id)
 {
     return id;
 }
@@ -1404,13 +1369,13 @@ static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int prope
 
 extern ECBase::ECString g_partyPickerName;
 
-static inline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
+static __forceinline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
                                                       const ECBase::ECString &replacement)
 {
     resource.ReplaceFirst(const_cast<ECBase::ECString *>(&suffix), const_cast<ECBase::ECString *>(&replacement), 0);
 }
 
-static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
+static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
 {
     return tag;
 }
@@ -1471,7 +1436,7 @@ unsigned int MaskToSlot(unsigned int mask);
 
 }
 
-static inline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
+static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 {
     return app->guiSystem;
 }
@@ -1481,7 +1446,7 @@ static inline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 
 namespace ECBase
 {
-template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -1490,25 +1455,25 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern const double DAT_00ADE210;
 
-static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
-static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
                                                   unsigned int index)
 {
-    return *static_cast<CreatureProperty **>(properties.At(index));
+    return *properties.At(index);
 }
 
-static inline int StackPushString(const ECBase::ECString &s)
+static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
 }
 
-static inline const Vector3 *AsConstVector3(const Math::Vector4f *v)
+static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
 {
     return reinterpret_cast<const Vector3 *>(v);
 }
@@ -1520,26 +1485,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -1567,7 +1512,7 @@ template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>
 
 
 
-static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
     if (position->second)
@@ -1577,7 +1522,7 @@ static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
     return queue.defaultValue;
 }
 
-template <class T> inline void DeleteAndClear(T *&ptr)
+template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -1596,7 +1541,7 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     return (begin() + _Off);
 }
 
-inline int MaxInt(int a, int b)
+__forceinline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
@@ -1615,7 +1560,7 @@ extern const unsigned char DAT_00B59402;
 
 extern const unsigned int DAT_00AF0468;
 
-template <class T> static inline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
+template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
     {
@@ -1625,19 +1570,19 @@ template <class T> static inline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &ar
     return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T> static inline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
+template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
 {
     return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-template <class T> static inline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
 {
     ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
     T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
     return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
-template <class T> static inline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
 {
     if (index < VolatileDynSize(arr))
         return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
@@ -1655,7 +1600,7 @@ struct SmallImage
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
-static inline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
+static __forceinline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
 {
     return &(object->*member);
 }
@@ -1672,7 +1617,7 @@ inline void *operator new(size_t, CraftingMessageScope *storage) throw()
 class CraftingMessageScope
 {
   public:
-    inline ShowCraftingGUIMessage *get()
+    __forceinline ShowCraftingGUIMessage *get()
     {
         return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
     }
@@ -1693,58 +1638,39 @@ class CraftingMessageScope
     unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
 };
 
-static inline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
+static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
 {
-    return *static_cast<unsigned int *>(objects.At(0));
+    return *objects.At(0);
 }
 
-static inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
+static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
     schema.AddField(id, value);
 }
 
-static inline Vector3 *AsVector3(Math::Vector4f *v)
+static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
 }
-
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    inline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
 
 // By-value 16-byte position helper: the argument copies decide the load order.
 struct PositionCopy
 {
     float x, y, z, w;
-    inline PositionCopy()
+    __forceinline PositionCopy()
     {
     }
-    inline PositionCopy(const PositionCopy &v)
+    __forceinline PositionCopy(const PositionCopy &v)
     {
         *(__m128 *)this = *(__m128 *)&v;
     }
 };
 
-inline PositionCopy Subtract(PositionCopy b, PositionCopy a)
+__forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
 {
     __declspec(align(16)) PositionCopy d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
     return d;
-}
-
-static inline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCArea::*member)
-{
-    return &(reinterpret_cast<CCArea *>(object)->*member);
-}
-
-static inline ScriptVariableTable *GetVariables(int object, ScriptVariableTable CCModule::*member)
-{
-    return &(reinterpret_cast<CCModule *>(object)->*member);
 }
 
 struct __declspec(align(16)) VectorStorage
@@ -1753,7 +1679,7 @@ struct __declspec(align(16)) VectorStorage
     VectorStorage()
     {
     }
-    inline VectorStorage &operator=(const VectorStorage &other)
+    __forceinline VectorStorage &operator=(const VectorStorage &other)
     {
         *(__m128 *)this = *(__m128 *)&other;
         return *this;
@@ -1808,7 +1734,7 @@ enum FieldTypeCode
 
 } // namespace
 
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
 }
@@ -1832,13 +1758,13 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
+static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
     table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
@@ -1847,7 +1773,7 @@ static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBas
 
 static CreatureProperty *const s_nullProp = 0;
 
-static inline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
+static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
                                                            unsigned int index)
 {
     if (index < props.InlineSize())
@@ -1857,7 +1783,7 @@ static inline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureP
     return &s_nullProp;
 }
 
-static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
+static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
 {
     if (index < props.InlineSize())
     {
@@ -1866,7 +1792,7 @@ static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProper
     return &ECBase::ECDynArray<CreatureProperty *>::s_default;
 }
 
-static inline float LookupPropBase(CreatureProperties &props, unsigned int index)
+static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
 {
     CreatureProperty *const *e = PropPtrConst(props, index);
     if (*e != 0)
@@ -1876,7 +1802,7 @@ static inline float LookupPropBase(CreatureProperties &props, unsigned int index
     return 0.0f;
 }
 
-static inline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
+static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
 {
     CreatureProperty *const *e = PropPtrConst(props, index);
     if (*e != 0)
@@ -1889,7 +1815,7 @@ static inline void StorePropBase(CreatureProperties &props, unsigned int index, 
     }
 }
 
-static inline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
+static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
 {
     if (bar.entries.empty())
     {
@@ -1902,7 +1828,7 @@ static inline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, Quic
     }
 }
 
-static inline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
+static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1921,7 +1847,7 @@ static inline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
     return 0.0f;
 }
 
-static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
+static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1940,7 +1866,7 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
     return 0.0f;
 }
 
-static inline float InlineGetModifier(CreatureProperties &props, unsigned int id)
+static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
     {
@@ -1959,22 +1885,22 @@ static inline float InlineGetModifier(CreatureProperties &props, unsigned int id
     return 0.0f;
 }
 
-static inline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
+static __forceinline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
 }
 
-static inline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
+static __forceinline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
 {
     return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
 }
 
-static inline C2DASource *FindAbilityTable(GdaStore *s)
+static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
 {
     return s->FindTable(1);
 }
 
-static inline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
+static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
     unsigned int last = (unsigned int)e->entries.size() - 1;
     _ReadWriteBarrier();
@@ -1989,7 +1915,7 @@ static inline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, Quicks
     }
 }
 
-static inline ThreatEntry MakeDefaultThreatEntry()
+static __forceinline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
@@ -2451,7 +2377,7 @@ int ScriptCommand::RANDOM(int, int)
         return VMError::StackUnderflow;
     if (range != 0)
     {
-        RandomGenerator *gen = (RandomGenerator *)EngineServices::GetRandomGenerator();
+        RandomGenerator *gen = EngineServices::GetRandomGenerator();
         result = gen->Next();
         result = result % range;
         if (range < 0)
@@ -3418,7 +3344,7 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
     void *obj = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &obj) == 0)
         return VMError::StackUnderflow;
-    int v = ((ECObject *)obj)->areaId;
+    int v = static_cast<CScriptLocation *>(obj)->area;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
         return VMError::StackOverflow;
     if (obj == 0)
@@ -3769,9 +3695,9 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
 
 // From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
-void CCObject::SetEventScript(void *name)
+void CCObject::SetEventScript(ECBase::ECString *name)
 {
-    eventScriptName = *(ECBase::ECString *)name;
+    eventScriptName = *name;
     eventScriptSet = 1;
 }
 
@@ -5370,7 +5296,7 @@ struct AngleObjectVectors
     Math::Vector4f pa;
     Math::Vector4f pb;
     Math::Vector4f dir;
-    inline AngleObjectVectors()
+    __forceinline AngleObjectVectors()
     {
     }
 };
@@ -5440,7 +5366,7 @@ struct LocationVectorPair
 {
     Math::Vector4f vb;
     Math::Vector4f va;
-    inline LocationVectorPair()
+    __forceinline LocationVectorPair()
     {
     }
 };
@@ -5482,8 +5408,8 @@ int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
 // FUNCTION: 0x00655CA0
 int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
 {
-    Vec3 from;
-    Vec3 to;
+    Math::Vector4f from;
+    Math::Vector4f to;
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
@@ -5491,9 +5417,9 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     to.y = 0.0f;
     to.z = 0.0f;
     int value = 0;
-    if (g_pVirtualMachine->StackPopVector((float *)&from) == 0)
+    if (g_pVirtualMachine->StackPopVector(&from.x) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
+    if (g_pVirtualMachine->StackPopVector(&to.x) == 0)
         return VMError::StackUnderflow;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0)
@@ -5547,8 +5473,6 @@ int ScriptCommand::RESOURCETOSTRING(int, int)
 // FUNCTION: 0x00655FA0
 int ScriptCommand::GETLOCALINT(int, int)
 {
-    RawScriptVariableKey keyStorage;
-    ScriptVariableKey &key = keyStorage.ref();
     int objId;
     ECBase::ECString name;
 
@@ -5563,13 +5487,11 @@ int ScriptCommand::GETLOCALINT(int, int)
     {
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5583,7 +5505,7 @@ int ScriptCommand::GETLOCALINT(int, int)
     int value = 0;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalInt(&key);
     }
 
@@ -5617,13 +5539,11 @@ int ScriptCommand::SETLOCALINT(int, int)
         ScriptVariableTable *b = 0;
         if (go->objectType == 4)
         {
-            char *p = (char *)go->AsArea();
-            b = (ScriptVariableTable *)(p + 0x260);
+            b = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->objectType == 3)
         {
-            char *p = (char *)go->AsModule();
-            b = (ScriptVariableTable *)(p + 0x394);
+            b = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else if (go->AsObject() != 0)
         {
@@ -5631,9 +5551,7 @@ int ScriptCommand::SETLOCALINT(int, int)
         }
         if (b != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b->ForScript_SetLocalInt(&key, value, 0, true);
         }
     }
@@ -5644,11 +5562,6 @@ int ScriptCommand::SETLOCALINT(int, int)
 // FUNCTION: 0x00656290
 int ScriptCommand::GETLOCALFLOAT(int, int)
 {
-    union {
-        ScriptVariableKey *alignment;
-        unsigned char bytes[sizeof(ScriptVariableKey)];
-    } keyStorage;
-    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(&keyStorage);
     float value;
     int objId;
     ECBase::ECString name;
@@ -5664,13 +5577,11 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5684,7 +5595,7 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     value = 0.0f;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalFloat(&key);
     }
 
@@ -5735,9 +5646,8 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         }
         if (backend != 0)
         {
-            reinterpret_cast<ScriptVariableKey *>(key)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(),
-                                                                                  &name, 1);
-            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&key, value, 0, true);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            backend->ForScript_SetLocalFloat(&key, value, 0, true);
         }
     }
     return 0;
@@ -5747,7 +5657,6 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
 // FUNCTION: 0x00656590
 int ScriptCommand::GETLOCALSTRING(int, int)
 {
-    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
     ECBase::ECString args;
     ECBase::ECString result;
     int obj;
@@ -5761,12 +5670,12 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         ScriptVariableTable *sb;
         if (go->objectType == 4)
         {
-            CCArea *area = reinterpret_cast<CCArea *>(go->AsArea());
+            CCArea *area = go->AsArea();
             sb = &area->variableTable;
         }
         else if (go->objectType == 3)
         {
-            CCModule *module = reinterpret_cast<CCModule *>(go->AsModule());
+            CCModule *module = go->AsModule();
             sb = &module->variableTable;
         }
         else
@@ -5778,9 +5687,8 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         }
         if (sb != 0)
         {
-            reinterpret_cast<ScriptVariableKey *>(keyStorage)
-                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &args, 1);
-            result = sb->ForScript_GetLocalString(reinterpret_cast<const ScriptVariableKey *>(keyStorage));
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &args, 1);
+            result = sb->ForScript_GetLocalString(&key);
         }
     }
 done:
@@ -5796,7 +5704,6 @@ int ScriptCommand::SETLOCALSTRING(int, int)
     ECBase::ECString name;
     ECBase::ECString value;
     int id;
-    RawScriptVariableKey keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -5809,11 +5716,11 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            backend = TableAt(obj->AsArea(), 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            backend = TableAt(obj->AsModule(), 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5823,8 +5730,7 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalString(&key, &value, 0, true);
         }
     }
@@ -5835,8 +5741,6 @@ int ScriptCommand::SETLOCALSTRING(int, int)
 // FUNCTION: 0x006568D0
 int ScriptCommand::GETLOCALOBJECT(int, int)
 {
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     int value;
     int objId;
     ECBase::ECString name;
@@ -5852,13 +5756,11 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5872,7 +5774,7 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     value = -1;
     if (backend != 0)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         value = backend->ForScript_GetLocalObject(&key);
     }
 
@@ -5886,7 +5788,6 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
 int ScriptCommand::SETLOCALOBJECT(int, int)
 {
     ECBase::ECString name;
-    unsigned int keyStorage[2];
     int id;
     int value;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -5901,13 +5802,11 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int r = obj->AsArea();
-            backend = (ScriptVariableTable *)(r + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int r = obj->AsModule();
-            backend = (ScriptVariableTable *)(r + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -5921,8 +5820,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }
     }
@@ -5936,8 +5834,6 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
     ECBase::ECString name;
     CScriptLocation *found = 0;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -5960,7 +5856,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
         }
         if (table != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             found = table->ForScript_GetLocalLocation(&key);
         }
     }
@@ -5979,8 +5875,6 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
 int ScriptCommand::SETLOCALLOCATION(int, int)
 {
     ECBase::ECString name;
-    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
     int id;
     CScriptLocation *loc;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -6001,13 +5895,11 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     {
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            self = (ScriptVariableTable *)(base + 0x260);
+            self = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            self = (ScriptVariableTable *)(base + 0x394);
+            self = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6020,7 +5912,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
@@ -6033,8 +5925,6 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 int ScriptCommand::GETLOCALPLAYER(int, int)
 {
     int id;
-    RawScriptVariableKey keyStorage;
-    ScriptVariableKey *key = &keyStorage.ref();
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6045,17 +5935,17 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     if (obj)
     {
         if (obj->objectType == 4)
-            backend = TableAt(obj->AsArea(), 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         else if (obj->objectType == 3)
-            backend = TableAt(obj->AsModule(), 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         else if (obj->AsObject())
             backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
     }
     unsigned int result = 0xffffffff;
     if (backend != 0)
     {
-        key->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-        result = backend->ForScript_GetLocalPlayer(key);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        result = backend->ForScript_GetLocalPlayer(&key);
     }
     // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
     // int * and dereferences *structure; consistent only because CopyGameDefinedStructure
@@ -6072,8 +5962,6 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
     ECBase::ECString name;
     int objectId;
     int *structure;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6089,15 +5977,11 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         ScriptVariableTable *sb;
         if (go->objectType == 4)
         {
-            char *p = (char *)go->AsArea();
-            p += 0x260;
-            sb = (ScriptVariableTable *)p;
+            sb = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->objectType == 3)
         {
-            char *p = (char *)go->AsModule();
-            p += 0x394;
-            sb = (ScriptVariableTable *)p;
+            sb = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6112,7 +5996,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }
@@ -6126,8 +6010,6 @@ int ScriptCommand::GETLOCALEVENT(int, int)
 {
     ECBase::ECString name;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     CScriptEvent *b = 0;
     if (g_pVirtualMachine->StackPopObject((int *)&objId) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6139,13 +6021,11 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6156,7 +6036,7 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalEvent(&key);
         }
     }
@@ -6186,13 +6066,11 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6207,9 +6085,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         }
         if (backend != 0)
         {
-            unsigned int keyStorage[2];
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent *)st, 0, true);
         }
     }
@@ -6226,8 +6102,6 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
 {
     int obj;
     ECBase::ECString name;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ScriptVariableTable *sb = 0;
     Command *b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
@@ -6239,13 +6113,11 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     {
         if (go->typeId == 4)
         {
-            char *p = (char *)go->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(go->AsArea(), &CCArea::variableTable);
         }
         else if (go->typeId == 3)
         {
-            char *p = (char *)go->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(go->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6256,7 +6128,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
@@ -6271,8 +6143,6 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
 {
     ECBase::ECString name;
     int objId;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     CGameEffect *b = 0;
     if (g_pVirtualMachine->StackPopObject((int *)&objId) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6284,13 +6154,11 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->AsArea();
-            sb = (ScriptVariableTable *)(p + 0x260);
+            sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->AsModule();
-            sb = (ScriptVariableTable *)(p + 0x394);
+            sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6301,7 +6169,7 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b = sb->ForScript_GetLocalEffect(&key);
         }
     }
@@ -6331,13 +6199,11 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->AsArea();
-            backend = (ScriptVariableTable *)(base + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->AsModule();
-            backend = (ScriptVariableTable *)(base + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6352,9 +6218,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         }
         if (backend != 0)
         {
-            unsigned int keyStorage[2];
-            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEffect(&key, st, 0, true);
         }
     }
@@ -6370,8 +6234,6 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
 int ScriptCommand::GETLOCALRESOURCE(int, int)
 {
     int id;
-    unsigned int keyStorage[2];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ECBase::ECString name;
     CScriptEvent::ResourceName result;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -6386,13 +6248,11 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     else if (obj->typeId == 4)
     {
-        int base = obj->AsArea();
-        sb = (ScriptVariableTable *)(base + 0x260);
+        sb = GetVariables(obj->AsArea(), &CCArea::variableTable);
     }
     else if (obj->typeId == 3)
     {
-        int base = obj->AsModule();
-        sb = (ScriptVariableTable *)(base + 0x394);
+        sb = GetVariables(obj->AsModule(), &CCModule::variableTable);
     }
     else if (obj->AsObject() == 0)
     {
@@ -6404,7 +6264,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     if (sb)
     {
-        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         result = sb->ForScript_GetLocalResource(&key);
     }
     if (g_pVirtualMachine->StackPushResource(&result) == 0)
@@ -6419,8 +6279,6 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
     int id;
     ECBase::ECString name;
     CScriptEvent::ResourceName res;
-    unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
-    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -6433,13 +6291,11 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int r = (int)obj->AsArea();
-            backend = (ScriptVariableTable *)(r + 0x260);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int r = (int)obj->AsModule();
-            backend = (ScriptVariableTable *)(r + 0x394);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -6451,7 +6307,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         }
         if (backend != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalResource(&key, &res, 0, true);
         }
     }
@@ -6610,13 +6466,13 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
         }
         else if (obj->objectType == 4)
         {
-            CCArea *p = (CCArea *)obj->AsArea();
+            CCArea *p = obj->AsArea();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
         else if (obj->objectType == 3)
         {
-            CCModule *p = (CCModule *)obj->AsModule();
+            CCModule *p = obj->AsModule();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
@@ -6791,7 +6647,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 4)
         {
-            CCArea *a = (CCArea *)obj->AsArea();
+            CCArea *a = obj->AsArea();
             if (script.size() == zero)
                 script = a->eventScriptName;
             a->RunEventScript(ev, &script);
@@ -6799,7 +6655,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             if (script.size() == zero)
                 script = m->eventScriptName;
             m->RunEventScript(ev, &script, true);
@@ -6838,7 +6694,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 4)
         {
-            CCArea *area = (CCArea *)o->AsArea();
+            CCArea *area = o->AsArea();
             if (s.size() == 0)
                 s = area->eventScriptName;
             area->RunEventScript(ev, &s);
@@ -6846,7 +6702,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 3)
         {
-            CCModule *module = (CCModule *)o->AsModule();
+            CCModule *module = o->AsModule();
             if (s.size() == 0)
                 s = module->eventScriptName;
             module->RunEventScript(ev, &s, true);
@@ -6875,7 +6731,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
 struct ScriptEventObjectId
 {
     int value;
-    inline ScriptEventObjectId()
+    __forceinline ScriptEventObjectId()
     {
     }
 };
@@ -6905,12 +6761,12 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
         {
             if (obj->objectType == 4)
             {
-                CCArea *p = (CCArea *)obj->AsArea();
+                CCArea *p = obj->AsArea();
                 p->eventScriptName = script;
             }
             else if (obj->objectType == 3)
             {
-                CCModule *p = (CCModule *)obj->AsModule();
+                CCModule *p = obj->AsModule();
                 p->eventScriptName = script;
             }
         }
@@ -6949,13 +6805,13 @@ int ScriptCommand::ENABLEEVENT(int, int)
         }
         if (obj->objectType == 4)
         {
-            CCArea *area = (CCArea *)obj->AsArea();
+            CCArea *area = obj->AsArea();
             area->SetEventEnabled(event, enable);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             m->SetEventEnabled(event, enable);
         }
     }
@@ -6990,13 +6846,13 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
     }
     if (obj->objectType == 4)
     {
-        CCArea *a = reinterpret_cast<CCArea *>(obj->AsArea());
+        CCArea *a = obj->AsArea();
         a->RegisterEventListener(listener, eventType);
         return 0;
     }
     if (obj->objectType == 3)
     {
-        CCModule *m = reinterpret_cast<CCModule *>(obj->AsModule());
+        CCModule *m = obj->AsModule();
         m->RegisterEventListener(listener, eventType);
     }
     return 0;
@@ -7034,13 +6890,13 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
         }
         if (obj->objectType == 4)
         {
-            CCArea *ar = (CCArea *)obj->AsArea();
+            CCArea *ar = obj->AsArea();
             ar->UnregisterEventListener(b, c);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->AsModule();
+            CCModule *m = obj->AsModule();
             m->UnregisterEventListener((void *)b, c);
         }
     }
@@ -7231,11 +7087,11 @@ int ScriptCommand::GETTAG(int, int)
         }
         else if (obj->objectType == 4)
         {
-            p = &((CCArea *)obj->AsArea())->tag;
+            p = &(obj->AsArea())->tag;
         }
         else if (obj->objectType == 3)
         {
-            p = &((CCModule *)obj->AsModule())->tag;
+            p = &(obj->AsModule())->tag;
         }
         else if (obj->objectType == 0x11)
         {
@@ -7256,7 +7112,7 @@ struct CResRefPlace
 {
 };
 
-inline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
+__forceinline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
 {
     return p;
 }
@@ -7285,10 +7141,10 @@ struct CreatePoolLocals
     char pad[3];
     char name[0x41];
     ECBase::ECString s;
-    inline CreatePoolLocals()
+    __forceinline CreatePoolLocals()
     {
     }
-    inline ~CreatePoolLocals()
+    __forceinline ~CreatePoolLocals()
     {
     }
 };
@@ -7308,7 +7164,7 @@ int ScriptCommand::CREATEPOOL(int, int)
     if (area != 0)
     {
         new (locals.name, CResRefPlace()) CResRef(locals.s);
-        created = area->CreatePool((ResRef *)locals.name, size);
+        created = area->CreatePool((const ResRef *)locals.name, size);
     }
     if (g_pVirtualMachine->StackPushInteger(created) == 0)
         return Scripting::VMError::StackOverflow;
@@ -7998,17 +7854,17 @@ int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-static inline Math::Vector4f LocPos(const CScriptLocation *l)
+static __forceinline Math::Vector4f LocPos(const CScriptLocation *l)
 {
     return Math::Vector4f(l->position.x, l->position.y, l->position.z);
 }
 
-static inline Math::Vector4f LocOri(const CScriptLocation *l)
+static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
 {
     return Math::Vector4f(l->orientation.x, l->orientation.y, l->orientation.z);
 }
 
-static inline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
+static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     *(__m128 *)&dst = *(const __m128 *)&src;
 }
@@ -8110,15 +7966,15 @@ class LocalMovementParameters
     void *storage[sizeof(MovementParameters) / sizeof(void *)];
 
   public:
-    inline MovementParameters *get()
+    __forceinline MovementParameters *get()
     {
         return reinterpret_cast<MovementParameters *>(storage);
     }
-    inline LocalMovementParameters()
+    __forceinline LocalMovementParameters()
     {
         new (storage, CResRefPlace()) MovementParameters;
     }
-    inline ~LocalMovementParameters()
+    __forceinline ~LocalMovementParameters()
     {
         get()->MovementParameters::~MovementParameters();
     }
@@ -8129,15 +7985,15 @@ class LocalMovementPath
     void *storage[sizeof(MovementPath) / sizeof(void *)];
 
   public:
-    inline MovementPath *get()
+    __forceinline MovementPath *get()
     {
         return reinterpret_cast<MovementPath *>(storage);
     }
-    inline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
+    __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
     {
         new (storage, CResRefPlace()) MovementPath(world, params);
     }
-    inline ~LocalMovementPath()
+    __forceinline ~LocalMovementPath()
     {
         get()->Free();
     }
@@ -8147,7 +8003,7 @@ struct SafeLocationLocals
 {
     Math::Vector4f out;
     Vector3 pos;
-    inline SafeLocationLocals()
+    __forceinline SafeLocationLocals()
     {
     }
 };
@@ -8979,7 +8835,7 @@ bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
         if (comp != 0)
             result = comp->GetArea() == area;
         else
-            result = reinterpret_cast<void *>(obj->AsArea()) == area;
+            result = obj->AsArea() == area;
     }
     return result;
 }
@@ -9377,7 +9233,7 @@ int ScriptCommand::ADDITEMVFX(int, int)
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
         if (obj != 0)
         {
-            CCItem *item = (CCItem *)obj->AsItem();
+            CCItem *item = obj->AsItem();
             if (item != 0)
             {
                 if (item->wearerId != -1)
@@ -9572,7 +9428,7 @@ int ScriptCommand::HASCONVERSATION(int, int)
     CCObject *go = g_clientExoApp->GetObjectById(obj);
     if (go != 0)
     {
-        result = (reinterpret_cast<CResRef *>(&go->resRef)->IsNotEmpty() != 0);
+        result = (go->resRef.IsNotEmpty() != 0);
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
         return 0;
@@ -9671,23 +9527,23 @@ int ScriptCommand::SETATTACKRESULT(int, int)
         CDataArrays *array = 0;
         if (cmd != 0 && (array = cmd->data, (obj = array->GetObject(0)) != -1))
         {
-            int *rec = (int *)creature->GetMainHandAttackRecord();
-            rec[1] = obj;
-            rec[0] = resultMain;
+            AttackRecord *rec = creature->GetMainHandAttackRecord();
+            rec->targetId = obj;
+            rec->result = resultMain;
             if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
             {
                 int id = effectMain->id;
-                rec[2] = id;
+                rec->effectId = id;
                 CGameEffect *e = new CGameEffect(*effectMain);
                 creature->combatData->StoreImpactEffect(e);
             }
-            rec = (int *)creature->GetOffHandAttackRecord();
-            rec[1] = obj;
-            rec[0] = resultOff;
+            rec = creature->GetOffHandAttackRecord();
+            rec->targetId = obj;
+            rec->result = resultOff;
             if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
             {
                 int id = effectOff->id;
-                rec[2] = id;
+                rec->effectId = id;
                 CGameEffect *e = new CGameEffect(*effectOff);
                 creature->combatData->StoreImpactEffect(e);
             }
@@ -10133,7 +9989,7 @@ int ScriptCommand::SETMAPPINSTATE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(obj);
+    CCWayPoint *wp = g_clientExoApp->GetWayPointById(obj);
     if (wp != 0)
         wp->ForScript_SetMapPinState(flag != 0);
     return 0;
@@ -10147,7 +10003,7 @@ int ScriptCommand::GETMAPPINSTATE(int, int)
     int state = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCWayPoint *wp = (CCWayPoint *)g_clientExoApp->GetWayPointById(obj);
+    CCWayPoint *wp = g_clientExoApp->GetWayPointById(obj);
     if (wp != 0)
         state = wp->mapNoteEnabled;
     return g_pVirtualMachine->StackPushInteger(state) != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -10694,7 +10550,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
     {
         if (o->objectType == 4)
         {
-            CCArea *p = (CCArea *)o->AsArea();
+            CCArea *p = o->AsArea();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -10703,7 +10559,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
         {
             if (o->objectType != 3)
                 goto done;
-            CCModule *p = (CCModule *)o->AsModule();
+            CCModule *p = o->AsModule();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -10742,7 +10598,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     {
         if (obj->objectType == 4)
         {
-            CCArea *r = (CCArea *)obj->AsArea();
+            CCArea *r = obj->AsArea();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -10751,7 +10607,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
         {
             if (obj->objectType != 3)
                 return 0;
-            CCModule *r = (CCModule *)obj->AsModule();
+            CCModule *r = obj->AsModule();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -10843,9 +10699,9 @@ int ScriptCommand::GETARRAYSIZE(int, int)
     if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 || local.tag == 0x44 ||
          local.tag == 0x50 || local.tag == 0x51 || local.tag == 0x52 || local.tag == 0x53 || local.tag == 0x54 ||
          local.tag == 0x55 || local.tag == 0x56 || local.tag == 0x57 || local.tag == 0x58 || local.tag == 0x59) &&
-        local.value != 0)
+        local.value.p != 0)
     {
-        value = ((ScriptArray *)local.value)->Size();
+        value = local.value.array->Size();
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
@@ -12697,7 +12553,7 @@ int ScriptCommand::SETWORLDMAPPLAYERLOCATION(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject((int *)(unsigned int *)&b) == 0)
         return Scripting::VMError::StackUnderflow;
-    MapObject *m = (MapObject *)g_clientExoApp->GetMapObjectById(a);
+    MapObject *m = g_clientExoApp->GetMapObjectById(a);
     if (m != 0)
         m->SetPlayerLocationByPinId(b);
     return 0;
@@ -13276,7 +13132,7 @@ int ScriptCommand::MOVEITEM(int, int)
         return Scripting::VMError::StackUnderflow;
     void *p1 = g_clientExoApp->GetItemPossessorById(a);
     ItemPossessor *p2 = (ItemPossessor *)g_clientExoApp->GetItemPossessorById(b);
-    void *item = g_clientExoApp->GetItemById(c);
+    CCItem *item = g_clientExoApp->GetItemById(c);
     if (item != 0 && p1 != 0 && p2 != 0)
     {
         InventoryFlagsGuard flags(0x10);
@@ -13742,57 +13598,57 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
     }
     else if (object->objectType == 4)
     {
-        *out = reinterpret_cast<CCArea *>(object->AsArea())->tag;
+        *out = object->AsArea()->tag;
     }
     else if (object->objectType == 3)
     {
-        *out = reinterpret_cast<CCModule *>(object->AsModule())->tag;
+        *out = object->AsModule()->tag;
     }
 }
 
-static inline Vector3f GetPosition(const CScriptLocation &location)
+static __forceinline Vector3f GetPosition(const CScriptLocation &location)
 {
     return location.position;
 }
 
-static inline const float &Component(const Vector3f &position, unsigned index)
+static __forceinline const float &Component(const Vector3f &position, unsigned index)
 {
     return position.simd.m128_f32[index];
 }
 
-static inline int EventType(const CScriptEvent &source)
+static __forceinline int EventType(const CScriptEvent &source)
 {
     return source.type;
 }
 
-static inline unsigned Creator(const CScriptEvent &source)
+static __forceinline unsigned Creator(const CScriptEvent &source)
 {
     return source.creator;
 }
 
-static inline int AreaId(const CScriptLocation &source)
+static __forceinline int AreaId(const CScriptLocation &source)
 {
     return source.area;
 }
 
-static inline CDataArrays *Parameters(const Command &source)
+static __forceinline CDataArrays *Parameters(const Command &source)
 {
     return source.data;
 }
 
-static inline int EffectType(const CGameEffect &source)
+static __forceinline int EffectType(const CGameEffect &source)
 {
     return source.effectType;
 }
 
-static inline int Duration(const CGameEffect &source)
+static __forceinline int Duration(const CGameEffect &source)
 {
     return source.duration;
 }
 
 struct IntArrayView : ECBase::ECDynArray<int>
 {
-    inline int &AtChecked(unsigned int n)
+    __forceinline int &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13806,7 +13662,7 @@ struct IntArrayView : ECBase::ECDynArray<int>
 
 struct FloatArrayView : ECBase::ECDynArray<float>
 {
-    inline float &AtChecked(unsigned int n)
+    __forceinline float &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13820,7 +13676,7 @@ struct FloatArrayView : ECBase::ECDynArray<float>
 
 struct StringArrayView : ECBase::ECDynArray<ECString>
 {
-    inline ECString &AtChecked(unsigned int n)
+    __forceinline ECString &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13834,7 +13690,7 @@ struct StringArrayView : ECBase::ECDynArray<ECString>
 
 struct UintArrayView : ECBase::ECDynArray<unsigned>
 {
-    inline unsigned &AtChecked(unsigned int n)
+    __forceinline unsigned &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13844,7 +13700,7 @@ struct UintArrayView : ECBase::ECDynArray<unsigned>
         }
         return ECBase::ECDynArray<unsigned>::s_default;
     }
-    inline const unsigned &AtEffect(unsigned int n)
+    __forceinline const unsigned &AtEffect(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -13858,22 +13714,22 @@ struct UintArrayView : ECBase::ECDynArray<unsigned>
     }
 };
 
-static inline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
+static __forceinline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
 {
     return static_cast<IntArrayView &>(a).AtChecked(n);
 }
 
-static inline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
+static __forceinline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
 {
     return static_cast<FloatArrayView &>(a).AtChecked(n);
 }
 
-static inline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
+static __forceinline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
 {
     return static_cast<StringArrayView &>(a).AtChecked(n);
 }
 
-static inline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
+static __forceinline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
 {
     return static_cast<UintArrayView &>(a).AtChecked(n);
 }
@@ -14240,7 +14096,7 @@ int ScriptCommand::GetObjectProperty(int propertyId, int argc)
         goto push;
 
 slot14:
-    p = (CCItem *)obj->AsItem();
+    p = obj->AsItem();
     if (p != 0)
     {
         switch (propertyId)
@@ -14335,12 +14191,12 @@ int ScriptCommand::TOSTRING(int, int)
     if (!g_pVirtualMachine->StackPopValue(&v))
         return Scripting::VMError::StackUnderflow;
     if (v.tag == 3)
-        s.IntToWide((int)v.value);
+        s.IntToWide(v.value.i);
     else if (v.tag == 4)
-        s.FloatToWide(*(float *)&v.value);
+        s.FloatToWide(v.value.f);
     else if (v.tag == 6)
     {
-        CGameObject *o = g_clientExoApp->GetGameObjectById((int)v.value);
+        CGameObject *o = g_clientExoApp->GetGameObjectById(v.value.i);
         if (o)
         {
             const wchar_t *p;
@@ -14470,13 +14326,13 @@ int ScriptCommand::SETTAG(int, int)
 // Creates an object of the template at a script location. Inline in
 // CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
 // position is filled in between the pushes.
-static inline void *CreateObjectAt(CCArea *area, int type, const CResRef &templateRef, const CScriptLocation *location)
+static inline void *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef, const CScriptLocation *location)
 {
     Math::Vector4f pos;
     pos.x = location->position.x;
     pos.y = location->position.y;
     pos.z = location->position.z;
-    return area->CreateObject(type, (ResRef *)&templateRef, &pos);
+    return area->CreateObject(type, &templateRef, &pos);
 }
 
 // From src/Scripting/0x00669550_ScriptCommand_CREATEOBJECT.cpp
@@ -14982,17 +14838,17 @@ end:
     return 0;
 }
 
-static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
 {
     return c->inventory.Get()->money;
 }
 
-static inline int GetMoneyTotal(Money *m)
+static __forceinline int GetMoneyTotal(Money *m)
 {
     return m->total.Get();
 }
 
-static inline void SetShowCredits(MusicController *mc, bool enabled)
+static __forceinline void SetShowCredits(MusicController *mc, bool enabled)
 {
     mc->endOfGameCredits = enabled;
 }
@@ -15544,7 +15400,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
     return 0;
 }
 
-static inline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
+static __forceinline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
 {
     return creature->stats.Get();
 }
@@ -15571,7 +15427,7 @@ int ScriptCommand::SETQUICKSLOT(int, int argc)
     if (creature != 0)
     {
         ResRef r;
-        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *reinterpret_cast<CResRef *>(&r));
+        GetQuickslotStats(creature)->SetQuickslot(slot, ability, tag, *&r);
     }
     return 0;
 }
@@ -15845,7 +15701,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 return 0;
             }
         }
-        CCItem *item = (CCItem *)obj->AsItem();
+        CCItem *item = obj->AsItem();
         if (item != 0)
         {
             switch (param_1)
@@ -16460,7 +16316,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     {
         int size = res.Size();
         Gff4::StructReader *reader = (Gff4::StructReader *)buf;
-        reader->image = (Gff4::ImageHeader *)res.Data();
+        reader->image = (Gff4::FileHeader *)res.Data();
         reader->imageSize = size;
         if ((unsigned char)reader->HasGff4Header())
         {
@@ -16470,7 +16326,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
                 view->GetRootStructReader(root);
                 void *dflt = 0;
-                const wchar_t *s = (const wchar_t *)root->ReadStringById(0x1389, &dflt);
+                const wchar_t *s = root->ReadStringById(0x1389, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);
@@ -16486,8 +16342,8 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                     ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i)
                     {
-                        ECBase::ECString s(**(ECBase::ECString **)strs->At(i));
-                        int id = *(int *)objs->At(i);
+                        ECBase::ECString s(**strs->At(i));
+                        int id = *objs->At(i);
                         CutscenePlayer *player = cd->player4;
                         player->BindObjectIdToActorByTag(s, id, true);
                     }
@@ -16555,7 +16411,7 @@ int ScriptCommand::SETNUMTACTICS(int, int argc)
 
 struct AddInArrayView : AddInsManager
 {
-    inline AddInRecord &AtChecked(unsigned int n)
+    __forceinline AddInRecord &AtChecked(unsigned int n)
     {
         if (n < InlineSize())
         {
@@ -16931,7 +16787,7 @@ extern const unsigned int DAT_00AF0458;
 
 // Inline helper keeping GetOrDefault inline even when std::vector<unsigned
 // int>::size is specialized out-of-line.
-template <class T> static inline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
+template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.InlineSize())
     {
@@ -16942,33 +16798,21 @@ template <class T> static inline T *InlineGetOrDefault(ECBase::ECDynArray<T> &ar
 
 #pragma pack(push, 1)
 
-struct LocalRes
-{
-    char a;
-    char b;
-    char c;
-    struct
-    {
-        int w[16];
-        char tail;
-    } ref; // Unconstructed ResRef representation.
-};
-
 #pragma pack(pop)
 
 struct StoreAllocation
 {
     void *memory;
-    inline StoreAllocation() : memory(::operator new(sizeof(Store)))
+    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store)))
     {
     }
-    inline ~StoreAllocation()
+    __forceinline ~StoreAllocation()
     {
         ::operator delete(memory);
     }
 };
 
-inline void *operator new(unsigned int, StoreAllocation &allocation) throw()
+__forceinline void *operator new(unsigned int, StoreAllocation &allocation) throw()
 {
     return allocation.memory;
 }
@@ -16976,13 +16820,13 @@ inline void *operator new(unsigned int, StoreAllocation &allocation) throw()
 struct StoreConstruction
 {
     StoreAllocation allocation;
-    inline StoreConstruction(Store *&store)
+    __forceinline StoreConstruction(Store *&store)
     {
         store = new (allocation) Store();
     }
 };
 
-static inline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
+static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
                                                              const ECBase::ECString &name)
 {
     return effects->Find(const_cast<ECBase::ECString *>(&name));
@@ -16990,12 +16834,12 @@ static inline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffec
 
 // pooledVfx's element, or the area's empty element past the end (inline in the
 // exe)
-static inline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
+static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
 {
     return vfx.InlineSize();
 }
 
-static inline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
+static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
 {
     if (i < vfx.InlineSize())
     {
@@ -17005,53 +16849,39 @@ static inline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigne
     return &ECBase::ECDynArray<PooledVfx>::s_default;
 }
 
-class __declspec(align(16)) SegPoint : public Vector3
-{
-  public:
-    float w;
-    inline SegPoint()
-    {
-    }
-    inline SegPoint(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-static inline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
+static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
 {
     return b->GetRawDword(id, &def);
 }
 
-static inline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
+static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
-    unsigned int out[2];
-    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+    Gff4::BlockRef out;
+    const Gff4::BlockRef &element = *b.GetGenericListElement(&out, i);
+    return Gff4::RefOut(element.blockOffset, element.block);
 }
 
-static inline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
-static inline CCSoundObject *NewSound(int id)
+static __forceinline CCSoundObject *NewSound(int id)
 {
     return new CCSoundObject(id);
 }
 
-static inline CCWayPoint *NewWayPoint(unsigned int id)
+static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
 {
     return new CCWayPoint(id);
 }
 
-static inline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
+static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
 {
     return new CCAreaOfEffectObject(id);
 }
 
-static inline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
+static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
 {
     to.it = from.it;
     to.valid = from.valid;
@@ -17068,25 +16898,7 @@ __declspec(align(16)) struct Vector3 : ::Vector3
 
 typedef RaycastWalk::Vector3 SegmentVector;
 
-struct Pos3
-{
-    float x, y, z;
-};
-
-struct HitInfo
-{
-    int pad0;
-    unsigned flags; // +4
-    Pos3 pos;       // +8
-    Pos3 normal;    // +0x14
-    int collisionMask;
-    Physics::ISimulatable *ownerSimulatable; // +0x24
-    int pad28[6];
-    int hitFlag;
-    int surfaceFlag;
-};
-
-inline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+__forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {
     return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
@@ -17097,23 +16909,23 @@ struct Frame
 {
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
     SegmentVector vv;
-    inline Frame() : hits(0)
+    __forceinline Frame() : hits(0)
     {
     }
 };
 
-static inline ECBase::ECDynArray<unsigned int> *NewPool()
+static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
 {
     return new ECBase::ECDynArray<unsigned int>(0);
 }
 
-static inline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+static __forceinline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
                                      ECBase::ECDynArray<unsigned int> *ids)
 {
     pools.Insert(key, ids);
 }
 
-static inline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+static __forceinline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
                                   ECBase::ECDynArray<unsigned int> *value)
 {
     ECBase::ECDynArray<unsigned int> *pool = value;
@@ -17122,7 +16934,7 @@ static inline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECStrin
     pools.Insert(key, value);
 }
 
-template <class T> inline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
+template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
 {
     ECBase::ECString name(text);
     unsigned key = Crc32Wide(name.c_str(), name.size());
@@ -17130,22 +16942,7 @@ template <class T> inline void RegisterAreaAttribute(CCArea *area, const wchar_t
     area->SetMemberName(&name, key);
 }
 
-__declspec(align(16)) struct LosVec4
-{
-    float x, y, z, w;
-    inline LosVec4 operator-(const LosVec4 &o) const
-    {
-        LosVec4 r;
-        *(__m128 *)&r.x = _mm_sub_ps(*(__m128 *)&x, *(__m128 *)&o.x);
-        return r;
-    }
-};
-
-class EventListenerEntry : public EventListener
-{
-};
-
-static inline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
+static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            void *field, const ECBase::ECString &name)
 {
     unsigned int nameId = (unsigned int)name.c_str();
@@ -17155,7 +16952,7 @@ static inline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff
     return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
-template <class T> static inline T *InlineData(ECBase::ECDynArray<T> &arr)
+template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
 {
     if (arr.RawFirst() == 0 || arr.InlineSize() == 0)
         return 0;
@@ -17167,12 +16964,12 @@ template <class T> static inline T *InlineData(ECBase::ECDynArray<T> &arr)
     return p;
 }
 
-static inline void WaitForTemplateRimStr(const ECBase::ECString &name)
+static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
 {
     SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
 }
 
-static inline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
 {
     ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
@@ -17188,7 +16985,7 @@ static inline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *
     }
 }
 
-static inline void CopyLocString(LocString &dst, const LocString &src)
+static __forceinline void CopyLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
     dst.stringId = src.stringId;
@@ -17198,13 +16995,7 @@ static inline void CopyLocString(LocString &dst, const LocString &src)
     dst.isLiteral = src.isLiteral;
 }
 
-struct ExpansionEntry
-{
-    LocString name;
-    int id;
-};
-
-static inline bool Within(float target, double hit)
+static __forceinline bool Within(float target, double hit)
 {
     return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
 }
@@ -17217,37 +17008,21 @@ unsigned int __cdecl MakeAOE1Template(void *a);
 
 void *__cdecl MakeWPT1Template(void *a);
 
-unsigned int __cdecl MakeSTO1Template(void *a);
+unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 
-static inline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
+static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
     return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
 }
 
-struct CompareByX
-{
-    bool operator()(const IKDNode *a, const IKDNode *b) const
-    {
-        return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
-    }
-};
-
-struct CompareByY
-{
-    bool operator()(const IKDNode *a, const IKDNode *b) const
-    {
-        return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
-    }
-};
-
-template <class P> static inline void SortRange(IKDNode **first, IKDNode **last, P pred)
+template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
 {
     std::_Sort(first, last, last - first, pred);
 }
 
-static inline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
+static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
 {
     IKDNode **p = v.RawFirst();
     if (p > v.RawLast())
@@ -17255,7 +17030,7 @@ static inline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
     return p;
 }
 
-static inline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
+static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
 {
     IKDNode **p = v.RawLast();
     if (v.RawFirst() > p)
@@ -17263,7 +17038,7 @@ static inline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
     return p;
 }
 
-template <class P> static inline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
+template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
 {
     SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
 }
@@ -17293,13 +17068,11 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         ScriptVariableTable *table;
         if (obj->objectType == 4)
         {
-            int sub = obj->AsArea();
-            table = (ScriptVariableTable *)(sub + 0x260);
+            table = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            int sub = obj->AsModule();
-            table = (ScriptVariableTable *)(sub + 0x394);
+            table = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
@@ -17313,9 +17086,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         {
             // This header has no default constructor; the original key is
             // uninitialized storage.
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             table->ForScript_SetLocalCommand(&key, cmd, 0, true);
         }
     }
@@ -17441,7 +17212,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
 
 // CommandPool::ReleaseCommand (0x0066E3A0) is a __thiscall that ignores ECX
 // and releases through g_clientExoApp->aiMaster->commandHandler->pool.
-static inline void ReleaseCommandSlot(ScriptCommand *self, void *cmd)
+static __forceinline void ReleaseCommandSlot(ScriptCommand *self, void *cmd)
 {
     reinterpret_cast<CommandPool *>(self)->ReleaseCommand(cmd);
 }
@@ -17955,7 +17726,7 @@ struct CmdHolder
     Command *value;
 };
 
-static inline CmdHolder EmptyCmdHolder()
+static __forceinline CmdHolder EmptyCmdHolder()
 {
     return CmdHolder();
 }
@@ -18232,15 +18003,15 @@ struct CreatureIdIterator
 {
     const void *container;
     unsigned int *ptr;
-    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
     {
     }
-    inline CreatureIdIterator &operator+=(int n)
+    __forceinline CreatureIdIterator &operator+=(int n)
     {
         ptr += n;
         return *this;
     }
-    inline CreatureIdIterator operator+(int n) const
+    __forceinline CreatureIdIterator operator+(int n) const
     {
         CreatureIdIterator t = *this;
         return t += n;
@@ -18249,7 +18020,7 @@ struct CreatureIdIterator
 
 } // namespace
 
-static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
 {
     if (i < v->InlineSize())
     {
@@ -18266,7 +18037,7 @@ extern const int s_phaseBudgetsMicroseconds[5];
 
 }
 
-static inline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
+static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
 {
     return a->operator!=(const_cast<ECBase::ECString *>(&b));
 }
@@ -18402,7 +18173,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
             do
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCObject *obj = app->GetObjectById(*(unsigned int *)objects->At(index));
+                CCObject *obj = app->GetObjectById(*objects->At(index));
                 char keep = 0;
                 if (obj && (unsigned char)obj->IsActive() && obj->IsOfTypeMask(mask) &&
                     (!alive || !obj->ForScript_IsDead()))
@@ -18458,7 +18229,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
     return 0;
 }
 
-static inline int GetLocationArea(const CScriptLocation *loc)
+static __forceinline int GetLocationArea(const CScriptLocation *loc)
 {
     return loc->area;
 }
@@ -18500,7 +18271,7 @@ int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
             while (index < bodies.InlineSize())
             {
                 GroupHostility *hostility = g_clientExoApp->groupHostility;
-                if (hostility->ForScript_IsObjectHostile(objectId, *static_cast<unsigned int *>(bodies.At(index))) == 0)
+                if (hostility->ForScript_IsObjectHostile(objectId, *bodies.At(index)) == 0)
                     bodies.RemoveAt(index);
                 else
                     ++index;
@@ -18612,7 +18383,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
     }
     result.resize(n);
     for (int i = 0; i < n; ++i)
-        *(unsigned int *)result.At(i) = *(unsigned int *)found.At(i);
+        *result.At(i) = *found.At(i);
 
     ScriptArray *array = new ScriptArray(&result);
     if (!g_pVirtualMachine->StackPushArray(array))
@@ -18628,7 +18399,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-static inline float PerceptionRange(CCCreature &creature)
+static __forceinline float PerceptionRange(CCCreature &creature)
 {
     return creature.stats.Get()->perceptionRange;
 }
@@ -18643,7 +18414,7 @@ static __forceinline float ClusterDistance(const Math::Vector4f &center, const C
     return Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&difference));
 }
 
-template <class T> static inline T *CheckedElement(FixedArray<T> &array, unsigned int index)
+template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
 {
     return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
 }
@@ -18682,7 +18453,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
 
         Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
         int roomId = source->roomId;
-        IRoomLayout *room = static_cast<IRoomLayout *>(source->Area()->GetRoomById(roomId));
+        IRoomLayout *room = source->Area()->GetRoomById(roomId);
         RoomMask *roomMask = &room->masks;
         std::vector<CreatureTreeEntry> *hits =
             source->Area()->SpatialQuerySphere(reinterpret_cast<int>(roomMask), &sphere);
@@ -18783,7 +18554,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 continue;
             if (enemies - friendly >= bestScore)
             {
-                RandomGenerator *random = static_cast<RandomGenerator *>(EngineServices::GetRandomGenerator());
+                RandomGenerator *random = EngineServices::GetRandomGenerator();
                 if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
                 {
                     bestScore = enemies - friendly;
@@ -18853,11 +18624,11 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
             for (unsigned int i = 0; i < ids.InlineSize(); ++i)
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCObject *obj = app->GetObjectById(*(unsigned int *)ids.At(i));
+                CCObject *obj = app->GetObjectById(*ids.At(i));
                 if (obj != 0)
                 {
                     IsLogSuppressed();
-                    if ((unsigned int)creatorId != *(unsigned int *)ids.At(i) || excludeCreator == 0)
+                    if ((unsigned int)creatorId != *ids.At(i) || excludeCreator == 0)
                     {
                         CGameEffect *copy = new CGameEffect(*effect);
                         obj->AddEffect(copy);
@@ -18904,22 +18675,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                        if (!(it.handle ? it.handle->IsValidBool() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
-                            if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                            if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                     ->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText ==
+                                 ((it.handle ? it.handle->Current() : 0))->tagText ==
                                      tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
                 if (mode != 2)
@@ -18935,22 +18706,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                                 ->Get());
                         for (;;)
                         {
-                            if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                            if (!(it.handle ? it.handle->IsValidBool() : false))
                                 break;
-                            if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                            if (it.handle ? it.handle->Current() : 0)
                             {
-                                if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                         ->baseItemRow == filter) &&
                                     (!tag.size() ||
-                                     ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                     ((it.handle ? it.handle->Current() : 0))
                                              ->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                     items.push_back(id);
                                 }
                             }
                             if (it.handle)
-                                ((ItemIteratorImpl *)it.handle)->Next();
+                                it.handle->Next();
                         }
                     }
                     else
@@ -18958,22 +18729,22 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                         ItemIteratorHandle it(equipment);
                         for (;;)
                         {
-                            if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                            if (!(it.handle ? it.handle->IsValidBool() : false))
                                 break;
-                            if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                            if (it.handle ? it.handle->Current() : 0)
                             {
-                                if ((!filter || ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                if ((!filter || ((it.handle ? it.handle->Current() : 0))
                                                         ->baseItemRow == filter) &&
                                     (!tag.size() ||
-                                     ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))
+                                     ((it.handle ? it.handle->Current() : 0))
                                              ->tagText == tag))
                                 {
-                                    unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                    unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                     items.push_back(id);
                                 }
                             }
                             if (it.handle)
-                                ((ItemIteratorImpl *)it.handle)->Next();
+                                it.handle->Next();
                         }
                     }
                 }
@@ -18987,17 +18758,17 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                    if (!(it.handle ? it.handle->IsValidBool() : false))
                         break;
-                    if ((it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0) &&
+                    if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() ||
-                         ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText == tag))
+                         ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }
@@ -19009,17 +18780,17 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
+                    if (!(it.handle ? it.handle->IsValidBool() : false))
                         break;
-                    if ((it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0) &&
+                    if ((it.handle ? it.handle->Current() : 0) &&
                         (!tag.size() ||
-                         ((CCItem *)(it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0))->tagText == tag))
+                         ((it.handle ? it.handle->Current() : 0))->tagText == tag))
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }
@@ -19188,7 +18959,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     if (g_pVirtualMachine->StackPopArray(&arr) == 0)
         return Scripting::VMError::StackUnderflow;
     int b;
-    ECBase::ECDynArray<void *> *elems;
+    ECBase::ECDynArray<float *> *elems;
     int a;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -19199,7 +18970,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         return Scripting::VMError::StackUnderflow;
 
     int count = arr->Size();
-    elems = (ECBase::ECDynArray<void *> *)arr->GetStructureVector();
+    elems = (ECBase::ECDynArray<float *> *)arr->GetStructureVector();
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
     Command *cmd = 0;
@@ -19212,7 +18983,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         current->data = data;
         for (int i = 0; i < count; ++i)
         {
-            float *p = *static_cast<float **>(elems->At(i));
+            float *p = *elems->At(i);
             if (p != 0)
             {
                 Math::Vector4f v;
@@ -19305,12 +19076,12 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            if (CCItem::CreateItemsFromTemplate((void *)&static_cast<const CResRef &>(resName), &tag, args[0], &bc))
+            if (CCItem::CreateItemsFromTemplate(&static_cast<const ResRef &>(resName), &tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {
                     bool interactive = args[3] != 0;
-                    CCItem **e = static_cast<CCItem **>(bc.At(i));
+                    CCItem **e = bc.At(i);
                     (*e)->droppable = interactive;
                 }
                 unsigned int bits = 0x10;
@@ -19349,7 +19120,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj == 0)
         return 0;
-    EffectsHolder *holder = static_cast<EffectsHolder *>(obj->AsEffectsHolder());
+    EffectsHolder *holder = obj->AsEffectsHolder();
     if (holder == 0)
         return 0;
     EffectMatcherVector matchers(0);
@@ -19399,7 +19170,7 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        EffectsHolder *holder = static_cast<EffectsHolder *>(obj->AsEffectsHolder());
+        EffectsHolder *holder = obj->AsEffectsHolder();
         if (holder != 0)
         {
             EffectMatcherVector matchers(0);
@@ -19483,7 +19254,7 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
     CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
     EffectsHolder *holder = 0;
     if (go != 0)
-        holder = (EffectsHolder *)go->AsEffectsHolder();
+        holder = go->AsEffectsHolder();
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
@@ -19523,7 +19294,7 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
     CCArea *area = 0;
     if (object->AsArea())
     {
-        area = reinterpret_cast<CCArea *>(object->AsArea());
+        area = object->AsArea();
     }
     else
     {
@@ -19541,7 +19312,7 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
         {
             const unsigned &id = ids[i];
             CGameObject *member = g_clientExoApp->GetGameObjectById(id);
-            EffectsHolder *holder = static_cast<EffectsHolder *>(member->AsEffectsHolder());
+            EffectsHolder *holder = member->AsEffectsHolder();
             if (holder)
                 holder->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
         }
@@ -19626,7 +19397,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objId);
-    EffectsHolder *h = (EffectsHolder *)go->AsEffectsHolder();
+    EffectsHolder *h = go->AsEffectsHolder();
     if (h != 0)
     {
         if (obj != 0)
@@ -19644,7 +19415,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     return 0;
 }
 
-static inline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned int> *objects, unsigned int index)
+static __forceinline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned int> *objects, unsigned int index)
 {
     if (index < objects->InlineSize())
     {
@@ -19737,12 +19508,12 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     return 0;
 }
 
-static inline unsigned short GetOriginalType(const CAppearance *a)
+static __forceinline unsigned short GetOriginalType(const CAppearance *a)
 {
     return a->originalAppearanceType;
 }
 
-static inline CAppearance *GetCreatureAppearance(const CCCreature *c)
+static __forceinline CAppearance *GetCreatureAppearance(const CCCreature *c)
 {
     return c->appearance;
 }
@@ -19934,7 +19705,7 @@ int ScriptCommand::READINIENTRY(int, int)
 }
 
 template <class Handler>
-static inline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
+static __forceinline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
 {
     typedef char SameSize[sizeof(Handler) == sizeof(CVirtualMachineCommands::CommandHandler) ? 1 : -1];
     CVirtualMachineCommands::CommandHandler result;

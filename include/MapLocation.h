@@ -20,7 +20,7 @@ class MapLocation : public CGameObject, public SmartData::SmartObject
     {
         return this;
     }
-    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x007F6B60
+    virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x007F6B60
 
     void SetLocName(void *update);                     // 0x00652600
     void SetStatus(int status, bool flag);             // 0x0066DA00

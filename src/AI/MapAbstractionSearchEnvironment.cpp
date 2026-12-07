@@ -28,11 +28,6 @@ double __cdecl ceil(double x);
 
 extern "C" int _ftol2_sse();
 
-__declspec(align(16)) struct Float4
-{
-    float x, y, z, w;
-};
-
 struct StampVec4
 {
     float x, y, z, w;
@@ -275,8 +270,8 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
     }
     float cellSize = grid->cellSize;
     double dr = radiusPadding + (double)radius;
-    Float4 lo;
-    Float4 hi;
+    Math::Vector4f lo;
+    Math::Vector4f hi;
     lo.x = (float)(pos[0] - dr);
     lo.y = (float)(pos[1] - dr);
     lo.z = 0.0f;
@@ -307,10 +302,10 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
                 goto cell;
             }
             {
-                Float4 c;
+                Math::Vector4f c;
                 grid->CellCentreXY((float *)&c, row, col);
                 __m128 dv = _mm_sub_ps(_mm_load_ps((float *)&c), _mm_load_ps(pos));
-                Float4 d;
+                Math::Vector4f d;
                 _mm_store_ps((float *)&d, dv);
                 float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;
                 if (!(distanceSquared > r2) || distanceSquared - r2 < thr)
@@ -576,7 +571,7 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
 
 // From src/AI/0x00A471E0_Pathfinding_World_TriangleClear.cpp
 // FUNCTION: 0x00A471E0
-bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2)
+bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1, Math::Vector4f *p2)
 {
     AreaGridEntry *slot = areaGrids->Find(areaId);
     if (slot == 0)
@@ -596,12 +591,12 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
     mnv.x = p0[0];
     mnv.y = p0[1];
     mnv.z = p0[2];
-    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, *(__m128 *)p1), *(__m128 *)p2));
+    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, p1->v), p2->v));
     AlignedVec4Rec mxv;
     mxv.x = p0[0];
     mxv.y = p0[1];
     mxv.z = p0[2];
-    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(*(__m128 *)&mxv, *(__m128 *)p1), *(__m128 *)p2));
+    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(*(__m128 *)&mxv, p1->v), p2->v));
 
     if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear)
     {
@@ -624,7 +619,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
                     _mm_store_ps(&pt.x, *(__m128 *)r);
                     if (Geometry::PointInTriangle(&pt, reinterpret_cast<Math::Vector4f *>(p0),
-                                                  static_cast<Math::Vector4f *>(p1), static_cast<Math::Vector4f *>(p2)))
+                                                  p1, p2))
                         return false;
                 }
             }
@@ -636,7 +631,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
 namespace Pathfinding
 {
 // FUNCTION: 0x00A473A0
-float World::GetCellHeight(int areaId, void *position)
+float World::GetCellHeight(int areaId, const float *position)
 {
     AreaGridEntry *entry = areaGrids->Find(areaId);
     if (entry != 0)
@@ -644,8 +639,8 @@ float World::GetCellHeight(int areaId, void *position)
         Grid *grid = entry->grid;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
-            int row = grid->RowOfPoint((float *)position);
-            int column = grid->ColumnOfPoint((float *)position);
+            int row = grid->RowOfPoint(position);
+            int column = grid->ColumnOfPoint(position);
             return grid->CellHeight(row, column);
         }
     }

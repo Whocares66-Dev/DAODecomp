@@ -35,7 +35,8 @@ void __cdecl SetEnabled(unsigned char enabled);
 void SetDetailLevel(int level);
 
 } // namespace ShadowMaps
-void *__cdecl GetViewState();
+class RenderContext;
+RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 extern bool g_lowEndHardwareMode;

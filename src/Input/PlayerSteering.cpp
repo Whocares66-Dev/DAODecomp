@@ -13,21 +13,13 @@ typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 inline bool KeyDown(const int &key)
 {
-    return Input::Get()->IsDown((int *)&key);
+    return Input::Get()->IsDown(&key);
 }
 inline int KeyIntValue(const int &key)
 {
-    return Input::Get()->IntValue((int *)&key);
+    return Input::Get()->IntValue(&key);
 }
 __declspec(align(16)) struct AlignedVec4
-{
-    float x, y, z, w;
-};
-struct __declspec(align(16)) V4
-{
-    float x, y, z, w;
-};
-__declspec(align(16)) struct Vec4a
 {
     float x, y, z, w;
 };
@@ -52,7 +44,7 @@ void PlayerSteering::ApplySteering()
     if (!down)
     {
         float local;
-        CameraRig *cam = (CameraRig *)g_clientExoApp->GetCamera();
+        CameraRig *cam = g_clientExoApp->GetCamera();
         local = Angle::Wrap(cam->GetYawDegrees(), 0.0f, 360.0f);
         if (local != cameraYaw)
         {
@@ -169,11 +161,10 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
 // FUNCTION: 0x00763A00
 void PlayerSteering::ReadInput(float *out, int unused)
 {
-    void *c = g_clientExoApp->GetControlledCreature();
+    CCCreature *c = g_clientExoApp->GetControlledCreature();
     if (c != 0)
     {
-        EffectsHolder *h = (EffectsHolder *)((char *)c + 0x70);
-        if ((h->GetEffectsFlags() & 0x81) != 0)
+        if ((c->GetEffectsFlags() & 0x81) != 0)
         {
             return;
         }
@@ -201,7 +192,7 @@ void PlayerSteering::ReadInput(float *out, int unused)
 // FUNCTION: 0x00763C10
 float *PlayerSteering::ReadAnalogAxes(float *out)
 {
-    V4 v;
+    Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -236,9 +227,9 @@ void PlayerSteering::StopIfNoInput()
 void PlayerSteering::UpdateDirection(float dt)
 {
     static unsigned char s_skipRamp;
-    CameraRig *cam = (CameraRig *)g_clientExoApp->GetCamera();
-    V4 tmp;
-    V4 vec;
+    CameraRig *cam = g_clientExoApp->GetCamera();
+    Math::Vector4f tmp;
+    Math::Vector4f vec;
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = 0.0f;
@@ -289,8 +280,8 @@ void PlayerSteering::UpdateDirection(float dt)
             return;
         }
         cameraTurning = 0;
-        CCCreature *creature = (CCCreature *)g_clientExoApp->GetControlledCreature();
-        CameraRig *camera = (CameraRig *)g_clientExoApp->GetCamera();
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        CameraRig *camera = g_clientExoApp->GetCamera();
         if (creature == 0)
         {
             return;
@@ -327,7 +318,7 @@ void PlayerSteering::UpdateDirection(float dt)
 // FUNCTION: 0x00764020
 bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
-    Vec4a v;
+    Math::Vector4f v;
     _mm_store_ps((float *)&v, _mm_sub_ps(*(__m128 *)&lastMovePoint, *(__m128 *)position));
     DWORD now = GetTickCount();
     float zero = 0.0f;

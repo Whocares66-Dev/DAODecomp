@@ -108,7 +108,7 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
     {
         contacts.Clear(false);
         Physics::IPhysicsScene *physScene =
-            static_cast<Physics::IPhysicsScene *>(static_cast<Graphics::ISceneInstance *>(scene)->GetPhysicsScene(0));
+            static_cast<Graphics::ISceneInstance *>(scene)->GetPhysicsScene(0);
         if (physScene)
         {
             physScene->GetFilteredContacts(&contacts);

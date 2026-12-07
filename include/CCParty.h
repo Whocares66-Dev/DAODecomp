@@ -59,7 +59,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     {
         return StaticClassInfo();
     }
-    virtual void *GetItemContainer()
+    virtual ItemPossessor *GetItemContainer()
     {
         return static_cast<ItemPossessor *>(this);
     }
@@ -75,8 +75,8 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     virtual unsigned int GetOwnerId();                    // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
     virtual ItemLocation *GetItemLocation();              // override slot 6 of the table at
                                                           // +112, matched, 0x0062EC90
-    virtual void OnItemAdded(void *item);                 // 0x006313A0
-    virtual void OnItemRemoved(void *item);               // 0x00631470
+    virtual void OnItemAdded(CCItem *item);                 // 0x006313A0
+    virtual void OnItemRemoved(CCItem *item);               // 0x00631470
     // matched methods not in the vtable listing above (exact signatures)
     CCParty(int playerId, unsigned int arg);
     CCParty(const CCParty &other);                          // CCParty_Clone
