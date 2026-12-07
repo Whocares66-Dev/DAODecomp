@@ -15,6 +15,16 @@ template <> ECDynArray<ECString>::~ECDynArray();
 template <> std::vector<unsigned int>::vector();
 template <> void std::vector<unsigned int>::_Xlen();
 template <> unsigned int *std::vector<unsigned int>::_Ufill(unsigned int *, size_type, const unsigned int &);
+namespace std
+{
+template <> unsigned int *_Checked_base<unsigned int *>(unsigned int *&);
+template <>
+unsigned int *_Uninit_copy<unsigned int *, unsigned int *, allocator<unsigned int> >(unsigned int *, unsigned int *,
+                                                                                     unsigned int *,
+                                                                                     allocator<unsigned int> &,
+                                                                                     _Scalar_ptr_iterator_tag,
+                                                                                     _Range_checked_iterator_tag);
+} // namespace std
 template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &);
 template <> std::vector<ECBase::ECString>::~vector();
 template <>
@@ -28,7 +38,7 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 #include "CClientOptions.h"
 
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
-// CClientExoApp.cpp.
+// CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
 template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
 template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
 template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
@@ -371,6 +381,8 @@ template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLook
 
 // FUNCTION: 0x005DDF60 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
+static inline void RefreshAudioOptions(CClientOptions *self);
+
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptionMessage &message)
 {
@@ -393,7 +405,7 @@ bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptio
         SmartData::IAttribute *sub = FindOptionMember(this, id);
         sub->SetFromText(&msg->value);
     }
-    ApplyAudioOptions();
+    RefreshAudioOptions(this);
     return true;
 }
 
@@ -1023,11 +1035,13 @@ static __forceinline void ClearOptionToken(const ECBase::ECString &name)
 
 // FUNCTION: 0x005E4C10 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
+static inline void DestroyOptionTabs(ECBase::ECDynArray<SmartData::SmartObject *> &tabs);
+
 // FUNCTION: 0x005E4CA0
 CClientOptions::~CClientOptions()
 {
     ClearOptionToken(L"ClientOptions");
-    tabs.DestroyAll(0);
+    DestroyOptionTabs(tabs);
 }
 
 // FUNCTION: 0x005E52A0
@@ -1587,3 +1601,13 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 // FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'DAT_00c329ec''
 
 // FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+
+static inline void RefreshAudioOptions(CClientOptions *self)
+{
+    self->ApplyAudioOptions();
+}
+
+static inline void DestroyOptionTabs(ECBase::ECDynArray<SmartData::SmartObject *> &tabs)
+{
+    tabs.DestroyAll(0);
+}
