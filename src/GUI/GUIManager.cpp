@@ -102,7 +102,7 @@ GUI::ScreenRect GUI::GUIManager::GetScreenRect()
 
 // From src/GUI/0x00522BF0_GUI_GUIManager_PlaySound.cpp
 // FUNCTION: 0x00522BF0
-void GUI::GUIManager::PlaySound(ECBase::ECString *eventName)
+void GUI::GUIManager::PlaySound(const ECBase::ECString *eventName)
 {
     SoundManager::Get()->PlayOneShot((eventName), 0, 0, 0);
 }

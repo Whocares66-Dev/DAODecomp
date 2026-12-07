@@ -23,7 +23,7 @@
 #include "ECResMan/ResMan.h"
 #include "MusicThemeWrapper.h"
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-namespace SoundEventInstance { struct MusicTrack; }
+#include "SoundEventInstance.h"
 namespace EclipsePrivate { struct ParamInfo; }
 struct HWND__;
 namespace FMOD { class Event; }
@@ -2933,7 +2933,7 @@ void SoundManager::ApplyVolumeOptions(const SoundOptions *options)
 }
 
 // FUNCTION: 0x005BC7F0
-bool SoundManager::PlayOneShot(ECBase::ECString *path, Math::Vector4f *pos, bool loadProject, SoundPlayParams *params)
+bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos, bool loadProject, SoundPlayParams *params)
 {
     bool result = false;
     SoundEventInstance *inst = 0;
