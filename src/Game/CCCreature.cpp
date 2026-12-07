@@ -1469,26 +1469,16 @@ void CCItem::ApplyAllEffectsCallback(void *item)
 // FUNCTION: 0x0069EC70
 TintBlock::TintBlock(const TintBlock &src) : name(src.name)
 {
-    ((Math::VectorUA4f *)colourStorage)[0].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[0]);
-    ((Math::VectorUA4f *)colourStorage)[1].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[1]);
-    ((Math::VectorUA4f *)colourStorage)[2].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[2]);
-    ((Math::VectorUA4f *)colourStorage)[3].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[3]);
-    ((Math::VectorUA4f *)colourStorage)[4].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[4]);
-    ((Math::VectorUA4f *)colourStorage)[5].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[5]);
-    ((Math::VectorUA4f *)colourStorage)[6].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[6]);
-    ((Math::VectorUA4f *)colourStorage)[7].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[7]);
-    ((Math::VectorUA4f *)colourStorage)[8].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[8]);
-    ((Math::VectorUA4f *)colourStorage)[9].Math::VectorUA4f::VectorUA4f(
-        ((const Math::VectorUA4f *)src.colourStorage)[9]);
+    Colour(0).Math::VectorUA4f::VectorUA4f(src.Colour(0));
+    Colour(1).Math::VectorUA4f::VectorUA4f(src.Colour(1));
+    Colour(2).Math::VectorUA4f::VectorUA4f(src.Colour(2));
+    Colour(3).Math::VectorUA4f::VectorUA4f(src.Colour(3));
+    Colour(4).Math::VectorUA4f::VectorUA4f(src.Colour(4));
+    Colour(5).Math::VectorUA4f::VectorUA4f(src.Colour(5));
+    Colour(6).Math::VectorUA4f::VectorUA4f(src.Colour(6));
+    Colour(7).Math::VectorUA4f::VectorUA4f(src.Colour(7));
+    Colour(8).Math::VectorUA4f::VectorUA4f(src.Colour(8));
+    Colour(9).Math::VectorUA4f::VectorUA4f(src.Colour(9));
 }
 
 // From src/Game/0x0069ED50_CCCreature_RenderPortrait.cpp
