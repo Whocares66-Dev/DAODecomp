@@ -39,7 +39,7 @@
 class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/Array.h"
 namespace GraphicsStructures
 {

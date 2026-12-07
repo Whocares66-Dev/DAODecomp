@@ -450,7 +450,7 @@ extern CVirtualMachine *g_VirtualMachine;
 #include "SetFullScreenGUIMessage.h"
 #include "SlotItemLocation.h"
 #include "WorldMap.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -470,7 +470,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
-#include "dao_vc8_intrin.h"
 
 namespace ECBase
 {

@@ -59,7 +59,7 @@ void *ShowItemExamineMessage::Create()
 }
 
 // FUNCTION: 0x0071FEA0
-void *ShowItemExamineMessage::GetType()
+void *ShowItemExamineMessage::GetType() const
 {
     if ((ShowItemExamineMessage::GetType::s_guard & 1) == 0)
     {
@@ -86,11 +86,11 @@ void ShowItemExamineMessage::InitType()
 }
 
 // FUNCTION: 0x0071FF60
-void ShowItemExamineMessage::Read(void *stream)
+void ShowItemExamineMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadString(&this->name);
-    ((Messages::DataStream *)stream)->ReadBool(&this->flag20);
-    ((Messages::DataStream *)stream)->ReadBool(&this->flag21);
+    stream->ReadString(&this->name);
+    stream->ReadBool(&this->flag20);
+    stream->ReadBool(&this->flag21);
 }
 
 // FUNCTION: 0x0071FFA0

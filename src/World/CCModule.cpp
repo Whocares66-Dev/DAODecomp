@@ -16,7 +16,7 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "EventListener.h"
 #include <string>
 #include <new>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include "CGameObject.h"
 #include "CGameObjectArray.h"
@@ -71,7 +71,6 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "Quaternion.h"
 #include "Map.h"
 #include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -165,13 +164,6 @@ struct SmallImage
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
-};
-
-struct ModuleIdInfo
-{
-    char id[32];
-    int creator;
-    unsigned version;
 };
 
 namespace
@@ -423,11 +415,11 @@ int CCModule::Update(float dt)
 
 // From src/World/0x005FE840_CCModule_RunEventScript.cpp
 // FUNCTION: 0x005FE840
-void CCModule::RunEventScript(CScriptEvent *ev, void *script, bool fire)
+void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool fire)
 {
     CScriptEvent *prev = currentEvent;
     currentEvent = ev;
-    g_pVirtualMachine->RunScript((ECBase::ECString *)script, CGameObject_data.Get(), 1, ev->type);
+    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, ev->type);
     if (fire)
     {
         delete ev;
@@ -487,9 +479,9 @@ unsigned CSAreaList::GetEntryCount()
 
 // From src/World/0x005FEB00_CCModule_RunEventScripts.cpp
 // FUNCTION: 0x005FEB00
-void CCModule::RunEventScripts(void *event)
+void CCModule::RunEventScripts(CScriptEvent *event)
 {
-    RunEventScript((CScriptEvent *)event, &eventScriptName, false);
+    RunEventScript(event, &eventScriptName, false);
     unsigned i = 0;
     int off = 0;
     while (i < extraEventScriptNames.InlineSize())
@@ -506,14 +498,14 @@ void CCModule::RunEventScripts(void *event)
                 q = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
             else
                 q = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-            RunEventScript((CScriptEvent *)event, q, false);
+            RunEventScript(event, q, false);
         }
         i++;
         off += 0x1c;
     }
     if (event != 0)
     {
-        delete (CScriptEvent *)event;
+        delete event;
     }
 }
 
@@ -660,7 +652,7 @@ void CCModule::ReadScriptVariablesFromCifs()
 
 // From src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
 // FUNCTION: 0x005FF100
-void CCModule::ReadRimTreesFromCifs(void *reader)
+void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
 {
     bool notSame = true;
     ModuleResourceManager *mrm = g_clientExoApp->moduleResourceManager;
@@ -672,7 +664,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
             notSame = false;
     }
     if (notSame)
-        mrm->ReadTree((Gff4::StructReader *)reader, 0);
+        mrm->ReadTree(reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i)
     {
         SmallImage v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
@@ -802,14 +794,14 @@ void CCModule::EventHandler(int type, int a2, void *p, int a4, int a5)
     }
     else if (p != 0)
     {
-        RunEventScripts(p);
+        RunEventScripts((CScriptEvent *)p);
     }
 }
 
 // FUNCTION: 0x005FF890
-int CCModule::GetWaypointIdByTag(void *tag)
+int CCModule::GetWaypointIdByTag(ECBase::ECString *tag)
 {
-    return GetObjectIdByTag((ECBase::ECString *)(tag), DAT_00B59402, 0);
+    return GetObjectIdByTag(tag, DAT_00B59402, 0);
 }
 
 // FUNCTION: 0x005FF8B0
@@ -1096,9 +1088,9 @@ int CCModule::LoadModuleIFO()
     ECBase::ECString unused2;
 
     GetRootStruct(&root);
-    ReadFieldVOID(&root, ((ModuleIdInfo *)idInfo)->id, 32, "Mod_ID", &success, 0);
-    ((ModuleIdInfo *)idInfo)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
-    ((ModuleIdInfo *)idInfo)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
+    ReadFieldVOID(&root, idInfo->id, 32, "Mod_ID", &success, 0);
+    idInfo->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
+    idInfo->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
 
     ECBase::ECString minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
     if (success == 1 && minVersion > "1.30")
@@ -1539,7 +1531,7 @@ CCModule::CCModule(ECBase::ECString n)
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
 {
-    idInfo = ::operator new(0x28);
+    idInfo = new ModuleIdInfo;
     arrival.areaTag.Assign(L"");
     AsCResRef(arrival.areaResRef)->SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");

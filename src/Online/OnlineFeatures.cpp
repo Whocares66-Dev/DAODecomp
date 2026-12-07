@@ -648,7 +648,7 @@ OnlineFeatures::Achievement::~Achievement()
 
 // From src/Messaging/0x004744B0_ReConnectMessage_GetType.cpp
 // FUNCTION: 0x004744B0
-void *ReConnectMessage::GetType()
+void *ReConnectMessage::GetType() const
 {
     if ((ReConnectMessage::GetType::s_guard & 1) == 0)
     {
@@ -2825,7 +2825,7 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
             int version = 0;
             if (EngineServices::GetBuildVersion() != 0)
             {
-                version = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
+                version = EngineServices::GetBuildVersion()->GetBuildNumber();
             }
             root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &version);
             root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
@@ -2870,7 +2870,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
         unsigned value = 0;
         if (EngineServices::GetBuildVersion())
             value = static_cast<unsigned>(
-                reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber());
+                EngineServices::GetBuildVersion()->GetBuildNumber());
         profile->SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &value);
         profile->SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
         Gff4::BlockRef list;
@@ -3176,9 +3176,9 @@ struct TelemetryString
     {
         get()->ECBase::ECString::ECString(s);
     }
-    TelemetryString(int (*f)())
+    TelemetryString(BuildVersion *(*f)())
     {
-        get()->ECBase::ECString::ECString((long)reinterpret_cast<BuildVersion *>(f())->GetBuildNumber(), 0);
+        get()->ECBase::ECString::ECString((long)f()->GetBuildNumber(), 0);
     }
     TelemetryString(long n, const wchar_t *fmt)
     {
@@ -4129,7 +4129,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
             if (ref.block)
             {
                 if (EngineServices::GetBuildVersion())
-                    reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
+                    EngineServices::GetBuildVersion()->GetBuildNumber();
                 unsigned int value = 0;
                 ref.GetRawDword(Gff4::FieldId::SaveprofileBuildNumber, &value);
                 ECBase::ECString name =
@@ -4158,7 +4158,7 @@ bool OnlineFeatures::LoadProfile()
         {
             if (!IsLogSuppressed() && EngineServices::Get())
             {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14d4, 0x2e,
+                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14d4, 0x2e,
                            L"LoadProfile() : Failed to load profile save file: %ls", path.c_str());
             }
             if (file.handle != (void *)-1)
@@ -4562,9 +4562,9 @@ void OnlineFeatures::Shutdown()
             }
             if (lockerManager != 0)
             {
-                if (lockerManager->lockerApi != 0)
+                if (lockerManager->transfer.api != 0)
                 {
-                    DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+                    DirtySDK::LockerApiAbort(lockerManager->transfer.api);
                 }
                 lockerManager->Disconnect();
             }
@@ -4670,9 +4670,9 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (lockerManager != 0)
     {
-        if (lockerManager->lockerApi != 0)
+        if (lockerManager->transfer.api != 0)
         {
-            DirtySDK::LockerApiAbort(lockerManager->lockerApi);
+            DirtySDK::LockerApiAbort(lockerManager->transfer.api);
         }
         lockerManager->Disconnect();
     }
@@ -4724,7 +4724,7 @@ void OnlineFeatures::OnConnectionClosed()
     }
     if (lockerManager != 0)
     {
-        DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
+        DirtySDK::LockerApiRef *v = lockerManager->transfer.api;
         if (v != 0)
         {
             DirtySDK::LockerApiAbort(v);
@@ -5428,7 +5428,7 @@ void OnlineFeatures::Logout()
         }
         if (lockerManager != 0)
         {
-            DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
+            DirtySDK::LockerApiRef *v = lockerManager->transfer.api;
             if (v != 0)
             {
                 DirtySDK::LockerApiAbort(v);
@@ -5569,7 +5569,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
                 ECBase::ECString text(*LocString(0x6071d).GetText());
                 PopupData pop;
                 pop.first.AssignText(text);
-                *(unsigned char *)&pop.showInputBox = false;
+                pop.showInputBox = false;
                 pop.locs28[0].SetStringId(0x4f76b);
                 pop.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&pop);
@@ -5584,7 +5584,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
                 ECBase::ECString text(*LocString(0x6071c).GetText());
                 PopupData pop;
                 pop.first.AssignText(text);
-                *(unsigned char *)&pop.showInputBox = false;
+                pop.showInputBox = false;
                 pop.locs28[0].SetStringId(0x4f76b);
                 pop.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&pop);
@@ -5749,7 +5749,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
             {
                 unsigned value = 0;
                 if (EngineServices::GetBuildVersion())
-                    value = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
+                    value = EngineServices::GetBuildVersion()->GetBuildNumber();
                 strB = name;
                 root.SetStringById(0x6592, &name);
                 root.SetInt32(0x6590, &value);
@@ -5987,7 +5987,7 @@ void OnlineFeatures::ProcessHttpResponses()
                                 {
                                     PopupData pop;
                                     pop.first.SetStringId(0x71df0);
-                                    *(unsigned char *)&pop.showInputBox = false;
+                                    pop.showInputBox = false;
                                     pop.locs28[0].SetStringId(0x4f76b);
                                     ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
                                     gui->ShowPopup(&pop);

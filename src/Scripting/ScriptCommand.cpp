@@ -4,6 +4,7 @@
 #include "PCH/ScriptingPCH.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
+#include "SaveLoadProxy.h"
 
 class CCCreature;
 
@@ -16,8 +17,6 @@ template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
 
 #define LOCSTRING_ASSIGN
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 // Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
@@ -111,7 +110,7 @@ void *ECBase::ECDynArray<
 #include "Pathfinding/World.h"
 #include "MovementParameters.h"
 #include "MovementPath.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "ECMemory/ECMemory.h"
 #include "CCSoundObject.h"
 #include "EffectList.h"
@@ -1276,8 +1275,6 @@ Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowPartyPickerMessage::GetType::s_guard;
 
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #undef LOCSTRING_ASSIGN
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
@@ -1997,7 +1994,7 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, un
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
-void *AutoLevelUpMessage::GetType()
+void *AutoLevelUpMessage::GetType() const
 {
     if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
     {
@@ -2042,7 +2039,7 @@ void *AutoLevelUpMessage::Clone()
 
 // From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
-void *OpenStoreMessage::GetType()
+void *OpenStoreMessage::GetType() const
 {
     if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
     {
@@ -2127,7 +2124,7 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
 
 // From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
-void *ShowPartyPickerMessage::GetType()
+void *ShowPartyPickerMessage::GetType() const
 {
     if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
@@ -2791,7 +2788,7 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 
 // From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
 // FUNCTION: 0x0064F650
-void *DisplayFloatyMessage::GetType()
+void *DisplayFloatyMessage::GetType() const
 {
     if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
     {
@@ -2831,9 +2828,8 @@ void DisplayFloatyMessage::InitType()
 
 // From src/Messaging/0x0064F6F0_DisplayFloatyMessage_Read.cpp
 // FUNCTION: 0x0064F6F0
-void DisplayFloatyMessage::Read(void *stream)
+void DisplayFloatyMessage::Read(Messages::DataStream *s)
 {
-    Messages::DataStream *s = static_cast<Messages::DataStream *>(stream);
     s->ReadUInt32(&this->objectId);
     s->ReadString(&this->text);
     s->ReadUInt32(&this->style);
@@ -3298,7 +3294,7 @@ TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideIn
 
 // From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
-void *TakeScreenshotMessage::GetType()
+void *TakeScreenshotMessage::GetType() const
 {
     if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
     {
@@ -3336,13 +3332,13 @@ void TakeScreenshotMessage::InitType()
 
 // From src/Messaging/0x00650E00_TakeScreenshotMessage_Read.cpp
 // FUNCTION: 0x00650E00
-void TakeScreenshotMessage::Read(void *stream)
+void TakeScreenshotMessage::Read(Messages::DataStream *stream)
 {
-    ((Messages::DataStream *)stream)->ReadBool(&this->hideInterface);
-    ((Messages::DataStream *)stream)->ReadString(&this->title);
-    ((Messages::DataStream *)stream)->ReadString(&this->description);
-    ((Messages::DataStream *)stream)->ReadString(&this->screenshotType);
-    ((Messages::DataStream *)stream)->ReadString(&this->storyEventIdText);
+    stream->ReadBool(&this->hideInterface);
+    stream->ReadString(&this->title);
+    stream->ReadString(&this->description);
+    stream->ReadString(&this->screenshotType);
+    stream->ReadString(&this->storyEventIdText);
 }
 
 // From
@@ -3387,10 +3383,10 @@ void TakeScreenshotMessage::vf20(int, int, int, int)
 // FUNCTION: 0x00650F70
 // The token is the manager: GetObject 0x005C6230 is TokenManager's, called with
 // this; the key's id comes from the member table at +4 (slot 6, GetMemberId).
-unsigned int SmartData::TokenManager::GetObjectByName(unsigned int key)
+SmartData::SmartObject *SmartData::TokenManager::GetObjectByName(ECBase::ECString *name)
 {
     SmartData::IAttribute *tokensAttr = &tokens;
-    return (unsigned int)GetObject(tokensAttr->GetMemberId((void *)key));
+    return GetObject(tokensAttr->GetMemberId(name));
 }
 
 // From src/Scripting/0x00650F90_ScriptCommand_GETAREAFROMLOCATION.cpp
@@ -4053,9 +4049,9 @@ void AutoLevelUpMessage::vf20(int, int, int, int)
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AutoLevelUpMessage::Read(void *stream)
+void AutoLevelUpMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+    stream->ReadUInt32(&value);
 }
 
 // FUNCTION: 0x00652730
@@ -4107,14 +4103,14 @@ void CVirtualMachineCommands::ReportError(void *scriptName, int error)
 // From
 // src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
 // FUNCTION: 0x00652940
-int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct)
+int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct)
 {
     int kind = type;
     int buf[3];
-    ((CResGFF *)gff)->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
+    gff->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int)&type);
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int *)&type);
     }
     if (kind == 1)
     {
@@ -4125,7 +4121,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        return ((Command *)structure)->Write((CResGFF *)gff, &type, *(Gff4::BlockRef *)buf);
+        return ((Command *)structure)->Write(gff, &type, *(Gff4::BlockRef *)buf);
     }
     if (kind == 3)
     {
@@ -4145,7 +4141,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 5)
     {
-        ((CResGFF *)gff)->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
+        gff->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
         return kind - 4;
     }
     return 0;
@@ -4162,13 +4158,13 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     {
         CScriptEvent *p = new CScriptEvent();
         *out = p;
-        return p->ReadFromResGFF(gff, (unsigned int)&fieldId);
+        return p->ReadFromResGFF(gff, (unsigned int *)&fieldId);
     }
     if (type == 1)
     {
         CScriptLocation *p = new CScriptLocation();
         *out = p;
-        return p->ReadFromGff(gff, (unsigned int)&fieldId);
+        return p->ReadFromGff(gff, (unsigned int *)&fieldId);
     }
     if (type == 2)
     {
@@ -4223,7 +4219,7 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void
     {
         if (type == 0)
         {
-            return ((CScriptEvent *)a)->Equals(b);
+            return ((CScriptEvent *)a)->Equals((const CScriptEvent *)b);
         }
         if (type == 1)
         {
@@ -4425,7 +4421,7 @@ void *ShowPartyPickerMessage::GetName()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ShowPartyPickerMessage::Read(void *)
+void ShowPartyPickerMessage::Read(Messages::DataStream *)
 {
 }
 
@@ -10442,7 +10438,7 @@ int ScriptCommand::OPENINVENTORY(int, int argc)
         placeable->cannotAddItems = (canAdd == 0);
 
     Messages::Send(&GUI::ShowContainerGUIMessage(ReadObjectId(container), canAdd || false),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -10860,7 +10856,7 @@ int ScriptCommand::AUTOSAVE(int, int)
         msg.slot = -1;
         msg.kind = 1;
         msg.name.Assign(L"");
-        Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
+        SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         Messages::Send(&msg, proxy);
     }
     return 0;
@@ -10874,7 +10870,7 @@ int ScriptCommand::SAVEGAMEPOSTCAMPAIGN(int, int)
     msg.slot = -1;
     msg.kind = 3;
     msg.name.Assign(L"");
-    Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
     return 0;
 }
@@ -11467,7 +11463,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&n) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *gui = g_clientExoApp->guiSystem;
+    IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
         ECBase::ECString text;
@@ -11479,7 +11475,7 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
         text.append(s);
         Messages::Send(
             &GUI::InvokeCallbackMessage(L"Portraits", L"SharedLibrary.Portrait.DisplayPortraitMessage", text),
-            (Messages::MessageReceiver *)gui);
+            gui);
     }
     return 0;
 }
@@ -11514,7 +11510,7 @@ int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
         if (IsObjectNearCameraFocus(obj))
         {
             Messages::Send(&DisplayFloatyMessage(objectId, text, style, colour, duration),
-                           (Messages::MessageReceiver *)((char *)obj + 0x18));
+                           static_cast<SmartData::SmartObject *>(obj));
         }
     }
     return 0;
@@ -11813,8 +11809,8 @@ int ScriptCommand::OPENCHANTERSGUI(int, int)
     g_clientExoApp->GetJournal()->BuildChanterBoard(id);
     {
         SetFullScreenGUIMessage msg(L"Chanters");
-        void *gs = g_clientExoApp->guiSystem;
-        Messages::Send(&msg, (Messages::MessageReceiver *)gs);
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        Messages::Send(&msg, gs);
     }
     return 0;
 }
@@ -11824,7 +11820,7 @@ int ScriptCommand::OPENCHANTERSGUI(int, int)
 int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"GeneralScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11833,7 +11829,7 @@ int ScriptCommand::SHOWGENERALSCOREBOARDGUI(int, int)
 int ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"ChampionshipScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11842,7 +11838,7 @@ int ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 int ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"TournamentScoreboard"),
-                   (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+                   g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11938,8 +11934,8 @@ int ScriptCommand::SHOWPARTYPICKERGUI(int, int)
 {
     ShowPartyPickerMessage msg;
     GameModeController *gmc = g_clientExoApp->gameModeController;
-    void *v = *gmc->modes;
-    Messages::Send(&msg, (Messages::MessageReceiver *)v);
+    GameMode *v = *gmc->modes;
+    Messages::Send(&msg, v);
     return 0;
 }
 
@@ -12031,7 +12027,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
         {
             PopupData popup;
             popup.first.SetStringId(args[4]);
-            *(bool *)&popup.showInputBox = args[2] != 0;
+            popup.showInputBox = args[2] != 0;
             popup.tail13c.SetStringId(args[1]);
             int out = 0;
             bool ok = table->GetIntByRowId(args[0], 0x335f4422, &out);
@@ -12055,7 +12051,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
                     ++i;
                 } while (i < 4);
             }
-            GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
             if (gui != 0)
                 gui->ShowPopup(&popup);
         }
@@ -12145,7 +12141,7 @@ int ScriptCommand::HIGHLIGHTGUIELEMENT(int param_1, int param_2)
         if (g_pVirtualMachine->StackPopInteger(&b) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
         gui->SetGuiHighlight((unsigned int)a, true, b);
     return 0;
@@ -13629,8 +13625,8 @@ int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
     }
     GUI::GoToJournalPRCTabMessage msg;
     msg.name = text;
-    void *gui = g_clientExoApp->guiSystem;
-    Messages::Send(&msg, (Messages::MessageReceiver *)gui);
+    IGUISystem *gui = g_clientExoApp->guiSystem;
+    Messages::Send(&msg, gui);
     return 0;
 }
 
@@ -15369,9 +15365,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
                     AutoLevelUpMessage msg(obj);
                     {
                         ECBase::ECString name("GUILevelUp");
-                        Messages::Send(&msg,
-                                       (Messages::MessageReceiver *)SmartData::TokenManager::Get()->GetObjectByName(
-                                           (unsigned int)&name));
+                        Messages::Send(&msg, SmartData::TokenManager::Get()->GetObjectByName(&name));
                     }
                     if (obj == g_clientExoApp->GetParty()->GetHero())
                     {

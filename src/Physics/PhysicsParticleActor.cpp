@@ -378,7 +378,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         AlignedNxVec3 center = {ToNxVec3(&sphere.center.x)};
         float radius = sphere.radius;
         float rnd = RandomUnitFloat();
-        Vector3f *v = (Vector3f *)(GetGeodesicSphere()->GetRandomVertex());
+        Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
         float k = rnd * radius;
         tmp.x = v->x * k;
         tmp.y = v->y * k;

@@ -72,7 +72,7 @@ void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector
     out.z = r[2];
     out.w = r[3];
     out.NormalizeW();
-    *(__m128 *)nearPoint = *(__m128 *)&out;
+    *(__m128 *)nearPoint = out.v;
 
     in.x = farPoint[0];
     in.y = farPoint[1];
@@ -84,7 +84,7 @@ void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector
     out.z = r[2];
     out.w = r[3];
     out.NormalizeW();
-    *(__m128 *)farPoint = *(__m128 *)&out;
+    *(__m128 *)farPoint = out.v;
 }
 
 // From src/Rendering/0x00A254D0_Renderer_OrthogonalCamera_GetFrustumPlanes.cpp
@@ -120,7 +120,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     vec.y = 0.0f;
     vec.z = 0.0f;
     vec.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&v.x, (float *)&cameraToWorld, &vec.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&v.x, cameraToWorld.m, &vec.x);
     float inv = (r[3] != 0.0f) ? 1.0f / r[3] : 1.0f;
     p.x = (volatile float &)r[0] * inv;
     p.y = r[1] * inv;
@@ -136,7 +136,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     v.y = 0.0f;
     v.z = 0.0f;
     v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, (float *)&cameraToWorld, &v.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, cameraToWorld.m, &v.x);
     vec.x = r[0];
     vec.y = r[1];
     vec.z = r[2];
@@ -155,7 +155,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     v.y = vec.y;
     v.z = 0.0f;
     v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, (float *)&cameraToWorld, &v.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, cameraToWorld.m, &v.x);
     vec.x = r[0];
     vec.y = r[1];
     vec.z = r[2];
@@ -173,7 +173,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     v.y = vec.y;
     v.z = 0.0f;
     v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, (float *)&cameraToWorld, &v.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, cameraToWorld.m, &v.x);
     vec.x = r[0];
     vec.y = r[1];
     vec.z = r[2];
@@ -191,7 +191,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     v.y = 0.0f;
     v.z = vec.z;
     v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, (float *)&cameraToWorld, &v.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, cameraToWorld.m, &v.x);
     vec.x = r[0];
     vec.y = r[1];
     vec.z = r[2];
@@ -210,7 +210,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     v.y = 0.0f;
     v.z = vec.z;
     v.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, (float *)&cameraToWorld, &v.x);
+    r = Math::Matrix4x4f::MultiplyVector4(&outv.x, cameraToWorld.m, &v.x);
     vec.x = r[0];
     vec.y = r[1];
     vec.z = r[2];

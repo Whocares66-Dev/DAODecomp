@@ -1379,7 +1379,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     if (explore)
     {
         Math::Vector4f pivot;
-        const Vector3f *offset = reinterpret_cast<const Vector3f *>(explore->GetPivotOffset(&pivot.x));
+        const Vector3f *offset = reinterpret_cast<const Vector3f *>(explore->GetPivotOffset(&pivot));
         reinterpret_cast<Vector3f &>(center) = *offset + explore->GetFocus();
     }
 
@@ -1928,7 +1928,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
         return -1;
 
     __declspec(align(16)) Math::Vector4f origin;
-    *(__m128 *)&origin = *(__m128 *)&position;
+    *(__m128 *)&origin = position.v;
     if (found)
         *found = 0;
 
@@ -1946,7 +1946,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
 
         CCObject *object = pointer;
         __declspec(align(16)) Math::Vector4f objectPosition;
-        *(__m128 *)&objectPosition = *(__m128 *)&object->position;
+        *(__m128 *)&objectPosition = object->position.v;
         bool active = (unsigned char)static_cast<SEffectsHolder *>(object)->IsActive() || includeInactive;
         if (active == true && ObjectIsInArea(object, area) && object->tagText == tag->ToIdentifier())
         {

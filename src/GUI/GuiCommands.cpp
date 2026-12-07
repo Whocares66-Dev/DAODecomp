@@ -57,13 +57,6 @@
 extern CRules *g_rules;
 
 
-namespace Messages
-{
-// 0x00524BE0: the message a callback's text names, with its receiver
-PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
-
-} // namespace Messages
-
 // 0x0051C580, a free function (no header declares it yet): the cell at (row,
 // column) as text
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
@@ -81,12 +74,6 @@ inline unsigned int HashLower(const ECBase::ECString &s)
 }
 
 extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace Messages
-{
-void Post(void *message, void *receiver);
-
-}
 
 class GuiCursorHost
 {
