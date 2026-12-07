@@ -984,9 +984,9 @@ PartyTacticEntry *PartyTactics::EntryOf(int id, int index)
 }
 
 // FUNCTION: 0x007ADD20
-void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *saveStruct)
+void PartyTacticEntry::ReadFromSave(void *saveStruct)
 {
-    Gff4::BlockRef *block = saveStruct;
+    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
     if (block->block != 0)
     {
         saveStruct = 0;

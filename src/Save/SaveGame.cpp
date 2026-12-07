@@ -1018,7 +1018,7 @@ inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *va
 }
 
 // SAMEUNIT: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1037,7 +1037,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, unsigned int *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->offset + blockOffset, value);
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
         }
     }
 }

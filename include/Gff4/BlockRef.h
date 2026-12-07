@@ -74,12 +74,12 @@ class BlockRef
     }
 
     // scalar fields by id
-    void SetUInt8(unsigned int fieldId, unsigned char *value);                                              // 0x00478340
+    void SetUInt8(unsigned int fieldId, void *value);                                              // 0x00478340
     void SetInt8(unsigned int fieldId, char *value);                                               // 0x0062A090
-    void SetSint16(unsigned int fieldId, unsigned short *value);                                             // 0x006A4860
+    void SetSint16(unsigned int fieldId, void *value);                                             // 0x006A4860
     void SetUInt16(unsigned int label, unsigned short *value);                                     // 0x006EB250
-    void SetInt32(unsigned int fieldId, unsigned int *value);                                              // 0x004783B0
-    void SetUInt32(unsigned int fieldId, unsigned int *value);                                             // 0x00478420
+    void SetInt32(unsigned int fieldId, void *value);                                              // 0x004783B0
+    void SetUInt32(unsigned int fieldId, void *value);                                             // 0x00478420
     void SetUInt64(unsigned int fieldId, unsigned long long *value);                               // 0x00643390
     void SetFloat(unsigned int fieldId, float *value);                                             // 0x0062F610
     void SetVector3(unsigned int label, void *value);                                              // 0x005FE630
