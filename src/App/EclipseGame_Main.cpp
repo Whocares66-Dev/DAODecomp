@@ -520,7 +520,7 @@ int UpdateSplashScreenTask::Execute(float dt)
 // and 0x00403DD0..0x00403E30 in Pass 3, matching GOG COFF order.
 // From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
 // FUNCTION: 0x00402C30
-void *Input::DeviceStates::Get()
+Input::DeviceStates *Input::DeviceStates::Get()
 {
     static Input::DeviceStates s_instance;
     return &s_instance;
