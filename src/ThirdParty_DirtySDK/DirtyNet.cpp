@@ -52,7 +52,6 @@ static __forceinline void formatLastOctet(char *&p, int n)
         n %= 10;
     }
     *p = (char)(n + '0');
-    _ReadWriteBarrier();
     ++p;
 }
 

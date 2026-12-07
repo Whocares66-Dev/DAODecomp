@@ -188,7 +188,7 @@ void GameModeRequest::FreeData()
 // Keep the COMDAT out of line so callers use the executable's register
 // convention.
 // FUNCTION: 0x0063FF40
-inline __declspec(noinline) Messages::ClassInfo *GameModeController::StaticClassInfo()
+inline Messages::ClassInfo *GameModeController::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
