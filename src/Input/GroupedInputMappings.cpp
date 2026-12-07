@@ -42,14 +42,13 @@ typedef stdext::_Hash<
     stdext::_Hmap_traits<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int>,
                          std::allocator<std::pair<const unsigned int, SmartData::IAttribute *> >, false> >
     SmartAttrHash;
-template <> SmartAttrHash::_Hash(const SmartAttrHash &);
 
 using namespace ECBase;
 
 // FUNCTION: 0x00892790
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x00895310.
-inline __declspec(noinline) Messages::ClassInfo *Eclipse::GroupedInputMappings::StaticClassInfo(){
+inline Messages::ClassInfo *Eclipse::GroupedInputMappings::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x008927F0
@@ -543,7 +542,7 @@ void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const 
 }
 
 // Folded ICF bodies for unsigned int list/queue operations (0x004DF670, 0x0071C190, 0x007D7B80).
-template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
+template <> inline unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
 {
     if (empty())
     {
@@ -555,7 +554,7 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned in
     return &*cursor->first;
 }
 
-template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor)
+template <> inline unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -726,11 +725,6 @@ Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
 } // namespace ECBase
 
 template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);

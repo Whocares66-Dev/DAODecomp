@@ -3,34 +3,6 @@
 
 #include "PCH/AppPCH.h"
 
-namespace ECBase
-{
-// External COMDATs owned by other TUs (AnimModelLods.cpp, CClientExoApp.cpp).
-template <> ECDynArray<ECString>::ECDynArray(unsigned int);
-template <> ECDynArray<ECString>::ECDynArray(const ECDynArray<ECString> &);
-template <> ECDynArray<ECString>::~ECDynArray();
-} // namespace ECBase
-
-// External std::vector COMDATs owned by AIMaster.cpp / AnimModelLods.cpp / AnimBase.cpp.
-template <> std::vector<unsigned int>::vector();
-template <> void std::vector<unsigned int>::_Xlen();
-template <> unsigned int *std::vector<unsigned int>::_Ufill(unsigned int *, size_type, const unsigned int &);
-namespace std
-{
-template <> unsigned int *_Checked_base<unsigned int *>(unsigned int *&);
-template <>
-unsigned int *_Uninit_copy<unsigned int *, unsigned int *, allocator<unsigned int> >(unsigned int *, unsigned int *,
-                                                                                     unsigned int *,
-                                                                                     allocator<unsigned int> &,
-                                                                                     _Scalar_ptr_iterator_tag,
-                                                                                     _Range_checked_iterator_tag);
-} // namespace std
-template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &);
-template <> std::vector<ECBase::ECString>::~vector();
-template <>
-std::vector<ECBase::ECString> &std::vector<ECBase::ECString>::operator=(const std::vector<ECBase::ECString> &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -39,15 +11,6 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 
 // External Attribute COMDATs owned by ClientAIMaster.cpp / GroupHostility.cpp / PartyTacticEntry.cpp /
 // CClientExoApp.cpp / GameModePregame.cpp / GUIScreenshots.cpp.
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~Attribute();
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(
-    const SmartData::Attribute<bool, SmartData::NoMemberLookup> &);
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(
-    const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> &);
 
 bool IsLogSuppressed();
 
@@ -165,7 +128,7 @@ __forceinline void ECDynArrayResizeDefault(
 } // namespace ECBase
 
 template <>
-inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
+inline void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
 {
     this->resize(count, SmartData::Attribute<ECBase::ECString>());
 }
@@ -293,7 +256,7 @@ void *RestoreDefaultsMessage::GetType()
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x005DD750
-inline __declspec(noinline) Messages::ClassInfo *CClientOptions::StaticClassInfo(){
+inline Messages::ClassInfo *CClientOptions::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x005DD7D0
@@ -594,7 +557,7 @@ typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
 
 // The lookup body is visible to this caller in the original translation unit.
 // FUNCTION: 0x005DF7E0
-template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
 {
     iterator found = std::find(begin(), end(), value);
     if (found == end())
@@ -689,7 +652,7 @@ template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemb
 
 // FUNCTION: 0x005E0700
 template <>
-inline __declspec(noinline) void *SmartData::ArrayMemberIteratorImpl<
+inline void *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
 {
     return (void *)&(*container)[index];
@@ -1599,6 +1562,7 @@ MapWithDescriptor DAT_00c3297c((LocString()));
 MapWithDescriptor DAT_00c329b4((LocString()));
 
 MapWithDescriptor DAT_00c329ec((LocString()));
+
 
 template <>
 Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();

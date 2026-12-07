@@ -289,7 +289,7 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
+static bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
     return option.Get();
 }
@@ -327,13 +327,13 @@ extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
 
-__forceinline ECBase::ECString LookupText(int id)
+ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
@@ -417,7 +417,7 @@ bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 
 } // namespace ECFileAccess
 
-static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
+static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 {
     unsigned int length = path.size();
     unsigned int index = length - 1;
@@ -436,7 +436,7 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 
-static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
+static void CopyOrientation(Quaternion &out, const Quaternion &orientation)
 {
     out.x = orientation.x;
     out.y = orientation.y;
@@ -1425,7 +1425,7 @@ void EclipseGame::ProcessCommandIni()
 
 // FUNCTION: 0x00406030
 template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
     Cursor *cursor)
 {
     if (cursor->second)
@@ -1576,7 +1576,7 @@ inline void *SmartData::Attribute<
         it->it.node = 0;
         it->valid = false;
         _ReadWriteBarrier();
-        char *m = *(char *volatile *)&it->map;
+        char *m = *(char **)&it->map;
         if (*(int *)(m + 0xc) == 0)
         {
             it->valid = false;
@@ -2341,7 +2341,7 @@ bool EclipseGame::Update()
         return false;
     }
     OnlineFeatures *p = GetOnlineFeatures();
-    OnlineFeatures *volatile of = p;
+    OnlineFeatures *of = p;
     p->Update();
     GetAddInManager()->WriteAddInsXmlIfDirty();
     if (applyGammaPending != 0)
@@ -2504,7 +2504,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // of this object (the vftables of NullGUISystem 0x00ADDF3C and Attribute<int> 0x00ADE4D0 are emitted here).
 // FUNCTION: 0x004133C0
 template <>
-inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text)
+inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(void *text)
 {
     int value = Get();
     String::TextToInt(*static_cast<const ECBase::ECString *>(text), &value);
@@ -2513,7 +2513,7 @@ inline __declspec(noinline) void SmartData::Attribute<int, SmartData::NoMemberLo
 
 // FUNCTION: 0x00413400
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(void *out)
+inline void *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
     int value = Get();
     String::IntToText(&value, (ECBase::ECString *)out);
