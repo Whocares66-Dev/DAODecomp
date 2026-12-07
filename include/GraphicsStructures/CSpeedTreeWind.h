@@ -24,12 +24,11 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
             return v[i];
         }
     };
-    struct __declspec(align(16)) ClothDirection
+    struct __declspec(align(16)) ClothDirection : Math::Vector4f
     {
-        float x, y, z, w;
         __forceinline ClothDirection &operator=(const ClothDirection &src)
         {
-            *(__m128 *)this = *(__m128 *)&src;
+            v = src.v;
             return *this;
         }
     };

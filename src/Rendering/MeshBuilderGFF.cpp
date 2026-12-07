@@ -72,7 +72,7 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
-void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, float *defaultValue)
 {
     if (field != 0)
     {
@@ -83,18 +83,17 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, float *defau
         CopyFloatVector4At(out, data, offset);
         return out;
     }
-    float *o = static_cast<float *>(out);
     const float *d = defaultValue;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
-    o[3] = d[3];
+    out->x = d[0];
+    out->y = d[1];
+    out->z = d[2];
+    out->w = d[3];
     return out;
 }
 
 // From src/Resources/0x0057E750_Gff4_StructReader_GetListReaderById.cpp
 // FUNCTION: 0x0057E750
-inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -104,12 +103,12 @@ inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *ou
 
 // Kept: the exe's shape is a plain definition, but src/AI/AreaGridMap.cpp and src/World/CRoom.cpp still define
 // inline COMDAT copies of the same signature, so a strong definition would be a duplicate symbol.
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
-    void *, unsigned int) = &Gff4::StructReader::GetListReaderById;
+extern __declspec(selectany) Gff4::StructReader::ListPointer *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
+    Gff4::StructReader::ListPointer *, unsigned int) = &Gff4::StructReader::GetListReaderById;
 
 // From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
 // FUNCTION: 0x0057E790
-void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);

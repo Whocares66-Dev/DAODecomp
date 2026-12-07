@@ -5,6 +5,8 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ValueRef.h"
+#include "Gff4/GenericRef.h"
+#include "Gff4/ListReader.h"
 #include "Resources.h"
 #include "SmartData/AttributeFormatters.h"
 #include "SmartData/TokenManager.h"
@@ -307,18 +309,17 @@ Renderer::FBEffectRequest::FBEffectRequest(FrameBufferEffect *owner, const ECBas
 }
 
 // FUNCTION: 0x00455CF0
-void *Gff4::StructReader::GetValueRefById(void *out, unsigned int fieldId)
+Gff4::GenericRef *Gff4::StructReader::GetValueRefById(GenericRef *out, unsigned int fieldId)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
     unsigned int raw = GetFieldRawDword(f);
-    unsigned int *o = (unsigned int *)out;
-    o[0] = (unsigned int)image;
-    o[1] = imageSize;
-    o[2] = raw;
-    o[3] = t;
+    out->block = (Block *)image;
+    out->imageSize = imageSize;
+    out->a = raw;
+    out->typeIndex = t;
     return out;
 }
 
@@ -674,11 +675,11 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 }
 
 // FUNCTION: 0x00456B40
-void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
+Gff4::ListReader *Gff4::StructReader::ReadListById(ListReader *out, unsigned int fieldId)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(static_cast<ListReader *>(out), f);
+    ReadList(out, f);
     return out;
 }
 

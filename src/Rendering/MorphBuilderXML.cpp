@@ -236,8 +236,9 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 // From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
 // FUNCTION: 0x00587F20
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const Field *valueRef,
-                                                                       const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
+                                                                                 const Field *valueRef,
+                                                                                 const float *defaultValue)
 {
     if (valueRef != 0)
     {
@@ -245,18 +246,18 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
         Gff4::FileHeader *header = GetQword_0x0(&local)->data;
         int base = (int)header + header->dataOffset;
         int offset = (int)dataPtr + valueRef->offset - base;
-        CopyFloatVector3((float *)outVector3, (const void *)base, offset);
+        CopyFloatVector3(&outVector3->x, (const void *)base, offset);
         return outVector3;
     }
-    ((float *)outVector3)[0] = defaultValue[0];
-    ((float *)outVector3)[1] = defaultValue[1];
-    ((float *)outVector3)[2] = defaultValue[2];
+    outVector3->x = defaultValue[0];
+    outVector3->y = defaultValue[1];
+    outVector3->z = defaultValue[2];
     return outVector3;
 }
 
 // Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
 // signatures, so strong definitions would be duplicate symbols.
-void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, void *out, const Gff4::Field *vref, const float *def)
+void dao_emit_MorphPartXMLBuilder_comdats(Gff4::StructReader *r, Math::Vector4f *out, const Gff4::Field *vref, const float *def)
 {
     r->ReadFloatVector3(out, vref, def);
 }
@@ -308,8 +309,9 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 
 // From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
 // FUNCTION: 0x00588290
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
-                                                                           const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3,
+                                                                                     int fieldId,
+                                                                                     const float *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -318,8 +320,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void 
 
 // Kept: the exe's shape is a plain definition, but src/World/CRoom.cpp still defines an inline COMDAT copy of the
 // same signature, so a strong definition would be a duplicate symbol.
-extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
-    void *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
+extern __declspec(selectany) Math::Vector4f *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
+    Math::Vector4f *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
 
 // From
 // src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
@@ -586,10 +588,14 @@ static __forceinline unsigned int ListCountAt(const char *data, unsigned int off
 
 static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
-    Vector3 result;
+    Math::Vector4f read;
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     Gff4::TemplateView view;
-    reader->ReadFloatVector3(&result, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    reader->ReadFloatVector3(&read, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    Vector3 result;
+    result.x = read.x;
+    result.y = read.y;
+    result.z = read.z;
     return result;
 }
 
