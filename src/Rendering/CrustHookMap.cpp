@@ -1,7 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include <vector>
-#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/NodeAttachDependency.h"

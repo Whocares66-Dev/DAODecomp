@@ -12,7 +12,6 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
 #include <xmmintrin.h>
-#include "dao_vc8_intrin.h"
 #include <new>
 #include <string>
 #include <vector>

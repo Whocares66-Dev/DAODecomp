@@ -1,6 +1,5 @@
 #pragma once
 
-#include "dao_vc8_intrin.h"
 #include <windows.h>
 
 namespace Multithreading

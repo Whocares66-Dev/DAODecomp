@@ -1,6 +1,5 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/CryptState.h"
-#include "dao_vc8_intrin.h"
 #include <string.h>
 #include <stddef.h>
 #include "DirtySDK/Crypt.h"

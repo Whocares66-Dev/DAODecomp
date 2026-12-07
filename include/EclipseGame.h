@@ -1,5 +1,4 @@
 #pragma once
-#include "dao_vc8_intrin.h"
 // EclipseGame: the game application object (0x280 bytes: Create 0x0040DF70
 // pushes 0x280 before operator new, then the constructor 0x0040DCB0). Every
 // member below is stored by the constructor or read by the function named at

@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "dao_vc8_intrin.h"
 #include "CResGFF.h"
 #include "IdMap.h"
 #include "Messages/MessageFactoryRegistry.h"

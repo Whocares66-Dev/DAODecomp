@@ -47,7 +47,6 @@
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include <new>
-#include "dao_vc8_intrin.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialManager.h"
 #include "Math/Matrix4x4f.h"
