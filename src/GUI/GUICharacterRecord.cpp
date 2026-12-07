@@ -114,10 +114,11 @@ GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord &other)
 // FUNCTION: 0x0073C1D0
 void GUI::GUICharacterRecord::OnShow()
 {
-    int creature;
+    unsigned int none;
+    CCCreature *creature;
     DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelectedCharAttribute((unsigned int &)(creature = -1)))->Get();
-    creature = (int)g_clientExoApp->GetCreatureById(id);
+    unsigned int id = (gui != 0 ? &gui->selectedChar : &SelectedCharAttribute(none = (unsigned int)-1))->Get();
+    creature = g_clientExoApp->GetCreatureById(id);
     if (g_clientExoApp != 0)
     {
         if (g_clientExoApp->GetModule() != 0)
@@ -146,7 +147,7 @@ void GUI::GUICharacterRecord::OnShow()
     paperdoll->RefreshTokens();
     GUIScene::OnShow();
     ::GuiMovie *movie = g_scaleformManager->FindMovie(*filename.GetValueAddress());
-    paperdoll->Refresh((CCCreature *)creature, false, true);
+    paperdoll->Refresh(creature, false, true);
     paperdoll->BindToMovie(movie);
     paperdoll->SetMode(0);
 }
