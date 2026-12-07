@@ -80,7 +80,7 @@ class StatService
     virtual AsyncRequest *vf00();
     virtual void vf04();
     virtual void vf08();
-    virtual void vf0C(Fesl::TxnPacket *request, StatUpdate *update, int count);
+    virtual void vf0C(void *request, StatUpdate *update, int count);
 };
 
 } // namespace Fesl
