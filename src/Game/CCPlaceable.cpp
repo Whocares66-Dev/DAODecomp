@@ -826,7 +826,7 @@ static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 }
 
 // FUNCTION: 0x0074C110
-void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
+void CCPlaceable::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 {
     ECBase::ECString w80;
     unsigned short app = appearance;
@@ -837,7 +837,7 @@ void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
         unsigned int crc = ImpactMaterialCrc(w48);
         if (g_rules->GetString(0x5d, app, crc, &w64))
         {
-            SoundManager::Get()->PlayOneShot(&w64, (void *)eventId, false, 0);
+            SoundManager::Get()->PlayOneShot(&w64, position, false, 0);
         }
     }
 }
@@ -2684,7 +2684,7 @@ short CCObject::GetAction(unsigned int)
     return 0;
 }
 
-void CCObject::PlayImpactSound(int, int)
+void CCObject::PlayImpactSound(int, Math::Vector4f *)
 {
 }
 

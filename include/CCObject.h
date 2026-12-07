@@ -122,7 +122,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual unsigned char OnAnimEventAnimationDone(void *eventRecord);
     virtual bool FadeOutFinishedAnimation(void *event);
     virtual unsigned char OnAnimEventBlendStart(void *eventRecord);
-    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f * eventId);
+    virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
     virtual unsigned char RaiseProjectileLaunched(void *eventRecord);
     virtual unsigned char OnAnimEventDetonateEmitter(void *eventRecord);
     virtual unsigned char OnAnimEventGameSpeed(void *eventRecord);

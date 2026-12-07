@@ -2151,7 +2151,7 @@ int CCCreature::PickPauseTwitchAnimation()
 
 // From src/Game/0x006A0220_CCCreature_PlayImpactSound.cpp
 // FUNCTION: 0x006A0220
-void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
+void CCCreature::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 {
     bool bVar2 = false;
     int local_88;
@@ -2177,7 +2177,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, int eventId)
     {
         if (table->GetStringByRowId(weaponMaterial, crc, &result))
         {
-            ((SoundManager *)SoundManager::Get())->PlayOneShot(&result, (void *)eventId, false, 0);
+            ((SoundManager *)SoundManager::Get())->PlayOneShot(&result, position, false, 0);
         }
     }
 }
@@ -11939,12 +11939,12 @@ void CCCreature::SEffectsHolder_OnSyncEffectApplied(CGameEffect *effect)
 }
 
 // FUNCTION: 0x006B9330
-void CCCreature::SEffectsHolder_OnSyncEffectRemoved(void *effect)
+void CCCreature::SEffectsHolder_OnSyncEffectRemoved(CGameEffect *effect)
 {
-    CDataArrays *arrays = &static_cast<CGameEffect *>(effect)->engineParams;
+    CDataArrays *arrays = &effect->engineParams;
     if (arrays->GetFlag(1) == 1)
     {
-        unsigned int creatorId = static_cast<CGameEffect *>(effect)->creatorId;
+        unsigned int creatorId = effect->creatorId;
         CCCreature *c = g_clientExoApp->GetCreatureById(creatorId);
         ECBase::ECString name("");
         if (c != 0)
