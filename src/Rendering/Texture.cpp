@@ -79,11 +79,11 @@ void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
 
 // From src/Rendering/0x0053C020_Graphics_Texture_CollectResourceFootprint.cpp
 // FUNCTION: 0x0053C020
-void Graphics::Texture::CollectResourceFootprint(int arg)
+void Graphics::Texture::CollectResourceFootprint(MemoryFootprintTally *tally)
 {
     if (nativeTexture)
     {
-        nativeTexture->CollectResourceFootprint(reinterpret_cast<MemoryFootprintTally *>(arg));
+        nativeTexture->CollectResourceFootprint(tally);
     }
 }
 

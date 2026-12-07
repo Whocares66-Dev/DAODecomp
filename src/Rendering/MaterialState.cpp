@@ -114,12 +114,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-namespace std
-{
-
-
-} // namespace std
-
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;
@@ -880,9 +874,7 @@ bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
     {
         return false;
     }
-    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
-    if (!shader.IsValid() || reinterpret_cast<G2DA *>(shader.Get())->G2DA::GetColumnCount() !=
-                                 reinterpret_cast<G2DA *>(candidate->Get())->G2DA::GetColumnCount())
+    if (!shader.IsValid() || shader.Get()->GetSerial() != candidate->Get()->GetSerial())
     {
         shader = *candidate;
         shader.MakeWeak();

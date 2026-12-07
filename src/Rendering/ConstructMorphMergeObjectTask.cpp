@@ -217,7 +217,8 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-extern int g_primitiveDebugScene;
+namespace GraphicsStructures { class Font; }
+extern GraphicsStructures::Font *g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
 

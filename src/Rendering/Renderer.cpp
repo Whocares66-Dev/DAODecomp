@@ -382,7 +382,7 @@ void Renderer::Renderer::ResetDisplay()
 }
 
 // FUNCTION: 0x00459570
-bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, int flag)
+bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, bool flag)
 {
     Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
     g_graphics->WaitForRenderThread();
@@ -468,7 +468,7 @@ void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 }
 
 // FUNCTION: 0x00459860
-void Renderer::Renderer::CollectResourceFootprint(int arg)
+void Renderer::Renderer::CollectResourceFootprint(Graphics::MemoryFootprintTally *arg)
 {
     if (synch14.target != 0)
     {
