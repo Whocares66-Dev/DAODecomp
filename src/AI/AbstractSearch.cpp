@@ -28,21 +28,6 @@ struct SearchEnv
 };
 } // namespace Pathfinding
 
-class RelaxEnv
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual float v2(int a, int b, unsigned int c);
-};
-
-struct RelaxCur
-{
-    int unk0;
-    float f4;
-    int f8;
-};
-
 // From src/AI/0x00A532E0_Pathfinding_AbstractSearch_AbstractSearch.cpp
 // FUNCTION: 0x00A532E0
 Pathfinding::AbstractSearch::AbstractSearch() : AStarSearch()
@@ -68,21 +53,21 @@ void Pathfinding::AbstractSearch::PushOpenNode(void *cur, float *node, void *env
 
 // From src/AI/0x00A533C0_Pathfinding_AbstractSearch_RelaxOpenNode.cpp
 // FUNCTION: 0x00A533C0
-void Pathfinding::AbstractSearch::RelaxOpenNode(RelaxCur *cur, float *node, RelaxEnv *env, unsigned int goal)
+void Pathfinding::AbstractSearch::RelaxOpenNode(Quad *cur, Quad *node, SearchEnvironment *env, unsigned int goal)
 {
     AbstractSearch *self = this;
     unsigned int g0 = goal;
-    float *n = node;
-    float fc = cur->f4;
-    int a = *(int *)&node[2];
-    int b = cur->f8;
-    RelaxEnv *e = env;
-    float fVar1 = fc + e->v2(b, a, g0);
-    if (node[1] > fVar1)
+    Quad *n = node;
+    float fc = cur->costSoFar;
+    int a = node->id;
+    int b = cur->id;
+    SearchEnvironment *e = env;
+    float fVar1 = fc + e->Cost(b, a, g0);
+    if (node->costSoFar > fVar1)
     {
-        node[0] = node[0] - (node[1] - fVar1);
-        node[1] = fVar1;
-        *(int *)&node[3] = cur->f8;
+        node->priority = node->priority - (node->costSoFar - fVar1);
+        node->costSoFar = fVar1;
+        node->parent = cur->id;
         self->HeapUpdate(node);
     }
 }
@@ -128,7 +113,7 @@ void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start,
             switch (NodeState(&next))
             {
             case 0:
-                RelaxOpenNode(&current, (float *)&next, env, goal);
+                RelaxOpenNode(&current, &next, env, goal);
                 break;
             case 2:
                 PushOpenNode(&current, (float *)&next, env, goal);
