@@ -1098,9 +1098,10 @@ void Eclipse::IGraphicsInternal::ForwardToRenderers(void *x)
 // FUNCTION: 0x00528090
 void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
 {
-    renderThreadDriver->SetTexture(static_cast<SmartData::Attribute<void *> *>(
-                                       static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
-                                       ->Get(),
+    renderThreadDriver->SetTexture(static_cast<Graphics::TextureInternal *>(
+                                       static_cast<SmartData::Attribute<void *> *>(
+                                           static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
+                                           ->Get()),
                                    0);
 
     objD->Render(objE, Renderer::GetViewState(), 1);

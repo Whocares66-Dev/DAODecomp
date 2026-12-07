@@ -154,7 +154,7 @@ Graphics::Texture::~Texture()
     ReleaseNative();
 }
 
-void Graphics::Texture::SetOverrideTexture(void *tex)
+void Graphics::Texture::SetOverrideTexture(Graphics::TextureInternal *tex)
 {
     overrideTexture = tex;
 }
