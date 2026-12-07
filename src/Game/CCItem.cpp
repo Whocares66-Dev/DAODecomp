@@ -204,9 +204,9 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
     return CResRef(*name);
 }
 
-__forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
+__forceinline CCItem *CreateItemFromTemplate(CResRef &rr, const ECBase::ECString &empty)
 {
-    return CCItem::CreateFromTemplate(const_cast<CResRef *>(&rr), (void *)&empty);
+    return CCItem::CreateFromTemplate(&rr, (void *)&empty);
 }
 
 using ECBase::ECString;
@@ -505,14 +505,14 @@ struct LoadItemLists
 } // namespace
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
-void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
+void __cdecl ItemTemplate::ReadDisplay(CResRef &resourceName, ECString *name, ECString *icon,
                                        ECString *description, int *abilityId)
 {
     ECString *p3 = icon;
     ECString *p4 = description;
     ECString *p2 = name;
     int *p5 = abilityId;
-    CResGFF *self = new CExoGFF(const_cast<CResRef *>(&resourceName), 0x7e9);
+    CResGFF *self = new CExoGFF(&resourceName, 0x7e9);
     if (self->loaded == 0 ? 0 : self->loaded)
     {
         unsigned int root;

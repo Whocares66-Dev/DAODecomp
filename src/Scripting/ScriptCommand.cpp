@@ -14460,13 +14460,13 @@ int ScriptCommand::SETTAG(int, int)
 // Creates an object of the template at a script location. Inline in
 // CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
 // position is filled in between the pushes.
-static inline void *CreateObjectAt(CCArea *area, int type, const CResRef &templateRef, const CScriptLocation *location)
+static inline void *CreateObjectAt(CCArea *area, int type, CResRef &templateRef, const CScriptLocation *location)
 {
     Math::Vector4f pos;
     pos.x = location->position.x;
     pos.y = location->position.y;
     pos.z = location->position.z;
-    return area->CreateObject(type, const_cast<CResRef *>(&templateRef), &pos);
+    return area->CreateObject(type, &templateRef, &pos);
 }
 
 // From src/Scripting/0x00669550_ScriptCommand_CREATEOBJECT.cpp

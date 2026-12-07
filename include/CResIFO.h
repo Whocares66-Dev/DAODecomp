@@ -5,5 +5,5 @@
 class CResIFO : public CResGFF
 {
   public:
-    CResIFO(const CResRef &arg);
+    CResIFO(CResRef *arg);
 };

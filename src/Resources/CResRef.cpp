@@ -5,11 +5,6 @@
 
 int __cdecl tolower(int c);
 
-struct CResRefBlock32
-{
-    int w[8];
-};
-
 // From src/Resources/0x00A29E50_CResRef_ResRef.cpp
 // FUNCTION: 0x00A29E50
 CResRef::CResRef()
@@ -52,7 +47,7 @@ CResRef *CResRef::Set(const char *name, unsigned char length)
 void CResRef::ToString(ECBase::ECString *outString)
 {
     char buf[0x21];
-    *(CResRefBlock32 *)buf = *(CResRefBlock32 *)name;
+    memcpy(buf, name, 0x20);
     buf[0x20] = 0;
     outString->Assign(buf);
 }
@@ -68,8 +63,8 @@ char *CResRef::GetBuffer()
 // FUNCTION: 0x00A29F40
 char *CResRef::ToCString()
 {
-    *(CResRefBlock32 *)this = *(CResRefBlock32 *)name;
-    unk20 = 0;
+    memcpy(this, name, 0x20);
+    terminator = 0;
     return (char *)this;
 }
 

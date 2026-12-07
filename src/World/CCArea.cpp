@@ -1457,7 +1457,7 @@ Bits4 RoomMask::FromIndex(int index)
 
 // From src/Resources/0x0067A4C0_CResARE_CResARE.cpp
 // FUNCTION: 0x0067A4C0
-CResARE::CResARE(const CResRef &arg) : CResGFF(0x7dc, L"ARE ", arg)
+CResARE::CResARE(CResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 {
     strncpy(fileTypeTag, "ARE ", 4);
 }
@@ -6046,7 +6046,7 @@ static __forceinline SaveGame *CurrentSave()
 
 // FUNCTION: 0x00688CB0
 CCArea::CCArea(CResRef resref, int unused, unsigned id)
-    : CGameObject(4, id), CResARE(resref), SEffectsHolder(), SmartData::SmartObject(),
+    : CGameObject(4, id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(),
       reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
       minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
       minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),

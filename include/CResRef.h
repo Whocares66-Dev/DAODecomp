@@ -21,7 +21,7 @@ class CResRef
     // 0x00726BE0 has one and no cookie). CopyLowered 0x00A2A090 copies it as
     // 0x10 dwords and one byte.
     char pad_0000[0x20]; // +0x0
-    unsigned char unk20; // +0x20
+    unsigned char terminator; // +0x20
     char name[0x20];     // +0x21
 
     // 0x00A29E50: zeroes the name (+0x21..+0x40); IRoomLayout::name is

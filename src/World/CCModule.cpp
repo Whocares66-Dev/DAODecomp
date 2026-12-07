@@ -312,7 +312,7 @@ void CCModule::GetDebugString(void *out)
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
-CResIFO::CResIFO(const CResRef &arg) : CResGFF(0x7de, L"IFO ", arg)
+CResIFO::CResIFO(CResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char *)this + 0x58, "IFO ", 4);
 }
@@ -1549,7 +1549,7 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(CResRef("CAMPAIGN")), hasCampaignCif(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(&CResRef("CAMPAIGN")), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)

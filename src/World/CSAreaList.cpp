@@ -49,7 +49,7 @@ template <class T> struct VectorAccess : std::vector<T>
 // FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
 
 // FUNCTION: 0x006FA260
-CResLST::CResLST(const CResRef &arg) : CResGFF(0x814, L"LST ", arg)
+CResLST::CResLST(CResRef *arg) : CResGFF(0x814, L"LST ", arg)
 {
     strncpy((char *)this + 0x58, "LST ", 4);
 }
@@ -484,7 +484,7 @@ finished:
 // From src/World/0x006FBE50_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBE50
 CSAreaList::CSAreaList(CResRef name)
-    : CResLST(name), entries(0), updateCursor(0), buildCursor(0), prcScripts(0), prcScriptsRan(false)
+    : CResLST(&name), entries(0), updateCursor(0), buildCursor(0), prcScripts(0), prcScriptsRan(false)
 {
 }
 

@@ -1272,7 +1272,7 @@ extern const unsigned int DAT_00AF046C;
 const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
-CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const CResRef &name)
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, CResRef *name)
 {
     int zero = 0;
     if (EngineServices::Get() != 0)
@@ -1307,8 +1307,8 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
     char *tag = fileTypeTag;
     *(unsigned int *)tag = 0x20202020;
     strncpy(tag, fileType.ToNarrow().c_str(), 3);
-    ref68.CopyLowered(name);
-    ECBase::ECString base(const_cast<CResRef &>(name).ToCString());
+    ref68.CopyLowered(*name);
+    ECBase::ECString base(name->ToCString());
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
     {
         base.append(1, L'.');
