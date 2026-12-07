@@ -17,6 +17,9 @@ Outputs a JSON report (`build/no-order-audit/summary.json`) and a concise consol
     COMDATs, internal function order breaks)
   - Top 30 No-/ORDER shift-step jumps at `.obj` boundaries, sorted by `abs(delta)` and by VA
 
+TU scores and their GOG witnesses are written to tu-evidence.tsv and
+tu-evidence-anchors.tsv. --tu-classifier stage1 selects the legacy map classifier.
+
 usage:
   python tools/link/no_order_audit.py [--objs DIR] [--libobjs DIR] [--out DIR]
       [--strategies lowest_va,median_va,layout_smart,smart_non_stray] [--top 30]
@@ -1901,6 +1904,7 @@ def analyze_map(
     all_srcs,
     tu_map_index,
     top_n=30,
+    evidence_scores=None,
 ):
     """Full No-/ORDER audit of a single linked DAOrigins.map."""
     groups, syms = layout.read_map(map_path)
@@ -2229,6 +2233,13 @@ def analyze_map(
             or (len(clusters) >= 2 and not is_stray and (gog_max - gog_min > 0x10000))
             or len(sig_tu_ids) >= 2
         )
+        if evidence_scores is not None:
+            score = evidence_scores[src]
+            is_multi_tu = score.kind == "merged"
+            is_stray = score.kind == "stray"
+            is_centralized_template = False
+            if score.kind in ("fragment", "merged", "stray"):
+                reasons.extend(score.evidence)
         if body_displaced_by_comdat:
             reasons.append(
                 f"comdat_won_body({','.join(sorted(body_comdat_won_objs)[:2])})"
@@ -2241,9 +2252,9 @@ def analyze_map(
             reasons.append(
                 f"centralized_template({tmpl_fns}/{len(ps)} tmpl, span=0x{gog_max - gog_min:X})"
             )
-        if is_stray:
+        if is_stray and evidence_scores is None:
             reasons.append(f"stray_annotation({len(clusters[0])} early fn @ 0x{gog_min:08X})")
-        if is_multi_tu:
+        if is_multi_tu and evidence_scores is None:
             reasons.append(
                 f"multi_tu_span({len(clusters)} clusters, {max(len(sig_tu_ids), len(sig_clusters))} TUs, span=0x{gog_max - gog_min:X})"
             )
@@ -2302,8 +2313,14 @@ def analyze_map(
     shared_tu_ids = {tid for tid, owners in tu_owners.items() if len(owners) >= 2}
 
     tu_buckets = collections.defaultdict(list)
+    evidence_kinds = {
+        "clean": "clean_1to1", "fragment": "split_fragment", "stray": "stray_contaminated",
+        "merged": "merged_multi_tu", "unresolved": "unresolved",
+    }
     for r in obj_records:
-        if r["is_centralized_template"]:
+        if evidence_scores is not None:
+            kind = evidence_kinds[evidence_scores[r["src"]].kind]
+        elif r["is_centralized_template"]:
             kind = "centralized_template"
         elif r["is_multi_tu"]:
             kind = "merged_multi_tu"
@@ -2324,6 +2341,7 @@ def analyze_map(
         1 for r in tu_buckets["clean_1to1"] if r["has_hdrstop"] is True
     )
     tu_classification = dict(
+        source="exe_evidence" if evidence_scores is not None else "stage1",
         total_compiled_tus=len(all_srcs),
         tu_map_available=bool(tu_map_index),
         counts={
@@ -2376,6 +2394,18 @@ def analyze_map(
             )[:25]
         ],
     )
+
+    if evidence_scores is not None:
+        # Placement metrics only exist for retained main-.text functions.
+        # The evidence census also includes data-only and unretained units.
+        for k in evidence_kinds.values():
+            tu_classification["counts"][k] = sum(evidence_kinds[evidence_scores[s].kind] == k for s in all_srcs)
+        tu_classification["linked_main_fns"]["unresolved"] = sum(r["linked_fns"] for r in tu_buckets["unresolved"])
+        tu_classification["top_merged_multi_tu"] = [
+            dict(src=s, evidence=evidence_scores[s].evidence)
+            for s in sorted(all_srcs, key=lambda s: (-evidence_scores[s].counts[".text"], s))
+            if evidence_scores[s].kind == "merged"
+        ][:25]
 
     rec_by_src = {r["src"]: r for r in obj_records}
     rec_by_objbase = collections.defaultdict(list)
@@ -2629,6 +2659,7 @@ def analyze_map(
                 is_centralized_template=r["is_centralized_template"],
                 is_multi_tu=r["is_multi_tu"],
                 is_stray=r["is_stray"],
+                tu_kind=r["tu_kind"],
             )
             for r in sorted(obj_records, key=lambda r: r["src"])
         ],
@@ -2692,14 +2723,14 @@ def print_report(results, primary_strat, top_n):
     tcf = tc["linked_main_fns"]
     print(
         f"\nTU classification ({tc['total_compiled_tus']} compiled plain TUs, "
-        f"tu_map={'yes' if tc['tu_map_available'] else 'no'}):\n"
+        f"source={tc.get('source', 'stage1')}, tu_map={'yes' if tc['tu_map_available'] else 'no'}):\n"
         f"  clean_1to1={tcc['clean_1to1']} ({tcf['clean_1to1']} fns; "
         f"in_order={tcc['clean_1to1_in_order']}, hdrstop={tcc['clean_1to1_with_hdrstop']}), "
         f"split_fragment={tcc['split_fragment']} ({tcf['split_fragment']} fns), "
         f"stray_contaminated={tcc['stray_contaminated']} ({tcf['stray_contaminated']} fns),\n"
         f"  merged_multi_tu={tcc['merged_multi_tu']} ({tcf['merged_multi_tu']} fns), "
         f"centralized_template={tcc['centralized_template']} ({tcf['centralized_template']} fns), "
-        f"non_main_text_only={tcc['non_main_text_only']}"
+        f"unresolved={tcc.get('unresolved', 0)}, non_main_text_only={tcc['non_main_text_only']}"
     )
 
     print("\n" + "=" * 110)
@@ -2810,6 +2841,10 @@ def main():
         type=Path,
         default=None,
         help="path to tu_map.py build/tu/map.json (default: auto-detected)",
+    )
+    ap.add_argument(
+        "--tu-classifier", choices=("evidence", "stage1"), default="evidence",
+        help="classify files from the GOG image and object records (default) or use the legacy TU map heuristic",
     )
     ap.add_argument(
         "--out",
@@ -2934,10 +2969,20 @@ def main():
     # links them too (pure_link.collect_pch_objects), else their COMDATs stay unresolved.
     import pch_build  # noqa: E402
 
-    extra_objs += pch_build.collect_pch_objects(
+    pch_objects = pch_build.collect_pch_objects(
         manifest_path.parent / "pch_manifest.json", root=L.ROOT, require_exists=True
     )
+    extra_objs += pch_objects
     funcs =[f for f in M.annotated_functions(plain) if f[0] in src_set]
+    evidence_scores = None
+    if args.tu_classifier == "evidence":
+        import tu_evidence
+
+        evidence_scores, anchors = tu_evidence.evaluate(
+            {s: plain[s] for s in srcs}, {s: obj_by_src[s] for s in srcs}, pch_objects=pch_objects
+        )
+        tu_evidence.write(out_dir / "tu-evidence.tsv", evidence_scores, anchors)
+        del anchors
     del plain
 
     ex = layout.exe_text()
@@ -3078,6 +3123,7 @@ def main():
             srcs,
             tu_map_index,
             top_n=args.top,
+            evidence_scores=evidence_scores,
         )
         rep["link_seconds"] = round(dt, 2)
         acc = exe_accuracy.compare(exe_path)
