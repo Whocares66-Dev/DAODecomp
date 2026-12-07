@@ -3946,7 +3946,7 @@ inline int GraphicsStructures::SpeedTreeForest::GetKind()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00533050
-inline void *SpeedTreeForest::GetName()
+inline ECBase::ECString *SpeedTreeForest::GetName()
 {
     return &name;
 }
@@ -3956,7 +3956,7 @@ inline void *SpeedTreeForest::GetName()
 namespace Graphics
 {
 // FUNCTION: 0x00533060
-inline void IRenderableNode::GetUserParamName(void *out)
+inline void IRenderableNode::GetUserParamName(ECBase::ECString *out)
 {
     static_cast<ECBase::ECString *>(out)->Assign(L"");
 }
@@ -5358,7 +5358,7 @@ void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *__restr
 }
 
 // FUNCTION: 0x005370D0
-void SpeedTreeForest::Render(void *renderContext)
+void SpeedTreeForest::Render(Renderer::RenderContext *renderContext)
 {
     if (g_inUmbraDepthPass == 0 || (g_depthPassColorWrite != 0 && this->allBillboards == 0))
     {

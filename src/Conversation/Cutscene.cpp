@@ -4173,7 +4173,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                         const HookList *hooks = static_cast<const HookList *>(*slot);
                         GraphicsStructures::ObjectNode *h =
                             static_cast<GraphicsStructures::ObjectNode *>(*hooks->begin());
-                        name.operator=(*(ECBase::ECString *)h->GetName());
+                        name.operator=(*h->GetName());
                     }
                 }
             }
@@ -4221,7 +4221,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  *new (&rotations.rot) Quaternion(actor->GetStageLocalOrientation()));
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
             {
@@ -4259,7 +4259,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, c->GetName(),
                                             0, 0);
         }
         if (tLocal >= stop - start)

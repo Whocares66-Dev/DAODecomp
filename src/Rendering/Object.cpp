@@ -1118,7 +1118,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
                 {
                     NodeAttachDependency *dep = new NodeAttachDependency(target);
                     dep->Initialize(targetObject, targetNode,
-                                    static_cast<const ECBase::ECString *>(targetNode->GetName()));
+                                    targetNode->GetName());
                     target->SetFollowObject(dep);
                 }
                 result = true;
@@ -2385,7 +2385,7 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
                 CreateBoxPrimitive(&bounds.corner, &bounds.size, false, -1, false, false, 10.0f)));
             GraphicsStructures::ObjectNode *node = rootNode;
             boundsBox = box;
-            boundsBox->AttachToObjectNode(this, node, static_cast<const ECBase::ECString *>(node->GetName()), 0, 0);
+            boundsBox->AttachToObjectNode(this, node, node->GetName(), 0, 0);
             if (renderableNodes.size() == 0)
             {
                 boundsBox->SetFlagBits(0x1000);
@@ -2522,7 +2522,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     int count = (int)renderableNodes.size();
     for (int i = 0; i < count; ++i)
     {
-        if (static_cast<ECBase::ECString *>(NodeAt(renderableNodes, i)->GetName())
+        if (NodeAt(renderableNodes, i)->GetName()
                 ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
         {
             return NodeAt(renderableNodes, i);
@@ -2841,7 +2841,7 @@ Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstan
 {
     if (node != 0)
     {
-        if (*static_cast<ECBase::ECString *>(node->GetName()) == nodeName)
+        if (*node->GetName() == nodeName)
         {
             return node->materialInstance;
         }
@@ -2957,7 +2957,7 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString &nodeNa
 // FUNCTION: 0x00546D10
 void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
 {
-    ECBase::ECString *name = reinterpret_cast<ECBase::ECString *>(node->GetName());
+    ECBase::ECString *name = node->GetName();
     if (headBaseNodeIndex == -1)
     {
         bool eq = name->operator==(*(const ECBase::ECString *)GetHeadBaseNodeName());
@@ -3516,7 +3516,7 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNo
         {
             for (unsigned i = 0; i < nodes->size(); ++i)
             {
-                if (*static_cast<ECBase::ECString *>((*nodes)[i]->GetName()) == name)
+                if (*(*nodes)[i]->GetName() == name)
                 {
                     return (*nodes)[i];
                 }
@@ -4266,7 +4266,7 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     else
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->emitType == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
+            if ((*i)->emitType == 1 && ((*i)->GetName())->EqualsNoCase(name) == 1)
                 (*i)->b410 = true;
     }
 }
@@ -4714,7 +4714,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         result |= BindFacialBone(player, node, 0);
         for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
         {
-            if (!head && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+            if (!head && *(*it)->GetName() ==
                              *static_cast<const ECBase::ECString *>(GetHeadBaseNodeName()))
                 head = *it;
             else
@@ -4733,7 +4733,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
             result |= BindFacialBone(player, node, 1);
             for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
             {
-                if (!mouth && *static_cast<ECBase::ECString *>((*it)->GetName()) ==
+                if (!mouth && *(*it)->GetName() ==
                                   *static_cast<const ECBase::ECString *>(GetMouthBaseNodeName()))
                     mouth = *it;
                 else
@@ -5382,13 +5382,13 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
             Graphics::IRenderableNode *sourceNode = sourceNodes[i];
             Graphics::MaterialObjectInstance *sourceMaterial =
                 sourceNode->GetMaterialInstance();
-            ECBase::ECString *name = static_cast<ECBase::ECString *>(sourceNode->GetName());
+            ECBase::ECString *name = sourceNode->GetName();
             for (unsigned int j = 0; j < destinationCount; ++j)
             {
                 Graphics::IRenderableNode *destinationNode = destinationNodes[j];
                 Graphics::MaterialObjectInstance *destinationMaterial =
                     destinationNode->GetMaterialInstance();
-                if (*name == *static_cast<ECBase::ECString *>(destinationNode->GetName()))
+                if (*name == *destinationNode->GetName())
                 {
                     destinationMaterial->CopyParametersFrom(sourceMaterial);
                     CopyRenderableNodeFlags(destinationNode, sourceNodes[i]);
@@ -5580,7 +5580,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     {
         node->blueprint->ApplyMorph(&morphRef, (char *)preset + 0x20, false);
         node->ApplyMorph(morphRef.Get(), 0, existing);
-        if (*static_cast<ECBase::ECString *>(node->GetName()) ==
+        if (*node->GetName() ==
             *static_cast<const ECBase::ECString *>(GetHeadBaseNodeName()))
         {
             head = node;

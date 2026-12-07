@@ -46,8 +46,8 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     SpeedTreeForest(const ECBase::ECString &n, bool plainForest);       // 0x00535BB0
     virtual float *GetWorldMatrix();                                    // override slot 2, not yet matched
     virtual float *GetModelWorldMatrix();                               // override slot 3, not yet matched
-    virtual void *GetName();                                            // override slot 4, 0x00533050
-    virtual void Render(void *renderContext);                           // override slot 5, 0x005370D0
+    virtual ECBase::ECString *GetName();                                            // override slot 4, 0x00533050
+    virtual void Render(Renderer::RenderContext *context);                           // override slot 5, 0x005370D0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                                // override slot 6, 0x00531F10
     virtual int GetKind();                                              // override slot 7, not yet matched
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere); // override slot 31, 0x0052CFD0

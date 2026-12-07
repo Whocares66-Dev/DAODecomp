@@ -52,7 +52,7 @@ template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCou
     return count;
 }
 
-template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(Renderer::RenderContext *context)
 {
     float zero = 0.0f;
     if (opacity > zero)
@@ -65,7 +65,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
     }
 }
 
-template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
+template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *b, unsigned int c)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -74,8 +74,8 @@ template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *
         {
             if (GetParticleCount() > 0)
             {
-                materialInstance->RenderPasses(GetDrawBatch(), a, 1, static_cast<Graphics::MaterialPass *>(b),
-                                               reinterpret_cast<unsigned>(c));
+                materialInstance->RenderPasses(GetDrawBatch(), a, 1, b,
+                                               c);
             }
         }
     }

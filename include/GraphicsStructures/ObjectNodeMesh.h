@@ -45,7 +45,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     {
         return this;
     }
-    virtual void *GetName();              // both bases' slot (thunk 0x005B2480 in the +0x180 table)
+    virtual ECBase::ECString *GetName();              // both bases' slot (thunk 0x005B2480 in the +0x180 table)
     virtual int GetPrimitiveCount();      // 0x00559FA0
     virtual int GetVertexCount();         // 0x00563790
     virtual float *GetWorldMatrix();      // 0x0055B430
@@ -53,14 +53,12 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();  // 0x0055B440
     virtual unsigned char slot08();       // 0x0055B450 (byte1C8)
     virtual bool slot0F();                // 0x004137C0
-    virtual bool SetVector4ArrayParameter(int name, void *array); // 0x00559F20
-    virtual unsigned char SetVectorParameter(void *name,
-                                             void *value); // 0x00559EF0
-    virtual unsigned char SetFloatParameter(void *name,
-                                            float value);        // 0x00559F50
-    virtual bool SetTextureParameter(void *name, void *texture); // 0x00559F80
-    virtual bool RemoveTextureParameter(void *name);             // 0x005B0CB0
-    virtual bool GetTextureDefaultName(void *name, void *out);   // 0x0055AFA0
+    virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array); // 0x00559F20
+    virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x00559EF0
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value);        // 0x00559F50
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture); // 0x00559F80
+    virtual bool RemoveTextureParameter(ECBase::ECString *name);             // 0x005B0CB0
+    virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);   // 0x0055AFA0
     virtual Renderer::LightState *GetLightState();               // 0x004F6A90
     virtual int GetRoomId();                                     // 0x00564950
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
@@ -69,13 +67,13 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual bool slot1E();
     virtual Graphics::IRenderable *GetOwnerRenderable();          // 0x0053D9A0
     virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610
-    virtual void Render(void *);                                  // 0x00559D80
+    virtual void Render(Renderer::RenderContext *context);                                  // 0x00559D80
     virtual int GetKind();                                        // both bases' slot (the +0x180 thunk 0x0055B480)
     virtual bool SetTintColor(void *);                            // 0x0055A970
     virtual void UpdateBonePalette();                             // 0x0055B180
-    virtual void RenderPasses(void *, void *, void *);            // 0x00559DD0
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);            // 0x00559DD0
     virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50
-    virtual void *GetBoundingSphere();                            // 0x00559EA0
+    virtual Math::Sphere *GetBoundingSphere();                            // 0x00559EA0
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *); // 0x0055A6D0
     virtual unsigned char GetMeshChunkFlag_0x1D0();               // slot 33, 0x0055A370
     virtual void GetBounds(void *sphere, void *aabb);             // slot 34, 0x0055A390

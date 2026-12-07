@@ -664,7 +664,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                     ctx->currentNode = objects[i];
                     CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix());
                     CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix());
-                    objects[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIdx));
+                    objects[i]->RenderPasses(ctx, pass, passIdx);
                 }
             }
         }
@@ -717,7 +717,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             ctx->currentNode = node;
             CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
             CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
-            node->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIndex));
+            node->RenderPasses(ctx, pass, passIndex);
 
             unsigned nextIndex = nodeIndex + 1;
             bool lastNode = nextIndex == nodeCount;
@@ -856,11 +856,11 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
             {
                 Graphics::MaterialSemantic *ms = attr->GetSemantic();
                 Graphics::MaterialTechnique *tech = ms->GetTechnique();
-                void *pass = tech->GetPass(self->passIndex);
+                Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
                 ctx->currentNode = f10[i];
                 CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix());
                 CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix());
-                f10[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(self->passIndex));
+                f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;
         } while (i < (unsigned)count10);

@@ -52,7 +52,7 @@ unsigned GraphicsStructures::ObjectNodeTerrainBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x005B1E90
-unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(void *name, float value)
+unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(ECBase::ECString *name, float value)
 {
     if (materialInstance == 0)
         return false;
@@ -61,7 +61,7 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(void *nam
 }
 
 // FUNCTION: 0x005B1EC0
-unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(void *name, void *value)
+unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value)
 {
     Graphics::MaterialObjectInstance *inst = materialInstance;
     if (inst == 0)
@@ -71,17 +71,17 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(void *na
 }
 
 // FUNCTION: 0x005B1EF0
-bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(int name, void *array)
+bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     Graphics::MaterialObjectInstance *inst = materialInstance;
     if (inst == 0)
         return false;
-    inst->SetVector4ArrayParameter((void *)name, array, false);
+    inst->SetVector4ArrayParameter(name, array, false);
     return true;
 }
 
 // FUNCTION: 0x005B1F20
-bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(void *name, void *matrix)
+bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix)
 {
     Graphics::MaterialObjectInstance *inst = this->materialInstance;
     if (inst == 0)
@@ -113,7 +113,7 @@ void GraphicsStructures::ObjectNodeTerrain::GetMemoryFootprint(int *size, int *s
 // FUNCTION: 0x005B1FD0 GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain
 
 // FUNCTION: 0x005B2010
-void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
+void GraphicsStructures::ObjectNodeTerrain::Render(Renderer::RenderContext *context)
 {
     if (mesh.target == 0)
         return;
@@ -211,27 +211,27 @@ void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void *visit
 namespace GraphicsStructures
 {
 // FUNCTION: 0x005B2260
-bool ObjectNodeCloth::SetTextureParameter(void *name, void *texture)
+bool ObjectNodeCloth::SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance == 0)
     {
         return false;
     }
-    const ECBase::ECString &resourceName = *static_cast<const ECBase::ECString *>(texture);
+    const ECBase::ECString &resourceName = *texture;
     if (resourceName.empty())
     {
         instance->RemoveTextureParameter(name);
         return true;
     }
-    instance->SetTextureParameter(*static_cast<const ECBase::ECString *>(name), resourceName);
+    instance->SetTextureParameter(*name, resourceName);
     return true;
 }
 
 } // namespace GraphicsStructures
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *Graphics::IRenderableNode::GetBoundingSphere()
+Math::Sphere *Graphics::IRenderableNode::GetBoundingSphere()
 {
     return 0;
 }
@@ -288,7 +288,7 @@ void Graphics::IRenderableNode::SetUserParameters(void *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void Graphics::IRenderableNode::RenderPasses(void *, void *, void *)
+void Graphics::IRenderableNode::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
 }
 
@@ -328,7 +328,7 @@ unsigned char Graphics::IRenderableNode::GetWorldBoundingSphere(Math::Sphere *)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool Graphics::IRenderableNode::RemoveTextureParameter(void *)
+bool Graphics::IRenderableNode::RemoveTextureParameter(ECBase::ECString *)
 {
     return 0;
 }
@@ -346,37 +346,37 @@ bool Graphics::IRenderableNode::slot0B(void *)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool Graphics::IRenderableNode::GetTextureDefaultName(void *, void *)
+bool Graphics::IRenderableNode::GetTextureDefaultName(ECBase::ECString *, ECBase::ECString *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-unsigned char Graphics::IRenderableNode::SetFloatParameter(void *, float)
+unsigned char Graphics::IRenderableNode::SetFloatParameter(ECBase::ECString *, float)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool Graphics::IRenderableNode::SetMatrixParameter(void *, void *)
+bool Graphics::IRenderableNode::SetMatrixParameter(ECBase::ECString *, Math::Matrix4x4f *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool Graphics::IRenderableNode::SetTextureParameter(void *, void *)
+bool Graphics::IRenderableNode::SetTextureParameter(ECBase::ECString *, ECBase::ECString *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool Graphics::IRenderableNode::SetVector4ArrayParameter(int, void *)
+bool Graphics::IRenderableNode::SetVector4ArrayParameter(ECBase::ECString *, ECBase::ECDynArray<Math::VectorUA4f> *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-unsigned char Graphics::IRenderableNode::SetVectorParameter(void *, void *)
+unsigned char Graphics::IRenderableNode::SetVectorParameter(ECBase::ECString *, Math::VectorUA4f *)
 {
     return 0;
 }
@@ -664,7 +664,7 @@ int GraphicsStructures::ObjectNodeTerrain::GetRoomId()
     return GetAssignedRoomId();
 }
 
-bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(void *name)
+bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -679,30 +679,30 @@ float *GraphicsStructures::ObjectNodeTerrain::GetModelWorldMatrix()
     return reinterpret_cast<float *>(&objectWorldMatrix);
 }
 
-void *GraphicsStructures::ObjectNodeTerrain::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeTerrain::GetName()
 {
     return ObjectNode::GetName();
 }
 
-bool GraphicsStructures::ObjectNodeTerrain::SetTextureParameter(void *name, void *texture)
+bool GraphicsStructures::ObjectNodeTerrain::SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance == 0)
     {
         return false;
     }
-    const ECBase::ECString &resourceName = *static_cast<const ECBase::ECString *>(texture);
+    const ECBase::ECString &resourceName = *texture;
     if (resourceName.empty())
     {
         instance->RemoveTextureParameter(name);
         return true;
     }
-    instance->SetTextureParameter(*static_cast<const ECBase::ECString *>(name), resourceName);
+    instance->SetTextureParameter(*name, resourceName);
     return true;
 }
 
 // folded in the exe with Stub::GetAddress_0x90 (0x00537D70)
-void *ObjectNodeTerrain::GetBoundingSphere()
+Math::Sphere *ObjectNodeTerrain::GetBoundingSphere()
 {
     return &bounds;
 }

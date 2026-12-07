@@ -25,7 +25,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     ObjectNodeEmitterGroup(Object *owner,
                            ObjectNodeBlueprint *blueprint); // 0x0053D7F0
     virtual ~ObjectNodeEmitterGroup();                      // 0x0053D9B0
-    virtual void *GetName();                                // 0x005B0F00
+    virtual ECBase::ECString *GetName();                                // 0x005B0F00
     virtual Graphics::IRenderableNode *vf2C();              // folded get this plus 0x180 or null
     virtual int GetKind()
     {
@@ -37,11 +37,11 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     virtual void GetMemoryFootprint(int *bytes, int *extra); // 0x0053D4E0
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
-    virtual void Render(void *context);                      // 0x0053D520
+    virtual void Render(Renderer::RenderContext *context);                      // 0x0053D520
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
     virtual void UpdateBonePalette();                        // 0x0053D5A0
-    virtual void RenderPasses(void *a, void *pass, void *c); // 0x0053D660
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index); // 0x0053D660
     virtual Graphics::IRenderable *GetOwnerRenderable();     // 0x0053D9A0
 
     void AddEmitter(ObjectNodeEmitter *emitter); // 0x0053DA60

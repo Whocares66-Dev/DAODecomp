@@ -130,7 +130,7 @@ template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Se
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
 // FUNCTION: 0x00583640
-template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(void *context)
+template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(Renderer::RenderContext *context)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -144,7 +144,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
             Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
             MeshParticle particle;
-            Renderer::RenderContext *renderContext = static_cast<Renderer::RenderContext *>(context);
+            Renderer::RenderContext *renderContext = context;
             for (unsigned int i = 0; i < particles.size; ++i)
             {
                 particle = particles[i];
@@ -190,8 +190,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
 // The same drawing as Render, written out again (the exe holds two copies of the code).
 // FUNCTION: 0x00583960
 template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(void *context, void *,
-                                                                                               void *)
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -233,15 +232,15 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     colour.z *= tint[2];
                     colour.w *= tint[3];
                 }
-                memcpy(&static_cast<Renderer::RenderContext *>(context)->externalColor, &colour, sizeof(colour));
+                memcpy(&context->externalColor, &colour, sizeof(colour));
                 if (emitterBlueprint->flip.flag0)
-                    static_cast<Renderer::RenderContext *>(context)->flipbookCoord = particle.flipbookPosition;
+                    context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
                 particle.GetOrientation(&orientation.x, &params.vD0.x);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
-                queue.Render(static_cast<Renderer::RenderContext *>(context));
+                queue.Render(context);
             }
         }
     }
@@ -517,7 +516,7 @@ IRenderable *GraphicsStructures::ObjectNodeEmitter::GetOwnerRenderable()
     return owner;
 }
 
-unsigned char GraphicsStructures::ObjectNodeEmitter::SetVectorParameter(void *name, void *value)
+unsigned char GraphicsStructures::ObjectNodeEmitter::SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -528,18 +527,18 @@ unsigned char GraphicsStructures::ObjectNodeEmitter::SetVectorParameter(void *na
     return 0;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::SetVector4ArrayParameter(int name, void *array)
+bool GraphicsStructures::ObjectNodeEmitter::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetVector4ArrayParameter(reinterpret_cast<void *>(name), array, false);
+        instance->SetVector4ArrayParameter(name, array, false);
         return true;
     }
     return false;
 }
 
-unsigned char GraphicsStructures::ObjectNodeEmitter::SetFloatParameter(void *name, float value)
+unsigned char GraphicsStructures::ObjectNodeEmitter::SetFloatParameter(ECBase::ECString *name, float value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -550,12 +549,12 @@ unsigned char GraphicsStructures::ObjectNodeEmitter::SetFloatParameter(void *nam
     return 0;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::SetTextureParameter(void *name, void *value)
+bool GraphicsStructures::ObjectNodeEmitter::SetTextureParameter(ECBase::ECString *name, ECBase::ECString *value)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetTextureParameter(*static_cast<ECBase::ECString *>(name), *static_cast<ECBase::ECString *>(value));
+        instance->SetTextureParameter(*name, *value);
         return true;
     }
     return false;
@@ -572,7 +571,7 @@ int GraphicsStructures::ObjectNodeEmitter::GetPrimitiveCount()
     return count;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(void *name, void *out)
+bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out)
 {
     MaterialObjectInstance *inst = materialInstance;
     if (inst != 0)
@@ -598,7 +597,7 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(void *name, vo
                 for (int k = 0; k < paramCount; ++k)
                 {
                     ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
-                    if (static_cast<ECBase::ECString *>(name)->EqualsNoCase(*paramName) == true)
+                    if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
@@ -637,7 +636,7 @@ int GraphicsStructures::ObjectNodeEmitter::GetVertexCount()
     return count;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(void *name)
+bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)

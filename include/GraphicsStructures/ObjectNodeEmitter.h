@@ -53,7 +53,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     ObjectNodeEmitter(Object *owner,
                       ObjectNodeBlueprint *blueprint); // 0x00541E00
     virtual ~ObjectNodeEmitter();                      // 0x005414E0 (deleting 0x005418B0)
-    virtual void *GetName();                           // 0x005B0F00
+    virtual ECBase::ECString *GetName();                           // 0x005B0F00
     virtual Graphics::IRenderableNode *vf2C();         // folded get this plus 0x180 or null
     virtual int GetKind() = 0;
     virtual void *GetExportValue(int tag,
@@ -78,23 +78,21 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual unsigned GetParticleCount() = 0; // 39
     // the +0x180 table's overrides
     virtual void UpdateBonePalette() = 0;                         // slot 16
-    virtual void RenderPasses(void *, void *, void *) = 0;        // slot 17
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index) = 0;        // slot 17
     virtual int GetPrimitiveCount();                              // 0x00559FA0
     virtual int GetVertexCount();                                 // 0x00563790
     virtual float *GetWorldMatrix();                              // 0x0055B430
     virtual float *GetModelWorldMatrix();                         // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                          // 0x0055B440
     virtual void SetUserParameters(void *);                       // 0x005413E0
-    virtual void GetUserParamName(void *out);                     // 0x0053EE90
+    virtual void GetUserParamName(ECBase::ECString *out);                     // 0x0053EE90
     virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610
-    virtual bool SetVector4ArrayParameter(int name, void *array); // 0x00559F20
-    virtual unsigned char SetVectorParameter(void *name,
-                                             void *value); // 0x00559EF0
-    virtual unsigned char SetFloatParameter(void *name,
-                                            float value);        // 0x00559F50
-    virtual bool SetTextureParameter(void *name, void *texture); // 0x00559F80
-    virtual bool RemoveTextureParameter(void *name);             // 0x005B0CB0
-    virtual bool GetTextureDefaultName(void *name, void *out);   // 0x0055AFA0
+    virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array); // 0x00559F20
+    virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x00559EF0
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value);        // 0x00559F50
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture); // 0x00559F80
+    virtual bool RemoveTextureParameter(ECBase::ECString *name);             // 0x005B0CB0
+    virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);   // 0x0055AFA0
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
 
     void Birth(float *outPositionAndVelocity, const float *position, const float *direction,

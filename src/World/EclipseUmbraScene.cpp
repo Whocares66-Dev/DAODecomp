@@ -1015,7 +1015,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         object = Umbra::Object::create(unitSphereModel);
         if (node->GetOwnerRenderable() && (GetNodeOwner(node)->GetFlags() & 0x40) && node->GetBoundingSphere())
         {
-            Math::Sphere *sphere = static_cast<Math::Sphere *>(node->GetBoundingSphere());
+            Math::Sphere *sphere = node->GetBoundingSphere();
             Vector3f scale(GetRadius(sphere), GetRadius(sphere), GetRadius(sphere));
             Math::Matrix4x4f scaled;
             Math::Matrix4x4f::FromScale(scaled.m, &scale.x);

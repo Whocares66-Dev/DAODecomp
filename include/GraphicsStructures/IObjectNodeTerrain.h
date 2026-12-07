@@ -16,12 +16,10 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
 {
   public:
     virtual Graphics::IBaseObject *GetOwnerObject() = 0;           // slot 14
-    virtual bool SetMatrixParameter(void *name, void *matrix) = 0; // slot 18
-    virtual unsigned char SetVectorParameter(void *name,
-                                             void *value) = 0; // slot 20
-    virtual unsigned char SetFloatParameter(void *name,
-                                            float value) = 0;        // slot 21
-    virtual bool SetTextureParameter(void *name, void *texture) = 0; // slot 22
+    virtual bool SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix) = 0; // slot 18
+    virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value) = 0; // slot 20
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value) = 0;        // slot 21
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture) = 0; // slot 22
     virtual ~IObjectNodeTerrain()
     {
     } // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)

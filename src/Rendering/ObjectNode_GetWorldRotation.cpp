@@ -131,7 +131,7 @@ namespace GraphicsStructures
 {
 
 // FUNCTION: 0x0055D760
-void *ObjectNode::GetName()
+ECBase::ECString *ObjectNode::GetName()
 {
     return blueprint->GetAddress_0xC0();
 }
@@ -501,7 +501,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
     {
         return 0;
     }
-    if (static_cast<ECBase::ECString *>(GetName())->EqualsNoCase(*(ECBase::ECString *)name))
+    if (GetName()->EqualsNoCase(*(ECBase::ECString *)name))
     {
         return this;
     }
@@ -537,7 +537,7 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
         Physics::PhysicsObject *scene = (Physics::PhysicsObject *)physicsScene;
         bool flag = (flags & 0x40) > 0;
         void *actor = scene->CreateActor((Physics::RigidBodyPrototype *)blueprint->physicsDescription,
-                                         *(const ECBase::ECString *)GetName(), flag);
+                                         *GetName(), flag);
         SetPhysicsActor(actor);
     }
 }

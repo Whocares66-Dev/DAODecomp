@@ -77,7 +77,7 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
                     goto next;
                 obj->SetSemanticOverride(material, 1);
             }
-            item->Render(drawContext);
+            item->Render(ctx);
         }
     next:
         ++i;

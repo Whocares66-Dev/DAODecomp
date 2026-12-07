@@ -233,7 +233,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialN
     return false;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
+Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
 {
     return const_cast<Math::Sphere *>(static_cast<const ObjectNodeCloth *>(this)->GetBoundingSphere());
 }
@@ -581,7 +581,7 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
 }
 
 // FUNCTION: 0x00564700
-void GraphicsStructures::ObjectNodeCloth::Render(void *context)
+void GraphicsStructures::ObjectNodeCloth::Render(Renderer::RenderContext *context)
 {
     if (simulationResultsPending)
     {
@@ -595,7 +595,7 @@ void GraphicsStructures::ObjectNodeCloth::Render(void *context)
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass, void *index)
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     if (simulationResultsPending)
     {
@@ -604,8 +604,8 @@ void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass
     if (hasUploadedSimulationResults)
     {
         materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
-                                       static_cast<Graphics::MaterialPass *>(pass),
-                                       reinterpret_cast<unsigned int>(index));
+                                       pass,
+                                       index);
     }
 }
 
@@ -851,7 +851,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObjec
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
         physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
                            ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(clothBlueprint->clothDesc),
-                                         static_cast<Physics::PhysicsCloth *>(GetName()), meshData);
+                                         GetName(), meshData);
     }
 }
 
@@ -903,7 +903,7 @@ int GraphicsStructures::ObjectNodeCloth::GetRoomId()
     return GetAssignedRoomId();
 }
 
-bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(void *name)
+bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(ECBase::ECString *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -913,7 +913,7 @@ bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(void *name)
     return true;
 }
 
-void *GraphicsStructures::ObjectNodeCloth::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeCloth::GetName()
 {
     return ObjectNode::GetName();
 }

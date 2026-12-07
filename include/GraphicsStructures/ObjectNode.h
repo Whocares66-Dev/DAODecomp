@@ -112,7 +112,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual int *GetVertexStreamMask();
     virtual int *GetLocalTranslation();
     virtual void GetBindMatrices(float *, float *);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
     virtual void SetRoom(void *);

@@ -290,7 +290,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(void *drawContext)
 }
 
 // FUNCTION: 0x0053EE90
-void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(void *out)
+void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *out)
 {
     *static_cast<ECBase::ECString *>(out) = emitterBlueprint->wsD;
 }
@@ -1308,7 +1308,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 }
 
 // folded with 0x005B0F00
-void *GraphicsStructures::ObjectNodeEmitter::GetName()
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitter::GetName()
 {
     return ObjectNode::GetName();
 }

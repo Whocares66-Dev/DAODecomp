@@ -547,7 +547,7 @@ void CProjectile::AttachToHoldNode()
                         __declspec(align(16)) Math::VectorUA4f afStack;
                         Math::Vector4f::ScaledXYZ(&afStack.x, &Math::Vector4f::UnitZW()->x, holdOffset);
                         if (piVar1->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(iVar4), piVar6,
-                                                       static_cast<const ECBase::ECString *>(piVar6->GetName()),
+                                                       piVar6->GetName(),
                                                        &afStack, 0))
                         {
                             goto LAB_skip;
@@ -845,7 +845,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         }
     }
     stuckInTarget = model->AttachToObjectNode(
-        attachment.hook, target, static_cast<const ECBase::ECString *>(target->GetName()),
+        attachment.hook, target, target->GetName(),
         reinterpret_cast<const Math::VectorUA4f *>(&offset), reinterpret_cast<const Math::VectorUA4f *>(&rotation));
 }
 

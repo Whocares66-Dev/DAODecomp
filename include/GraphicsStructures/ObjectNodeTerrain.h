@@ -32,17 +32,17 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     static ObjectNodeTerrain *Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2B30
     virtual float *GetWorldMatrix();                                                               // 0x0055B430
     virtual float *GetModelWorldMatrix();                                                          // 0x005B0EE0
-    virtual void *GetName();             // secondary table thunk 0x005B2480
+    virtual ECBase::ECString *GetName();             // secondary table thunk 0x005B2480
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance(); // 0x0055B440
     virtual int GetKind()
     {
         return 8;
     } // secondary table thunk 0x005B2490
     virtual Graphics::IBaseObject *GetOwnerObject();                  // 0x00541610
-    virtual bool SetTextureParameter(void *name, void *texture);      // 0x005B2260
-    virtual bool RemoveTextureParameter(void *name);                  // 0x005B0CB0
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture);      // 0x005B2260
+    virtual bool RemoveTextureParameter(ECBase::ECString *name);                  // 0x005B0CB0
     virtual int GetRoomId();                                          // 0x00564950
-    virtual void *GetBoundingSphere();                                // 0x00537D70
+    virtual Math::Sphere *GetBoundingSphere();                                // 0x00537D70
     virtual void GetWorldPosition(float *out);                        // secondary table thunk 0x005B2430
     virtual bool slot1E();                                            // secondary table thunk 0x005B2450
     ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2720
@@ -50,16 +50,14 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual void CollectResourceFootprint(void *visitor);             // 0x005B2210
     virtual void GetMemoryFootprint(int *size, int *shared);          // 0x005B1F50
     // Overrides in the interface table at +0x180 ("this" there is the interface).
-    virtual void Render(void *context);                           // 0x005B2010
-    virtual bool SetVector4ArrayParameter(int name, void *array); // 0x005B1EF0
-    virtual unsigned char SetVectorParameter(void *name,
-                                             void *value); // 0x005B1EC0
-    virtual unsigned char SetFloatParameter(void *name,
-                                            float value); // 0x005B1E90
+    virtual void Render(Renderer::RenderContext *context);                           // 0x005B2010
+    virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array); // 0x005B1EF0
+    virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x005B1EC0
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value); // 0x005B1E90
     virtual Renderer::LightState *GetLightState();        // 0x005B2470
     // IObjectNodeTerrain's own slots (unnamed there): bodies take the interface
     // pointer as "this".
-    virtual bool SetMatrixParameter(void *name, void *matrix); // 0x005B1F20
+    virtual bool SetMatrixParameter(ECBase::ECString *name, Math::Matrix4x4f *matrix); // 0x005B1F20
     virtual void *LockVertexBuffer(unsigned int flags);        // 0x005B2050
     virtual void *LockIndexBuffer(unsigned int flags);         // 0x005B2090
     virtual void UnlockVertexBuffer();                         // 0x005B20D0

@@ -13,7 +13,7 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
   public:
     ObjectNodeCrust(Object *owner, ObjectNodeBlueprint *blueprint);
     virtual ~ObjectNodeCrust();
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void UpdateWorldTransform(void *, void *, void *);
     virtual void ClearAttachDependency();
     virtual void DeleteAttachDependency();
