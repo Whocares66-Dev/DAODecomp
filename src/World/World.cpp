@@ -61,7 +61,7 @@ static inline float *ProjectablePosition(const Math::Vector4f &position)
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
+inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputParameter *)
 {
     pointX = 0.0f;
     pointY = 0.0f;

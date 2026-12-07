@@ -428,9 +428,9 @@ void AnimBaseWield::SetColorAlpha(float a)
 }
 
 // FUNCTION: 0x00A670D0
-void AnimBaseWield::SetColor(void *colour)
+void AnimBaseWield::SetColor(float *colour)
 {
-    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(colour), &color.x))
+    if (Math::VectorUA4f::NotEquals4(colour, &color.x))
     {
         AnimModelLods **p = weaponLods;
         int n = 2;
@@ -442,7 +442,7 @@ void AnimBaseWield::SetColor(void *colour)
                 Graphics::IBaseObject *m = lods->currentModel;
                 if (m != 0)
                 {
-                    m->slot70(reinterpret_cast<int>(colour));
+                    m->slot70(colour);
                 }
             }
             ++p;

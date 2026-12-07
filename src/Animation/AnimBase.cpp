@@ -780,7 +780,7 @@ void AnimBase::OnModelActivated(int state)
     {
         Math::VectorUA4f previous(&color);
         color.Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 0.0f, -1.0f));
-        SetColor(&previous);
+        SetColor(&previous.x);
         SetTintColor(&tintColor, true);
     }
 }
@@ -831,15 +831,15 @@ void AnimBase::SetColorAlpha(float a)
 
 // From src/Animation/0x00A5D7A0_AnimBase_SetColor.cpp
 // FUNCTION: 0x00A5D7A0
-void AnimBase::SetColor(void *vec4)
+void AnimBase::SetColor(float *vec4)
 {
-    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(vec4), &color.x))
+    if (Math::VectorUA4f::NotEquals4(vec4, &color.x))
     {
         color.Math::VectorUA4f::VectorUA4f(vec4);
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {
-            model->slot70(reinterpret_cast<int>(vec4));
+            model->slot70(vec4);
         }
     }
 }
