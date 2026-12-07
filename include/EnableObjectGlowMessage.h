@@ -4,9 +4,6 @@
 class EnableObjectGlowMessage : public Messages::GameMessage
 {
   public:
-    EnableObjectGlowMessage()
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
