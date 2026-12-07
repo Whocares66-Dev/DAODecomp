@@ -1747,7 +1747,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(G
             Morph *target = morph.Get();
             target->name = *outputName;
         }
-        return morph.Get()->Write(a, reinterpret_cast<void **>(b), c);
+        return morph.Get()->Write(a, reinterpret_cast<unsigned char **>(b), c);
     }
     return 0;
 }

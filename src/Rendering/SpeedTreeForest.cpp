@@ -1739,7 +1739,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD50 = ((Graphics::MaterialPass *)((Graphics::MaterialTechnique
+                field_0xD50 = (unsigned int *)((Graphics::MaterialPass *)((Graphics::MaterialTechnique
                                                                                *)((Graphics::MaterialSemantic *)
                                                                                       leafCardMaterial->GetSemantic())
                                                                               ->GetTechnique())
