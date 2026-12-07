@@ -6210,9 +6210,6 @@ void SEffectsHolder::RunEventScript(int event_id)
     ((CCArea *)((char *)this - 0xcc))->RunAreaEventScript((void *)event_id);
 }
 
-// 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
-const char *CResGFF::s_versionString = "V3.2";
-
 // FUNCTION: 0x00689BF0
 inline void CCArea::RegisterClass()
 {
