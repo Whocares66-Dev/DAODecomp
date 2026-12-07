@@ -43,7 +43,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         return &s_name;
     }
     bool showContainer;
-    int containerId;
+    unsigned int containerId;
     bool canAddItemsToContainer;
     static ClassInfo s_classInfo;
     struct GetType

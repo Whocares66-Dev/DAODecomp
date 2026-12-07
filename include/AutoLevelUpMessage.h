@@ -25,5 +25,5 @@ class AutoLevelUpMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
-    int value;
+    unsigned int value;
 };

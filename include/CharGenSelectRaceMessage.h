@@ -21,7 +21,7 @@ class CharGenSelectRaceMessage : public Messages::GameMessage
     };
     static void *Create();
     unsigned int creatureId;
-    int previousRaceId;
-    int raceId;
-    int rebuildPaperdoll;
+    unsigned int previousRaceId;
+    unsigned int raceId;
+    unsigned int rebuildPaperdoll;
 };

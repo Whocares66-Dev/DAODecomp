@@ -27,5 +27,5 @@ class EquipItemMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     unsigned int itemId;
-    int equipSlot;
+    unsigned int equipSlot;
 };

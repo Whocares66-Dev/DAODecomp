@@ -30,7 +30,7 @@ class CharGenEndMessage : public Messages::GameMessage
     virtual void vf28(int);
     unsigned int creatureId;
     unsigned int isLevelUp;
-    int confirmed;
+    unsigned int confirmed;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {
