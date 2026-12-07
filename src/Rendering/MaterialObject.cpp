@@ -267,7 +267,7 @@ float *Graphics::MaterialObject::FindFloatParameter(const ECBase::ECString *name
 }
 
 // FUNCTION: 0x004FF2C0
-Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
+void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
@@ -546,7 +546,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 {
     MaterialManager *manager = MaterialManager::Get();
     reinterpret_cast<MaterialHandle &>(handle) =
-        manager->GetMaterial(const_cast<ECBase::ECString *>(&name), reinterpret_cast<void *>(materialId));
+        manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
     Material *material = reinterpret_cast<MaterialHandle &>(handle).Get();
     semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
 }
@@ -623,7 +623,7 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
       vector4ArrayDefaults(ECBase::ECDynArray<Math::VectorUA4f>(0)), vector4Defaults(Math::Float4()),
       declaredTextures(0)
 {
-    materialId = (unsigned)resource_context;
+    materialId = resource_context;
     handle = (int *)0;
     field10 = 1;
     serial = s_nextId;

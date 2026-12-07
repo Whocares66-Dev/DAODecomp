@@ -92,7 +92,7 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
-bool Vector3::NotEquals3(Vector3 *other)
+bool Vector3::NotEquals3(void *other)
 {
     Vector3 *o = other;
     int eq;
