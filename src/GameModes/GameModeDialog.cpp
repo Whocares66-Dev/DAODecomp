@@ -257,7 +257,7 @@ inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int val
         v.push_back(value);
 }
 
-__forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
+inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
     int out1[4], out2[4];
@@ -266,18 +266,18 @@ __forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
     return reader->ReadByte(field, &defaultValue);
 }
 
-__forceinline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
+inline int GetLocalIntHelper(ScriptVariableTable *sb, unsigned int index)
 {
     int key[2] = {0, (int)index};
     return sb->ForScript_GetLocalInt((const ScriptVariableKey *)key);
 }
 
-__forceinline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
+inline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetPartyLeader(CCParty *party)
 {
     return &party->leader;
 }
 
-__forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
+inline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     return v.VectorContains(value);
 }
@@ -754,14 +754,14 @@ class Curve;
 
 } // namespace EC
 
-__forceinline void ZeroPosition(Math::Vector4f &v)
+inline void ZeroPosition(Math::Vector4f &v)
 {
     v.x = 0;
     v.y = 0;
     v.z = 0;
 }
 
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
+static void ClearActions(Gff4::ListPtr &actions)
 {
     actions.list = 0;
     actions.block = 0;
@@ -857,7 +857,7 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
 // Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here
 // lets VC8 reuse the distance's and the focus name's stack slots in Update, as
 // the original does.
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
+inline float Vector3::Magnitude(const Vector3 &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
@@ -1422,7 +1422,7 @@ struct DepthOfFieldSetup
     ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects;
     float value;
     GameModeDialog *owner;
-    __forceinline DepthOfFieldSetup(GameModeDialog *p) : effects((owner = p, 0))
+    inline DepthOfFieldSetup(GameModeDialog *p) : effects((owner = p, 0))
     {
     }
 };
@@ -1558,7 +1558,7 @@ ConversationData::ConversationData(GameModeDialog *ownerDialog)
 }
 
 // FUNCTION: 0x006902A0
-inline __declspec(noinline) Messages::ClassInfo *ConversationData::StaticClassInfo()
+inline Messages::ClassInfo *ConversationData::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }

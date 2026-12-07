@@ -81,7 +81,7 @@ extern CClientExoApp *g_clientExoApp;
 namespace ECBase
 {
 template <>
-__forceinline void ECDynArrayResizeDefault(
+inline void ECDynArrayResizeDefault(
     std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
 {
     v.resize(n);
@@ -170,7 +170,7 @@ void *ShowCreditsMessage::GetType()
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0064CAF0
-inline __declspec(noinline) Messages::ClassInfo *GameMode::StaticClassInfo() throw()
+inline Messages::ClassInfo *GameMode::StaticClassInfo() throw()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }

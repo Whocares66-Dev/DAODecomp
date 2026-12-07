@@ -25,13 +25,13 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPa
     ObjectAttribute;
 }
 
-__forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
 }
 
-__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
     static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);

@@ -1383,7 +1383,7 @@ ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
 }
 
 // FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
-template __declspec(noinline) void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
+template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
     const PartyPickerEntryLess &);
 
 // FUNCTION: 0x0076AE60

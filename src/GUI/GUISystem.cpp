@@ -21,7 +21,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
 typedef SceneMap::Tree::_Mybase SceneTree;
-template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
+template void SceneTree::_Erase(_Nodeptr);
 
 template <>
 ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -45,7 +45,7 @@ inline MemberFunctionMessageHandler<GUI::GUISystem, Messages::Message,
 } // namespace Private
 } // namespace Messages
 
-__forceinline Messages::ClassInfo *SetCursorType()
+inline Messages::ClassInfo *SetCursorType()
 {
     if ((GUI::SetCursorMessage::GetType::s_guard & 1) == 0)
     {
