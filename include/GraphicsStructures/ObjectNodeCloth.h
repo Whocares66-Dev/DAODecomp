@@ -42,7 +42,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual int GetKind();                     // override slot 13, 0x00564940
     virtual void UpdateWorldTransform(void *, void *,
                                       void *);     // override slot 17, 0x005637B0
-    virtual void CreatePhysicsActors(void *);      // override slot 21, 0x00565740
+    virtual void CreatePhysicsActors(Physics::PhysicsObject *);      // override slot 21, 0x00565740
     virtual void CollectResourceFootprint(void *); // override slot 28, 0x00563F80
     // virtual ~ObjectNodeCloth();  // override slot 0 of the table at +4,
     // 0x00564900 (not declared: secondary table)

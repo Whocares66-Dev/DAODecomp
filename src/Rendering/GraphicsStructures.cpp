@@ -1229,7 +1229,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
         for (Physics::ShapePrototype **p = range.first; p != range.last; ++p)
             SetShapeOwner(*p, ownerId);
         Multithreading::SynchSafePointer<ObjectBlueprint> mesh = CreateBoxMesh();
-        mesh.Get()->rootNodeBlueprint->physicsDescription = reinterpret_cast<PhysicsDescription *>(rb);
+        mesh.Get()->rootNodeBlueprint->physicsDescription = rb;
         ECBase::ECString matName(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
         SetNodeTreeMaterialName(mesh.Get()->rootNodeBlueprint, matName);
         obj = mesh.Get()->Instantiate(L"BoxPhysics", -1, -1, 0,
@@ -1252,7 +1252,7 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
 static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
     Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
 {
-    return reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+    return blueprint.Get()->rootNodeBlueprint->physicsDescription;
 }
 
 // FUNCTION: 0x00559620
@@ -1311,10 +1311,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         mesh->SetMesh(new Physics::MemoryStream);
         Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
         manager->CookTriangleMesh(mesh, mesh->GetMesh());
-        blueprint.Get()->rootNodeBlueprint->physicsDescription =
-            reinterpret_cast<PhysicsDescription *>(new Physics::RigidBodyPrototype);
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->AddShape(mesh);
+        blueprint.Get()->rootNodeBlueprint->physicsDescription = new Physics::RigidBodyPrototype;
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->AddShape(mesh);
         {
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->bodyType = 2;
@@ -1327,8 +1325,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
             Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->collisionResponseEnabled = false;
         }
-        reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
-            ->SetName(L"TriangleMeshPrimitive");
+        blueprint.Get()->rootNodeBlueprint->physicsDescription->SetName(L"TriangleMeshPrimitive");
     }
     delete[] indices;
     if (colours != values)

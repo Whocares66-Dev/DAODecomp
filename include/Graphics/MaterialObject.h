@@ -68,7 +68,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     void SetSoundTypeParameter(const ECBase::ECString *name, unsigned int value);                  // 0x00501010
     void SetMatrixParameter(const ECBase::ECString *name, const float *matrix);                           // 0x00501050
     void SetVector4Parameter(const ECBase::ECString *name,
-                             const Math::Float4 &vector);                                               // 0x005015D0
+                             const Math::VectorUA4f &vector);                                               // 0x005015D0
     bool HasTextureParameter(const ECBase::ECString *name);                                                               // 0x004FF330
     const Multithreading::SynchSafePointer<Texture> &GetTextureParameter(const ECBase::ECString *name); // 0x004FF220
     void SetTextureParameter(const ECBase::ECString *name,

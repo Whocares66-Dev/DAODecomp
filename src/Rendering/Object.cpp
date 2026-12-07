@@ -5216,11 +5216,7 @@ unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(void *outNam
         ObjectNode **endp = RangeEnd(physicsNodes);
         if (cur == endp)
             break;
-        // the physics description's shape array (+4): PhysicsDescription has no
-        // header yet
-        ECBase::ECDynArray<Physics::ShapePrototype *> *shapes =
-            reinterpret_cast<ECBase::ECDynArray<Physics::ShapePrototype *> *>(
-                (char *)(*cur)->blueprint->physicsDescription + 4);
+        ECBase::ECDynArray<Physics::ShapePrototype *> *shapes = &(*cur)->blueprint->physicsDescription->shapes;
         for (unsigned int i = 0; i < shapes->size(); ++i)
         {
             Physics::ShapePrototype *shape = (*shapes)[i];

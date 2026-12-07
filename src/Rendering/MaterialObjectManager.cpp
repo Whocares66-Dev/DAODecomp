@@ -210,7 +210,7 @@ Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString *name)
         if (result.target == 0)
         {
             ECBase::ECString *other = GetDefaultMaterialName();
-            if (!const_cast<ECBase::ECString *>(name)->EqualsNoCase(*other))
+            if (!name->EqualsNoCase(*other))
             {
                 result = GetObject(other);
             }

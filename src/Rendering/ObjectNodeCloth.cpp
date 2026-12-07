@@ -832,7 +832,7 @@ Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
 }
 
 // FUNCTION: 0x00565740
-void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObject)
+void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsObject *physicsObject)
 {
     ObjectNode::CreatePhysicsActors(physicsObject);
     Physics::MeshFootprint *meshData = CreateMeshData();

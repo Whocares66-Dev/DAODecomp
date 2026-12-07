@@ -524,7 +524,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
 }
 
 // FUNCTION: 0x0055E310
-void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
+void GraphicsStructures::ObjectNode::CreatePhysicsActors(Physics::PhysicsObject *physicsScene)
 {
     int count = children.size();
     for (int i = 0; i < count; ++i)
@@ -535,16 +535,16 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void *physicsScene)
     if (blueprint->physicsDescription != 0)
     {
         unsigned char flags = ((OwnerSub *)((char *)owner + 8))->GetFlags();
-        Physics::PhysicsObject *scene = (Physics::PhysicsObject *)physicsScene;
+        Physics::PhysicsObject *scene = physicsScene;
         bool flag = (flags & 0x40) > 0;
-        void *actor = scene->CreateActor((Physics::RigidBodyPrototype *)blueprint->physicsDescription,
+        void *actor = scene->CreateActor(blueprint->physicsDescription,
                                          *GetName(), flag);
         SetPhysicsActor(actor);
     }
 }
 
 // FUNCTION: 0x0055E3D0
-void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
+void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject *physicsScene)
 {
     int count = children.size();
     for (int i = 0; i < count; ++i)
@@ -553,12 +553,11 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
         elem = &children[i];
         (*elem)->AttachPhysicsActors(physicsScene);
     }
-    PhysicsDescription *description = blueprint->physicsDescription;
+    Physics::RigidBodyPrototype *description = blueprint->physicsDescription;
     if (description)
     {
         void *actor =
-            ((Physics::PhysicsObject *)physicsScene)
-                ->FindActorByLooseName(reinterpret_cast<Physics::RigidBodyPrototype *>(description)->GetName());
+            physicsScene->FindActorByLooseName(description->GetName());
         if (actor != 0)
         {
             SetPhysicsActor(actor);

@@ -86,11 +86,7 @@ namespace GraphicsStructures
 {
 class Object;
 class ObjectNodeBlueprint;
-// No headers yet: kept as on master (PhysicsDescription with the blueprint;
-// Mat16 with the matrix question).
-class PhysicsDescription
-{
-};
+// No headers yet: kept as on master (Mat16 with the matrix question).
 struct __declspec(align(16)) Mat16
 {
     float m[16];
@@ -121,8 +117,8 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void UpdateBindPose(void *);
     virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
-    virtual void CreatePhysicsActors(void *);
-    virtual void AttachPhysicsActors(void *);
+    virtual void CreatePhysicsActors(Physics::PhysicsObject *);
+    virtual void AttachPhysicsActors(Physics::PhysicsObject *);
     virtual void DetachPhysicsActors(void *);
     virtual bool IsWorldPlacementBaked();
     virtual void AttachToObject();

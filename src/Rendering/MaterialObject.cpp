@@ -551,7 +551,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x005015D0
-void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name, const Math::Float4 &value)
+void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f &value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
@@ -736,16 +736,16 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    ECBase::ECDynArray<Math::Float4> *values = static_cast<ECBase::ECDynArray<Math::Float4> *>(
+                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
                         static_cast<MaterialArtVector4f *>(param)->GetValuePointer());
                     if (values->Count() == 1)
                         SetVector4Parameter(name, *values->At(0));
                     else
-                        SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
+                        SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
                 }
                 else
                 {
-                    SetVector4Parameter(name, Math::Float4(0, 0, 0, 0));
+                    SetVector4Parameter(name, Math::VectorUA4f(0, 0, 0, 0));
                 }
             }
         }

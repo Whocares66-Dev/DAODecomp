@@ -1163,8 +1163,7 @@ GraphicsStructures::PHYToBlueprintBuilder::~PHYToBlueprintBuilder()
 static __forceinline void SetNodeRigidBodyName(GraphicsStructures::ObjectNodeBlueprint *node,
                                                const ECBase::ECString &rootName, const ECBase::ECString &sep)
 {
-    reinterpret_cast<Physics::RigidBodyPrototype *>(node->physicsDescription)
-        ->SetName((rootName + sep) + *node->GetAddress_0xC0());
+    node->physicsDescription->SetName((rootName + sep) + *node->GetAddress_0xC0());
 }
 
 // FUNCTION: 0x005B00D0
@@ -1172,7 +1171,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndCollisionObject()
 {
     std::vector<ObjectNodeBlueprint *> &list = *(std::vector<ObjectNodeBlueprint *> *)&this->list;
     ObjectNodeBlueprint *node = *list.rbegin();
-    node->physicsDescription = reinterpret_cast<PhysicsDescription *>(rigidBody);
+    node->physicsDescription = rigidBody;
     SetNodeRigidBodyName(node, data.Get()->name, ECBase::ECString(L"."));
     rigidBody = 0;
 }

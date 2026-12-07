@@ -1786,7 +1786,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const void *source)
             if (array.InlineSize() == 1)
                 node.material->SetVector4Parameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)),
-                    reinterpret_cast<const Math::Float4 &>(array[0]));
+                    array[0]);
             else
                 node.material->SetVector4ArrayParameter(
                     const_cast<ECBase::ECString *>(&ParameterName(inner, parameterCursor)), &array);

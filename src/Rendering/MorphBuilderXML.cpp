@@ -679,7 +679,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                     if ((__assume(data.offset != ~0u), ListCountAt(base, data.offset)) > 1)
                         nodeInfo.material->SetVector4ArrayParameter(&key, &values);
                     else
-                        nodeInfo.material->SetVector4Parameter(&key, reinterpret_cast<const Math::Float4 &>(values[0]));
+                        nodeInfo.material->SetVector4Parameter(&key, values[0]);
                 }
             }
 
