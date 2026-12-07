@@ -407,7 +407,7 @@ class Object : public Graphics::IAnimatable,
     void RemoveDependency(Dependency *dependency); // 0x0054A280
     void ResetClipKeyCursors(void *clipEntry);     // 0x00549580
     void SetClothSimulationInTree(bool enable, void *node);       // 0x005429E0
-    void SetCrustFollowedObject(void *target);                    // 0x00543D70
+    void SetCrustFollowedObject(Object *target);                    // 0x00543D70
     void SetForceUpdate(bool force);                              // 0x00542960
     void SetLightState(void *lightState);                         // 0x00542AA0
     void SetPhysicsObject(Physics::PhysicsObject *physicsObject); // 0x00542720

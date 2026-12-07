@@ -145,9 +145,9 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
 }
 
 // FUNCTION: 0x00568EF0
-void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
+void GraphicsStructures::ObjectAttachDependency::SetTarget(Object *target)
 {
-    this->target = static_cast<Object *>(target);
+    this->target = target;
     if (target != 0)
     {
         follower->SetCrustFollowedObject(target);

@@ -1320,10 +1320,10 @@ void GraphicsStructures::Object::DetachEffectObject(void *effectObject)
 }
 
 // FUNCTION: 0x00543D70
-void GraphicsStructures::Object::SetCrustFollowedObject(void *target)
+void GraphicsStructures::Object::SetCrustFollowedObject(Object *target)
 {
     if (crustMap != 0 && target != 0)
-        crustMap->followedObject = static_cast<Object *>(target);
+        crustMap->followedObject = target;
 }
 
 // From

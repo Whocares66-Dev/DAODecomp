@@ -24,16 +24,16 @@ class Dependency : public Graphics::IMemoryFootprint
     virtual void GetMemoryFootprint(int *total, int *other) = 0; // slot 1
     virtual void RemoveFromFollower() = 0;                       // slot 2 (NodeAttachDependency
                                                                  // 0x00542F20: no argument)
-    virtual void SetTarget(void *target);                        // slot 3, 0x00568C40 (ret 4)
+    virtual void SetTarget(Object *target);                        // slot 3, 0x00568C40 (ret 4)
     virtual bool Update() = 0;         // slot 4 (NodeAttachDependency 0x00568CF0: mov al,1; ret)
     virtual bool IsAttachment();       // slot 5, folded return false
     virtual bool IsObjectAttachment(); // slot 6, folded return false
     virtual void OnAttached();         // slot 7, folded no op
     virtual void OnDetached();         // slot 8, folded no op
-    void Initialize(void *target, void *node,
+    void Initialize(Object *target, ObjectNode *node,
                     const ECBase::ECString *nodeName); // 0x00568BB0
     void Clear();                                      // 0x00568C00
-    bool IsBoundToNode(void *node);                    // 0x00568C20
+    bool IsBoundToNode(ObjectNode *node);                    // 0x00568C20
     void Forget();                                     // 0x00568C30
     void Detach();                                     // 0x00568D90
 
@@ -57,7 +57,7 @@ class ObjectAttachDependency : public Dependency
     } // slot 0, 0x00542EF0 (scalar deleting)
     virtual void GetMemoryFootprint(int *total, int *other); // slot 1, 0x00568C70
     virtual void RemoveFromFollower();                       // slot 2, 0x0054A3E0
-    virtual void SetTarget(void *target);                    // slot 3, 0x00568EF0
+    virtual void SetTarget(Object *target);                    // slot 3, 0x00568EF0
     virtual bool Update();                                   // slot 4, 0x00568DB0
     virtual bool IsAttachment()
     {
