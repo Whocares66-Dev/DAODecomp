@@ -148,9 +148,9 @@ void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer 
 }
 
 // FUNCTION: 0x0087DF00
-void ECInput::RawInputWin32::SetHeldCursorPoint(int *point)
+void ECInput::RawInputWin32::SetHeldCursorPoint(void *point)
 {
-    int *p = point;
+    int *p = static_cast<int *>(point);
     cursorX = p[0];
     cursorY = p[1];
 }
