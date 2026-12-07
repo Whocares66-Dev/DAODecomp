@@ -2707,7 +2707,7 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation.x, unused, g);
+    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation.x, unused, static_cast<Graphics::IBaseObject *>(g));
     result = success;
     if (g != 0 && key != 0xffffffff)
     {
@@ -6647,7 +6647,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
         if (dist > 10.0f)
         {
             *(__m128 *)&mapIconPosition = *(__m128 *)&pos;
-            return &mapIconPosition;
+            return &mapIconPosition.x;
         }
         float speed = 10.0f;
         if (!g_clientExoApp->pausedFlag.Get())
@@ -6659,10 +6659,10 @@ float *CCCreature::UpdateMapIconPosition(float dt)
                         : 1.0f);
         float *r = Vector3::Lerp((float *)&diff, (float *)&mapIconPosition, (float *)&pos, t2);
         *(__m128 *)&mapIconPosition = *(__m128 *)r;
-        return &mapIconPosition;
+        return &mapIconPosition.x;
     }
     _ReadWriteBarrier();
-    return &position;
+    return &position.x;
 }
 
 // FUNCTION: 0x006A95D0
@@ -6917,7 +6917,7 @@ bool CCCreature::FadeOutFinishedAnimation(void *event)
 
 // From src/Game/0x006AA940_CCCreature_PlayMovementSoundInstance.cpp
 // FUNCTION: 0x006AA940
-inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name, void **out)
+inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name, FMOD::Event **out)
 {
     if (inst == 0)
         return false;
@@ -6936,7 +6936,7 @@ inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEven
         }
         if (inst->Start(0, true))
         {
-            *out = inst->GetEvent();
+            *out = static_cast<FMOD::Event *>(inst->GetEvent());
             return true;
         }
     }
@@ -7818,9 +7818,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             {
                 if (!RingElement(places, i)->disabled && !RingElement(places, i)->nearOnly)
                 {
-                    high.v = static_cast<Vector4f *>(
-                                 meleeRings.At(index)->PlaceMiddle(&firstCorner, &RingElement(places, i)->lowCorner))
-                                 ->v;
+                    high.v = meleeRings.At(index)->PlaceMiddle(&firstCorner, &RingElement(places, i)->lowCorner)->v;
                     int heightArea = areaId;
                     high.z = world->GetCellHeight(heightArea, &high.x);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
@@ -10553,7 +10551,7 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
 
     for (unsigned int index = 0; index < paths.size(); ++index)
     {
-        void *handle = 0;
+        FMOD::Event *handle = 0;
         switch (id)
         {
         case 1:
@@ -12122,7 +12120,7 @@ CCCreature::SoundSetData::SoundSetData(Resources unused) : map(), name(), res(un
 }
 
 // FUNCTION: 0x006B9BC0
-bool CCCreature::SoundSetData::InsertName(const ECBase::ECString &name, const void *handle)
+bool CCCreature::SoundSetData::InsertName(const ECBase::ECString &name, const Resources *handle)
 {
     return map.insert(reinterpret_cast<const SoundSetMap::value_type &>(StringHandlePair(name, handle))).second;
 }
@@ -13824,7 +13822,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             def.x = roamCenter.x;
             def.y = roamCenter.y;
             def.z = roamCenter.z;
-            roamCenter.v = static_cast<Math::Vector4f *>(block->ReadVector3ById(&Math::Vector4f(), 0x405d, &def))->v;
+            roamCenter.v = block->ReadVector3ById(&Math::Vector4f(), 0x405d, &def.x)->v;
         }
         if (block->HasField(0x405c) && !block->IsFieldUnset(0x405c))
         {
@@ -14038,9 +14036,8 @@ static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x006BFCD0
-bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
+bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
 {
-    CAppearance *a = (CAppearance *)appearance;
     bool high;
     unsigned kind = a->GetModelKind(0);
 

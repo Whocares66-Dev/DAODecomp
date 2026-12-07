@@ -1,4 +1,8 @@
 #pragma once
+namespace FMOD
+{
+class Event;
+}
 class ResRef;
 #include <stddef.h>
 #include "CCObject.h"
@@ -156,7 +160,7 @@ class CCCreature : public CCObject, public ItemPossessor
       public:
         SoundSetData(Resources unused);
         bool InsertName(const ECBase::ECString &name,
-                        const void *handle); // 0x006B9BC0
+                        const Resources *handle); // 0x006B9BC0
         ~SoundSetData();
         bool Contains(const ECBase::ECString &key); // 0x005066E0: `!empty() && find != end`
         SoundSetMap map;
@@ -526,7 +530,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int PlayAttackAnimationRow(int row);                            // 0x006A41A0
     bool PlayMissEvadeReaction(void *event, AttackRecord *handRecord);      // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
-                                   void **out);                 // 0x006AA940
+                                   FMOD::Event **out);                 // 0x006AA940
     void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
     void PlaySoundSetVoice(int strId, unsigned char force);     // 0x0069FE50
     bool PushAside(CCCreature *other, Vector3 *dir);            // 0x006AC0A0

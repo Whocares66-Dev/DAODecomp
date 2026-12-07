@@ -57,7 +57,7 @@ class MeleeRing
         }
     };
     void BuildPlaces();
-    void *PlaceMiddle(float *param_1, unsigned int *param_2);
+    Math::Vector4f *PlaceMiddle(Math::Vector4f *param_1, unsigned int *param_2);
     Vector3 *PlaceDirection(Vector3 *out, unsigned int *index);
     bool PlaceFacesAway(unsigned int *index, const Math::Vector4f *point);
     bool PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius);
