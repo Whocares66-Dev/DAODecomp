@@ -132,7 +132,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
-    virtual void GetWorldMatrix(float *);
+    virtual void GetWorldMatrix(void *);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
