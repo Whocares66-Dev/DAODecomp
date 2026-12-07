@@ -650,7 +650,7 @@ EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
 void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    ((Vector3 *)outVec3)->CopyXYZ(&rb.minX);
+    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.minX);
     return outVec3;
 }
 
@@ -658,7 +658,7 @@ void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
 void *EC::ChunkManager::GetRoomBoundsMax(void *outVec3, int roomId)
 {
     RoomBounds rb = roomBounds.MapFindValue(roomId);
-    ((Vector3 *)outVec3)->CopyXYZ(&rb.maxX);
+    static_cast<Vector3 *>(outVec3)->CopyXYZ(&rb.maxX);
     return outVec3;
 }
 
