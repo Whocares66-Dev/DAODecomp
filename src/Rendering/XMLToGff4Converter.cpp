@@ -744,7 +744,7 @@ void Physics::ClothMeshPrototype::GetMemoryFootprint(int *size, int *extra)
 
 // FUNCTION: 0x00597B20
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,
-                                                                             std::vector<unsigned int> *vertexMasses,
+                                                                             std::vector<float> *vertexMasses,
                                                                              std::vector<unsigned int> *vertexFlags)
 {
     Physics::ClothMeshPrototype desc;

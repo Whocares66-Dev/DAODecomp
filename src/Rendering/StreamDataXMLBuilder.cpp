@@ -265,13 +265,13 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
             stride = (int)D3DDriver::VertexElementSizeOf(GetDataType());
             SetStride((int)stride);
             count = GetElementCount();
-            SetVertexData(new unsigned char[count * stride]);
+            SetVertexData(new char[count * stride]);
         }
         else
         {
             stride = GetIndexType() ? 4 : 2;
             count = GetIndexCount();
-            SetVertexData(new unsigned char[count * stride]);
+            SetVertexData(new char[count * stride]);
         }
     }
     if (HasSemantic())
