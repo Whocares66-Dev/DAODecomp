@@ -239,7 +239,6 @@ object	main_file	address	current_file
 0x0062A040	src/Game/CCParty.cpp	0x0062E9C0	src/Game/CreatureAbilities.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062EAB0	src/Messaging/FocusCameraOnObject.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062EAF0	src/Messaging/FocusCameraOnObject.cpp
-0x0062A040	src/Game/CCParty.cpp	0x0062ED60	src/Resources/TlkString.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062EEE0	src/Messaging/HideAlertMessage.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062EF10	src/Messaging/HideAlertMessage.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062EF30	src/Messaging/HideUberAlertMessage.cpp
@@ -247,7 +246,6 @@ object	main_file	address	current_file
 0x0062A040	src/Game/CCParty.cpp	0x0062EFE0	src/Messaging/HideAlertMessage.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062F060	src/Messaging/HideUberAlertMessage.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062F0C0	src/Resources/Field.cpp
-0x0062A040	src/Game/CCParty.cpp	0x0062F0E0	src/Resources/StructAccessor.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062F110	src/Messaging/FocusCameraOnObject.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062F180	src/Messaging/FocusCameraOnObject.cpp
 0x0062A040	src/Game/CCParty.cpp	0x0062F3A0	src/Messaging/HideAlertMessage.cpp
