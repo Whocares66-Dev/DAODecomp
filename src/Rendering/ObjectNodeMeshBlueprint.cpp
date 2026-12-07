@@ -56,11 +56,11 @@ ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
 }
 
-static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, void *collector)
+static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, Graphics::MemoryFootprintTally *collector)
 {
     if (texture.IsValid())
     {
-        texture.Get()->CollectResourceFootprint(reinterpret_cast<int>(collector));
+        texture.Get()->CollectResourceFootprint(collector);
     }
 }
 

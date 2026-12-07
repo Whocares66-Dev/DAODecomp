@@ -119,7 +119,7 @@ void CreateParticleVertexPools();
 
 void DestroyParticleVertexPools();
 
-void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segments);
+void InitializePrimitives(Graphics::GraphicsDriver *driver, Font *font, int segments);
 
 void __cdecl ResetParticleVertexPools();
 
@@ -159,19 +159,19 @@ static inline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera
     return camera->GetScene();
 }
 
-static inline int ObjectCount(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+static inline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
     return static_cast<int>(objects.size());
 }
 
-static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+static inline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
-    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*objects.begin()) : 0;
+    return ObjectCount(objects) ? &*objects.begin() : 0;
 }
 
-static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
 {
-    return ObjectCount(objects) ? reinterpret_cast<Graphics::IBaseObject **>(&*(objects.end() - 1)) + 1 : 0;
+    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
 
 #include "Graphics/GraphicsDriver.h"
@@ -510,10 +510,10 @@ void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance
 }
 
 // FUNCTION: 0x00527310
-void Eclipse::IGraphicsInternal::SetClearColor(float *rgba)
+void Eclipse::IGraphicsInternal::SetClearColor(const Renderer::ClearColor *rgba)
 {
     if (renderer != 0)
-        renderer->SetClearColor(*reinterpret_cast<const Renderer::ClearColor *>(rgba));
+        renderer->SetClearColor(*rgba);
 }
 
 // FUNCTION: 0x00527320
@@ -855,7 +855,7 @@ void Eclipse::IGraphicsInternal::EnableGameRendering()
 }
 
 // FUNCTION: 0x00527B30
-bool Eclipse::IGraphicsInternal::ChangeDisplayMode(void *hwnd, int height, int width, bool fullscreen)
+bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen)
 {
     WaitForRenderThread();
     int curW = field50;
@@ -866,8 +866,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(void *hwnd, int height, int w
         height = curH;
         width = curW;
     }
-    typedef bool(__thiscall * Attach)(Renderer::Renderer *, void *, int *, int *, bool);
-    bool result = (*reinterpret_cast<Attach **>(renderer))[5](renderer, hwnd, &width, &height, !fullscreen);
+    bool result = renderer->AttachWindow(hwnd, &width, &height, !fullscreen);
     if (result == true)
     {
         SceneCameraOf(scene58)->SetViewport(0, 0, width, height);
@@ -997,9 +996,9 @@ static inline int PtrAsInt(const void *p)
 }
 
 // FUNCTION: 0x00527E90
-void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, HWND__ *e)
+void Eclipse::IGraphicsInternal::PresentRect(int a, int b, int c, int d, HWND__ *e)
 {
-    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), e);
+    renderer->PresentSurfaceRect(a, b, c, d, e);
 }
 
 // FUNCTION: 0x00527EA0
@@ -1082,12 +1081,12 @@ void Eclipse::IGraphicsInternal::SetFrameEffectsEnabled(bool enabled)
 }
 
 // FUNCTION: 0x00528060
-void Eclipse::IGraphicsInternal::ForwardToRenderers(void *x)
+void Eclipse::IGraphicsInternal::ForwardToRenderers(Graphics::MemoryFootprintTally *x)
 {
     if (renderer != 0)
-        renderer->CollectResourceFootprint(PtrAsInt(x));
+        renderer->CollectResourceFootprint(x);
     if (overlay60 != 0)
-        overlay60->CollectResourceFootprint(PtrAsInt(x));
+        overlay60->CollectResourceFootprint(x);
 }
 
 // FUNCTION: 0x00528090
@@ -1486,7 +1485,7 @@ inline GuiMovieEntry::~GuiMovieEntry()
 // FUNCTION: 0x00528FA0
 void Eclipse::IGraphicsInternal::UnregisterObject(Graphics::IBaseObject *obj)
 {
-    objects.RemoveValue(reinterpret_cast<GraphicsStructures::Object *&>(obj));
+    objects.RemoveValue(obj);
 }
 
 // FUNCTION: 0x00528FB0
@@ -1542,7 +1541,7 @@ DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &i
 // FUNCTION: 0x00529510
 void Eclipse::IGraphicsInternal::RegisterObject(Graphics::IBaseObject *obj)
 {
-    objects.push_back(reinterpret_cast<GraphicsStructures::Object *&>(obj));
+    objects.push_back(obj);
 }
 
 // FUNCTION: 0x00529520
@@ -1760,7 +1759,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
                                  &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;
-    GraphicsStructures::InitializePrimitives(directDriver, PtrAsInt(font), 0xf);
+    GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
     SetClearFlags(renderer, 3);
 
     DisplaySettings settings = directDriver->GetDisplaySettings();
