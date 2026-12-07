@@ -72,7 +72,7 @@ class CRoom : public IRoomLayout
     int index;                                                       // +0x320 structs.csv
     Graphics::IBaseObject **modelHandles;                            // +0x324 structs.csv
     Math::SineFade darknessFade;                                     // +0x328 structs.csv
-    ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348 structs.csv
+    ECBase::ECDynArray<GraphicsStructures::Object *> pendingObjects; // +0x348 structs.csv
     EC::ModelPlacementArray modelPlacements;                         // +0x358, constructed at 0x005D3682
     float darknessLevel;                                             // +0x364 structs.csv
     unsigned char objectsPending;                                    // +0x368 structs.csv

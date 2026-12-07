@@ -1,6 +1,5 @@
 #pragma once
 class IRoomLayout;
-namespace EC { class ModelPlacement; }
 #include "Math/Vector4f.h"
 #define NOMINMAX
 #include <xmmintrin.h>
@@ -107,7 +106,7 @@ class ISceneInstance
     void AddObject(IBaseObject *, bool);
     void RemoveLayoutObjects(IRoomLayout *);
     static ISceneInstance *Create(bool);
-    void PlaceModelObject(IBaseObject *, void *, EC::ModelPlacement *);
+    void PlaceModelObject(IBaseObject *, void *, void *);
     struct PlayerPosition
     {
         float x, y, z, w;

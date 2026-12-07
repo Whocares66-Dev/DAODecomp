@@ -216,7 +216,7 @@ wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
     {
         return 0;
     }
-    return nameBase + 4 + value;
+    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
 }
 
 // From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp

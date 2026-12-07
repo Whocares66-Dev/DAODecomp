@@ -205,7 +205,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // (AddToObjectLists 0x006824AB: the out pointer and the float pushed, ecx =
     // this)
     int FindObjectIndexByX(unsigned int *outIndex, float x);  // 0x0067CD00
-    CCObject *GetCCObjectById(unsigned int objectId);         // 0x0067AE90
+    CCObject *GetCCObjectById(unsigned int objectId);      char *0x0067AE90
     void *FindNearestNamedEntry(ECBase::ECString *name, float *position); // 0x0067CDD0
     int GetAreasOfEffectAffecting(
         const Math::Vector4f &position,
