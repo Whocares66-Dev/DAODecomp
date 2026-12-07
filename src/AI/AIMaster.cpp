@@ -341,9 +341,9 @@ void AIMaster::WriteEventQueue(void *saveRef)
         while (node != 0)
         {
             CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
-            Gff4::RefOut *ep = list.GetGenericListElement((Gff4::RefOut *)out, index);
+            Gff4::BlockRef *ep = list.GetGenericListElement((Gff4::BlockRef *)out, index);
             elem[0] = (int)ep->block;
-            elem[1] = ep->offset;
+            elem[1] = ep->blockOffset;
             if (elem[0] != 0)
             {
                 unsigned int t = ev->GetSaveStructType();
@@ -381,9 +381,9 @@ int AIMaster::Load(Gff4::BlockRef *save)
     {
         do
         {
-            Gff4::RefOut *p = list.GetGenericListElement((Gff4::RefOut *)elemOut, index);
+            Gff4::BlockRef *p = list.GetGenericListElement((Gff4::BlockRef *)elemOut, index);
             elem[0] = (int)p->block;
-            elem[1] = p->offset;
+            elem[1] = p->blockOffset;
             if (elem[0] != 0)
             {
                 Gff4::BlockRef resolved;

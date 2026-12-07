@@ -324,9 +324,9 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
     {
         do
         {
-            Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+            Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
             v.e.ref.block = p->block;
-            v.e.ref.blockOffset = p->offset;
+            v.e.ref.blockOffset = p->blockOffset;
             if (v.e.ref.block != 0)
             {
                 v.sub = *v.e.ref.ResolveStruct(&v.tmp);
@@ -353,9 +353,9 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+                Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
                 v.e.ref.block = p->block;
-                v.e.ref.blockOffset = p->offset;
+                v.e.ref.blockOffset = p->blockOffset;
                 if (v.e.ref.block != 0)
                 {
                     v.sub = *v.e.ref.ResolveStruct(&v.tmp);
@@ -383,9 +383,9 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+                Gff4::BlockRef *p = v.list.GetGenericListElement((Gff4::BlockRef *)&v.e.ref.offset, i);
                 v.e.ref.block = p->block;
-                v.e.ref.blockOffset = p->offset;
+                v.e.ref.blockOffset = p->blockOffset;
                 if (v.e.ref.block != 0)
                 {
                     v.sub = *v.e.ref.ResolveStruct(&v.tmp);
@@ -612,28 +612,28 @@ void CreatureProperties::RegisterSaveStructs(void *templ, void *registry)
     AddSaveField(saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList);
 }
 
+// The element reference, then the word after it: GetGenericListElement stores
+// its result over the reference's type word and that word.
 struct SaveListElementSlot
 {
-    Gff4::RefOut current;
-    Gff4::Block *resultBlock;
-    unsigned int resultOffset;
+    Gff4::BlockRef current;
+    unsigned int resultTail;
+    SaveListElementSlot()
+    {
+        current.block = 0;
+    }
 };
 
 static __forceinline void ReadSaveListElement(SaveListElementSlot &slot, Gff4::BlockRef &list, unsigned int index)
 {
-    const Gff4::RefOut &result = *list.GetGenericListElement((Gff4::RefOut *)&slot.resultBlock, index);
+    const Gff4::BlockRef &result = *list.GetGenericListElement((Gff4::BlockRef *)&slot.current.offset, index);
     slot.current.block = result.block;
-    slot.current.offset = result.offset;
+    slot.current.blockOffset = result.blockOffset;
 }
 
-static __forceinline Gff4::BlockRef &AsBlockRef(Gff4::RefOut &ref)
+static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::BlockRef &element, Gff4::BlockRef &resolved)
 {
-    return *reinterpret_cast<Gff4::BlockRef *>(&ref);
-}
-
-static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::RefOut &element, Gff4::BlockRef &resolved)
-{
-    const Gff4::BlockRef &handle = *AsBlockRef(element).ResolveStruct(&resolved);
+    const Gff4::BlockRef &handle = *element.ResolveStruct(&resolved);
     target.block = handle.block;
     target.blockOffset = handle.blockOffset;
     target.offset = handle.offset;
@@ -680,7 +680,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                     const unsigned int pendingId = state.pending[i];
                     unsigned int savedId = pendingId;
                     ReadSaveListElement(cursor, *list, first + i);
-                    AsBlockRef(cursor.current)
+                    cursor.current
                         .NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
                     ResolveSaveStruct(state.target, cursor.current, state.resolved);
                     state.target.SetUInt16(propertyIdField, reinterpret_cast<unsigned short *>(&savedId));

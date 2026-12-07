@@ -293,9 +293,8 @@ int CSAreaList::LoadAreas()
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
 // BlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
-static __forceinline void ResolveListElement(Gff4::RefOut &generic, Gff4::BlockRef &result)
+static __forceinline void ResolveListElement(Gff4::BlockRef &element, Gff4::BlockRef &result)
 {
-    Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(generic);
     Gff4::Block *child = 0;
     unsigned int flags, value;
     if (element.block->FindChild(element.blockOffset + 4, &child) &&
@@ -372,7 +371,7 @@ void CSAreaList::PrepareSaveStructs()
                 do
                 {
                     unsigned int elemBuf[2];
-                    Gff4::RefOut &element = *reinterpret_cast<Gff4::RefOut *>(elemBuf);
+                    Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(elemBuf);
                     genericList.GetGenericListElement(&element, j);
                     ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
@@ -421,8 +420,8 @@ void CSAreaList::PrepareSaveStructs()
             if (genericList.block)
             {
                 unsigned int genericBuf[2];
-                genericList.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(genericBuf), start + i);
-                BlockRef &element = reinterpret_cast<BlockRef &>(genericBuf);
+                BlockRef &element = *reinterpret_cast<BlockRef *>(genericBuf);
+                genericList.GetGenericListElement(&element, start + i);
                 element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
                 Gff4::BlockRef handle;
                 CopyRef(record, element.ResolveStruct(&handle));
