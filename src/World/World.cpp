@@ -87,8 +87,6 @@ static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Ma
     return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
-// FUNCTION: 0x0063C4B0 ECBase::ECDynArray<unsigned int>::IndexOf
-
 // FUNCTION: 0x00648B10
 World::HitResult::HitResult()
 {

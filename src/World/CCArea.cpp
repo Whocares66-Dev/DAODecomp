@@ -241,7 +241,7 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
 
-template <> GroundHit &std::vector<GroundHit>::operator[](size_type index);
+template <> void *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
 static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
 {
@@ -1281,28 +1281,11 @@ struct __declspec(align(16)) QuatCrossVec
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
-// FUNCTION: 0x005B7170
-template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int index)
-{
-    return GetOrDefault(index);
-}
+template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
     return map.find(key) != map.end();
-}
-
-// FUNCTION: 0x005B8710 WStringMap<int>::WStringMap
-template WStringMap<int>::WStringMap(int);
-
-// FUNCTION: 0x005CFC70 std::vector<Math::CollisionOutputParameter>::operator[]
-template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](size_type index)
-{
-    ECBase::ECDynArray<Math::CollisionOutputParameter> *self =
-        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(this);
-    if (index < self->InlineSize())
-        return self->CheckedAt(index);
-    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 // FUNCTION: 0x0067A050
@@ -4675,8 +4658,6 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
     }
 }
 
-template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](size_type index);
-
 // FUNCTION: 0x006851D0
 bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, HitInfo *info)
 {
@@ -4723,8 +4704,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
 
         if (info != 0)
         {
-            std::vector<Math::CollisionOutputParameter> &hitsVec = hits;
-            Math::CollisionOutputParameter *e = &hitsVec[0];
+            Math::CollisionOutputParameter *e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
             tmp.x = e->pointX;
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
@@ -4733,7 +4713,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->pos.y = v->y;
             info->pos.z = v->z;
             *(volatile unsigned *)&info->flags |= 1;
-            e = &hitsVec[0];
+            e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
@@ -4742,9 +4722,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned *)&info->flags |= 2;
-            info->collisionMask = hitsVec[0].collisionMask;
+            info->collisionMask = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->collisionMask;
             info->flags |= 4;
-            Physics::ISimulatable *value = hitsVec[0].ownerSimulatable;
+            Physics::ISimulatable *value = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->ownerSimulatable;
             info->flags |= 8;
             info->ownerSimulatable = value;
             info->hitFlag = 1;
