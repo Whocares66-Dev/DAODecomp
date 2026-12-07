@@ -22,9 +22,9 @@ static __forceinline const wchar_t *WideChars(const ECBase::ECString &text)
     return text.c_str();
 }
 
-__forceinline void PutByte(char *const &buffer, const unsigned char &value, unsigned offset)
+__forceinline void PutByte(unsigned char *const &buffer, const unsigned char &value, unsigned offset)
 {
-    ((unsigned char *)buffer)[offset] = value;
+    buffer[offset] = value;
 }
 
 __forceinline int PreviousFrame(int count)
@@ -855,7 +855,7 @@ void ScriptDebugger::SendCallStack()
     }
 }
 
-static __forceinline void WriteInteger(char *const &buffer, int field, int number)
+static __forceinline void WriteInteger(unsigned char *const &buffer, int field, int number)
 {
     buffer[field + 1] = static_cast<unsigned>(number) >> 24;
     buffer[field + 2] = number >> 16;
@@ -1163,15 +1163,15 @@ void ScriptDebugger::SendStringLists()
         int count = (int)list.size();
         if (count > 0)
         {
-            ((unsigned char *)buf10)[0] = 'G';
-            ((unsigned char *)buf10)[1] = '1';
-            ((unsigned char *)buf10)[2] = 'K';
-            ((unsigned char *)buf10)[3] = 's';
-            ((unsigned char *)buf10)[4] = (unsigned char)((unsigned int)count >> 24);
-            ((unsigned char *)buf10)[5] = (unsigned char)(count >> 16);
-            ((unsigned char *)buf10)[6] = (unsigned char)(count >> 8);
-            ((unsigned char *)buf10)[7] = (unsigned char)count;
-            memcpy((unsigned char *)buf10 + 8, list.ToNarrow().c_str(), count);
+            buf10[0] = 'G';
+            buf10[1] = '1';
+            buf10[2] = 'K';
+            buf10[3] = 's';
+            buf10[4] = (unsigned char)((unsigned int)count >> 24);
+            buf10[5] = (unsigned char)(count >> 16);
+            buf10[6] = (unsigned char)(count >> 8);
+            buf10[7] = (unsigned char)count;
+            memcpy(buf10 + 8, list.ToNarrow().c_str(), count);
             PutByte(buf10, 'e', count + 8);
             CVirtualMachine *vm = owner;
             sendLength = count + 9;
@@ -1187,53 +1187,53 @@ void ScriptDebugger::SendStringLists()
             name = commands->GetGameDefinedStructureDisplayName(i);
         }
         int count = (int)name.size();
-        ((unsigned char *)buf10)[0] = 'G';
+        buf10[0] = 'G';
         if (i == 0)
         {
-            ((unsigned char *)buf10)[1] = '2';
-            ((unsigned char *)buf10)[2] = 'T';
+            buf10[1] = '2';
+            buf10[2] = 'T';
         }
         else if (i == 1)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'T';
+            buf10[1] = '3';
+            buf10[2] = 'T';
         }
         else if (i == 2)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'O';
+            buf10[1] = '3';
+            buf10[2] = 'O';
         }
         else if (i == 3)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'V';
+            buf10[1] = '3';
+            buf10[2] = 'V';
         }
         else if (i == 4)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'E';
+            buf10[1] = '4';
+            buf10[2] = 'E';
         }
         else if (i == 5)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'O';
+            buf10[1] = '4';
+            buf10[2] = 'O';
         }
         else if (i == 6)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'I';
+            buf10[1] = '4';
+            buf10[2] = 'I';
         }
         else
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'G';
+            buf10[1] = '4';
+            buf10[2] = 'G';
         }
-        ((unsigned char *)buf10)[3] = 's';
-        ((unsigned char *)buf10)[4] = (unsigned char)((unsigned int)count >> 24);
-        ((unsigned char *)buf10)[5] = (unsigned char)(count >> 16);
-        ((unsigned char *)buf10)[6] = (unsigned char)(count >> 8);
-        ((unsigned char *)buf10)[7] = (unsigned char)count;
-        memcpy((unsigned char *)buf10 + 8, name.ToNarrow().c_str(), count);
+        buf10[3] = 's';
+        buf10[4] = (unsigned char)((unsigned int)count >> 24);
+        buf10[5] = (unsigned char)(count >> 16);
+        buf10[6] = (unsigned char)(count >> 8);
+        buf10[7] = (unsigned char)count;
+        memcpy(buf10 + 8, name.ToNarrow().c_str(), count);
         PutByte(buf10, 'e', count + 8);
         sendLength = count + 9;
         owner->implementer->SendToDebugger(buf10, count + 9);
