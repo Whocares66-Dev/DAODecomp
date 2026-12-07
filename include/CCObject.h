@@ -198,8 +198,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                           // 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(
-        std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
-                                                               // std::vector<GraphicsStructures::Object *>::push_back
+        std::vector<Graphics::IBaseObject *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
+                                                               // std::vector<Graphics::IBaseObject *>::push_back
                                                                // 0x0049D170
     void SetModelRoom();                                       // 0x006951A0
     void UpdateGlow();                                         // 0x006965E0
