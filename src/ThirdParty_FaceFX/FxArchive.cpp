@@ -81,7 +81,6 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
     FxPushBackPointer(*this, value);
 }
 
-template <> inline FxArray<FxArchive::NameEntry>::~FxArray();
 
 template <> __forceinline FxArray<FxObject *>::~FxArray()
 {
@@ -99,7 +98,6 @@ template <> __forceinline FxArray<FxArchive::Directory::ObjectReference *>::~FxA
     capacity = 0;
 }
 
-template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream);
 
 // Keep the bucket insertion and string buffer copy bodies visible to VC8.
 // It uses them to prove that the local entry does not escape.

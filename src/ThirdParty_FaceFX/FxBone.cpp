@@ -160,7 +160,6 @@ template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBo
 }
 
 #pragma inline_depth(0)
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n);
 
 #pragma inline_depth()
 

@@ -11,7 +11,6 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> void FxArray<FxAnim::NamedValue>::Clear();
 
 FxClass *g_fxAnimClass;
 FxClass *g_fxAnimGroupClass;
@@ -24,8 +23,6 @@ template <class T> static __forceinline void SerializeCurve(T *element, FxArchiv
     element->Serialize(archive);
 }
 
-template <> inline FxArray<FxAnimCurve>::~FxArray();
-template <> void FxArray<FxAnimCurve>::Clear();
 
 FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
 {
