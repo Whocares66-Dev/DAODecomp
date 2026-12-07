@@ -586,18 +586,6 @@ Fesl::TagFieldReader::~TagFieldReader()
 #include "Fesl/ExceptionListReader.h"
 #include "Fesl/HelloResponse.h"
 
-#pragma pack(push, 1)
-
-struct CurrentTimeText
-{
-    char first;
-    int a, b, c, d, e, f, g;
-    short h;
-    char last;
-};
-
-#pragma pack(pop)
-
 namespace Fesl
 {
 extern const char *g_fsysDomain;
@@ -5282,8 +5270,7 @@ Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
     ReadSettingString(owner, "addressRemapping", addressRemapping, 1024);
     p = owner->Find("activityTimeoutSecs");
     timeout = p ? ReadSettingNumber(p, 200) : 200;
-    CurrentTimeText buffer = {0};
-    char *time = (char *)&buffer;
+    char time[32] = {0};
     p = owner->Find("curTime");
     if (p)
         DirtySDK::TagFieldGetString(p, time, 32, "");
@@ -8541,18 +8528,8 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
 // FUNCTION: 0x00426790
 bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
 {
-    struct Buffer64
-    {
-        int data[16];
-    };
-    struct Buffer32
-    {
-        int data[8];
-    };
-    Buffer64 keybuf;
-    Buffer32 datebuf;
-    char *key = (char *)&keybuf;
-    char *date = (char *)&datebuf;
+    char key[64];
+    char date[32];
     sprintf(key, "histories.%d.name", index);
     if (!ReadHistoryText(owner, key, out->text10))
         return false;
@@ -11819,7 +11796,7 @@ void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *game
 // FUNCTION: 0x0042CD40
 void Fesl::RankingService::UpdateStats(TxnPacket *fields, StatUpdate *updates, unsigned count)
 {
-    int id[8], key[16], prefix[16];
+    char id[32], key[64], prefix[64];
     const char *value = g_rankCmdUpdateStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
@@ -11833,14 +11810,14 @@ void Fesl::RankingService::UpdateStats(TxnPacket *fields, StatUpdate *updates, u
             StatOwner owner = update->owner;
             if (owner.persona)
             {
-                sprintf((char *)key, "u.%d.o", i);
-                sprintf((char *)id, "%I64d", owner.persona);
-                fields->SetString((char *)key, (char *)id);
-                sprintf((char *)key, "u.%d.ot", i);
-                fields->SetNumber((char *)key, owner.type);
+                sprintf(key, "u.%d.o", i);
+                sprintf(id, "%I64d", owner.persona);
+                fields->SetString(key, id);
+                sprintf(key, "u.%d.ot", i);
+                fields->SetNumber(key, owner.type);
             }
-            sprintf((char *)prefix, "u.%d.", i);
-            FUN_0042C2E0(fields, (char *)prefix, update->stats, update->count);
+            sprintf(prefix, "u.%d.", i);
+            FUN_0042C2E0(fields, prefix, update->stats, update->count);
             ++i;
             ++update;
         } while (i < count);
@@ -12968,8 +12945,8 @@ TransactorImpl::~TransactorImpl()
 
 struct Buffers
 {
-    int lineData[64];
-    int tempData[96];
+    char lineData[256];
+    char tempData[384];
 };
 
 // FUNCTION: 0x0042F070
@@ -12982,16 +12959,16 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         Wrapper w;
         Buffers b;
     } local;
-    local.w.initial = ((char *)local.b.lineData);
-    local.w.end = ((char *)local.b.lineData);
-    local.w.begin = ((char *)local.b.lineData);
-    local.w.limit = ((char *)local.b.tempData);
-    ((char *)local.b.lineData)[0] = 0;
+    local.w.initial = local.b.lineData;
+    local.w.end = local.b.lineData;
+    local.w.begin = local.b.lineData;
+    local.w.limit = local.b.tempData;
+    local.b.lineData[0] = 0;
     if (prefix)
     {
-        sprintf(((char *)local.b.tempData), "%s ", prefix);
-        local.w.AppendRange(((char *)local.b.tempData),
-                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        sprintf(local.b.tempData, "%s ", prefix);
+        local.w.AppendRange(local.b.tempData,
+                            local.b.tempData + strlen(local.b.tempData));
     }
     if (packet->subtype & 0x80000000)
     {
@@ -13004,30 +12981,30 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
          e = (char)packet->type;
     if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
     {
-        sprintf(((char *)local.b.tempData), "%c%c%c%c ", a, c, d, e);
-        local.w.Append(((char *)local.b.tempData));
+        sprintf(local.b.tempData, "%c%c%c%c ", a, c, d, e);
+        local.w.Append(local.b.tempData);
     }
     else
     {
-        sprintf(((char *)local.b.tempData), "0x%02x%02x%02x%02x ", a, c, d, e);
-        local.w.AppendRange(((char *)local.b.tempData),
-                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        sprintf(local.b.tempData, "0x%02x%02x%02x%02x ", a, c, d, e);
+        local.w.AppendRange(local.b.tempData,
+                            local.b.tempData + strlen(local.b.tempData));
     }
     if (packet->subtype)
     {
-        sprintf(((char *)local.b.tempData), "0x%08x ", packet->subtype);
-        local.w.AppendRange(((char *)local.b.tempData),
-                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        sprintf(local.b.tempData, "0x%08x ", packet->subtype);
+        local.w.AppendRange(local.b.tempData,
+                            local.b.tempData + strlen(local.b.tempData));
     }
     local.w.AppendRange("{", "{" + 1);
     unsigned char *p = (unsigned char *)packet->payload;
-    unsigned char *value = (unsigned char *)(((char *)local.b.tempData) + 256);
+    unsigned char *value = (unsigned char *)(local.b.tempData + 256);
     bool first = true;
     int n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
     while (n)
     {
-        sprintf(((char *)local.b.tempData), "%s%.127s", first ? "" : ", ", value);
-        if ((unsigned)(local.w.end - local.w.begin + strlen(((char *)local.b.tempData))) >=
+        sprintf(local.b.tempData, "%s%.127s", first ? "" : ", ", value);
+        if ((unsigned)(local.w.end - local.w.begin + strlen(local.b.tempData)) >=
             (unsigned)(local.w.limit - local.w.begin - 1))
         {
             DAT_00C1D9E8->Write(local.w.begin);
@@ -13037,8 +13014,8 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
                 local.w.end = local.w.begin;
             }
         }
-        local.w.AppendRange(((char *)local.b.tempData),
-                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        local.w.AppendRange(local.b.tempData,
+                            local.b.tempData + strlen(local.b.tempData));
         p += n;
         if (*p == '\n')
         {
