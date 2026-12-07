@@ -97,8 +97,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                                // WideStringStream::str's ECString, object+8
     virtual unsigned char ExportObjectMorphXml(Graphics::IBaseObject *object8, ECBase::ECString *name,
                                                WideStringStream *arg); // slot 17, 0x0057A0A0 (ret 0xC)
-    virtual unsigned char ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, int a, int b,
-                                            unsigned int * c); // slot 18, 0x0057A180 (ret 0x14)
+    virtual unsigned char ExportObjectMorph(Graphics::IBaseObject *object8, ECBase::ECString *name, unsigned int platformTag, unsigned char **outData,
+                                            unsigned int *outSize); // slot 18, 0x0057A180 (ret 0x14)
     virtual bool FindObjectsByModelName(ECBase::ECString *name,
                                         void *outVector); // slot 19, 0x00578780 (ret 8)
     virtual void *GetObject(ECBase::ECString * handle);                  // slot 20, 0x00572590 (ret 4): calls this->slot 10
