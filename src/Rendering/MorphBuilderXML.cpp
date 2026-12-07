@@ -241,10 +241,9 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
 {
     if (valueRef != 0)
     {
-        unsigned int local[2];
-        int *p = (int *)GetQword_0x0(local);
-        int q = *p;
-        int base = q + *(int *)(q + 0x18);
+        Gff4::ImageView local;
+        Gff4::ImageHeader *header = GetQword_0x0(&local)->data;
+        int base = (int)header + header->dataBase;
         int *ref = (int *)valueRef;
         int offset = (int)dataPtr + ref[2] - base;
         CopyFloatVector3((float *)outVector3, (const void *)base, offset);
@@ -313,10 +312,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
                                                                            const float *defaultValue)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
     return outVector3;
 }
@@ -531,8 +527,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
 {
     if (field)
     {
-        unsigned int imageWords[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
+        Gff4::ImageView imageWords;
+        Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
         return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
     }
@@ -1026,9 +1022,7 @@ bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
         return false;
     }
     int size = const_cast<Resources *>(r)->Size();
-    Gff4::ImageView src;
-    src.data = const_cast<Resources *>(r)->Data();
-    src.size = size;
+    Gff4::ImageView src(const_cast<Resources *>(r)->Data(), size);
     return Load(&src);
 }
 
