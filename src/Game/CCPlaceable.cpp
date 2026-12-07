@@ -675,7 +675,7 @@ int CCPlaceable::InitFromTemplate(void *a, int b, int c)
 }
 
 // FUNCTION: 0x0074BB70
-void CCPlaceable::OnPositionChanged(void *position, int flag)
+void CCPlaceable::OnPositionChanged(const Math::Vector4f *position, int flag)
 {
     CCObject::OnPositionChanged(position, flag);
     CCObject::UpdateRoom();
@@ -2779,7 +2779,7 @@ void CCPlaceable::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00750B10
-void CCPlaceable::SetLocation(CCArea *area, void *position, int flag)
+void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     if (area != 0)
     {

@@ -28,7 +28,7 @@ class CCTrigger : public CCObject
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007993C0
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A7E0
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x0079B6B0
     virtual void RemoveFromArea();      // slot 63, 0x0079ACF0
     virtual void RestoreState();        // slot 86, folded Stub::NoOp 0x005BDCF0

@@ -16,7 +16,7 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x0079A5D0
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079AB40
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x0079B7D0
     virtual void RemoveFromArea();      // slot 63, 0x0079AD70
     virtual int Load(void *gff, void *gffStruct,

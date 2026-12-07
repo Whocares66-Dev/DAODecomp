@@ -63,23 +63,12 @@ extern CRules *g_rules;
 
 extern const float DAT_00B21168;
 
-struct __declspec(align(16)) AlignedVec4
-{
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 v;
-    };
-};
-
 // Local stack-frame and vector layout helpers (not game classes)
 struct __declspec(align(16)) JumpVectors
 {
-    AlignedVec4 facing, pos, outPos, d;
-    AlignedVec4 scaleDefault, normalPlaceable, scaleCreature, nearest;
-    AlignedVec4 normalCreature, normalDefault;
+    Math::Vector4f facing, pos, outPos, d;
+    Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
+    Math::Vector4f normalCreature, normalDefault;
 };
 
 struct PlainVec3
@@ -89,10 +78,10 @@ struct PlainVec3
 
 struct __declspec(align(16)) JumpLocals
 {
-    PlainVec3 out;
-    int padding[4];
+    Math::Vector4f out;
+    int padding[3];
     int flag;
-    AlignedVec4 a0, a1, d;
+    Math::Vector4f a0, a1, d;
 };
 
 struct EffectBuf
@@ -131,7 +120,7 @@ struct ClipArgs
     float f2;                              // 0x14
     float f0;                              // 0x18
     int pad1C;                             // 0x1c
-    __declspec(align(16)) AlignedVec4 vec; // 0x20
+    __declspec(align(16)) Math::Vector4f vec; // 0x20
     unsigned char b1;                      // 0x30
     unsigned char b2;                      // 0x31
     unsigned char p32, p33;
@@ -160,14 +149,6 @@ struct __declspec(align(16)) BandState
     float innerRange;
     CCCreature *creature;
     CSSubActionHandler *self;
-};
-
-struct __declspec(align(16)) ZeroVec4
-{
-    float x, y, z, w;
-    ZeroVec4() : x(0), y(0), z(0)
-    {
-    }
 };
 
 template <>
@@ -716,7 +697,7 @@ inline __declspec(noinline) int MovementController::HasAlternatePath()
 // FUNCTION: 0x007A23C0
 void MovementController::SetDesiredDirection(void *vector)
 {
-    AlignedVec4 tmp;
+    Math::Vector4f tmp;
     __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
     _mm_store_ps((float *)&movementDirection, *p);
 }
@@ -746,8 +727,8 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
     {
         return 1;
     }
-    AlignedVec4 pt, delta, out, result;
-    AlignedVec4 facing;
+    Math::Vector4f pt, delta, out, result;
+    Math::Vector4f facing;
     unsigned int id = subAction->data->GetObject(0);
     CCObject *target = g_clientExoApp->GetObjectById(id);
     result.x = 0.0f;
@@ -1218,17 +1199,17 @@ int CSSubActionHandler::FilterMoveResult(void *creature, int result)
 Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCreature *creature, const Vector3 *place,
                                                float distance, float minimum)
 {
-    const AlignedVec4 *pl = (const AlignedVec4 *)place;
+    const Math::Vector4f *pl = (const Math::Vector4f *)place;
     CCArea *a = area;
     struct
     {
-        AlignedVec4 n;
+        Math::Vector4f n;
         struct
         {
             float x, y, z;
         } neg;
     } vectors;
-    AlignedVec4 d;
+    Math::Vector4f d;
     *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&creature->position, *(__m128 *)pl);
     CCCreature *c = creature;
     d.z = 0.0;
@@ -1568,11 +1549,11 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *__restr
         static_cast<GameModeDialog *>(((GameMode *volatile *)g_clientExoApp->gameModeController->modes)[4]);
 
     float v = creature->PersonalSpace() * 2.0f;
-    AlignedVec4 off;
+    Math::Vector4f off;
     off.x = param[0] * v;
     off.y = param[1] * v;
     off.z = param[2] * v;
-    AlignedVec4 sum;
+    Math::Vector4f sum;
     __m128 pos = _mm_load_ps(&creature->position.x);
     *(__m128 *)&sum = _mm_add_ps(pos, *(__m128 *)&off);
     if (dlg->IsPointInBounds(&creature->position.x))
@@ -1662,7 +1643,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         v.outPos.y = 0.0f;
         v.outPos.z = 0.0f;
         int ok = area->GetSafeLocation(reinterpret_cast<Math::Vector4f *>(&v.pos), 5.0f, creature->Movement(), 0,
-                                       reinterpret_cast<Math::Vector4f *>(&v.outPos), true, 1, 0.0f);
+                                       &v.outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
         ((EffectsHolder *)(SEffectsHolder *)creature)->RemoveSyncEffects();
@@ -1670,9 +1651,9 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
         {
-            creature->SetPosition(reinterpret_cast<Math::Vector4f *>(&v.outPos), false);
+            creature->SetPosition(&v.outPos, false);
             creature->SetOrientation((const __m128 *)&v.facing);
-            creature->ReattachAreasOfEffect(reinterpret_cast<Math::Vector4f *>(&v.outPos),
+            creature->ReattachAreasOfEffect(&v.outPos,
                                             area->CGameObject_data.Get());
             return 1;
         }
@@ -1700,7 +1681,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 return -1;
             }
         }
-        creature->SetLocation(area, reinterpret_cast<Math::Vector4f *>(&v.outPos), 0);
+        creature->SetLocation(area, &v.outPos, 0);
         return 1;
     }
     return -3;
@@ -1745,7 +1726,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                 }
             }
         }
-        int r = area->GetSafeLocation((Math::Vector4f *)&v.a0, 20.0f, c->Movement(), v.flag, (Math::Vector4f *)&v.out,
+        int r = area->GetSafeLocation((Math::Vector4f *)&v.a0, 20.0f, c->Movement(), v.flag, &v.out,
                                       true, 1, 0.0f);
         if (r == 1)
         {
@@ -1757,18 +1738,18 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             CCArea *cur = c->GetArea();
             if (area == cur)
             {
-                c->SetPosition((Math::Vector4f *)&v.out, false);
-                c->ReattachAreasOfEffect((Math::Vector4f *)&v.out, area->CGameObject_data.Get());
+                c->SetPosition(&v.out, false);
+                c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
             }
             else
             {
                 if (player != 0)
                 {
-                    c->ReattachAreasOfEffect((Math::Vector4f *)&v.out, -1);
+                    c->ReattachAreasOfEffect(&v.out, -1);
                 }
                 c->SetLocation(area, &v.out, 0);
                 if (player == 0)
-                    c->ReattachAreasOfEffect((Math::Vector4f *)&v.out, area->CGameObject_data.Get());
+                    c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
             }
             c->SetOrientation((__m128 *)&v.a1);
             return 1;
@@ -1997,7 +1978,7 @@ int CSSubActionHandler::StayNearObjectBand(SubAction *__restrict subAction, CCOb
 // FUNCTION: 0x007A4AF0
 int CSSubActionHandler::StayNearLocation(SubAction *subAction, CCObject *owner)
 {
-    ZeroVec4 v;
+    Math::Vector4f v(0.0f, 0.0f, 0.0f);
     CCCreature *creature = owner->GetCreature();
     if (creature != 0)
     {
@@ -2005,7 +1986,7 @@ int CSSubActionHandler::StayNearLocation(SubAction *subAction, CCObject *owner)
         if (r != 1)
         {
             *(__m128 *)&v = *(__m128 *)subAction->data->GetVector(0);
-            if (!SubActions::WithinBand(&creature->position, (const Math::Vector4f *)&v, 0.0f, 0.0f))
+            if (!SubActions::WithinBand(&creature->position, &v, 0.0f, 0.0f))
             {
                 CallAddMoveToLocationSubAction(this, owner, &v, 0, 0.0f, 0, 1);
                 CallAddWaitSubAction(this, owner, 300, 1);
@@ -2304,7 +2285,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     static unsigned int s_randomSeed;
     const Math::Vector4f &position = creature->position;
     int rightAngle;
-    AlignedVec4 direction;
+    Math::Vector4f direction;
     {
         // Flat direction from the place to the creature; standing on the place,
         // start from a random angle instead.
@@ -2348,7 +2329,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     for (int angle = random - random / 20 * 20 - 10; angle <= 170; angle += step)
     {
         {
-            AlignedVec4 rotatedBuf;
+            Math::Vector4f rotatedBuf;
             Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
                                      reinterpret_cast<const Vector3 *>(&direction),
                                      reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
@@ -2379,7 +2360,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         }
         if (angle > 5)
         {
-            AlignedVec4 rotatedBuf;
+            Math::Vector4f rotatedBuf;
             Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
                                      reinterpret_cast<const Vector3 *>(&direction),
                                      reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
@@ -2496,7 +2477,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
                     q = Quaternion::FromYawPitchRoll(-angleTarget, 0.0f, 0.0f);
                     turn = angleAttack;
                 }
-                AlignedVec4 rotated;
+                Math::Vector4f rotated;
                 Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &q, (const Vector3 *)&facing);
                 Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
                 outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
@@ -2542,7 +2523,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
     }
     if (clip->f2 > 0.000001f)
     {
-        AlignedVec4 r;
+        Math::Vector4f r;
         Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),
                                  &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
         float d = clip->f2;
@@ -2738,7 +2719,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     if (ready)
     {
         CCObject *queueTarget = mode ? target : (CCObject *volatile &)target;
-        AlignedVec4 aim;
+        Math::Vector4f aim;
         aim.x = 0.0f;
         aim.y = 0.0f;
         aim.z = 0.0f;
@@ -2795,7 +2776,7 @@ int CSSubActionHandler::Conjure(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A67C0
 int CSSubActionHandler::DropItem(SubAction *subAction, CCObject *owner)
 {
-    ZeroVec4 vec;
+    Math::Vector4f vec(0.0f, 0.0f, 0.0f);
     CDataArrays *arrays = subAction->data;
     unsigned int id = arrays->GetObject(0);
     *(__m128 *)&vec = *(__m128 *)arrays->GetVector(0);
@@ -2871,11 +2852,11 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
             if (target != 0)
             {
                 __m128 s;
-                AlignedVec4 tmp;
+                Math::Vector4f tmp;
                 tmp.x = target->position.x;
                 tmp.y = target->position.y;
                 tmp.z = target->position.z;
-                AlignedVec4 dir;
+                Math::Vector4f dir;
                 bool flag = false;
                 if (!creature->HasRangedWeapon())
                 {
@@ -2909,12 +2890,12 @@ int CSSubActionHandler::TurnToPoint(SubAction *subAction, CCObject *owner)
             {
                 Math::Vector4f *v = arrays->GetVector(0);
                 __m128 p = c->position.v;
-                AlignedVec4 d;
+                Math::Vector4f d;
                 d.x = v->x;
                 d.y = v->y;
                 d.z = v->z;
                 *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&d, p);
-                AlignedVec4 out;
+                Math::Vector4f out;
                 Vector3::Normalized((Vector3 *)&out, (const Vector3 *)&d);
                 return TurnToward(c, arrays, &out.x, -1, 1);
             }
@@ -3601,7 +3582,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
 }
 
 // v *= s, through three named products
-static __forceinline void ScaleInPlace(AlignedVec4 &v, float s)
+static __forceinline void ScaleInPlace(Math::Vector4f &v, float s)
 {
     const float sx = s * v.x;
     const float sy = s * v.y;
@@ -3741,7 +3722,7 @@ void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature,
         float y = dir->y;
         float zero = 0.0f;
         float len = sqrtf(y * y + x * x + zero * zero);
-        AlignedVec4 n;
+        Math::Vector4f n;
         Vector3::Normalized((Vector3 *)&n, (const Vector3 *)dir);
         ScaleInPlace(n, s_blockerProbeStepMax < len ? s_blockerProbeStepMax : len);
         _mm_store_ps(&pos.x, _mm_add_ps(creature->position.v, _mm_load_ps(&n.x)));
@@ -4043,7 +4024,7 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
     }
     if (arrays->GetFlag(0) == 0)
     {
-        AlignedVec4 g;
+        Math::Vector4f g;
         Math::Vector4f pos(creature->position.x, creature->position.y, creature->position.z);
         arrays->SetVector(2, &pos);
 
@@ -4427,7 +4408,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                 unsigned int targetId = creature->CGameObject_data.Get();
                 if (!target->MeleeRingSpot(targetId, &spot, distance, true, 0))
                     return -5;
-                AlignedVec4 delta;
+                Math::Vector4f delta;
                 *(__m128 *)&delta = _mm_sub_ps(*(__m128 *)old, *(__m128 *)&spot);
                 moved = Vector3::LengthSquared2D(&delta.x) > 0.01f;
             }

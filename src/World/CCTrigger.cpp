@@ -1247,7 +1247,7 @@ inline int CCTriggerAudioVolume::GetDataClass()
 }
 
 // FUNCTION: 0x0079B6B0
-void CCTrigger::SetLocation(CCArea *area, void *position, int flag)
+void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     if (area != 0)
     {
@@ -1280,7 +1280,7 @@ void CCTrigger::SetLocation(CCArea *area, void *position, int flag)
 
 // From src/Audio/0x0079B7D0_CCTriggerAudioVolume_SetLocation.cpp
 // FUNCTION: 0x0079B7D0
-void CCTriggerAudioVolume::SetLocation(CCArea *area, void *position, int flag)
+void CCTriggerAudioVolume::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     CCTrigger::SetLocation(area, position, flag);
     unsigned int count = sounds.Size();

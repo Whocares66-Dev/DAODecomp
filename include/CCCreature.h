@@ -199,7 +199,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
-    virtual void OnPositionChanged(void *position, int flag);
+    virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
     virtual int LoadFromStruct(void *saveStruct);
@@ -217,7 +217,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
-    virtual void SetLocation(CCArea *area, void *position, int flag);
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
@@ -555,7 +555,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void RefreshHandItemStealth();                            // 0x006BC420
     void RefreshInputEffectGroups();                          // 0x0069F200
     void RefreshPoolMemberState();                            // 0x006BBCB0
-    int RefreshTriggerMembership(void *oldPos, void *newPos); // 0x006B2F70
+    int RefreshTriggerMembership(const Math::Vector4f *oldPos, const Math::Vector4f *newPos); // 0x006B2F70
     void RefreshWeaponStyleTrees();                           // 0x006B8D40
     void RefreshWieldedWeapons(int slot);                     // 0x006A6640
     void ReleaseAreaSlot();                                   // 0x006A0D40

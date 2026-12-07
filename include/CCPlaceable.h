@@ -56,7 +56,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            int unused); // slot 29, 0x0074D580
     virtual void SetFacingAngle(float angle);           // slot 30, 0x0074BB10
-    virtual void OnPositionChanged(void *position,
+    virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x0074BB70
     virtual bool InMeleeReach(CCCreature *other,
                               Math::Vector4f *position); // slot 33, 0x0074D0A0
@@ -71,7 +71,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void PlayImpactSound(int weaponMaterial,
                                  int eventId); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
-    virtual void SetLocation(CCArea *area, void *position,
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag);                          // slot 62, 0x00750B10
     void *GetNearestPointInList(void *out, void *position);      // 0x0074F650
     virtual void RemoveFromArea();                               // slot 63, 0x00750A60

@@ -90,7 +90,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            int unused); // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
-    virtual void OnPositionChanged(void *position,
+    virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
@@ -126,7 +126,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
-    virtual void SetLocation(CCArea *area, void *position, int flag);
+    virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
     virtual short GetAction(unsigned int param_1);
     virtual void AddToScene(void *scene);

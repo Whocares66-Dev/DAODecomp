@@ -9891,7 +9891,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
 
 // From src/Game/0x006B2F70_CCCreature_RefreshTriggerMembership.cpp
 // FUNCTION: 0x006B2F70
-int CCCreature::RefreshTriggerMembership(void *oldPos, void *newPos)
+int CCCreature::RefreshTriggerMembership(const Math::Vector4f *oldPos, const Math::Vector4f *newPos)
 {
     CCArea *area = Area();
     if (area == 0)
@@ -9904,7 +9904,7 @@ int CCCreature::RefreshTriggerMembership(void *oldPos, void *newPos)
     int gotAreas = 0;
     if (static_cast<unsigned char>(IsActive()) && !IsDead())
     {
-        gotAreas = area->GetAreasOfEffectAffecting(*static_cast<const Math::Vector4f *>(newPos), ids);
+        gotAreas = area->GetAreasOfEffectAffecting(*newPos, ids);
     }
     if (oldCount != 0 || gotAreas)
     {
@@ -10477,7 +10477,7 @@ void CCCreature::SetActive(unsigned char on)
 
 // From src/Game/0x006B5EF0_CCCreature_OnPositionChanged.cpp
 // FUNCTION: 0x006B5EF0
-void CCCreature::OnPositionChanged(void *oldPos, int flag)
+void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 {
     struct
     {
@@ -10882,7 +10882,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
 
 // From src/Game/0x006B6BC0_CCCreature_SetLocation.cpp
 // FUNCTION: 0x006B6BC0
-void CCCreature::SetLocation(CCArea *area, void *position, int flag)
+void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     if (area != 0)
     {
@@ -10918,7 +10918,7 @@ void CCCreature::SetLocation(CCArea *area, void *position, int flag)
         }
     }
     SetupMovementPath();
-    ReattachAreasOfEffect(static_cast<const Math::Vector4f *>(position), area->CGameObject_data.Get());
+    ReattachAreasOfEffect(position, area->CGameObject_data.Get());
     int id = CGameObject_data.Get();
     if (id == g_clientExoApp->GetControlledCreatureId())
     {

@@ -1775,7 +1775,7 @@ void CCObject::ResetVisualState()
 
 // From src/Game/0x00696F90_CCObject_SetLocation.cpp
 // FUNCTION: 0x00696F90
-void CCObject::SetLocation(CCArea *area, void *position, int flag)
+void CCObject::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
     CCArea *cur = Area();
     int removed = 0;
@@ -1786,7 +1786,7 @@ void CCObject::SetLocation(CCArea *area, void *position, int flag)
     }
     if (area != 0)
     {
-        SetPosition((const Math::Vector4f *)position, true);
+        SetPosition(position, true);
         if (removed == 1)
         {
             areaId = area->CGameObject_data.Get();
@@ -2165,7 +2165,7 @@ Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord type
 
 // From src/Game/0x00697AE0_CCObject_OnPositionChanged.cpp
 // FUNCTION: 0x00697AE0
-void CCObject::OnPositionChanged(void *newPosition, int flag)
+void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
 {
     MoveLinkedObjects();
     if (animBase != 0)

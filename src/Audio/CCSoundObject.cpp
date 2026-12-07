@@ -53,7 +53,7 @@ void CCSoundObject::Stop()
 }
 
 // FUNCTION: 0x007C2010
-void CCSoundObject::OnPositionChanged(void *position, int flag)
+void CCSoundObject::OnPositionChanged(const Math::Vector4f *position, int flag)
 {
     CCObject::OnPositionChanged(position, flag);
     if (eventInstance != 0)

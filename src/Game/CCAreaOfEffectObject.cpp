@@ -138,7 +138,7 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 }
 
 // FUNCTION: 0x007E4730
-void CCAreaOfEffectObject::CornerFromLocal(__m128 *base, const Quaternion *q, float x, float y, __m128 *out)
+void CCAreaOfEffectObject::CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
     AlignedVec4 v;
     AlignedVec4 r;
@@ -827,7 +827,7 @@ CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
 }
 
 // FUNCTION: 0x007E60D0
-void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag)
+void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPosition, int flag)
 {
     if (!area)
         return;
@@ -838,7 +838,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag
     }
     CCObject::SetLocation(area, rawPosition, flag);
     scene = area->scene;
-    Math::Vector4f *newPosition = static_cast<Math::Vector4f *>(rawPosition);
+    const Math::Vector4f *newPosition = rawPosition;
     if (shape == 'R' && corners)
     {
         Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
@@ -906,7 +906,7 @@ void CCAreaOfEffectObject::RestoreState()
 }
 
 // FUNCTION: 0x007E64A0
-void CCAreaOfEffectObject::OnPositionChanged(void *pos, int arg)
+void CCAreaOfEffectObject::OnPositionChanged(const Math::Vector4f *pos, int arg)
 {
     CCObject::OnPositionChanged(pos, arg);
     if (areaId != -1)
