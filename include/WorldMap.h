@@ -83,14 +83,3 @@ class WorldMap : public SmartData::SmartObject
 };
 
 typedef char WorldMap_size_0x104[sizeof(WorldMap) == 0x104 ? 1 : -1];
-
-// Free functions defined in WorldMap.cpp, declared here once for all users.
-namespace Gff4
-{
-class RootedFile;
-} // namespace Gff4
-
-namespace Gff4
-{
-unsigned int DefineWorldMapStruct(RootedFile *);
-} // namespace Gff4

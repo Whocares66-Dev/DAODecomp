@@ -12,6 +12,7 @@
 #include "GUI/RunClientScriptMessage.h"
 #include "GUI/RunScriptMessage.h"
 #include "GUI/SetCursorMessage.h"
+#include "GUI/PrintToConsoleMessageFunctions.h"
 
 extern ECBase::ECString g_emptyString;
 

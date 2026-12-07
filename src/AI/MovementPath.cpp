@@ -1,6 +1,6 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
-#include "AI.h"
+#include "AIFunctions.h"
 namespace Math { class Vector4f; }
 
 namespace GameModes

@@ -40,6 +40,7 @@
 #include "Resources.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
+#include "TexManager/TextureManagerFunctions.h"
 namespace Graphics { class TextureInternal; }
 struct IDirect3DTexture9;
 

@@ -68,7 +68,8 @@
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
-#include "GUI/GUIPaperdoll.h"
+#include "CRoomFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 extern ECBase::ECString g_emptyString;
 

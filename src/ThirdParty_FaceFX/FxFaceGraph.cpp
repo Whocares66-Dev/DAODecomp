@@ -7,7 +7,7 @@
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <string.h>
-#include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxLinkFnFunctions.h"
 
 namespace OC3Ent
 {

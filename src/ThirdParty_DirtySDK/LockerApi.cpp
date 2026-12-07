@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include "DirtySDK/Xml.h"
 #include "DirtySDK/Util.h"
+#include "DirtySDK/LockerApiFunctions.h"
 
 namespace DirtySDK
 {

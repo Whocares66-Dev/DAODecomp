@@ -78,8 +78,9 @@
 #include "Graphics/MaterialPassTemp.h"
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
-#include "AI.h"
-#include "GUI/GUIPaperdoll.h"
+#include "AIFunctions.h"
+#include "CCObjectFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -15,7 +15,7 @@
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"
-#include "Math/Math.h"
+#include "Math/MathFunctions.h"
 namespace ECBase
 {
 template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)

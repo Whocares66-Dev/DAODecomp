@@ -6,6 +6,7 @@
 #include <EASTL/list.h>
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/AchievementManagerImplFunctions.h"
 #include "FeslCore.h"
 
 template <> inline eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::~ListBase()

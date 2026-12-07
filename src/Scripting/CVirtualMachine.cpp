@@ -23,8 +23,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
-#include "EngineServices.h"
-#include "GUI/GUIPaperdoll.h"
+#include "EngineServicesFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 void operator delete(void *p) throw();
 

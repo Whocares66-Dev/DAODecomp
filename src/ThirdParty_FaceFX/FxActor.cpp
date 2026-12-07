@@ -4,6 +4,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "dao_vc8_intrin.h"
+#include "OC3Ent/Face/FxActorFunctions.h"
 
 namespace OC3Ent
 {

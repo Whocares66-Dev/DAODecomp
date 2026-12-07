@@ -18,7 +18,7 @@
 #include "Renderer/RenderContext.h"
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
-#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/EclipseUmbraCommanderFunctions.h"
 namespace GraphicsStructures { class ObjectNodeLight; }
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;

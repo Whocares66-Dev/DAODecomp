@@ -2,7 +2,8 @@
 
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "AreaObjectsIteratorFunctions.h"
+#include "GraphicsStructures/ObjectNodeEmitterFunctions.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

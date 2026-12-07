@@ -12,8 +12,8 @@
 #include "Pathfinding/World.h"
 #include <algorithm>
 #include <utility>
-#include "Angle.h"
-#include "Geometry.h"
+#include "AngleFunctions.h"
+#include "GeometryFunctions.h"
 #pragma intrinsic(fabs, sqrt)
 
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth

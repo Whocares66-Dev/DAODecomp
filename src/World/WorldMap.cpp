@@ -56,7 +56,8 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
+#include "WorldMapFunctions.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 

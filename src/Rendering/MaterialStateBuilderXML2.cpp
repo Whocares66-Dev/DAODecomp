@@ -9,7 +9,7 @@
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
-#include "IniFile.h"
+#include "IniFileFunctions.h"
 namespace XMLParser2 { class IXMLParser; }
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").

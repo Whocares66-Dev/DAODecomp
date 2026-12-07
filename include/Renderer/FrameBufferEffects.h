@@ -125,14 +125,3 @@ extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBuf
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 extern Renderer::TreeNode *DAT_00C1EA84;
 extern int DAT_00C1EA88;
-
-// Free functions defined in FrameBufferEffects.cpp, declared here once for all users.
-namespace Renderer
-{
-void SetFlag_0xC1E8B7(unsigned char);
-} // namespace Renderer
-
-namespace Renderer
-{
-int ParseFBEffectEvent(const wchar_t *);
-} // namespace Renderer

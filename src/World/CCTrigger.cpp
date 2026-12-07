@@ -52,6 +52,7 @@
 #include "Quaternion.h"
 #include "AnimBase.h"
 #include <string.h>
+#include "CCObjectFunctions.h"
 
 namespace SaveSchema
 {

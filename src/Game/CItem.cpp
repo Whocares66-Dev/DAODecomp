@@ -5,6 +5,7 @@
 #include "CItem.h"
 #include "CRules.h"
 #include "ECBase/ECString.h"
+#include "CItemFunctions.h"
 
 extern CRules *g_rules;
 

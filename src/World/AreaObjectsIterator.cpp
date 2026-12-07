@@ -9,6 +9,7 @@
 #include <CClientExoApp.h>
 #include "World.h"
 #include <vector>
+#include "AreaObjectsIteratorFunctions.h"
 
 // Out of line in the exe (one folded body each).
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;

@@ -43,7 +43,8 @@
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
 #include <math.h>
-#include "GUI/GUIPaperdoll.h"
+#include "CRoomFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 bool CRoom::EnsurePoolId(int index)
 {

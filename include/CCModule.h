@@ -187,9 +187,3 @@ typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
 typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];
-
-// Free functions defined in CCModule.cpp, declared here once for all users.
-namespace ECResMan
-{
-void ReloadChangedResources(bool);
-} // namespace ECResMan

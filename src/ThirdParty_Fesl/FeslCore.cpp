@@ -46,7 +46,8 @@
 #include <EASTL/algorithm.h>
 #include <math.h>
 #include "dao_vc8_intrin.h"
-#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementManagerImplFunctions.h"
+#include "Fesl/UserManagerImplFunctions.h"
 #include "FeslCore.h"
 #include "ProtoName.h"
 

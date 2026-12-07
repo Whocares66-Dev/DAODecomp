@@ -9,6 +9,7 @@
 #include "GameModeController.h"
 #include "LodManager.h"
 #include "PortraitSettings.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #include "GUIPaperdollScene.h"
 
 extern LodManager g_lodManager;

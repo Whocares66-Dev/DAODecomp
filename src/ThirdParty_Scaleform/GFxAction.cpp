@@ -73,6 +73,7 @@
 #include "gfx/GFxObject.h"
 #include <float.h>
 #include "gfx/GRefCount.h"
+#include "gfx/GFxActionFunctions.h"
 
 // The Button and Sound constructor objects both use the same empty native callback.
 // Shared ICF stub folded to 0x005BDCF0.

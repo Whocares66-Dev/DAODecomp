@@ -102,12 +102,3 @@ typedef char FeslUnknown_00442710_callbacks_offset[offsetof(UserManagerImpl, cal
 typedef char Fesl__FeslUnknown_00442710_size[sizeof(UserManagerImpl) == 0x130 ? 1 : -1];
 
 } // namespace Fesl
-
-// Free functions defined in UserManagerImpl.cpp, declared here once for all users.
-namespace Fesl
-{
-class UserManagerImpl;
-} // namespace Fesl
-class ServiceHubImpl;
-
-::Fesl::UserManagerImpl * FUN_00443550(::ServiceHubImpl *);

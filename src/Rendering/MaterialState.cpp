@@ -57,7 +57,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
-#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMapsFunctions.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 

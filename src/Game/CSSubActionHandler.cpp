@@ -45,10 +45,10 @@
 #include "Game/ScriptConstants.h"
 #include "AppearanceCache.h"
 #include "Geometry.h"
-#include "Angle.h"
+#include "AngleFunctions.h"
 #include "CCAreaPathing.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GUI/DragonAgeGUISystemFunctions.h"
+#include "GraphicsStructures/ObjectNodeEmitterFunctions.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](

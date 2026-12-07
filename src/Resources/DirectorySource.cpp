@@ -14,6 +14,7 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 #include "dao_vc8_intrin.h"
+#include "ECResMan/ResManFunctions.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 

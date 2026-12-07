@@ -10,7 +10,7 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
-#include "CAIEvent.h"
+#include "CAIEventFunctions.h"
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 

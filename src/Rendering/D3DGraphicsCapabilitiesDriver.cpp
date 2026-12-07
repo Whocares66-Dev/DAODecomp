@@ -8,7 +8,7 @@
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "AMDMultiGPU.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #include "NVAPI_unit_01.h"
 
 

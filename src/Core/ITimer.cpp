@@ -1,6 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "EC/ITimer.h"
-#include "EngineServices.h"
+#include "EngineServicesFunctions.h"
 
 namespace Clock
 {

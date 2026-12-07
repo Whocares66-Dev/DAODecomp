@@ -49,8 +49,9 @@
 #include "SmartData/TokenManager.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
-#include "Eclipse/IPlatform.h"
-#include "GUI/GUIPaperdoll.h"
+#include "Eclipse/IPlatformFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
+#include "GUI/ScaleformManagerFunctions.h"
 class GFxMovieView;
 #include <vector>
 

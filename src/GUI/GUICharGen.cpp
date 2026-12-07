@@ -5,7 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #include "GUIPaperdollScene.h"
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;

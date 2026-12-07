@@ -55,7 +55,7 @@
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
 #include "Graphics_ProvideMatrixParameter.h"
-#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMapsFunctions.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 

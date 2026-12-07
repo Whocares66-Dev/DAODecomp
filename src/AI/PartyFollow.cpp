@@ -16,7 +16,7 @@
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
-#include "AreaObjectsIterator.h"
+#include "AreaObjectsIteratorFunctions.h"
 
 int g_debugPartyFollowFormation;
 

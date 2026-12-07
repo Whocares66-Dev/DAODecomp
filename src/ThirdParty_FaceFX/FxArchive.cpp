@@ -5,7 +5,9 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "FxSDK.h"
-#include "OC3Ent/Face/FxName.h"
+#include "OC3Ent/Face/FxArchiveFunctions.h"
+#include "OC3Ent/Face/FxClassFunctions.h"
+#include "OC3Ent/Face/FxNameFunctions.h"
 
 
 namespace OC3Ent

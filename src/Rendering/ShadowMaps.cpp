@@ -14,8 +14,9 @@
 #include "Umbra/Matrix4x4.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/ReferenceCount.h"
-#include "ECMemory/ECMemory.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
+#include "ECMemory/ECMemoryFunctions.h"
+#include "GraphicsStructures/SpeedTreeForestFunctions.h"
+#include "Renderer/ShadowMapsFunctions.h"
 
 namespace Renderer
 {

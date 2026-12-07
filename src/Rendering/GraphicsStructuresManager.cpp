@@ -5,9 +5,9 @@
 #define Core FrameBufferCore
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
-#include "ECMemory/ECMemory.h"
+#include "ECMemory/ECMemoryFunctions.h"
 #include "GraphicsStructures.h"
-#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMapsFunctions.h"
 
 template <> inline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {

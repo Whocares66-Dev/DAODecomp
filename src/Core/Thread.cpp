@@ -3,6 +3,7 @@
 #include "Multithreading/Task.h"
 #include "Multithreading/Thread.h"
 #include "Multithreading/ScopedLock.h"
+#include "Multithreading/ThreadFunctions.h"
 #undef Yield
 
 namespace Multithreading

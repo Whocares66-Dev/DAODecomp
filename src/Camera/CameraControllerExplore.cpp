@@ -7,7 +7,7 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
-#include "AreaObjectsIterator.h"
+#include "AreaObjectsIteratorFunctions.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 

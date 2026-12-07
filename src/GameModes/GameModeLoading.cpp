@@ -102,6 +102,7 @@
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #include "GUIPaperdollScene.h"
 class GameModeData;
 

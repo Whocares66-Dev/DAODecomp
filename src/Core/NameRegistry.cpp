@@ -6,7 +6,7 @@
 #include "NameRegistry/EntryBC.h"
 #include "Resources.h"
 #include "NameRegistry/Node.h"
-#include "ECMemory/ECMemory.h"
+#include "ECMemory/ECMemoryFunctions.h"
 
 // Only the destructor needs the complete block and its Bucket array.
 struct NameRegistry::Block

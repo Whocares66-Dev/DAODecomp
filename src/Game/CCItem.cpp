@@ -40,7 +40,7 @@
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
-#include "CCObject.h"
+#include "CCObjectFunctions.h"
 #define NOMINMAX
 #ifdef GetClassInfo
 #undef GetClassInfo

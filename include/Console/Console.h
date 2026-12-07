@@ -126,9 +126,3 @@ typedef char Console_keyBindingTable[offsetof(Console::Console, keyBindingTable)
 typedef char Console_inputLine[offsetof(Console::Console, inputLine) == 0xF8 ? 1 : -1];
 typedef char Console_mutex[offsetof(Console::Console, mutex) == 0x118 ? 1 : -1];
 typedef char Console_printingQueuedLines[offsetof(Console::Console, printingQueuedLines) == 0x140 ? 1 : -1];
-
-// Free functions defined in Console.cpp, declared here once for all users.
-namespace Console
-{
-const wchar_t * ExecuteFile(const wchar_t *);
-} // namespace Console

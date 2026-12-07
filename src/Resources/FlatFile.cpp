@@ -8,7 +8,7 @@
 #include "Gff4/FlatRef.h"
 #include <wchar.h>
 #include "Gff4/TypeWord.h"
-#include "Math/Matrix4x4f.h"
+#include "Math/Matrix4x4fFunctions.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 

@@ -23,7 +23,7 @@
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
 #include "Gff4/FlatFile.h"
-#include "ECMemory/ECMemory.h"
+#include "ECMemory/ECMemoryFunctions.h"
 #include "EclipseGame_Main.h"
 struct HWND__;
 struct HINSTANCE__;

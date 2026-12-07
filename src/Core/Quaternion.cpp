@@ -24,6 +24,7 @@
 #include "Math/PointUA4f.h"
 #include "Math/SineFade.h"
 #include "Math/Math.h"
+#include "QuaternionFunctions.h"
 
 namespace
 {

@@ -4,6 +4,7 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
+#include "Fesl/UserManagerImplFunctions.h"
 #include "FeslCore.h"
 
 template <> inline void eastl::basic_string<char, eastl::allocator>::DoFree(value_type *p, size_type n)

@@ -14,7 +14,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/Sphere.h"
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialSemanticFunctions.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -37,10 +37,10 @@
 #include "GraphicsStructures/ModelNodeRecord.h"
 #include "IntLimits.h"
 #include "Gff4/RootedFile.h"
-#include "ECMemory/ECMemory.h"
-#include "MapLocation.h"
-#include "Math/Matrix4x4f.h"
-#include "WorldMap.h"
+#include "ECMemory/ECMemoryFunctions.h"
+#include "MapLocationFunctions.h"
+#include "Math/Matrix4x4fFunctions.h"
+#include "WorldMapFunctions.h"
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
 #pragma intrinsic(_ReadWriteBarrier)
 

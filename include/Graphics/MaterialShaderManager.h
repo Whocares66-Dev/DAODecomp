@@ -55,9 +55,3 @@ typedef char Graphics__MaterialShaderManager_off_vertexShaders
 typedef char Graphics__MaterialShaderManager_off_pixelShaders
     [offsetof(Graphics::MaterialShaderManager, pixelShaders) == 0x14 ? 1 : -1];
 typedef char Graphics__MaterialShaderManager_size[sizeof(Graphics::MaterialShaderManager) == 0x24 ? 1 : -1];
-
-// Free functions defined in MaterialShaderManager.cpp, declared here once for all users.
-namespace Graphics
-{
-void SetForceSimplePixelShader(bool);
-} // namespace Graphics

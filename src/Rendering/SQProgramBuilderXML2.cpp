@@ -5,8 +5,8 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Renderer/FrameBufferEffects.h"
+#include "Graphics/MaterialSemanticFunctions.h"
+#include "Renderer/FrameBufferEffectsFunctions.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<int>::push_back(const int &);

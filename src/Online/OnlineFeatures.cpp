@@ -5,13 +5,13 @@
 #include "Math/MathEpsilon.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
-#include "DirtySDK/LockerApi.h"
+#include "DirtySDK/LockerApiFunctions.h"
 #include "FeslCore.h"
-#include "GUI/GUIPaperdoll.h"
-#include "MapLocation.h"
-#include "Math/Matrix4x4f.h"
-#include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
-#include "WorldMap.h"
+#include "GUI/GUIPaperdollFunctions.h"
+#include "MapLocationFunctions.h"
+#include "Math/Matrix4x4fFunctions.h"
+#include "OC3Ent/Face/FxMemoryAllocationPolicyFunctions.h"
+#include "WorldMapFunctions.h"
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.

@@ -12,7 +12,8 @@
 #include "WideStringStream.h"
 #include "PtrVector.h"
 #include <limits>
-#include "CCModule.h"
+#include "CCModuleFunctions.h"
+#include "Console/ConsoleFunctions.h"
 namespace Graphics { class IFont; }
 namespace Renderer { class RenderContext; }
 

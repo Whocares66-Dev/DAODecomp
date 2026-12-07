@@ -5,7 +5,7 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxSoundObject.h"
-#include "gfx/GFxAction.h"
+#include "gfx/GFxActionFunctions.h"
 
 
 extern const GASNameFunction g_gasImeFunctionTable[];

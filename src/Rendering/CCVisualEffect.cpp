@@ -13,7 +13,7 @@
 #include "CRules.h"
 #include "SoundEventInstance.h"
 #include "VisualEffectCache.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 extern CRules *g_rules;
 

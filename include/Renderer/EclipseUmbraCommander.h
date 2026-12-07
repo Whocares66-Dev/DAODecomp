@@ -40,14 +40,3 @@ unsigned __cdecl GetMinOfLimits();
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 extern unsigned char g_depthPassColorWrite, g_rendererSceneEnabled;
 extern bool g_inUmbraDepthPass, g_umbraDrawDisabled;
-
-// Free functions defined in EclipseUmbraCommander.cpp, declared here once for all users.
-namespace Renderer
-{
-class RenderContext;
-} // namespace Renderer
-
-namespace Renderer
-{
-RenderContext * GetViewState();
-} // namespace Renderer

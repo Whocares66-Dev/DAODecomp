@@ -37,6 +37,7 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNodeEmitterSpriteFunctions.h"
 namespace Math { class Matrix4x4f; }
 
 // no header yet for the D3DDriver free functions (0x00869F20)

@@ -34,7 +34,7 @@
 #include <utility>
 #include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 typedef SaveGame::AddInNames AddInPair;
 

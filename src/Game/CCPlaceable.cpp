@@ -8,8 +8,9 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
-#include "AI.h"
-#include "GUI/GUIPaperdoll.h"
+#include "AIFunctions.h"
+#include "CCObjectFunctions.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #include "Math_IsWithinTolerance.h"
 class ItemRepository;
 struct AnimationRequest;

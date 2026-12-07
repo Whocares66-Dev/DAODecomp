@@ -28,7 +28,7 @@
 #include "TutorialControl.h"
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 
 namespace ECBase
 {

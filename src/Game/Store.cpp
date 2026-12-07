@@ -51,6 +51,7 @@
 #include "GUI/InvokeCallbackMessage.h"
 #include "Gff4/FieldIds.h"
 #include "Messages/DataStream.h"
+#include "StoreFunctions.h"
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};

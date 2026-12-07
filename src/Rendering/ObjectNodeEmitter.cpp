@@ -56,8 +56,9 @@
 #include "ClampedUnitFloat.h"
 #include "Rect.h"
 #include "GraphicsStructures.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ShadowMaps.h"
+#include "GraphicsStructures/ObjectNodeEmitterFunctions.h"
+#include "Renderer/EclipseUmbraCommanderFunctions.h"
+#include "Renderer/ShadowMapsFunctions.h"
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();

@@ -14,8 +14,8 @@
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
 #include "CRules.h"
-#include "AI.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "AIFunctions.h"
+#include "GraphicsStructures/ObjectNodeEmitterFunctions.h"
 
 extern CRules *g_rules;
 

@@ -8,7 +8,7 @@
 #include "CClientExoApp.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "ECMemory/ECMemory.h"
+#include "ECMemory/ECMemoryFunctions.h"
 #include "Math_HomogeneousLength.h"
 
 inline void *operator new(unsigned int, Quaternion *p)

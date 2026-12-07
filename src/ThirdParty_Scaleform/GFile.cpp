@@ -2,6 +2,7 @@
 #include "gfx/GUnopenedFile.h"
 #include "gfx/GFILEFile.h"
 #include "GSysFile.h"
+#include "gfx/GFILEFileFunctions.h"
 
 
 // Emitted with GSysFile's base GFile/GDelegatedFile and GUnopenedFile vftables.

@@ -19,7 +19,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
-#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/EclipseUmbraCommanderFunctions.h"
 
 class EffectName : public ECBase::ECString
 {

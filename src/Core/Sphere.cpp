@@ -18,8 +18,8 @@
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommanderFunctions.h"
+#include "Renderer/ShadowMapsFunctions.h"
 
 namespace Renderer
 {

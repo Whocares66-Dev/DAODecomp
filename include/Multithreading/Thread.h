@@ -29,9 +29,3 @@ class Thread
     bool waitingForFinalTask; // +0x54
 };
 } // namespace Multithreading
-
-// Free functions defined in Thread.cpp, declared here once for all users.
-namespace Multithreading
-{
-void Yield();
-} // namespace Multithreading

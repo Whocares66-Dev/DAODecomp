@@ -11,7 +11,7 @@
 #include "gfx/GFxFontLib.h"
 #include "gfx/GImageInfo.h"
 #include "GFxZlibSupport.h"
-#include "GFxLoader.h"
+#include "GFxLoaderFunctions.h"
 
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator

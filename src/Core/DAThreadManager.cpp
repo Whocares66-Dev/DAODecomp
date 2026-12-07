@@ -9,7 +9,7 @@
 #include "Graphics.h"
 // FlatFile::GetTemplate uses the array's default template, initialized by this unit at 0x00ACE0C0.
 #include "Gff4/FlatFile.h"
-#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIPaperdollFunctions.h"
 #undef Yield
 #pragma hdrstop
 

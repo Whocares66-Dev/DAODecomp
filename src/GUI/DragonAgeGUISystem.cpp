@@ -17,6 +17,7 @@
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
 #include "SetSoundSetMessage.h"
+#include "GUI/DragonAgeGUISystemFunctions.h"
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 
