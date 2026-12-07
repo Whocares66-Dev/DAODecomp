@@ -1034,7 +1034,7 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 
 // From src/App/0x005D5B90_CClientExoApp_GetAreaOfEffectObjectById.cpp
 // FUNCTION: 0x005D5B90
-CCObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
+CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1990,7 +1990,7 @@ bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase
     }
     *reinterpret_cast<unsigned __int64 *>(saveGame) = Clock::Microseconds();
     RaiseModulePresave();
-    GameModeData *data = new GameModeLoadingData(3, slot, kind, name, (void *)flag);
+    GameModeData *data = new GameModeLoadingData(3, slot, kind, name, flag);
     SetGameMode(9, 1, data);
     return true;
 }
