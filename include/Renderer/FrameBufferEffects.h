@@ -118,12 +118,12 @@ void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer
 extern Multithreading::Mutex g_renderTargetMutex;
-extern ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources; // the FBRenderTargetResource* the
+extern ECBase::ECDynArray<FBRenderTargetResource *> g_autoClearResources; // the FBRenderTargetResource* the
                                                                                     // auto-clear pass walks
 extern Graphics::RenderTarget *g_mainRenderTarget;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern bool g_frameEffectsEnabled;
-extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBufferEffects;
-extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
-extern Renderer::TreeNode *DAT_00C1EA84;
+extern FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBufferEffects;
+extern FrameBufferEffects *g_currentFrameBufferEffects;
+extern TreeNode *DAT_00C1EA84;
 extern int DAT_00C1EA88;

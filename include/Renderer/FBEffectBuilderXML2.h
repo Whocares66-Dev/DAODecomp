@@ -22,7 +22,7 @@ class FBEffectBuilderXML2
     virtual ~FBEffectBuilderXML2(); // new slot 0, 0x00469940
     static void __cdecl CharacterDataHandler(void *userData, wchar_t *text,
                                              int length); // 0x00469CA0
-    static void __cdecl EndElementHandler(Renderer::FBEffectBuilderXML2 *userData,
+    static void __cdecl EndElementHandler(FBEffectBuilderXML2 *userData,
                                           wchar_t *name); // 0x0046A1B0
     FBEffectBuilderXML2(XMLParser2::IXMLParser *parser,
                         std::vector<FrameBufferEffect *> *out);   // 0x0046A360
@@ -49,18 +49,18 @@ class FBEffectBuilderXML2
     FrameBufferFilter *filter;                // +0x34
 };
 } // namespace Renderer
-typedef char Renderer__FBEffectBuilderXML2_off_expat[offsetof(Renderer::FBEffectBuilderXML2, expat) == 0x4 ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_expat[offsetof(FBEffectBuilderXML2, expat) == 0x4 ? 1 : -1];
 typedef char
-    Renderer__FBEffectBuilderXML2_off_parseState[offsetof(Renderer::FBEffectBuilderXML2, parseState) == 0x8 ? 1 : -1];
+    Renderer__FBEffectBuilderXML2_off_parseState[offsetof(FBEffectBuilderXML2, parseState) == 0x8 ? 1 : -1];
 typedef char
-    Renderer__FBEffectBuilderXML2_off_stateValue[offsetof(Renderer::FBEffectBuilderXML2, stateValue) == 0xC ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_items[offsetof(Renderer::FBEffectBuilderXML2, items) == 0x10 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_outVec[offsetof(Renderer::FBEffectBuilderXML2, outVec) == 0x20 ? 1 : -1];
+    Renderer__FBEffectBuilderXML2_off_stateValue[offsetof(FBEffectBuilderXML2, stateValue) == 0xC ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_items[offsetof(FBEffectBuilderXML2, items) == 0x10 ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_outVec[offsetof(FBEffectBuilderXML2, outVec) == 0x20 ? 1 : -1];
 typedef char
-    Renderer__FBEffectBuilderXML2_off_counter[offsetof(Renderer::FBEffectBuilderXML2, counter) == 0x24 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_effect[offsetof(Renderer::FBEffectBuilderXML2, effect) == 0x28 ? 1 : -1];
+    Renderer__FBEffectBuilderXML2_off_counter[offsetof(FBEffectBuilderXML2, counter) == 0x24 ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_effect[offsetof(FBEffectBuilderXML2, effect) == 0x28 ? 1 : -1];
 typedef char
-    Renderer__FBEffectBuilderXML2_off_resource[offsetof(Renderer::FBEffectBuilderXML2, resource) == 0x2C ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_stage[offsetof(Renderer::FBEffectBuilderXML2, stage) == 0x30 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_filter[offsetof(Renderer::FBEffectBuilderXML2, filter) == 0x34 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_size[sizeof(Renderer::FBEffectBuilderXML2) == 0x38 ? 1 : -1];
+    Renderer__FBEffectBuilderXML2_off_resource[offsetof(FBEffectBuilderXML2, resource) == 0x2C ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_stage[offsetof(FBEffectBuilderXML2, stage) == 0x30 ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_off_filter[offsetof(FBEffectBuilderXML2, filter) == 0x34 ? 1 : -1];
+typedef char Renderer__FBEffectBuilderXML2_size[sizeof(FBEffectBuilderXML2) == 0x38 ? 1 : -1];

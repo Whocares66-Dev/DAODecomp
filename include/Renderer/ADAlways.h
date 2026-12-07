@@ -37,4 +37,4 @@ class ADAlways : public IAffinityDirective
     } // slot 4
 };
 } // namespace Renderer
-typedef char Renderer__ADAlways_size[sizeof(Renderer::ADAlways) == 4 ? 1 : -1];
+typedef char Renderer__ADAlways_size[sizeof(ADAlways) == 4 ? 1 : -1];

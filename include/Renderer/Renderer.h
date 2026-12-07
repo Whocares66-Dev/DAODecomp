@@ -35,7 +35,7 @@ class Font;
 namespace Renderer
 {
 class ShaderParameter;
-class MoviePlayerInternal; // Renderer::MoviePlayerInternal (the constructor
+class MoviePlayerInternal; // MoviePlayerInternal (the constructor
                            // 0x0045A7E0 news one at 0x0045A972)
 
 class Renderer

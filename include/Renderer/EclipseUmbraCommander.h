@@ -34,9 +34,9 @@ typedef char EclipseUmbraCommander_off_v2[offsetof(EclipseUmbraCommander, v2) ==
 typedef char EclipseUmbraCommander_off_v3[offsetof(EclipseUmbraCommander, v3) == 0x30 ? 1 : -1];
 typedef char EclipseUmbraCommander_size[sizeof(EclipseUmbraCommander) == 0x40 ? 1 : -1];
 
-Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int);
+FrameBufferResource *__cdecl GetPreallocatedResource(int);
 unsigned __cdecl GetMinOfLimits();
 } // namespace Renderer
-extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
+extern IUmbraRenderer *g_pUmbraRenderer;
 extern unsigned char g_depthPassColorWrite, g_rendererSceneEnabled;
 extern bool g_inUmbraDepthPass, g_umbraDrawDisabled;

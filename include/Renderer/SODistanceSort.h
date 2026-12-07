@@ -34,7 +34,7 @@ struct CameraDistanceGreater
 };
 } // namespace Renderer
 
-inline bool Renderer::CameraDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
+inline bool CameraDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
     return SODistanceSort::DistanceSquaredToEye(a) < SODistanceSort::DistanceSquaredToEye(b);
 }
