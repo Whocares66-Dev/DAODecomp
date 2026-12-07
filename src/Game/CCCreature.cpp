@@ -14268,8 +14268,8 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     ResRef dlgRes = gff->ReadFieldCResRef(structHandle, "DialogResRef", &dialogSuccess, resRef);
     if (dialogSuccess != 0)
     {
-        ((CResRef &)resRef).CopyLowered(dlgRes);
-        dialogNotEmpty = ((CResRef &)resRef).IsNotEmpty() != 0;
+        resRef.CopyLowered(dlgRes);
+        dialogNotEmpty = resRef.IsNotEmpty() != 0;
     }
     if (flags == 2)
     {
