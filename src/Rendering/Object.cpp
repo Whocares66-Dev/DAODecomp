@@ -2240,13 +2240,13 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.y = scale;
         v.z = scale;
         v.w = 1.0f;
-        *(__m128 *)&t = _mm_mul_ps(*(__m128 *)&t, *(__m128 *)&v);
+        t.v = _mm_mul_ps(t.v, v.v);
         v.x = t.x;
         v.y = t.y;
         v.z = t.z;
         v.w = t.w;
         v.NormalizeW();
-        *(__m128 *)&boundsMax = *(__m128 *)&v;
+        boundsMax.v = v.v;
         p = (Math::Vector4f *)((char *)blueprint.Get() + 0xe0);
         v.x = p->x;
         v.y = p->y;
@@ -2260,13 +2260,13 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.y = scale;
         v.z = scale;
         v.w = 1.0f;
-        *(__m128 *)&t = _mm_mul_ps(*(__m128 *)&t, *(__m128 *)&v);
+        t.v = _mm_mul_ps(t.v, v.v);
         v.x = t.x;
         v.y = t.y;
         v.z = t.z;
         v.w = t.w;
         v.NormalizeW();
-        _mm_store_ps((float *)&boundsMin, *(__m128 *)&v);
+        _mm_store_ps((float *)&boundsMin, v.v);
 
         if (boundsBox != 0)
         {
@@ -2298,7 +2298,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     if (!(flags & 0x40) && (flags & 0x30000) != 0x30000)
     {
         Math::Matrix4x4f::Row pos;
-        *(__m128 *)&diff = _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x));
+        diff.v = _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x));
         float len2 = LengthSquared(*(const Math::Matrix4x4f::Row *)&diff);
         if (len2 <= (double)0.0001f)
             return false;
@@ -2352,7 +2352,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     diff.z = boundingSphereCenter.z;
     diff.w = boundingSphereCenter.w;
     diff.NormalizeW();
-    *(__m128 *)outCenter = *(__m128 *)&diff;
+    *(__m128 *)outCenter = diff.v;
     *radius = boundingSphereRadius;
     return true;
 }
@@ -3407,7 +3407,7 @@ void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *place)
         A.x = place->x * inv;
         A.y = place->y * inv;
         A.z = place->z * inv;
-        *(__m128 *)&B = _mm_sub_ps(*(__m128 *)&A, *(__m128 *)&B);
+        B.v = _mm_sub_ps(A.v, B.v);
         Physics::PhysicsObject *phys = physicsObject;
         phys->SetPosition(&B.x);
     }
@@ -4318,13 +4318,13 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         s_epsilon = 9.999999e-09f;
     }
     Math::Vector4f d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&boundsMax, *(__m128 *)&boundsMin);
+    d.v = _mm_sub_ps(boundsMax.v, boundsMin.v);
     float len = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len < s_epsilon)
     {
         ComputeBoundsFromMeshNodes(minOut, maxOut);
-        *(__m128 *)&boundsMin = *(__m128 *)minOut;
-        *(__m128 *)&boundsMax = *(__m128 *)maxOut;
+        boundsMin.v = *(__m128 *)minOut;
+        boundsMax.v = *(__m128 *)maxOut;
     }
     else
     {
@@ -4360,7 +4360,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         q.z = r[2];
         q.w = r[3];
         q.NormalizeW();
-        *(__m128 *)minOut = *(__m128 *)&q;
+        *(__m128 *)minOut = q.v;
 
         v.x = maxOut[0];
         v.y = maxOut[1];
@@ -4372,7 +4372,7 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         q.z = r[2];
         q.w = r[3];
         q.NormalizeW();
-        *(__m128 *)maxOut = *(__m128 *)&q;
+        *(__m128 *)maxOut = q.v;
     }
 }
 
@@ -5880,7 +5880,7 @@ inline float GraphicsStructures::Object::GetScale()
 inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vector4f *scale)
 {
     __m128 v = *(const __m128 *)scale;
-    *(__m128 *)&animationScale = v;
+    animationScale.v = v;
 }
 
 // From

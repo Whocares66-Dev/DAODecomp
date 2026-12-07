@@ -864,7 +864,7 @@ copyA2:
 bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int mode)
 {
     ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint *volatile *)&blueprint;
-    *(__m128 *)&restTranslation = (*vbp)->translation.v;
+    restTranslation.v = (*vbp)->translation.v;
     ObjectNodeBlueprint *bq = *vbp;
     localRotation.x = bq->rotation.x;
     localRotation.y = bq->rotation.y;
