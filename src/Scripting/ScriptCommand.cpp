@@ -10847,9 +10847,9 @@ int ScriptCommand::GETARRAYSIZE(int, int)
     if ((local.tag == 0x40 || local.tag == 0x41 || local.tag == 0x42 || local.tag == 0x43 || local.tag == 0x44 ||
          local.tag == 0x50 || local.tag == 0x51 || local.tag == 0x52 || local.tag == 0x53 || local.tag == 0x54 ||
          local.tag == 0x55 || local.tag == 0x56 || local.tag == 0x57 || local.tag == 0x58 || local.tag == 0x59) &&
-        local.value != 0)
+        local.value.p != 0)
     {
-        value = ((ScriptArray *)local.value)->Size();
+        value = local.value.array->Size();
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
@@ -14339,12 +14339,12 @@ int ScriptCommand::TOSTRING(int, int)
     if (!g_pVirtualMachine->StackPopValue(&v))
         return Scripting::VMError::StackUnderflow;
     if (v.tag == 3)
-        s.IntToWide((int)v.value);
+        s.IntToWide(v.value.i);
     else if (v.tag == 4)
-        s.FloatToWide(*(float *)&v.value);
+        s.FloatToWide(v.value.f);
     else if (v.tag == 6)
     {
-        CGameObject *o = g_clientExoApp->GetGameObjectById((int)v.value);
+        CGameObject *o = g_clientExoApp->GetGameObjectById(v.value.i);
         if (o)
         {
             const wchar_t *p;

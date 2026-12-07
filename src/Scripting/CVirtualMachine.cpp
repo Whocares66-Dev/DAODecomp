@@ -195,7 +195,7 @@ static volatile int g_sink;
 ScriptStackValue::ScriptStackValue()
 {
     tag = 0;
-    value = 0;
+    value.p = 0;
     owner = 0;
 }
 
@@ -602,43 +602,43 @@ void CVirtualMachineStack::PushCell(int tag)
 
 // From src/Scripting/0x00A2D4E0_CVirtualMachineStack_CopyValue.cpp
 // FUNCTION: 0x00A2D4E0
-void CVirtualMachineStack::CopyValue(int tag, void *source, void *destination)
+void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destination)
 {
     void *pvVar1;
     if (tag == 5 || tag == 0x60)
     {
-        *(ECBase::ECString **)destination = new ECBase::ECString(**(ECBase::ECString **)source);
+        destination->str = new ECBase::ECString(*source->str);
         return;
     }
     else if ((unsigned)(tag - 0x10) <= 9)
     {
         CVirtualMachineCmdImplementer *impl = this->owner->implementer;
-        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, *(void **)source);
+        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, source->p);
     }
     else
     {
         if ((tag >= 0x40 && tag <= 0x59) || tag == 0x44)
         {
-            void *sa = new ScriptArray(*(*(ScriptArray **)source));
-            *(void **)destination = sa;
+            void *sa = new ScriptArray(*source->array);
+            destination->p = sa;
             return;
         }
-        void *v = *(void **)source;
-        *(void **)destination = v;
+        void *v = source->p;
+        destination->p = v;
         return;
     }
-    *(void **)destination = pvVar1;
+    destination->p = pvVar1;
 }
 
 // From src/Scripting/0x00A2D610_CVirtualMachineStack_CopyCellValue.cpp
 // FUNCTION: 0x00A2D610
-void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, void *sourceStack)
+void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, CVirtualMachineStack *sourceStack)
 {
     if (sourceStack == 0)
     {
         sourceStack = this;
     }
-    CVirtualMachineStack *src = (CVirtualMachineStack *)sourceStack;
+    CVirtualMachineStack *src = sourceStack;
     CopyValue(src->tags[sourceIndex], src->values + sourceIndex, this->values + destIndex);
 }
 
@@ -767,7 +767,7 @@ void CVirtualMachine::RunDebugSession(void *programCounter)
 // FUNCTION: 0x00A2DAE0 ECBase::ECDynArray<ECBase::ECString *>::At
 
 // FUNCTION: 0x00A2DB10
-void ScriptStackValue::Init(int tag, void *source, CVirtualMachineStack *ownerStack)
+void ScriptStackValue::Init(int tag, const CVirtualMachineStack::Cell *source, CVirtualMachineStack *ownerStack)
 {
     this->tag = tag;
     this->owner = ownerStack;
@@ -1073,36 +1073,36 @@ ScriptCache::~ScriptCache()
 
 // From src/Scripting/0x00A2F260_CVirtualMachineStack_FreeCellValue.cpp
 // FUNCTION: 0x00A2F260
-void CVirtualMachineStack::FreeCellValue(int type, void **cell)
+void CVirtualMachineStack::FreeCellValue(int type, Cell *cell)
 {
     if (type == 5 || type == 0x60)
     {
-        void *p = *cell;
+        ECBase::ECString *p = cell->str;
         if (p != 0)
         {
-            delete (ECBase::ECString *)p;
-            *cell = 0;
+            delete p;
+            cell->p = 0;
         }
     }
     else
     {
         if ((unsigned)(type - 0x10) <= 9)
         {
-            if (*cell != 0)
+            if (cell->p != 0)
             {
                 CVirtualMachineCmdImplementer *impl = this->owner->implementer;
-                impl->DestroyGameDefinedStructure(type - 0x10, *cell);
+                impl->DestroyGameDefinedStructure(type - 0x10, cell->p);
             }
-            *cell = 0;
+            cell->p = 0;
             return;
         }
         if ((type >= 0x40 && type <= 0x59) || type == 0x44)
         {
-            if (*cell != 0)
+            if (cell->p != 0)
             {
-                ScriptArray::Delete((ScriptArray *)*cell);
+                ScriptArray::Delete(cell->array);
             }
-            *cell = 0;
+            cell->p = 0;
             return;
         }
     }
@@ -1112,7 +1112,7 @@ void CVirtualMachineStack::FreeCellValue(int type, void **cell)
 // FUNCTION: 0x00A2F300
 void CVirtualMachineStack::ClearCell(int index)
 {
-    FreeCellValue(this->tags[index], &this->values[index].p);
+    FreeCellValue(this->tags[index], &this->values[index]);
     this->tags[index] = 0;
 }
 

@@ -43,13 +43,13 @@ class CVirtualMachineStack
     int ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex,
                          int sizeInCells); // 0x00A2F840
     void CopyCellValue(int sourceIndex, int destIndex,
-                       void *sourceStack); // 0x00A2D610
+                       CVirtualMachineStack *sourceStack); // 0x00A2D610
     void ClearCell(int index);             // 0x00A2F300
     void Clear();                          // 0x00A2F330
     void Truncate(int count);              // 0x00A2F390
     void SaveStack(CVirtualMachineStack *source, int localsBytes,
                    int globalsBytes);                         // 0x00A2FB90
-    void CopyValue(int tag, void *source, void *destination); // 0x00A2D4E0
-    void FreeCellValue(int type, void **cell);                // 0x00A2F260
+    void CopyValue(int tag, const Cell *source, Cell *destination); // 0x00A2D4E0
+    void FreeCellValue(int type, Cell *cell);                // 0x00A2F260
 };
 typedef char CVirtualMachineStack_size[sizeof(CVirtualMachineStack) == 0x18 ? 1 : -1];

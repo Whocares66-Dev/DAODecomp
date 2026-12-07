@@ -6,9 +6,9 @@ class ScriptStackValue
 {
   public:
     ScriptStackValue();
-    void Init(int tag, void *source, CVirtualMachineStack *ownerStack);
+    void Init(int tag, const CVirtualMachineStack::Cell *source, CVirtualMachineStack *ownerStack);
     ~ScriptStackValue();
     int tag;                     // +0x0
-    void *value;                 // +0x4
+    CVirtualMachineStack::Cell value; // +0x4
     CVirtualMachineStack *owner; // +0x8
 };
