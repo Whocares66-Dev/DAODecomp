@@ -11,7 +11,7 @@ class ISimulatableNode
     virtual ~ISimulatableNode()
     {
     }
-    virtual void GetWorldMatrix(float *outMatrix) = 0;
+    virtual void GetWorldMatrix(void *outMatrix) = 0;
     virtual PhysicsActor *GetPhysicsActor() = 0;
     virtual ISimulatable *GetOwnerSimulatable() = 0;
     virtual void ClearPhysicsActor() = 0;
