@@ -82,6 +82,13 @@
 bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
+Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
+unsigned int TakeScreenshotMessage::GetType::s_guard;
+
+// The exe folds this trivial body with Stub::NoOp (0x005BDCF0).
+void TakeScreenshotMessage::vf0C()
+{
+}
 
 typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 

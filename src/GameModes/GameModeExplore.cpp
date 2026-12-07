@@ -520,13 +520,6 @@ void SelectPartyMemberIndexMessage::Read(void *stream)
     input->ReadBool(&toggleSelection);
 }
 
-// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
-// FUNCTION: 0x0070BC90
-void *SelectPartyMemberIndexMessage::Clone()
-{
-    return new SelectPartyMemberIndexMessage(*this);
-}
-
 // FUNCTION: 0x0070AAD0
 bool GameModeExplore::HandleMessage_ShowAllFloatiesMessage(const ::ShowAllFloatiesMessage &messageRef)
 {
@@ -1214,6 +1207,13 @@ bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseOb
     static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
         ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
+}
+
+// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
+// FUNCTION: 0x0070BC90
+void *SelectPartyMemberIndexMessage::Clone()
+{
+    return new SelectPartyMemberIndexMessage(*this);
 }
 
 // From src/Messaging/0x0070BD00_SelectPartyMemberIndexMessage_GetName.cpp

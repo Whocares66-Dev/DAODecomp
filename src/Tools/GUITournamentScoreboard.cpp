@@ -48,6 +48,8 @@ template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName
 
 // FUNCTION: 0x0072BA50 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
+// FUNCTION: 0x0072BA80 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
+
 namespace
 {
 template <class T> struct PointerArrayAccess
