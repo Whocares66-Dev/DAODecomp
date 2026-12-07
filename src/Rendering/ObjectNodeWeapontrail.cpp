@@ -303,7 +303,7 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
             {
                 Vector4f separation, movement;
                 movement.v = _mm_sub_ps(base.v, history[0].v);
-                Vector3::DivideScalar(&halfMovement.x, &movement.x, 2.0f);
+                Vector3::DivideScalar(&halfMovement, &movement, 2.0f);
                 previousBase.v = history[0].v;
                 separation.v = _mm_sub_ps(previousBase.v, halfMovement.v);
                 radius = LengthXYZ(separation);
