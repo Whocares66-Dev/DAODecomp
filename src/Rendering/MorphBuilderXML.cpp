@@ -56,8 +56,8 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
-__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
+__declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -458,7 +458,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
     nodeInfo.vertexDeclaration[i].stream = -1;
     {
         int bytes = nodeInfo.vertexCount * total;
-        char *data = static_cast<char *>(::operator new((unsigned int)bytes));
+        void *data = ::operator new((unsigned int)bytes);
         if (data == 0)
         {
             list.DestroyAll(false);
