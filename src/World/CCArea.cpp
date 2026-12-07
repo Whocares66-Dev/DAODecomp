@@ -436,7 +436,7 @@ static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int
 {
     unsigned int out[2];
     // The result is the first two words (block, blockOffset) of the out buffer.
-    return *reinterpret_cast<Gff4::RefOut *>(b.GetGenericListElement(reinterpret_cast<Gff4::BlockRef *>(out), i));
+    return *reinterpret_cast<Gff4::RefOut *>(b.GetGenericListElement((Gff4::BlockRef *)out, i));
 }
 
 static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
