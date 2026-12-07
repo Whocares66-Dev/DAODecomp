@@ -1,5 +1,11 @@
 #pragma once
 
+#include "Multithreading/SynchSafePointer.h"
+
+namespace Graphics
+{
+class MaterialObject;
+}
 class SemanticTable;
 class MaterialObjectRef
 {
@@ -13,7 +19,6 @@ class MaterialObjectRef
     void *FindMaterialById(int id);
     bool IsValid() const;
     int unk0;
-    int unk4;
-    int unk8;
+    Multithreading::SynchSafePointer<Graphics::MaterialObject> object; // +4 target, +8 weak byte
     void *unkResult;
 };

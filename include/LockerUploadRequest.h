@@ -9,7 +9,7 @@ class LockerUploadRequest
     LockerUploadRequest(const LockerUploadRequest &other);
     LockerUploadRequest &operator=(const LockerUploadRequest &other);
     ~LockerUploadRequest();
-    int buffer;                   // +0x0: upload data in memory, freed by the destructor; StartUpload
+    void *buffer;                 // +0x0: upload data in memory, freed by the destructor; StartUpload
                                   // 0x004945C0 hands it to the locker when bufferSize > 0
     int bufferSize;               // +0x4: byte count of buffer
     ECBase::ECString fileName;    // +0x8: "<folder>.xml" (UploadCharacterInfo 0x007B2DF0)

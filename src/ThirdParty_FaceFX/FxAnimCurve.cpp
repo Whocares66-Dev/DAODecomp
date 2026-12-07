@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"

@@ -52,7 +52,7 @@ void *TestMessage::Create()
 }
 
 // FUNCTION: 0x0072A340
-void *TestMessage::GetType()
+void *TestMessage::GetType() const
 {
     if ((TestMessage::GetType::s_guard & 1) == 0)
     {
@@ -87,9 +87,9 @@ void *TestMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void TestMessage::Read(void *stream)
+void TestMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&value);
+    stream->ReadInt32(&value);
 }
 
 // FUNCTION: 0x0072A470

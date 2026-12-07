@@ -132,12 +132,12 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 // FUNCTION: 0x0063FE70
 bool GameModeController::HandleMessage(const RawInputMessage &msg)
 {
-    return Messages::Send(const_cast<RawInputMessage *>(&msg), Eclipse::GroupedInputMappings::Get());
+    return Messages::Send(&msg, Eclipse::GroupedInputMappings::Get());
 }
 
 // From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
 // FUNCTION: 0x0063FE90
-void *UserTogglePauseMessage::GetType()
+void *UserTogglePauseMessage::GetType() const
 {
     if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
     {
@@ -154,7 +154,7 @@ void *UserTogglePauseMessage::GetType()
 
 // From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x0063FED0
-void *ShutDownToStartMenuMessage::GetType()
+void *ShutDownToStartMenuMessage::GetType() const
 {
     if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
     {
@@ -232,7 +232,7 @@ bool GameModeController::IsLoading()
 // FUNCTION: 0x00640080
 bool GameModeController::HandleMessage(const ::Messages::GameMessage &messageRef)
 {
-    Messages::Message *msg = const_cast<Messages::Message *>(static_cast<const Messages::Message *>(&messageRef));
+    const Messages::Message *msg = &messageRef;
     IGUISystem *gui = g_clientExoApp->guiSystem;
     bool handled = Messages::Send(msg, gui);
     if (!handled)
@@ -271,7 +271,7 @@ bool GameModeCharGen::RunsWorld()
 bool GameModeController::HandleMessage(const ::GUI::GUIMessage &message)
 {
     IGUISystem *gui = g_clientExoApp->guiSystem;
-    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)gui);
+    return Messages::Send(&message, gui);
 }
 
 // From
@@ -298,14 +298,14 @@ bool GameModeController::HandleMessage(const ::UnpauseMessage &message)
 bool GameModeController::HandleMessage(const ::LoadGameMessage &message)
 {
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)proxy);
+    return Messages::Send(&message, proxy);
 }
 
 // identical body: folded with the handler above (0x00640140)
 bool GameModeController::HandleMessage(const ::SaveGameMessage &message)
 {
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)proxy);
+    return Messages::Send(&message, proxy);
 }
 
 // From
@@ -313,23 +313,23 @@ bool GameModeController::HandleMessage(const ::SaveGameMessage &message)
 // FUNCTION: 0x00640160
 bool GameModeController::HandleMessage(const ::SelectNextCharacterMessage &message)
 {
-    bool handled = Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)currentModeObject);
+    bool handled = Messages::Send(&message, currentModeObject);
     if (handled || currentModeObject == 0)
     {
         return handled;
     }
-    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+    return Messages::Send(&message, g_clientExoApp->GetGUISystem());
 }
 
 // identical body: folded with the handler above (0x00640160)
 bool GameModeController::HandleMessage(const ::SelectPreviousCharacterMessage &message)
 {
-    bool handled = Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)currentModeObject);
+    bool handled = Messages::Send(&message, currentModeObject);
     if (handled || currentModeObject == 0)
     {
         return handled;
     }
-    return Messages::Send((Messages::Message *)&message, (Messages::MessageReceiver *)g_clientExoApp->GetGUISystem());
+    return Messages::Send(&message, g_clientExoApp->GetGUISystem());
 }
 
 // From

@@ -6,14 +6,10 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // The VC8 SDK and compiler intrinsic headers disagree on these signatures.
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "GraphicsStructures/SelectionBox.h"
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "GraphicsStructures/VertexElemEntry.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 
 namespace Renderer
 {
@@ -136,7 +132,7 @@ bool SelectionBox::CreateGraphics()
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
         {
             LiteralWString name(L"ScreenSpace");
-            this->materialInstance = mgr->CreateInstance((ECBase::ECString *)name.storage);
+            this->materialInstance = mgr->CreateInstance(name.storage);
         }
         if (this->materialInstance != 0)
         {
@@ -203,7 +199,7 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
     {
         // constructed in place without a null test (the exe has none)
         ((Math::VectorUA4f *)(p - 0x10))
-            ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
+            ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 1.0f));
         p[0] = b;
         p[1] = g;
         p[2] = r;

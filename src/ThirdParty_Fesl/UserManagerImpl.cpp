@@ -23,7 +23,6 @@
 #include "Fesl/UserInfoListReader.h"
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/UserManagerListener.h"
-#include <intrin.h>
 #include <string.h>
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/AchievementManagerImpl.h"

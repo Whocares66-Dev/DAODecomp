@@ -7,10 +7,10 @@ class RetryDownloadOrInstallMessage : public Messages::Message
     {
     }
     static void *Create();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     static Messages::ClassInfo s_classInfo;
     struct GetType

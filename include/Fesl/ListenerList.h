@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_00442DD0.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <string.h>
 
 namespace Fesl

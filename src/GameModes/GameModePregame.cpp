@@ -138,7 +138,7 @@ bool GameModePregame::AcceptData(void *data)
 
 // From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp
 // FUNCTION: 0x0064CA70
-void *RefreshCreditEntriesMessage::GetType()
+void *RefreshCreditEntriesMessage::GetType() const
 {
     if ((RefreshCreditEntriesMessage::GetType::s_guard & 1) == 0)
     {
@@ -155,7 +155,7 @@ void *RefreshCreditEntriesMessage::GetType()
 
 // From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
 // FUNCTION: 0x0064CAB0
-void *ShowCreditsMessage::GetType()
+void *ShowCreditsMessage::GetType() const
 {
     if ((ShowCreditsMessage::GetType::s_guard & 1) == 0)
     {

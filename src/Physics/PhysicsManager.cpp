@@ -263,21 +263,21 @@ Physics::PhysicsWorld *Physics::PhysicsManager::CreateWorld()
 }
 
 // FUNCTION: 0x00818D60
-NxTriangleMesh *Physics::PhysicsManager::CreateTriangleMesh(void *stream)
+NxTriangleMesh *Physics::PhysicsManager::CreateTriangleMesh(MemoryStream *stream)
 {
-    return sdk->createTriangleMesh(static_cast<MemoryStream *>(stream)->MakeReadStream());
+    return sdk->createTriangleMesh(stream->MakeReadStream());
 }
 
 // FUNCTION: 0x00818DC0
-NxConvexMesh *Physics::PhysicsManager::CreateConvexMesh(void *stream)
+NxConvexMesh *Physics::PhysicsManager::CreateConvexMesh(MemoryStream *stream)
 {
-    return sdk->createConvexMesh(static_cast<MemoryStream *>(stream)->MakeReadStream());
+    return sdk->createConvexMesh(stream->MakeReadStream());
 }
 
 // FUNCTION: 0x00818E20
-NxClothMesh *Physics::PhysicsManager::CreateClothMesh(void *streamHolder)
+NxClothMesh *Physics::PhysicsManager::CreateClothMesh(MemoryStream *streamHolder)
 {
-    NxStream *s = static_cast<MemoryStream *>(streamHolder)->buffer.p;
+    NxStream *s = streamHolder->buffer.p;
     return sdk->createClothMesh(*s);
 }
 

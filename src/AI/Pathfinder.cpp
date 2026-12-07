@@ -168,7 +168,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     {
         return false;
     }
-    Grid *g = GridFor(static_cast<AreaGridEntry *>(areaGrid));
+    Grid *g = GridFor(areaGrid);
     bool smallEnough = true;
     if (!(moverSize > g->cellSize))
         smallEnough = false;
@@ -511,7 +511,7 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, std::vecto
     {
         return;
     }
-    Grid *grid = GridFor(static_cast<AreaGridEntry *>(areaGrid));
+    Grid *grid = GridFor(areaGrid);
     int count = cells.size();
     unsigned int start = 0;
     if (firstLeg)
@@ -852,7 +852,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     }
     if (!areaGrid)
         return 5;
-    Grid *grid = static_cast<AreaGridEntry *>(areaGrid)->grid;
+    Grid *grid = areaGrid->grid;
     if (!grid)
         return 5;
     MapSearchEnvironment env(grid, this);
@@ -1003,7 +1003,7 @@ int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
     float *goalPoint = static_cast<float *>(goal);
     if (!areaGrid)
         return 5;
-    Grid *grid = static_cast<AreaGridEntry *>(areaGrid)->grid;
+    Grid *grid = areaGrid->grid;
     if (!grid)
         return 5;
     MapAbstraction *map = grid->abstraction;
@@ -1086,7 +1086,7 @@ int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, Path *pathSearch)
 {
     Grid *grid;
     MapAbstraction *abstraction;
-    if (areaGrid && (grid = static_cast<AreaGridEntry *>(areaGrid)->grid) && (abstraction = grid->abstraction))
+    if (areaGrid && (grid = areaGrid->grid) && (abstraction = grid->abstraction))
     {
         MapAbstractionSearchEnvironment env(abstraction, grid);
         int col = grid->ColumnOfPoint(goalPoint);

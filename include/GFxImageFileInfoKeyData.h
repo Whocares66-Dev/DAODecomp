@@ -1,7 +1,6 @@
 #pragma once
 #include "GRefCountBase.h"
 
-#include "dao_vc8_intrin.h"
 
 struct RefOps
 {

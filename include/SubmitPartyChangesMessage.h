@@ -7,10 +7,10 @@ class SubmitPartyChangesMessage : public Messages::GameMessage
     SubmitPartyChangesMessage()
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();

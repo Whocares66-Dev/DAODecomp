@@ -161,7 +161,7 @@ void CameraControllerExplore::SetPitchLockForView()
 float CameraControllerExplore::GetViewBlend(int towardTactical)
 {
     float result = 0.0f;
-    float zoom = ((CameraControllerBase *)this)->Zoom();
+    float zoom = Zoom();
     if (towardTactical == 0)
     {
         if (zoom >= s_closeViewZoom)
@@ -265,25 +265,22 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
 
 // From src/Core/0x0076EE60_Math_SineEaseVector.cpp
 // FUNCTION: 0x0076EE60
-void *Math::SineEase::EaseVector(void *out, void *from, void *to, float t)
+Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *from, const Math::Vector4f *to, float t)
 {
-    __declspec(align(16)) struct Vec4
-    {
-        float x, y, z, w;
-    };
+    typedef Math::Vector4f Vec4;
     float arg = t * 3.1415927410125732 - 1.5707963705062866;
     float s = static_cast<float>(sin(static_cast<double>(arg)));
     float f = (float)((s + 1.0) * 0.5);
-    __m128 fr = _mm_load_ps((float *)from);
-    __m128 d = _mm_sub_ps(_mm_load_ps((float *)to), fr);
+    __m128 fr = *from;
+    __m128 d = _mm_sub_ps(to->v, fr);
     Vec4 dv;
     _mm_store_ps(&dv.x, d);
     Vec4 v;
     v.x = dv.x * f;
     v.y = dv.y * f;
     v.z = dv.z * f;
-    __m128 r = _mm_add_ps(_mm_load_ps((float *)from), *(__m128 *)&v.x);
-    _mm_store_ps((float *)out, r);
+    __m128 r = _mm_add_ps(*from, v.v);
+    _mm_store_ps(&out->x, r);
     return out;
 }
 
@@ -339,7 +336,7 @@ bool CameraControllerExplore::IsPanDragging()
 // FUNCTION: 0x0076EFA0
 void CameraControllerExplore::ApplyOrbit()
 {
-    __declspec(align(16)) float pivot[4];
+    Math::Vector4f pivot;
     if (!rig->HasOrbit() || !rig->HasLookAt())
     {
         float orbitPitch = closePitch;
@@ -347,20 +344,20 @@ void CameraControllerExplore::ApplyOrbit()
         CameraRig *sceneRig = rig;
         float closeOrbitRadius = closeRadius;
         Math::Vector4f *focusPosition = &focus;
-        sceneRig->StartOrbit(0xffffffff, reinterpret_cast<Math::Vector4f *>(GetPivotOffset(pivot)), closeOrbitRadius,
+        sceneRig->StartOrbit(0xffffffff, GetPivotOffset(&pivot), closeOrbitRadius,
                              farOrbitRadius, orbitPitch, focusPosition);
         sceneRig = rig;
-        sceneRig->StartLookAt(0xffffffff, reinterpret_cast<__m128 *>(GetPivotOffset(pivot)), &focusPosition->v);
+        sceneRig->StartLookAt(0xffffffff, &GetPivotOffset(&pivot)->v, &focusPosition->v);
     }
     float orbitPitch = closePitch;
     float farOrbitRadius = farRadius;
     CameraRig *sceneRig = rig;
     float closeOrbitRadius = closeRadius;
     Math::Vector4f *focusPosition = &focus;
-    sceneRig->SetOrbit(reinterpret_cast<Math::Vector4f *>(GetPivotOffset(pivot)), closeOrbitRadius, farOrbitRadius,
+    sceneRig->SetOrbit(GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius,
                        orbitPitch, focusPosition);
     sceneRig = rig;
-    sceneRig->SetLookAt(reinterpret_cast<const __m128 *>(GetPivotOffset(pivot)), &focusPosition->v);
+    sceneRig->SetLookAt(&GetPivotOffset(&pivot)->v, &focusPosition->v);
     rig->pullInReleaseAllowed = focusEase.active == 0;
 }
 
@@ -456,10 +453,10 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
         World *w = g_clientExoApp->world;
         if (!wide)
             return true;
-        float tmp[4];
-        float *pivot = GetPivotOffset(tmp);
+        Math::Vector4f tmp;
+        Math::Vector4f *pivot = GetPivotOffset(&tmp);
         float to[4];
-        _mm_store_ps(to, _mm_add_ps(focus.v, *(__m128 *)pivot));
+        _mm_store_ps(to, _mm_add_ps(focus.v, pivot->v));
         if (w->IsRayClear(pos, to, 0x20, 0.0f))
             return true;
     }
@@ -546,24 +543,24 @@ void CameraControllerExplore::UpdateRoofFade(bool immediate)
 }
 
 // FUNCTION: 0x0076F640
-float *CameraControllerExplore::GetPivotOffset(float *out)
+Math::Vector4f *CameraControllerExplore::GetPivotOffset(Math::Vector4f *out)
 {
-    float *__restrict position = out;
+    float *__restrict position = &out->x;
     position[0] = 0.0f;
     position[1] = 0.0f;
     position[2] = 0.0f;
-    __declspec(align(16)) float value[4];
+    Math::Vector4f value;
     if (heightRamp.active)
     {
-        value[0] = 0.0f;
-        value[1] = 0.0f;
-        value[2] = heightRamp.current;
-        _mm_store_ps(position, _mm_load_ps(value));
+        value.x = 0.0f;
+        value.y = 0.0f;
+        value.z = heightRamp.current;
+        _mm_store_ps(position, value.v);
     }
     else
     {
-        float *baseOffset = CameraControllerBase::GetPivotOffset(value);
-        _mm_store_ps(position, _mm_load_ps(baseOffset));
+        Math::Vector4f *baseOffset = CameraControllerBase::GetPivotOffset(&value);
+        _mm_store_ps(position, baseOffset->v);
     }
     float zoom = Zoom();
     if (zoom < s_closeViewZoom)
@@ -650,9 +647,9 @@ void Camera::VectorEase::Update(float dt)
             this->fraction = 1.0f;
             this->active = 0;
         }
-        AlignedBuf buf;
-        void *r = this->curve.EaseVector(&buf, this, &this->to, this->fraction);
-        *(__m128 *)&this->current = *(__m128 *)r;
+        Math::Vector4f buf;
+        Math::Vector4f *r = this->curve.EaseVector(&buf, &this->from, &this->to, this->fraction);
+        this->current = r->v;
     }
 }
 
@@ -978,7 +975,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
 
     if (offset != 0)
     {
-        __m128 s = _mm_add_ps(*(__m128 *)&obj->position, *(__m128 *)offset);
+        __m128 s = _mm_add_ps(obj->position.v, offset->v);
         _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&self->focus.x), s));
         diff.z = 0.0f;
     }
@@ -990,15 +987,15 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     float len = sqrtf(lengthSquared);
     if (len > Math::EPSILON)
     {
-        *(__m128 *)&dir = *(__m128 *)Vector3::Normalized((Vector3 *)&p, (Vector3 *)&diff);
+        dir.v = ((Math::Vector4f *)Vector3::Normalized((Vector3 *)&p, (Vector3 *)&diff))->v;
     }
     float m = obj->PersonalSpace() + s_inViewMargin;
     t.x = dir.x * m;
     const double scale = m;
     t.y = dir.y * scale;
     t.z = dir.z * scale;
-    *(__m128 *)&p = _mm_add_ps(*(__m128 *)&t, *(__m128 *)&diff);
-    if (self->ObjectScreenPosition(obj, (const Math::Vector4f *)&p))
+    p.v = _mm_add_ps(t.v, diff.v);
+    if (self->ObjectScreenPosition(obj, &p))
     {
         return true;
     }
@@ -1013,8 +1010,8 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
             const double scale = m2;
             t.y = dir.y * scale;
             t.z = dir.z * scale;
-            *(__m128 *)&p = _mm_add_ps(*(__m128 *)&t, *(__m128 *)&diff);
-            if (self->ObjectScreenPosition(o, (const Math::Vector4f *)&p))
+            p.v = _mm_add_ps(t.v, diff.v);
+            if (self->ObjectScreenPosition(o, &p))
             {
                 return true;
             }

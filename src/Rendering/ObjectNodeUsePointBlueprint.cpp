@@ -137,14 +137,16 @@ namespace GraphicsStructures
 using namespace Graphics;
 void GraphicsStructures::ObjectNodeSnaptoPoint::GetMemoryFootprint(int *size, int *shared)
 {
+    int baseFirst;
+    int baseSecond;
     int *puVar1 = size;
     int *puVar2 = shared;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 += 0x180;
-    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
-    *puVar1 += *(int *)&size;
-    *puVar2 += *(int *)&shared;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *puVar1 += baseFirst;
+    *puVar2 += baseSecond;
 }
 
 } // namespace GraphicsStructures

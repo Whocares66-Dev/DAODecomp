@@ -2,7 +2,6 @@
 #include "ItemRepository.h"
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
-#include "dao_vc8_intrin.h"
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
 #include "ItemIteratorHandle.h"
