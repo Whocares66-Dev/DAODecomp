@@ -29,11 +29,28 @@ from coff import Coff  # noqa: E402
 
 
 def rsp_objects(rsp):
+    """Our units in link order: plain .obj lines, plus the units the audit stages as one-member libraries
+    (stage_ulibs/<hash>_<File>.lib, pulled on demand): each resolves to its object in build/link/plain/objs, so
+    their .CRT$XCU slots are counted for the unit instead of reading as 0."""
     out = []
+    plain = None
     for line in Path(rsp).read_text(encoding="utf-8", errors="replace").splitlines():
         s = line.strip().strip('"')
-        if s and not s.startswith("/") and s.lower().endswith(".obj"):
+        if not s or s.startswith("/"):
+            continue
+        if s.lower().endswith(".obj"):
             out.append(s)
+        elif s.lower().endswith(".lib") and "stage_ulibs" in s.replace("\\", "/"):
+            if plain is None:
+                plain = defaultdict(list)
+                objroot = Path(rsp).resolve().parents[2] / "link" / "plain" / "objs"
+                for o in objroot.rglob("*.obj"):
+                    plain[o.name.lower()].append(str(o))
+            name = Path(s).name[:-4]  # <hash>_<File>.cpp
+            base = name.split("_", 1)[1] if "_" in name else name
+            cands = plain.get((base + ".obj").lower(), [])
+            if len(cands) == 1:
+                out.append(cands[0])
     return out
 
 

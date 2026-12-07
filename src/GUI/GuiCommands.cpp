@@ -56,7 +56,6 @@
 
 extern CRules *g_rules;
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count);
 
 namespace Messages
 {
@@ -70,13 +69,13 @@ PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
 
 // Inline Crc32Wide over s's characters as-is (does not lowercase; identical to HashLower below).
-__forceinline unsigned int Hash(const ECBase::ECString &s)
+inline unsigned int Hash(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
 
 // Identical to Hash above: computes Crc32Wide over s's characters as-is without lowercasing.
-__forceinline unsigned int HashLower(const ECBase::ECString &s)
+inline unsigned int HashLower(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
@@ -96,34 +95,28 @@ class GuiCursorHost
     ECBase::ECString cursor;
 };
 
-template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
+template void std::basic_string<wchar_t, std::char_traits<wchar_t>,
                                                      ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
-template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
+template bool std::vector<ECBase::ECString>::empty() const;
 
 void ReplaceDesignerTags(ECBase::ECString *text);
 
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
 // GUIManager::PlaySound (declared void*) takes the event name by reference
-__forceinline void PlayEvent(const ECBase::ECString &eventName)
+inline void PlayEvent(const ECBase::ECString &eventName)
 {
     GUI::GUIManager::Get()->PlaySound((void *)&eventName);
 }
 
 typedef std::vector<ECBase::ECString> GuiStringVector;
 
-static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
+static void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
                                           GuiStringVector::iterator last)
 {
     strings.erase(first, last);
-}
-
-// out of line in the exe (0x0053CC40), its body visible in this unit
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
 }
 
 static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
@@ -594,7 +587,7 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
 
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
 // made before the length is read
-static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
+static unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
 {
     unsigned int length = name.length();
     return Crc32((const unsigned char *)narrow.c_str(), length);
