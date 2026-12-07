@@ -146,26 +146,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     ECBase::ECString *GetLastNameString();       // 0x0062ECB0
     int GetPartyPoolCount();                     // 0x0062F9B0
     void GetSelectionFiltered(unsigned int flags,
-                              std::vector<CCCreature *> *out); // 0x006360C0
-    int IndexOfActiveMember(unsigned int value);               // 0x00631850
-    bool IsInCamp();                                           // 0x0062F250
-    int IsInParty(unsigned int id);                            // 0x00631830
-    int IsInPartyPool(unsigned int value);                     // 0x006316F0
-    int IsNonPartyFollower(unsigned int id);                   // 0x00631870
-    bool IsObjectInMemberRoom(void *obj);                      // 0x00637460
-    bool IsPerceivingHostiles();                               // 0x0062F9F0
-    bool IsSelected(unsigned int id);                          // 0x006316D0
-    void Load();                                               // 0x00637D50
-    void LoadFromSave(void *savedParty);                       // 0x0062F320
-    void ModifyFollowerApproval(int param_1, int param_2);     // 0x006311A0
-    void OnSelectionChanged();                                 // 0x00637220
-    static void __stdcall RebuildSelectionIds(
-        ECBase::ECDynArray<unsigned int> &ids,
-        SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                             SmartData::IndexedPointerMemberLookup> &objects); // 0x00634260
-    void RebuildBar();                                                         // 0x00635B60
-    void RebuildSelectedCreatures();                                           // 0x00635B40
-    void RefreshMembers();                                                     // 0x00630040
+                              std::vector<CCCreature *> *out);                            // 0x006360C0
     bool HandleMessage_ApplyPartyPickerChangesMessage(void *message);                     // 0x00636F50
     bool HandleMessage_HideAlertMessage(HideAlertMessage *message);                       // 0x0062F220
     bool HandleMessage_HideUberAlertMessage(void *msg);                                   // 0x0062F240
@@ -176,6 +157,35 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     bool HandleMessage_ToggleFullPartySelectMessage(void *message);                       // 0x00636E40
     bool HandleMessage_ToggleHoldPartyMessage(void *message);                             // 0x0062F1F0
     bool HandleMessage_ToggleRunWalkMessage(void *message);                               // 0x0062EC60
+    int IndexOfActiveMember(unsigned int value);                                          // 0x00631850
+    bool IsInCamp();                                                                      // 0x0062F250
+    int IsInParty(unsigned int id);                                                       // 0x00631830
+    int IsInPartyPool(unsigned int value);                                                // 0x006316F0
+    int IsNonPartyFollower(unsigned int id);                                              // 0x00631870
+    bool IsObjectInMemberRoom(void *obj);                                                 // 0x00637460
+    bool IsPerceivingHostiles();                                                          // 0x0062F9F0
+    bool IsSelected(unsigned int id);                                                     // 0x006316D0
+    void Load();                                                                          // 0x00637D50
+    void LoadFromSave(void *savedParty);                                                  // 0x0062F320
+    void ModifyFollowerApproval(int param_1, int param_2);                                // 0x006311A0
+    void OnSelectionChanged();                                                            // 0x00637220
+    static void __stdcall RebuildSelectionIds(
+        ECBase::ECDynArray<unsigned int> &ids,
+        SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                             SmartData::IndexedPointerMemberLookup> &objects); // 0x00634260
+    void RebuildBar();                                                         // 0x00635B60
+    void RebuildSelectedCreatures();                                           // 0x00635B40
+    void RefreshMembers();                                                     // 0x00630040
+    void RegisterHandler_ApplyPartyPickerChangesMessage();                     // 0x00639830
+    void RegisterHandler_HideAlertMessage();                                   // 0x006309A0
+    void RegisterHandler_HideUberAlertMessage();                               // 0x00630A00
+    void RegisterHandler_SelectCharacterMessage();                             // 0x0063A2B0
+    void RegisterHandler_SelectNextCharacterMessage();                         // 0x006396B0
+    void RegisterHandler_SelectPartyMemberIndexMessage();                      // 0x0063A330
+    void RegisterHandler_SelectPreviousCharacterMessage();                     // 0x00639730
+    void RegisterHandler_ToggleFullPartySelectMessage();                       // 0x006397B0
+    void RegisterHandler_ToggleHoldPartyMessage();                             // 0x00630920
+    void RegisterHandler_ToggleRunWalkMessage();                               // 0x00630A60
     void RegisterWithTokenManager();                                           // 0x006310C0
     void ReleaseInactivePortraits();                                           // 0x006317A0
     int Remove(unsigned int id, int force);                                    // 0x006377E0
