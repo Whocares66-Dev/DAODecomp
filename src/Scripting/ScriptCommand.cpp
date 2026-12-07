@@ -12083,7 +12083,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
         {
             PopupData popup;
             popup.first.SetStringId(args[4]);
-            *(bool *)&popup.showInputBox = args[2] != 0;
+            popup.showInputBox = args[2] != 0;
             popup.tail13c.SetStringId(args[1]);
             int out = 0;
             bool ok = table->GetIntByRowId(args[0], 0x335f4422, &out);

@@ -169,7 +169,7 @@ static __forceinline void ShowUploadPopup(unsigned int id)
 {
     PopupData popup;
     popup.first.SetStringId(id);
-    *(unsigned char *)&popup.showInputBox = 0;
+    popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     GUI::DragonAgeGUISystem *sys = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -956,14 +956,14 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
     if (selectedScreenshotCount == 0)
     {
         popup.first.SetStringId(0x5cf9e);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     }
     else
     {
         popup.first.SetStringId(0x5cf9f);
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f770);
         popup.slots[0].Assign(L"GUICommunityFeatures.GUICanDeleteSS 1");
         popup.locs28[1].SetStringId(0x4f771);

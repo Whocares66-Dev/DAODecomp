@@ -749,7 +749,7 @@ bool LockerManager::StartUpload()
                 ECBase::ECString msg(*LocString(0x5fe91).GetText());
                 PopupData popup;
                 popup.first.AssignText(msg);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -888,7 +888,7 @@ bool LockerManager::StartUpload()
                         ECBase::ECString msg(*LocString(0x5fe92).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);
@@ -927,7 +927,7 @@ bool LockerManager::StartUpload()
                     ECBase::ECString msg(*LocString(0x5fe93).GetText());
                     PopupData popup;
                     popup.first.AssignText(msg);
-                    *(unsigned char *)&popup.showInputBox = 0;
+                    popup.showInputBox = 0;
                     popup.locs28[0].SetStringId(0x4f76b);
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                     gui->ShowPopup(&popup);
@@ -1272,7 +1272,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
             {
                 PopupData popup;
                 popup.first.AssignText(text);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -1362,7 +1362,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                         ECBase::ECString msg(*LocString(0x5fe94).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);
@@ -1529,7 +1529,7 @@ bool LockerManager::Connect()
             PopupStorage popupStorage;
             PopupData &pd = *(PopupData *)popupStorage.storage;
             pd.first.AssignText(msg);
-            *(unsigned char *)&pd.showInputBox = false;
+            pd.showInputBox = false;
             pd.locs28[0].SetStringId(0x4f76b);
             ((ECBase::ECString &)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");
             gs->ShowPopup(&pd);

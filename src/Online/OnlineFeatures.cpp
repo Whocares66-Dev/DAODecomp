@@ -5569,7 +5569,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
                 ECBase::ECString text(*LocString(0x6071d).GetText());
                 PopupData pop;
                 pop.first.AssignText(text);
-                *(unsigned char *)&pop.showInputBox = false;
+                pop.showInputBox = false;
                 pop.locs28[0].SetStringId(0x4f76b);
                 pop.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&pop);
@@ -5584,7 +5584,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
                 ECBase::ECString text(*LocString(0x6071c).GetText());
                 PopupData pop;
                 pop.first.AssignText(text);
-                *(unsigned char *)&pop.showInputBox = false;
+                pop.showInputBox = false;
                 pop.locs28[0].SetStringId(0x4f76b);
                 pop.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&pop);
@@ -5987,7 +5987,7 @@ void OnlineFeatures::ProcessHttpResponses()
                                 {
                                     PopupData pop;
                                     pop.first.SetStringId(0x71df0);
-                                    *(unsigned char *)&pop.showInputBox = false;
+                                    pop.showInputBox = false;
                                     pop.locs28[0].SetStringId(0x4f76b);
                                     ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
                                     gui->ShowPopup(&pop);

@@ -1129,7 +1129,7 @@ bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
     {
         PopupData popup;
         popup.first.AssignText(*LocString(0x5b68a).GetText());
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUILogin.ErrorResult");
         gui->ShowPopup(&popup);
@@ -1380,7 +1380,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
                 {
                     PopupData popup;
                     popup.first.AssignText(*LocString(0x5b68e).GetText());
-                    *(bool *)&popup.showInputBox = false;
+                    popup.showInputBox = false;
                     popup.locs28[0].SetStringId(0x4f76b);
                     popup.slots[0].Assign(L"GUILogin.ErrorResult");
                     gui->ShowPopup(&popup);
@@ -1418,7 +1418,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         ECBase::ECString text(*LocString(0x5b68e).GetText());
         PopupData popup;
         popup.first.AssignText(text);
-        *(bool *)&popup.showInputBox = false;
+        popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
         gui->ShowPopup(&popup);
@@ -1578,7 +1578,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
         popup.first.AssignText(errorText);
         show = true;
     display:
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUILogin.ErrorResult");
         if (show)

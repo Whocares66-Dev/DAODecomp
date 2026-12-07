@@ -487,7 +487,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
                         command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590bc);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
@@ -533,7 +533,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
                         command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590be);
-                        *(unsigned char *)&popup.showInputBox = 0;
+                        popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);

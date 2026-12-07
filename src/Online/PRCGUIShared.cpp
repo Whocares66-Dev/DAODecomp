@@ -473,7 +473,7 @@ bool PRCGUIShared::ShowInstallContentPopup()
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
-        *(char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x61511);
         popup.slots[0].Assign(L"PRCGUIShared.InstallContent 1");
         popup.locs28[1].SetStringId(0x61554);
