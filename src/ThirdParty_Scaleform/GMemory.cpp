@@ -6,12 +6,15 @@
 // defaults used when none is installed.
 // FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
 // FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
+// FUNCTION: 0x00ACE3A0 `dynamic initializer for 'GDefaultAllocatorInstance''
+// FUNCTION: 0x00ACE3C0 `dynamic initializer for 'GDefaultBlockAllocatorInstance''
 // FUNCTION: 0x00ACE3E0 `dynamic initializer for 'GDefaultDebugAllocatorInstance''
 // FUNCTION: 0x00AD52D0 `dynamic atexit destructor for 'GDefaultDebugAllocatorInstance''
 // FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
-GDebugAllocator GDefaultDebugAllocatorInstance;
+// FUNCTION: 0x00AD5300 `dynamic atexit destructor for 'GDefaultBlockAllocatorInstance''
 GStandardAllocator GDefaultAllocatorInstance;
 GStandardBlockAllocator GDefaultBlockAllocatorInstance;
+GDebugAllocator GDefaultDebugAllocatorInstance;
 GAllocator *g_pGMemoryAllocator = &GDefaultAllocatorInstance;
 GDebugAllocator *g_pGMemoryDebugAllocator = &GDefaultDebugAllocatorInstance;
 GAllocator *g_pGMemoryBlockAllocator = &GDefaultBlockAllocatorInstance;

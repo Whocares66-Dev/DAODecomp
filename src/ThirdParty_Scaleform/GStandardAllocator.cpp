@@ -613,6 +613,8 @@ GAllocList *GFC_pAllocList = 0;
 
 GAllocator *g_pGDebugSysAlloc = 0;
 
+// FUNCTION: 0x00ACE3F0 `dynamic initializer for 'AllocListLock''
+// FUNCTION: 0x00AD5310 `dynamic atexit destructor for 'AllocListLock''
 CheckedStaticLock AllocListLock;
 
 // From src/ThirdParty_Scaleform/0x0041B1A0_FUN_0041B1A0.cpp
