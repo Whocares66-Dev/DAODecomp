@@ -429,12 +429,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroySwapChain(Graphics::SwapChain *s
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x19;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x19);
     ring = commandRing;
-    *(void **)ring->writeCursor = swapChain;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(swapChain);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -455,12 +453,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(Graphics::IViewport *vi
         r->freeBytes = r->freeBytes - 8;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 0x1a;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(0x1a);
     r = commandRing;
-    *(void **)r->writeCursor = viewport;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((long volatile *)&commandRing->pendingCommands);
+    r->PushPtr(viewport);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -481,12 +477,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream *s
         r->freeBytes = r->freeBytes - 8;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 0x1b;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(0x1b);
     r = commandRing;
-    *(void **)r->writeCursor = stream;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    r->PushPtr(stream);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -508,12 +502,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x1c;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x1c);
     ring = commandRing;
-    *(void **)ring->writeCursor = batch;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(batch);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -535,12 +527,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyShader(void *shader)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x1d;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x1d);
     ring = commandRing;
-    *(void **)ring->writeCursor = shader;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(shader);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -561,12 +551,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(void *texture)
         ring->freeBytes = ring->freeBytes + -8;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x1e;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x1e);
     ring = commandRing;
-    *(void **)ring->writeCursor = texture;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(texture);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -588,12 +576,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTar
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x1f;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x1f);
     ring = commandRing;
-    *(void **)ring->writeCursor = renderTarget;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(renderTarget);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -615,12 +601,10 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(void *batch)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x20;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x20);
     ring = commandRing;
-    *(void **)ring->writeCursor = batch;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(batch);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A22790_Renderer_ThreadedGraphicsDriver_Clear.cpp
@@ -635,12 +619,10 @@ void ::Renderer::ThreadedGraphicsDriver::Clear(unsigned int flags)
         r->freeBytes = r->freeBytes - 8;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 3;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(3);
     r = commandRing;
-    *(unsigned int *)r->writeCursor = flags;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+    r->PushInt(flags);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A22800_Renderer_ThreadedGraphicsDriver_BeginScene.cpp
@@ -655,9 +637,8 @@ void ::Renderer::ThreadedGraphicsDriver::BeginScene()
         ring->freeBytes = ring->freeBytes - 4;
     }
     ring = commandRing;
-    *static_cast<int *>(ring->writeCursor) = 0;
-    ring->writeCursor = static_cast<int *>(ring->writeCursor) + 1;
-    InterlockedIncrement(reinterpret_cast<volatile LONG *>(&commandRing->pendingCommands));
+    ring->PushInt(0);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A22860_Renderer_ThreadedGraphicsDriver_EndScene.cpp
@@ -672,9 +653,8 @@ void ::Renderer::ThreadedGraphicsDriver::EndScene()
         r->freeBytes = r->freeBytes - 4;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 1;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    r->PushInt(1);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A228C0_Renderer_ThreadedGraphicsDriver_Present.cpp
@@ -689,9 +669,8 @@ bool ::Renderer::ThreadedGraphicsDriver::Present()
         ring->freeBytes = ring->freeBytes + -4;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 2;
-    ring->writeCursor = (int *)ring->writeCursor + 1;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(2);
+    InterlockedIncrement(&commandRing->pendingCommands);
     return true;
 }
 
@@ -713,21 +692,16 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b
         ring->freeBytes += -0x14;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x13;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x13);
     ring = commandRing;
-    *(float *)ring->writeCursor = r;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(r);
     ring = commandRing;
-    *(float *)ring->writeCursor = g;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(g);
     ring = commandRing;
-    *(float *)ring->writeCursor = b;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(b);
     ring = commandRing;
-    *(float *)ring->writeCursor = a;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushFloat(a);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -749,12 +723,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearDepth(float z)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x14;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x14);
     ring = commandRing;
-    *(float *)ring->writeCursor = z;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushFloat(z);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -776,12 +748,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x15;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x15);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = stencil;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(stencil);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -797,21 +767,16 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
         ring->freeBytes -= 0x14;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 4;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(4);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect->left;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect->left);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect->top;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect->top);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect->right;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect->right);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect->bottom;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(rect->bottom);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A22BF0_Renderer_ThreadedGraphicsDriver_DrawBatch.cpp
@@ -832,44 +797,33 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
                 r->freeBytes = r->freeBytes + -0x2c;
             }
             r = commandRing;
-            *(int *)r->writeCursor = 0x23;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(0x23);
             r = commandRing;
-            *(void **)r->writeCursor = batch;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushPtr(batch);
             r = commandRing;
-            *(int *)r->writeCursor = p4;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(p4);
             r = commandRing;
-            *(int *)r->writeCursor = p5;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(p5);
             int uVar4 = batch->GetParam();
             r = commandRing;
-            *(int *)r->writeCursor = uVar4;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(uVar4);
             uVar4 = batch->GetResourceContext();
             r = commandRing;
-            *(int *)r->writeCursor = uVar4;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(uVar4);
             uVar4 = batch->GetVertexCount();
             r = commandRing;
-            *(int *)r->writeCursor = uVar4;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(uVar4);
             int v = batch->GetStartIndex();
             r = commandRing;
-            *(int *)r->writeCursor = v;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(v);
             uVar4 = batch->GetPrimitiveCount();
             r = commandRing;
-            *(int *)r->writeCursor = uVar4;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(uVar4);
             r = commandRing;
-            *(int *)r->writeCursor = p2;
-            r->writeCursor = (char *)r->writeCursor + 4;
+            r->PushInt(p2);
             r = commandRing;
-            *(int *)r->writeCursor = p3;
-            r->writeCursor = (char *)r->writeCursor + 4;
-            InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+            r->PushInt(p3);
+            InterlockedIncrement(&commandRing->pendingCommands);
             return;
         }
         r->freeBytes = r->freeBytes + -0x20;
@@ -879,32 +833,24 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
             r->freeBytes = r->freeBytes + -0x20;
         }
         r = commandRing;
-        *(int *)r->writeCursor = 0x12;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(0x12);
         r = commandRing;
-        *(void **)r->writeCursor = batch;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushPtr(batch);
         r = commandRing;
-        *(int *)r->writeCursor = p4;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(p4);
         r = commandRing;
-        *(int *)r->writeCursor = p5;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(p5);
         int v = batch->GetParam();
         r = commandRing;
-        *(int *)r->writeCursor = v;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(v);
         int uVar4 = batch->GetPrimitiveCount();
         r = commandRing;
-        *(int *)r->writeCursor = uVar4;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(uVar4);
         r = commandRing;
-        *(int *)r->writeCursor = p2;
-        r->writeCursor = (char *)r->writeCursor + 4;
+        r->PushInt(p2);
         r = commandRing;
-        *(int *)r->writeCursor = p3;
-        r->writeCursor = (char *)r->writeCursor + 4;
-        InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+        r->PushInt(p3);
+        InterlockedIncrement(&commandRing->pendingCommands);
         return;
     }
     r->freeBytes = r->freeBytes + -0x18;
@@ -914,24 +860,18 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
         r->freeBytes = r->freeBytes + -0x18;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 0x11;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(0x11);
     r = commandRing;
-    *(void **)r->writeCursor = batch;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushPtr(batch);
     r = commandRing;
-    *(int *)r->writeCursor = p4;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(p4);
     r = commandRing;
-    *(int *)r->writeCursor = p5;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(p5);
     r = commandRing;
-    *(int *)r->writeCursor = p2;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(p2);
     r = commandRing;
-    *(int *)r->writeCursor = p3;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+    r->PushInt(p3);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // FUNCTION: 0x00A22E60
@@ -982,21 +922,16 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void *buffer)
         r->freeBytes = r->freeBytes - 0x14;
     }
     r = commandRing;
-    *static_cast<unsigned int *>(r->writeCursor) = 0x26;
-    r->writeCursor = static_cast<unsigned int *>(r->writeCursor) + 1;
+    r->PushInt(0x26);
     r = commandRing;
-    *(void **)r->writeCursor = buffer;
-    r->writeCursor = static_cast<unsigned int *>(r->writeCursor) + 1;
+    r->PushPtr(buffer);
     r = commandRing;
-    *(int *)r->writeCursor = stream->t.b;
-    r->writeCursor = static_cast<unsigned int *>(r->writeCursor) + 1;
+    r->PushInt(stream->t.b);
     r = commandRing;
-    *(int *)r->writeCursor = v;
-    r->writeCursor = static_cast<unsigned int *>(r->writeCursor) + 1;
+    r->PushInt(v);
     r = commandRing;
-    *(int *)r->writeCursor = stream->t.c;
-    r->writeCursor = static_cast<unsigned int *>(r->writeCursor) + 1;
-    InterlockedIncrement(reinterpret_cast<volatile LONG *>(&commandRing->pendingCommands));
+    r->PushInt(stream->t.c);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // FUNCTION: 0x00A22F80
@@ -1010,12 +945,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(void *shader)
         ring->freeBytes = ring->freeBytes - 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0xc;
-    ring->writeCursor = (unsigned int *)ring->writeCursor + 1;
+    ring->PushInt(0xc);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = (unsigned int)shader;
-    ring->writeCursor = (unsigned int *)ring->writeCursor + 1;
-    InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(shader);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1031,12 +964,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(void *shader)
         ring->freeBytes = ring->freeBytes + -8;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0xb;
-    ring->writeCursor = (void **)((int)ring->writeCursor + 4);
+    ring->PushInt(0xb);
     ring = commandRing;
-    *(void **)ring->writeCursor = shader;
-    ring->writeCursor = (void **)((int)ring->writeCursor + 4);
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(shader);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1052,13 +983,11 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderState(int state, unsigned int 
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0xd;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0xd);
     unsigned int packed = (unsigned int)(unsigned char)state | ((unsigned int)(unsigned char)value << 8);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = packed;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(packed);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1074,15 +1003,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(int sampler, int state,
         r->freeBytes = r->freeBytes - 12;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 14;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(14);
     r = commandRing;
-    *(unsigned int *)r->writeCursor = (unsigned char)sampler | ((unsigned int)(unsigned char)state << 8);
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt((unsigned char)sampler | ((unsigned int)(unsigned char)state << 8));
     r = commandRing;
-    *(unsigned int *)r->writeCursor = value;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement(reinterpret_cast<volatile LONG *>(&commandRing->pendingCommands));
+    r->PushInt(value);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1098,15 +1024,12 @@ void ::Renderer::ThreadedGraphicsDriver::CopyBackBufferToSurface(void *target, i
         ring->freeBytes = ring->freeBytes - 12;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x10;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x10);
     ring = commandRing;
-    *(void **)ring->writeCursor = target;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(target);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = backBufferIndex;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((volatile LONG *)&commandRing->pendingCommands);
+    ring->PushInt(backBufferIndex);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1122,12 +1045,10 @@ void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(unsigned int index)
         r->freeBytes += -8;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 5;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(5);
     r = commandRing;
-    *(int *)r->writeCursor = index;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement(reinterpret_cast<volatile LONG *>(&commandRing->pendingCommands));
+    r->PushInt(index);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A23270_Renderer_ThreadedGraphicsDriver_StretchRect.cpp
@@ -1143,24 +1064,18 @@ void ::Renderer::ThreadedGraphicsDriver::StretchRect(void *src, void *dst, const
         ring->freeBytes -= 0x18;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x21;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x21);
     ring = commandRing;
-    *(void **)ring->writeCursor = src;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(src);
     ring = commandRing;
-    *(void **)ring->writeCursor = dst;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(dst);
     ring = commandRing;
-    *(void **)ring->writeCursor = (void *)srcRect;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(srcRect);
     ring = commandRing;
-    *(void **)ring->writeCursor = (void *)dstRect;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(dstRect);
     ring = commandRing;
-    *(int *)ring->writeCursor = filter;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(filter);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1168,21 +1083,19 @@ void ::Renderer::ThreadedGraphicsDriver::StretchRect(void *src, void *dst, const
 // FUNCTION: 0x00A23330
 void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(void *surface)
 {
-    char *ring = (char *)commandRing;
-    *(int *)(ring + 0x60000c) -= 8;
-    if (*(int *)(ring + 0x60000c) <= 0)
+    GraphicsCommandRing *ring = commandRing;
+    ring->freeBytes -= 8;
+    if (ring->freeBytes <= 0)
     {
         g_graphics->WaitForRenderThread();
-        *(int *)(ring + 0x60000c) -= 8;
+        ring->freeBytes -= 8;
     }
-    ring = (char *)commandRing;
-    **(int **)(ring + 0x600000) = 6;
-    *(char **)(ring + 0x600000) += 4;
-    ring = (char *)commandRing;
-    *(void **)*(char **)(ring + 0x600000) = surface;
-    *(char **)(ring + 0x600000) += 4;
-    ring = (char *)commandRing;
-    InterlockedIncrement((long *)(ring + 0x600010));
+    ring = commandRing;
+    ring->PushInt(6);
+    ring = commandRing;
+    ring->PushPtr(surface);
+    ring = commandRing;
+    InterlockedIncrement(&ring->pendingCommands);
 }
 
 // From
@@ -1198,12 +1111,10 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurface(void *surface)
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 7;
-    ring->writeCursor = (char *)ring->writeCursor + sizeof(void *);
+    ring->PushInt(7);
     ring = commandRing;
-    *(void **)ring->writeCursor = surface;
-    ring->writeCursor = (char *)ring->writeCursor + sizeof(void *);
-    InterlockedIncrement((long volatile *)&commandRing->pendingCommands);
+    ring->PushPtr(surface);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1219,34 +1130,27 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(void *surface, int a
         ring->freeBytes = ring->freeBytes - 0x1c;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 8;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(8);
 
     ring = commandRing;
-    *(void **)ring->writeCursor = surface;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(surface);
 
     ring = commandRing;
-    *(int *)ring->writeCursor = a;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(a);
 
     ring = commandRing;
-    *(int *)ring->writeCursor = b;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(b);
 
     ring = commandRing;
-    *(int *)ring->writeCursor = c;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(c);
 
     ring = commandRing;
-    *(int *)ring->writeCursor = d;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(d);
 
     ring = commandRing;
-    *(int *)ring->writeCursor = e;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(e);
 
-    InterlockedIncrement((long *)&commandRing->pendingCommands);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1263,21 +1167,16 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
         ring->freeBytes -= 20;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 9;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(9);
     ring = commandRing;
-    *(void **)ring->writeCursor = texture;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(texture);
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(index);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = a ? 1 : 0;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(a ? 1 : 0);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = b ? 1 : 0;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(b ? 1 : 0);
+    InterlockedIncrement(&commandRing->pendingCommands);
     *((unsigned int *)texture + 5) |= 0x100;
 }
 
@@ -1293,12 +1192,10 @@ void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(void *object)
         r->freeBytes += -8;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 10;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(10);
     r = commandRing;
-    *(void **)r->writeCursor = object;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((long *)&commandRing->pendingCommands);
+    r->PushPtr(object);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A23630_Renderer_ThreadedGraphicsDriver_SetTexture.cpp
@@ -1313,15 +1210,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetTexture(void *texture, int stage)
         ring->freeBytes -= 12;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0xf;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0xf);
     ring = commandRing;
-    *(void **)ring->writeCursor = texture;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(texture);
     ring = commandRing;
-    *(int *)ring->writeCursor = stage;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt(stage);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1338,21 +1232,16 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void *param, int
         ring->freeBytes -= total;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x16;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x16);
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(param);
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(index);
     ring = commandRing;
-    *(int *)ring->writeCursor = size;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(size);
     ring = commandRing;
-    memcpy(ring->writeCursor, data, size);
-    ring->writeCursor = (char *)ring->writeCursor + size;
-    InterlockedIncrement(reinterpret_cast<volatile LONG *>(&commandRing->pendingCommands));
+    ring->PushBytes(data, size);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1370,24 +1259,18 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, c
     ring->freeBytes -= 0x18;
 skip:;
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x17;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x17);
     ring = commandRing;
-    *(int *)ring->writeCursor = startRegister;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(startRegister);
     ring = commandRing;
-    *(const void **)ring->writeCursor = data;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(data);
     ring = commandRing;
-    *(int *)ring->writeCursor = count;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(count);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = (unsigned int)(vertex != false);
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt((unsigned int)(vertex != false));
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = (unsigned int)(isFloat != false);
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt((unsigned int)(isFloat != false));
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1411,27 +1294,20 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(void *param, i
         ring->freeBytes += -0x1c;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x18;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x18);
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(param);
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(index);
     ring = commandRing;
-    *(float *)ring->writeCursor = data[0];
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(data[0]);
     ring = commandRing;
-    *(float *)ring->writeCursor = data[1];
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(data[1]);
     ring = commandRing;
-    *(float *)ring->writeCursor = data[2];
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushFloat(data[2]);
     ring = commandRing;
-    *(float *)ring->writeCursor = data[3];
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushFloat(data[3]);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1464,18 +1340,14 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(void *param, int
         ring->freeBytes -= 16;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x22;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x22);
     ring = commandRing;
-    *(void **)ring->writeCursor = param;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(param);
     ring = commandRing;
-    *(int *)ring->writeCursor = index;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(index);
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = (unsigned int)(value != false);
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushInt((unsigned int)(value != false));
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1543,42 +1415,24 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void *texture, int l
         ring->freeBytes -= 0x24;
     }
     GraphicsCommandRing *r = commandRing;
-    *(int *)r->writeCursor = 0x25;
-    void **ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(0x25);
     r = commandRing;
-    *(void **)r->writeCursor = texture;
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushPtr(texture);
     r = commandRing;
-    *(int *)r->writeCursor = level;
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(level);
     r = commandRing;
-    *(int *)r->writeCursor = rect[0];
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(rect[0]);
     r = commandRing;
-    *(int *)r->writeCursor = rect[2];
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(rect[2]);
     r = commandRing;
-    *(int *)r->writeCursor = rect[3];
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(rect[3]);
     r = commandRing;
-    *(int *)r->writeCursor = rect[1];
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushInt(rect[1]);
     r = commandRing;
-    *(void **)r->writeCursor = data;
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
+    r->PushPtr(data);
     r = commandRing;
-    *(int *)r->writeCursor = extra;
-    ppvVar1 = &r->writeCursor;
-    *ppvVar1 = (char *)*ppvVar1 + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    r->PushInt(extra);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 #pragma intrinsic(memcpy)
@@ -1594,16 +1448,14 @@ void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const int *red, const int 
         ring->freeBytes -= 8;
     }
     ring = commandRing;
-    *(unsigned int *)ring->writeCursor = 0x24;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x24);
     char *buf = (char *)::operator new(0x600);
     memcpy(buf, red, 512);
     memcpy(buf + 0x200, red, 512);
     memcpy(buf + 0x400, red, 512);
     ring = commandRing;
-    *(char **)ring->writeCursor = buf;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(buf);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 #pragma function(memcpy)
@@ -1623,42 +1475,31 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFile(Graphics::SwapChain *swapCha
         r->freeBytes += delta;
     }
     r = commandRing;
-    *(int *)r->writeCursor = 0x27;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(0x27);
     r = commandRing;
-    *static_cast<Graphics::SwapChain **>(r->writeCursor) = swapChain;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushPtr(swapChain);
 
     const void *src = path.c_str();
     r = commandRing;
-    memcpy(r->writeCursor, src, 0x400);
-    r->writeCursor = (char *)r->writeCursor + 0x400;
+    r->PushBytes(src, 0x400);
 
     r = commandRing;
-    *(int *)r->writeCursor = format;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(format);
     r = commandRing;
-    *(int *)r->writeCursor = mode;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(mode);
     r = commandRing;
-    *(int *)r->writeCursor = rect.x;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(rect.x);
     r = commandRing;
-    *(int *)r->writeCursor = rect.y;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(rect.y);
     r = commandRing;
-    *(int *)r->writeCursor = rect.width;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(rect.width);
     r = commandRing;
-    *(int *)r->writeCursor = rect.height;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushInt(rect.height);
     r = commandRing;
-    *static_cast<ECFileAccess::ImageTextInfo **>(r->writeCursor) = info;
-    r->writeCursor = (char *)r->writeCursor + 4;
+    r->PushPtr(info);
     r = commandRing;
-    *(unsigned *)r->writeCursor = (asynchronous != false) ? 1u : 0u;
-    r->writeCursor = (char *)r->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    r->PushInt((asynchronous != false) ? 1u : 0u);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1676,32 +1517,23 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(Graphics::RenderTarget 
         ring->freeBytes -= 0x420;
     }
     ring = commandRing;
-    *(int *)ring->writeCursor = 0x28;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(0x28);
     ring = commandRing;
-    *static_cast<Graphics::RenderTarget **>(ring->writeCursor) = target;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushPtr(target);
     const void *src = path.c_str();
     ring = commandRing;
-    memcpy(ring->writeCursor, src, 0x400);
-    ring->writeCursor = (char *)ring->writeCursor + 0x400;
+    ring->PushBytes(src, 0x400);
     ring = commandRing;
-    *(int *)ring->writeCursor = format;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(format);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect.x;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect.x);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect.y;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect.y);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect.width;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect.width);
     ring = commandRing;
-    *(int *)ring->writeCursor = rect.height;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
+    ring->PushInt(rect.height);
     ring = commandRing;
-    *static_cast<ECFileAccess::ImageTextInfo **>(ring->writeCursor) = info;
-    ring->writeCursor = (char *)ring->writeCursor + 4;
-    InterlockedIncrement((LONG *)&commandRing->pendingCommands);
+    ring->PushPtr(info);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
