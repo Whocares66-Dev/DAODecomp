@@ -227,9 +227,9 @@ extern unsigned int g_randomState;
 // The script variable name entry registered under key in a name table (the global table when table is null),
 // or the default entry.
 // FUNCTION: 0x004C08D0
-void *FUN_004C08D0(void *table, int key)
+ScriptVariableNames::Entry *FUN_004C08D0(ScriptVariableNames *table, int key)
 {
     if (table)
-        return *static_cast<ScriptVariableNames *>(table)->entries.GetOrDefault(key);
+        return *table->entries.GetOrDefault(key);
     return *ScriptVariableNames::s_instance.entries.GetOrDefault(key);
 }

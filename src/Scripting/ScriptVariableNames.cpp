@@ -17,7 +17,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-void *FUN_004C08D0(void *table, int key);
 
 typedef ScriptVariableNames NameTable;
 typedef NameTable::Entry NameEntry;
@@ -55,9 +54,9 @@ bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
 }
 
 // FUNCTION: 0x004E7750
-bool ScriptVariableNames::Entry::NameEquals_wstring(void *other)
+bool ScriptVariableNames::Entry::NameEquals_wstring(const ECBase::ECString *other)
 {
-    return name == *(ECBase::ECString *)other;
+    return name == *other;
 }
 
 // Folded at 0x00403C70 in the executable.
@@ -165,7 +164,7 @@ unsigned char NameEntryPool::Grow(unsigned int n)
 }
 
 // FUNCTION: 0x004E8110
-void *NameEntryPool::Allocate()
+ScriptVariableNames::Entry *NameEntryPool::Allocate()
 {
     ScriptVariableNames::Entry *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
@@ -206,7 +205,7 @@ NameEntryPool::NameEntryPool(unsigned int count) : blocks(0), slots(0), inUse(0)
 // FUNCTION: 0x004E83E0
 ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
 {
-    ScriptVariableNames::Entry *entry = (ScriptVariableNames::Entry *)Allocate();
+    ScriptVariableNames::Entry *entry = Allocate();
     if (entry)
     {
         new (entry) ScriptVariableNames::Entry;
@@ -224,7 +223,7 @@ ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames
     ECBase::ECString *text = &entry->name;
     text->Assign(name);
     entry->nameCRC = Crc32Wide(const_cast<wchar_t *>(text->c_str()), text->size());
-    entry->ownerTable = (int)table;
+    entry->ownerTable = table;
     return entry;
 }
 
@@ -253,7 +252,7 @@ void ScriptVariableNames::RegisterWellKnown()
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-__declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name, int modeArg)
+__declspec(noinline) void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int modeArg)
 {
     ScriptVariableKey *key = this;
     int length = wcslen(name);
@@ -267,7 +266,7 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
         return;
     }
 
-    key->table = (ScriptVariableNames *)tableArg;
+    key->table = tableArg;
     unsigned bucket = Crc32Wide(name, length);
     NameTable *inst = key->table;
     if (!inst)
@@ -297,8 +296,7 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
         return;
     }
 
-    modeArg = 0;
-    inst->entries.push_back(*(NameEntry **)&modeArg);
+    inst->entries.push_back(0);
     key->mode = inst->entries.size() - 1;
     e = ScriptVariableNames::CreateEntry(key->table, name, key->mode, inst->buckets[bucket]);
     inst->buckets[bucket] = e;
@@ -306,7 +304,7 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
 }
 
 // FUNCTION: 0x004E8960
-void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString *name_wstring, int mode)
+void *ScriptVariableKey::ScriptVariableKey_wstring(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode)
 {
     wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
     Init(table, name, mode);

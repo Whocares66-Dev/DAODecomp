@@ -4129,14 +4129,14 @@ void CVirtualMachineCommands::ReportError(void *scriptName, int error)
 // From
 // src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
 // FUNCTION: 0x00652940
-int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct)
+int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct)
 {
     int kind = type;
     int buf[3];
-    ((CResGFF *)gff)->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
+    gff->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int)&type);
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int *)&type);
     }
     if (kind == 1)
     {
@@ -4147,7 +4147,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf[0] = 0;
         buf[1] = 0;
         buf[2] = 0;
-        return ((Command *)structure)->Write((CResGFF *)gff, &type, *(Gff4::BlockRef *)buf);
+        return ((Command *)structure)->Write(gff, &type, *(Gff4::BlockRef *)buf);
     }
     if (kind == 3)
     {
@@ -4167,7 +4167,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 5)
     {
-        ((CResGFF *)gff)->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
+        gff->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
         return kind - 4;
     }
     return 0;
@@ -4184,13 +4184,13 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     {
         CScriptEvent *p = new CScriptEvent();
         *out = p;
-        return p->ReadFromResGFF(gff, (unsigned int)&fieldId);
+        return p->ReadFromResGFF(gff, (unsigned int *)&fieldId);
     }
     if (type == 1)
     {
         CScriptLocation *p = new CScriptLocation();
         *out = p;
-        return p->ReadFromGff(gff, (unsigned int)&fieldId);
+        return p->ReadFromGff(gff, (unsigned int *)&fieldId);
     }
     if (type == 2)
     {
@@ -4245,7 +4245,7 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void
     {
         if (type == 0)
         {
-            return ((CScriptEvent *)a)->Equals(b);
+            return ((CScriptEvent *)a)->Equals((const CScriptEvent *)b);
         }
         if (type == 1)
         {

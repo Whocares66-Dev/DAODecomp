@@ -20,7 +20,7 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     virtual void DestroyGameDefinedStructure(int type, void *obj);
     virtual int CompareGameDefinedStructure(int type, void *a, void *b);
     virtual void *CopyGameDefinedStructure(int type, void *source);
-    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct);
+    virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct);
     virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId);
     virtual ECBase::ECString GetGameDefinedStructureName(int type);
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type);
