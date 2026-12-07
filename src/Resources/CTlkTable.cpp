@@ -1,6 +1,6 @@
 #include "PCH/ResourcesPCH.h"
 #include "CTlkTable.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"

@@ -419,9 +419,9 @@ GUI::GUISystem::GUISystem()
 
 // From src/GUI/0x00524650_GUI_GUISystem_GetSelectionBox.cpp
 // FUNCTION: 0x00524650
-inline int GUI::GUISystem::GetSelectionBox()
+inline GraphicsStructures::SelectionBox *GUI::GUISystem::GetSelectionBox()
 {
-    return (int)selectionBox;
+    return selectionBox;
 }
 
 // From src/GUI/0x00524690_GUI_GUISystem_GetClassInfo.cpp

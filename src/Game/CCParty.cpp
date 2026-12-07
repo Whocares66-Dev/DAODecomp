@@ -1264,7 +1264,7 @@ bool CCParty::FindMemberWithinRange2D(float *pos, float rangeSquared, unsigned i
         if (c != 0)
         {
             WouldBeVec4 d;
-            *(__m128 *)&d = _mm_sub_ps(*(__m128 *)pos, *(__m128 *)&c->position);
+            *(__m128 *)&d = _mm_sub_ps(*(__m128 *)pos, c->position.v);
             float zero = 0.0f;
             float sum = d.f[0] * d.f[0] + d.f[1] * d.f[1] + zero * zero;
             if (sum < rangeSquared)

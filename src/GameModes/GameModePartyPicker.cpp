@@ -68,7 +68,7 @@ template <> void std::vector<unsigned int>::resize(size_type);
 #include "GUI/GUIPaperdoll.h"
 #include <stdlib.h>
 #include <emmintrin.h>
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <algorithm>
 #include "CResRef.h"

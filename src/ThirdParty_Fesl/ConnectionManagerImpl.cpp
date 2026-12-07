@@ -159,7 +159,6 @@ void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/ListenerList.h"
-#include <intrin.h>
 #include "ErrorQueue.h"
 #include "Fesl/MemberCallback.h"
 
@@ -2111,13 +2110,11 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
         SystemService *system = DAT_00C1D9E4->GetService6();
         if (system)
         {
-            int bufferStorage[64];
-            char *buffer = (char *)bufferStorage;
+            char buffer[256];
             buffer[0] = 0;
             memset(buffer + 1, 0, 255);
             TxnPacket request(buffer, 256);
-            int textStorage[32];
-            char *text = (char *)textStorage;
+            char text[128];
             if (!*message)
             {
                 text[0] = 0;
@@ -2307,11 +2304,8 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     ErrorContainerReader fields(input);
     count = 0;
     value = 0;
-    struct Buffer
-    {
-        int data[32];
-    } buffer;
-    char *name = (char *)&buffer;
+    char buffer[128];
+    char *name = buffer;
     char *names[32];
     AccountErrorField pairs[32];
     while (fields.ReadNext(name, &value, 128))
@@ -3807,8 +3801,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
     else
     {
         int count = 0;
-        int bufferWords[64];
-        char *buffer = (char *)bufferWords;
+        char buffer[256];
         while (tags.ReadNext(buffer, 256))
             ++count;
         list->Reserve(count);
@@ -3844,8 +3837,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
                 new (p) TextStore::Strings();
         }
         owner->strings->reserve(4);
-        int bufferStorage[64];
-        char *buffer = (char *)bufferStorage;
+        char buffer[256];
         while (context.ReadNext(buffer, 256))
         {
             eastl::string value(buffer);

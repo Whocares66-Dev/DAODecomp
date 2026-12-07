@@ -5,6 +5,7 @@
 #include "CDataArrays.h"
 
 class CGameEffect;
+class CResGFF;
 
 // A script event: the typed values a script reads with GETEVENT* (0x50 bytes;
 // ScriptCommand::EVENT allocates it, the constructor 0x0069BAC0). vftable
@@ -20,9 +21,9 @@ class CScriptEvent : public CDataArrays
     virtual ~CScriptEvent();                                 // 0x0069C720
     CScriptEvent &operator=(const CScriptEvent &source);     // 0x00702650
     static void InitStaticOnce();                            // 0x0069BAA0
-    int Equals(const void *other);                           // 0x0069BBA0
-    int WriteToResGFF(void *resGff, unsigned int structId);  // 0x0069BC60
-    int ReadFromResGFF(void *resGff, unsigned int structId); // 0x0069BCD0
+    int Equals(const CScriptEvent *other);                           // 0x0069BBA0
+    int WriteToResGFF(CResGFF *resGff, unsigned int *structId);  // 0x0069BC60
+    int ReadFromResGFF(CResGFF *resGff, unsigned int *structId); // 0x0069BCD0
     // Returns attachedPointers->At(index) (an attached CGameEffect *, not an
     // integer); named GetIntegerAt to match DAOAddressLibrary (0x0069bdb0)
     // until renamed to GetAttachedEffect there.

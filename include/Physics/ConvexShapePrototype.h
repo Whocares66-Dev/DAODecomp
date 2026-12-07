@@ -4,25 +4,11 @@
 
 namespace Physics
 {
-
-class ShapeSubobject
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void *Slot8();
-};
+class MemoryStream;
 class ConvexShapePrototype : public ShapePrototype
 {
   public:
     ConvexShapePrototype();
-    void SetMesh(void *mesh);
     virtual ~ConvexShapePrototype();
     virtual void GetMemoryFootprint(int *sizeOut, int *extraOut);
     virtual ConvexShapePrototype *Clone();
@@ -34,7 +20,7 @@ class ConvexShapePrototype : public ShapePrototype
     int field_0xF0;
     void *field_0xF4;
     void *field_0xF8;
-    ShapeSubobject *field_0xFC;
+    MemoryStream *cookedMesh;
     int field_0x100;
     char pad1[0x110 - 0x104];
 };

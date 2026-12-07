@@ -29,31 +29,28 @@ CScriptLocation::CScriptLocation()
 }
 
 // FUNCTION: 0x007ABD20
-unsigned int CScriptLocation::ReadFromGff(void *gff, unsigned int structId)
+unsigned int CScriptLocation::ReadFromGff(CResGFF *res, unsigned int *structId)
 {
     unsigned int success;
-    CResGFF *res = (CResGFF *)gff;
-    unsigned int handle = structId;
-    this->area = res->ReadFieldDWORD((void *)handle, "Area", (int *)&success, 0);
+    this->area = res->ReadFieldDWORD(structId, "Area", (int *)&success, 0);
     unsigned int ok = success & 1;
-    this->orientation.x = res->ReadFieldFLOAT((unsigned int *)handle, "OrientationX", (int *)&success, 0.0f);
+    this->orientation.x = res->ReadFieldFLOAT(structId, "OrientationX", (int *)&success, 0.0f);
     ok &= success;
-    this->orientation.y = res->ReadFieldFLOAT((unsigned int *)handle, "OrientationY", (int *)&success, 0.0f);
+    this->orientation.y = res->ReadFieldFLOAT(structId, "OrientationY", (int *)&success, 0.0f);
     ok &= success;
-    this->orientation.z = res->ReadFieldFLOAT((unsigned int *)handle, "OrientationZ", (int *)&success, 0.0f);
+    this->orientation.z = res->ReadFieldFLOAT(structId, "OrientationZ", (int *)&success, 0.0f);
     ok &= success;
-    this->position.x = res->ReadFieldFLOAT((unsigned int *)handle, "PositionX", (int *)&success, 0.0f);
+    this->position.x = res->ReadFieldFLOAT(structId, "PositionX", (int *)&success, 0.0f);
     ok &= success;
-    this->position.y = res->ReadFieldFLOAT((unsigned int *)handle, "PositionY", (int *)&success, 0.0f);
+    this->position.y = res->ReadFieldFLOAT(structId, "PositionY", (int *)&success, 0.0f);
     ok &= success;
-    this->position.z = res->ReadFieldFLOAT((unsigned int *)handle, "PositionZ", (int *)&success, 0.0f);
+    this->position.z = res->ReadFieldFLOAT(structId, "PositionZ", (int *)&success, 0.0f);
     return (volatile unsigned int &)success & ok;
 }
 
 // FUNCTION: 0x007ABE10
-unsigned int CScriptLocation::WriteToGff(void *gff, void *gffStruct)
+unsigned int CScriptLocation::WriteToGff(CResGFF *g, void *gffStruct)
 {
-    CResGFF *g = (CResGFF *)gff;
     int s = g->WriteFieldDWORD(gffStruct, area, "Area") & 1;
     s &= g->WriteFieldFLOAT(gffStruct, orientation.x, "OrientationX");
     s &= g->WriteFieldFLOAT(gffStruct, orientation.y, "OrientationY");

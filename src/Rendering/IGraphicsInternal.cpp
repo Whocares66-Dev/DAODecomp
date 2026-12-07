@@ -44,7 +44,7 @@ bool IsLogSuppressed();
 #include "GFxMovieView.h"
 #include "GuiMovieRef.h"
 #include "Graphics/TextureInternal.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
@@ -190,7 +190,6 @@ void __cdecl Sleep(unsigned int ms);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-#include "dao_vc8_intrin.h"
 #include "Graphics/MaterialStateEntry.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
@@ -1334,7 +1333,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
                 gs->Update(0.06599999964237213f, 0.06599999964237213f, 1);
         }
         Eclipse::IGraphicsInternal *gfx = g_graphics;
-        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         Graphics::GraphicsDriver *s = drv->GetWrappedDriver();
         s->Clear(1);
         s->BeginScene();

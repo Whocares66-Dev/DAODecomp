@@ -282,7 +282,7 @@ template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 // From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 #include "GameModeExplore.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
@@ -1213,7 +1213,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideCharGenGUIMessage &
 // FUNCTION: 0x006067C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideContainerGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     GUI::HideInventoryGUIMessage msg;
     return HandleMessage(msg);
 }
@@ -2931,7 +2930,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ShowCraftingGUIMessage &mess
 // FUNCTION: 0x0060B3C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideCraftingGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     HideFullScreenGUIMessage local;
     HandleMessage(local);
     return true;
@@ -3270,7 +3268,7 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
     unsigned int id = Get();
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
-        return static_cast<IAttribute *>(object)->HasMember(key);
+        return object->HasMember(key);
     return false;
 }
 
@@ -3280,7 +3278,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMe
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        static_cast<SmartObject *>(object)->AddMember(id, static_cast<void *const volatile &>(member));
+        object->AddMember(id, static_cast<void *const volatile &>(member));
     }
     NotifyObservers();
 }

@@ -27,6 +27,12 @@ class PooledList
     void PushBack(void *value);
     void *InsertAfter(void *value, void *afterNode);
     void *InsertBefore(void *value, void *beforeNode);
+    PooledList()
+    {
+        tail = 0;
+        head = 0;
+        count = 0;
+    }
     union {
         void *head;
         void *unk0;

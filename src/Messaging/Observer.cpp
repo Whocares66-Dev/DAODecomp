@@ -4,14 +4,9 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/FlatFile.h"
 #include "Multithreading/ScopedLock.h"
-// VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.
-#define _interlockedbittestandset _dao_intrin_bittestandset
-#define _interlockedbittestandreset _dao_intrin_bittestandreset
 #include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECDynArrayOps.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 
 // FUNCTION: 0x00ACEE10 `dynamic initializer for 'g_observerMutex''
 // FUNCTION: 0x00AD58C0 `dynamic atexit destructor for 'g_observerMutex''

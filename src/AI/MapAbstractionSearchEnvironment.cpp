@@ -24,18 +24,6 @@ template <class T> struct AllocationGuard
     }
 };
 
-namespace Pathfinding
-{
-struct AreaGrid
-{
-    char pad0[0x20];
-    int width, height;
-    char pad1[8];
-    float cellSize, clearance;
-};
-
-} // namespace Pathfinding
-
 double __cdecl ceil(double x);
 
 extern "C" int _ftol2_sse();
@@ -107,7 +95,7 @@ Pathfinding::World::~World()
 bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, int flagB)
 {
     bool result = false;
-    void *grid = (void *)areaGrids->Find(((::Location *)location)->areaId);
+    AreaGridEntry *grid = areaGrids->Find(((::Location *)location)->areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
@@ -123,7 +111,7 @@ bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, 
 // FUNCTION: 0x00A46760
 bool Pathfinding::World::CanWalkStraightInArea(int areaId, void *from, void *to, int flagA, int flagB)
 {
-    void *grid = (void *)areaGrids->Find(areaId);
+    AreaGridEntry *grid = areaGrids->Find(areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
@@ -142,7 +130,7 @@ int Pathfinding::World::StepPath(void *start, void *goal, unsigned int params, P
     Pathfinder *pf = &pathfinder;
     pathfinder.BeginStep(timer, timeLimit);
     pathfinder.moverSize = (*pp)->waypointExtra->moverRadius;
-    AreaGridEntry *e = (AreaGridEntry *)areaGrids->Find(*(int *)((int)start + 0x20));
+    AreaGridEntry *e = areaGrids->Find(*(int *)((int)start + 0x20));
     if (e != 0)
     {
         pathfinder.areaGrid = e;
@@ -163,11 +151,11 @@ float World::GetClearance(int *areaId)
     float result = 1.0f;
     if (areaGrids != 0)
     {
-        int grid = areaGrids->Find(*areaId);
+        AreaGridEntry *grid = areaGrids->Find(*areaId);
         if (grid != 0)
         {
-            AreaGrid *g = *(AreaGrid **)grid;
-            if (g != 0 && g->width > 0 && g->height > 0)
+            Grid *g = grid->grid;
+            if (g != 0 && g->columns > 0 && g->rows > 0)
             {
                 result = g->clearance;
             }
@@ -182,10 +170,10 @@ float World::GetClearance(int *areaId)
 // FUNCTION: 0x00A46870
 bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *lightSubsetOut)
 {
-    int *entry = (int *)areaGrids->Find(((::Location *)location)->areaId);
+    AreaGridEntry *entry = areaGrids->Find(((::Location *)location)->areaId);
     if (entry != 0)
     {
-        Grid *grid = (Grid *)*entry;
+        Grid *grid = entry->grid;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
             int row = grid->RowOfPoint((float *)location);
@@ -207,10 +195,10 @@ bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *light
 // Typed noalias overload used by CCCreature::OnPositionChanged (folded in the exe with 0x00A46870).
 bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut)
 {
-    int *entry = (int *)areaGrids->Find(location->areaId);
+    AreaGridEntry *entry = areaGrids->Find(location->areaId);
     if (entry != 0)
     {
-        Grid *grid = (Grid *)*entry;
+        Grid *grid = entry->grid;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
             int row = grid->RowOfPoint((float *)location);
@@ -233,13 +221,13 @@ bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundO
 // FUNCTION: 0x00A468F0
 int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
 {
-    int *grid = (int *)areaGrids->Find(areaId);
+    AreaGridEntry *grid = areaGrids->Find(areaId);
     if (grid != 0)
     {
-        int g = *grid;
-        if (g != 0 && *(int *)(g + 0x20) > 0 && *(int *)(g + 0x24) > 0)
+        Grid *g = grid->grid;
+        if (g != 0 && g->columns > 0 && g->rows > 0)
         {
-            volatile float d = *(float *)(g + 0x30);
+            volatile float d = g->cellSize;
             float q = (radius + radius) / d;
             float a = (float)ceil((double)q);
             int n = (int)a;
@@ -255,11 +243,11 @@ int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
 // FUNCTION: 0x00A46980
 float Pathfinding::World::GetCellSize(int areaId)
 {
-    int *found = (int *)areaGrids->Find(areaId);
+    AreaGridEntry *found = areaGrids->Find(areaId);
     if (found != 0)
     {
-        Pathfinding::AreaGrid *grid = (Pathfinding::AreaGrid *)*found;
-        if (grid != 0 && grid->width > 0 && grid->height > 0)
+        Pathfinding::Grid *grid = found->grid;
+        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
             return grid->cellSize;
         }
@@ -275,12 +263,12 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
     float radiusPadding = soft ? 0.5f : 1.0f;
     float *pos = (float *)position;
     unsigned char *bits = (unsigned char *)record;
-    int *slot = (int *)areaGrids->Find(((::Location *)pos)->areaId);
+    AreaGridEntry *slot = areaGrids->Find(((::Location *)pos)->areaId);
     if (slot == 0)
     {
         return;
     }
-    Pathfinding::Grid *grid = (Pathfinding::Grid *)*slot;
+    Pathfinding::Grid *grid = slot->grid;
     if (grid == 0 || grid->columns <= 0 || grid->rows <= 0)
     {
         return;
@@ -385,12 +373,12 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position,
                                     int mode)
 {
     float *pv = (float *)position;
-    int *slot = (int *)areaGrids->Find((int)areaId);
+    AreaGridEntry *slot = areaGrids->Find((int)areaId);
     if (slot == 0)
     {
         return;
     }
-    Pathfinding::Grid *g = (Pathfinding::Grid *)*slot;
+    Pathfinding::Grid *g = slot->grid;
     if (g == 0 || g->columns <= 0 || g->rows <= 0)
     {
         return;
@@ -450,10 +438,10 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void *position,
                                              int mode)
 {
     float *pv = (float *)position;
-    int found = areaGrids->Find(areaId);
+    AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
         return;
-    Grid *grid = *(Grid **)found;
+    Grid *grid = found->grid;
     if (grid == 0)
         return;
     if (grid->columns <= 0)
@@ -510,12 +498,12 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
 {
     void *volatile spill = position;
     float *pos = (float *)position;
-    int found = areaGrids->Find(areaId);
+    AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
     {
         return false;
     }
-    Pathfinding::Grid *grid = *(Pathfinding::Grid **)found;
+    Pathfinding::Grid *grid = found->grid;
     if (grid == 0 || grid->columns <= 0 || grid->rows <= 0)
     {
         return false;
@@ -590,12 +578,12 @@ bool Pathfinding::World::CircleClear(int areaId, void *position, float radius, u
 // FUNCTION: 0x00A471E0
 bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2)
 {
-    int *slot = (int *)areaGrids->Find(areaId);
+    AreaGridEntry *slot = areaGrids->Find(areaId);
     if (slot == 0)
     {
         return false;
     }
-    Pathfinding::Grid *grid = (Pathfinding::Grid *)*slot;
+    Pathfinding::Grid *grid = slot->grid;
     if (grid == 0)
     {
         return false;
@@ -650,10 +638,10 @@ namespace Pathfinding
 // FUNCTION: 0x00A473A0
 float World::GetCellHeight(int areaId, void *position)
 {
-    int *entry = (int *)areaGrids->Find(areaId);
+    AreaGridEntry *entry = areaGrids->Find(areaId);
     if (entry != 0)
     {
-        Grid *grid = (Grid *)*entry;
+        Grid *grid = entry->grid;
         if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
             int row = grid->RowOfPoint((float *)position);

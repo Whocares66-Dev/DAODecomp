@@ -91,7 +91,7 @@ class ItemLocation
                                const ItemLocationKey *requestedKey); // 0x00762990
     static ItemMove __cdecl AddItemTo(CCItem *item,
                                       ItemLocation *dest); // 0x00762B90
-    static ItemMove MoveItemFindingPlace(void *item,
+    static ItemMove MoveItemFindingPlace(CCItem *item,
                                          ItemLocation *dest); // 0x00762C40
     static ItemMove MoveItemList(ECBase::ECDynArray<CCItem *> &items,
                                  ItemLocation *loc); // 0x00762D60

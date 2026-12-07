@@ -737,7 +737,7 @@ bool Store::HandleMessage(const ::SellItemMessage &message)
     int group = item->stackingGroupId.Get();
     int count = 0;
     location = item->location;
-    ItemIteratorHandle it((ItemLocation *)location);
+    ItemIteratorHandle it(location);
     for (;; IteratorNext(it))
     {
         if (!IteratorValid(it))
@@ -760,7 +760,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
 {
     ECBase::ECDynArray<CCItem *> bought(0), sold(0);
     int total;
-    for (ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory.Get())); IteratorValid(it); IteratorNext(it))
+    for (ItemIteratorHandle it(inventory.Get()); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 2)
         {
@@ -769,7 +769,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
-    ItemLocation *container = reinterpret_cast<ItemLocation *>(g_clientExoApp->GetParty()->inventory);
+    ItemLocation *container = g_clientExoApp->GetParty()->inventory;
     for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 1)
@@ -897,7 +897,7 @@ bool Store::HandleMessage(const ::BuyItemMessage &message)
     {
         int group = item->stackingGroupId.Get();
         int count = 0;
-        ItemIteratorHandle it((ItemLocation *)inventory.Get());
+        ItemIteratorHandle it(inventory.Get());
         for (;; IteratorNext(it))
         {
             if (!IteratorValid(it))

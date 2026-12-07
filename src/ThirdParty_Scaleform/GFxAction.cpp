@@ -3250,9 +3250,7 @@ GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) con
 // FUNCTION: 0x00939010
 GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
 {
-    GASStringHash<GASLazyClassFactory> *table =
-        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
-    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
+    GASLazyClassFactory *entry = LazyClasses.get_CaseCheck(name, true);
     if (entry)
         return entry;
     return 0;
