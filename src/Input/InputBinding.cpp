@@ -162,9 +162,9 @@ int Input::AppendBindingPair(const InputWord *key1, const InputWord *key2, const
 // True when any binding of the input is down (a pair binding needs both keys);
 // false when the input modes block it.
 // FUNCTION: 0x00892340
-bool Input::IsDown(int *key)
+bool Input::IsDown(const int *key)
 {
-    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
+    if (!InputModes::Get()->AllowsInput(key))
         return false;
     BindingList *list = &map[*key];
     BindingList::Cursor it;
@@ -197,10 +197,10 @@ bool Input::IsDown(int *key)
 }
 
 // FUNCTION: 0x008924F0
-int Input::IntValue(int *param_1)
+int Input::IntValue(const int *param_1)
 {
-    int *key = param_1;
-    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
+    const int *key = param_1;
+    if (!InputModes::Get()->AllowsInput(key))
         return 0;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -215,10 +215,10 @@ int Input::IntValue(int *param_1)
 }
 
 // FUNCTION: 0x008925B0
-float Input::FloatValue(int *param_1)
+float Input::FloatValue(const int *param_1)
 {
-    int *key = param_1;
-    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
+    const int *key = param_1;
+    if (!InputModes::Get()->AllowsInput(key))
         return 0.0f;
     BindingList *lst = &map[*key];
     unsigned int idx = static_cast<unsigned int &>(lst->front());
@@ -233,10 +233,10 @@ float Input::FloatValue(int *param_1)
 }
 
 // FUNCTION: 0x00892670
-int *Input::AxisPair(int *out, int *key)
+int *Input::AxisPair(int *out, const int *key)
 {
-    int *k = key;
-    if (InputModes::Get()->AllowsInput((unsigned int *)k))
+    const int *k = key;
+    if (InputModes::Get()->AllowsInput(k))
     {
         BindingList *lst = &map[*k];
         unsigned int idx = static_cast<unsigned int &>(lst->front());

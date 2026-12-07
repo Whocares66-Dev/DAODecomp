@@ -50,7 +50,7 @@ void Input::AllowModes(const ECBase::ECString &text, const ECBase::ECString *nam
 }
 
 // FUNCTION: 0x006DC8C0
-void __cdecl Input::AllowInputModes(const unsigned int &input, const ECBase::ECString *names, unsigned int count)
+void __cdecl Input::AllowInputModes(const int &input, const ECBase::ECString *names, unsigned int count)
 {
     for (unsigned int i = count; i > 0; --i)
     {

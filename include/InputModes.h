@@ -17,7 +17,7 @@ class InputModes
     InputModes();
     static InputModes *Get();
 
-    bool AllowsInput(unsigned int *input);
+    bool AllowsInput(const int *input);
     bool AllowsText(const ECBase::ECString &text);
     void Pop(const ECBase::ECString &name);
     void DefineGroup(const ECBase::ECString &name);

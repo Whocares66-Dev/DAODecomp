@@ -13,11 +13,11 @@ typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 __forceinline bool KeyDown(const int &key)
 {
-    return Input::Get()->IsDown((int *)&key);
+    return Input::Get()->IsDown(&key);
 }
 __forceinline int KeyIntValue(const int &key)
 {
-    return Input::Get()->IntValue((int *)&key);
+    return Input::Get()->IntValue(&key);
 }
 __declspec(align(16)) struct AlignedVec4
 {
