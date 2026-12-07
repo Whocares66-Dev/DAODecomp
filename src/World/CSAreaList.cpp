@@ -372,8 +372,8 @@ void CSAreaList::PrepareSaveStructs()
                 do
                 {
                     unsigned int elemBuf[2];
-                    genericList.GetGenericListElement(elemBuf, j);
                     Gff4::RefOut &element = *reinterpret_cast<Gff4::RefOut *>(elemBuf);
+                    genericList.GetGenericListElement(&element, j);
                     ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
@@ -421,7 +421,7 @@ void CSAreaList::PrepareSaveStructs()
             if (genericList.block)
             {
                 unsigned int genericBuf[2];
-                genericList.GetGenericListElement(genericBuf, start + i);
+                genericList.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(genericBuf), start + i);
                 BlockRef &element = reinterpret_cast<BlockRef &>(genericBuf);
                 element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
                 Gff4::BlockRef handle;

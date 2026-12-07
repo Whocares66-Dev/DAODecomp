@@ -291,12 +291,12 @@ void CreatureProperties::ResetToDefaultsFromTemplate(void *templateStruct, void 
     ResetToDefaults();
 }
 
-// A save list element: its tag word, then the reference GetGenericListElement
-// fills from the second word.
+// A save list element: the reference, then the word after it. The reference's
+// type word and that word are where GetGenericListElement stores its result.
 struct CreaturePropertySaveElem
 {
-    unsigned int tag;
     Gff4::BlockRef ref;
+    unsigned int resultTail;
 };
 
 // FUNCTION: 0x00795E30
@@ -314,7 +314,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
     };
     __declspec(align(8)) Locals v;
     saveStruct->GetGenericListField(&v.list, Gff4::FieldId::SavegameStatList);
-    v.e.tag = 0;
+    v.e.ref.block = 0;
     v.sub.block = 0;
     v.sub.blockOffset = 0;
     v.sub.offset = 0;
@@ -324,12 +324,12 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
     {
         do
         {
-            unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
-            v.e.tag = p[0];
-            v.e.ref.block = (Gff4::Block *)p[1];
-            if (v.e.tag != 0)
+            Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+            v.e.ref.block = p->block;
+            v.e.ref.blockOffset = p->offset;
+            if (v.e.ref.block != 0)
             {
-                v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
+                v.sub = *v.e.ref.ResolveStruct(&v.tmp);
                 if (v.sub.block != 0)
                 {
                     v.def = 0xffff;
@@ -353,12 +353,12 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
-                v.e.tag = p[0];
-                v.e.ref.block = (Gff4::Block *)p[1];
-                if (v.e.tag != 0)
+                Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+                v.e.ref.block = p->block;
+                v.e.ref.blockOffset = p->offset;
+                if (v.e.ref.block != 0)
                 {
-                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
+                    v.sub = *v.e.ref.ResolveStruct(&v.tmp);
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
@@ -383,12 +383,12 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
-                v.e.tag = p[0];
-                v.e.ref.block = (Gff4::Block *)p[1];
-                if (v.e.tag != 0)
+                Gff4::RefOut *p = v.list.GetGenericListElement((Gff4::RefOut *)&v.e.ref.offset, i);
+                v.e.ref.block = p->block;
+                v.e.ref.blockOffset = p->offset;
+                if (v.e.ref.block != 0)
                 {
-                    v.sub = *(Gff4::BlockRef *)((Gff4::BlockRef *)&v.e)->ResolveStruct((Gff4::BlockRef *)&v.tmp);
+                    v.sub = *v.e.ref.ResolveStruct(&v.tmp);
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
@@ -621,7 +621,7 @@ struct SaveListElementSlot
 
 static __forceinline void ReadSaveListElement(SaveListElementSlot &slot, Gff4::BlockRef &list, unsigned int index)
 {
-    const Gff4::RefOut &result = *static_cast<Gff4::RefOut *>(list.GetGenericListElement(&slot.resultBlock, index));
+    const Gff4::RefOut &result = *list.GetGenericListElement((Gff4::RefOut *)&slot.resultBlock, index);
     slot.current.block = result.block;
     slot.current.offset = result.offset;
 }

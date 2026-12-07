@@ -927,7 +927,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             Gff4::BlockRef *handle;
             if (refs.genericList.block)
             {
-                refs.genericList.GetGenericListElement(&refs.element, i);
+                refs.genericList.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(&refs.element), i);
                 if (!refs.element.block)
                     continue;
                 handle = reinterpret_cast<Gff4::BlockRef *>(&refs.element)->ResolveStruct(&refs.resolved);
@@ -975,12 +975,12 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             {
                 unsigned int index = refs.genericList.GetListCount();
                 refs.genericList.ResizeList(index + 1);
-                refs.genericList.GetGenericListElement(&refs.created, index);
+                refs.genericList.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(&refs.created), index);
                 if (!refs.created.block)
                     goto missing;
-                reinterpret_cast<Gff4::BlockRef *>(&refs.created)
-                    ->NewStructBlock((unsigned int)s_areaTemplate);
-                handle = reinterpret_cast<Gff4::BlockRef *>(&refs.created)->ResolveStruct(&refs.result);
+                Gff4::BlockRef *createdRef = reinterpret_cast<Gff4::BlockRef *>(&refs.created);
+                createdRef->NewStructBlock((unsigned int)s_areaTemplate);
+                handle = createdRef->ResolveStruct(&refs.result);
                 typeWord = handle->offset;
             }
             else if (refs.structList.block)

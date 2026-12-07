@@ -1547,7 +1547,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                             {
                                 // The generic element carries the block and offset used by these BlockRef methods.
                                 unsigned int fieldBuf[2];
-                                list.GetGenericListElement(fieldBuf, j);
+                                list.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(fieldBuf), j);
                                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                                 {
                                     Gff4::BlockRef resolved;
@@ -1586,7 +1586,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 __declspec(align(8)) IndexPair p = missing[i];
                 variable = byType[p.first][p.second];
                 unsigned int fieldBuf[2];
-                list.GetGenericListElement(fieldBuf, i + base);
+                list.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(fieldBuf), i + base);
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                 generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
                 {
@@ -1632,7 +1632,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 unsigned int offset;
             } generic;
             Gff4::BlockRef resolved;
-            static_cast<Gff4::BlockRef *>(list.GetGenericListElement(&generic, i))->ResolveStruct(&resolved);
+            reinterpret_cast<Gff4::BlockRef *>(list.GetGenericListElement(reinterpret_cast<Gff4::RefOut *>(&generic), i))
+                ->ResolveStruct(&resolved);
             Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(&resolved);
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));
