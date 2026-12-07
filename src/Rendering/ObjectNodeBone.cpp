@@ -11,14 +11,16 @@
 // FUNCTION: 0x005B5CC0
 void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *shared)
 {
+    int baseFirst;
+    int baseSecond;
     int *puVar1 = size;
     int *puVar2 = shared;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 += 0x180;
-    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
-    *puVar1 += *(int *)&size;
-    *puVar2 += *(int *)&shared;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *puVar1 += baseFirst;
+    *puVar2 += baseSecond;
 }
 
 // From
@@ -26,14 +28,16 @@ void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *
 // FUNCTION: 0x005B5D00
 void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shared)
 {
+    int baseFirst;
+    int baseSecond;
     int *s = size;
     int *h = shared;
     *s = 0;
     *h = 0;
     *s += 0x200;
-    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
-    *s += (unsigned int)size;
-    *h += (unsigned int)shared;
+    ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
+    *s += baseFirst;
+    *h += baseSecond;
 }
 
 // From

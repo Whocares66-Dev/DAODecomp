@@ -15,7 +15,7 @@ class ShowInventoryGUIMessage : public Messages::Message
         canAddItemsToContainer = false;
     }
     static void *Create();
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -36,7 +36,7 @@ class ShowInventoryGUIMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void Read(void *ar);
+    virtual void Read(Messages::DataStream *ar);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"ShowInventoryGUIMessage");

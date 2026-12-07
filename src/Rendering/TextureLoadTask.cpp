@@ -17,7 +17,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
 #include "SmartData/Attribute.h"
-#include <intrin.h>
 #include <new>
 
 namespace Multithreading

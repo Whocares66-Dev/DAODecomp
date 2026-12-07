@@ -9,7 +9,7 @@ class StartDraggingMessage : public Messages::Message
     StartDraggingMessage() : Messages::Message(), x(0.0f), y(0.0f)
     {
     }
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         static unsigned int s_guard;
         if ((s_guard & 1) == 0)
@@ -27,7 +27,7 @@ class StartDraggingMessage : public Messages::Message
     {
         StartDraggingMessage::GetType();
     }
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"StartDraggingMessage");

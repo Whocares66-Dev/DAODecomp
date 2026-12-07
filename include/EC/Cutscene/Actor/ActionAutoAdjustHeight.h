@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionAutoAdjustHeight : public Actor::Action
 {
   public:
-    ActionAutoAdjustHeight(void *gffStruct, void *actor);
+    ActionAutoAdjustHeight(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
     struct Data
     {

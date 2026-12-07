@@ -6,7 +6,7 @@
 #include <deque>
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
@@ -126,7 +126,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
 
 // From src/Messaging/0x004D8330_MessageRegistry_Dispatch.cpp
 // FUNCTION: 0x004D8330
-bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, Messages::Message *message)
+bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message)
 {
     Messages::ClassInfo *receiverType = receiver->GetClassInfo();
     Messages::ClassInfo *messageType = static_cast<Messages::ClassInfo *>(message->GetType());

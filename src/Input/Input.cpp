@@ -54,7 +54,7 @@ void __cdecl Input::AllowInputModes(const unsigned int &input, const ECBase::ECS
 {
     for (unsigned int i = count; i > 0; --i)
     {
-        ((InputModes *)InputModes::Get())->Group(*names).AllowInput(input);
+        InputModes::Get()->Group(*names).AllowInput(input);
         ++names;
     }
 }

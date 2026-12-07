@@ -230,7 +230,7 @@ void *CloseStoreMessage::Create()
 
 // From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
-void *BuyItemMessage::GetType()
+void *BuyItemMessage::GetType() const
 {
     if ((BuyItemMessage::GetType::s_guard & 1) == 0)
     {
@@ -268,7 +268,7 @@ void *BuyItemMessage::GetName()
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
-void *SellItemMessage::GetType()
+void *SellItemMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -305,9 +305,8 @@ void *SellItemMessage::GetName()
 }
 
 // the exe folds this body with 0x00773BD0
-void SellItemMessage::Read(void *stream)
+void SellItemMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&itemId);
     input->ReadInt32(&count);
@@ -738,7 +737,7 @@ bool Store::HandleMessage(const ::SellItemMessage &message)
     int group = item->stackingGroupId.Get();
     int count = 0;
     location = item->location;
-    ItemIteratorHandle it((ItemLocation *)location);
+    ItemIteratorHandle it(location);
     for (;; IteratorNext(it))
     {
         if (!IteratorValid(it))
@@ -761,7 +760,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
 {
     ECBase::ECDynArray<CCItem *> bought(0), sold(0);
     int total;
-    for (ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory.Get())); IteratorValid(it); IteratorNext(it))
+    for (ItemIteratorHandle it(inventory.Get()); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 2)
         {
@@ -770,7 +769,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
-    ItemLocation *container = reinterpret_cast<ItemLocation *>(g_clientExoApp->GetParty()->inventory);
+    ItemLocation *container = g_clientExoApp->GetParty()->inventory;
     for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 1)
@@ -898,7 +897,7 @@ bool Store::HandleMessage(const ::BuyItemMessage &message)
     {
         int group = item->stackingGroupId.Get();
         int count = 0;
-        ItemIteratorHandle it((ItemLocation *)inventory.Get());
+        ItemIteratorHandle it(inventory.Get());
         for (;; IteratorNext(it))
         {
             if (!IteratorValid(it))

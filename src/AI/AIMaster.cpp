@@ -55,12 +55,6 @@ extern const int s_phaseBudgetsMicroseconds[5];
 
 typedef void(__thiscall *VF)(void *);
 
-// Container12 holds the pooled list's three-word storage.
-static __forceinline PooledList *AsPooledList(Inner *storage)
-{
-    return reinterpret_cast<PooledList *>(storage);
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CClientExoApp *g_clientExoApp;
@@ -100,43 +94,43 @@ void AIMaster::DeleteEventData(int type, void *data)
 // FUNCTION: 0x0064A580
 inline __declspec(noinline) void AIEventList::PushFront(void *value)
 {
-    AsPooledList(data)->PushFront(value);
+    data->PushFront(value);
 }
 
 // FUNCTION: 0x0064A590
 inline __declspec(noinline) void AIEventList::PushBack(void *value)
 {
-    AsPooledList(data)->PushBack(value);
+    data->PushBack(value);
 }
 
 // FUNCTION: 0x0064A5A0
 inline __declspec(noinline) void *AIEventList::InsertAfter(void *value, void *afterNode)
 {
-    return AsPooledList(data)->InsertAfter(value, afterNode);
+    return data->InsertAfter(value, afterNode);
 }
 
 // FUNCTION: 0x0064A5B0
 inline __declspec(noinline) void *AIEventList::InsertBefore(void *value, void *beforeNode)
 {
-    return AsPooledList(data)->InsertBefore(value, beforeNode);
+    return data->InsertBefore(value, beforeNode);
 }
 
 // FUNCTION: 0x0064A5C0
 inline __declspec(noinline) int AIEventList::GetCount()
 {
-    return AsPooledList(data)->count;
+    return data->count;
 }
 
 // FUNCTION: 0x0064A5D0
 inline __declspec(noinline) void *AIEventList::GetNodeValue(void *node)
 {
-    return AsPooledList(data)->GetNodeValue(node);
+    return data->GetNodeValue(node);
 }
 
 // FUNCTION: 0x0064A5E0
 inline __declspec(noinline) void *AIEventList::GetFrontValue()
 {
-    PooledList *list = AsPooledList(data);
+    PooledList *list = data;
     if (list->head == 0)
     {
         return 0;
@@ -147,25 +141,25 @@ inline __declspec(noinline) void *AIEventList::GetFrontValue()
 // FUNCTION: 0x0064A5F0
 inline __declspec(noinline) void *AIEventList::StepBack(void **iterator)
 {
-    return AsPooledList(data)->StepBack(iterator);
+    return data->StepBack(iterator);
 }
 
 // FUNCTION: 0x0064A600
 inline __declspec(noinline) void *AIEventList::GetBackNode()
 {
-    return AsPooledList(data)->tail;
+    return data->tail;
 }
 
 // FUNCTION: 0x0064A610
 inline __declspec(noinline) int AIEventList::IsEmpty()
 {
-    return AsPooledList(data)->head == 0;
+    return data->head == 0;
 }
 
 // FUNCTION: 0x0064A620
 inline __declspec(noinline) void *AIEventList::PopFront()
 {
-    return AsPooledList(data)->PopFront();
+    return data->PopFront();
 }
 
 // FUNCTION: 0x0064A630
@@ -317,7 +311,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
 }
 
 // FUNCTION: 0x0064A9D0
-void AIMaster::WriteEventQueue(void *saveRef)
+void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
 {
     void *node;
     int elem[2];
@@ -326,7 +320,7 @@ void AIMaster::WriteEventQueue(void *saveRef)
     Gff4::BlockRef list;
     Gff4::Handle handle;
     unsigned int index;
-    ((Gff4::BlockRef *)saveRef)->GetGenericListField(&list, 0x40f6);
+    saveRef->GetGenericListField(&list, 0x40f6);
     index = 0;
     elem[0] = 0;
     if (list.block != 0)
@@ -740,12 +734,12 @@ int AIMaster::ForScript_SetAILevel(CCObject *object, unsigned int level)
 }
 
 // FUNCTION: 0x0064B4D0
-int AIMaster::DefineSaveStruct(void *gffSchema)
+int AIMaster::DefineSaveStruct(Gff4::RootedFile *gffSchema)
 {
-    CAIEvent::RegisterSaveStructs((Gff4::RootedFile *)gffSchema);
+    CAIEvent::RegisterSaveStructs(gffSchema);
     Gff4::Template local(0x534d4941);
     AddTemplateField(local, 0x40f6, 0xa000ffff);
-    return ((Gff4::RootedFile *)gffSchema)->AddTemplate(&local);
+    return gffSchema->AddTemplate(&local);
 }
 
 // From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp

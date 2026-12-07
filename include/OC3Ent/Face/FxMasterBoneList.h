@@ -1,6 +1,5 @@
 #pragma once
 
-#include "dao_vc8_intrin.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
 
 namespace OC3Ent

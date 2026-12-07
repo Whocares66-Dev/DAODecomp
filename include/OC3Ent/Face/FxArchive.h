@@ -103,7 +103,7 @@ class FxArchive
     unsigned int licenseeNameLength;        // +0x18
     char *licenseeProjectName;              // +0x1C
     unsigned int licenseeProjectNameLength; // +0x20
-    int licenseeVersion;                    // +0x24
+    unsigned int licenseeVersion;                  // +0x24
     struct NameEntry
     {
         explicit NameEntry(const FxString &text); // 0x00A0E530

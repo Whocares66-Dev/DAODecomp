@@ -6,7 +6,7 @@ class GUICursorLeftButtonDownMessage : public Messages::GameMessage
     GUICursorLeftButtonDownMessage()
     {
     }
-    virtual void Read(void *stream)
+    virtual void Read(Messages::DataStream *stream)
     {
     }
     virtual void *GetName();
@@ -14,7 +14,7 @@ class GUICursorLeftButtonDownMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     static void *Create();

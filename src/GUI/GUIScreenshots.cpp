@@ -199,7 +199,7 @@ void *SelectNoneAllScreenshotsMessage::Create()
 
 // From src/Messaging/0x00720940_DeleteScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720940
-void *DeleteScreenshotsMessage::GetType()
+void *DeleteScreenshotsMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -237,7 +237,7 @@ void *DeleteScreenshotsMessage::GetName()
 
 // From src/Messaging/0x00720A70_UploadScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720A70
-void *UploadScreenshotsMessage::GetType()
+void *UploadScreenshotsMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -275,7 +275,7 @@ void *UploadScreenshotsMessage::GetName()
 
 // From src/Messaging/0x00720BA0_SelectNoneAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00720BA0
-void *SelectNoneAllScreenshotsMessage::GetType()
+void *SelectNoneAllScreenshotsMessage::GetType() const
 {
     if ((SelectNoneAllScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
@@ -386,7 +386,7 @@ bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
             {
                 PopupData popup;
                 popup.first.SetStringId(0x5cf9d);
-                *(unsigned char *)&popup.showInputBox = 0;
+                popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUIScreenshots.GUIDialogResult");
                 GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);

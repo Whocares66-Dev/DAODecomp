@@ -9,14 +9,14 @@ class RunClientScriptMessage : public GUIMessage
   public:
     RunClientScriptMessage();
     RunClientScriptMessage(const RunClientScriptMessage &other);
-    virtual void *GetType();
+    virtual void *GetType() const;
     struct GetType
     {
         static unsigned int s_guard;
     };
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     ECBase::ECString name;
