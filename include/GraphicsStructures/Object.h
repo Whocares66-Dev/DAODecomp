@@ -236,7 +236,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
     virtual void SetKinematic();         // slot 35, 0x005428B0
     virtual void SetDynamic();           // slot 36, 0x005428D0
-    virtual void SetRoom(char *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
