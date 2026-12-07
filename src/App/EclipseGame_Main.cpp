@@ -495,7 +495,7 @@ int UpdateSplashScreenTask::Execute(float dt)
     this->splash->Slot5();
     while (g_splashScreenActive != 0)
     {
-        Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+        Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
         if (tm->IsShuttingDown())
         {
             break;
@@ -536,7 +536,7 @@ bool EclipseGame::ShutdownUtilities()
 
 // From src/App/0x00402E10_EclipseGame_InitializeInput.cpp
 // FUNCTION: 0x00402CE0
-void AddInsManager::LoadAddInsXml(bool skipRescan)
+void EclipseGame::LoadAddInsXml(bool skipRescan)
 {
     ECBase::ECString path =
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
@@ -544,13 +544,13 @@ void AddInsManager::LoadAddInsXml(bool skipRescan)
 
     if (fa.handle == (void *)-1)
     {
-        ((EclipseGame *)this)->GetAddInManager()->CreateDefaultAddInsXml();
+        GetAddInManager()->CreateDefaultAddInsXml();
     }
     else
     {
-        ((EclipseGame *)this)->GetAddInManager()->LoadAddIns();
+        GetAddInManager()->LoadAddIns();
         if (!skipRescan)
-            ((EclipseGame *)this)->GetAddInManager()->ApplyChanges();
+            GetAddInManager()->ApplyChanges();
     }
 }
 
@@ -954,7 +954,7 @@ bool EclipseGame::LaunchDebugServer()
 {
     ECBase::ECString args;
     ECBase::ECString path(L"utils/DebugServer.exe");
-    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    EngineServices::Get()->LaunchProcess(path, args, false);
     return true;
 }
 
@@ -964,7 +964,7 @@ bool EclipseGame::IsInputSuspended()
 {
     if (EngineServices::Get() != 0)
     {
-        return static_cast<EngineServices *>(EngineServices::Get())->GetByte_0xE4();
+        return EngineServices::Get()->GetByte_0xE4();
     }
     return false;
 }
@@ -1834,7 +1834,7 @@ bool EclipseGame::InitializeGraphics()
         g_graphics->GetFrequency();
         g_graphics->vf40();
         g_graphics->IsFullScreen();
-        b30 = (static_cast<EngineServices *>(EngineServices::Get())->GetByte_0xE4() == 0);
+        b30 = (EngineServices::Get()->GetByte_0xE4() == 0);
         opts = g_ClientOptions;
         d410 = GetGraphicsOption(opts->fullScreen);
         iStack44 = opts->resolutionWidth.Get();
@@ -2270,7 +2270,7 @@ int EclipseGame::Run(void *commandLine)
     }
     ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), false);
     ProcessCommandIni();
-    Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+    Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
     unsigned char mode = singleCore;
     tm->Initialize(reinterpret_cast<bool &>(mode));
     Multithreading::Task *t1 = (Multithreading::Task *)new Eclipse::InitializeTask();

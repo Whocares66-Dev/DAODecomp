@@ -322,8 +322,6 @@ extern const unsigned char DAT_00B59400;
 
 extern const float g_lineOfSightEyeHeight;
 
-void *GetControlledCreature();
-
 bool IsLogSuppressed();
 
 static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
@@ -352,8 +350,6 @@ static __forceinline ResRef CopyResRef(const void *p)
 {
     return *static_cast<const ResRef *>(p);
 }
-
-void *GetControlledCreature();
 
 bool IsLogSuppressed();
 
@@ -1655,7 +1651,7 @@ int ClientScriptCommand::GETCOMBATSTATE(int commandId, int argumentCount)
 int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
 {
     ECBase::ECString result;
-    CCObject *obj = (CCObject *)g_clientExoApp->GetControlledCreature();
+    CCObject *obj = g_clientExoApp->GetControlledCreature();
     if (obj != 0)
     {
         CCArea *area = obj->Area();
@@ -1843,9 +1839,9 @@ int ClientScriptCommand::GETARRAYSIZE(int commandId, int argumentCount)
          local.tag == ScriptType::EngineStructureArray + 4 || local.tag == ScriptType::EngineStructureArray + 5 ||
          local.tag == ScriptType::EngineStructureArray + 6 || local.tag == ScriptType::EngineStructureArray + 7 ||
          local.tag == ScriptType::EngineStructureArray + 8 || local.tag == ScriptType::EngineStructureArray + 9) &&
-        local.value != 0)
+        local.value.p != 0)
     {
-        value = ((ScriptArray *)local.value)->Size();
+        value = local.value.array->Size();
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -2083,7 +2079,8 @@ int ClientScriptCommand::GUICALLFUNCTION(int commandId, int argumentCount)
 // FUNCTION: 0x006D6210
 int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
 {
-    // ScriptVariableKey_wstring initializes the key in place.
+    // The key is built in the slot the float result also uses (the exe stores the float and the key at
+    // the same stack address).
     struct
     {
         union {
@@ -2125,7 +2122,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             ival = backend->ForScript_GetLocalInt(&key);
         }
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
@@ -2136,7 +2133,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             locals.fval = backend->ForScript_GetLocalFloat(&key);
         }
         if (g_VirtualMachine->StackPushFloat(locals.fval) == 0)
@@ -2147,7 +2144,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey::ScriptVariableKey(g_VirtualMachine->GetDword_0x0(), &name, 1);
             result = backend->ForScript_GetLocalString(&key);
         }
         if (g_VirtualMachine->StackPushString(&result) == 0)
@@ -2155,15 +2152,6 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     }
     return 0;
 }
-
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
 
 // FUNCTION: 0x006D6500
 int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
@@ -2219,9 +2207,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
@@ -2229,17 +2215,13 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+            ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        RawScriptVariableKey keyStorage;
-        ScriptVariableKey &key = keyStorage.ref();
-        key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
+        ScriptVariableKey key(g_VirtualMachine->GetDword_0x0(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
     return 0;
@@ -3220,7 +3202,7 @@ int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0 && gmc->currentModeObject != 0)
     {
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        CCCreature *creature = GetControlledCreature();
         if (creature != 0)
         {
             int v = (int)creature->CGameObject_data.Get();
@@ -4243,7 +4225,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
     }
     ids.resize(n);
     for (int i = 0; i < n; ++i)
-        *(unsigned int *)ids.At(i) = *(unsigned int *)objects.At(i);
+        *ids.At(i) = *objects.At(i);
     ScriptArray *result = new ScriptArray(&ids);
     if (!g_VirtualMachine->StackPushArray(result))
         return VMError::StackOverflow;

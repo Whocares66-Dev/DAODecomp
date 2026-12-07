@@ -13,7 +13,7 @@ class Plots : public Gff4::ImageView
   public:
     Gff4::StructReader *FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex,
                                        int flagId); // 0x0075C250
-    void *GetFlagAreaLocationTag(unsigned int plotIndex,
+    const wchar_t *GetFlagAreaLocationTag(unsigned int plotIndex,
                                  int flagId); // 0x0075C6C0
     int GetFlagAssistAdvancesPlot(unsigned int plot, int flag,
                                   unsigned int index);   // 0x0075CA20
@@ -28,7 +28,7 @@ class Plots : public Gff4::ImageView
     LocString GetFlagJournalText(unsigned int plotIndex,
                                  int flagId);                       // 0x0075C720 (by-value view)
     const wchar_t *GetFlagName(unsigned int plotIndex, int flagId); // 0x0075C600
-    void *GetFlagOfferID(unsigned int plot, unsigned int flag);     // 0x0075C830
+    const wchar_t *GetFlagOfferID(unsigned int plot, unsigned int flag);     // 0x0075C830
     int GetFlagReward(unsigned int plotIndex, int flagId);          // 0x0075C660
     ECBase::ECString GetParentPlot(unsigned int plot);              // 0x0075C890
     bool GetPlotAllowPausing(unsigned int line);                    // 0x0075C5B0

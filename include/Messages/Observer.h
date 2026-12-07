@@ -9,7 +9,7 @@ class Observer
 {
   public:
     Observer();
-    __forceinline Observer(const Observer &source) : observed(source.observed)
+    Observer(const Observer &source) : observed(source.observed)
     {
     }
     virtual void OnNotify(void *message) = 0;

@@ -639,7 +639,7 @@ CCModule *CClientExoApp::GetModule()
 
 // From src/App/0x005D5000_CClientExoApp_GetCamera.cpp
 // FUNCTION: 0x005D5000
-void *CClientExoApp::GetCamera()
+CameraRig *CClientExoApp::GetCamera()
 {
     GameModeController *gmc = gameModeController;
     if (gmc != 0)
@@ -657,7 +657,7 @@ void *CClientExoApp::GetCamera()
 // FUNCTION: 0x005D5020
 Math::Vector4f CClientExoApp::GetCameraPosition()
 {
-    CameraRig *cam = (CameraRig *)GetCamera();
+    CameraRig *cam = GetCamera();
     if (cam != 0)
     {
         return Math::Vector4f(cam->finalPosition.x, cam->finalPosition.y, cam->finalPosition.z);
@@ -967,7 +967,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 
 // From src/App/0x005D5A00_CClientExoApp_GetMapObjectById.cpp
 // FUNCTION: 0x005D5A00
-void *CClientExoApp::GetMapObjectById(unsigned int id)
+MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1075,7 +1075,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 
 // From src/App/0x005D5C60_CClientExoApp_GetWayPointById.cpp
 // FUNCTION: 0x005D5C60
-void *CClientExoApp::GetWayPointById(unsigned int id)
+CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
 {
     CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
@@ -1343,7 +1343,7 @@ void CClientExoApp::UpdateSoundListener()
         f.orient.w = 1.0f;
         bool moved = false;
 
-        CameraRig *cam = static_cast<CameraRig *>(GetCamera());
+        CameraRig *cam = GetCamera();
         if (cam != 0)
         {
             *(__m128 *)&f.pos = cam->finalPosition.v;
@@ -1804,7 +1804,7 @@ bool CClientExoApp::FrameUpdate()
     UpdateSoundListener();
     if (gameModeController)
         gameModeController->Update(dt);
-    CameraRig *cam = static_cast<CameraRig *>(GetCamera());
+    CameraRig *cam = GetCamera();
     Math::Vector4f pos;
     pos.x = cam->finalPosition.x;
     pos.y = cam->finalPosition.y;
@@ -1814,14 +1814,14 @@ bool CClientExoApp::FrameUpdate()
     orient.y = cam->orientation.y;
     orient.z = cam->orientation.z;
     orient.w = cam->orientation.w;
-    float *shake = static_cast<float *>(cam->GetShakeOffset());
+    Math::Vector4f *shake = cam->GetShakeOffset();
     Quaternion rotation;
     {
         Quaternion shaken;
         Quaternion::Multiply(&rotation,
                              *Quaternion::Multiply(&shaken, orient,
-                                                   Quaternion::FromYawPitchRoll((float)(shake[0] * 50.0),
-                                                                                (float)(shake[1] * 50.0), 0.0f)),
+                                                   Quaternion::FromYawPitchRoll((float)(shake->x * 50.0),
+                                                                                (float)(shake->y * 50.0), 0.0f)),
                              Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
     }
     {
@@ -1833,7 +1833,7 @@ bool CClientExoApp::FrameUpdate()
     {
         renderer->SetPositionOrientation(&pos.x, &rotation.x);
         renderer->SetFieldOfView((float)(cam->fieldOfViewDegrees * 0.017453279346227646));
-        renderer->SetVec120(static_cast<float *>(cam->GetShakeOffset()));
+        renderer->SetVec120(&cam->GetShakeOffset()->x);
         if (GetGameMode() == 5 || GetGameMode() == 4)
             renderer->SetFloat138(0.0f);
         else if (cam->HasOrbit())
@@ -2352,7 +2352,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                     for (unsigned int i = 0; i < v288.size(); ++i)
                     {
                         text.append(L"\n");
-                        text.append(*static_cast<ECBase::ECString *>(v288.At(i)));
+                        text.append(*v288.At(i));
                     }
                     popup.locs28[0].AssignText(*LocString(0x4f76b).GetText());
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
@@ -2366,7 +2366,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                         for (unsigned int i = 0; i < v278.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*static_cast<ECBase::ECString *>(v278.At(i)));
+                            text.append(*v278.At(i));
                         }
                     }
                     else
@@ -2375,7 +2375,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                         for (unsigned int i = 0; i < v258.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*static_cast<ECBase::ECString *>(v258.At(i)));
+                            text.append(*v258.At(i));
                         }
                         ECBase::ECString cmd;
                         ECBase::ECString::Format(&cmd, L"CClientExoApp.GUIDialogResult 1 0");
@@ -2407,11 +2407,11 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
             for (unsigned int i = 0; i < addIns->GetCount(); ++i)
             {
-                if (static_cast<AddInRecord *>(addIns->At(i))->w00.ToLowerAscii() == name.ToLowerAscii() &&
-                    static_cast<AddInRecord *>(addIns->At(i))->b15e != 0 &&
-                    static_cast<AddInRecord *>(addIns->At(i))->b15f == 0)
+                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() &&
+                    addIns->At(i)->b15e != 0 &&
+                    addIns->At(i)->b15f == 0)
                 {
-                    unauthList.append(L"\n" + static_cast<AddInRecord *>(addIns->At(i))->w38);
+                    unauthList.append(L"\n" + addIns->At(i)->w38);
                 }
             }
             if (!unauthList.empty())
@@ -2748,7 +2748,7 @@ bool CClientExoApp::Initialize()
         aiMaster = new AIMaster;
     }
     if (EclipseGame::Get())
-        reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(false);
+        EclipseGame::Get()->LoadAddInsXml(false);
     ProfileLoadTag(8);
     LogInitializeStep(0x2a1, L"Initialize - Scripting Engine");
     g_pVirtualMachine = new CVirtualMachine(Extension(L".ncs"), Extension(L".nss"), Extension(L".ndb"));
@@ -3024,7 +3024,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
 void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 {
     GameModeMovie *movie = static_cast<GameModeMovie *>(gameModeController->modes[10]);
-    char b = static_cast<EngineServices *>(EngineServices::Get())->GetByte_0xE4();
+    char b = EngineServices::Get()->GetByte_0xE4();
     if (b != 1 && movie != 0)
     {
         EclipseGame *g = EclipseGame::Get();

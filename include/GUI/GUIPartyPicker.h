@@ -29,7 +29,7 @@ class GUIPartyPicker : public GUI::GUIScene
     // table) virtual ~GUIPartyPicker();  // override slot 0 of the table at +32,
     // 0x0072B4F0 (not declared: secondary table)
     GUIPartyPicker(); // 0x0072B3F0
-    __forceinline GUIPartyPicker(const GUIPartyPicker &other) : GUIScene(other)
+    GUIPartyPicker(const GUIPartyPicker &other) : GUIScene(other)
     {
         wasPaused = other.wasPaused;
     }

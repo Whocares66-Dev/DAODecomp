@@ -92,7 +92,7 @@ bool GraphicsStructures::CrustHookMap::AttachObject(Object *childObject)
                 ObjectNodeCrust *local = (*nodes)[j];
                 ObjectNodeCrust *target = (*otherNodes)[j];
                 Dependency *dep = new NodeAttachDependency(local);
-                dep->Initialize(childObject, target, static_cast<const ECBase::ECString *>(target->GetName()));
+                dep->Initialize(childObject, target, target->GetName());
                 local->SetAttachDependency(dep);
             }
         }

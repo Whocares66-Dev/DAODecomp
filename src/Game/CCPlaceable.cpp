@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include <set>
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -193,8 +194,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
@@ -258,33 +257,6 @@ struct TemplateText
     __forceinline operator const ECBase::ECString &() const
     {
         return value;
-    }
-};
-
-struct InventoryFlagRestore
-{
-    unsigned int saved;
-    InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    ~InventoryFlagRestore()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
     }
 };
 
@@ -549,26 +521,6 @@ extern CClientOptions *g_ClientOptions;
 extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
-
-namespace
-{
-class ScopedVisualEffectParams : public VisualEffectParams
-{
-  public:
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -2097,7 +2049,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         if (!blockRef->block)
             goto done;
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(2);
         unsigned int defaultValue = 0;
         reinterpret_cast<CResRef &>(templateRef)
             .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
@@ -2496,7 +2448,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
     if (item)
     {
         ItemLocation *holder = item->location;
-        InventoryFlagRestore restore(0x400);
+        InventoryFlagsGuard restore(0x400);
         ItemMove result = MoveItemIn(item);
         if (!result.success && !CallVectorEmpty(reinterpret_cast<std::vector<void *> *>(&result.displaced)))
             result.MoveItemsTo(holder);
@@ -2608,12 +2560,8 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
         if (resources.resource)
         {
             unsigned int sz = resources.Size();
-            unsigned int viewStorage[2];
-            Gff4::ImageView &view = *(Gff4::ImageView *)viewStorage;
-            view.data = resources.Data();
-            view.size = sz;
-            if (view.data && sz > 0x1c && ((unsigned int *)view.data)[0] == 0x20464647 &&
-                ((unsigned int *)view.data)[1] == 0x302e3456)
+            Gff4::ImageView view(resources.Data(), sz);
+            if (view.IsValid())
             {
                 Gff4::StructReader sr;
                 view.GetRootStructReader(&sr);

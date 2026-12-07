@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
@@ -167,8 +168,6 @@ extern CRules *g_rules;
 
 extern CTlkTable *g_tlkTable;
 
-extern unsigned int g_inventoryFlags;
-
 extern ECBase::ECString g_partyPickerName;
 
 extern const bool DAT_00AF1110;
@@ -239,19 +238,6 @@ static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it
 {
     return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
 }
-
-struct InventoryFlagsGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 0x100;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
 {
@@ -429,19 +415,6 @@ static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-struct InventoryFlagsLoadGuard
-{
-    unsigned int saved;
-    __forceinline InventoryFlagsLoadGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsLoadGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
 
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
@@ -1070,7 +1043,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                 if (count != 0)
                 {
                     CClientExoApp *app = g_clientExoApp;
-                    CCCreature *c0 = app->GetCreatureById(*(unsigned int *)ids->At(0));
+                    CCCreature *c0 = app->GetCreatureById(*ids->At(0));
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
                     void *tag = (char *)obj + 0xb8;
@@ -1082,7 +1055,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*(unsigned int *)ids->At(i));
+                                CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
                                     c->AddAbility((int)item, found);
@@ -1095,7 +1068,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*(unsigned int *)ids->At(i));
+                                CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
                                     c->RemoveAbility((int)item, (ECBase::ECString *)tag, other);
@@ -3156,7 +3129,7 @@ bool CCParty::CycleSelection(int step)
                 } while (!creature->controllable);
             } while (creature->IsDead() != 0);
         done:
-            unsigned int *q = static_cast<unsigned int *>(vec->At(index));
+            unsigned int *q = vec->At(index);
             self->SetSelection(*q, 1, 1);
             return true;
         }
@@ -3387,7 +3360,7 @@ int CCParty::Add(unsigned int id)
             for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i)
             {
                 CClientExoApp *app = g_clientExoApp;
-                unsigned int *member = (unsigned int *)activePartyIds.At(i);
+                unsigned int *member = activePartyIds.At(i);
                 CCCreature *other = app->GetCreatureById(*member);
                 if (other != 0 && charType < other->charType)
                 {
@@ -3465,7 +3438,7 @@ int CCParty::Remove(unsigned int id, int force)
     {
         if (ids->InlineSize() != 0)
         {
-            SetSelection(*(unsigned int *)ids->At(0), 0, 1);
+            SetSelection(*ids->At(0), 0, 1);
         }
         else
         {
@@ -3480,7 +3453,7 @@ int CCParty::Remove(unsigned int id, int force)
         if (ids->InlineSize() != 0)
         {
             CClientExoApp *app = g_clientExoApp;
-            CCCreature *other = app->GetCreatureById(*(unsigned int *)ids->At(0));
+            CCCreature *other = app->GetCreatureById(*ids->At(0));
             if (other != 0)
             {
                 other->stats.Get()->GuiAbilitiesRemoveIfOwner(4, creature);
@@ -3613,7 +3586,7 @@ void CCParty::Load()
 
         if (inventory)
         {
-            InventoryFlagsLoadGuard guard;
+            InventoryFlagsGuard guard(2);
             inventory->Load(&root);
         }
 
@@ -3940,7 +3913,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         inventory->backpack.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -3972,7 +3945,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         ItemLocation::MoveAllItems(container, local88);
         follower->equipment.NotifyObservers();
         target->inventory.NotifyObservers();
@@ -4006,7 +3979,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
                 IteratorNext(it);
             }
         }
-        InventoryFlagsGuard guard;
+        InventoryFlagsGuard guard(0x100);
         for (unsigned int i = 0; i < items.size(); ++i)
         {
             ItemLocation::MoveItemFindingPlace(items[i], dst);

@@ -19,11 +19,6 @@
 #include "INetLayer.h"
 #include "CNetLayerPlayerInfo.h"
 
-struct EndpointRecord
-{
-    int a, b, c, d;
-};
-
 extern const unsigned short DAT_00B58EA8;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
@@ -41,16 +36,6 @@ extern const unsigned int DAT_00B58E08;
 extern const unsigned int DAT_00B58DF4;
 
 extern const int DAT_00B58E2C;
-
-extern "C" void _ReadWriteBarrier();
-
-struct SockAddrIn
-{
-    unsigned short family;
-    unsigned short port;
-    unsigned int addr;
-    char zero[8];
-};
 
 extern ECBase::ECString g_emptyString;
 
@@ -164,20 +149,18 @@ CNetLayerInternal::CNetLayerInternal(void *owner) : endpointMutex(true, 0), reso
     endpointKinds = new unsigned char[*(volatile unsigned int *)&endpointCapacity];
     endpointLastSeenTicks = new unsigned int[endpointCapacity];
     endpointPins = new unsigned int[endpointCapacity];
-    endpointRecords = (sockaddr_in *)new EndpointRecord[endpointCapacity];
+    endpointRecords = new sockaddr_in[endpointCapacity];
     unsigned int i = 0;
     if (i < endpointCapacity)
     {
-        int off = 0;
         do
         {
             endpointKinds[i] = 0;
             endpointLastSeenTicks[i] = 0;
             endpointPins[i] = 0;
-            EndpointRecord *r = (EndpointRecord *)((char *)endpointRecords + off);
-            *r = EndpointRecord();
+            sockaddr_in *r = endpointRecords + i;
+            *r = sockaddr_in();
             ++i;
-            off += 16;
         } while (i < endpointCapacity);
     }
     endpointHighWater = 0;
@@ -511,17 +494,15 @@ void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
     unsigned int i = 0;
     if (endpointCapacity > 0)
     {
-        unsigned int off = 0;
         do
         {
             if (endpointKinds[i] != 0 && endpointPins[i] == 0 && GetTickCount() - endpointLastSeenTicks[i] >= limit)
             {
                 endpointKinds[i] = 0;
                 endpointLastSeenTicks[i] = 0;
-                memset((char *)endpointRecords + off, 0, 16);
+                memset(endpointRecords + i, 0, sizeof(sockaddr_in));
             }
             ++i;
-            off += 0x10;
         } while (i < endpointCapacity);
     }
 }
@@ -571,7 +552,7 @@ int ReceiveUDPTask::Execute(float timeBudget)
             ready = select(udpSocket + 1, &readfds, 0, 0, &tv);
             if (ready > 0)
             {
-                (EngineServices::GetRandomGenerator())->AddTimingEntropy();
+                EngineServices::GetRandomGenerator()->AddTimingEntropy();
                 net->ReceiveDatagram(g_udpNetworkHandle, udpSocket, 0, 1);
             }
             tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));
@@ -649,7 +630,7 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
     {
-        return IsLocalAddress(1, (char *)endpointRecords + endpointId * 0x10 + 4, 0);
+        return IsLocalAddress(1, &endpointRecords[endpointId].sin_addr, 0);
     }
     return 0;
 }

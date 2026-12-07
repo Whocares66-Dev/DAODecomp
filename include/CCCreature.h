@@ -6,8 +6,6 @@
 #include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
 // Kept from the previous form: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument
 // for this element type (an extra push 0), while the exe calls the one-argument resize. Declared before the
 // constructor below, which uses it.

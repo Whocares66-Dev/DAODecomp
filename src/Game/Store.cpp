@@ -3,6 +3,7 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
+#include "InventoryFlagsGuard.h"
 #include "Store.h"
 #include "MapWithDescriptor.h"
 #include "CResGFF.h"
@@ -58,8 +59,6 @@ Messages::ClassInfo Store::s_classInfo = {-1, 0};
 unsigned int BuyItemMessage::GetType::s_guard;
 unsigned int SellItemMessage::GetType::s_guard;
 
-extern unsigned int g_inventoryFlags;
-
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -76,19 +75,6 @@ struct TemplateName
     {
     }
     ECBase::ECString value;
-};
-
-struct InventoryFlagGuard
-{
-    unsigned int saved;
-    explicit InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= flags;
-    }
-    ~InventoryFlagGuard()
-    {
-        g_inventoryFlags = saved;
-    }
 };
 
 // The public handle exposes only the destructor slot; traversal goes through
@@ -419,7 +405,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     vf68();
     if (blockRef->block != 0)
     {
-        InventoryFlagGuard guard(2);
+        InventoryFlagsGuard guard(2);
         void *defaultValue = 0;
         CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
                                                     *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
@@ -662,7 +648,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
     {
         if ((unsigned char)WillBuy(item, (int)creature, count))
         {
-            InventoryFlagGuard guard(0x400);
+            InventoryFlagsGuard guard(0x400);
             int price = GetSellPrice(item, count);
             unsigned int flag = item->storeFlag.Get();
             ItemMove removed = RemoveItemFromItsLocation(item, count);
@@ -779,7 +765,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
-    InventoryFlagGuard guard(6);
+    InventoryFlagsGuard guard(6);
     if (EclipseGame::Get())
     {
         total = 0;
@@ -805,7 +791,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
     }
     for (unsigned i = 0; i < bought.size(); ++i)
     {
-        InventoryFlagGuard flag(16);
+        InventoryFlagsGuard flag(16);
         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
         ItemLocation::AddItemTo(bought[i], dest);
     }
@@ -815,7 +801,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
     }
     for (unsigned i = 0; i < sold.size(); ++i)
     {
-        InventoryFlagGuard flag(16);
+        InventoryFlagsGuard flag(16);
         ItemLocation::AddItemTo(sold[i], inventory.Get());
     }
     {
@@ -837,7 +823,7 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
         Money *wallet = purse->Get();
         if (price <= wallet->total.Get())
         {
-            InventoryFlagGuard guard(0x404);
+            InventoryFlagsGuard guard(0x404);
             unsigned int flag = item->storeFlag.Get();
             ItemMove removed = RemoveItemFromItsLocation(item, count);
             if (removed.success)

@@ -116,7 +116,7 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static __forceinline MessageRegistry *AsRegistry(GUI::GUIInventory *self)
+static MessageRegistry *AsRegistry(GUI::GUIInventory *self)
 {
     return reinterpret_cast<MessageRegistry *>(self);
 }

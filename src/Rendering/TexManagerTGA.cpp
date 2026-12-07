@@ -4,22 +4,6 @@
 
 namespace TexManager
 {
-struct TGAHdr
-{
-    int prefix[3];
-    unsigned short width;
-    unsigned short height;
-    unsigned char bpp;
-    unsigned char desc;
-};
-
-struct TGAFmt
-{
-    int srcBpp;
-    int dstBpp;
-    int format;
-};
-
 // FUNCTION: 0x0084C010
 bool __cdecl TGA::IsRLETrueColor(void *header)
 {

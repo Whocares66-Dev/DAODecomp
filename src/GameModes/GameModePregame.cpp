@@ -45,13 +45,13 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
+    InputModes::Get()->Activate(&slot, name);
 }
 
 static __forceinline void DeactivateInputMode(const ECBase::ECString &name)
 {
     int slot = 0;
-    static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
+    InputModes::Get()->Deactivate(&slot, name);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -293,7 +293,7 @@ bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
     {
         if (msg.creditsFileIndex < memberB8.InlineSize())
         {
-            scene->credits = *(ECBase::ECString *)memberB8.At(msg.creditsFileIndex);
+            scene->credits = *memberB8.At(msg.creditsFileIndex);
             SoundManager *sm = SoundManager::Get();
             sm->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
             static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem())->ShowAndPushScene(0x3e);

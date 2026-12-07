@@ -3,8 +3,15 @@
 
 #include "ECBase/ECString.h"
 
+namespace D3DDriver
+{
+class ShaderParameter;
+}
 namespace Graphics
 {
+class GraphicsDriver;
+class VertexShader;
+class PixelShader;
 class MaterialParam : public Graphics::IMemoryFootprint
 {
   public:
@@ -16,7 +23,7 @@ class MaterialParam : public Graphics::IMemoryFootprint
     virtual void SetSamplerIndex(unsigned short index);    /* new slot 3, not yet matched, named after
                                                               Graphics::MaterialTextureParam::SetSamplerIndex */
     virtual ECBase::PoolCharString GetSamplerName() const; // new slot 4, matched, 0x005107F0
-    virtual bool Apply(void *vs, void *ps, void *unknown, void *driver) = 0;
+    virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver) = 0;
     virtual int GetType() = 0;
     virtual void *GetValueReference();
     virtual void SetValue(const void *data, unsigned int size, void *block) = 0;
@@ -24,12 +31,12 @@ class MaterialParam : public Graphics::IMemoryFootprint
     virtual unsigned int GetValueSize(); // new slot 10: the value's size in bytes
                                          // (TemplateShaderParam<Math::Matrix4x4f>
                                          // 0x0050FCA0 returns 0x40)
-    void SetName(void *name);
-    void *GetName();
+    void SetName(const ECBase::ECString *name);
+    ECBase::ECString *GetName();
     MaterialParam(int kind);
     unsigned int nameId;                // +0x4
-    unsigned int vertexShaderHandle;    // +0x08
-    unsigned int pixelShaderHandle;     // +0x0C
+    D3DDriver::ShaderParameter *vertexShaderHandle; // +0x08
+    D3DDriver::ShaderParameter *pixelShaderHandle;  // +0x0C
     unsigned short s10;                 // +0x10
     unsigned short vertexRegister;      // +0x12
     unsigned short vertexRegisterCount; // +0x14

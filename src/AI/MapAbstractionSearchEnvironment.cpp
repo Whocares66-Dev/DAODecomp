@@ -28,11 +28,6 @@ double __cdecl ceil(double x);
 
 extern "C" int _ftol2_sse();
 
-__declspec(align(16)) struct Float4
-{
-    float x, y, z, w;
-};
-
 struct StampVec4
 {
     float x, y, z, w;
@@ -275,8 +270,8 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
     }
     float cellSize = grid->cellSize;
     double dr = radiusPadding + (double)radius;
-    Float4 lo;
-    Float4 hi;
+    Math::Vector4f lo;
+    Math::Vector4f hi;
     lo.x = (float)(pos[0] - dr);
     lo.y = (float)(pos[1] - dr);
     lo.z = 0.0f;
@@ -307,10 +302,10 @@ void Pathfinding::World::StampCreature(bool lift, void *position, float radius, 
                 goto cell;
             }
             {
-                Float4 c;
+                Math::Vector4f c;
                 grid->CellCentreXY((float *)&c, row, col);
                 __m128 dv = _mm_sub_ps(_mm_load_ps((float *)&c), _mm_load_ps(pos));
-                Float4 d;
+                Math::Vector4f d;
                 _mm_store_ps((float *)&d, dv);
                 float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;
                 if (!(distanceSquared > r2) || distanceSquared - r2 < thr)

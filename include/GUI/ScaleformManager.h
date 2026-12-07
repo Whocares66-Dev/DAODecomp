@@ -45,15 +45,15 @@ class GuiMovie;
 class GFxMovieDef;
 class GFxMovieView;
 class GImageInfoBase;
+class GFxImageCreateInfo;
 template <class C> class GPtr;
 namespace GUI
 {
-struct ImageCreateInfo;
 class ScaleformManager : public Messages::MessageReceiver
 {
   public:
     DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
-    void *CreateAtlasImage(ImageCreateInfo &info); // 0x00511A70
+    void *CreateAtlasImage(const GFxImageCreateInfo &info); // 0x00511A70
     // EclipseGFxImageLoader::LoadImage 0x00517390 forwards its URL here
     // (ret 4; "img://" and "imgps://" URLs, atlas regions first).
     GImageInfoBase *LoadImage(const char *purl);     // 0x00516A20

@@ -7,6 +7,7 @@
 // where it has one (slots 12, 15, 16, 24, 45 and 61 are folded bodies shared
 // with other classes).
 #include "gfx/GRefCount.h"
+struct HWND__;
 namespace ECBase
 {
 class ECString;
@@ -61,7 +62,7 @@ class IGraphics
     virtual void UpdateFrame(bool stepWorld) = 0;
     virtual void RenderFrame(bool present) = 0;
     virtual void EndFrame(bool present) = 0;
-    virtual void PresentRect(void *a, void *b, void *c, void *d, void *e) = 0;
+    virtual void PresentRect(void *a, void *b, void *c, void *d, HWND__ *e) = 0;
     virtual Renderer::Renderer *GetRenderer() = 0;
     virtual void AdvanceApplicationTime(float dt) = 0;
     virtual void SetSceneTime(double time) = 0;

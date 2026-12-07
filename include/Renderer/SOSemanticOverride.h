@@ -6,7 +6,6 @@
     typedef wchar_t WideStorage
 #include "Graphics/MaterialSemantic.h"
 #undef pad
-#include "MaterialObjectRef.h"
 
 namespace Renderer
 {
@@ -17,7 +16,7 @@ class SOSemanticOverride : public ISubmissionOperation
     virtual void ExecuteOnObject(void *object);
     virtual int Get();
     int semanticSlot;
-    int overrideMaterial;
+    Graphics::MaterialSemantic *overrideMaterial;
     int semanticId;
 };
 } // namespace Renderer

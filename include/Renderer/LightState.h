@@ -4,9 +4,9 @@
 namespace Graphics
 {
 class Texture;
+class MaterialObjectInstance;
 }
 #include "Math/Vector4f.h"
-#include "Renderer/ShaderControlBooleans.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "Renderer/LightGroup.h"
@@ -48,7 +48,7 @@ class LightState
     void ProvideLightProbeCube(void **outData, unsigned *outSize, void *ambient);
     void SetSun(float *direction, float *colour);
     void ProvideLightProbeIrradiance(void *node, void **outData, unsigned *outSize, void *ambient);
-    void SetShaderControlBooleans(ShaderControlBooleans *, bool);
+    void SetShaderControlBooleans(Graphics::MaterialObjectInstance *, bool);
 };
 // The complete owner adds scheduling state after the reusable light state.
 class LightStateOwner : public LightState

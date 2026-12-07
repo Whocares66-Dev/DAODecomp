@@ -17,6 +17,8 @@
 #include "Graphics/MaterialParamRef.h"
 #include "Graphics/MaterialPass.h"
 #include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include <string.h>
 #include <string>
 #include <vector>
@@ -35,7 +37,7 @@ template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
     return sizeof(T);
 }
 
-template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *unknown, void *driver)
+template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
 {
     return true;
 }
@@ -65,7 +67,7 @@ MaterialParam::~MaterialParam()
 namespace Graphics
 {
 // FUNCTION: 0x0050F7E0
-bool MaterialTextureParam::Apply(void *vs, void *ps, void *unknown, void *driver)
+bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
 {
     if (texture != 0)
     {
@@ -77,18 +79,18 @@ bool MaterialTextureParam::Apply(void *vs, void *ps, void *unknown, void *driver
 
 // From src/Rendering/0x0050F810_Graphics_MaterialParam_SetName.cpp
 // FUNCTION: 0x0050F810
-void Graphics::MaterialParam::SetName(void *name)
+void Graphics::MaterialParam::SetName(const ECBase::ECString *name)
 {
-    void *names = Graphics::MaterialParameterNames::Get();
-    nameId = ((Graphics::MaterialParameterNames *)names)->GetOrAddId(name);
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    nameId = names->GetOrAddId(name);
 }
 
 // From src/Rendering/0x0050F830_Graphics_MaterialParam_GetName.cpp
 // FUNCTION: 0x0050F830
-void *Graphics::MaterialParam::GetName()
+ECBase::ECString *Graphics::MaterialParam::GetName()
 {
-    void *names = Graphics::MaterialParameterNames::Get();
-    return ((Graphics::MaterialParameterNames *)names)->GetName(nameId);
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    return names->GetName(nameId);
 }
 
 // From src/Rendering/0x0050F850_Graphics_MaterialParam_GetMemoryFootprint.cpp
@@ -139,7 +141,7 @@ void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, void *
 
 // From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
 // FUNCTION: 0x0050F910
-bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *driver)
+bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
 {
     if (this->data != 0)
     {
@@ -148,13 +150,11 @@ bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *
         default:
             if (this->vertexShaderHandle != 0)
             {
-                ((Graphics::GraphicsDriver *)driver)
-                    ->SetShaderParameterData(vs, this->vertexShaderHandle, const_cast<void *>(this->data), this->size);
+                driver->SetShaderParameterData(vs, this->vertexShaderHandle, const_cast<void *>(this->data), this->size);
             }
             if (this->pixelShaderHandle != 0)
             {
-                ((Graphics::GraphicsDriver *)driver)
-                    ->SetShaderParameterData(ps, this->pixelShaderHandle, const_cast<void *>(this->data), this->size);
+                driver->SetShaderParameterData(ps, this->pixelShaderHandle, const_cast<void *>(this->data), this->size);
             }
             break;
         case 0x12:
@@ -168,16 +168,14 @@ bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *
                 unsigned n = this->size >> 4;
                 unsigned m = this->vertexRegisterCount;
                 n = n < m ? n : m;
-                ((Graphics::GraphicsDriver *)driver)
-                    ->SetVertexShaderConstantsFloat(this->vertexRegister, const_cast<void *>(this->data), n);
+                driver->SetVertexShaderConstantsFloat(this->vertexRegister, const_cast<void *>(this->data), n);
             }
             if (this->pixelShaderHandle != 0)
             {
                 unsigned n = this->size >> 4;
                 unsigned m = this->pixelRegisterCount;
                 n = n < m ? n : m;
-                ((Graphics::GraphicsDriver *)driver)
-                    ->SetPixelShaderConstantsFloat(this->pixelRegister, const_cast<void *>(this->data), n);
+                driver->SetPixelShaderConstantsFloat(this->pixelRegister, const_cast<void *>(this->data), n);
             }
             break;
         }
@@ -257,7 +255,7 @@ template <> TemplateShaderParam<float>::TemplateShaderParam(const void *name, in
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -317,7 +315,7 @@ TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const void *name, int
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // FUNCTION: 0x0050FC50
@@ -375,7 +373,7 @@ TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const void *name, int u
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -404,7 +402,7 @@ template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const void *
 {
     unkAfterValue0 = 0;
     unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // FUNCTION: 0x0050FE60
@@ -492,7 +490,7 @@ Graphics::MaterialParamRef::MaterialParamRef(const void *name) : Graphics::Mater
 {
     this->size = 0;
     this->data = 0;
-    SetName((void *)name);
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
@@ -507,7 +505,8 @@ namespace Graphics
 {
 // From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
 // FUNCTION: 0x00510020
-template <> bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps, void *unknown, void *driver)
+template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, PixelShader *ps, void *unknown,
+                                                                    GraphicsDriver *driver)
 {
     return true;
 }
@@ -519,7 +518,7 @@ template <> bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps,
 // FUNCTION: 0x00510030
 Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
 {
-    SetName((void *)name);
+    SetName(static_cast<const ECBase::ECString *>(name));
 }
 
 // From
@@ -572,7 +571,7 @@ int Graphics::MaterialParamVector4Array::GetType()
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<float>::Apply (0x00510020)
-bool Graphics::MaterialParamVector4Array::Apply(void *, void *, void *, void *)
+bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, void *, GraphicsDriver *)
 {
     return true;
 }
@@ -598,7 +597,7 @@ template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const v
 }
 
 // the exe folds this trivial body with bytes b001c21000cc (0x00510020)
-bool Graphics::MaterialParamVector4ArrayRef::Apply(void *, void *, void *, void *)
+bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *, void *, GraphicsDriver *)
 {
     return 1;
 }
@@ -699,7 +698,7 @@ MaterialTextureParam::MaterialTextureParam(unsigned short stage, const ECBase::E
                                            const ECBase::PoolCharString &samplerName, int usage)
     : MaterialParam(usage), samplerIndex(stage), samplerName(samplerName)
 {
-    SetName(const_cast<ECBase::ECString *>(&name));
+    SetName(&name);
 }
 
 // FUNCTION: 0x00510660
