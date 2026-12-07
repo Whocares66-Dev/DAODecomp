@@ -54,7 +54,7 @@ class Conversation
     int FirstAvailableReply(unsigned int count,
                             unsigned int *lines);            // 0x007F11F0
     int FirstAvailableStart();                               // 0x007F14D0
-    void *GetLine(void *out, unsigned int index);            // 0x0068D840
+    Gff4::StructReader *GetLine(Gff4::StructReader *out, unsigned int index); // 0x0068D840
     int GetLineActionPlotFlag(unsigned int line);            // 0x007EFA00
     const wchar_t *GetLineActionPlotGuid(unsigned int line); // 0x007EF970
     unsigned char GetLineActionPlotTest(unsigned int line);  // 0x007EFA90

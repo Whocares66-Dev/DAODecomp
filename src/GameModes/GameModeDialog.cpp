@@ -263,7 +263,7 @@ inline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
     unsigned char defaultValue = 0;
     Gff4::StructReader out1;
     Gff4::TemplateView out2;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(&out1, line));
+    Gff4::StructReader *reader = dlg->GetLine(&out1, line);
     Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
@@ -692,7 +692,7 @@ void GameModeDialog::MarkFinished()
 
 // From src/Conversation/0x0068D840_Conversation_GetLine.cpp
 // FUNCTION: 0x0068D840
-void *Conversation::GetLine(void *out, unsigned int index)
+Gff4::StructReader *Conversation::GetLine(Gff4::StructReader *out, unsigned int index)
 {
     Gff4::StructReader root;
     Gff4::ListPtr buf;
@@ -711,7 +711,7 @@ void *Conversation::GetLine(void *out, unsigned int index)
     ref.typeIndex = *(const unsigned short *)(item + 4);
     ref.a = v;
     ref.imageSize = ref2.imageSize;
-    ref.GetStructReader(static_cast<Gff4::StructReader *>(out));
+    ref.GetStructReader(out);
     return out;
 }
 
@@ -720,10 +720,10 @@ void *Conversation::GetLine(void *out, unsigned int index)
 bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 {
     unsigned char flag = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
-        (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
+        reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(&local20, lineIndex);
     Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;

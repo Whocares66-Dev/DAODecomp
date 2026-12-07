@@ -118,7 +118,7 @@ __forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
     unsigned char defaultValue = 0;
     Gff4::StructReader out1;
     Gff4::TemplateView out2;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(&out1, line));
+    Gff4::StructReader *reader = dlg->GetLine(&out1, line);
     Gff4::Field *field = reader->GetTemplateView(&out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
@@ -136,9 +136,9 @@ static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::Str
 
 // The executable's Conversation::GetLine symbol takes the conversation image
 // view as its receiver.
-static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *file, void *out, unsigned int line)
+static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *file, Gff4::StructReader *out, unsigned int line)
 {
-    return static_cast<Gff4::StructReader *>(AsConversationView(AsImageView(file))->GetLine(out, line));
+    return AsConversationView(AsImageView(file))->GetLine(out, line);
 }
 
 static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
@@ -405,8 +405,8 @@ unsigned int Conversation::GetStartingListCount()
 // FUNCTION: 0x007EF520
 LocString Conversation::GetLineText(unsigned int line)
 {
-    int buf[4];
-    return static_cast<Gff4::StructReader *>(GetLine(buf, line))
+    Gff4::StructReader buf;
+    return GetLine(&buf, line)
         ->GetLocalisedString(Gff4::FieldId::ConversationLineText, LocString());
 }
 
@@ -415,9 +415,9 @@ unsigned int ConversationFile::LineChildCount(unsigned int line)
 {
     Gff4::StructReader::ListPointer list;
     Gff4::TemplateView local10;
-    int local20[4];
+    Gff4::StructReader local20;
 
-    Gff4::StructReader *reader = ReadConversationLine(this, local20, line);
+    Gff4::StructReader *reader = ReadConversationLine(this, &local20, line);
     Gff4::Field *fd = reader->GetTemplateView(&local10)->FindFieldById(0x3070);
     reader->MakeListReader(&list, fd);
     unsigned int offset = list.offset;
@@ -434,8 +434,8 @@ unsigned int ConversationFile::LineChildCount(unsigned int line)
 // FUNCTION: 0x007EF610
 const unsigned int *ConversationFile::LineChildren(unsigned int line)
 {
-    int lineOut[4];
-    Gff4::StructReader *reader = ReadConversationLine(this, lineOut, line);
+    Gff4::StructReader lineOut;
+    Gff4::StructReader *reader = ReadConversationLine(this, &lineOut, line);
     Gff4::TemplateView tvOut;
     Gff4::Field *field = reader->GetTemplateView(&tvOut)->FindFieldById(0x3070);
     Gff4::StructReader::ListPointer list;
@@ -450,9 +450,9 @@ const unsigned int *ConversationFile::LineChildren(unsigned int line)
 bool Conversation::IsLineAmbient(unsigned int line)
 {
     unsigned char flag = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(local20, line));
+    Gff4::StructReader *reader = GetLine(&local20, line);
     Gff4::Field *field = reader->GetTemplateView(&local10)
                       ->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     unsigned char v = reader->ReadByte(field, &flag);
@@ -522,7 +522,7 @@ unsigned char ConversationFile::LineCondPlotTest(unsigned int line)
 const wchar_t *Conversation::GetLineConditionScript(unsigned int line)
 {
     PlotTemps tmp;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&tmp.local20, line));
+    Gff4::StructReader *reader = GetLine(&tmp.local20, line);
     Gff4::Field *field = reader->GetTemplateView(&tmp.local10)->FindFieldById(Gff4::FieldId::ConversationLineCond);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -540,7 +540,7 @@ const wchar_t *Conversation::GetLineConditionScript(unsigned int line)
 int Conversation::GetLineConditionScriptParameter(unsigned int line)
 {
     Gff4::StructReader local20;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&local20, line));
+    Gff4::StructReader *reader = GetLine(&local20, line);
     Gff4::Field *field;
     {
         Gff4::TemplateView local10;
@@ -563,7 +563,7 @@ int Conversation::GetLineConditionScriptParameter(unsigned int line)
 const wchar_t *Conversation::GetLineActionPlotGuid(unsigned int line)
 {
     PlotGuidLocals l;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&l.local20, line));
+    Gff4::StructReader *reader = GetLine(&l.local20, line);
     Gff4::Field *field = reader->GetTemplateView(&l.local10)->FindFieldById(Gff4::FieldId::ConversationLineAction);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -580,7 +580,7 @@ const wchar_t *Conversation::GetLineActionPlotGuid(unsigned int line)
 int Conversation::GetLineActionPlotFlag(unsigned int line)
 {
     PlotScratch s;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetLine(&s.first, line));
+    Gff4::StructReader *reader = GetLine(&s.first, line);
     Gff4::Field *field = reader->GetTemplateView(&s.second)->FindFieldById(Gff4::FieldId::ConversationLineAction);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -597,7 +597,7 @@ int Conversation::GetLineActionPlotFlag(unsigned int line)
 unsigned char Conversation::GetLineActionPlotTest(unsigned int line)
 {
     PlotTemps t;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&t.local20, line));
+    Gff4::StructReader *reader = GetLine(&t.local20, line);
     Gff4::Field *field = reader->GetTemplateView(&t.local10)->FindFieldById(Gff4::FieldId::ConversationLineAction);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -614,7 +614,7 @@ unsigned char Conversation::GetLineActionPlotTest(unsigned int line)
 const wchar_t *Conversation::GetLineActionScript(unsigned int line)
 {
     ConvTemps t;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&t.a, line));
+    Gff4::StructReader *reader = GetLine(&t.a, line);
     Gff4::Field *field = reader->GetTemplateView(&t.b)->FindFieldById(Gff4::FieldId::ConversationLineAction);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -637,7 +637,7 @@ int Conversation::GetLineActionScriptParameter(unsigned int line)
         Gff4::StructReader line;
         Gff4::TemplateView view;
     } locals;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(&locals.line, line));
+    Gff4::StructReader *reader = GetLine(&locals.line, line);
     Gff4::Field *field = reader->GetTemplateView(&locals.view)->FindFieldById(Gff4::FieldId::ConversationLineAction);
     Gff4::StructReader local30 = reader->GetStructField(field);
     if (local30.dataPtr != 0)
@@ -655,8 +655,8 @@ int Conversation::GetLineActionScriptParameter(unsigned int line)
 bool Conversation::LineHasCut(int line)
 {
     Gff4::GenericRef local20;
-    int local10[4];
-    Gff4::GenericRef *v = static_cast<Gff4::StructReader *>(GetLine(local10, line))
+    Gff4::StructReader local10;
+    Gff4::GenericRef *v = GetLine(&local10, line)
                               ->GetValueRefById(&local20, Gff4::FieldId::ConversationLineCut);
     return v->a != 0xFFFFFFFF;
 }
@@ -666,9 +666,9 @@ bool Conversation::LineHasCut(int line)
 bool Conversation::IsLineSkip(int line)
 {
     unsigned char local21 = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
-    Gff4::StructReader *sr = (Gff4::StructReader *)(GetLine(local20, line));
+    Gff4::StructReader *sr = GetLine(&local20, line);
     Gff4::Field *field =
         sr->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineSkip);
     unsigned char v = sr->ReadByte(field, &local21);
@@ -678,20 +678,18 @@ bool Conversation::IsLineSkip(int line)
 // FUNCTION: 0x007EFCC0
 void Conversation::GetLineCut(Gff4::StructReader *out, unsigned int line)
 {
-    struct Bufs
-    {
-        Gff4::GenericRef valueOut;
-        Gff4::TemplateView lineOut;
-    } b;
+    Gff4::GenericRef valueOut;
     Gff4::StructReader sr;
-    Gff4::TemplateView *lineOut = &b.lineOut;
-    Gff4::GenericRef *valueOut = &b.valueOut;
-    const Gff4::GenericRef *value = static_cast<Gff4::StructReader *>(GetLine(lineOut, line))
-                                        ->GetValueRefById(valueOut, Gff4::FieldId::ConversationLineCut);
+    const Gff4::GenericRef *value;
+    {
+        Gff4::StructReader lineOut;
+        value = GetLine(&lineOut, line)->GetValueRefById(&valueOut, Gff4::FieldId::ConversationLineCut);
+    }
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
     {
-        Gff4::TemplateView *tv = sr.GetTemplateView(lineOut);
+        Gff4::TemplateView tvBuf;
+        Gff4::TemplateView *tv = sr.GetTemplateView(&tvBuf);
         if (tv->GetLabel() == 0x20545543)
         {
             out->image = sr.image;
@@ -716,8 +714,10 @@ const wchar_t *Conversation::GetLineCutResRef(unsigned int line)
         Gff4::GenericRef local20;
         Gff4::TemplateView local10;
     } bufs;
+    // The line reader and the template view share one stack slot; the bytes keep the shared slot, and C++03 cannot
+    // place both (they have constructors) in a union.
     const Gff4::GenericRef *value =
-        static_cast<Gff4::StructReader *>(GetLine(&bufs.local10, line))
+        GetLine(static_cast<Gff4::StructReader *>(static_cast<void *>(&bufs.local10)), line)
             ->GetValueRefById(&bufs.local20, Gff4::FieldId::ConversationLineCut);
     ReadCutStruct(value, sr);
     if (sr.dataPtr != 0)
@@ -740,8 +740,8 @@ const wchar_t *Conversation::GetLineCutResRef(unsigned int line)
 bool Conversation::GetLineStageAtCurrentLocation(unsigned int line)
 {
     unsigned char local21 = 0;
-    int local20[4];
-    Gff4::StructReader *sr = (Gff4::StructReader *)(GetLine(local20, line));
+    Gff4::StructReader local20;
+    Gff4::StructReader *sr = GetLine(&local20, line);
     Gff4::TemplateView local10;
     Gff4::Field *field = sr->GetTemplateView(&local10)
                       ->FindFieldById(Gff4::FieldId::ConversationStageAtCurrentLocation);
@@ -753,10 +753,10 @@ bool Conversation::GetLineStageAtCurrentLocation(unsigned int line)
 // FUNCTION: 0x007EFE90
 unsigned int Conversation::GetLineActiveCount(unsigned int line)
 {
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::ListReader list;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(local20, line));
+    Gff4::StructReader *reader = GetLine(&local20, line);
     Gff4::Field *field =
         reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&list, field);
@@ -776,7 +776,7 @@ const wchar_t *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int
     Gff4::TemplateView local30;
     Gff4::ListReader local50;
     Gff4::TemplateView local10;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetLine(&local40, line));
+    Gff4::StructReader *reader = GetLine(&local40, line);
     Gff4::Field *field = reader->GetTemplateView(&local30)->FindFieldById(Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&local50, field);
     Gff4::StructReader *elem =
@@ -791,10 +791,10 @@ int Conversation::GetLineActiveValueTag(unsigned int line, unsigned int index)
 {
     unsigned int value = 0;
     Gff4::ListReader list;
-    int local40[4];
+    Gff4::StructReader local40;
     Gff4::TemplateView local30;
     Gff4::TemplateView local10;
-    Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(local40, line));
+    Gff4::StructReader *reader = GetLine(&local40, line);
     Gff4::Field *field =
         reader->GetTemplateView(&local30)->FindFieldById(Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&list, field);
@@ -825,9 +825,9 @@ int ConversationLine::GetAnimation(unsigned int index)
 {
     Conversation *dlgData = (Conversation *)((char *)this + 0x20);
     unsigned int value = 0;
-    int line[4];
+    Gff4::StructReader line;
     Gff4::TemplateView view;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlgData->GetLine(line, index));
+    Gff4::StructReader *reader = dlgData->GetLine(&line, index);
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x2fb5);
     return reader->ReadDword(field, &value);
 }
@@ -837,9 +837,9 @@ bool ConversationLine::GetRevertAnim(unsigned int param_2)
 {
     Conversation *dlgData = (Conversation *)((char *)this + 0x20);
     unsigned char local_21 = 0;
-    int local_20[4];
+    Gff4::StructReader local_20;
     Gff4::TemplateView local_10;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlgData->GetLine(local_20, param_2));
+    Gff4::StructReader *reader = dlgData->GetLine(&local_20, param_2);
     Gff4::Field *field = reader->GetTemplateView(&local_10)->FindFieldById(0x2fb9);
     unsigned char v = reader->ReadByte(field, &local_21);
     return v != 0;
@@ -857,10 +857,10 @@ LocString Conversation::GetLineLocString(unsigned int line)
 int Conversation::GetLineIcon(int lineIndex)
 {
     unsigned int value = 0;
-    int lineBuf[4];
+    Gff4::StructReader lineBuf;
     Gff4::TemplateView viewBuf;
     Gff4::StructReader *line =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(lineBuf, lineIndex));
+        AsConversationView(&dlgImage)->GetLine(&lineBuf, lineIndex);
     Gff4::Field *field = line->GetTemplateView(&viewBuf)->FindFieldById(Gff4::FieldId::ConversationLineIcon);
     return line->ReadDword(field, &value);
 }
@@ -870,10 +870,10 @@ int Conversation::GetLineIcon(int lineIndex)
 const wchar_t *Conversation::GetLineStageName(int lineIndex)
 {
     void *defaultValue = L"";
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *line =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local20, lineIndex));
+        AsConversationView(&dlgImage)->GetLine(&local20, lineIndex);
     Gff4::Field *field = line->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationStageName);
     return line->ReadStringPtr(field, &defaultValue);
 }
@@ -884,9 +884,9 @@ const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
 {
     void *defaultValue = L"";
     Gff4::TemplateView local20;
-    int local10[4];
+    Gff4::StructReader local10;
     Gff4::StructReader *r =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local10, lineIndex));
+        AsConversationView(&dlgImage)->GetLine(&local10, lineIndex);
     unsigned int fieldId = Gff4::FieldId::ConversationLineSlideShowTexture;
     Gff4::Field *field = r->GetTemplateView(&local20)->FindFieldById(fieldId);
     return r->ReadStringPtr(field, &defaultValue);
@@ -896,11 +896,11 @@ const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
 // FUNCTION: 0x007F0210
 unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
 {
-    int local48[4];
+    Gff4::StructReader local48;
     Gff4::TemplateView local38;
     void *defaultValue = L"";
     Gff4::StructReader *reader =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local48, lineIndex));
+        AsConversationView(&dlgImage)->GetLine(&local48, lineIndex);
     Gff4::Field *field = reader->GetTemplateView(&local38)->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
     const wchar_t *s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int result = static_cast<unsigned int>(Conversation::ResolveObjectTag(
@@ -918,7 +918,7 @@ unsigned int Conversation::LineListener(unsigned int index)
     Gff4::StructReader local48;
     Gff4::TemplateView local38;
     Gff4::StructReader *reader =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(&local48, index));
+        AsConversationView(&dlgImage)->GetLine(&local48, index);
     Gff4::Field *field = reader->GetTemplateView(&local38)->FindFieldById(Gff4::FieldId::ConversationLineListener);
     const wchar_t *s = reader->ReadStringPtr(field, &defaultValue);
     unsigned int r = static_cast<unsigned int>(Conversation::ResolveObjectTag(
@@ -935,10 +935,10 @@ unsigned int Conversation::LineListener(unsigned int index)
 const wchar_t *Conversation::GetLineSpeakerTag(int lineIndex)
 {
     void *defaultValue = L"";
-    int tmp1[4];
+    Gff4::StructReader tmp1;
     Gff4::TemplateView tmp2;
     Gff4::StructReader *line =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(tmp1, lineIndex));
+        AsConversationView(&dlgImage)->GetLine(&tmp1, lineIndex);
     Gff4::Field *field = line->GetTemplateView(&tmp2)->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
     return line->ReadStringPtr(field, &defaultValue);
 }
@@ -985,10 +985,10 @@ bool Conversation::RunLineAction(int line)
 bool Conversation::WasLineUsedThisConversation(int line)
 {
     unsigned int value = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local20, line));
+        AsConversationView(&dlgImage)->GetLine(&local20, line);
     Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     if (reader->ReadDword(field, &value) == 1)
     {
@@ -1176,11 +1176,11 @@ CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
 bool Conversation::WasLineSeenInGame(int line)
 {
     unsigned int seen = 0;
-    int buf1[4];
+    Gff4::StructReader buf1;
     Gff4::TemplateView buf2;
     Conversation *dlg = AsConversationView(&dlgImage);
     int line_00 = line;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(buf1, line_00));
+    Gff4::StructReader *reader = dlg->GetLine(&buf1, line_00);
     Gff4::Field *field = reader->GetTemplateView(&buf2)->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     unsigned int r = reader->ReadDword(field, &seen);
     if (r == 2)
@@ -1430,10 +1430,10 @@ int Conversation::FirstAvailableStart()
 void Conversation::MarkLineUsedThisConversation(int line)
 {
     unsigned int local24 = 0;
-    int local20[4];
+    Gff4::StructReader local20;
     Gff4::TemplateView local10;
     Gff4::StructReader *reader =
-        static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local20, line));
+        AsConversationView(&dlgImage)->GetLine(&local20, line);
     Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     unsigned int r = reader->ReadDword(field, &local24);
     if (r == 1)
@@ -1450,10 +1450,10 @@ template __declspec(noinline) void std::vector<Conversation::Participant>::resiz
 void Conversation::MarkLineSeenInGame(int line)
 {
     unsigned int dw = 0;
-    int buf1[4];
+    Gff4::StructReader buf1;
     Gff4::TemplateView buf2;
     Conversation *dlg = AsConversationView(&dlgImage);
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(buf1, line));
+    Gff4::StructReader *reader = dlg->GetLine(&buf1, line);
     Gff4::Field *field = reader->GetTemplateView(&buf2)->FindFieldById(Gff4::FieldId::ConversationLineVisibility);
     if (reader->ReadDword(field, &dw) == 2)
     {
@@ -1605,7 +1605,7 @@ static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies,
 
 static __forceinline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
 {
-    return static_cast<Gff4::StructReader *>(AsConversationView(&image)->GetLine(&out, line));
+    return AsConversationView(&image)->GetLine(&out, line);
 }
 
 static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
@@ -1670,7 +1670,7 @@ static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int
 {
     Gff4::StructReader reader;
     Gff4::GenericRef value;
-    return static_cast<Gff4::StructReader *>(AsConversationView(&image)->GetLine(&reader, line))
+    return AsConversationView(&image)->GetLine(&reader, line)
         ->GetValueRefById(&value, id)
         ->a;
 }
@@ -1933,7 +1933,7 @@ bool Conversation::Start()
             {
                 unsigned char flag = 0;
                 Gff4::StructReader *reader =
-                    static_cast<Gff4::StructReader *>(AsConversationView(image)->GetLine(&b.root, startLine));
+                    AsConversationView(image)->GetLine(&b.root, startLine);
                 Gff4::Field *field = reader->GetTemplateView(&b.tmp)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
                 unsigned char v = reader->ReadByte(field, &flag);
                 return v == 0;
