@@ -47,7 +47,3 @@ ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     return &this->value;
 }
 
-template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress()
-{
-    return &this->value;
-}

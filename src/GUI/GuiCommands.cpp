@@ -121,11 +121,6 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
 }
 
 // out of line in the exe (0x0053CC40), its body visible in this unit
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
 static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 {
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);

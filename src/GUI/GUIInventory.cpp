@@ -79,11 +79,6 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <> ECBase::ECString ItemViewAttribute::GetText();
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return value;
-}
-
 static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();

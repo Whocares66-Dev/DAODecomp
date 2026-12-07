@@ -439,11 +439,6 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
-}
-
 struct InventoryFlagsLoadGuard
 {
     unsigned int saved;
