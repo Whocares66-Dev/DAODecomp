@@ -85,7 +85,7 @@ class MapAbstraction
     void RestoreSuperEntrancePlaces();
     MapAbstraction(Grid *grid, int sectorSize, const std::vector<Block> &sectors,
                    const std::vector<unsigned char> &memory);
-    MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int * n, const unsigned char *m, unsigned int mn);
+    MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int n, const unsigned char *m, unsigned int mn);
     void OverrideEntrancePlace(int block, int entrance, int column, int row);
     void ToSub(int column, int row, int *outColumn, int *outRow)
     {
