@@ -70,7 +70,11 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 {
 }
 
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 // Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
+template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
+template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
+template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 
 template <>
 inline Renderer::FrameBufferStage *&ECBase::ECDynArray<Renderer::FrameBufferStage *>::operator[](unsigned int n)
