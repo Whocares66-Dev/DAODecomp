@@ -75,6 +75,7 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "CItem.h"
 #include "CAppearance.h"
 #include "AnimBase.h"
+#include "SoundEmitter.h"
 #include "CSCommandHandler.h"
 #include "OnlineFeatures.h"
 #include "CNetLayer.h"
@@ -1856,6 +1857,31 @@ void CCCreature::SetAnimationPaused(unsigned char paused)
 }
 
 // FUNCTION: 0x0069F5C0 SoundPlayParams::SoundPlayParams
+
+// FUNCTION: 0x0069F5E0
+void SoundEmitter::SetPosition(const Math::Vector4f *pos)
+{
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&position), reinterpret_cast<const Vector3 *>(pos)))
+    {
+        position.v = pos->v;
+        dirty = 1;
+    }
+}
+
+// FUNCTION: 0x0069F620
+void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
+{
+    weightRequests.SetRequest(slot, mode, value, blend);
+}
+
+// FUNCTION: 0x0069F670
+CommandParameterBlock::CommandParameterBlock()
+{
+    speed = 1.0f;
+    animationId = 0;
+    playFlag = 0;
+    animationType = 1;
+}
 
 // FUNCTION: 0x0069F6A0
 TintBlock &TintBlock::operator=(const TintBlock &source)
@@ -15485,8 +15511,6 @@ int CCCreature::s_corpseFadeMs = 2000;
 
 int CCCreature::s_corpseDecayStepMs = 1500;
 
-// FUNCTION: 0x0073F840 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
-// FUNCTION: 0x0073FA20 SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 // FUNCTION: 0x00AD1390 `dynamic initializer for 'DAT_00c353bc''
 // FUNCTION: 0x00AD7180 `dynamic atexit destructor for 'DAT_00c353bc''
 MapWithDescriptor DAT_00c353bc((LocString()));
