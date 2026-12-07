@@ -133,3 +133,27 @@ class SpriteParticle;
 class PhysicsSpriteParticle;
 class MeshParticle;
 } // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+// The element types whose members are one out-of-line body each in the exe, defined in their own units
+// (Rendering/Array.cpp, ConstructMorphMergeObjectTask.cpp, ObjectNodeEmitterSprite.cpp).
+template <> void Array<Vector3>::SetCapacity(unsigned int n);
+template <> Array<Vector3>::Array(unsigned int n);
+template <> void Array<Vector3>::SetSize(unsigned int n);
+template <> void Array<Vector3f>::SetCapacity(unsigned int n);
+template <> Array<Splat>::~Array();
+template <> void Array<Splat>::SetCapacity(unsigned int n);
+template <> Array<Splat>::Array(unsigned int n);
+template <> void Array<Splat>::SetSize(unsigned int n);
+template <> Array<Math::Vector4f>::~Array();
+template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
+template <> Array<Math::Vector4f>::Array(unsigned int n);
+template <> void Array<Math::Point4f>::SetCapacity(unsigned int n);
+template <> Array<Math::Point4f>::Array(unsigned int n);
+template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n);
+template <> void Array<SpriteParticle>::SetCapacity(unsigned int n);
+template <> void Array<SpriteParticle>::SetSize(unsigned int n);
+template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n);
+template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n);
+} // namespace GraphicsStructures
