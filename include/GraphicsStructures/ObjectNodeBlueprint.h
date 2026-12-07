@@ -29,6 +29,10 @@ namespace Graphics
 {
 class Batch;
 }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 namespace GraphicsStructures
 {
 class Object;
@@ -40,7 +44,7 @@ class MeshChunk;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
 {
   public:
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, int *) = 0;
+    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, Graphics::GraphicsDriver *) = 0;
     virtual unsigned GetNodeSize() = 0; // new: slot 3 (+0xC) of the table for
                                         // Graphics::IMemoryFootprint at 0x008E17D6; pure virtual;
                                         // named after its override

@@ -524,9 +524,9 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
 
 // FUNCTION: 0x005B1A60
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *driverArg)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *driverArg)
 {
-    Graphics::GraphicsDriver *driver = reinterpret_cast<Graphics::GraphicsDriver *>(driverArg);
+    Graphics::GraphicsDriver *driver = driverArg;
     ObjectNodeWeapontrail *node =
         static_cast<ObjectNodeWeapontrail *>(ObjectNodeWeapontrail_Construct(*cursor, owner, this));
     *cursor += sizeof(ObjectNodeWeapontrail);

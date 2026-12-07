@@ -478,7 +478,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 {
                     int offset = s->GetStride() * k;
                     memcpy(data + nodeInfo.vertexDeclaration[j].offset + dst,
-                           s->GetColumnCount() + offset, s->GetStride());
+                           (char *)s->GetColumnCount() + offset, s->GetStride());
                     ++k;
                     dst += total;
                 } while (k < s->GetElementCount());
