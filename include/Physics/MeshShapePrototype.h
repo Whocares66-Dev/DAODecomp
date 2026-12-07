@@ -17,8 +17,8 @@ class MeshShapePrototype : public ShapePrototype
     MemoryStream *GetMesh();
     MeshShapePrototype *ScalarDelete(unsigned char flags);
     int vertexCount, triangleCount, vertexStrideBytes, indexSizeBytes, meshFlags;
-    void *vertices;
-    void *triangleIndices;
+    char *vertices;
+    char *triangleIndices;
     MemoryStream *cookedMesh;
     int smoothSphereCollisions;
     float heightFieldVerticalExtent;
