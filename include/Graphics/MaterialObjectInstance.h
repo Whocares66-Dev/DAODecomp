@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // Graphics::MaterialObjectInstance, from the exe: 0xE0 bytes (0x004F7A45 push
 // 0xE0 before the constructor 0x004F5080), vftable 0x00AF2800 (slots: scalar
 // deleting destructor 0x004F5700, GetMemoryFootprint 0x004F2D80, Render
@@ -109,7 +113,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     virtual void GetMemoryFootprint(int *systemBytes,
                                     int *otherBytes);           // 0x004F2D80
     virtual bool Render(void *p1, void *p2, int instanceCount); // 0x004F5840
-    virtual void VisitResources(void *sink);                    // 0x004F2C50
+    virtual void VisitResources(Graphics::MemoryFootprintTally *sink);                    // 0x004F2C50
     bool SelectSemantic(void *name);
     void ApplyDeclaredTextures(const ECBase::ECString &infix);      // 0x004F6310
     void ApplyLightmapTexture(const wchar_t *name);                 // 0x004F64C0

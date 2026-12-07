@@ -539,12 +539,12 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 }
 
 // FUNCTION: 0x00569110
-void Morph::NodeInfo::VisitResources(void *visitor)
+void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     if (vertexStream)
     {
         static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
-            ->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(visitor));
+            ->CollectResourceFootprint(visitor);
     }
 }
 
@@ -660,7 +660,7 @@ void Morph::NodeInfo::Release(void *manager)
 }
 
 // FUNCTION: 0x00569680
-void Morph::VisitResources(void *visitor)
+void Morph::VisitResources(Graphics::MemoryFootprintTally *visitor)
 {
     NodeMap::Cursor pos = nodes.First();
     while (pos.second)
