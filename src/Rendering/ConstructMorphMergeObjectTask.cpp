@@ -1211,6 +1211,8 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *mo
 // From src/Rendering/0x00578080_Renderer_LightStatePool_Acquire.cpp
 // FUNCTION: 0x00578080 ChunkPool<Renderer::LightStateOwner>::Acquire
 
+// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightStateOwner *>::At
+
 // FUNCTION: 0x00578170
 GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
 {
