@@ -470,10 +470,10 @@ void Pathfinding::MapAbstraction::RestoreSuperEntrancePlaces()
 // FUNCTION: 0x00A4A540
 Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::vector<Block> &sectors,
                                             const std::vector<unsigned char> &mem)
-    : blockSize(sectorSize), grid((Grid *)g)
+    : blockSize(sectorSize), grid(g)
 {
-    blockColumns = (((Grid *)g)->columns - 1 + sectorSize) / sectorSize;
-    blockRows = (((Grid *)g)->rows - 1 + sectorSize) / sectorSize;
+    blockColumns = (g->columns - 1 + sectorSize) / sectorSize;
+    blockRows = (g->rows - 1 + sectorSize) / sectorSize;
     blocks = sectors;
     memory = mem;
     wrapIndex = 0x7fffffff;
