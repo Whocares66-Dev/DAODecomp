@@ -1249,6 +1249,12 @@ void CClientOptions::LoadFromDragonAgeIni()
     }
 }
 
+// FUNCTION: 0x005E6B00
+template <> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray(const ECDynArray &other)
+{
+    ECBase::ECDynArrayCopyAssign(*this, other);
+}
+
 static __forceinline void SendTelemetry(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
                                         unsigned int id)
 {

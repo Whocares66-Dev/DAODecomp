@@ -2577,6 +2577,13 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
     NotifyObservers();
 }
 
+// Folded in the exe with GraphicsStructures::Object vftable slot 32 (Stub::GetByte_0x270, 0x0054F810).
+// FUNCTION: 0x0054F810
+bool EclipseGame::IsConsoleEnabled()
+{
+    return f270;
+}
+
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
 // FUNCTION: 0x00ACE0F0 `dynamic initializer for 'DAT_00c1d0a8''
 // FUNCTION: 0x00ACE100 `dynamic initializer for 'DAT_00c1d0b0''
