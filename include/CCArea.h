@@ -416,7 +416,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     unsigned short loadScreenId;  // +0x238
     int importanceFilter;         // +0x23C
     ECBase::ECDynArray<CCPlaceable *> waitingPlaceables;      // +0x240
-    ECBase::ECDynArray<unsigned int *> waitingCreatures;      // +0x250
+    ECBase::ECDynArray<CCCreature *> waitingCreatures;     // +0x250
     ScriptVariableTable variableTable;                        // +0x260
     unsigned char isCurrent;                                  // +0x334 (SetCurrent 0x006880E0 compares the new
                                                               // value with it and stores it, a byte)
