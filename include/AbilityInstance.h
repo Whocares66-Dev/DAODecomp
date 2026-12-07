@@ -24,7 +24,7 @@ class AbilityInstance : public SmartData::SmartObject
     void ResetAttributes();                      // 0x00759FA0
     void SetCooldownEntry(CooldownEntry *entry); // 0x0075A8A0
     void ReadItemDisplay(AbilityInstance *instance,
-                         CResRef *itemTemplate); // 0x0062A1B0
+                         const CResRef *itemTemplate); // 0x0062A1B0
     AbilityInstance *FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
                                 ECBase::ECString *itemTag);                          // 0x0062A300
     SmartData::Attribute<Ability *, SmartData::PointerMemberLookup> abilityTemplate; // +0x58

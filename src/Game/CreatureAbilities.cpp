@@ -210,11 +210,11 @@ unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A1B0
-void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, CResRef *itemTemplate)
+void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, const CResRef *itemTemplate)
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(itemTemplate,
+    ItemTemplate::ReadDisplay(*itemTemplate,
                               instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
                               &description, &abilityId);
 }
@@ -1161,7 +1161,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
 
 // FUNCTION: 0x0062D960
 AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, int hint, const ECBase::ECString &itemTag,
-                                                      CResRef *resRef)
+                                                      const CResRef *resRef)
 {
     AbilityInstance *result = 0;
     hint = GetAbilityType(abilityId, hint);

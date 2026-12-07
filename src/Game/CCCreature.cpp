@@ -472,9 +472,9 @@ static __forceinline float TiltAbs(float v)
     return fabsf(v);
 }
 
-static __forceinline CResRef *TemplateResourceAddress(const CResRef &resource)
+static __forceinline const CResRef *TemplateResourceAddress(const CResRef &resource)
 {
-    return const_cast<CResRef *>(&resource);
+    return &resource;
 }
 
 namespace GraphicsStructures
@@ -3400,7 +3400,7 @@ void CCCreature::ChooseAmbientIdle()
 
 // From src/Game/0x006A27B0_CCCreature_LoadTemplate.cpp
 // FUNCTION: 0x006A27B0
-int CCCreature::LoadTemplate(CResRef *resref, bool flag, void *tag)
+int CCCreature::LoadTemplate(const CResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7eb);
     if (gff->loaded == 0)
@@ -3429,7 +3429,7 @@ int CCCreature::LoadTemplate(CResRef *resref, bool flag, void *tag)
 
 // From src/Game/0x006A2900_CCCreature_LoadTemplateAndFinish.cpp
 // FUNCTION: 0x006A2900
-int CCCreature::LoadTemplateAndFinish(CResRef *resref, void *fields, void *tag)
+int CCCreature::LoadTemplateAndFinish(const CResRef *resref, void *fields, void *tag)
 {
     bool saved = modelBuildAllowed;
     modelBuildAllowed = false;
@@ -14914,9 +14914,9 @@ int CCCreature::LoadAppearance(int a, int b, int c, int d)
 }
 
 // From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline CResRef *LoadItemsResourceAddress(const CResRef &resource)
+static __forceinline const CResRef *LoadItemsResourceAddress(const CResRef &resource)
 {
-    return const_cast<CResRef *>(&resource);
+    return &resource;
 }
 
 // FUNCTION: 0x006C1E30

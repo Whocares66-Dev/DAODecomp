@@ -312,7 +312,7 @@ void CCModule::GetDebugString(void *out)
 
 // From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
-CResIFO::CResIFO(CResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
+CResIFO::CResIFO(const CResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char *)this + 0x58, "IFO ", 4);
 }

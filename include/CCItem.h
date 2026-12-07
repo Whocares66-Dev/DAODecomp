@@ -66,7 +66,7 @@ class CCItem : public CCObject, public CItem
     // CItem's slot 1 (table +0x440)
     virtual void SetBaseItem(unsigned short baseItem); // 0x00752B10
     // own slots
-    virtual int LoadTemplate(CResRef *resref, bool flag,
+    virtual int LoadTemplate(const CResRef *resref, bool flag,
                              void *tagInfo);            // slot 112, 0x00755820
     virtual int LoadModel(void *modelName, int unused); // slot 113, 0x007539B0
     virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
@@ -81,9 +81,9 @@ class CCItem : public CCObject, public CItem
     } // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    void *arg2); // 0x007570F0
-    static CCItem *CreateFromTemplate(CResRef *resref,
+    static CCItem *CreateFromTemplate(const CResRef *resref,
                                       void *tagStruct); // 0x00757EB0
-    static bool __cdecl CreateItemsFromTemplate(CResRef *resref, void *tag, int stackSize,
+    static bool __cdecl CreateItemsFromTemplate(const CResRef *resref, void *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(void *item);                             // 0x0069EC40
     static void ApplyAllEffectsCallback(void *item);                              // 0x0069EC50

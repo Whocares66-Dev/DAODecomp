@@ -669,7 +669,7 @@ void CCPlaceable::SetFacingAngle(float angle)
 }
 
 // FUNCTION: 0x0074BB30
-int CCPlaceable::InitFromTemplate(CResRef *a, int b, int c)
+int CCPlaceable::InitFromTemplate(const CResRef *a, int b, int c)
 {
     if (LoadTemplate(a, false, (void *)c) != 0)
     {
@@ -863,7 +863,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 }
 
 // FUNCTION: 0x0074BFB0
-int CCPlaceable::LoadTemplate(CResRef *resref, bool flag, void *tag)
+int CCPlaceable::LoadTemplate(const CResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
     if (gff->loaded == 0)

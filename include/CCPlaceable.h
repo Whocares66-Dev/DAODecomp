@@ -105,7 +105,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RegisterClass();                // 0x00751140
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
-    virtual int LoadTemplate(CResRef *resref, bool flag,
+    virtual int LoadTemplate(const CResRef *resref, bool flag,
                              void *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
@@ -134,7 +134,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670
     bool IsInventoryEmpty();                                   // 0x006A4500
-    int InitFromTemplate(CResRef *a, int b, int c);               // 0x0074BB30
+    int InitFromTemplate(const CResRef *a, int b, int c);               // 0x0074BB30
     void ReleaseAnimationState();                              // 0x0074BB90
     bool DoorBlocks();                                         // 0x0074BCC0
     void SetIsBodyBag(int flag);                               // 0x0074BD70

@@ -316,7 +316,7 @@ void SellItemMessage::Read(void *stream)
 inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(CResRef *resref, bool skipItems, int unused)
+int Store::LoadTemplate(const CResRef *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)

@@ -20,8 +20,10 @@ class CResRef
     // esp+0x18, 0x5E and 0x9F under the string at 0xE0; GUI::Recipe::Recipe
     // 0x00726BE0 has one and no cookie). CopyLowered 0x00A2A090 copies it as
     // 0x10 dwords and one byte.
-    char pad_0000[0x20]; // +0x0
-    unsigned char terminator; // +0x20
+    // +0x0..+0x20: the C-string view ToCString fills in from the name (and
+    // terminates), so it is written through a const object
+    mutable char cstring[0x20];
+    mutable unsigned char terminator;
     // +0x21; f is the same storage as the C-string accessor GetBuffer returns
     union {
         char name[0x20];
@@ -39,12 +41,12 @@ class CResRef
     // contiguous): copies up to `length` characters of name, clearing the rest
     CResRef *Set(const char *name, unsigned char length);
     // 0x00A29EE0: assigns the NUL-terminated name to the string
-    void ToString(ECBase::ECString *outString);
+    void ToString(ECBase::ECString *outString) const;
     // 0x00A29F30
     char *GetBuffer();
     // 0x00A29F40: moves the name to the front of the object, terminates it
     // there and returns the object as a C string
-    char *ToCString();
+    char *ToCString() const;
     __forceinline CResRef(const char *s)
     {
         FromCString((char *)s);

@@ -1457,7 +1457,7 @@ Bits4 RoomMask::FromIndex(int index)
 
 // From src/Resources/0x0067A4C0_CResARE_CResARE.cpp
 // FUNCTION: 0x0067A4C0
-CResARE::CResARE(CResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
+CResARE::CResARE(const CResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 {
     strncpy(fileTypeTag, "ARE ", 4);
 }
@@ -1726,7 +1726,7 @@ void CCArea::GetDebugString(void *outString)
     ECBase::ECString *text = static_cast<ECBase::ECString *>(outString);
     CGameObject::GetDebugString(text);
     CResRef r = ref68;
-    *text = (*text + L" ResRef:") + ECBase::ECString(reinterpret_cast<ResRef *>(&r)->ToCString());
+    *text = (*text + L" ResRef:") + ECBase::ECString(r.ToCString());
 }
 
 // FUNCTION: 0x0067AFD0
@@ -5117,7 +5117,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
 
 // FUNCTION: 0x006861F0
-CCObject *CCArea::CreateObjectFromTemplate(int type, CResRef *templateRef, const Math::Vector4f *position)
+CCObject *CCArea::CreateObjectFromTemplate(int type, const CResRef *templateRef, const Math::Vector4f *position)
 {
     int ok;
     CCObject *r = 0;
@@ -5450,7 +5450,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 }
 
 // FUNCTION: 0x00687410
-bool CCArea::CreatePool(CResRef *name, unsigned int size)
+bool CCArea::CreatePool(const CResRef *name, unsigned int size)
 {
     if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING && size != 0 && size <= 50)
     {
@@ -5530,7 +5530,7 @@ __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m
 }
 
 // FUNCTION: 0x00687830
-void *CCArea::CreateObject(int type, CResRef *templateRef, const Math::Vector4f *position)
+void *CCArea::CreateObject(int type, const CResRef *templateRef, const Math::Vector4f *position)
 {
     unsigned int i = 0;
     const Math::Vector4f *pos = position;

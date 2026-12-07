@@ -44,7 +44,7 @@ CResRef *CResRef::Set(const char *name, unsigned char length)
 
 // From src/Resources/0x00A29EE0_CResRef_ToString.cpp
 // FUNCTION: 0x00A29EE0
-void CResRef::ToString(ECBase::ECString *outString)
+void CResRef::ToString(ECBase::ECString *outString) const
 {
     char buf[0x21];
     memcpy(buf, name, 0x20);
@@ -61,11 +61,11 @@ char *CResRef::GetBuffer()
 
 // From src/Resources/0x00A29F40_CResRef_ToCString.cpp
 // FUNCTION: 0x00A29F40
-char *CResRef::ToCString()
+char *CResRef::ToCString() const
 {
-    memcpy(this, name, 0x20);
+    memcpy(cstring, name, 0x20);
     terminator = 0;
-    return (char *)this;
+    return cstring;
 }
 
 // From src/Resources/0x00A29F60_CResRef_IsNotEmpty.cpp

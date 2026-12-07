@@ -838,7 +838,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    CResRef *fileName = const_cast<CResRef *>(&filename);
+    const CResRef *fileName = &filename;
     Gff4::ListReader placements;
     Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
     if (!res.resource)

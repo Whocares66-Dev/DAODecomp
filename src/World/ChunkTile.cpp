@@ -1517,7 +1517,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
     bool hasTiles = !chunks.empty();
     if (!resource.IsNotEmpty())
         return false;
-    CResRef *name = const_cast<CResRef *>(&resource);
+    const CResRef *name = &resource;
     Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;

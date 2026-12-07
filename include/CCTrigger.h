@@ -39,7 +39,7 @@ class CCTrigger : public CCObject
     // CCTrigger's own slots
     virtual int Load(void *gff, void *gffStruct,
                      int mode); // slot 112, 0x0079A1D0
-    virtual int LoadTemplate(CResRef *templateStruct, bool flag,
+    virtual int LoadTemplate(const CResRef *templateStruct, bool flag,
                              int unused); // slot 113, 0x00799C80
     virtual int GetDataClass();           // slot 114, 0x0079AF20
     virtual CCTrigger *AsTrigger()        // CGameObject slot 10: Stub::ReturnThis 0x0079AF30

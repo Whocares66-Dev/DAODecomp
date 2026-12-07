@@ -23,7 +23,7 @@ class CResGFF
     typedef char Label[16];
 
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
-            CResRef *name); // 0x00A37AB0
+            const CResRef *name); // 0x00A37AB0
     virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
     static const char *s_versionString; // 0x00C1CBB4: "V3.2", the version the constructor requires

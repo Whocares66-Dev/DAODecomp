@@ -1272,7 +1272,7 @@ extern const unsigned int DAT_00AF046C;
 const char *CResGFF::s_versionString = "V3.2";
 
 // FUNCTION: 0x00A37AB0
-CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, CResRef *name)
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const CResRef *name)
 {
     int zero = 0;
     if (EngineServices::Get() != 0)

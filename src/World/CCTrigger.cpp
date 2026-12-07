@@ -555,7 +555,7 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
 }
 
 // FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(CResRef *templateStruct, bool flag, int unused)
+int CCTrigger::LoadTemplate(const CResRef *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
