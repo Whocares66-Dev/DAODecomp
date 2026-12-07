@@ -130,7 +130,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void DeleteAttachDependency();
     virtual void CollectResourceFootprint(void *);
     virtual void GetWorldTranslationXYZ(float *);
-    virtual void CopyLocalTransformFrom(const void *);
+    virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
     virtual void GetWorldMatrix(void *);
