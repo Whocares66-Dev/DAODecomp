@@ -23,15 +23,15 @@ struct Block
     // Byte addressing inside the arena
     Block *Plus(unsigned int bytes)
     {
-        return static_cast<Block *>(static_cast<void *>(static_cast<char *>(static_cast<void *>(this)) + bytes));
+        return (Block *)((char *)this + bytes);
     }
     Block *Minus(unsigned int bytes)
     {
-        return static_cast<Block *>(static_cast<void *>(static_cast<char *>(static_cast<void *>(this)) - bytes));
+        return (Block *)((char *)this - bytes);
     }
     Footer *PrecedingFooter()
     {
-        return static_cast<Footer *>(static_cast<void *>(this)) - 1;
+        return (Footer *)this - 1;
     }
     Footer *EndFooter()
     {
@@ -39,7 +39,7 @@ struct Block
     }
     unsigned int OffsetTo(const void *p)
     {
-        return static_cast<const char *>(p) - static_cast<const char *>(static_cast<const void *>(this));
+        return (const char *)p - (const char *)this;
     }
 };
 } // namespace ECPrivate
