@@ -123,7 +123,7 @@ void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segmen
 
 void __cdecl ResetParticleVertexPools();
 
-void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                                  bool flagA, bool flagB, float lifetime);
 
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,

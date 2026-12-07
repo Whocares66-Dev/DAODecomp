@@ -399,7 +399,6 @@ enum SamplerStateValueId
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "GraphicsStructures/Morph.h"
 class IRoomLayout;
-class SceneNode;
 namespace EC { class ChunkManager; }
 
 // FUNCTION: 0x00537C60
@@ -493,7 +492,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    SceneNode *node = this->GetCamera();
+    void *node = this->GetCamera();
     Graphics::ICamera *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);

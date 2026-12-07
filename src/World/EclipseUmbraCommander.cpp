@@ -56,7 +56,6 @@ void SelectRenderThreadDriver(bool threaded);
 #include <math.h>
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
-class SceneNode;
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -389,7 +388,7 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
         return;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    SceneNode *node = scene->GetCamera();
+    void *node = scene->GetCamera();
     Graphics::ICamera *cam = ::Renderer::ResolveCamera(node);
     Math::Vector4f pos;
     pos.x = 0.0f;
