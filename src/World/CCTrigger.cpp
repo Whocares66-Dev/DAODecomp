@@ -696,34 +696,34 @@ int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
 // FUNCTION: 0x0079A190 Core::ListQueue<unsigned int>::DerefValidListIterator
 
 // FUNCTION: 0x0079A1D0
-int CCTrigger::Load(void *gff, void *gffStruct, int mode)
+int CCTrigger::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
 {
-    unsigned int *structHandle = (unsigned int *)gffStruct;
+    unsigned int *structHandle = gffStruct;
     ResRef templateRef;
     int result = 0;
     this->vf68();
-    if (*(int *)mode != 0)
+    if (mode->block != 0)
     {
         ((CResRef *)&templateRef)
-            ->CopyLowered(CResRef(((Gff4::BlockRef *)mode)->GetStringById(3, TriggerDefaultString(L""))));
+            ->CopyLowered(CResRef(mode->GetStringById(3, TriggerDefaultString(L""))));
         if (((CResRef *)&templateRef)->IsNotEmpty())
         {
             result = this->LoadTemplate(&templateRef, true, 0);
         }
-        result |= this->LoadFromStruct((void *)mode);
+        result |= this->LoadFromStruct(mode);
     }
     else if (gff != 0)
     {
         int success;
         ((CResRef *)&templateRef)
             ->CopyLowered(
-                (const CResRef &)((CResGFF *)gff)
+                (const CResRef &)gff
                     ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
         if (success != 0)
         {
             result = this->LoadTemplate(&templateRef, false, 0);
         }
-        result |= this->ReadFields((CResGFF *)gff, structHandle, 2);
+        result |= this->ReadFields(gff, structHandle, 2);
     }
     int id = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
@@ -742,13 +742,13 @@ void CCTriggerAudioReverb::SaveToStruct(Gff4::BlockRef *blockRef)
 }
 
 // FUNCTION: 0x0079A480
-int CCTriggerAudioMusicVolume::Load(void *gff, void *gffStruct, int mode)
+int CCTriggerAudioMusicVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
 {
     return CCTrigger::Load(gff, gffStruct, mode);
 }
 
 // FUNCTION: 0x0079A490
-int CCTriggerAudioVolume::Load(void *gff, void *gffStruct, int mode)
+int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::BlockRef *mode)
 {
     int r = CCTrigger::Load(gff, gffStruct, mode);
     if (r == 1)
@@ -862,14 +862,14 @@ void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
 }
 
 // FUNCTION: 0x0079A7E0
-int CCTrigger::LoadFromStruct(void *saveStruct)
+int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
     if (*(int *)saveStruct != 0)
     {
         this->spawnHandled = 1;
         CCObject::LoadFromStruct(saveStruct);
         Gff4::BlockRef local;
-        ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&local, 0x3ee5);
+        (saveStruct)->GetStructFieldRef(&local, 0x3ee5);
         if (local.block != 0)
         {
             Math::Vector4f tmp;
@@ -906,7 +906,7 @@ int CCTrigger::LoadFromStruct(void *saveStruct)
 
 // From src/World/0x0079A9B0_CCTrigger_LoadFromStruct.cpp
 // FUNCTION: 0x0079A9B0
-int CCTriggerTrap::LoadFromStruct(void *saveStruct)
+int CCTriggerTrap::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
     if (*(int *)saveStruct != 0)
     {
@@ -918,12 +918,12 @@ int CCTriggerTrap::LoadFromStruct(void *saveStruct)
 
 // From src/Audio/0x0079A9D0_CCTriggerAudioReverb_LoadFromStruct.cpp
 // FUNCTION: 0x0079A9D0
-int CCTriggerAudioReverb::LoadFromStruct(void *blockRef)
+int CCTriggerAudioReverb::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
     if (*(int *)blockRef != 0)
     {
         CCTrigger::LoadFromStruct(blockRef);
-        this->reverbString = ((Gff4::BlockRef *)blockRef)->GetStringById(0x3eec, L"");
+        this->reverbString = (blockRef)->GetStringById(0x3eec, L"");
         return 1;
     }
     return 0;
@@ -931,9 +931,9 @@ int CCTriggerAudioReverb::LoadFromStruct(void *blockRef)
 
 // From src/Audio/0x0079AAA0_CCTriggerAudioMusicVolume_LoadFromStruct.cpp
 // FUNCTION: 0x0079AAA0
-int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
+int CCTriggerAudioMusicVolume::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
-    Gff4::BlockRef *br = (Gff4::BlockRef *)blockRef;
+    Gff4::BlockRef *br = blockRef;
     if (*(int *)blockRef != 0)
     {
         CCTrigger::LoadFromStruct(blockRef);
@@ -949,7 +949,7 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
 }
 
 // FUNCTION: 0x0079AB40
-int CCTriggerAudioVolume::LoadFromStruct(void *saveStruct)
+int CCTriggerAudioVolume::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
     if (*(void **)saveStruct != 0)
     {
@@ -1314,7 +1314,7 @@ void CCObject::ReleaseAnimation()
 int CCTriggerTrap::s_saveTemplate;
 
 // Identical body folded by /OPT:ICF into CCTriggerTrap::LoadFromStruct (0x0079A9B0).
-int CCTriggerAreaTransition::LoadFromStruct(void *saveStruct)
+int CCTriggerAreaTransition::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
     if (*(int *)saveStruct != 0)
     {

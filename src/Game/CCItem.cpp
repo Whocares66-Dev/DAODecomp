@@ -1904,9 +1904,9 @@ CCItem *CCItem::Clone()
 // FUNCTION: 0x00758330 CCItem::Clone
 
 // FUNCTION: 0x00758340
-int CCItem::LoadFromStruct(void *sourceArg)
+int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
 {
-    Gff4::BlockRef *source = (Gff4::BlockRef *)sourceArg;
+    Gff4::BlockRef *source = sourceArg;
     struct
     {
         union {

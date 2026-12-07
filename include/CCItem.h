@@ -44,7 +44,7 @@ class CCItem : public CCObject, public CItem
                                                   int b); // slot 22, 0x007545F0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007572D0
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00758340
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00758340
     virtual CCArea *GetArea();                    // slot 40, 0x00753030
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10

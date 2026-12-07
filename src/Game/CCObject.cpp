@@ -2919,9 +2919,9 @@ void CCObject::SetSceneControlled(unsigned int scene)
 }
 
 // FUNCTION: 0x00698ED0
-int CCObject::LoadFromStruct(void *saveStruct)
+int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *s = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *s = saveStruct;
     if (s->block)
     {
         SetPosition(

@@ -94,7 +94,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                    int flag); // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00698ED0
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
     virtual void vf90(int);
     virtual bool ShouldShowInteractiveEffect();

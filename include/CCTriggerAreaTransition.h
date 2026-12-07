@@ -11,7 +11,7 @@ class CCTriggerAreaTransition : public CCTrigger
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x00799F70
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x00799970
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079A9B0 (folded with the trap's)
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0079A9B0 (folded with the trap's)
     virtual int GetDataClass();                   // slot 114, 0x0079B300
     virtual int GetTriggerKind() // slot 115: returns 1 (folded with the other constant-returning stubs)
     {

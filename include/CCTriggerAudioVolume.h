@@ -15,12 +15,12 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock); // slot 21, 0x0079A600
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x0079A5D0
-    virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079AB40
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0079AB40
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x0079B7D0
     virtual void RemoveFromArea();      // slot 63, 0x0079AD70
-    virtual int Load(void *gff, void *gffStruct,
-                     int mode);   // slot 112, 0x0079A490
+    virtual int Load(CResGFF *gff, unsigned int *gffStruct,
+                     Gff4::BlockRef *mode);   // slot 112, 0x0079A490
     virtual int GetDataClass();   // slot 114, 0x0079B5F0
     virtual int GetTriggerKind(); // slot 115: returns 4 (the fold of the constant-four getters, 0x00A11120)
     virtual CCTriggerAudioVolume *AsTriggerAudioVolume() // slot 118: Stub::ReturnThis 0x0079AF30

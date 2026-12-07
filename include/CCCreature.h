@@ -200,7 +200,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
     virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
-    virtual int LoadFromStruct(void *saveStruct);
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);
     virtual void RemoveVisualEffects();
     virtual bool ShouldShowInteractiveEffect();
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,

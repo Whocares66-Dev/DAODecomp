@@ -2444,12 +2444,12 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
 }
 
 // FUNCTION: 0x0074FE30
-int CCPlaceable::LoadFromStruct(void *input)
+int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
 {
     void *gffStruct;
     if (*(int *)input != 0)
     {
-        Gff4::BlockRef *g = (Gff4::BlockRef *)input;
+        Gff4::BlockRef *g = input;
         spawnHandled = 1;
         state = g->GetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (short *)&state);
         CCObject::LoadFromStruct(g);

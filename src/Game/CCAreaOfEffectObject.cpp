@@ -430,7 +430,7 @@ int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4S
     Gff4::BlockRef *g4 = static_cast<Gff4::BlockRef *>(gff4Struct);
     if (g4->block != 0)
     {
-        local_74 = CCObject::LoadFromStruct(gff4Struct);
+        local_74 = CCObject::LoadFromStruct(g4);
         this->areaEffectId = g4->GetRawDword(0x40db, (unsigned int *)&this->areaEffectId);
         local_75 = this->shape;
         this->shape = g4->GetUInt8(0x40dc, &local_75);

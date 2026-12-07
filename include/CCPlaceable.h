@@ -61,7 +61,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                    int flag); // slot 31, 0x0074BB70
     virtual bool InMeleeReach(CCCreature *other,
                               Math::Vector4f *position); // slot 33, 0x0074D0A0
-    virtual int LoadFromStruct(void *saveStruct);        // slot 34, 0x0074FE30
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);        // slot 34, 0x0074FE30
     virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);         // slot 38, 0x0074F240

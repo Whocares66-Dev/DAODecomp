@@ -5465,7 +5465,7 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
 static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF *gff, unsigned int *handle,
                                       Gff4::BlockRef *record, unsigned int &id)
 {
-    if (!trigger->Load(gff, handle, reinterpret_cast<int>(record)))
+    if (!trigger->Load(gff, handle, record))
     {
         delete trigger;
         return;

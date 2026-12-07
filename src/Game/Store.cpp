@@ -586,9 +586,9 @@ int Store::ReadFields(CResGFF *gff, unsigned int *structRef, unsigned int flags)
 }
 
 // FUNCTION: 0x007EC0B0
-int Store::LoadFromStruct(void *saveStruct)
+int Store::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    register Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    register Gff4::BlockRef *block = saveStruct;
     if (block->block != 0)
     {
         CCObject::LoadFromStruct(block);

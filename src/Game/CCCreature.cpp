@@ -13541,9 +13541,9 @@ void CCCreature::Update()
 }
 
 // FUNCTION: 0x006BE980
-int CCCreature::LoadFromStruct(void *saveStruct)
+int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *block = saveStruct;
     if (block->block)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
