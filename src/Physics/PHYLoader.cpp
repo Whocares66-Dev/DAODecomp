@@ -136,9 +136,9 @@ typedef std::wstring WideString;
 namespace Gff4
 {
 // FUNCTION: 0x00589CB0
-void *__cdecl CopyFloatVector4At(void *out, char *data, int offset)
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(data + offset);
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
     float *__restrict dst = static_cast<float *>(out);
     float x = src[0];
     dst[0] = x;

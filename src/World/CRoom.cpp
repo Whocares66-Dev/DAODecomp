@@ -785,9 +785,9 @@ template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(
 
 namespace Gff4
 {
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(base + offset);
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
