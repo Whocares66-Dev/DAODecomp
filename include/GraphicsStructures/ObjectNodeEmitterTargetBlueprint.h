@@ -23,7 +23,7 @@ class ObjectNodeEmitterTargetBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B0AA0
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    Graphics::GraphicsDriver *readerWord); // 0x005B0B80
+                                    int *readerWord); // 0x005B0B80
     virtual unsigned GetNodeSize();                   // 0x005B0A90
 };
 } // namespace GraphicsStructures

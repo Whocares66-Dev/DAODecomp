@@ -53,7 +53,7 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterTarget::Create(void *mem, voi
 
 // FUNCTION: 0x005B0B80
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, int *readerWord)
 {
     ObjectNodeEmitterTarget *node =
         static_cast<ObjectNodeEmitterTarget *>(ObjectNodeEmitterTarget::Create(*cursor, owner, this));

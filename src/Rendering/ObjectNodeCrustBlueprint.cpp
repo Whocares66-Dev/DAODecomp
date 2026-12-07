@@ -61,7 +61,7 @@ void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, void *a,
 // src/Rendering/0x005B3080_GraphicsStructures_ObjectNodeCrustBlueprint_Instantiate.cpp
 // FUNCTION: 0x005B3080
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
 {
     if (target != 0)
     {

@@ -24,7 +24,7 @@ class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B2FE0
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
-                                    Graphics::GraphicsDriver *readerWord); // 0x005B3080
+                                    int *readerWord); // 0x005B3080
     virtual unsigned GetNodeSize();                   // 0x005B0A90
     virtual int GetTreeSize(int arg);                 // 0x005B2F80
     virtual int GetHookID();                          // slot 41, 0x0058C5C0

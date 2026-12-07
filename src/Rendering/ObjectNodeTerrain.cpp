@@ -568,7 +568,7 @@ GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Cr
 
 // FUNCTION: 0x005B2B90
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
 {
     ObjectNodeTerrain *node = ObjectNodeTerrain::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeTerrain);

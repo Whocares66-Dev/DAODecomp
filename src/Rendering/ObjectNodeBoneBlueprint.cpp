@@ -33,7 +33,7 @@ void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner, 
 // FUNCTION: 0x005B09A0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeBoneBlueprint::Instantiate(
     char **arenaCursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
-    Graphics::GraphicsDriver *readerWord)
+    int *readerWord)
 {
     Object *own = owner;
     char **cursor = arenaCursor;

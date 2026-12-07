@@ -53,7 +53,7 @@ class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
-                                    Graphics::GraphicsDriver *readerWord); // 0x005B09A0
+                                    int *readerWord); // 0x005B09A0
     int boneIndex;                                    // +0x130
     // inline in ModelHierarchyReader::ReadBoneBlueprint 0x00595610: no bone yet
     ObjectNodeBoneBlueprint() : boneIndex(-1)

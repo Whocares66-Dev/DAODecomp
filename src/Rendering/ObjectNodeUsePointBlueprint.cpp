@@ -103,7 +103,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
 
 // FUNCTION: 0x005B0800
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, int *readerWord)
 {
     ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeSnaptoPoint::Create(*cursor, owner, this));
     *cursor += sizeof(ObjectNodeSnaptoPoint);
