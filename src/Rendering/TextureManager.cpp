@@ -222,6 +222,7 @@ template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::
     }
 }
 
+// FUNCTION: 0x00569130
 template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) const
 {
     return target == other.target;

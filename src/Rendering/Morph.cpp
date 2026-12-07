@@ -546,12 +546,6 @@ void Morph::NodeInfo::VisitResources(Graphics::MemoryFootprintTally *visitor)
 
 } // namespace GraphicsStructures
 
-// FUNCTION: 0x00569130
-template <> bool Multithreading::SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer &other) const
-{
-    return target == other.target;
-}
-
 // From src/Resources/0x00569170_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x00569170
 void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
