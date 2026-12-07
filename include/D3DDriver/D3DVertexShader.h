@@ -45,7 +45,7 @@ class VertexShader : public Shader
     virtual void SetParameterVector2(unsigned int, int) = 0;
     virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
     virtual bool IsValid() const = 0;
-    virtual void GetMemoryFootprint(void *) = 0;
+    virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
 };
 } // namespace Graphics
@@ -67,7 +67,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual void SetParameterVector2(unsigned int, int);
     virtual void SetParameterScalar(unsigned int, unsigned int);
     virtual bool IsValid() const;
-    virtual void GetMemoryFootprint(void *);
+    virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);

@@ -480,13 +480,13 @@ bool D3DDriver::D3DPixelShader::IsValid()
 }
 
 // folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
-void D3DDriver::D3DPixelShader::GetMemoryFootprint(int *tally)
+void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
 {
     if (compiledCode != 0 && d3dResource != 0)
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(PtrToUInt(d3dResource), local);
+        tally->Add(PtrToUInt(d3dResource), local);
     }
 }
 

@@ -80,9 +80,9 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                                  const ECBase::ECString &c); // 0x00868C60
     virtual Graphics::VertexShader *CreateVertexShaderFromBytecode(void *bytecode);          // 0x00868BD0
-    virtual void DestroyShader(void *shader);                                                // 0x00868D30
-    virtual void SetPixelShader(void *shader);                                               // 0x00868CF0
-    virtual void SetVertexShader(void *shader);                                              // 0x00868D10
+    virtual void DestroyShader(Graphics::Shader *shader);                                                // 0x00868D30
+    virtual void SetPixelShader(Graphics::Shader *shader);                                               // 0x00868CF0
+    virtual void SetVertexShader(Graphics::Shader *shader);                                              // 0x00868D10
     virtual void SetRenderState(int state,
                                 unsigned int value); // 0x00868E90
     virtual void SetSamplerStateUnchecked(int sampler, int state,

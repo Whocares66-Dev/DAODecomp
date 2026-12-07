@@ -5,6 +5,7 @@
 #include "Renderer/GraphicsCommandRing.h"
 #include "Renderer/RenderCommandProcessorTask.h"
 #include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
@@ -170,13 +171,13 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetVertexShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetVertexShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetVertexShader(a0);
         break;
     }
     case CmdSetPixelShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetPixelShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetPixelShader(a0);
         break;
     }
     case CmdSetRenderState: {
@@ -333,8 +334,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroyShader: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->DestroyShader((void *)a0);
+        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
+        wrappedDriver->DestroyShader(a0);
         break;
     }
     case CmdDestroyTexture: {

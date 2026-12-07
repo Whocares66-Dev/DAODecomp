@@ -79,37 +79,37 @@ void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
 // FUNCTION: 0x0053A890
-void Graphics::GraphicsDriver::SetShaderParameterScalar(void *param, int index, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterScalar(Shader *param, int index, const float *data)
 {
     static_cast<PixelShader *>(param)->SetParameterScalar(index, reinterpret_cast<int>(data));
 }
 
 // FUNCTION: 0x0053A8B0
-void Graphics::GraphicsDriver::SetShaderParameterFloat4(void *param, int index, float *data)
+void Graphics::GraphicsDriver::SetShaderParameterFloat4(Shader *param, int index, float *data)
 {
     static_cast<PixelShader *>(param)->SetParameterVector2(index, data);
 }
 
 // FUNCTION: 0x0053A8D0
-void Graphics::GraphicsDriver::SetShaderParameterVector(void *param, int index, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterVector(Shader *param, int index, const float *data)
 {
     static_cast<PixelShader *>(param)->SetParameterVector(index, data);
 }
 
 // FUNCTION: 0x0053A8F0
-void Graphics::GraphicsDriver::SetShaderParameterMatrix(void *param, int index, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterMatrix(Shader *param, int index, const float *data)
 {
     static_cast<PixelShader *>(param)->SetParameterMatrix(index, reinterpret_cast<int>(data));
 }
 
 // FUNCTION: 0x0053A910
-void Graphics::GraphicsDriver::SetShaderParameterBool(void *param, int index, bool value)
+void Graphics::GraphicsDriver::SetShaderParameterBool(Shader *param, int index, bool value)
 {
     static_cast<PixelShader *>(param)->SetParameterBool(index, value);
 }
 
 // FUNCTION: 0x0053A930
-void Graphics::GraphicsDriver::SetShaderParameterData(void *param, int index, void *data, int size)
+void Graphics::GraphicsDriver::SetShaderParameterData(Shader *param, int index, void *data, int size)
 {
     static_cast<PixelShader *>(param)->SetParameterData(reinterpret_cast<D3DDriver::ShaderParameter *>(index), data,
                                                         size);

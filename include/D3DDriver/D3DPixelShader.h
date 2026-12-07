@@ -43,7 +43,7 @@ class PixelShader : public Shader
     virtual void SetParameterScalar(int, int) = 0;
     virtual bool IsValid() = 0;
     virtual int GetParameterRegisterByName(const std::string &) = 0;
-    virtual void GetMemoryFootprint(int *) = 0;
+    virtual void GetMemoryFootprint(MemoryFootprintTally *) = 0;
     virtual int *GetConstants() = 0;
 };
 } // namespace Graphics
@@ -66,7 +66,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual void SetParameterScalar(int, int);
     virtual bool IsValid();
     virtual int GetParameterRegisterByName(const std::string &);
-    virtual void GetMemoryFootprint(int *);
+    virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual int *GetConstants();
     virtual int GetParameterRegister(const D3DPixelShader *);
     virtual IDirect3DPixelShader9 *GetD3DPixelShader(); // slot 14, 0x0096BDF0

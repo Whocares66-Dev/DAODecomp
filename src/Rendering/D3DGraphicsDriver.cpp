@@ -543,7 +543,7 @@ Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromSour
 }
 
 // FUNCTION: 0x00868CF0
-void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
+void D3DDriver::D3DGraphicsDriver::SetPixelShader(Graphics::Shader *obj_)
 {
     D3DPixelShader *obj = static_cast<D3DPixelShader *>(obj_);
     IDirect3DPixelShader9 *pixelShader = obj->GetD3DPixelShader();
@@ -551,14 +551,14 @@ void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
 }
 
 // FUNCTION: 0x00868D10
-void D3DDriver::D3DGraphicsDriver::SetVertexShader(void *obj)
+void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 {
     D3DVertexShader *shader = static_cast<D3DVertexShader *>(obj);
     stateCache.SetVertexShader(shader->shader, false);
 }
 
 // FUNCTION: 0x00868D30
-void D3DDriver::D3DGraphicsDriver::DestroyShader(void *shader_)
+void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 {
     Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
     if (shader->vf04() == 1)

@@ -20,6 +20,8 @@
 #include "Renderer/FBICopyTargetToTarget.h"
 #include "Renderer/FBICopyBackbufferToTarget.h"
 #include "Renderer/FBIBindTarget.h"
+#include "Graphics/RenderTarget.h"
+#include "D3DDriver/D3DViewport.h"
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIRunSemantic.h"
 #include "Renderer/FBIDumpRenderTarget.h"
@@ -122,7 +124,7 @@ void *__cdecl GetPreallocatedResource(int index);
 void *__cdecl GetSharedTarget(void *name);
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
 void AddClearedResource(void *effect);
-void SetRenderTarget(void *view, unsigned int slot);
+void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
@@ -462,10 +464,10 @@ void Renderer::FBIAssignVector4fFromResource::Execute()
 // From
 // src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp
 // FUNCTION: 0x0045D6F0
-Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(RenderTargetObj *s, RenderTargetObj *d, int f)
+Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(FBRenderTargetResource *s, FBRenderTargetResource *d, int f)
     : FrameBufferInstruction(7)
 {
-    if (s != 0 && d != 0 && s->ready && d->ready)
+    if (s != 0 && d != 0 && s->dirty && d->dirty)
     {
         this->dst = d;
         this->src = s;
@@ -481,14 +483,14 @@ void Renderer::FBICopyTargetToTarget::Execute()
     if (this->enabled)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-        drv->StretchRect((void *)this->src->handle, (void *)this->dst->handle, 0, 0, this->param);
+        drv->StretchRect(this->src->renderTarget, this->dst->renderTarget, 0, 0, this->param);
     }
 }
 
 // From
 // src/Rendering/0x0045D780_Renderer_FBICopyBackbufferToTarget_FBICopyBackbufferToTarget.cpp
 // FUNCTION: 0x0045D780
-Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(void *target) : FrameBufferInstruction(8)
+Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(FBRenderTargetResource *target) : FrameBufferInstruction(8)
 {
     if (target != 0)
     {
@@ -504,7 +506,7 @@ void Renderer::FBICopyBackbufferToTarget::Execute()
     if (this->enabled != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-        drv->CopyBackBufferToSurface((void *)static_cast<RenderTargetObj *>(this->target)->handle, 0);
+        drv->CopyBackBufferToSurface(this->target->renderTarget, 0);
     }
 }
 
@@ -517,10 +519,10 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 // FUNCTION: 0x0045D7E0
 ::Renderer::FBIBindTarget::~FBIBindTarget()
 {
-    if (field18 != 0)
+    if (viewport != 0)
     {
-        Graphics::GetSubmitDriver()->DestroyViewport((Graphics::IViewport *)field18);
-        field18 = 0;
+        Graphics::GetSubmitDriver()->DestroyViewport(viewport);
+        viewport = 0;
     }
 }
 
@@ -872,43 +874,40 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
 
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
-::Renderer::FBIBindTarget::FBIBindTarget(RenderTarget *target, int slot, int viewportMode) : FrameBufferInstruction(10)
+::Renderer::FBIBindTarget::FBIBindTarget(FBRenderTargetResource *target, int slot, int viewportMode)
+    : FrameBufferInstruction(10)
 {
-    if (target == 0 || target->isReady != 0)
+    if (target == 0 || target->dirty != 0)
     {
-        field0C = slot;
-        target10 = target;
-        field14 = viewportMode == 1;
+        this->slot = slot;
+        this->target = target;
+        scaleViewport = viewportMode == 1;
         if (viewportMode == 1 || viewportMode == 2)
         {
-            field18 =
-                (RenderObj *)static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->CreateViewport();
-            RenderView *s = target->view54;
-            RenderObj *in = s->viewport;
-            unsigned w = s->GetW();
-            unsigned h = s->GetH();
+            viewport = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->CreateViewport();
+            Graphics::RenderTarget *s = target->renderTarget;
+            D3DDriver::D3DViewport *in = static_cast<D3DDriver::D3DViewport *>(s->viewport);
+            unsigned w = s->GetWidth();
+            unsigned h = s->GetHeight();
             float sy = ::Renderer::FrameBufferEffects::s_viewportScaleY;
             unsigned mh = ::Renderer::FrameBufferEffects::s_mainHeight;
             float sx = ::Renderer::FrameBufferEffects::s_viewportScaleX;
             unsigned mrh = g_mainRenderTarget->GetHeight();
             unsigned mw = ::Renderer::FrameBufferEffects::s_mainWidth;
             unsigned mrw = g_mainRenderTarget->GetWidth();
-            field18->Run((unsigned)(((float)mw / (float)mrw) * (float)w),
-                         (unsigned)(((float)mh / (float)mrh) * (float)h), (unsigned)((float)w * sx),
-                         (unsigned)((float)h * sy), in->Slot7(), in->Slot8());
+            viewport->Set((unsigned)(((float)mw / (float)mrw) * (float)w),
+                          (unsigned)(((float)mh / (float)mrh) * (float)h), (unsigned)((float)w * sx),
+                          (unsigned)((float)h * sy), in->GetY(), in->GetMax());
         }
         else
         {
-            field18 = 0;
+            viewport = 0;
         }
         enabled = true;
     }
 }
 
 // From src/Rendering/0x0045E410_Renderer_FBIBindTarget_Execute.cpp
-#define Slot1 GetW
-#define Slot2 GetH
-
 // FUNCTION: 0x0045E410
 void ::Renderer::FBIBindTarget::Execute()
 {
@@ -916,17 +915,17 @@ void ::Renderer::FBIBindTarget::Execute()
     {
         return;
     }
-    if (target10 != 0)
+    if (target != 0)
     {
-        RenderView *first = target10->view54;
-        SetRenderTarget(first, slotC);
-        RenderView *view = target10->view54;
+        Graphics::RenderTarget *first = target->renderTarget;
+        SetRenderTarget(first, slot);
+        Graphics::RenderTarget *view = target->renderTarget;
         Graphics::GraphicsDriver *g = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        RenderObj *o = view->viewport;
-        if (flag14 != 0)
+        D3DDriver::D3DViewport *o = static_cast<D3DDriver::D3DViewport *>(view->viewport);
+        if (scaleViewport)
         {
-            unsigned b = view->Slot1();
-            unsigned c = view->Slot2();
+            unsigned b = view->GetWidth();
+            unsigned c = view->GetHeight();
             float sy = FrameBufferEffects::s_viewportScaleY;
             unsigned mh = FrameBufferEffects::s_mainHeight;
             float sx = FrameBufferEffects::s_viewportScaleX;
@@ -934,12 +933,12 @@ void ::Renderer::FBIBindTarget::Execute()
             unsigned mw = FrameBufferEffects::s_mainWidth;
             unsigned e = g_mainRenderTarget->GetWidth();
 
-            field18->Run((unsigned)(((float)mw / (float)e) * (float)b), (unsigned)(((float)mh / (float)d) * (float)c),
-                         (unsigned)((float)b * sx), (unsigned)((float)c * sy), o->Slot7(), o->Slot8());
+            viewport->Set((unsigned)(((float)mw / (float)e) * (float)b), (unsigned)(((float)mh / (float)d) * (float)c),
+                          (unsigned)((float)b * sx), (unsigned)((float)c * sy), o->GetY(), o->GetMax());
         }
-        if (field18 != 0)
+        if (viewport != 0)
         {
-            g->ApplyViewport(field18);
+            g->ApplyViewport(viewport);
         }
         else
         {
@@ -947,22 +946,18 @@ void ::Renderer::FBIBindTarget::Execute()
         }
         return;
     }
-    SetRenderTarget(0, slotC);
+    SetRenderTarget(0, slot);
 }
-
-#undef Slot1
-#undef Slot2
-#define field18 refreshField18
 
 // From src/Rendering/0x0045E650_Renderer_FBIBindTarget_Refresh.cpp
 // FUNCTION: 0x0045E650
 void ::Renderer::FBIBindTarget::Refresh()
 {
-    RenderOwner *owner = field10;
+    FBRenderTargetResource *owner = target;
     if (owner)
     {
-        ViewScaler *s = owner->scaler;
-        if (field18)
+        Graphics::RenderTarget *s = owner->renderTarget;
+        if (viewport)
         {
             float sy = FrameBufferEffects::s_viewportScaleY;
             float sx = FrameBufferEffects::s_viewportScaleX;
@@ -970,14 +965,13 @@ void ::Renderer::FBIBindTarget::Refresh()
             unsigned a = g_mainRenderTarget->GetHeight();
             unsigned w = FrameBufferEffects::s_mainWidth;
             unsigned b = g_mainRenderTarget->GetWidth();
-            field18->v4((unsigned)((float)s->v4() * ((float)w / (float)b)),
-                        (unsigned)((float)s->v8() * ((float)h / (float)a)), (unsigned)((float)s->v4() * sx),
-                        (unsigned)((float)s->v8() * sy), field18->v1C(), field18->v20());
+            viewport->Set((unsigned)((float)s->GetWidth() * ((float)w / (float)b)),
+                          (unsigned)((float)s->GetHeight() * ((float)h / (float)a)), (unsigned)((float)s->GetWidth() * sx),
+                          (unsigned)((float)s->GetHeight() * sy), static_cast<D3DDriver::D3DViewport *>(viewport)->GetY(),
+                          static_cast<D3DDriver::D3DViewport *>(viewport)->GetMax());
         }
     }
 }
-
-#undef field18
 
 // From
 // src/Rendering/0x0045E820_Renderer_FBIBindBackBuffer_FBIBindBackBuffer.cpp
@@ -1968,7 +1962,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             return false;
         ResolveTarget(dst);
         static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->GetDisplaySettings();
-        FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(dst);
+        FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(static_cast<FBRenderTargetResource *>(dst));
         instruction = reinterpret_cast<FrameBufferInstruction *>(created);
     }
     else
@@ -1984,7 +1978,8 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         if (srcKind != 0 || dstKind != 0)
             return false;
         FBICopyTargetToTarget *created =
-            new FBICopyTargetToTarget((RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
+            new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
+                                      static_cast<FBRenderTargetResource *>(dst), mode);
         instruction = reinterpret_cast<FrameBufferInstruction *>(created);
     }
     if (instruction)
@@ -2118,13 +2113,13 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
     {
         if (resource->kind == 1)
         {
-            RenderTarget *target = static_cast<RenderTarget *>(GetPreallocatedResource(slot));
+            FBRenderTargetResource *target = static_cast<FBRenderTargetResource *>(GetPreallocatedResource(slot));
             instruction = new FBIBindTarget(target, slot, viewport);
             g_pendingFBBind = target;
         }
         else
         {
-            instruction = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), slot, viewport);
+            instruction = new FBIBindTarget(static_cast<FBRenderTargetResource *>(resource), slot, viewport);
             g_pendingFBBind = resource;
         }
     }

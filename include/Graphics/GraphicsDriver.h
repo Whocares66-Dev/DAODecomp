@@ -39,6 +39,7 @@ class RenderStream;
 class VertexRenderStream;
 class IndexRenderStream;
 class Batch;
+class Shader;
 class PixelShader;
 class VertexShader;
 class RenderFX;
@@ -110,9 +111,9 @@ class GraphicsDriver
     virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                        const ECBase::ECString &c) = 0; // 0x88
     virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
-    virtual void DestroyShader(void *shader) = 0;                                      // 0x90
-    virtual void SetPixelShader(void *shader) = 0;                                     // 0x94
-    virtual void SetVertexShader(void *shader) = 0;                                    // 0x98
+    virtual void DestroyShader(Shader *shader) = 0;                                      // 0x90
+    virtual void SetPixelShader(Shader *shader) = 0;                                     // 0x94
+    virtual void SetVertexShader(Shader *shader) = 0;                                    // 0x98
     virtual void SetRenderState(int state,
                                 unsigned int value) = 0; // 0x9C
     virtual void SetSamplerStateUnchecked(int sampler, int state,
@@ -181,17 +182,17 @@ class GraphicsDriver
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
-    virtual void SetShaderParameterBool(void *param, int index,
+    virtual void SetShaderParameterBool(Shader *param, int index,
                                         bool value); // 0x128 (0x0053A910)
-    virtual void SetShaderParameterMatrix(void *param, int index,
+    virtual void SetShaderParameterMatrix(Shader *param, int index,
                                           const float *data); // 0x12C (0x0053A8F0)
-    virtual void SetShaderParameterVector(void *param, int index,
+    virtual void SetShaderParameterVector(Shader *param, int index,
                                           const float *data); // 0x130 (0x0053A8D0)
-    virtual void SetShaderParameterFloat4(void *param, int index,
+    virtual void SetShaderParameterFloat4(Shader *param, int index,
                                           float *data); // 0x134 (0x0053A8B0)
-    virtual void SetShaderParameterScalar(void *param, int index,
+    virtual void SetShaderParameterScalar(Shader *param, int index,
                                           const float *data); // 0x138 (0x0053A890)
-    virtual void SetShaderParameterData(void *param, int index, void *data,
+    virtual void SetShaderParameterData(Shader *param, int index, void *data,
                                         int size); // 0x13C (0x0053A930)
     virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
                                                int count) = 0; // 0x140

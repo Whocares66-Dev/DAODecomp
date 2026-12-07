@@ -31,13 +31,19 @@ Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
 namespace Renderer
 {
-void __cdecl SetRenderTarget(void *view, unsigned int slot); // 0x00455DA0
+void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot); // 0x00455DA0
 
 void __cdecl BindMainRenderTarget(unsigned char flag); // 0x00456000
 } // namespace Renderer
 
 namespace
 {
+// a render-target texture keeps its Graphics::RenderTarget as the native texture
+inline Graphics::RenderTarget *MaskRenderTarget(Graphics::TextureInternal *texture)
+{
+    return static_cast<Graphics::RenderTarget *>(texture->GetNativeTexture());
+}
+
 void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
@@ -76,7 +82,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
     if (!maskActive)
     {
         maskActive = true;
-        void *view = holder.Get()->GetNativeTexture()->GetNativeTexture();
+        Graphics::RenderTarget *view = MaskRenderTarget(holder.Get()->GetNativeTexture());
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
         Renderer::SetRenderTarget(view, 0);
         if (clear)
@@ -95,7 +101,7 @@ void GUI::GUIMap::EndMaskRender()
     {
         maskActive = false;
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        static_cast<Graphics::RenderTarget *>(holder.Get()->GetNativeTexture()->GetNativeTexture())->MarkUnbound();
+        MaskRenderTarget(holder.Get()->GetNativeTexture())->MarkUnbound();
         Renderer::BindMainRenderTarget(1);
         driver->SetRenderState(0x21, 0x2e);
     }

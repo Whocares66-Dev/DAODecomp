@@ -19,6 +19,7 @@ namespace Graphics
 {
 class GraphicsDriver;
 class MaterialShader;
+class Shader;
 } // namespace Graphics
 
 namespace Renderer
@@ -35,7 +36,7 @@ class ScaleformRenderer : public GRenderer
         inline ShaderRecord();                                             // 0x00A217F0
         inline ~ShaderRecord();                                            // 0x00A216B0
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
-        void *shader;                                                      // +0x08
+        Graphics::Shader *shader;                                          // +0x08
         int primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
     };
 

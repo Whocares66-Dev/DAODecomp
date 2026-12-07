@@ -4,33 +4,12 @@
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/MaterialShader.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 
-namespace Graphics
-{
-// the driver's pixel shader object (D3DDriver::D3DPixelShader): slot 9 tests
-// it, slot 11 applies its parameters
-class ShaderParameterSet
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual bool IsValid();
-    virtual void vf10();
-    virtual void ApplyParameters(void *visitor);
-};
-
-} // namespace Graphics
 // From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
@@ -43,7 +22,7 @@ bool Graphics::MaterialPixelShader::Create(Resources resource)
         drv->DestroyShader(deviceShader);
         deviceShader = 0;
     }
-    deviceShader = (ShaderParameterSet *)driver->CreatePixelShaderFromBytecode(resource.Data());
+    deviceShader = driver->CreatePixelShaderFromBytecode(resource.Data());
     byteSize = resource.Size();
     return true;
 }
@@ -73,7 +52,7 @@ void Graphics::MaterialPixelShader::ApplyParameters(void *visitor)
 {
     if (deviceShader != 0)
     {
-        deviceShader->ApplyParameters(visitor);
+        deviceShader->GetMemoryFootprint(static_cast<MemoryFootprintTally *>(visitor));
     }
 }
 
@@ -124,7 +103,7 @@ Graphics::MaterialPixelShader::~MaterialPixelShader()
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-Graphics::ShaderParameterSet *Graphics::MaterialPixelShader::GetDeviceShader()
+Graphics::PixelShader *Graphics::MaterialPixelShader::GetDeviceShader()
 {
     return deviceShader;
 }

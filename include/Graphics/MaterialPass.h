@@ -17,6 +17,8 @@ class MaterialParam;
 class MaterialState;
 class MaterialVertexShader;
 class MaterialPixelShader;
+class VertexShader;
+class PixelShader;
 
 struct ParamRange
 {
@@ -47,8 +49,8 @@ class MaterialPass : public IMemoryFootprint
     VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
     bool HasVertexStream(int usage);                                     // 0x005039A0
     void VisitShaders(void *visitor);                                    // 0x00503B70
-    void *GetVertexShaderHandle();                                       // 0x00503BB0
-    void *GetPixelShaderHandle();                                        // 0x00503BC0
+    VertexShader *GetVertexShaderHandle();                                // 0x00503BB0
+    PixelShader *GetPixelShaderHandle();                                  // 0x00503BC0
     void ResolveParameters();                                            // 0x00505150
     void AssignParameterRegisters(ECBase::ECDynArray<MaterialParam *> *parameters, unsigned int *offset,
                                   bool vertex); // 0x005043B0
@@ -85,8 +87,8 @@ class MaterialPass : public IMemoryFootprint
     ECBase::ECString pixelShaderName;                                    // +0x20
     Multithreading::SynchSafePointer<MaterialVertexShader> vertexShader; // +0x3C
     Multithreading::SynchSafePointer<MaterialPixelShader> pixelShader;   // +0x44
-    unsigned int unk4C;                                                  // +0x4C
-    unsigned int unk50;                                                  // +0x50
+    VertexShader *deviceVertexShader;                                    // +0x4C
+    PixelShader *devicePixelShader;                                      // +0x50
     Multithreading::SynchSafePointer<MaterialState> state;               // +0x54
     Multithreading::SynchSafePointer<MaterialState> stateOverride;       // +0x5C
     bool valid;                                                          // +0x64

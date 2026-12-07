@@ -284,13 +284,13 @@ bool D3DDriver::D3DVertexShader::IsValid() const
 }
 
 // folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
-void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
+void D3DDriver::D3DVertexShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
 {
     if (compiledBytecode != 0 && shader != 0)
     {
         unsigned int local = 0;
         shader->GetFunction(0, &local);
-        static_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
+        tally->Add(reinterpret_cast<unsigned int>(shader), local);
     }
 }
 

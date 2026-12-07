@@ -5,6 +5,9 @@
 
 namespace Graphics
 {
+class GraphicsDriver;
+class VertexShader;
+class PixelShader;
 class MaterialParam : public Graphics::IMemoryFootprint
 {
   public:
@@ -16,7 +19,7 @@ class MaterialParam : public Graphics::IMemoryFootprint
     virtual void SetSamplerIndex(unsigned short index);    /* new slot 3, not yet matched, named after
                                                               Graphics::MaterialTextureParam::SetSamplerIndex */
     virtual ECBase::PoolCharString GetSamplerName() const; // new slot 4, matched, 0x005107F0
-    virtual bool Apply(void *vs, void *ps, void *unknown, void *driver) = 0;
+    virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver) = 0;
     virtual int GetType() = 0;
     virtual void *GetValueReference();
     virtual void SetValue(const void *data, unsigned int size, void *block) = 0;

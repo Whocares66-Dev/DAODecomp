@@ -523,7 +523,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
 // From
 // src/Rendering/0x00A22550_Renderer_ThreadedGraphicsDriver_DestroyShader.cpp
 // FUNCTION: 0x00A22550
-void ::Renderer::ThreadedGraphicsDriver::DestroyShader(void *shader)
+void ::Renderer::ThreadedGraphicsDriver::DestroyShader(Graphics::Shader *shader)
 {
     if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
     {
@@ -1004,7 +1004,7 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *bu
 }
 
 // FUNCTION: 0x00A22F80
-void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(void *shader)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(Graphics::Shader *shader)
 {
     GraphicsCommandRing *ring = commandRing;
     ring->freeBytes = ring->freeBytes - 8;
@@ -1025,7 +1025,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(void *shader)
 // From
 // src/Rendering/0x00A22FF0_Renderer_ThreadedGraphicsDriver_SetVertexShader.cpp
 // FUNCTION: 0x00A22FF0
-void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(void *shader)
+void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(Graphics::Shader *shader)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes = ring->freeBytes + -8;
@@ -1332,7 +1332,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetTexture(void *texture, int stage)
 // From
 // src/Rendering/0x00A236C0_Renderer_ThreadedGraphicsDriver_SetShaderParameterData.cpp
 // FUNCTION: 0x00A236C0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void *param, int index, const void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *param, int index, const void *data, int size)
 {
     GraphicsCommandRing *ring = commandRing;
     int total = size + 0x10;
@@ -1398,7 +1398,7 @@ skip:;
 // From
 // src/Rendering/0x00A23850_Renderer_ThreadedGraphicsDriver_SetShaderParameterScalar.cpp
 // FUNCTION: 0x00A23850
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shader *param, int index, const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 4);
 }
@@ -1406,7 +1406,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void *param, i
 // From
 // src/Rendering/0x00A23870_Renderer_ThreadedGraphicsDriver_SetShaderParameterFloat4.cpp
 // FUNCTION: 0x00A23870
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(void *param, int index, float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *param, int index, float *data)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes += -0x1c;
@@ -1442,7 +1442,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(void *param, i
 // From
 // src/Rendering/0x00A23960_Renderer_ThreadedGraphicsDriver_SetShaderParameterVector.cpp
 // FUNCTION: 0x00A23960
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(void *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shader *param, int index, const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x10);
 }
@@ -1450,7 +1450,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(void *param, i
 // From
 // src/Rendering/0x00A23980_Renderer_ThreadedGraphicsDriver_SetShaderParameterMatrix.cpp
 // FUNCTION: 0x00A23980
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(void *param, int index, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shader *param, int index, const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x40);
 }
@@ -1458,7 +1458,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(void *param, i
 // From
 // src/Rendering/0x00A239A0_Renderer_ThreadedGraphicsDriver_SetShaderParameterBool.cpp
 // FUNCTION: 0x00A239A0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(void *param, int index, bool value)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *param, int index, bool value)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 16;
@@ -1486,7 +1486,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(void *param, int
 // From
 // src/Rendering/0x00A23A40_Renderer_ThreadedGraphicsDriver_SetShaderParameterData_Thunk.cpp
 // FUNCTION: 0x00A23A40
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(void *param, int index, void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *param, int index, void *data, int size)
 {
     SetShaderParameterData(param, index, (const void *)data, size);
 }
