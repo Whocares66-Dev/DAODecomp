@@ -2666,7 +2666,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if (staticValue == 1)
         ForScript_SetPlot(true);
     artMode.CopyLowered(
-        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, artMode));
+        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, ResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);
