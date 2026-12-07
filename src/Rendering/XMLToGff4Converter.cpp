@@ -800,7 +800,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
     Gff4::FlatRef *flat = flatRef;
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
-    flat->SetDwordField(((Gff4::TemplateView *)flat->GetTemplateView(&tmp))->FindFieldById(0x1797),
+    flat->SetDwordField(flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
                         (unsigned int *)&(xmlNode = (XML_Document_Node *)((ECBase::ECString *)&xmlNode->GetAttribute(
                                                                               L"Count", g_emptyString))
                                                         ->WideToLong()));
@@ -2086,7 +2086,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document
             bool b;
         } value;
         out->SetByteField(
-            ((Gff4::TemplateView *)out->GetTemplateView(&tv))->FindFieldById(0x18c4),
+            out->GetTemplateView(&tv)->FindFieldById(0x18c4),
             (const unsigned char *)&(
                 value.b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
     }
