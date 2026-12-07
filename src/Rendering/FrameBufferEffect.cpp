@@ -118,7 +118,7 @@ namespace Renderer
 extern float g_effectDeltaTime;
 extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 
-Renderer::FrameBufferResource *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name);
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<int> *handle);
 void AddClearedResource(void *effect);
