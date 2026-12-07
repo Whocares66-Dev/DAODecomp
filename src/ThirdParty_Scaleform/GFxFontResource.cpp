@@ -988,21 +988,21 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadEdge(UInt pos, SInt
         out[2] = (SByte)(bytes[1] << 2) >> 3;
         out[0] = 3;
         out[3] = ((bytes[1] >> 3) | (SByte)(bytes[2] << 5)) >> 3;
-        static_cast<volatile SInt *>(out)[4] = (SByte)bytes[2] >> 3;
+        static_cast<SInt *>(out)[4] = (SByte)bytes[2] >> 3;
         break;
     case 9:
         out[1] = ((SByte)(bytes[1] << 5) | (bytes[0] >> 3)) >> 1;
         out[2] = ((bytes[1] >> 2) | (SByte)(bytes[2] << 6)) >> 1;
         out[0] = 3;
         out[3] = ((bytes[2] >> 1) | (SByte)(bytes[3] << 7)) >> 1;
-        static_cast<volatile SInt *>(out)[4] = (SByte)bytes[3] >> 1;
+        static_cast<SInt *>(out)[4] = (SByte)bytes[3] >> 1;
         break;
     case 10:
         out[1] = ((SByte)(bytes[1] << 3) << 1) | (bytes[0] >> 4);
         out[2] = ((SByte)(bytes[2] << 2) << 1) | (bytes[1] >> 5);
         out[3] = ((SByte)(bytes[3] << 1) << 1) | (bytes[2] >> 6);
         out[0] = 3;
-        static_cast<volatile SInt *>(out)[4] = (bytes[3] >> 7) | ((SByte)bytes[4] << 1);
+        static_cast<SInt *>(out)[4] = (bytes[3] >> 7) | ((SByte)bytes[4] << 1);
         break;
     case 11:
         out[1] = ((SByte)(bytes[1] << 1) << 3) | (bytes[0] >> 4);
@@ -1016,21 +1016,21 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadEdge(UInt pos, SInt
         out[2] = ((SByte)(bytes[3] << 2) << 5) | (bytes[2] >> 1);
         out[3] = (((SByte)(bytes[5] << 5) << 3) | bytes[4]) << 2 | (bytes[3] >> 6);
         out[0] = 3;
-        static_cast<volatile SInt *>(out)[4] = (bytes[5] >> 3) | ((SByte)bytes[6] << 5);
+        static_cast<SInt *>(out)[4] = (bytes[5] >> 3) | ((SByte)bytes[6] << 5);
         break;
     case 13:
         out[1] = (((SByte)(bytes[2] << 5) << 3) | bytes[1]) << 4 | (bytes[0] >> 4);
         out[2] = (((SByte)(bytes[4] << 6) << 2) | bytes[3]) << 5 | (bytes[2] >> 3);
         out[3] = (((SByte)(bytes[6] << 7) << 1) | bytes[5]) << 6 | (bytes[4] >> 2);
         out[0] = 3;
-        static_cast<volatile SInt *>(out)[4] = (bytes[6] >> 1) | ((SByte)bytes[7] << 7);
+        static_cast<SInt *>(out)[4] = (bytes[6] >> 1) | ((SByte)bytes[7] << 7);
         break;
     case 14:
         out[0] = 3;
         out[1] = (((SByte)(bytes[2] << 3) << 5) | bytes[1]) << 4 | (bytes[0] >> 4);
         out[2] = (((SByte)(bytes[4] << 2) << 6) | bytes[3]) << 3 | (bytes[2] >> 5);
         out[3] = (((SByte)(bytes[6] << 1) << 7) | bytes[5]) << 2 | (bytes[4] >> 6);
-        static_cast<volatile SInt *>(out)[4] = ((((SByte)bytes[8] << 8) | bytes[7]) << 1) | (bytes[6] >> 7);
+        static_cast<SInt *>(out)[4] = ((((SByte)bytes[8] << 8) | bytes[7]) << 1) | (bytes[6] >> 7);
         break;
     case 15:
         out[1] = (((SByte)(bytes[2] << 1) << 7) | bytes[1]) << 4 | (bytes[0] >> 4);

@@ -310,7 +310,6 @@ void GFxTextFormat::SetFontList(const GFxString &fonts)
     if (IsFontHandleSet() && (FontList.GetLength() != fonts.GetLength() || CompareFontNames(FontList, fonts)))
     {
         pFontHandle = NULL;
-        _ReadWriteBarrier();
         PresentMask &= ~PresentMask_FontHandle;
     }
     FontList = fonts;
@@ -383,7 +382,6 @@ void GFxTextFormat::SetFontName(const char *text, UPInt length)
 void GFxTextFormat::SetFontHandle(GFxFontHandle *fontHandle)
 {
     pFontHandle = fontHandle;
-    _ReadWriteBarrier();
     PresentMask |= PresentMask_FontHandle;
 }
 

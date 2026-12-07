@@ -71,7 +71,7 @@ void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *ot
     *bytes += name.size() * sizeof(wchar_t);
     for (unsigned i = 0;; ++i)
     {
-        ECBase::ECString *const volatile &first = meshNames.RawFirstRef();
+        ECBase::ECString *const &first = meshNames.RawFirstRef();
         const ECBase::ECString *start = first;
         unsigned count = start ? meshNames.RawLast() - start : 0;
         if (i >= count)
@@ -93,10 +93,8 @@ static inline const ECBase::ECString &GetMeshName(ECBase::ECDynArray<ECBase::ECS
     if (index < count)
     {
         const ECBase::ECString *name = first + index;
-        _ReadWriteBarrier();
         return *name;
     }
-    _ReadWriteBarrier();
     return ECBase::ECDynArray<ECBase::ECString>::s_default;
 }
 

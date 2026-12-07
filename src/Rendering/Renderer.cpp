@@ -595,7 +595,6 @@ void Renderer::Renderer::RemoveFrameBufferEffect(void *effect)
 // FUNCTION: 0x00459DB0 std::vector<Renderer::ShaderParameter>::erase
 
 // FUNCTION: 0x00459E20 std::vector<Renderer::ShaderParameter>::_Tidy
-template __declspec(noinline) void std::vector<Renderer::ShaderParameter>::_Tidy();
 
 // FUNCTION: 0x00459E70 std::vector<Renderer::ShaderParameter>::~vector
 

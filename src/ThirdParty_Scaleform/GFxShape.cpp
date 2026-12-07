@@ -113,7 +113,7 @@ bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, fl
     if (!(y >= y1) || !(y < y3))
         return false;
 
-    volatile float determinant = (y2 - y1) * (x - x2) - (y - y2) * (x2 - x1);
+    float determinant = (y2 - y1) * (x - x2) - (y - y2) * (x2 - x1);
     int first = determinant > 0.0f;
     double dx = x - x3, dy = y - y3;
     determinant = (y3 - y2) * dx - (x3 - x2) * dy;
@@ -1605,19 +1605,19 @@ static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned 
     switch (startBit)
     {
     case 0:
-        value = stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 4;
+        value = stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 4;
         stream.CurBitIndex = 4;
         break;
     case 1:
-        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 3) & 15;
+        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 3) & 15;
         stream.CurBitIndex = 5;
         break;
     case 2:
-        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 2) & 15;
+        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 2) & 15;
         stream.CurBitIndex = 6;
         break;
     case 3:
-        value = (stream.pData[static_cast<volatile UPInt &>(stream.CurByteIndex)] >> 1) & 15;
+        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 1) & 15;
         stream.CurBitIndex = 7;
         break;
     case 4:
@@ -1693,7 +1693,6 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         {
             CurFillStylesNum = 0;
         }
-        _ReadWriteBarrier();
         unsigned startBit;
         if (PathFlags & 2)
         {
@@ -3591,7 +3590,6 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
 GFxShapeWithStyles::GFxShapeWithStyles(UInt pageSize)
     : GFxShapeNoStyles(pageSize), StyleAllocator(0x1FE2), MaxStrokeExtent(100.0f)
 {
-    _ReadWriteBarrier();
     Flags2C |= 0xC0;
     pCachedMeshesS9g = 0;
     RectBound.SetRect(0, 0, 0, 0);

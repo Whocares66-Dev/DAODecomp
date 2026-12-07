@@ -121,7 +121,7 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -228,14 +228,14 @@ inline Vector3f Scaled(const Vector3f &axis, float factor)
 
 // The ray end points are unnamed temporaries (they share stack slots with
 // columnOrigin and the scaled column step, as in the original frame). The
-// volatile store keeps z, and with it y, in a float temporary until x has been
+// store keeps z, and with it y, in a float temporary until x has been
 // written, which is the order the original stores them in.
 inline Vector3f RayPoint(const Vector3f &p, double dz)
 {
     float y = p.y;
     float z;
-    // HACK(0x005405E0): volatile store restores the original y/z float staging (see the comment above)
-    const_cast<volatile float &>(z) = (float)(p.z + dz);
+    // HACK(0x005405E0): store restores the original y/z float staging (see the comment above)
+    const_cast<float &>(z) = (float)(p.z + dz);
     return Vector3f(p.x, y, z);
 }
 

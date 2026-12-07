@@ -82,7 +82,6 @@ inline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, 
 {
     if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
     {
-        _ReadBarrier();
         return a->RawFirst()[i];
     }
     return ECBase::ECDynArray<AddInItem>::s_default;
@@ -307,7 +306,7 @@ static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsign
     AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
     unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
     if (i < sz)
-        return ((AddInItem *volatile &)arr.RawFirstRef())[i];
+        return ((AddInItem *&)arr.RawFirstRef())[i];
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 

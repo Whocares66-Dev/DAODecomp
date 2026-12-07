@@ -146,7 +146,7 @@ CNetLayerInternal::CNetLayerInternal(void *owner) : endpointMutex(true, 0), reso
     for (int i = 0; i < 8; ++i)
         sockets[i] = -1;
 
-    endpointKinds = new unsigned char[*(volatile unsigned int *)&endpointCapacity];
+    endpointKinds = new unsigned char[*(unsigned int *)&endpointCapacity];
     endpointLastSeenTicks = new unsigned int[endpointCapacity];
     endpointPins = new unsigned int[endpointCapacity];
     endpointRecords = new sockaddr_in[endpointCapacity];

@@ -1210,7 +1210,7 @@ UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
     {
         UPInt Size;
         UPInt BuffSize;
-        volatile SInt32 RefCount;
+        SInt32 RefCount;
         char Data[1];
     };
     struct TestStream : public GFxState

@@ -1019,7 +1019,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     SetMeshStream(stream, chunk->vertexByteOffset, chunk->vertexSize, 0, mesh->vertexBuffer);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams;
     streams.push_back(stream);
-    VertexElement *volatile declaration = chunk->vertexElements;
+    VertexElement *declaration = chunk->vertexElements;
     if (vertexData)
     {
         unsigned stride = GetVertexStride(vertexDeclaration);

@@ -347,7 +347,7 @@ void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, void *bytes)
 
 // FUNCTION: 0x00A4F3C0
 int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block,
-                                                   unsigned int entrance, std::vector<unsigned int> *volatile visited)
+                                                   unsigned int entrance, std::vector<unsigned int> *visited)
 {
     std::vector<unsigned int> *set = visited;
     if (((*set)[block] >> entrance) & 1)

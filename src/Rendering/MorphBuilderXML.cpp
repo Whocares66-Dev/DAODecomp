@@ -268,7 +268,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 {
     if (flagA)
     {
-        __declspec(align(16)) volatile Math::Vector4f values;
+        __declspec(align(16)) Math::Vector4f values;
         unsigned n = size();
         for (unsigned i = 0; i < n; ++i)
             (&values.x)[i] = TransformBuilder_data[i];
@@ -291,7 +291,7 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
     else if (flagB)
     {
         matrix[0] *= TransformBuilder_data[0];
-        (volatile float &)matrix[5] *= TransformBuilder_data[0];
+        (float &)matrix[5] *= TransformBuilder_data[0];
         (volatile float &)matrix[10] *= TransformBuilder_data[0];
         StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
     }
@@ -482,7 +482,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 } while (k < s->GetElementCount());
             }
         }
-        static_cast<Graphics::VertexRenderStream *volatile &>(nodeInfo.vertexStream) =
+        static_cast<Graphics::VertexRenderStream *&>(nodeInfo.vertexStream) =
             owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
         flag64 = true;
         ::operator delete(data);

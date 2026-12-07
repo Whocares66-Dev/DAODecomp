@@ -98,7 +98,6 @@ static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned i
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
-template __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC::ChunkViewer *const &);
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
@@ -409,7 +408,6 @@ void EC::ChunkManager::Unload()
             if (RoomRef(rooms, i) != 0)
             {
                 // Reload the array bounds before invoking the room callback.
-                _ReadWriteBarrier();
                 RoomRef(rooms, i)->Unload(this, false);
                 scene->RemoveLayoutObjects(RoomRef(rooms, i));
             }

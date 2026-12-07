@@ -163,7 +163,6 @@ float __cdecl ReciprocalNR(float x);
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
-template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1640,9 +1639,9 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                         {
                             RoomModelUse key;
                             key.name = placement.objectParams.name;
-                            static_cast<volatile unsigned int &>(key.renderableNodes) =
+                            static_cast<unsigned int &>(key.renderableNodes) =
                                 object->GetRenderableNodeCount();
-                            static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                            static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
                             RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];
                             int &count = modelCounts[key];

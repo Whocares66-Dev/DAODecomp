@@ -624,7 +624,7 @@ void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int c
             {
                 CCObject *object = this->target;
                 _mm_store_ps(&this->Floaty::fixedWorldPosition.x, object->position.v);
-                void *volatile &targetAfterPosition = targetObject;
+                void *&targetAfterPosition = targetObject;
                 double t = static_cast<CCObject *>(targetAfterPosition)->GetHeight(false) + 0.10000000149011612;
                 this->useFixedPosition = true;
                 this->fixedPositionZ = (float)(t + this->fixedPositionZ);

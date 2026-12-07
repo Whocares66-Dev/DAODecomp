@@ -753,8 +753,8 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
     if (width > maxExtent || height > maxExtent || (checkedDepth = static_cast<volatile unsigned &>(depth)) > maxExtent)
     {
         int fallbackPool = static_cast<int volatile &>(pool);
-        const DDSFormat *fallbackFormat = static_cast<const DDSFormat *volatile &>(format);
-        const void *fallbackData = static_cast<const void *volatile &>(data);
+        const DDSFormat *fallbackFormat = static_cast<const DDSFormat *&>(format);
+        const void *fallbackData = static_cast<const void *&>(data);
         return CreateVolumeTextureFallback(header, fallbackData, device, fallbackFormat, fallbackPool);
     }
 
@@ -802,7 +802,6 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
             else
             {
                 depth = 1;
-                _ReadBarrier();
             }
             unsigned nextDepth = depth;
             src += byteCount;

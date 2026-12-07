@@ -5327,7 +5327,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                          : *Gff4::StructReader::ListPointer::HeaderAt(gadRotation.data, gadRotation.offset);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 (AnimClip::RotationKey *)(*(char *volatile *)&gadRotation.data +
+                                 (AnimClip::RotationKey *)(*(char **)&gadRotation.data +
                                                            *(volatile unsigned int *)&gadRotation.offset + 4),
                                  w / 5, tLocal);
 
@@ -8223,7 +8223,6 @@ bool CutscenePlayer::Update(float dt)
                 if (showLoadingScene && g_clientExoApp)
                 {
                     g_clientExoApp->guiSystem->ShowScene(0x21);
-                    _ReadWriteBarrier();
                 }
                 return true;
             }
@@ -8249,7 +8248,6 @@ bool CutscenePlayer::Update(float dt)
                 if (showLoadingScene && g_clientExoApp)
                 {
                     g_clientExoApp->guiSystem->ShowScene(0x21);
-                    _ReadWriteBarrier();
                 }
                 return true;
             }

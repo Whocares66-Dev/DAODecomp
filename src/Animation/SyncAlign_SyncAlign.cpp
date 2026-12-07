@@ -126,7 +126,7 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
 // FUNCTION: 0x007C1690
 void SyncAlign::SetRate(float rate)
 {
-    static volatile float s_maxRate = 99.0f;
+    static float s_maxRate = 99.0f;
     float absRate = fabs(rate);
     if (absRate > 9.999999974752427e-07f)
     {

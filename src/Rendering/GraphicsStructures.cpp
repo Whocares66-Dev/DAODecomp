@@ -937,7 +937,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     chunk->baseVertex = 0;
     chunk->vertexByteOffset = 0;
     chunk->startIndex = 0;
-    _ReadWriteBarrier();
     chunk->vertexCount = count;
     chunk->vertexElements = new VertexElement[3];
     chunk->vertexElements[0].stream = 0;

@@ -642,18 +642,18 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
 {
     float v;
     v = center[0] - radius;
-    (volatile float &)casterBounds.min.x =
+    (float &)casterBounds.min.x =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
     v = center[0] + radius;
-    (volatile float &)casterBounds.max.x =
+    (float &)casterBounds.max.x =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
     v = center[1] - radius;
-    (volatile float &)casterBounds.min.y =
+    (float &)casterBounds.min.y =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
-    (volatile float &)casterBounds.max.y =
+    (float &)casterBounds.max.y =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center[1] + radius)), sliceBounds.max.y);
     v = (double)radius + center[2];
-    (volatile float &)casterBounds.min.z =
+    (float &)casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center[2] - radius;
     (volatile float &)casterBounds.max.z =
@@ -663,7 +663,7 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
     casterBounds.min.y = PARTITION_MIN(casterBounds.min.y, casterBounds.max.y - 1.0f);
     casterBounds.max.y = PARTITION_MAX(casterBounds.max.y, casterBounds.min.y + 1.0f);
     casterBounds.min.z = PARTITION_MIN(casterBounds.min.z, casterBounds.min.z + 1.0f);
-    (volatile float &)casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
+    (float &)casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
     ++static_cast<volatile unsigned int &>(casterCount);
 }
 

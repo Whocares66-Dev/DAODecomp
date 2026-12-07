@@ -81,7 +81,6 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-template __declspec(noinline) FloatyTree::iterator FloatyTree::_Mybase::find(const key_type &);
 
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {
@@ -98,13 +97,9 @@ template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
     return size() == 0;
 }
 
-template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
 
-template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
 
-template __declspec(noinline) void std::vector<long>::push_back(const long &_Val);
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
@@ -616,7 +611,7 @@ void ObjectMap::EraseAllWithValue(void *owner)
 
 static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {
-    static_cast<unsigned char volatile &>(enabled) = 1;
+    static_cast<unsigned char &>(enabled) = 1;
     static_cast<unsigned char volatile &>(hidden) = 0;
     return 0;
 }

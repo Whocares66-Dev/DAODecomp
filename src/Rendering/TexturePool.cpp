@@ -21,7 +21,6 @@ typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std:
                                      std::allocator<std::pair<const TexManager::TextureShape, PoolEntries> >, false> >
     ShapeTree;
 
-template __declspec(noinline) ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
 
 template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type &key)
 {
@@ -29,11 +28,8 @@ template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(cons
     return found == end() || _DEBUG_LT_PRED(this->comp, key, _Key(found._Mynode())) ? end() : found;
 }
 
-template __declspec(noinline) void ShapeTree::_Erase(_Nodeptr);
 
-template __declspec(noinline) PoolEntries &ShapeTable::Tree::operator[](const TexManager::TextureShape &);
 
-template __declspec(noinline) ShapeTree::_Nodeptr ShapeTree::_Buynode();
 
 namespace TexManager
 {
@@ -138,9 +134,9 @@ void TexManager::TexturePool::RecreateTextures()
                     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
                     const TextureShape *shape;
                     if (it.valid)
-                        static_cast<const TextureShape *volatile &>(shape) = &it.it->first;
+                        static_cast<const TextureShape *&>(shape) = &it.it->first;
                     else
-                        static_cast<const TextureShape *volatile &>(shape) = &shapes.key;
+                        static_cast<const TextureShape *&>(shape) = &shapes.key;
                     PoolEntry &entry = entries[i];
                     entry.texture = CreatePooledDeviceTexture(shape, manager->GetCurrentDriver());
                 }
@@ -245,7 +241,6 @@ void TexManager::TexturePool::ReleaseTexture(void *ptr)
 }
 
 // FUNCTION: 0x008486A0 std::vector<TexManager::TexturePool::Spec>::reserve
-template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
 
 // FUNCTION: 0x008488A0
 template <> inline __declspec(noinline) void ECBase::ECDynArray<TexManager::TexturePool::Spec>::Reserve(unsigned int n)

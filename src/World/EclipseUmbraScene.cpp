@@ -423,7 +423,6 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     {
         Math::Matrix4x4f copy;
         memcpy(copy.m, matrix.m, sizeof(copy.m));
-        _ReadWriteBarrier();
         // The x86 inverse entry receives the scene in ECX and only uses its two matrix buffers.
         typedef void (EclipseUmbraScene::*InvertMatrices)(float *, float *);
         const InvertMatrices invert = reinterpret_cast<InvertMatrices>(&Math::Matrix4x4f::Inverse);

@@ -44,7 +44,6 @@ static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int
     if (i < BoundsSize(v))
     {
         Alert **base = v->RawFirst();
-        _ReadBarrier();
         return base[i];
     }
     return ECBase::ECDynArray<Alert *>::s_default;

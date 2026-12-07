@@ -321,7 +321,6 @@ int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *si
         }
         if (result == -1)
         {
-            _ReadWriteBarrier();
             return -1;
         }
         if (result > 0)

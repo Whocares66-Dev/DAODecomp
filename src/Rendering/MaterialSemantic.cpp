@@ -140,7 +140,7 @@ inline bool validateMaterial(Graphics::Material *m)
         m->isValid = r;
         return r;
     }
-    return *(volatile bool *)&m->isValid;
+    return *(bool *)&m->isValid;
 }
 
 // From src/Rendering/0x004F6A60_Graphics_MaterialSemantic_GetCategories.cpp

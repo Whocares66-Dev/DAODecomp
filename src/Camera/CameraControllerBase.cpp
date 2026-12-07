@@ -506,7 +506,6 @@ __forceinline bool CameraControllerBase::ReadCreatureHeight(unsigned int target,
         bool followed;
         {
             unsigned int id = creature->CGameObject_data.Get();
-            _ReadWriteBarrier();
             followed = followedObjects.Contains(&id);
         }
         height = creature->GetHeight(followed);

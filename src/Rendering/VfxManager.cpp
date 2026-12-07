@@ -608,7 +608,7 @@ VfxManager *VfxManager::Get()
 CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *position,
                                          const Math::Vector4f *orientation, int crustTarget)
 {
-    VfxManager *volatile manager = this;
+    VfxManager *manager = this;
     CCVisualEffect *allocated = static_cast<CCVisualEffectPool *>(&pool)->NewEffect();
     CCVisualEffect *result = allocated;
     if (!allocated)
@@ -649,7 +649,6 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
         unsigned id = effect.CGameObject_data.Get();
         VfxManager *receiver = manager;
         crustTarget = static_cast<int>(id);
-        _ReadWriteBarrier();
         receiver->pendingLoads.push_back(reinterpret_cast<const unsigned &>(crustTarget));
         g_visualEffectCache.AddReference(descriptor->f0);
         LoadVFXTask *waiter = new LoadVFXTask(reinterpret_cast<unsigned>(allocated),

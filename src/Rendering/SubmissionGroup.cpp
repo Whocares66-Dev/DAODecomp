@@ -242,7 +242,6 @@ void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective *directive)
     ExclusionDirective *copy = directive;
     if (copy != 0)
     {
-        _ReadWriteBarrier();
         ExclusionDirective *d = copy;
         if (d->IsMergeable())
         {

@@ -184,7 +184,6 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 extern const int DAT_00B5940C;
 
-template __declspec(noinline) void std::vector<ScriptVariable>::push_back(const ScriptVariable &value);
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
 
@@ -904,7 +903,6 @@ void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *ke
             else
             {
                 result = 0;
-                _ReadWriteBarrier();
             }
             var->value = result;
         }
@@ -1419,7 +1417,7 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
                 }
                 else
                 {
-                    elem = static_cast<ScriptVariable *volatile &>(bucket->RawFirstRef()) + offset;
+                    elem = static_cast<ScriptVariable *&>(bucket->RawFirstRef()) + offset;
                 }
                 ScriptVariable var;
                 ScriptVariableNames *table = elem->id.table;

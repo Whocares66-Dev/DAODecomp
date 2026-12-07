@@ -21,9 +21,7 @@ inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, boo
 {
 }
 
-template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsigned int &);
 
-template __declspec(noinline) IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
 // VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
 // at 201B (calling _Erase out of line).

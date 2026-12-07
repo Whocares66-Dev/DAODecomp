@@ -33,9 +33,7 @@ extern "C" int __cdecl isdigit(int);
 
 template __declspec(noinline) bool std::vector<Physics::PhysicsActor *>::empty() const;
 
-template __declspec(noinline) void std::vector<Physics::PhysicsActor *>::push_back(Physics::PhysicsActor *const &);
 
-template __declspec(noinline) void std::vector<Physics::PhysicsCloth *>::push_back(Physics::PhysicsCloth *const &);
 
 #include "CClientExoApp.h"
 
@@ -200,7 +198,7 @@ template <class T> static inline T *PositionEnd(ECBase::ECDynArray<T> &v)
                 _invalid_parameter_noinfo();
             struct
             {
-                T *volatile a;
+                T *a;
                 T *volatile b;
             } sv;
             T *old = l;
@@ -230,7 +228,7 @@ template <class T> static inline T *OrientationBegin(ECBase::ECDynArray<T> &v)
     return 0;
 }
 
-template <class T> static inline T *OrientationEnd(ECBase::ECDynArray<T> &v, T *volatile &saved)
+template <class T> static inline T *OrientationEnd(ECBase::ECDynArray<T> &v, T *&saved)
 {
     T *f = v.RawFirst();
     if ((f == 0 ? 0 : (int)(v.RawLast() - f)) != 0)
@@ -408,7 +406,7 @@ void Physics::PhysicsObject::SetOrientation(Quaternion *q, Quaternion *other)
 
         local.r.Normalize();
         PhysicsActor **it = OrientationBegin(v);
-        while (it != OrientationEnd(v, *(PhysicsActor * *volatile *)&local.conj.y))
+        while (it != OrientationEnd(v, *(PhysicsActor * **)&local.conj.y))
         {
             if (!(*it)->IsKinematic())
                 (*it)->SetGlobalOrientation(&local.r);

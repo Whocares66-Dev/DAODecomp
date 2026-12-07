@@ -53,7 +53,7 @@ extern const wchar_t DAT_00af0ca0[];
 
 extern const wchar_t DAT_00af0ca4[];
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }

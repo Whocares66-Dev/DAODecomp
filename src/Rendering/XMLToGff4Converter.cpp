@@ -84,7 +84,6 @@ namespace GraphicsStructures
 template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
-template __declspec(noinline) std::vector<long>::~vector();
 
 __declspec(noinline) inline void Gff4::FlatRef::SetFloatField(Gff4::Field *field, const float *v)
 {
@@ -1136,7 +1135,6 @@ struct FlatRefMapKeyAccess : FlatRefTree
 } // namespace
 // The checked lower_bound iterator is built inline from the tree's node search.
 // FUNCTION: 0x00599C90 std::_Tree::_Lbound
-template __declspec(noinline) FlatRefTree::_Nodeptr FlatRefTree::_Lbound(const FlatRefTree::key_type &) const;
 
 template <> Gff4::FlatRef &FlatRefMap::operator[](const ECBase::ECString &key);
 
@@ -1671,7 +1669,6 @@ static __forceinline void SetDwordById(Gff4::FlatRef *out, unsigned int id, unsi
 }
 
 // FUNCTION: 0x0059D260 ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll
-template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool);
 
 // FUNCTION: 0x0059D380
 void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString &name)

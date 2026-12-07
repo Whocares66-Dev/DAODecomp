@@ -163,7 +163,6 @@ float LightSlot::Weight()
 void Renderer::LightState::Reset(int value)
 {
     unk208 = value;
-    _ReadWriteBarrier();
     dynamicRegisters = 2;
     staticRegisters = 3;
     switch (value)

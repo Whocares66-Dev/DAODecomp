@@ -36,16 +36,12 @@ void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLi
     GFxState *states[5] = {0, 0, 0, 0, 0};
     pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, 5);
     pRenderConfig = *static_cast<GFxRenderConfig *>(states[0]);
-    _ReadWriteBarrier();
     pGradientParams = *static_cast<GFxGradientParams *>(states[1]);
-    _ReadWriteBarrier();
     pImageCreator = *static_cast<GFxImageCreator *>(states[2]);
-    _ReadWriteBarrier();
     pFontCacheManager = *static_cast<GFxFontCacheManager *>(states[3]);
-    _ReadWriteBarrier();
     pLog = *static_cast<GFxLog *>(states[4]);
     pWeakLib = plib;
-    (volatile Float &)PixelScale = pixelScale;
+    (Float &)PixelScale = pixelScale;
     pRenderStats = 0;
     MaskRenderCount = 0;
     MaskStackIndex = 0;

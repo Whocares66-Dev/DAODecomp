@@ -374,7 +374,6 @@ extern "C" void _ReadWriteBarrier();
 static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
 {
     unsigned int n = text.size();
-    _ReadWriteBarrier();
     if (i > n)
         return 0;
     return text.c_str()[i];
@@ -383,7 +382,6 @@ static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigne
 static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
 {
     const wchar_t *value = text.c_str();
-    _ReadWriteBarrier();
     return value;
 }
 
@@ -489,7 +487,6 @@ void Yield();
 
 extern unsigned int g_streamingThreadId;
 
-template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
 
 typedef Map<unsigned int, void *>::Tree MakerMap;
 
@@ -498,7 +495,6 @@ typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare
 
 #include "ECResMan/NameList.h"
 
-template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

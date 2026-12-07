@@ -43,7 +43,7 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include "Graphics/MaterialObjectManager.h"
 #include "Renderer/VertexStreamList.h"
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+inline void Multiply(float &out, const float &a, float b)
 {
     out = a * b;
 }
@@ -90,7 +90,7 @@ void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
     int own, other;
     if (drawBatch != 0)
     {
-        static_cast<Graphics::Batch *volatile &>(drawBatch)->GetMemoryFootprint(&own, &other);
+        static_cast<Graphics::Batch *&>(drawBatch)->GetMemoryFootprint(&own, &other);
         *ownBytes += own;
         *sharedBytes += other;
     }

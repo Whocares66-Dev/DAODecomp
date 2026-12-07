@@ -192,7 +192,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
             if (index != 0xffff)
             {
                 samplerStateOverrides[index * 12 + it->samplerState] =
-                    (defaultSamplerStates[index][(volatile int &)it->samplerState] != it->samplerStateValue);
+                    (defaultSamplerStates[index][(int &)it->samplerState] != it->samplerStateValue);
                 driver->SetSamplerState(index, it->samplerState, it->samplerStateValue);
             }
         }

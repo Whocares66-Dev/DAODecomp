@@ -932,7 +932,7 @@ void Graphics::ISceneInstance::UpdateObjects()
         (ECBase::ECDynArray<GraphicsStructures::Object *> *)&updateObjects;
     arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = (GraphicsStructures::Object * *volatile &)end;
+                               **e = (GraphicsStructures::Object * *&)end;
     if (it < e)
     {
         do

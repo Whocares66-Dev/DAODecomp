@@ -755,7 +755,7 @@ void GraphicsStructures::PHYToXMLBuilder::EndNode()
 void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 {
     static const wchar_t *s_CollisionObject = L"CollisionObject";
-    void *volatile local8;
+    void *local8;
     CreateElement(obj4, *nodes8.rbegin(), s_CollisionObject, (void **)&local8);
     void *element = local8;
     PushNode(element);

@@ -392,7 +392,7 @@ void CProjectile::BeginCessation()
     {
         const float minimum = DAT_00B23A50;
         volatile float fadeSeconds =
-            minimum < (volatile float &)cessationLength ? (volatile float &)cessationLength : minimum;
+            minimum < (float &)cessationLength ? (float &)cessationLength : minimum;
         cessationLength = fadeSeconds;
     }
     state = 4;

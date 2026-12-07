@@ -61,7 +61,6 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 extern const unsigned int DAT_00AF046C;
 
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 
 // FUNCTION: 0x00815800
 void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)

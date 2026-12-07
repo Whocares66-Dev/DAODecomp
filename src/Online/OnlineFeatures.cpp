@@ -601,7 +601,7 @@ static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr,
 {
     if (!arr.RawFirst() || i >= arr.InlineSize())
         return ECBase::ECDynArray<AddInRecord>::s_default;
-    AddInRecord *volatile *p = &arr.RawFirstRef();
+    AddInRecord **p = &arr.RawFirstRef();
     return (*p)[i];
 }
 
@@ -2255,7 +2255,7 @@ static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArra
 {
     if (!arr.RawFirst() || !(i < arr.InlineSize()))
         return &ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    OnlineFeatures::Achievement *volatile *p = &arr.RawFirstRef();
+    OnlineFeatures::Achievement **p = &arr.RawFirstRef();
     return &(*p)[i];
 }
 
@@ -3407,7 +3407,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 {
     {
         FeslAchList *list;
-        (FeslAchList *volatile &)list = 0;
+        (FeslAchList *&)list = 0;
         if (FUN_0041E250())
         {
             FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
@@ -3415,7 +3415,7 @@ void OnlineFeatures::MergeOnlineAchievements()
             {
                 FeslAchCategory *category = manager->v28("default");
                 if (category)
-                    (FeslAchList *volatile &)list = category->vC();
+                    (FeslAchList *&)list = category->vC();
             }
         }
 
@@ -3444,7 +3444,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 
     {
         FeslAchList *list;
-        (FeslAchList *volatile &)list = 0;
+        (FeslAchList *&)list = 0;
         if (FUN_0041E250())
         {
             FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
@@ -3452,7 +3452,7 @@ void OnlineFeatures::MergeOnlineAchievements()
             {
                 FeslAchCategory *category = manager->v28("specialization");
                 if (category)
-                    (FeslAchList *volatile &)list = category->vC();
+                    (FeslAchList *&)list = category->vC();
             }
         }
 

@@ -12,7 +12,6 @@ typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTb
                                      AnimTbi::BlendMap::allocator_type, false> >
     BlendTree;
 
-template __declspec(noinline) BlendTree::_Nodeptr BlendTree::_Buynode();
 
 // Clip names come from different resources, so compare the text of each name.
 // FUNCTION: 0x00A68FF0
@@ -22,7 +21,6 @@ bool AnimTbi::BlendKey::operator<(const BlendKey &other) const
     return fromOrder < 0 || (fromOrder == 0 && wcscmp(toClip, other.toClip) < 0);
 }
 
-template __declspec(noinline) BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
 
 // FUNCTION: 0x00A692A0
 void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
@@ -42,7 +40,6 @@ void *AnimTbi::FindBlendCurve(void *fromClip, void *toClip)
 }
 
 // FUNCTION: 0x00A69330 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,void *>>::insert
-template __declspec(noinline) std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
 
 // FUNCTION: 0x00A69460
 AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)

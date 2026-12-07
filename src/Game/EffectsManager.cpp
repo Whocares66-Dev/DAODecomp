@@ -1303,7 +1303,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         {
             effect->SetInvalidWord(1);
             unsigned creatorId = effect->creatorId;
-            _ReadWriteBarrier();
             CCObject *creator = g_clientExoApp->GetObjectById(creatorId);
             if (creator)
             {
@@ -1337,7 +1336,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
     }
 
     int invalid = effect->invalid;
-    _ReadWriteBarrier();
     if (!invalid)
     {
         RaiseApplyEffect(holder, effect);
@@ -1360,7 +1358,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                     if (other && other->effectType == upkeepType)
                     {
                         int otherId = other->id;
-                        _ReadWriteBarrier();
                         if (otherId != effect->id)
                             total += other->GetFloat(0);
                     }
@@ -1379,7 +1376,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
             if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
             {
                 unsigned currentType = effect->effectType;
-                _ReadWriteBarrier();
                 if (!holder->HasEffectOfType(currentType))
                 {
                     effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY;

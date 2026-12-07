@@ -1528,7 +1528,6 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
     lastQueuedAbilities = *list;
 }
 
-template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &);
 
 // FUNCTION: 0x0062E9C0
 void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)

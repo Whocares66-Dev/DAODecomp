@@ -3225,7 +3225,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         if (other.first)
         {
             data = other.data;
-            first = const_cast<Chunk *volatile &>(other.first);
+            first = const_cast<Chunk *&>(other.first);
             last = other.last;
             chunkCount = other.chunkCount;
         }
@@ -3899,10 +3899,10 @@ static int Base64Decode(int len, const char *str, unsigned char *out)
 // FUNCTION: 0x00420510
 void FUN_00420510(int count, const char *input, char *output)
 {
-    // HACK(0x00420510): read the input pointer once through a volatile lvalue so it is loaded into ebx at entry
+    // HACK(0x00420510): read the input pointer once through a lvalue so it is loaded into ebx at entry
     // (the exe keeps it live across the Base64Decode call; a plain parameter is loaded only after the call).
     const char *volatile *ps = &input;
-    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the volatile
+    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the 
     // access (output home dead there, so temp/i get the exe's slots); tail merging removes the branch.
     const char *in = output ? *ps : *ps;
     input = in; // HACK(0x00420510): named intermediate; its symbol number sets the operand order at the branch-1 `|`
@@ -5534,7 +5534,7 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 {
     char buf[64];
     owner = p;
-    *(volatile char *)gameId = 0;
+    *(char *)gameId = 0;
     *(volatile char *)sessionId = 0;
     const char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
     if (v)
@@ -6739,7 +6739,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
-    volatile unsigned &capRef = msg->capacity;
+    unsigned &capRef = msg->capacity;
     capacity = capRef;
     const char *field = msg->Find("data");
     if (field)
@@ -7898,7 +7898,7 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
     }
     else
     {
-        FeslTreeNode *volatile &left = node->mpNodeLeft;
+        FeslTreeNode *&left = node->mpNodeLeft;
         left->mpNodeParent = removed;
         removed->mpNodeLeft = node->mpNodeLeft;
         if (removed == node->mpNodeRight)
@@ -12434,7 +12434,6 @@ static inline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *s
     unsigned i = 0;
     if (count)
     {
-        _ReadBarrier();
         Fesl::PendingTransaction *start = self->transactions.begin();
         do
         {

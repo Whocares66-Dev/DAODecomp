@@ -2307,7 +2307,7 @@ static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
                                                                                               getter.adjustment));
     slider->attr9c.setter = static_cast<SmartData::CustomPolicyHelpers::SetterFunctor<float> *>(
         SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(
-            paper, setFn, static_cast<const volatile PaperdollMemberFunction &>(temporary).adjustment));
+            paper, setFn, static_cast<const PaperdollMemberFunction &>(temporary).adjustment));
 
     AppearanceSliders *arr = sliders.GetValueAddress();
     if (arr->InlineSize() < arr->capacity())

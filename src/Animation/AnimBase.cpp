@@ -71,7 +71,7 @@ static __forceinline const Vector3 &GetZeroVector()
 
 static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
 {
-    ECBase::ECString *begin = (ECBase::ECString *volatile &)names.RawFirstRef();
+    ECBase::ECString *begin = (ECBase::ECString *&)names.RawFirstRef();
     unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
     if (i < count)
     {
@@ -805,7 +805,7 @@ void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
     {
         return;
     }
-    volatile float *dst = &tintColor.x;
+    float *dst = &tintColor.x;
     dst[0] = color->x;
     dst[1] = color->y;
     dst[2] = color->z;
@@ -1089,7 +1089,7 @@ static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *v
         unsigned int n = static_cast<unsigned int>(vec->RawLast() - first);
         if (i < n)
         {
-            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>((TintBlock *volatile &)vec->RawFirstRef()) +
+            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>((TintBlock *&)vec->RawFirstRef()) +
                                                  offset);
         }
     }
@@ -1455,10 +1455,8 @@ float AnimBase::GetWeight(void *name, void *treeName)
             }
             return result;
         }
-        _ReadWriteBarrier();
         return result;
     }
-    _ReadWriteBarrier();
     return result;
 }
 
@@ -2514,7 +2512,7 @@ AnimBase *AnimBase::Create(int type)
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
 {
-    Graphics::IBaseObject *m = ((AnimModelLods *volatile &)modelLods)->currentModel;
+    Graphics::IBaseObject *m = ((AnimModelLods *&)modelLods)->currentModel;
     return ApplyModelOpacity(m, a, b);
 }
 

@@ -129,13 +129,13 @@ void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
     Float z = maxval(c, f);
     if (z < 0.01f)
     {
-        (volatile Float &)ScaleMultiplier = 1.0f;
+        (Float &)ScaleMultiplier = 1.0f;
         ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
         return;
     }
     Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
     z += (m < 2000.0) ? 2000.0f : m;
-    (volatile Float &)ScaleMultiplier = (Float)(32766.0 / z);
+    (Float &)ScaleMultiplier = (Float)(32766.0 / z);
     ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
 }
 

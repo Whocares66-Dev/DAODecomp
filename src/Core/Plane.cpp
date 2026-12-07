@@ -85,7 +85,6 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
 
     end = startCopy;
     double y = (double)normal.y * s_segmentDir[1];
-    _ReadWriteBarrier();
     double x = (volatile float &)s_segmentDir[0];
     float denominator = (float)(x * normal.x + y + normal.z * s_segmentDir[2]);
 
@@ -96,7 +95,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
         if (clamp)
         {
             float lower = (0.0 > t) ? 0.0f : t;
-            float bounded = (1.0 < (volatile float &)lower) ? 1.0f : ((0.0 > t) ? 0.0f : t);
+            float bounded = (1.0 < (float &)lower) ? 1.0f : ((0.0 > t) ? 0.0f : t);
             if (bounded != t)
             {
                 result = false;

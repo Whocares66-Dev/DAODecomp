@@ -20,7 +20,6 @@
 #include "FormPackage.h"
 #include <algorithm>
 
-template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
 
 #undef Yield
 
@@ -190,7 +189,7 @@ namespace SpellRimSlots
 void __cdecl ReleaseAll()
 {
     volatile unsigned int first;
-    volatile unsigned int last;
+    unsigned int last;
     KeyedEntryList::s_entries.GetFirstAndLast((void *)&first, (void *)&last);
     unsigned int p = first;
     unsigned int end = last;

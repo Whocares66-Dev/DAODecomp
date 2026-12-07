@@ -718,8 +718,8 @@ void CRoom::CountModelUses(void *counts)
                     {
                         RoomModelUse key;
                         key.name = name;
-                        static_cast<volatile unsigned int &>(key.renderableNodes) = object->GetRenderableNodeCount();
-                        static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                        static_cast<unsigned int &>(key.renderableNodes) = object->GetRenderableNodeCount();
+                        static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
                         RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                         int &previousCount = modelCounts[key];
                         int &count = modelCounts[key];

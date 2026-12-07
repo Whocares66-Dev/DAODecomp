@@ -28,7 +28,6 @@ typedef FilterEntries::_Mybase FilterTree;
 
 template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
 
-template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 

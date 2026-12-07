@@ -13,7 +13,6 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *,
                                                                              ECBase::PoolString::size_type);
-template __declspec(noinline) void std::vector<ECBase::PoolString>::pop_back();
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
 // wchar_t*) (0x004C2630).
