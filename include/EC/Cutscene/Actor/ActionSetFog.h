@@ -30,7 +30,7 @@ class Actor::ActionSetFog : public Actor::Action
     virtual void Update(float dt,
                         float tLocal); // override slot 1, matched, 0x007CE6F0
     virtual void Reset();              // override slot 2, matched, 0x007CD3F0
-    ActionSetFog(void *gffStruct, void *actor);
+    ActionSetFog(Gff4::StructReader *gffStruct, Actor *actor);
     unsigned char field_0x28; // +0x28
     char pad_0029[0x7];       // +0x29 unproven
     FogVector fog;

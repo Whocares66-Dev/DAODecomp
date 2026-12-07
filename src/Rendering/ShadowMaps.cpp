@@ -1724,7 +1724,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
     }
     case 0x62: {
         Vector3f pts[2];
-        Vector4 v4;
+        Math::Vector4f v4;
         v4.x = 0.0f;
         v4.y = 0.0f;
         v4.z = 0.0f;

@@ -29,6 +29,10 @@ class TintBlock
     {
         return ((Math::VectorUA4f *)colourStorage)[i];
     }
+    const Math::VectorUA4f &Colour(int i) const
+    {
+        return const_cast<TintBlock *>(this)->Colour(i);
+    }
 };
 
 typedef char TintBlock_colourStorage_at_0x1C[offsetof(TintBlock, colourStorage) == 0x1C ? 1 : -1];

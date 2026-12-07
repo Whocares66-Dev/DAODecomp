@@ -18,11 +18,11 @@
 // classification.
 
 // FUNCTION: 0x00A3C9E0
-void *GeodesicSphere::GetRandomVertex()
+Vector3f *GeodesicSphere::GetRandomVertex()
 {
     static unsigned int s_randomSeed;
     s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
-    return (void *)(((s_randomSeed >> 0x10) & 0x7fff) % count * 0x10 + (unsigned int)vertices);
+    return vertices + ((s_randomSeed >> 0x10) & 0x7fff) % count;
 }
 
 // The vertex array at +0x0: 16-byte, 16-aligned 3-vectors.
@@ -39,11 +39,11 @@ unsigned int GeodesicSphere::AddUniqueVertex(Vector3 *point)
 
     for (unsigned int index = 0; index < count; ++index)
     {
-        const Vector3 &vertex = *(const Vector3 *)&GeodesicSphere_Vertices(this)[index];
+        const Vector3f &vertex = vertices[index];
         if (fabsf(n.x - vertex.x) < 1e-06f && fabsf(n.y - vertex.y) < 1e-06f && fabsf(n.z - vertex.z) < 1e-06f)
             return index;
     }
-    GeodesicSphere_Vertices(this)[count] = *(const __m128 *)&n;
+    vertices[count].simd = *(const __m128 *)&n;
     return count++;
 }
 

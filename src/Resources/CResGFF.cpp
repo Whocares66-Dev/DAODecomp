@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "dao_vc8_intrin.h"
 #include "CResGFF.h"
 #include "IdMap.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -1391,34 +1392,3 @@ void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
     g_messageIdsByName.Insert(name, typeId);
 }
 
-namespace Messages
-{
-// A posted message built in place from its receiver and message: no clone on
-// construction, the message deleted (vftable slot 4) when it dies.
-struct ScopedPostedMessage
-{
-    unsigned storage[sizeof(PostedMessage) / sizeof(unsigned)];
-    ScopedPostedMessage(void *r, void *m)
-    {
-        PostedMessage &value = *(PostedMessage *)storage;
-        value.receiver = static_cast<MessageReceiver *>(r);
-        value.message = static_cast<Message *>(m);
-    }
-    ~ScopedPostedMessage()
-    {
-        Message *message = ((PostedMessage *)storage)->message;
-        if (message)
-            delete message;
-    }
-    const PostedMessage &value() const
-    {
-        return *(const PostedMessage *)storage;
-    }
-};
-
-void Post(void *message, void *receiver);
-
-// "Receiver.Path MessageName args": the receiver the token path names and the
-// message the rest of the text builds.
-ScopedPostedMessage FromCallbackText(const ECBase::ECString &text);
-} // namespace Messages

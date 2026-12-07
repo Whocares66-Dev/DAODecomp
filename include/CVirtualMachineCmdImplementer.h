@@ -4,6 +4,7 @@ namespace ECBase
 {
 class ECString;
 }
+class CResGFF;
 
 class CVirtualMachineCmdImplementer
 {
@@ -22,7 +23,7 @@ class CVirtualMachineCmdImplementer
     virtual void DestroyGameDefinedStructure(int type, void *obj) = 0;
     virtual int CompareGameDefinedStructure(int type, void *a, void *b) = 0;
     virtual void *CopyGameDefinedStructure(int type, void *source) = 0;
-    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct) = 0;
+    virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct) = 0;
     virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) = 0;
     virtual int WaitFor(void *state, float seconds)
     {

@@ -8,7 +8,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
   public:
     GoToGuiWithFollowerMessage();
     GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other);
-    virtual void *GetType()
+    virtual void *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)
         {
@@ -30,7 +30,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
         }
     }
     virtual void vf0C();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName()
     {
         static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");

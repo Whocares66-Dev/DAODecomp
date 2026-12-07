@@ -9,7 +9,7 @@ namespace Cutscene
 class Actor::ActionCameraFOV : public Actor::Action
 {
   public:
-    ActionCameraFOV(void *gffStruct, void *actor);
+    ActionCameraFOV(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
 };
 } // namespace Cutscene

@@ -35,7 +35,7 @@ extern CClientExoApp *g_clientExoApp;
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
-void *LoadGameMessage::GetType()
+void *LoadGameMessage::GetType() const
 {
     if ((LoadGameMessage::GetType::s_guard & 1) == 0)
     {
@@ -118,9 +118,8 @@ void LoadGameMessage::vf20(int, int, int, int)
 }
 
 // the exe folds this body with 0x00609010
-void LoadGameMessage::Read(void *stream)
+void LoadGameMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&slot);
     input->ReadInt32(&saveKind);
 }

@@ -27,5 +27,5 @@ class ItemPossessor
     // 0x00763040 ItemPossessor::RemoveItemFromItsLocation: thiscall (ecx is the
     // possessor, object+0x440 for the callers; the body ignores it), the record
     // through the hidden result slot.
-    ItemMove RemoveItemFromItsLocation(void *item, int count) throw();
+    ItemMove RemoveItemFromItsLocation(CCItem *item, int count) throw();
 };

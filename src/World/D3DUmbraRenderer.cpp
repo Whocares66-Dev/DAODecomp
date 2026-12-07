@@ -33,19 +33,6 @@ template <> __forceinline void std::vector<unsigned int>::push_back(const unsign
         insert(end(), key);
 }
 
-namespace Renderer
-{
-struct IRenderObject
-{
-    virtual void slot0() = 0;
-    virtual void slot1() = 0;
-    virtual void slot2() = 0;
-    virtual void slot3() = 0;
-    virtual void slot4() = 0;
-    virtual void slot5() = 0;
-    virtual int __stdcall slot6(int) = 0;
-};
-} // namespace Renderer
 // From
 // src/World/0x008772A0_D3DDriver_D3DUmbraRenderer_CreatePositionVertexDeclaration.cpp
 // FUNCTION: 0x008772A0
@@ -108,12 +95,13 @@ void D3DDriver::D3DUmbraRenderer::EndBatch()
 
 // From src/World/0x008775A0_D3DDriver_D3DUmbraRenderer_SetCamera.cpp
 // FUNCTION: 0x008775A0
-void D3DDriver::D3DUmbraRenderer::SetCamera(void *unused, void *projection, void *eye, void *target, void *up)
+void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection,
+                                             Math::Vector4f *eye, Math::Vector4f *target, Math::Vector4f *up)
 {
     float m[16];
-    ((float *)eye)[2] = ((float *)eye)[2] * -1.0;
-    ((float *)target)[2] = ((float *)target)[2] * -1.0;
-    ((float *)up)[2] = ((float *)up)[2] * -1.0;
+    eye->z = eye->z * -1.0;
+    target->z = target->z * -1.0;
+    up->z = up->z * -1.0;
     D3DXMatrixLookAtLH(m, eye, target, up);
     m[8] = m[8] * -1.0;
     m[9] = m[9] * -1.0;
@@ -125,10 +113,9 @@ void D3DDriver::D3DUmbraRenderer::SetCamera(void *unused, void *projection, void
 
 // From src/World/0x00877640_D3DDriver_D3DUmbraRenderer_DrawQuery.cpp
 // FUNCTION: 0x00877640
-void D3DDriver::D3DUmbraRenderer::DrawQuery(void *q)
+void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *query)
 
 {
-    Umbra::Commander::OcclusionQuery *query = (Umbra::Commander::OcclusionQuery *)q;
     D3DDeviceStateCache *sc = &this->driver->stateCache;
     sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(),
                                0x66, (void *)query->getVertices(), 0xc);
@@ -177,7 +164,7 @@ void D3DDriver::D3DUmbraRenderer::ReleaseResources(int a1)
             }
         } while (1);
     }
-    ((IDirect3DVertexDeclaration9 *)vertexDeclaration)->Release();
+    vertexDeclaration->Release();
     vertexDeclaration = 0;
 }
 
@@ -220,7 +207,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         m._22 = 1.0f;
         m._11 = 1.0f;
         device->SetTransform(D3DTS_WORLD, (D3DMATRIX *)&m);
-        ((IDirect3DDevice9 *)device)->SetFVF(2);
+        device->SetFVF(2);
         for (unsigned int i = 0; i < debugLines.size(); ++i)
         {
             DebugLine *line = &debugLines[i];
@@ -245,7 +232,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             material.Emissive.b = line->color.b;
             material.Emissive.a = 1.0f;
             material.Power = 0.0f;
-            ((IDirect3DDevice9 *)device)->SetMaterial(&material);
+            device->SetMaterial(&material);
             driver->stateCache.DrawPrimitiveUP(2, 1, &v, 0xc);
         }
         debugLines.Clear(false);
@@ -254,21 +241,21 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 
 // From src/World/0x00878740_D3DDriver_D3DUmbraRenderer_DrawLine.cpp
 // FUNCTION: 0x00878740
-void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
+void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color)
 {
     Vec4 tmp;
     __declspec(align(16)) DebugLine line;
-    tmp.x = ((float *)from)[0];
-    tmp.y = ((float *)from)[1];
-    tmp.z = ((float *)from)[2];
+    tmp.x = from->x;
+    tmp.y = from->y;
+    tmp.z = from->z;
     tmp.w = 1.0f;
     ((Math::VectorUA4f *)&line.from)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    tmp.x = ((float *)to)[0];
-    tmp.y = ((float *)to)[1];
-    tmp.z = ((float *)to)[2];
+    tmp.x = to->x;
+    tmp.y = to->y;
+    tmp.z = to->z;
     tmp.w = 1.0f;
     ((Math::VectorUA4f *)&line.to)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    line.color = *(DebugLine::Color *)color;
+    line.color = *(const DebugLine::Color *)color;
     debugLines.push_back(line);
 }
 
@@ -293,8 +280,8 @@ void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
 
 // From src/World/0x00878F90_D3DDriver_D3DUmbraRenderer_D3DUmbraRenderer.cpp
 // FUNCTION: 0x00878F90
-D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(void *device, void *driver)
-    : device((IDirect3DDevice9 *)device), vertexDeclaration(0), debugLines(0)
+D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(IDirect3DDevice9 *device, D3DGraphicsDriver *driver)
+    : device(device), vertexDeclaration(0), debugLines(0)
 {
     D3DGraphicsDriverManager *mgr = D3DGraphicsDriverManager::Get();
     this->driver = static_cast<D3DGraphicsDriver *>(mgr->GetCurrentDriver()->GetWrappedDriver());
@@ -305,15 +292,10 @@ D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(void *device, void *driver)
 // FUNCTION: 0x00879040
 bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
 {
-    typedef int(__stdcall * Fn)(void *self, unsigned int type, unsigned int *out);
-    unsigned int out = 0;
-    void *dev = this->device;
-    void **vtbl = *(void ***)dev;
-    int hr = ((Fn)vtbl[0x1d8 / 4])(dev, 9, &out);
-    if (hr >= 0)
+    IDirect3DQuery9 *query = 0;
+    if (device->CreateQuery(D3DQUERYTYPE_OCCLUSION, &query) >= 0)
     {
-        void **slot = (void **)&this->queries[key];
-        *slot = (void *)out;
+        queries[key] = query;
         return true;
     }
     return false;
@@ -323,35 +305,26 @@ bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
 // FUNCTION: 0x00879090
 void D3DDriver::D3DUmbraRenderer::BeginQuery(int key)
 {
-    void **slot = (void **)&this->queries[key];
-    void *obj = *slot;
-    void **vtbl = *(void ***)obj;
-    typedef void(__stdcall * Method)(void *self, int arg);
-    ((Method)vtbl[6])(obj, 2);
+    queries[key]->Issue(D3DISSUE_BEGIN);
 }
 
 // From src/World/0x008790B0_D3DDriver_D3DUmbraRenderer_EndQuery.cpp
 // FUNCTION: 0x008790B0
 int D3DDriver::D3DUmbraRenderer::EndQuery(int key)
 {
-    Renderer::IRenderObject *obj = (Renderer::IRenderObject *)queries[key];
-    return obj->slot6(1);
+    return queries[key]->Issue(D3DISSUE_END);
 }
 
 // From src/World/0x008790D0_D3DDriver_D3DUmbraRenderer_GetQueryResult.cpp
 // FUNCTION: 0x008790D0
-bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, void *data, bool flush)
+bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, int *data, bool flush)
 {
-    typedef int(__stdcall * Fn)(void *self, void *data, unsigned int size, int wait);
-    void *q = this->queries[key];
-    void *d = data;
+    IDirect3DQuery9 *q = queries[key];
     int wait = flush != 0;
     int r;
     do
     {
-        void **vtbl = *(void ***)q;
-        Fn fn = (Fn)vtbl[7];
-        r = fn(q, d, 4, wait);
+        r = q->GetData(data, 4, wait);
         if (r != 1)
             break;
     } while (flush == 1);
@@ -362,10 +335,6 @@ bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, void *data, bool flush
 // FUNCTION: 0x00879120
 void D3DDriver::D3DUmbraRenderer::DestroyQuery(int key)
 {
-    void **slot = (void **)&this->queries[key];
-    void *obj = *slot;
-    void **vtbl = *(void ***)obj;
-    typedef void(__stdcall * Method)(void *self);
-    ((Method)vtbl[2])(obj);
+    queries[key]->Release();
     this->queries.erase(key);
 }

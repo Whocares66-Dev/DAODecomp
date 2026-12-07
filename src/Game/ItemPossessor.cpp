@@ -24,10 +24,10 @@ ItemPossessor::~ItemPossessor()
 }
 
 // FUNCTION: 0x00763040
-ItemMove ItemPossessor::RemoveItemFromItsLocation(void *item, int count) throw()
+ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count) throw()
 {
     void *volatile local = 0;
-    return ItemLocation::RemoveItemFromItsLocation((CCItem *)item, count);
+    return ItemLocation::RemoveItemFromItsLocation(item, count);
 }
 
 // From src/Game/0x00763070_ItemPossessor_TakeItemsByTag.cpp
@@ -61,7 +61,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
-    CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
     if (obj->IsEventEnabled(6) != 1)
@@ -89,7 +89,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
     if (g_inventoryFlags & 2)
         return;
     unsigned int id = GetOwnerId();
-    CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
     if (obj->IsEventEnabled(7) != 1)

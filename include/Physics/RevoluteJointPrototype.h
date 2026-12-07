@@ -2,11 +2,6 @@
 #include "Physics/JointPrototype.h"
 #include "Math/Vector3.h"
 
-namespace GraphicsStructures
-{
-class PHYToBlueprintBuilder;
-}
-
 namespace Physics
 {
 class RevoluteJointPrototype : public JointPrototype
@@ -26,9 +21,7 @@ class RevoluteJointPrototype : public JointPrototype
     virtual RevoluteJointPrototype *Clone();             // 0x00833370
     unsigned int GetFlags();                             // 0x00830D20
 
-  private:
-    friend class GraphicsStructures::PHYToBlueprintBuilder;
-
+  public:
     struct Limit
     {
         float value, restitution, hardness;

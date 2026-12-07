@@ -9,7 +9,7 @@ class CommitOptionsMessage : public Messages::GameMessage
     CommitOptionsMessage(const CommitOptionsMessage &other) : Messages::GameMessage(other)
     {
     }
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual void *GetName();

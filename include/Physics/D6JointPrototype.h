@@ -3,11 +3,6 @@
 #include "Math/VectorUA4f.h"
 #include "Physics/JointPrototype.h"
 
-namespace GraphicsStructures
-{
-class PHYToBlueprintBuilder;
-}
-
 namespace Physics
 {
 
@@ -30,9 +25,7 @@ struct D6JointPrototype : public JointPrototype
     virtual D6JointPrototype *Clone();                   // 0x00832D80
     unsigned int GetFlags();                             // 0x00830D00
 
-  private:
-    friend class GraphicsStructures::PHYToBlueprintBuilder;
-
+  public:
     struct SoftLimit
     {
         float value, restitution, spring, damping;

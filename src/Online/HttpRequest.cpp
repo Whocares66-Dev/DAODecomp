@@ -117,7 +117,7 @@ void Online::HttpRequest::AddDefaultParameters()
         SetValue(*params, L"VOLanguage", *options->attr140.GetValueAddress());
     }
 
-    BuildVersion *version = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion());
+    BuildVersion *version = EngineServices::GetBuildVersion();
     if (version)
         SetValue(*params, L"version", ECBase::ECString((long)version->GetBuildNumber(), (const wchar_t *)0));
 

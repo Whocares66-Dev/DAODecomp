@@ -1,6 +1,5 @@
 #pragma once
 #include "NoWinClassMacros.h"
-#include "dao_vc8_intrin.h"
 // CClientExoApp: the client application object (g_clientExoApp, 0x00C327EC).
 // The one definition of the class. From the exe: one base,
 // SmartData::SmartObject at +0 (its tables are overridden in slots 0-4:

@@ -73,8 +73,8 @@ void Money::Load(Gff4::BlockRef *blockRef)
 {
     if (blockRef->block != 0)
     {
-        int v = total.Get();
-        total.Set((int)blockRef->GetRawDword(0x3f54, (unsigned int *)&v));
+        unsigned int v = total.Get();
+        total.Set((int)blockRef->GetRawDword(0x3f54, &v));
         UpdateDenominations();
     }
 }

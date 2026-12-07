@@ -16,10 +16,10 @@ class ScriptDialogResultMessage : public Messages::Message
         ScriptDialogResultMessage_data.targetObjectId = other.ScriptDialogResultMessage_data.targetObjectId;
     }
     virtual void *GetName();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     struct Data
     {
         int dialogId;

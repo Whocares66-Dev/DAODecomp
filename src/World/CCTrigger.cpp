@@ -36,7 +36,7 @@
 #include "SoundManager.h"
 #include <windows.h>
 #include "CGameObject.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include "Gff4/TypeWord.h"
 #include "EffectMatcherVector.h"
 #include "EffectList.h"

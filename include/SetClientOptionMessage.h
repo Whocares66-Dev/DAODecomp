@@ -6,11 +6,11 @@ class SetClientOptionMessage : public Messages::GameMessage
 {
   public:
     SetClientOptionMessage();
-    virtual void *GetType();
+    virtual void *GetType() const;
     virtual void *Clone();
     virtual void InitType();
     virtual ~SetClientOptionMessage();
-    virtual void Read(void *stream);
+    virtual void Read(Messages::DataStream *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

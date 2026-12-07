@@ -19,7 +19,7 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     virtual void DestroyGameDefinedStructure(int type, void *obj);
     virtual int CompareGameDefinedStructure(int type, void *a, void *b);
     virtual void *CopyGameDefinedStructure(int structureType, void *source);
-    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct)
+    virtual int SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, void *gffStruct)
     {
         return 0;
     }

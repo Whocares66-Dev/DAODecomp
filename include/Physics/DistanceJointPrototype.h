@@ -2,11 +2,6 @@
 #include "Math/Vector3.h"
 #include "Physics/JointPrototype.h"
 
-namespace GraphicsStructures
-{
-class PHYToBlueprintBuilder;
-}
-
 namespace Physics
 {
 struct DistanceJointPrototype : public JointPrototype
@@ -26,9 +21,7 @@ struct DistanceJointPrototype : public JointPrototype
     virtual JointPrototype *Clone();                     // 0x00833150
     unsigned int GetFlags();                             // 0x00830D30
 
-  private:
-    friend class GraphicsStructures::PHYToBlueprintBuilder;
-
+  public:
     float maxDistance;
     float minDistance;
     Vector3 spring;

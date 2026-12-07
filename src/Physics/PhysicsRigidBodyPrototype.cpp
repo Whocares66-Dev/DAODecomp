@@ -211,7 +211,7 @@ Physics::ConvexShapePrototype::ConvexShapePrototype()
     field_0xF0 = 0;
     field_0xF4 = 0;
     field_0xF8 = 0;
-    field_0xFC = 0;
+    cookedMesh = 0;
     field_0x100 = 0;
 }
 
@@ -244,7 +244,7 @@ Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
     delete (char *)field_0xF4;
     delete (char *)field_0xF8;
-    delete reinterpret_cast<MemoryStream *>(field_0xFC);
+    delete cookedMesh;
 }
 
 // From src/Physics/0x0081B7B0_Physics_ShapePrototype_CopyCommonFieldsTo.cpp
@@ -355,9 +355,9 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
     result->field_0xEC = field_0xEC;
     result->field_0xF0 = field_0xF0;
     result->field_0x100 = field_0x100;
-    if (field_0xFC != 0)
+    if (cookedMesh != 0)
     {
-        result->field_0xFC = (ShapeSubobject *)field_0xFC->Slot8();
+        result->cookedMesh = cookedMesh->Clone();
     }
     if ((unsigned)field_0xE8 > 0u && (unsigned)field_0xE0 > 0u)
     {

@@ -303,7 +303,7 @@ inline __declspec(noinline) Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...
 
 // From src/Messaging/0x00619B50_DoLoginMessage_GetType.cpp
 // FUNCTION: 0x00619B50
-void *DoLoginMessage::GetType()
+void *DoLoginMessage::GetType() const
 {
     if ((DoLoginMessage::GetType::s_guard & 1) == 0)
     {
@@ -341,7 +341,7 @@ void *DoLoginMessage::GetName()
 
 // From src/Messaging/0x00619C80_DoLogoutMessage_GetType.cpp
 // FUNCTION: 0x00619C80
-void *DoLogoutMessage::GetType()
+void *DoLogoutMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -380,7 +380,7 @@ void *DoLogoutMessage::GetName()
 
 // From src/Messaging/0x00619DB0_DoCancelLoginMessage_GetType.cpp
 // FUNCTION: 0x00619DB0
-void *DoCancelLoginMessage::GetType()
+void *DoCancelLoginMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -418,7 +418,7 @@ void *DoCancelLoginMessage::GetName()
 
 // From src/Messaging/0x00619EE0_BeginAccountCreationFlowMessage_GetType.cpp
 // FUNCTION: 0x00619EE0
-void *BeginAccountCreationFlowMessage::GetType()
+void *BeginAccountCreationFlowMessage::GetType() const
 {
     if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
     {
@@ -456,7 +456,7 @@ void *BeginAccountCreationFlowMessage::GetName()
 
 // From src/Messaging/0x0061A010_DoCreateAccountMessage_GetType.cpp
 // FUNCTION: 0x0061A010
-void *DoCreateAccountMessage::GetType()
+void *DoCreateAccountMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -494,7 +494,7 @@ void *DoCreateAccountMessage::GetName()
 
 // From src/Messaging/0x0061A140_CancelAccountCreationMessage_GetType.cpp
 // FUNCTION: 0x0061A140
-void *CancelAccountCreationMessage::GetType()
+void *CancelAccountCreationMessage::GetType() const
 {
     if ((CancelAccountCreationMessage::GetType::s_guard & 1) == 0)
     {
@@ -532,7 +532,7 @@ void *CancelAccountCreationMessage::GetName()
 
 // From src/Messaging/0x0061A270_ViewTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A270
-void *ViewTOSMessage::GetType()
+void *ViewTOSMessage::GetType() const
 {
     if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -570,7 +570,7 @@ void *ViewTOSMessage::GetName()
 
 // From src/Messaging/0x0061A3A0_CancelTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A3A0
-void *CancelTOSMessage::GetType()
+void *CancelTOSMessage::GetType() const
 {
     if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
     {
@@ -608,7 +608,7 @@ void *CancelTOSMessage::GetName()
 
 // From src/Messaging/0x0061A4D0_AcceptTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A4D0
-void *AcceptTOSMessage::GetType()
+void *AcceptTOSMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -646,7 +646,7 @@ void *AcceptTOSMessage::GetName()
 
 // From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
-void *UpdateCountrySelectionMessage::GetType()
+void *UpdateCountrySelectionMessage::GetType() const
 {
     if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0)
     {
@@ -683,14 +683,14 @@ void *UpdateCountrySelectionMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void UpdateCountrySelectionMessage::Read(void *stream)
+void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&countryIndex);
+    stream->ReadInt32(&countryIndex);
 }
 
 // From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A730
-void *UpdateLanguageSelectionMessage::GetType()
+void *UpdateLanguageSelectionMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -727,14 +727,14 @@ void *UpdateLanguageSelectionMessage::GetName()
 }
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
-void UpdateLanguageSelectionMessage::Read(void *stream)
+void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadInt32(&languageIndex);
+    stream->ReadInt32(&languageIndex);
 }
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860
-void *ErrorResultMessage::GetType()
+void *ErrorResultMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -763,9 +763,8 @@ void ErrorResultMessage::InitType()
 }
 
 // FUNCTION: 0x0061A920
-void ErrorResultMessage::Read(void *stream)
+void ErrorResultMessage::Read(Messages::DataStream *input)
 {
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadInt32(&errorCode);
     input->ReadString(&text);
 }
@@ -780,7 +779,7 @@ void *ErrorResultMessage::GetName()
 
 // From src/Messaging/0x0061A9C0_HandleOptionChangesMessage_GetType.cpp
 // FUNCTION: 0x0061A9C0
-void *HandleOptionChangesMessage::GetType()
+void *HandleOptionChangesMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -818,7 +817,7 @@ void *HandleOptionChangesMessage::GetName()
 
 // From src/Messaging/0x0061AAF0_SetForwardingIdMessage_GetType.cpp
 // FUNCTION: 0x0061AAF0
-void *SetForwardingIdMessage::GetType()
+void *SetForwardingIdMessage::GetType() const
 {
     if ((GetType::s_guard & 1) == 0)
     {
@@ -855,9 +854,9 @@ void *SetForwardingIdMessage::GetName()
 }
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void SetForwardingIdMessage::Read(void *stream)
+void SetForwardingIdMessage::Read(Messages::DataStream *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+    stream->ReadString(&name);
 }
 
 // FUNCTION: 0x0061AC20
@@ -995,7 +994,7 @@ bool GUI::GUILogin::HandleMessage(const ::ErrorResultMessage &messageRef)
 // FUNCTION: 0x0061B170
 bool GUI::GUILogin::HandleMessage(const AcceptTOSMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
         b258.Set(true);
@@ -1125,12 +1124,12 @@ bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
         }
         return true;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
         PopupData popup;
         popup.first.AssignText(*LocString(0x5b68a).GetText());
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUILogin.ErrorResult");
         gui->ShowPopup(&popup);
@@ -1326,7 +1325,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
     {
         return true;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (!gui)
     {
         return true;
@@ -1369,7 +1368,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         s0c0.Set(*LocString(0x5b68d).GetText());
         sE8.Set(*LocString(0x5b68e).GetText());
         i298.Set(1);
-        gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         {
             GUIScene *scene;
             GameModeController *controller;
@@ -1381,7 +1380,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
                 {
                     PopupData popup;
                     popup.first.AssignText(*LocString(0x5b68e).GetText());
-                    *(bool *)&popup.showInputBox = false;
+                    popup.showInputBox = false;
                     popup.locs28[0].SetStringId(0x4f76b);
                     popup.slots[0].Assign(L"GUILogin.ErrorResult");
                     gui->ShowPopup(&popup);
@@ -1419,7 +1418,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         ECBase::ECString text(*LocString(0x5b68e).GetText());
         PopupData popup;
         popup.first.AssignText(text);
-        *(bool *)&popup.showInputBox = false;
+        popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
         gui->ShowPopup(&popup);
@@ -1432,7 +1431,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
 // FUNCTION: 0x0061D540
 bool GUI::GUILogin::HandleMessage(const CancelAccountCreationMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     int id;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
@@ -1468,7 +1467,7 @@ bool GUI::GUILogin::HandleMessage(const ViewTOSMessage &message)
 // FUNCTION: 0x0061D6B0
 bool GUI::GUILogin::HandleMessage(const CancelTOSMessage &message)
 {
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
         b258.Set(false);
@@ -1536,7 +1535,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
     {
         return;
     }
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (!gui)
     {
         return;
@@ -1579,7 +1578,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
         popup.first.AssignText(errorText);
         show = true;
     display:
-        *(unsigned char *)&popup.showInputBox = 0;
+        popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUILogin.ErrorResult");
         if (show)

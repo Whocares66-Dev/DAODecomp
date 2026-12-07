@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
@@ -1133,7 +1133,7 @@ void FxArchive::Open()
         SerializeBytes(licenseeName, licenseeNameLength);
         operator<<(licenseeProjectNameLength);
         SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
-        operator<<(reinterpret_cast<unsigned &>(licenseeVersion));
+        operator<<(licenseeVersion);
         totalBytes = 0.0f;
         _ReadWriteBarrier();
         active = store->vfunction1();
@@ -1193,7 +1193,7 @@ void FxArchive::Open()
             SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
             licenseeProjectName[licenseeProjectNameLength] = 0;
 
-            operator<<(reinterpret_cast<unsigned &>(licenseeVersion));
+            operator<<(licenseeVersion);
             if (version >= 1600)
             {
                 *this << directory->names;

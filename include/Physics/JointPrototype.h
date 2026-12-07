@@ -51,8 +51,8 @@ struct JointPrototype : public Graphics::IMemoryFootprint
     void CopyCommonFieldsTo(JointPrototype *dest);
     JointPrototype *ScalarDeletingDtor(unsigned flags);
 
-    JointVec3 localAxisA, localAxisB;
     JointVec3 localNormalA, localNormalB;
+    JointVec3 localAxisA, localAxisB;
     JointVec3 localAnchorA, localAnchorB;
     float maxForce, maxTorque;
     bool collisionEnabled;
