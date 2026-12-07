@@ -642,7 +642,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void UpdateIdleTwitch();                                    // 0x006AB6E0
     void UpdateLightSubsetIndex();                              // 0x006A5490
     void UpdateLookAt(float dt);                                // 0x0069EAF0
-    void *UpdateMapIconPosition(float dt);                      // 0x006A9480
+    float *UpdateMapIconPosition(float dt);                    // 0x006A9480
     void UpdateMeleeRingCentre(int ringIndex);                  // 0x006A3060
     void UpdateModelOnScreen();                                 // 0x006A42E0
     void UpdateMovementSoundState(float dt);                    // 0x006AD8F0
