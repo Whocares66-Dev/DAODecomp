@@ -25,5 +25,5 @@ class UpdatePaperDollFromSeededCharacterMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int characterIndex;
+    unsigned int characterIndex;
 };

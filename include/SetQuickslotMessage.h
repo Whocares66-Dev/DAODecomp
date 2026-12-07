@@ -26,7 +26,7 @@ class SetQuickslotMessage : public Messages::GameMessage
     };
     unsigned int creatureId;
     unsigned int slotIndex;
-    int abilityId;
+    unsigned int abilityId;
     ECBase::ECString itemTag;
     ECBase::ECString itemTemplateResRef;
 };
