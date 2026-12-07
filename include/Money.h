@@ -5,13 +5,14 @@
 #include "SmartData/SmartObject.h"
 #include "DirtyFlaggable.h"
 #include <stddef.h>
+#include "Gff4/BlockRef.h"
 
 class Money : public SmartData::SmartObject, public DirtyFlaggable
 {
   public:
-    virtual void Save(void *blockRef);      // new slot 5, 0x007CA060
-    virtual void SaveEmpty(void *blockRef); // new slot 6, 0x007CA090
-    virtual void Load(void *blockRef);      // new slot 7, 0x007CA0C0
+    virtual void Save(Gff4::BlockRef *blockRef);      // new slot 5, 0x007CA060
+    virtual void SaveEmpty(Gff4::BlockRef *blockRef); // new slot 6, 0x007CA090
+    virtual void Load(Gff4::BlockRef *blockRef);      // new slot 7, 0x007CA0C0
     virtual ~Money();                       // override slot 4, 0x007CA220
     // virtual ~Money();  // override slot 2 of the table at +8, 0x007CA1E0 (not
     // declared: secondary table) virtual ~Money();  // override slot 1 of the
