@@ -2703,11 +2703,11 @@ inline void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, Smart
 
 // FUNCTION: 0x0073B240
 template <>
-inline void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::GetTextInto(void *out)
+inline ECBase::ECString *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
 {
     unsigned char val = Get();
-    SmartData::ConvertBoolToString(&val, static_cast<ECBase::ECString *>(out));
+    SmartData::ConvertBoolToString(&val, out);
     return out;
 }
 
@@ -2733,11 +2733,11 @@ void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 
 // FUNCTION: 0x0073B340
 template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::GetTextInto(void *out)
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
 {
     float v = Get();
-    String::FromFloat(&v, static_cast<ECBase::ECString *>(out));
+    String::FromFloat(&v, out);
     return out;
 }
 

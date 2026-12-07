@@ -61,7 +61,7 @@ template <> struct AttributeArg<TlkString, true>
     virtual bool vf20();                                                                                               \
     virtual void NotifyObservers();                                                                                    \
     virtual void SetFromText(const ECBase::ECString *);                                                                                  \
-    virtual void *GetTextInto(void *);                                                                                 \
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);                                                                                 \
     virtual ECBase::ECString GetText();                                                                                \
     virtual double GetNumber();                                                                                        \
     virtual int *GetTypeTag();                                                                                         \
@@ -179,7 +179,7 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual bool vf20();
     virtual void NotifyObservers();
     virtual void SetFromText(const ECBase::ECString *);
-    virtual void *GetTextInto(void *);
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
     virtual ECBase::ECString GetText();
     virtual double GetNumber();
     virtual int *GetTypeTag();
@@ -264,7 +264,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual void *GetMemberName(unsigned int);
     virtual bool vf20();
     virtual void SetFromText(const ECBase::ECString *);
-    virtual void *GetTextInto(void *);
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
     // inline: the table has no text; each user emits it (0x00403260 from EclipseGame's object), ICF folds the copies
     virtual ECBase::ECString GetText()
     {
@@ -668,10 +668,10 @@ void Attribute<T, L, S, N>::SetFromText(const ECBase::ECString *text)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<T, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
     T val = Get();
-    Detail::ValueTraits<T>::ToText(&val, static_cast<ECBase::ECString *>(out));
+    Detail::ValueTraits<T>::ToText(&val, out);
     return out;
 }
 
@@ -857,7 +857,7 @@ void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromText(const ECBase::ECStri
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
     return out;
 }
@@ -1033,9 +1033,9 @@ void Attribute<ECBase::ECString, L, S, N>::SetFromText(const ECBase::ECString *t
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECString, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
-    *static_cast<ECBase::ECString *>(out) = *GetValueAddress();
+    *out = *GetValueAddress();
     return out;
 }
 
@@ -1164,7 +1164,7 @@ template <>
 Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification> *Attribute<float, NoMemberLookup, CustomStorage,
                                                                                  ObserverNotification>::Set(float);
 template <> void Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromText(const ECBase::ECString *);
-template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(void *);
+template <> ECBase::ECString *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(ECBase::ECString *);
 template <> ECBase::ECString Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetText();
 template <> double Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetNumber();
 template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromAttribute(void *);

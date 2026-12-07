@@ -328,11 +328,11 @@ float CClientOptions::GetGamma()
 // FUNCTION: 0x005DDD70 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x005DDE30
-template <> inline void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
+template <> inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
 {
     LocString *loc = (LocString *)this->GetValueAddress();
     ECBase::ECString *text = loc->GetText();
-    ((ECBase::ECString *)out)->operator=(*text);
+    (out)->operator=(*text);
     return out;
 }
 

@@ -51,5 +51,5 @@ typedef char AbilityInstance_size_0x17C[sizeof(AbilityInstance) == 0x17C ? 1 : -
 namespace SmartData
 {
 template <>
-void *Attribute<AbilityInstance *, PointerMemberLookup, InternalStorage, ObserverNotification>::GetTextInto(void *);
+ECBase::ECString *Attribute<AbilityInstance *, PointerMemberLookup, InternalStorage, ObserverNotification>::GetTextInto(ECBase::ECString *);
 } // namespace SmartData

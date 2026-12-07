@@ -2502,10 +2502,10 @@ inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(co
 
 // FUNCTION: 0x00413400
 template <>
-inline void *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(void *out)
+inline ECBase::ECString *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
 {
     int value = Get();
-    String::IntToText(&value, (ECBase::ECString *)out);
+    String::IntToText(&value, out);
     return out;
 }
 
