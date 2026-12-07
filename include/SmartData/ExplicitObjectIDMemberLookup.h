@@ -33,9 +33,9 @@ template <class T> class ExplicitObjectIDMemberLookup
     static void SetMemberNamePolicy(T *, void *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(T *, ECBase::ECString *name)
+    static unsigned int GetMemberIdPolicy(T *, void *name)
     {
-        return static_cast<unsigned int>(name->WideToLongSigned());
+        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
     }
     void *GetMemberNamePolicy(T *val, unsigned int id)
     {

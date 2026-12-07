@@ -80,9 +80,9 @@ template <class A> class IndexedPointerMemberLookup
     static void SetMemberNamePolicy(A *, void *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(A *, ECBase::ECString *name)
+    static unsigned int GetMemberIdPolicy(A *, void *name)
     {
-        return static_cast<unsigned int>(name->WideToLongSigned());
+        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
     }
     void *GetMemberNamePolicy(A *array, unsigned int index)
     {
