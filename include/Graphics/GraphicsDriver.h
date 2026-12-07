@@ -121,7 +121,7 @@ class GraphicsDriver
     virtual PixelShader *CreatePixelShaderFromBytecode(void *bytecode) = 0;          // 0x84
     virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                        const ECBase::ECString &c) = 0; // 0x88
-    virtual VertexShader *CreateVertexShaderFromBytecode(unsigned long *bytecode) = 0;          // 0x8C
+    virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
     virtual void DestroyShader(Shader *shader) = 0;                                      // 0x90
     virtual void SetPixelShader(Shader *shader) = 0;                                     // 0x94
     virtual void SetVertexShader(Shader *shader) = 0;                                    // 0x98
