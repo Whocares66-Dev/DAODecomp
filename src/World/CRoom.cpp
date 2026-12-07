@@ -575,7 +575,7 @@ void CRoom::Load(int index, void *layout, bool background)
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
                 {
-                    modelHandles[i] = static_cast<Graphics::IBaseObject *>(gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>((char *)placement + 0xb0)));
+                    modelHandles[i] = gsm->CreateObject(reinterpret_cast<GraphicsStructures::ObjectParams *>((char *)placement + 0xb0));
                 }
             }
             modelHandles = 0;

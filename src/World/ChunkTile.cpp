@@ -593,7 +593,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         return;
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        reinterpret_cast<Graphics::IRenderable *>(reinterpret_cast<char *>(model) - 4)->GetRenderableNodes();
+        static_cast<GraphicsStructures::Object *>(model)->GetRenderableNodes();
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;
