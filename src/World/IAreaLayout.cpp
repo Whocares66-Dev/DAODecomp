@@ -316,19 +316,22 @@ void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 // FUNCTION: 0x005CFED0
 void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
 {
-    union Slot {
-        Gff4::TemplateView view;
-        struct
-        {
-            float x, y, z, w;
-        } defaults;
-    };
-    Gff4::ListReader list;
+    struct __declspec(align(16)) Workspace
     {
+        Math::Vector4f out;
+        union Storage {
+            Gff4::TemplateView view;
+            struct
+            {
+                float x, y, z, w;
+            } defaults;
+        } storage;
+        Gff4::ListReader list;
         Gff4::TemplateView view;
-        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0xd1b));
-    }
-    unsigned int *listData = list.first;
+    } work;
+
+    reader->ReadList(&work.list, reader->GetTemplateView(&work.storage.view)->FindFieldById(0xd1b));
+    unsigned int *listData = work.list.first;
     if (listData != 0)
     {
         unsigned int count = *listData;
@@ -346,11 +349,11 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
                 {
                     typedef Gff4::StructReader *(Gff4::ListReader::*ReadElement)(Gff4::StructReader *, unsigned int);
                     ReadElement read = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement);
-                    Gff4::StructReader element;
-                    (list.*read)(&element, i);
-                    Slot loopSlot;
-                    Gff4::Field *field = element.GetTemplateView(&loopSlot.view)->FindFieldById(0xd19);
-                    const wchar_t *name = static_cast<const wchar_t *>(element.ReadStringPtr(field, &empty));
+                    // The element reader reuses the view's slot (a StructReader has constructors, so it cannot join the union).
+                    Gff4::StructReader *element = reinterpret_cast<Gff4::StructReader *>(&work.storage);
+                    (work.list.*read)(element, i);
+                    Gff4::Field *field = element->GetTemplateView(reinterpret_cast<Gff4::TemplateView *>(&work.out))->FindFieldById(0xd19);
+                    const wchar_t *name = static_cast<const wchar_t *>(element->ReadStringPtr(field, &empty));
                     arr80[offset].Assign(name);
                     ++offset;
                     ++i;
@@ -358,19 +361,15 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
             }
         }
     }
+    if (reader->GetTemplateView(&work.storage.view)->FindFieldById(0xd31) != 0)
     {
-        Math::Vector4f out;
-        Slot slot;
-        if (reader->GetTemplateView(&slot.view)->FindFieldById(0xd31) != 0)
-        {
-            slot.defaults.x = 0.0f;
-            slot.defaults.y = 0.0f;
-            slot.defaults.z = 0.0f;
-            slot.defaults.w = 1.0f;
-            Gff4::TemplateView view2;
-            reader->ReadFloatVector4(&out, reader->GetTemplateView(&view2)->FindFieldById(0xd31), &slot.defaults.x);
-            v90 = out;
-        }
+        work.storage.defaults.x = 0.0f;
+        work.storage.defaults.y = 0.0f;
+        work.storage.defaults.z = 0.0f;
+        work.storage.defaults.w = 1.0f;
+        reader->ReadFloatVector4(&work.out, reader->GetTemplateView(&work.view)->FindFieldById(0xd31),
+                                 &work.storage.defaults.x);
+        v90 = work.out;
     }
 }
 
