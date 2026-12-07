@@ -1306,7 +1306,7 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buf
     locked = false;
     indexBuffer = buffer;
     usage = usageFlags;
-    void *dst = ::operator new(size);
+    char *dst = static_cast<char *>(::operator new(size));
     shadowCopy = dst;
     if (initial != 0)
     {
