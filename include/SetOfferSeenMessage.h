@@ -19,5 +19,5 @@ class SetOfferSeenMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();
-    int offerIndex;
+    unsigned int offerIndex;
 };

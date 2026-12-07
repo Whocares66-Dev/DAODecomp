@@ -40,7 +40,7 @@ class AllocatorImpl : public Allocator
     virtual void vf06(int);                                                  // Stub::NoOp_4
     // slot 7, 0x0041CD80 (ret 8): returns 0 when +4 is null, else calls it as
     // (size, string at 0x00ADFF52, flags).
-    virtual char *vf07_Allocate(unsigned size, int flags);
+    virtual void *vf07_Allocate(unsigned size, int flags);
     // slot 8, 0x0041CDB0 (ret 8): does nothing when +8 or the pointer is null,
     // else calls +8 as (p, flags).
     virtual void vf08_Free(void *p, int flags);

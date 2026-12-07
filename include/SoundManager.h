@@ -80,7 +80,7 @@ class SoundManager
     // last pick; false when the project is not loaded or the set exists. stops
     // every live instance playing the event at the path
     void StopByPath(ECBase::ECString *path); // 0x005BA100
-    bool PlayOneShot(ECBase::ECString *path, Math::Vector4f *position, bool loadProject,
+    bool PlayOneShot(const ECBase::ECString *path, Math::Vector4f *position, bool loadProject,
                      SoundPlayParams *params); // 0x005BC7F0
     unsigned char AddSoundSetEntries(const ECBase::ECString &project, int set,
                                      ECBase::ECDynArray<int> *entries); // 0x005B8970

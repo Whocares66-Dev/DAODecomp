@@ -1,5 +1,4 @@
 #pragma once
-namespace Fesl { class TxnPacket; }
 
 namespace Fesl
 {
@@ -11,7 +10,7 @@ class IntrusiveList
   public:
     IntrusiveList();                    // 0x0041CAF0
     void Clear();                       // 0x00420D60
-    Fesl::TxnPacket *Append(unsigned payloadSize); // 0x00420DC0
+    void *Append(unsigned payloadSize); // 0x00420DC0
     void PopFront();                    // 0x00420E20
 
     void ReleaseAll(); // 0x00425620
