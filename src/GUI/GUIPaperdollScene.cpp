@@ -917,10 +917,10 @@ void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 // From
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
 // FUNCTION: 0x007B2070
-CommandCreateCreature::CommandCreateCreature(int req, void *src, void *pd, bool a, bool b)
-    : request(req), pendingCreature(0), source((CCCreature *)src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
+CommandCreateCreature::CommandCreateCreature(int req, CCCreature *src, void *pd, bool a, bool b)
+    : request(req), pendingCreature(0), source(src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
 {
-    appearance.CopyFrom(((CCCreature *)src)->appearance);
+    appearance.CopyFrom(src->appearance);
 }
 
 // From
@@ -1079,9 +1079,9 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
 
 // From src/GUI/0x007B2730_PortraitSettings_CopyFrom.cpp
 // FUNCTION: 0x007B2730
-void PortraitSettings::CopyFrom(void *source)
+void PortraitSettings::CopyFrom(PortraitSettings *source)
 {
-    PortraitSettings *src = (PortraitSettings *)source;
+    PortraitSettings *src = source;
     lookUpDown = src->lookUpDown;
     turnLeftRight = src->turnLeftRight;
     cameraDistance = src->cameraDistance;
@@ -1518,7 +1518,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
 }
 
 // FUNCTION: 0x007B4210
-void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
+void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
 {
     if (paperCreature.Get())
     {
@@ -1529,7 +1529,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             model->ClearMorph();
         }
         ResetMorphEditor();
-        Resources res = Resources::Find(*(ECBase::ECString *)fileName, DAT_00AF046C);
+        Resources res = Resources::Find(*fileName, DAT_00AF046C);
         if (!res.resource)
             return;
         {
@@ -2269,9 +2269,9 @@ static inline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPape
 }
 
 // FUNCTION: 0x007BA7F0
-void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
+void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 {
-    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(fileName);
+    const ECBase::ECString &name = *fileName;
     Resources resource = Resources::Find(name, DAT_00AF046C);
     if (!resource.resource)
         return;
@@ -2771,7 +2771,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
         }
     finish:
         paperCreature.Get()->SetTag(&g_paperCreatureTag);
-        void *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
+        ECBase::ECString *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
         if (name)
             paperCreature.Get()->GetAnimation()->SetBlendTreePriority(name, 0);
         paperCreature.Get()->Play(1, 1.0f, -1.0f, 1);
@@ -2792,14 +2792,14 @@ remove:
 }
 
 // FUNCTION: 0x007BC600
-void GUI::GUIPaperdoll::BindToMovie(void *movie)
+void GUI::GUIPaperdoll::BindToMovie(GuiMovie *movie)
 {
     if (movie == 0)
     {
         SetTextureHandle(Multithreading::SynchSafePointer<int>(movie));
         return;
     }
-    SetTextureHandle(((GuiMovie *)movie)->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
+    SetTextureHandle(movie->BindRenderTargetImage(L"paperdoll", renderTargetWidth, renderTargetHeight));
 }
 
 // FUNCTION: 0x007BC6C0
@@ -3412,7 +3412,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         m->SetOrientation(&paperdoll->creatureOrientation);
         pendingCreature->ForScript_SetSoundSet(&source->soundSetName, 0);
         pendingCreature->GetAnimation()->voiceAtListener = true;
-        void *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
+        ECBase::ECString *tree = pendingCreature->GetAnimation()->GetClipRootTreeName(1);
         if (tree)
             pendingCreature->GetAnimation()->SetBlendTreePriority(tree, 0);
         pendingCreature->Play(1, 1.0f, -1.0f, 1);
@@ -3429,7 +3429,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             GUIPaperdoll *portraitPaperdoll = paperdoll;
             if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)
             {
-                void *src = (void *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
+                PortraitSettings *src = (PortraitSettings *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
                 ((PortraitSettings *)pendingCreature->portraitProperties.Get())->CopyFrom(src);
                 pendingCreature->UpdatePortrait();
             }
