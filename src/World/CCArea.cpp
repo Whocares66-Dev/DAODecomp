@@ -4526,8 +4526,8 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             Physics::ISimulatable *value = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->ownerSimulatable;
             info->writtenFields |= 8;
             info->ownerSimulatable = value;
-            info->unk40 = 1;
-            info->unk44 = 1;
+            info->hitFlag = 1;
+            info->surfaceFlag = 1;
         }
         return false;
     }
