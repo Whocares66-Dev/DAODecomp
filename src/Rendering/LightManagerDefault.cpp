@@ -3,7 +3,6 @@
 
 // Scene headers supply their own VC8 container layouts.
 #include "PCH/GraphicsPCH.h"
-#include "Math/MathEpsilon.h"
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

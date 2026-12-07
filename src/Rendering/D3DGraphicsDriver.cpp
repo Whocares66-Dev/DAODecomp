@@ -3,7 +3,6 @@
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
-#include "Math/MathEpsilon.h"
 #include "dao_vc8_intrin.h"
 #include <intrin.h>
 #include <d3dx9.h>

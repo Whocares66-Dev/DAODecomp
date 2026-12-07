@@ -1,5 +1,4 @@
 #include "PCH/GraphicsPCH.h"
-#include "Math/MathEpsilon.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
