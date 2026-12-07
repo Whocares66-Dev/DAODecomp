@@ -473,8 +473,8 @@ const wchar_t *ConversationFile::LineCondPlotGuid(unsigned int line)
     };
     Bufs b;
     Gff4::StructReader *sr = ReadConversationLine(this, &b.lineOut, line);
-    void *fd = sr->GetTemplateView(&b.tv)->FindFieldById(0x2fb0);
-    Gff4::StructReader sub = sr->GetStructField((Gff4::Field *)fd);
+    Gff4::Field *fd = sr->GetTemplateView(&b.tv)->FindFieldById(0x2fb0);
+    Gff4::StructReader sub = sr->GetStructField(fd);
     if (sub.dataPtr != 0)
     {
         wchar_t *def = (wchar_t *)L"";
@@ -489,12 +489,12 @@ int ConversationFile::LineCondPlotFlag(unsigned int line)
 {
     Gff4::StructReader lineRd;
     Gff4::StructReader *r = ReadConversationLine(this, &lineRd, line);
-    void *fd;
+    Gff4::Field *fd;
     {
         Gff4::TemplateView tv1;
         fd = r->GetTemplateView(&tv1)->FindFieldById(0x2fb0);
     }
-    Gff4::StructReader cond = r->GetStructField((Gff4::Field *)fd);
+    Gff4::StructReader cond = r->GetStructField(fd);
     if (cond.dataPtr != 0)
     {
         line = 0;
