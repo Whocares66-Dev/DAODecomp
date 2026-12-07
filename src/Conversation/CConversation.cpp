@@ -1268,7 +1268,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int entry;
             int off = 0;
-            Gff4::Block *refImage;
+            void *refImage;
             unsigned int refSize;
             if (field == 0 || (memcpy(&off, root.dataPtr + field->offset, sizeof(off)), off == -1))
             {
@@ -1286,7 +1286,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             Gff4::StructReader local30;
             Gff4::TemplateView tmp2;
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
-            ref.block = refImage;
+            ref.block = static_cast<Gff4::Block *>(refImage);
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
             ref.typeIndex = b;
             ref.imageSize = refSize;
@@ -1319,7 +1319,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             Gff4::Field *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int entry;
             int off = 0;
-            Gff4::Block *refImage;
+            void *refImage;
             unsigned int refSize;
             if (field == 0 || (memcpy(&off, root.dataPtr + field->offset, sizeof(off)), off == -1))
             {
@@ -1337,7 +1337,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             Gff4::StructReader local30;
             Gff4::TemplateView tmp2;
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
-            ref.block = refImage;
+            ref.block = static_cast<Gff4::Block *>(refImage);
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
             ref.typeIndex = b;
             ref.imageSize = refSize;
