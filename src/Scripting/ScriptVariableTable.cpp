@@ -1277,10 +1277,9 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    void *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
+                    Gff4::Field *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
                     unsigned char kind = e.ReadByte(f1, &def);
-                    Gff4::Field *f = static_cast<Gff4::Field *>(
-                        e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue));
+                    Gff4::Field *f = e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
                     value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);
@@ -1528,16 +1527,16 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                         {
                             for (; j < count; ++j)
                             {
-                                // The generic element carries the block and offset used by these BlockRef methods.
+                                // The generic element is two words (block, blockOffset), not a whole BlockRef.
                                 unsigned int fieldBuf[2];
-                                list.GetGenericListElement(fieldBuf, j);
                                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
+                                list.GetGenericListElement(&generic, j);
                                 {
-                                    Gff4::Handle resolved;
-                                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                                    Gff4::BlockRef resolved;
+                                    const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
                                     element.block = source->block;
                                     element.blockOffset = source->blockOffset;
-                                    element.offset = source->typeWord;
+                                    element.offset = source->offset;
                                 }
                                 const wchar_t *fallback;
                                 if (element.block &&
@@ -1569,15 +1568,15 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 __declspec(align(8)) IndexPair p = missing[i];
                 variable = byType[p.first][p.second];
                 unsigned int fieldBuf[2];
-                list.GetGenericListElement(fieldBuf, i + base);
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
+                list.GetGenericListElement(&generic, i + base);
                 generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
                 {
-                    Gff4::Handle resolved;
-                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                    Gff4::BlockRef resolved;
+                    const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
                     element.block = source->block;
                     element.blockOffset = source->blockOffset;
-                    element.offset = source->typeWord;
+                    element.offset = source->offset;
                 }
                 element.SetStringById(Gff4::FieldId::ScriptVarTableName,
                                       &static_cast<const ScriptVariableKey &>(variable.id).GetName());
@@ -1609,14 +1608,11 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
         unsigned int count = list.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            struct
-            {
-                Gff4::Block *block;
-                unsigned int offset;
-            } generic;
-            Gff4::Handle resolved;
-            static_cast<Gff4::BlockRef *>(list.GetGenericListElement(&generic, i))->ResolveStruct(&resolved);
-            Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(&resolved);
+            unsigned int genericBuf[2];
+            Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(genericBuf);
+            Gff4::BlockRef resolved;
+            list.GetGenericListElement(&generic, i)->ResolveStruct(&resolved);
+            Gff4::BlockRef &element = resolved;
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());

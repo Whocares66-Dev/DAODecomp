@@ -2164,19 +2164,26 @@ void CCObject::OnPositionChanged(void *newPosition, int flag)
 unsigned char CCObject::LoadPlacementFromStruct(void *gff4Struct, int b)
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
-    __declspec(align(16)) float local30[3];
-    __declspec(align(16)) float local20[4];
-    reader->ReadFloatVector3(
-        local30, ((Gff4::TemplateView *)reader->GetTemplateView(local20))->FindFieldById(Gff4::FieldId::Position),
-        &position.x);
-    SetPosition((const Math::Vector4f *)local30, false);
+    __declspec(align(16)) struct
+    {
+        Math::Vector4f local30;
+        union {
+            Gff4::TemplateView view;
+            float local20[4];
+        } scratch;
+    } l;
+    reader->ReadFloatVector3(&l.local30,
+                             reader->GetTemplateView(&l.scratch.view)->FindFieldById(Gff4::FieldId::Position),
+                             &position.x);
+    SetPosition(&l.local30, false);
     Quaternion *rot = &placementRotation;
-    float *pfVar1 = (float *)reader->ReadFloatVector4ById(local20, Gff4::FieldId::Orientation, rot);
-    rot->x = pfVar1[0];
-    rot->y = pfVar1[1];
-    rot->z = pfVar1[2];
-    rot->w = pfVar1[3];
-    SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)local20));
+    Math::Vector4f *pfVar1 =
+        reader->ReadFloatVector4ById(l.scratch.local20, Gff4::FieldId::Orientation, rot);
+    rot->x = pfVar1->x;
+    rot->y = pfVar1->y;
+    rot->z = pfVar1->z;
+    rot->w = pfVar1->w;
+    SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)l.scratch.local20));
     return 1;
 }
 
@@ -2354,10 +2361,10 @@ void CCObject::SaveToStruct(void *p)
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectName))
     {
-        int *field = static_cast<int *>(out->GetField(Gff4::FieldId::SavegameObjectName));
+        Gff4::Field *field = out->GetField(Gff4::FieldId::SavegameObjectName);
         if (field)
         {
-            if (field[1] == 14)
+            if (field->typeWord == 14)
             {
                 LocString *s = nameAttribute.GetValueAddress();
                 if (s->isLiteral)
@@ -2971,7 +2978,7 @@ int CCObject::LoadFromStruct(void *saveStruct)
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectName))
         {
-            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(Gff4::FieldId::SavegameObjectName));
+            Gff4::Field *field = s->GetField(Gff4::FieldId::SavegameObjectName);
             if (field)
             {
                 if (field->typeWord == 14)

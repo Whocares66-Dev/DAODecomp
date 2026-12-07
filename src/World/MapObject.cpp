@@ -855,7 +855,7 @@ static __forceinline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gf
         if (listOffset != -1)
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
-            char *list = reinterpret_cast<char *>(root.image) + root.image->dataBase + listOffset;
+            char *list = reinterpret_cast<char *>(root.image) + root.image->dataOffset + listOffset;
             return Gff4::ListReader(reinterpret_cast<unsigned>(list), reinterpret_cast<unsigned>(root.image),
                                     root.imageSize, elementType);
         }

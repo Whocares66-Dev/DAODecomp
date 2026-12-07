@@ -497,7 +497,7 @@ __forceinline Resources::~Resources()
 
 // From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
 // FUNCTION: 0x0057F700
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
 {
     if (fieldRef != 0)
     {
@@ -1225,10 +1225,14 @@ GraphicsStructures::MeshBuilderXML2::~MeshBuilderXML2()
 // FUNCTION: 0x005815E0
 void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 {
-    unsigned int buffer[5];
+    struct
+    {
+        unsigned int format;
+        Gff4::TemplateView view;
+    } buffer;
     flatRef40.SetStringField(2, &name);
-    buffer[0] = model.Get()->indexFormat;
-    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer[1])->FindFieldById(0x1f60), &buffer[0]);
+    buffer.format = model.Get()->indexFormat;
+    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer.view)->FindFieldById(0x1f60), &buffer.format);
 }
 
 // FUNCTION: 0x00581640

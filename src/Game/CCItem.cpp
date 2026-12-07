@@ -826,7 +826,7 @@ void CCItem::SaveToStruct(void *saveBlock)
             block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, &byte);
         }
     }
-    Gff4::Field *field = static_cast<Gff4::Field *>(block->GetField(Gff4::FieldId::ItemSubitemsResRefs));
+    Gff4::Field *field = block->GetField(Gff4::FieldId::ItemSubitemsResRefs);
     if (field && (field->typeWord & 0xffff) == 14)
     {
         Gff4::BlockRef list;
@@ -944,8 +944,8 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     b = baseItemRow;
     Gff4::TemplateView viewBuf;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&viewBuf))->FindFieldById(1000);
-    int v = reader->ReadDword((unsigned int *)field, (unsigned int *)&b);
+    Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+    int v = reader->ReadDword(field, (unsigned int *)&b);
     ((CItem *)this)->SetBaseItem(v);
     C2DASource *table = g_rules->gdaStore->FindTable(6);
     if (table != 0)
@@ -2019,7 +2019,7 @@ int CCItem::LoadFromStruct(void *sourceArg)
             heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, &defaults.low.byte);
         }
 
-        Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
+        Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
         if (field && (field->typeWord & 0xFFFF) == 14)
         {
             source->GetStructFieldRef(&lists.runes, Gff4::FieldId::ItemSubitemsResRefs);

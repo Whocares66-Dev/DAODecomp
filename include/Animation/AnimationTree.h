@@ -81,7 +81,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
 
     Resources source;                                        // +0x08
     void *ownedBuffer;                                       // +0x0C
-    int nameBase;                                            // +0x10
+    char *nameBase;                                           // +0x10
     const wchar_t *treeName;                                 // +0x14
     Node *nodes;                                             // +0x18
     unsigned int nodeCount;                                  // +0x1C

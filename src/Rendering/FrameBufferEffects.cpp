@@ -5,6 +5,8 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ValueRef.h"
+#include "Gff4/GenericRef.h"
+#include "Gff4/ListReader.h"
 #include "Resources.h"
 #include "SmartData/AttributeFormatters.h"
 #include "SmartData/TokenManager.h"
@@ -47,7 +49,7 @@ struct ValueBlock
     int base; // +0x18
 };
 
-void *ReadStringPtrAt(void *base, int offset);
+const wchar_t *ReadStringPtrAt(void *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -307,21 +309,17 @@ Renderer::FBEffectRequest::FBEffectRequest(FrameBufferEffect *owner, const ECBas
 }
 
 // FUNCTION: 0x00455CF0
-void *Gff4::StructReader::GetValueRefById(void *out, unsigned int fieldId)
+Gff4::GenericRef *Gff4::StructReader::GetValueRefById(GenericRef *out, unsigned int fieldId)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
     unsigned int raw = GetFieldRawDword(f);
-    unsigned int *o = (unsigned int *)out;
-    o[0] = (unsigned int)image;
-    o[1] = imageSize;
-    o[2] = raw;
-    o[3] = t;
+    out->block = (Block *)image;
+    out->imageSize = imageSize;
+    out->a = raw;
+    out->typeIndex = t;
     return out;
 }
 
@@ -496,13 +494,13 @@ void *GetColorCurveTextureRef(void)
 } // namespace Renderer
 
 // FUNCTION: 0x00456140
-void *Gff4::ReadStringPtrAt(void *base, int offset)
+const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
 {
     int v;
     memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
     if (v != -1)
     {
-        return static_cast<char *>(base) + v + 4;
+        return (const wchar_t *)(static_cast<char *>(base) + v + 4);
     }
     return L"";
 }
@@ -564,16 +562,16 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370
-inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
 {
     if (field != 0)
     {
-        unsigned int buf[2];
-        int *p = *(int **)GetQword_0x0(buf);
-        char *base = (char *)p + p[6];
-        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + ((int *)field)[2] - base));
+        Gff4::ImageView buf;
+        FileHeader *header = GetQword_0x0(&buf)->data;
+        char *base = (char *)header + header->dataOffset;
+        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
     }
-    return *(void **)defaultValue;
+    return *(const wchar_t **)defaultValue;
 }
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
@@ -627,41 +625,36 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
 }
 
 // FUNCTION: 0x00456740
-void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
+const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
     return ReadStringPtr(f, defaultString);
 }
 
 // FUNCTION: 0x00456990
-inline void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *field)
 {
-    if (valueRef != 0)
+    if (field != 0)
     {
-        int idx = *(int *)(dataPtr + ((ValueRef *)valueRef)->offset);
+        int idx = *(int *)(dataPtr + field->offset);
         if (idx != -1)
         {
-            unsigned int count = (unsigned short)((ValueRef *)valueRef)->imageSize;
+            unsigned int count = (unsigned short)field->typeWord;
             unsigned int *img = (unsigned int *)(unsigned int)image;
             unsigned int size = imageSize;
-            ListReader *lr = (ListReader *)field;
-            lr->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
-            lr->elementType = count;
-            lr->imageAddress = (unsigned int)img;
-            lr->imageSize = size;
-            return field;
+            out->listAddress = (int)img + idx + ((FileHeader *)img)->dataOffset;
+            out->elementType = count;
+            out->imageAddress = (unsigned int)img;
+            out->imageSize = size;
+            return out;
         }
     }
-    ListReader *lr = (ListReader *)field;
-    lr->listAddress = 0;
-    lr->imageAddress = 0;
-    lr->imageSize = 0;
-    lr->elementType = -1;
-    return field;
+    out->listAddress = 0;
+    out->imageAddress = 0;
+    out->imageSize = 0;
+    out->elementType = -1;
+    return out;
 }
 
 // FUNCTION: 0x004569F0
@@ -683,12 +676,9 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 // FUNCTION: 0x00456B40
 void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
 {
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
+    Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(out, f);
+    ReadList(static_cast<ListReader *>(out), f);
     return out;
 }
 
@@ -1195,7 +1185,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
     Gff4::TemplateView fileNameView;
 
     Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
-    const wchar_t *fileNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(fileNameField, &index));
+    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, &index);
     ECBase::ECString fileName(fileNameText);
     index = 0;
     Gff4::Field *effectNameField;
@@ -1203,7 +1193,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
         Gff4::TemplateView view;
         effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
     }
-    const wchar_t *effectNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(effectNameField, &index));
+    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, &index);
     ECBase::ECString effectName(effectNameText);
 
     if (fileName.size() != 0 && effectName.size() != 0)
@@ -1246,7 +1236,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                         Gff4::StructReader element = list.GetStructElement(index);
                         Gff4::TemplateView nameView;
                         field = element.GetTemplateView(&nameView)->FindFieldById(0x1593);
-                        const wchar_t *name = static_cast<const wchar_t *>(element.ReadStringPtr(field, &noString));
+                        const wchar_t *name = element.ReadStringPtr(field, &noString);
                         resourceName.Assign(name);
                         FrameBufferResource *resource = effect->FindResource(&resourceName);
                         if (resource != 0)
@@ -1255,7 +1245,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                             field = element.GetTemplateView(&valueView)->FindFieldById(0x1594);
                             type = *element.GetFieldTypeWord(&typeWord, field);
                             unsigned int raw = element.GetFieldRawDword(field);
-                            Gff4::ImageHeader *image = element.image;
+                            Gff4::FileHeader *image = element.image;
                             unsigned int imageSize = element.imageSize;
                             value.offset = raw;
                             int kind = resource->kind;
@@ -1310,9 +1300,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
     Resources *res = (Resources *)resource;
     unsigned int size = (unsigned int)res->Size();
     void *data = res->Data();
-    Gff4::ImageView view;
-    view.data = data;
-    view.size = size;
+    Gff4::ImageView view(data, size);
     if (data != 0 && size > 0x1c && ((int *)data)[0] == 0x20464647 && ((int *)data)[1] == 0x302e3456)
     {
         Gff4::StructReader reader;

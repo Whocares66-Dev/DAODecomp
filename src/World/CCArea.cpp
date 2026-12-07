@@ -419,12 +419,13 @@ template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
     unsigned int out[2];
-    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+    // The result is the first two words (block, blockOffset) of the out buffer.
+    return *reinterpret_cast<Gff4::RefOut *>(b.GetGenericListElement((Gff4::BlockRef *)out, i));
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
 static __forceinline CCSoundObject *NewSound(int id)
@@ -508,7 +509,7 @@ class EventListenerEntry : public EventListener
 };
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name);
+                                           Gff4::Field *field, const ECBase::ECString &name);
 
 template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
 {
@@ -1067,8 +1068,8 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 {
     if (handle)
     {
-        int *field = (int *)self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
-        if (field && *field == 15)
+        CResGFF::FieldEntry *field = self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
+        if (field && field->type == 15)
         {
             unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
             if (p && (unsigned int)*bytes >= 4)
@@ -2682,8 +2683,7 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         Gff4::TemplateView tvBuf;
-        void *field =
-            ((Gff4::TemplateView *)reader.GetTemplateView(&tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+        Gff4::Field *field = reader.GetTemplateView(&tvBuf)->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -2920,12 +2920,12 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 }
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name)
+                                           Gff4::Field *field, const ECBase::ECString &name)
 {
     unsigned int nameId = (unsigned int)name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    const Gff4::StructReader *s = &reader.GetStructField(field);
     return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
@@ -4015,15 +4015,15 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
 
 template <class T>
 static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynArray<T *> &objects,
-                                          Gff4::Handle &current)
+                                          Gff4::BlockRef &current)
 {
     if (field.block)
     {
         field.ResizeList(objects.InlineSize());
         for (unsigned i = 0; i < objects.InlineSize(); ++i)
         {
-            Gff4::Handle item;
-            current = *static_cast<Gff4::Handle *>(field.GetStructListElement(&item, i));
+            Gff4::BlockRef item;
+            current = *static_cast<Gff4::BlockRef *>(field.GetStructListElement(&item, i));
             if (current.block)
                 objects[i]->SaveToStruct(&current);
         }
@@ -4035,11 +4035,11 @@ void CCArea::WriteToSave()
 {
     ECBase::ECString name(GetResRef().ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
-    Gff4::Handle current;
+    Gff4::BlockRef current;
     Gff4::BlockRef area = save->GetAreaStruct(name, false);
     current.block = 0;
     current.blockOffset = 0;
-    current.typeWord = 0;
+    current.offset = 0;
     if (area.block)
     {
         SEffectsHolder::WriteToSave(&area);
@@ -4118,7 +4118,7 @@ void CCArea::WriteToSave()
                 {
                     Gff4::BlockRef &ref = reinterpret_cast<Gff4::BlockRef &>(generic);
                     ref.NewStructBlock(triggerObjects[i]->GetDataClass());
-                    Gff4::Handle item;
+                    Gff4::BlockRef item;
                     current = *ref.ResolveStruct(&item);
                     if (current.block)
                         triggerObjects[i]->SaveToStruct(&current);
@@ -5538,11 +5538,11 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
                     generic = GetGenericElem(genericList, index);
                     if (generic.block)
                     {
-                        Gff4::Handle resolved;
-                        Gff4::Handle *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
+                        Gff4::BlockRef resolved;
+                        Gff4::BlockRef *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
                         record.block = value->block;
                         record.blockOffset = value->blockOffset;
-                        record.offset = value->typeWord.value;
+                        record.offset = value->offset;
                     }
                 }
                 else
@@ -5860,15 +5860,14 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 
 // The original 0x00587F20 body is visible to this caller.
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const void *fieldRef,
+                                                                                 const Gff4::Field *field,
                                                                                  const Math::Vector4f &fallback)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
-        unsigned int imageInfo[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
-        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
+        Gff4::ImageView imageInfo;
+        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }
@@ -6427,21 +6426,21 @@ int CCArea::Load()
 
         Math::Vector4f vMin;
         {
-            unsigned int srBuf[4];
+            Gff4::StructReader srBuf;
             ReadMinimapVector(GetRootReader(img, srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
                               Math::Vector4f(0.0f, 0.0f, 0.0f));
         }
         {
             Math::Vector4f vMax;
             {
-                unsigned int srBuf[4];
+                Gff4::StructReader srBuf;
                 ReadMinimapVector(GetRootReader(img, srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
                                   Math::Vector4f(0.0f, 0.0f, 0.0f));
             }
             {
                 Math::Vector4f vSize;
                 {
-                    unsigned int srBuf[4];
+                    Gff4::StructReader srBuf;
                     ReadMinimapVector(GetRootReader(img, srBuf), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
                                       Math::Vector4f(1.0f, 1.0f, 1.0f));
                 }

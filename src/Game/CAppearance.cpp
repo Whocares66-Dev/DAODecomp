@@ -1146,57 +1146,47 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
         Resources res = Resources::Find(*name, DAT_00AF046C);
         if (res.resource != 0)
         {
-            Gff4::ImageView view;
             unsigned int size = res.Size();
-            view.data = res.Data();
-            view.size = size;
+            Gff4::ImageView view(res.Data(), size);
             if (view.IsValid())
             {
-                struct Float4Buf
-                {
-                    float x, y, z, w;
-                };
-                struct __declspec(align(16)) Vec4Buf
-                {
-                    float x, y, z, w;
-                };
                 struct Locals
                 {
                     Gff4::StructReader reader;
-                    Float4Buf one;
-                    Vec4Buf out;
+                    Math::Vector4f one;
+                    Math::Vector4f out;
                 } locals;
                 view.GetRootStructReader(&locals.reader);
 
-                block->Colour(0).Math::VectorUA4f::VectorUA4f(*(Math::Vector4f *)locals.reader.ReadFloatVector4ById(
+                block->Colour(0).Math::VectorUA4f::VectorUA4f(*locals.reader.ReadFloatVector4ById(
                     &locals.one, 0x36b8, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
-                block->Colour(1).Math::VectorUA4f::VectorUA4f(*(Math::Vector4f *)locals.reader.ReadFloatVector4ById(
+                block->Colour(1).Math::VectorUA4f::VectorUA4f(*locals.reader.ReadFloatVector4ById(
                     &locals.one, 0x36b9, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
 
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(3).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 14000, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 14000, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(4).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b1, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b1, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(5).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b2, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b2, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(2).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b6, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b6, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(7).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b3, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b3, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(8).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b4, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b4, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(9).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b5, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b5, &locals.one.x));
                 locals.one.w = locals.one.z = locals.one.y = locals.one.x = 1.0f;
                 block->Colour(6).Math::VectorUA4f::VectorUA4f(
-                    *(Math::Vector4f *)locals.reader.ReadFloatVector4ById(&locals.out, 0x36b7, &locals.one.x));
+                    *locals.reader.ReadFloatVector4ById(&locals.out, 0x36b7, &locals.one.x));
                 return true;
             }
         }

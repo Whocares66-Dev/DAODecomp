@@ -16368,7 +16368,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     {
         int size = res.Size();
         Gff4::StructReader *reader = (Gff4::StructReader *)buf;
-        reader->image = (Gff4::ImageHeader *)res.Data();
+        reader->image = (Gff4::FileHeader *)res.Data();
         reader->imageSize = size;
         if ((unsigned char)reader->HasGff4Header())
         {
@@ -16378,7 +16378,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
                 view->GetRootStructReader(root);
                 void *dflt = 0;
-                const wchar_t *s = (const wchar_t *)root->ReadStringById(0x1389, &dflt);
+                const wchar_t *s = root->ReadStringById(0x1389, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);
@@ -16908,13 +16908,14 @@ static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, u
 
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
-    unsigned int out[2];
-    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+    Gff4::BlockRef out;
+    const Gff4::BlockRef &element = *b.GetGenericListElement(&out, i);
+    return Gff4::RefOut(element.blockOffset, element.block);
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
 static __forceinline CCSoundObject *NewSound(int id)
