@@ -613,7 +613,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetupMovementPath();                                   // 0x006A2A40
     void SignalAttackPending(void *param);                      // 0x006A4000
     int SkipToStateLoop(int from, int to);                      // 0x00696060
-    void SnapToGround(float *position);                         // 0x006A5DE0
+    void SnapToGround(Math::Vector4f *position);                        // 0x006A5DE0
     void SnapToGround(bool skipOverlapTest);                    // 0x006B1790
     void SnapshotAppearance();                                  // 0x0069F3A0
     void StartRootMotionLunge(__m128 *pos);                     // 0x006A3C50

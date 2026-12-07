@@ -5101,24 +5101,24 @@ void CCCreature::DestroyMadeAmmo(int weaponSet)
 
 // From src/Game/0x006A5DE0_CCCreature_SnapToGround.cpp
 // FUNCTION: 0x006A5DE0
-void CCCreature::SnapToGround(float *position)
+void CCCreature::SnapToGround(Math::Vector4f *position)
 {
     if (GetArea() != 0)
     {
         RefreshGroundCache();
         float fVar1 = groundHeight;
         volatile float z = this->position.z;
-        position[2] = z;
-        position[2] = GetArea()->GroundHeight(position, 0, 0);
+        position->z = z;
+        position->z = GetArea()->GroundHeight(position, 0, 0);
         float h = GetHeight(0);
-        float diff = position[2] - fVar1;
+        float diff = position->z - fVar1;
         if (fabs(diff) > h)
         {
             CWalkHitInfo hit;
             Math::Vector4f a0;
             Math::Vector4f start;
-            start.x = position[0];
-            start.y = position[1];
+            start.x = position->x;
+            start.y = position->y;
             Math::Vector4f a80;
             a80.x = 0;
             a80.y = 0;
@@ -5133,7 +5133,7 @@ void CCCreature::SnapToGround(float *position)
                 GetArea()->RaycastAllSegmentWalk(&this->position.v, &start.v, &a80.v, &a0.v, (HitInfo *)&hit);
             if (r == 0)
             {
-                position[2] = fVar1;
+                position->z = fVar1;
             }
         }
     }
@@ -7927,7 +7927,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                                  meleeRings.At(index)->PlaceMiddle(&firstCorner, &RingElement(places, i)->lowCorner))
                                  ->v;
                     int heightArea = areaId;
-                    high.z = world->GetCellHeight(heightArea, &high);
+                    high.z = world->GetCellHeight(heightArea, &high.x);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
                     low.v = Vector3::Normalized(&geometry.normalized, &secondCorner)->v;
                     if (fabsf(Vector3::Elevation(reinterpret_cast<const Vector3 *>(&low))) > 60.0)
@@ -10795,12 +10795,12 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
             unsigned int out1c;
             float radius;
         };
-        Vec4Pod diff, gv;
+        Math::Vector4f diff, gv;
         union {
             double zd;
             Vec4Pod nb;
         };
-        Vec4Pod tmpO;
+        Math::Vector4f tmpO;
     } work;
     static unsigned char s_noControllerMove;
     if (physicsController != 0 && s_noControllerMove == 0)
@@ -10874,7 +10874,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         if (GetArea()->WalkLine(*(const Vector3 *)&position, *(const Vector3 *)&work.diff, work.radius, GetHeight(0),
                                 0) == 1)
         {
-            SnapToGround(&work.diff.x);
+            SnapToGround(&work.diff);
             SetPosition((const Math::Vector4f *)&work.diff, false);
         }
     }
@@ -11268,7 +11268,7 @@ void CCCreature::RebuildPhysicsAtPosition()
     p.x = position.x;
     p.y = position.y;
     p.z = position.z;
-    SnapToGround(&p.x);
+    SnapToGround(&p);
     CCObject::SetPosition(&p, false);
 }
 
@@ -11712,10 +11712,10 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     query.entries = results->size() ? &*results->begin() : 0;
     struct
     {
-        __declspec(align(16)) Vector3 to, from;
+        __declspec(align(16)) Math::Vector4f to, from;
     } sight;
-    Vector3 &to = sight.to;
-    Vector3 &from = sight.from;
+    Math::Vector4f &to = sight.to;
+    Math::Vector4f &from = sight.from;
     from.x = position.x;
     from.y = position.y;
     from.z = position.z;

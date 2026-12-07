@@ -2149,7 +2149,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *param_1)
                     pos.x = creature->position.x;
                     pos.y = creature->position.y;
                     pos.z = creature->position.z;
-                    creature->SnapToGround(&pos.x);
+                    creature->SnapToGround(&pos);
                     creature->SetPosition(&pos, false);
                 }
             }
