@@ -18,7 +18,7 @@
 
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010
-bool ItemFilterWeapons::Accept(void *item)
+bool ItemFilterWeapons::Accept(CCObject *item)
 {
     unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x10005) != 0;
@@ -26,7 +26,7 @@ bool ItemFilterWeapons::Accept(void *item)
 
 // From src/GUI/0x0080E030_ItemFilterArmour_Accept.cpp
 // FUNCTION: 0x0080E030
-bool ItemFilterArmour::Accept(void *item)
+bool ItemFilterArmour::Accept(CCObject *item)
 {
     CCItem *p = static_cast<CCItem *>(item);
     return (p->GetEquippableSlots() & 0xc80f0) != 0 || p->GetEquippableSlots() == 2;
@@ -34,7 +34,7 @@ bool ItemFilterArmour::Accept(void *item)
 
 // From src/GUI/0x0080E070_ItemFilterAccessories_Accept.cpp
 // FUNCTION: 0x0080E070
-bool ItemFilterAccessories::Accept(void *item)
+bool ItemFilterAccessories::Accept(CCObject *item)
 {
     unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x1e00) != 0;
@@ -42,14 +42,14 @@ bool ItemFilterAccessories::Accept(void *item)
 
 // From src/GUI/0x0080E090_ItemFilter_IsCraftingItem.cpp
 // FUNCTION: 0x0080E090
-bool ItemFilter::IsCraftingItem(void *item)
+bool ItemFilter::IsCraftingItem(CCObject *item)
 {
     return static_cast<CCItem *>(item)->tagText.Find(L"_im_cft", 0) == 3;
 }
 
 // From src/GUI/0x0080E0C0_ItemFilterOther_Accept.cpp
 // FUNCTION: 0x0080E0C0
-bool ItemFilterOther::Accept(void *item)
+bool ItemFilterOther::Accept(CCObject *item)
 {
     unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0xd9ef7) == 0 && !IsCraftingItem(item);
@@ -57,20 +57,20 @@ bool ItemFilterOther::Accept(void *item)
 
 // From src/GUI/0x0080E100_ItemFilterPlot_Accept.cpp
 // FUNCTION: 0x0080E100
-bool ItemFilterPlot::Accept(void *item)
+bool ItemFilterPlot::Accept(CCObject *item)
 {
-    return *(bool *)&((CCObject *)item)->plot; // the item's flag, not a member of this
+    return *(bool *)&item->plot; // the item's flag, not a member of this
 }
 
 // FUNCTION: 0x0080E110
-bool ItemFilterCrafting::Accept(void *item)
+bool ItemFilterCrafting::Accept(CCObject *item)
 {
     return IsCraftingItem(item);
 }
 
 // From src/GUI/0x0080E120_ItemFilterBuybackSellback_Accept.cpp
 // FUNCTION: 0x0080E120
-bool ItemFilterBuybackSellback::Accept(void *item)
+bool ItemFilterBuybackSellback::Accept(CCObject *item)
 {
     return ((CCItem *)item)->storeFlag.Get() != 0;
 }

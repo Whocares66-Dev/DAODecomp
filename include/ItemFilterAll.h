@@ -6,11 +6,12 @@
 // RTTI): 0 ItemFilter's scalar deleting destructor 0x007F8330 (inherited), 1
 // Accept = Stub::ReturnTrue_4 0x00722AE0 (its own: it accepts everything).
 #include "ItemFilter.h"
+class CCObject;
 
 class ItemFilterAll : public ItemFilter
 {
   public:
-    virtual bool Accept(void *item)
+    virtual bool Accept(CCObject *item)
     {
         return true;
     } // slot 1, 0x00722AE0 (folded with every other ReturnTrue_4)
