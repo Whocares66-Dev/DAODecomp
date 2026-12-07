@@ -38,7 +38,7 @@ class SaveGame
     static ECBase::ECString __cdecl CharacterSavesFolder(const ECBase::ECString *characterFolder);     // 0x00643D00
     static ECBase::ECString __stdcall MakeNewHeroFolderName();                                         // 0x00645A60
     // Thiscall: Read 0x00645650 passes this in ecx, ret 8; the body ignores it.
-    bool HasPcV40Header(const unsigned int *data, unsigned int size); // 0x006454D0
+    bool HasPcV40Header(const void *data, unsigned int size); // 0x006454D0
     static bool __stdcall IsSupportedVersion(void *data,
                                              unsigned int size); // 0x00645510
     bool CreateCharacterFolder();                                // 0x00645FC0

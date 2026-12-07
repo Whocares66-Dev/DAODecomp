@@ -11,7 +11,7 @@ class TokenPath
     unsigned count;     // +0x88: number of segments (0..9)
     TokenPath &operator=(const TokenPath &other);
     ECBase::ECString GetSegment(unsigned index);
-    void SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, int *count);
+    void SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, unsigned int *count);
     // The count constructor of ECDynArray<TokenPath> (0x005C79EF) constructs
     // only the string in its default element. Static storage zeroes the segments.
     TokenPath()

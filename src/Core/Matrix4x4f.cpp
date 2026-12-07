@@ -55,7 +55,7 @@ Math::Matrix4x4f *Math::Matrix4x4f::GetZero(void)
         s_guard = s_guard | 1;
         *(Matrix4x4f *)s_zero = g_zeroMatrix4x4;
     }
-    return &s_zero;
+    return reinterpret_cast<Matrix4x4f *>(s_zero);
 }
 
 // FUNCTION: 0x004D33F0
