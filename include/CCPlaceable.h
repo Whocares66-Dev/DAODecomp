@@ -167,7 +167,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                       unsigned int param_4,
                                       ECBase::ECString * param_5); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
-                                 Math::Vector4f *position);               // 0x0074F900
+                                 void *position);               // 0x0074F900
     void ForScript_SetPlaceableState(int param_1, int param_2); // 0x0074F9D0
     void SnapToCurrentState();                                  // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);       // 0x0074FBD0

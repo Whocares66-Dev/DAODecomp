@@ -64,7 +64,7 @@ class CContentRenderer
     // straight through
     virtual bool SetCategoryPaused(const ECBase::ECString &categoryName,
                                    bool paused); // slot 13 (CContentRenderer_FMOD 0x005C1A70)
-    virtual bool SetReverb(ECBase::ECString *nameWString, float unused,
+    virtual bool SetReverb(const ECBase::ECString *nameWString, float unused,
                            float time);         /* new slot 14, not yet matched, named after
                                                    EclipsePrivate::CContentRenderer_FMOD::SetReverb */
     virtual void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names); /* new slot 15, not yet matched, named after

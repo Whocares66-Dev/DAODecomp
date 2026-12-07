@@ -266,7 +266,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 vectors.rotation.z = 0.0f;
                                 vectors.rotation.w = 1.0f;
                                 target->UpdateAndGetWorldRotation(&vectors.rotation.x);
-                                float *displacement =
+                                void *displacement =
                                     Vector3::Scale3(&vectors.scaled.x,
                                                     &Quaternion::RotateVector(
                                                          &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
@@ -428,9 +428,9 @@ void AnimBaseWield::SetColorAlpha(float a)
 }
 
 // FUNCTION: 0x00A670D0
-void AnimBaseWield::SetColor(float *colour)
+void AnimBaseWield::SetColor(void *colour)
 {
-    if (Math::VectorUA4f::NotEquals4(colour, &color.x))
+    if (Math::VectorUA4f::NotEquals4(static_cast<float *>(colour), &color.x))
     {
         AnimModelLods **p = weaponLods;
         int n = 2;
@@ -442,7 +442,7 @@ void AnimBaseWield::SetColor(float *colour)
                 Graphics::IBaseObject *m = lods->currentModel;
                 if (m != 0)
                 {
-                    m->slot70(colour);
+                    m->slot70(reinterpret_cast<int>(colour));
                 }
             }
             ++p;

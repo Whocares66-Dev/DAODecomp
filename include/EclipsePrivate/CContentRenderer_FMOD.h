@@ -45,7 +45,7 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
                              const float *pitch); // override slot 12, 0x005C3A80
     virtual bool SetCategoryPaused(const ECBase::ECString &categoryName,
                                    bool paused); // override slot 13, 0x005C1A70
-    virtual bool SetReverb(ECBase::ECString *nameWString, float unused,
+    virtual bool SetReverb(const ECBase::ECString *nameWString, float unused,
                            float time);         // override slot 14, 0x005C35F0
     virtual void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names); // override slot 15, 0x005C37F0
     virtual bool GetProjectEventNames(ECBase::ECString *projectName,

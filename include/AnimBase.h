@@ -69,7 +69,7 @@ class AnimBase
     AnimClip *GetNodeById(unsigned int animId); // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
                                                 // AnimClip::GetLengthMs 0x00A38ED0 on the result
     void *GetOrientation(void *outQuat);        // 0x00A5CD00
-    void *GetPosition(Math::Vector4f *outPosition);       // 0x00A5D9B0
+    Math::Vector4f *GetPosition(Math::Vector4f *outPosition);       // 0x00A5D9B0
     bool SetOrientation(void *orientation);     // 0x00A5CCC0
     bool SetPosition(Math::Vector4f *position); // 0x00A5CD50
     bool SetPosition(Vector3 *position);        // 0x00A5CDF0

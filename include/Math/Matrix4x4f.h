@@ -27,7 +27,7 @@ class Matrix4x4f
         *this = *(const Matrix4x4f *)src;
     }
     static Matrix4x4f *__cdecl Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b);
-    static void *__cdecl GetIdentity();
+    static Math::Matrix4x4f *__cdecl GetIdentity();
     static void __cdecl OrthographicOffCenter(float *out, float left, float right, float bottom, float top, float zNear,
                                               float zFar);
     void Inverse(float *out,

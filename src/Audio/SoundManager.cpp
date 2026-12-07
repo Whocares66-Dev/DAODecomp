@@ -736,7 +736,7 @@ void SoundEventInstance::SetOcclusion(float direct, float reverb)
 FMOD::Event *SoundEventInstance::GetEvent()
 {
     if (content != 0)
-        return reinterpret_cast<void *>(content->GetEvent());
+        return content->GetEvent();
     return 0;
 }
 
@@ -756,13 +756,13 @@ bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(EventProperties *block)
+bool SoundEventInstance::SetEventProperties(void *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *block;
+        *cachedProperties = *static_cast<const EventProperties *>(block);
         return ApplyEventProperties();
     }
     return false;

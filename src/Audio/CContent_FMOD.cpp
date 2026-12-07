@@ -3023,7 +3023,7 @@ int EclipsePrivate::CContent_FMOD::GetParameterIndex(void *name)
 #pragma inline_depth(0)
 
 // FUNCTION: 0x005C35F0
-bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(ECBase::ECString *nameWString, float unused, float time)
+bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString *nameWString, float unused, float time)
 {
     const ECBase::ECString &name = *nameWString;
     if (g_reverbChannelGroups.InlineSize() >= 2)
@@ -3933,7 +3933,7 @@ bool EclipsePrivate::CContentRenderer::SetCategoryPaused(ECBase::ECString const 
     return false;
 }
 
-bool EclipsePrivate::CContentRenderer::SetReverb(ECBase::ECString *, float, float)
+bool EclipsePrivate::CContentRenderer::SetReverb(const ECBase::ECString *, float, float)
 {
     return false;
 }
