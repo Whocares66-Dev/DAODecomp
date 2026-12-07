@@ -177,7 +177,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Gra
     }
     else
     {
-        ctx = (void *)mo->GetResourceContext();
+        ctx = mo->GetResourceContext();
     }
     this->device1c = ctx;
     this->materialObject = mo;

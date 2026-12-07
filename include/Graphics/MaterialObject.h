@@ -63,7 +63,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
     float *FindFloatParameter(const ECBase::ECString *name);     // 0x004FF250
-    Math::VectorUA4f *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
+    void *FindVector4Parameter(const ECBase::ECString *name);    // 0x004FF2C0
     bool HasVector4Parameter(const ECBase::ECString *name);      // 0x004FF370
     bool HasVector4ArrayParameter(const ECBase::ECString *name); // 0x004FF3B0
     bool HasFloatParameter(const ECBase::ECString *name);        // 0x004FF3F0

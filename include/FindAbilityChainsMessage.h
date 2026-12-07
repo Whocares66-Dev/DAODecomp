@@ -24,7 +24,7 @@ class FindAbilityChainsMessage : public Messages::GameMessage
     static Messages::ClassInfo s_classInfo;
     unsigned int creatureId;
     int abilityKind;
-    int showInCharGenMask;
+    unsigned int showInCharGenMask;
     struct GetType
     {
         static unsigned int s_guard;

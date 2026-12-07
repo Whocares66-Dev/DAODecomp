@@ -56,7 +56,7 @@ void Renderer::GDynamicVertexStream::ResetSizes()
 }
 
 // FUNCTION: 0x00A265B0
-void Renderer::GDynamicVertexStream::SetVertexData(char *vertices, int count, int format)
+void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, int format)
 {
     sourceVertices = vertices;
     vertexCount = count;
@@ -78,9 +78,9 @@ void Renderer::GDynamicVertexStream::SetVertexData(char *vertices, int count, in
 }
 
 // FUNCTION: 0x00A26600
-void Renderer::GDynamicVertexStream::SetIndexData(unsigned short *indices, int count)
+void Renderer::GDynamicVertexStream::SetIndexData(void *indices, int count)
 {
-    sourceIndices = indices;
+    sourceIndices = static_cast<const unsigned short *>(indices);
     indexCount = count;
     indicesUploaded = 0;
 }
@@ -95,7 +95,7 @@ void Renderer::GDynamicVertexStream::DrawLineStrip(int lineCount)
 }
 
 // FUNCTION: 0x00A26670
-int *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
+void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
 {
     unsigned limit = vertexBufferSize;
     unsigned total = stride * count;
@@ -123,7 +123,7 @@ int *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
         flag = 1;
     }
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    int *r = drv->LockBuffer(vertexStream, off, total, flag);
+    void *r = drv->LockBuffer(vertexStream, off, total, flag);
     vertexLockOffset = off;
     vertexLockStride = stride;
     return r;
@@ -184,17 +184,17 @@ bool Renderer::GDynamicVertexStream::UploadVertexRange(int firstVertex, int coun
     {
         return false;
     }
-    memcpy(dst, sourceVertices + vertexStride * firstVertex, vertexStride * count);
+    memcpy(dst, static_cast<const char *>(sourceVertices) + vertexStride * firstVertex, vertexStride * count);
     UnlockVertices();
     return true;
 }
 
 // FUNCTION: 0x00A26810
-void Renderer::GDynamicVertexStream::CopyIndexedTriangles(int *dest, int baseVertex, int stride, int firstIndex,
+void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex,
                                                           int triangleCount)
 {
     const unsigned short *idx = sourceIndices + firstIndex;
-    const char *base = sourceVertices + baseVertex * stride;
+    const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
     char *out = (char *)dest;
     switch (stride)
     {
@@ -202,7 +202,7 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(int *dest, int baseVer
         if (0 < triangleCount)
         {
             const int *src = reinterpret_cast<const int *>(base);
-            int *d = dest + 2;
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
                 d[-2] = src[*idx];
@@ -218,7 +218,7 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(int *dest, int baseVer
         if (0 < triangleCount)
         {
             const int *src = reinterpret_cast<const int *>(base);
-            int *d = dest + 2;
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
                 d[-2] = src[static_cast<unsigned>(*idx) * 2];
@@ -239,7 +239,7 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(int *dest, int baseVer
         if (0 < triangleCount)
         {
             const int *src = reinterpret_cast<const int *>(base);
-            int *d = dest + 2;
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
                 d[-2] = src[static_cast<unsigned>(*idx) * 3];
@@ -295,9 +295,9 @@ Renderer::GDynamicVertexStream::~GDynamicVertexStream()
 }
 
 // FUNCTION: 0x00A26A70
-bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
+bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(void *drawParams)
 {
-    const int *params = drawParams;
+    const int *params = static_cast<const int *>(drawParams);
     drawBaseVertex = params[0];
     drawMinIndex = params[1];
     drawNumVertices = params[2];
@@ -395,7 +395,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
                 {
                     int limit = trianglesPerBatch;
                     n = Limit(total - done, limit);
-                    int *p = LockVertices(n * 3, vertexStride);
+                    void *p = LockVertices(n * 3, vertexStride);
                     if (p == 0)
                     {
                         return;
@@ -462,7 +462,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
 }
 
 // FUNCTION: 0x00A26EC0
-void Renderer::GDynamicVertexStream::DrawBitmaps(float *bitmapDescs, int start, int count)
+void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, int count)
 {
     int n = 0;
     int k = 0;
@@ -480,7 +480,7 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(float *bitmapDescs, int start, 
             k = 0;
             if (0 < n)
             {
-                float *s = bitmapDescs + (start + i) * 9 + 1;
+                float *s = (float *)bitmapDescs + (start + i) * 9 + 1;
                 float *o = (float *)verts + 7;
                 do
                 {

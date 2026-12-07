@@ -44,6 +44,6 @@ class TestSoundSetMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int soundSetId;
+    unsigned int soundSetId;
 };
 } // namespace GUI

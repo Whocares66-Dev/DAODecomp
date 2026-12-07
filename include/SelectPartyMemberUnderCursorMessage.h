@@ -23,5 +23,5 @@ class SelectPartyMemberUnderCursorMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned char flag4;
+    bool flag4;
 };

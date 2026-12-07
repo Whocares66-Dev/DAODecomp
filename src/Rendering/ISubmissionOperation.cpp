@@ -486,7 +486,7 @@ Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 // From
 // src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
 // FUNCTION: 0x0046F700
-bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+bool Renderer::SubmissionClass::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
 {
     ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
     if (!v->empty())
@@ -509,7 +509,7 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
         Graphics::MaterialObjectInstance *m = o->GetMaterialInstance();
         if (m != 0)
         {
-            void *r = m->GetSemantic();
+            Graphics::MaterialSemantic *r = m->GetSemantic();
             *out = r;
             return r != 0;
         }

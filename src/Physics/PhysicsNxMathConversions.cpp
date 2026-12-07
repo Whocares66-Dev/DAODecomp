@@ -107,7 +107,7 @@ NxMat34 __cdecl Physics::ToNxMat34(const float *src)
 // FUNCTION: 0x00837B70
 void *__cdecl Physics::FromNxMat34(void *outMatrix, void *nxMat34)
 {
-    Math::Matrix4x4f *id = (Math::Matrix4x4f::GetIdentity());
+    Math::Matrix4x4f *id = (Math::Matrix4x4f *)(Math::Matrix4x4f::GetIdentity());
     Math::Matrix4x4f *__restrict out = (Math::Matrix4x4f *)outMatrix;
     float *__restrict src = (float *)nxMat34;
     float *dst = (float *)outMatrix;
