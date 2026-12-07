@@ -1220,7 +1220,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideCharGenGUIMessage &
 // FUNCTION: 0x006067C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::HideContainerGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     GUI::HideInventoryGUIMessage msg;
     return HandleMessage(msg);
 }
@@ -1405,18 +1404,18 @@ void GUI::DragonAgeGUISystem::HideHud()
 // FUNCTION: 0x00606DB0
 int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 {
-    if (((GUIScene *)Scene(ScriptConst::GUI_CHARACTER_RECORD))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_LEVEL_UP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_INVENTORY))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_JOURNAL))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SPELLS_TALENTS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_SKILLS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_WORLD_MAP))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CHANTERS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_TACTICS))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_STORE))->shown == false &&
-        ((GUIScene *)Scene(ScriptConst::GUI_CRAFTING))->shown == false)
+    if (Scene(ScriptConst::GUI_CHARACTER_RECORD)->shown == false &&
+        Scene(ScriptConst::GUI_LEVEL_UP)->shown == false &&
+        Scene(ScriptConst::GUI_INVENTORY)->shown == false &&
+        Scene(ScriptConst::GUI_JOURNAL)->shown == false &&
+        Scene(ScriptConst::GUI_SPELLS_TALENTS)->shown == false &&
+        Scene(ScriptConst::GUI_SKILLS)->shown == false &&
+        Scene(ScriptConst::GUI_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_WORLD_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_CHANTERS)->shown == false &&
+        Scene(ScriptConst::GUI_TACTICS)->shown == false &&
+        Scene(ScriptConst::GUI_STORE)->shown == false &&
+        Scene(ScriptConst::GUI_CRAFTING)->shown == false)
         return 0;
     return 1;
 }
@@ -2941,7 +2940,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ShowCraftingGUIMessage &mess
 // FUNCTION: 0x0060B3C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideCraftingGUIMessage &message_)
 {
-    void *message = (void *)&message_;
     HideFullScreenGUIMessage local;
     HandleMessage(local);
     return true;
