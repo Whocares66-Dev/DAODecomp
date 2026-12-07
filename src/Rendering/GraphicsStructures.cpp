@@ -52,7 +52,7 @@ Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-ECFileAccess::ImageTextInfo * g_primitiveDebugScene;
+int g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
@@ -1132,7 +1132,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
 #pragma optimize("y", on)
 
 // FUNCTION: 0x005590E0
-void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, ECFileAccess::ImageTextInfo * a, int segments)
+void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, int a, int segments)
 {
     g_primitiveGraphicsDriver = device;
     g_primitiveSegments = segments;

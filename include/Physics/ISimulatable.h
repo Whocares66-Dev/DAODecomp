@@ -1,5 +1,4 @@
 #pragma once
-namespace Graphics { class IBaseObject; }
 namespace Physics { class IPhysicsScene; }
 namespace ECBase { template <class T> class ECDynArray; }
 
@@ -31,7 +30,7 @@ class ISimulatable
     virtual bool DetachFromPhysicsScene(void *scene) = 0;
     virtual ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name) = 0;
     virtual void vf1C(unsigned int value) = 0;
-    virtual Graphics::IBaseObject * vf20() = 0;
+    virtual unsigned int vf20() = 0;
     virtual void AddGroupsMaskBits(unsigned int bits) = 0;
     virtual unsigned int GetColumnCount() = 0;
     virtual void SetGroupsMask(unsigned int mask) = 0;

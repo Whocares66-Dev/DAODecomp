@@ -1,4 +1,5 @@
 #pragma once
+class WideStringStream;
 // GraphicsStructures::GraphicsStructuresManager, read from the exe.
 // Size 0xF4: Create 0x0057B250 allocates `push 0xF4; call 0x00413660` and runs
 // the constructor 0x0057B150; the one instance is s_instance 0x00C31D88 (Get
