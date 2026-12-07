@@ -73,10 +73,10 @@ class TriggerDefaultString : public ECBase::ECString
     }
 };
 
-class TriggerDefaultResRef : public CResRef
+class TriggerDefaultResRef : public ResRef
 {
   public:
-    TriggerDefaultResRef(char *s) : CResRef(s)
+    TriggerDefaultResRef(char *s) : ResRef(s)
     {
     }
 };
@@ -716,7 +716,7 @@ int CCTrigger::Load(void *gff, void *gffStruct, int mode)
         int success;
         templateRef
             .CopyLowered(
-                (const CResRef &)((CResGFF *)gff)
+                ((CResGFF *)gff)
                     ->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, TriggerDefaultResRef("")));
         if (success != 0)
         {
