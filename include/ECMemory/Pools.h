@@ -22,6 +22,6 @@ bool __cdecl Statistics(int *a, int *b, int *c, int poolId); // 0x004B9140
 void __cdecl FreeSubPool(unsigned int id);                   // 0x004B9220
 void *__cdecl Allocate(unsigned int size, int param2);       // 0x004B92C0
 void *__cdecl Reallocate(void *ptr, unsigned int size);      // 0x004B9370
-bool __cdecl AllocateSubPools(int a, int b, void *idA, void *idB,
+bool __cdecl AllocateSubPools(int a, int b, int *idA, int *idB,
                               void *extra); // 0x00A28600
 } // namespace ECMemory
