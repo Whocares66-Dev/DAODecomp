@@ -86,7 +86,7 @@ template <> TlkString *Attribute<TlkString, NoMemberLookup, InternalStorage, Obs
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<TlkString, L, S, N>::FindMember(unsigned int id)
 {
-    return L<TlkString>::FindMemberPolicy(GetValueAddress(), id);
+    return L<TlkString>::FindMemberPolicy(this->StoragePtr(), id);
 }
 
 template <template <class> class L, template <class> class S, class N> Attribute<TlkString, L, S, N>::~Attribute()
@@ -96,39 +96,39 @@ template <template <class> class L, template <class> class S, class N> Attribute
 template <template <class> class L, template <class> class S, class N>
 bool Attribute<TlkString, L, S, N>::HasMember(unsigned int id)
 {
-    return L<TlkString>::HasMemberPolicy(GetValueAddress(), id);
+    return L<TlkString>::HasMemberPolicy(this->StoragePtr(), id);
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<TlkString, L, S, N>::AddMember(unsigned int id, void *member)
 {
-    L<TlkString>::AddMemberPolicy(GetValueAddress(), id, member);
+    L<TlkString>::AddMemberPolicy(this->StoragePtr(), id, member);
     NotifyObservers();
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<TlkString, L, S, N>::RemoveMember(unsigned int id)
 {
-    L<TlkString>::RemoveMemberPolicy(GetValueAddress(), id);
+    L<TlkString>::RemoveMemberPolicy(this->StoragePtr(), id);
     NotifyObservers();
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<TlkString, L, S, N>::SetMemberName(void *name, unsigned int id)
 {
-    L<TlkString>::SetMemberNamePolicy(GetValueAddress(), name, id);
+    L<TlkString>::SetMemberNamePolicy(this->StoragePtr(), name, id);
 }
 
 template <template <class> class L, template <class> class S, class N>
 unsigned int Attribute<TlkString, L, S, N>::GetMemberId(void *name)
 {
-    return L<TlkString>::GetMemberIdPolicy(GetValueAddress(), name);
+    return L<TlkString>::GetMemberIdPolicy(this->StoragePtr(), name);
 }
 
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<TlkString, L, S, N>::GetMemberName(unsigned int id)
 {
-    return this->GetMemberNamePolicy(GetValueAddress(), id);
+    return this->GetMemberNamePolicy(this->StoragePtr(), id);
 }
 
 template <template <class> class L, template <class> class S, class N> bool Attribute<TlkString, L, S, N>::vf20()
@@ -153,9 +153,7 @@ void Attribute<TlkString, L, S, N>::SetFromText(void *text)
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<TlkString, L, S, N>::GetTextInto(void *out)
 {
-    LocString *loc = static_cast<LocString *>(GetValueAddress());
-    loc->EnsureResolved();
-    *static_cast<ECBase::ECString *>(out) = loc->text;
+    *static_cast<ECBase::ECString *>(out) = *GetValueAddress()->GetText();
     return out;
 }
 
@@ -193,13 +191,13 @@ bool Attribute<TlkString, L, S, N>::SetFromAttribute(void *other)
 template <template <class> class L, template <class> class S, class N>
 int Attribute<TlkString, L, S, N>::GetMemberCount()
 {
-    return L<TlkString>::GetMemberCountPolicy(GetValueAddress());
+    return L<TlkString>::GetMemberCountPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<TlkString, L, S, N>::CreateMemberIterator()
 {
-    return L<TlkString>::CreateMemberIteratorPolicy(GetValueAddress());
+    return L<TlkString>::CreateMemberIteratorPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N>
@@ -211,7 +209,7 @@ Messages::Observable *Attribute<TlkString, L, S, N>::GetObservable()
 
 template <template <class> class L, template <class> class S, class N> void *Attribute<TlkString, L, S, N>::GetOwner()
 {
-    return L<TlkString>::GetOwnerPolicy(GetValueAddress());
+    return L<TlkString>::GetOwnerPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N> void Attribute<TlkString, L, S, N>::RefreshData()
