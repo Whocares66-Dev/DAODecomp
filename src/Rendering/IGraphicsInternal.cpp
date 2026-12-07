@@ -1426,7 +1426,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         g_currentFrameBufferEffects->enabled = fbFlagSaved;
     g_offscreenPassDisableFlag = dat1ead4Saved;
     Renderer::ShadowMaps::Update(
-        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
+        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera((SceneNode *)scene58->GetCamera())));
     if (gameRenderingFlag == 0)
         renderer->Clear();
     renderer->BeginRender(scene58->GetCamera());

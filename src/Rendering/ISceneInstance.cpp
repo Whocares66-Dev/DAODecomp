@@ -493,7 +493,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    SceneNode *node = this->GetCamera();
+    SceneNode *node = (SceneNode *)this->GetCamera();
     Graphics::ICamera *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->forceSeparateAlphaBlend);
@@ -648,7 +648,7 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSiz
 // FUNCTION: 0x005380D0
 EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
 {
-    return (char *)base + index * 0x140;
+    return (EC::ModelPlacement *)((char *)base + index * 0x140);
 }
 
 #pragma inline_depth(0)
@@ -1001,7 +1001,7 @@ void Graphics::ISceneInstance::UpdateSky()
     if (owner)
     {
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
-        Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
+        Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera((SceneNode *)GetCamera());
         ((AtmosphereSky *)sky)
             ->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
@@ -1474,7 +1474,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, float *pare
         Graphics::IAnimatable *anim = 0;
         if (tree.target &&
             ((AddTreeFn)(*(void ***)(anim = ((AsAnimatableFn)(*(void ***)object)[19])(object)))[6])(anim, tree) &&
-            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode((ECBase::ECString *)(q + 16), q + 9,
+            ((AsAnimatableFn)(*(void ***)object)[19])(object)->PlayAnimationNode((ECBase::ECString *)(q + 16), (ECBase::ECString *)(q + 9),
                                                                                  1.0f, 0.0f))
             ((AsAnimatableFn)(*(void ***)object)[19])(object)->SetAnimationNodeWeight(
                 (ECBase::ECString *)(q + 16), *(ECBase::ECString *)(q + 9), 1.0f, -1.0f);
