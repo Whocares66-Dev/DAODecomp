@@ -42,6 +42,15 @@ static __forceinline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &
     return &kw.word;
 }
 
+// From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
+// FUNCTION: 0x0087B630
+InputMapper::Entry::Entry(unsigned int w, unsigned int s, ECBase::ECString t, bool ignore)
+    : word(w), state(s), text(t), ignoreModifiers(ignore)
+{
+}
+
+// FUNCTION: 0x0087B6B0 std::vector<InputMapper::Entry>::size
+
 // FUNCTION: 0x0087B970
 int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
 {
