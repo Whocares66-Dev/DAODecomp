@@ -26,7 +26,6 @@ class MemoryFootprintTally;
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
-namespace GraphicsStructures { class Object; }
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IBaseObject.h"
@@ -342,7 +341,7 @@ class Object : public Graphics::IAnimatable,
     virtual bool DetachFromPhysicsScene(void *scene); // slot 5, 0x00547780
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(const ECBase::ECString *name); // slot 6, 0x005426C0
     virtual void vf1C(unsigned int value);             // slot 7, 0x0054F750 (folded set dword 0x28, folded)
-    virtual unsigned int vf20();                     // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
+    virtual unsigned int vf20();                       // slot 8, 0x0055CBD0 (folded get dword 0x28, folded)
     virtual void AddGroupsMaskBits(unsigned int bits); // slot 9, 0x005428F0
     virtual unsigned int GetColumnCount();             // slot 10, 0x004ECF70 (folded with G2DA::GetColumnCount)
     virtual void SetGroupsMask(unsigned int mask);     // slot 11, 0x00542920
