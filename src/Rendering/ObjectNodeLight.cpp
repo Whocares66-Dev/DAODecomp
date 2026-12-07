@@ -139,13 +139,14 @@ void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1c0;
-    ((GraphicsStructures::ObjectNode *)this)
-        ->GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9A0
@@ -153,13 +154,14 @@ void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(int *nodeBytes
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1a0;
-    reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(this))
-        ->ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9E0
@@ -167,12 +169,14 @@ void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeByt
 {
     int *puVar1 = nodeBytes;
     int *puVar2 = otherBytes;
+    int baseNodeBytes;
+    int baseOtherBytes;
     *puVar1 = 0;
     *puVar2 = 0;
     *puVar1 = *puVar1 + 0x1b0;
-    GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
-    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
-    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
+    *puVar1 = *puVar1 + baseNodeBytes;
+    *puVar2 = *puVar2 + baseOtherBytes;
 }
 
 // FUNCTION: 0x0053CA20
