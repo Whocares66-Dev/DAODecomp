@@ -1,6 +1,7 @@
 // The material builder's source file (0x00508C10..0x0050D8F0):
 // MaterialArtEffectTexture, MaterialBuilderXML2 and its element builders (the
 // Temp classes), in the exe's order.
+#include "Renderer/FrameBufferResource.h"
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
@@ -102,7 +103,7 @@ class ShaderParamValue
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(int *v);
+    virtual void vf2C(void *v);
 };
 } // namespace Graphics
 
@@ -754,11 +755,11 @@ void Graphics::MaterialEffectParamTemp::Build()
         Renderer::ProcessFBEffectRequests();
         fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
     }
-    int *res = fb->FindResource(&resourceID);
+    Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);
     if (res != 0)
     {
-        switch (*(res + 1))
+        switch (res->kind)
         {
         case 0:
         case 1: {
