@@ -12,7 +12,7 @@ class MapItemIteratorImpl : public ItemIteratorImpl
     typedef std::map<unsigned int, CCItem *> ItemMap;
     typedef std::pair<ItemMap::iterator, bool> Cursor;
 
-    MapItemIteratorImpl(void *map); // 0x007642F0
+    MapItemIteratorImpl(ItemMap *map); // 0x007642F0
     virtual ~MapItemIteratorImpl(); // 0x007F4E50
     virtual void Next();            // 0x00764330
     virtual void Previous();        // 0x00764370

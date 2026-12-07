@@ -90,7 +90,7 @@ unsigned int ECFileAccess::FileAccess::Tell()
 {
     void *h = handle;
     unsigned int r = 0xffffffff;
-    if (h != (void *)0xffffffff)
+    if (h != INVALID_HANDLE_VALUE)
     {
         r = SetFilePointer(h, 0, 0, 1);
     }
@@ -144,7 +144,7 @@ int ECFileAccess::FileAccess::Truncate()
 DWORD ECFileAccess::FileAccess::Read(void *buf, unsigned int size, unsigned int count)
 {
     DWORD result = 0;
-    if (handle != (void *)0xffffffff)
+    if (handle != INVALID_HANDLE_VALUE)
     {
         unsigned __int64 start = 0;
         if (g_services != 0)
@@ -168,7 +168,7 @@ DWORD ECFileAccess::FileAccess::Read(void *buf, unsigned int size, unsigned int 
 unsigned int ECFileAccess::FileAccess::Write(void *buffer, unsigned int elementSize, unsigned int count)
 {
     unsigned int result = 0;
-    if (handle != (void *)0xffffffff)
+    if (handle != INVALID_HANDLE_VALUE)
     {
         unsigned __int64 start = 0;
         if (g_services != 0)
@@ -192,7 +192,7 @@ unsigned int ECFileAccess::FileAccess::Write(void *buffer, unsigned int elementS
 bool ECFileAccess::FileAccess::WriteUtf16Bom()
 {
     int bom = 0xfeff;
-    if (handle != (void *)0xffffffff)
+    if (handle != INVALID_HANDLE_VALUE)
     {
         if (Tell() == 0)
         {
@@ -297,11 +297,11 @@ void ECFileAccess::FileAccess::EndDirectoryWatch()
 ECFileAccess::FileAccess::~FileAccess()
 {
     EndDirectoryWatch();
-    if (handle != (void *)0xffffffff)
+    if (handle != INVALID_HANDLE_VALUE)
     {
         FlushFileBuffers(handle);
         CloseHandle(handle);
-        handle = (void *)0xffffffff;
+        handle = INVALID_HANDLE_VALUE;
     }
     if (bufs[0] != 0)
     {
@@ -431,26 +431,26 @@ ECFileAccess::FileAccess::FileAccess(ECBase::ECString &path, unsigned int access
     bufs[1] = 0;
     if (path.size() <= 0)
     {
-        events[0] = (void *)-1;
-        events[1] = (void *)-1;
-        handle = (void *)-1;
+        events[0] = INVALID_HANDLE_VALUE;
+        events[1] = INVALID_HANDLE_VALUE;
+        handle = INVALID_HANDLE_VALUE;
         return;
     }
-    events[0] = (void *)-1;
-    events[1] = (void *)-1;
+    events[0] = INVALID_HANDLE_VALUE;
+    events[1] = INVALID_HANDLE_VALUE;
     if (access == 1)
     {
         const wchar_t *name = path.c_str();
         handle = CreateFileW(name, 1, 7, 0, 3, 0x42000000, 0);
         events[0] = CreateEventW(0, 1, 0, 0);
         events[1] = CreateEventW(0, 1, 0, 0);
-        if (events[0] != (void *)-1 && events[1] != (void *)-1)
+        if (events[0] != INVALID_HANDLE_VALUE && events[1] != INVALID_HANDLE_VALUE)
         {
             ov[0].hEvent = events[0];
             ov[1].hEvent = events[1];
             return;
         }
-        handle = (void *)-1;
+        handle = INVALID_HANDLE_VALUE;
         return;
     }
     if (access == 0x80000000)
@@ -473,7 +473,7 @@ ECFileAccess::FileAccess::FileAccess(ECBase::ECString &path, unsigned int access
 unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, unsigned int count)
 {
     unsigned int result = 0;
-    if (handle != (void *)0xffffffff)
+    if (handle != INVALID_HANDLE_VALUE)
     {
         unsigned __int64 start = 0;
         if (g_services != 0)

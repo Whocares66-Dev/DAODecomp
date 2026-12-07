@@ -83,15 +83,6 @@ template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsi
     return ECBase::ECDynArray<T>::s_default;
 }
 
-struct RawScriptVariableKey
-{
-    unsigned int storage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
-
 __forceinline const ECBase::ECString &AsRef(const ECBase::ECString &s)
 {
     return s;
@@ -1053,14 +1044,12 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
 
     if (gff->GetList(variables.list, reinterpret_cast<unsigned int *>(structRef), "VarTable"))
     {
-        RawScriptVariableKey keyStorage;
-        ScriptVariableKey &key = keyStorage.ref();
         for (unsigned index = 0; index < gff->GetListCount(variables.list); ++index)
         {
             gff->GetListElement(&field.element, variables.list, index);
             name = gff->ReadFieldCExoString(&field.element, "Name", &field.success, L"");
             unsigned type = gff->ReadFieldBYTE(&field.element, "Type", &field.success, 0);
-            key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+            ScriptVariableKey key(GetDword_0xD0(), &name, 1);
 
             switch (type)
             {
@@ -1288,18 +1277,15 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     Gff4::TemplateView tv2;
                     Gff4::TemplateView tv1;
                     unsigned int tw;
-                    void *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
+                    Gff4::Field *f1 = e.GetTemplateView(&tv1)->FindFieldById(Gff4::FieldId::ScriptVarTableType);
                     unsigned char kind = e.ReadByte(f1, &def);
-                    Gff4::Field *f = static_cast<Gff4::Field *>(
-                        e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue));
+                    Gff4::Field *f = e.GetTemplateView(&tv2)->FindFieldById(Gff4::FieldId::ScriptVarTableValue);
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
                     value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);
                     value.ref.imageSize = e.imageSize;
                     value.ref.type = ty;
-                    RawScriptVariableKey keyStorage;
-                    ScriptVariableKey &key = keyStorage.ref();
-                    key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
@@ -1369,9 +1355,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                         elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<unsigned char *>(&def));
                     Gff4::RefOut ref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
                     Gff4::GenericRef &gref = *reinterpret_cast<Gff4::GenericRef *>(&ref);
-                    RawScriptVariableKey keyStorage;
-                    ScriptVariableKey &key = keyStorage.ref();
-                    key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+                    ScriptVariableKey key(GetDword_0xD0(), &name, 1);
                     switch (kind)
                     {
                     case 1: {
@@ -1543,10 +1527,10 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                         {
                             for (; j < count; ++j)
                             {
-                                // The generic element carries the block and offset used by these BlockRef methods.
+                                // The generic element is two words (block, blockOffset), not a whole BlockRef.
                                 unsigned int fieldBuf[2];
-                                list.GetGenericListElement(fieldBuf, j);
                                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
+                                list.GetGenericListElement(&generic, j);
                                 {
                                     Gff4::BlockRef resolved;
                                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
@@ -1584,8 +1568,8 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 __declspec(align(8)) IndexPair p = missing[i];
                 variable = byType[p.first][p.second];
                 unsigned int fieldBuf[2];
-                list.GetGenericListElement(fieldBuf, i + base);
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
+                list.GetGenericListElement(&generic, i + base);
                 generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
                 {
                     Gff4::BlockRef resolved;
@@ -1624,20 +1608,15 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
         unsigned int count = list.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            struct
-            {
-                Gff4::Block *block;
-                unsigned int offset;
-            } generic;
+            unsigned int genericBuf[2];
+            Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(genericBuf);
             Gff4::BlockRef resolved;
-            static_cast<Gff4::BlockRef *>(list.GetGenericListElement(&generic, i))->ResolveStruct(&resolved);
-            Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(&resolved);
+            list.GetGenericListElement(&generic, i)->ResolveStruct(&resolved);
+            Gff4::BlockRef &element = resolved;
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
-            RawScriptVariableKey keyStorage;
-            ScriptVariableKey &key = keyStorage.ref();
-            key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+            ScriptVariableKey key(GetDword_0xD0(), &name, 1);
             switch (type)
             {
             case 1: {

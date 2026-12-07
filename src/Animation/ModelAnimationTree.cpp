@@ -12,8 +12,6 @@
 #include "GraphicsStructures/Object.h"
 #include "VC8VectorAccess.h"
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
-
 using namespace Animation;
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
@@ -822,8 +820,8 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
                     if (first + 2 >= activeNodeIndices.size())
                     {
                         float childWeight = entry.tween.currentWeight;
-                        static_cast<BlendTreeNode *>(normal->At(first + base))->weight = childWeight;
-                        *static_cast<unsigned *>(activeNodeIndices.At(first)) = i;
+                        normal->At(first + base)->weight = childWeight;
+                        *activeNodeIndices.At(first) = i;
                     }
                     else
                         keepSingleChild = true;

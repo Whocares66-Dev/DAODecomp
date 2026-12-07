@@ -163,14 +163,14 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         icreateInfo.SetStates(pls->GetFileOpener(), pls->GetRenderConfig());
         icreateInfo.pLog = pls->GetLog();
         icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
-        icreateInfo.pPngSupport = (GFxPngSupport *)pls->pPngSupport.GetPtr();
+        icreateInfo.pPngSupport = (GFxPNGSupport *)pls->pPngSupport.GetPtr();
         icreateInfo.ThreadedLoading = pls->IsThreadedLoading();
         icreateInfo.pExportName = prfi->ExportName.ToCStr();
 
         GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
         GPtr<GImageInfoBase> pimage;
         if (pcreator)
-            pimage = *(GImageInfoBase *)pcreator->CreateImage(*(GUI::ImageCreateInfo *)&icreateInfo);
+            pimage = *(GImageInfoBase *)pcreator->CreateImage(icreateInfo);
 
         if (pimage)
             pimageRes = *new GFxImageResource(pimage.GetPtr(), imageKey, icreateInfo.Use);
@@ -220,13 +220,13 @@ bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDa
     GImage *pimage = static_cast<GImage *>(hdata);
     GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, pls->GetRenderConfig(), pls->GetLog());
     icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
-    icreateInfo.pPngSupport = (GFxPngSupport *)pls->pPngSupport.GetPtr();
+    icreateInfo.pPngSupport = (GFxPNGSupport *)pls->pPngSupport.GetPtr();
     icreateInfo.ThreadedLoading = pls->IsThreadedLoading() || pls->pTaskManager.GetPtr() != 0;
 
     GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
     if (!pcreator)
         return false;
-    GImageInfoBase *pimageInfo = (GImageInfoBase *)pcreator->CreateImage(*(GUI::ImageCreateInfo *)&icreateInfo);
+    GImageInfoBase *pimageInfo = (GImageInfoBase *)pcreator->CreateImage(icreateInfo);
     if (!pimageInfo)
         return false;
     GFxImageResource *pimageRes = new GFxImageResource(pimageInfo, GFxResource::Use_Bitmap);
@@ -421,14 +421,14 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
         GFxImageCreateInfo icreateInfo;
         icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(), pLoadStates->GetLog(),
                               (GFxJpegSupport *)pLoadStates->pJpegSupport.GetPtr(),
-                              (GFxPngSupport *)pLoadStates->pPngSupport.GetPtr());
+                              (GFxPNGSupport *)pLoadStates->pPngSupport.GetPtr());
         icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
         if (pimage)
             icreateInfo.SetImage(pimage);
 
         if (pLoadStates->GetBindStates()->pImageCreator)
             pimageInfo = *(GImageInfoBase *)pLoadStates->GetBindStates()->pImageCreator->CreateImage(
-                *(GUI::ImageCreateInfo *)&icreateInfo);
+                icreateInfo);
 
         GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());
         AddResource(rid, pimageRes);

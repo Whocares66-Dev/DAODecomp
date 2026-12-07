@@ -17,24 +17,24 @@
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline const wchar_t *WideChars(const ECBase::ECString &text)
+static inline const wchar_t *WideChars(const ECBase::ECString &text)
 {
     return text.c_str();
 }
 
-__forceinline void PutByte(char *const &buffer, const unsigned char &value, unsigned offset)
+inline void PutByte(unsigned char *const &buffer, const unsigned char &value, unsigned offset)
 {
-    ((unsigned char *)buffer)[offset] = value;
+    buffer[offset] = value;
 }
 
-__forceinline int PreviousFrame(int count)
+inline int PreviousFrame(int count)
 {
     return --count;
 }
 
 struct ScriptDebuggerResumeRecord
 {
-    __forceinline ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
+    ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
     {
     }
     int flag;
@@ -72,7 +72,7 @@ int ScriptDebugger::ReadInt(int *pos, unsigned int *out)
     {
         unsigned int b2 = *(const unsigned short *)(buf08 + *pos + 2) & 0xff;
         unsigned int v = b2;
-        v += ((unsigned int)(int)((signed char *)buf08)[*pos + 1]) << 8;
+        v += ((unsigned int)(int)static_cast<signed char>(buf08[*pos + 1])) << 8;
         v = (v << 8) + buf08[*pos + 3];
         v = (v << 8) + buf08[*pos + 4];
         *out = v;
@@ -86,12 +86,12 @@ int ScriptDebugger::ReadInt(int *pos, unsigned int *out)
 int ScriptDebugger::ReadString(int *pos, ECBase::ECString *out)
 {
     int result = 0;
-    if (((char *)buf08)[*pos] == 's')
+    if (static_cast<char>(buf08[*pos]) == 's')
     {
-        unsigned length = static_cast<unsigned>(((char *)buf08)[*pos + 1]);
-        length = (length << 8) + (((char *)buf08)[*pos + 2] & 0xff);
-        length = (length << 8) + (((char *)buf08)[*pos + 3] & 0xff);
-        length = (length << 8) + (((char *)buf08)[*pos + 4] & 0xff);
+        unsigned length = static_cast<unsigned>(static_cast<char>(buf08[*pos + 1]));
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 2]) & 0xff);
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 3]) & 0xff);
+        length = (length << 8) + (static_cast<char>(buf08[*pos + 4]) & 0xff);
         *pos += 5;
         ECBase::ECString &(ECBase::ECString::*copy)(const ECBase::ECString &) = &ECBase::ECString::operator=;
         (out->*copy)(ECBase::ECString((char *)buf08 + *pos, length));
@@ -688,22 +688,22 @@ ECBase::ECString ScriptDebugger::FormatValue(int slot, const ECBase::ECString &t
     if (kind[0] == 'i')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%d", vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%d", vm->stack.values[slot].i);
     }
     else if (kind[0] == 'f')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%f", (double)*(float *)&vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%f", (double)vm->stack.values[slot].f);
     }
     else if (kind[0] == 'o')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%08x", vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%08x", vm->stack.values[slot].i);
     }
     else if (kind[0] == 's')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString *p = (ECBase::ECString *)vm->stack.values[slot];
+        ECBase::ECString *p = vm->stack.values[slot].str;
         ECBase::ECString::Format(&s, L"%c%s%c", 0x22, p->c_str(), 0x22);
     }
     return s;
@@ -855,26 +855,12 @@ void ScriptDebugger::SendCallStack()
     }
 }
 
-static __forceinline void WriteInteger(char *const &buffer, int field, int number)
+static inline void WriteInteger(unsigned char *const &buffer, int field, int number)
 {
     buffer[field + 1] = static_cast<unsigned>(number) >> 24;
     buffer[field + 2] = number >> 16;
     buffer[field + 3] = number >> 8;
     buffer[field + 4] = number;
-}
-
-static __forceinline void SendChildren(ScriptDebugger *self, ECBase::ECString *id, ECBase::ECString **labels,
-                                       ECBase::ECString **values, int &count)
-{
-    for (int i = 0; i < count; ++i)
-    {
-        ECBase::ECString child;
-        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
-        ECBase::ECString childType(L"s");
-        self->SendVariable(&child, labels[i], values[i], &childType, -1);
-        delete labels[i];
-        delete values[i];
-    }
 }
 
 // FUNCTION: 0x00A3EDB0
@@ -972,7 +958,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 {
                     if (stackSlot >= 0)
                     {
-                        owner->implementer->DescribeObject(owner->stack.values[stackSlot], &count, (void **)labels,
+                        owner->implementer->DescribeObject(owner->stack.values[stackSlot].i, &count, (void **)labels,
                                                            (void **)values);
                     }
                     else
@@ -995,16 +981,32 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                         CVirtualMachine *vm = owner;
                         vm->implementer->DescribeObject(objectId, &count, (void **)labels, (void **)values);
                     }
-                    SendChildren(this, id, labels, values, count);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        ECBase::ECString child;
+                        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                        ECBase::ECString childType(L"s");
+                        SendVariable(&child, labels[i], values[i], &childType, -1);
+                        delete labels[i];
+                        delete values[i];
+                    }
                 }
             }
             else if (kind == 'e' && flagsB[slotIndex] == 1)
             {
                 char tag3[3];
                 WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
-                owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', (void *)owner->stack.values[stackSlot],
+                owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', owner->stack.values[stackSlot].p,
                                                                  &count, (void **)labels, (void **)values);
-                SendChildren(this, id, labels, values, count);
+                for (int i = 0; i < count; ++i)
+                {
+                    ECBase::ECString child;
+                    ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+                    ECBase::ECString childType(L"s");
+                    SendVariable(&child, labels[i], values[i], &childType, -1);
+                    delete labels[i];
+                    delete values[i];
+                }
             }
             delete[] labels;
             delete[] values;
@@ -1033,17 +1035,17 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     }
 }
 
-static __forceinline CVirtualMachineCmdImplementer *GetCommandImplementer(CVirtualMachine *vm)
+static inline CVirtualMachineCmdImplementer *GetCommandImplementer(CVirtualMachine *vm)
 {
     return vm->implementer;
 }
 
-static __forceinline CVirtualMachine *GetVirtualMachine(ScriptDebugger *debugger)
+static inline CVirtualMachine *GetVirtualMachine(ScriptDebugger *debugger)
 {
     return debugger->owner;
 }
 
-static __forceinline int GetReturnDepth(CVirtualMachine *vm)
+static inline int GetReturnDepth(CVirtualMachine *vm)
 {
     return vm->returnDepth;
 }
@@ -1163,15 +1165,15 @@ void ScriptDebugger::SendStringLists()
         int count = (int)list.size();
         if (count > 0)
         {
-            ((unsigned char *)buf10)[0] = 'G';
-            ((unsigned char *)buf10)[1] = '1';
-            ((unsigned char *)buf10)[2] = 'K';
-            ((unsigned char *)buf10)[3] = 's';
-            ((unsigned char *)buf10)[4] = (unsigned char)((unsigned int)count >> 24);
-            ((unsigned char *)buf10)[5] = (unsigned char)(count >> 16);
-            ((unsigned char *)buf10)[6] = (unsigned char)(count >> 8);
-            ((unsigned char *)buf10)[7] = (unsigned char)count;
-            memcpy((unsigned char *)buf10 + 8, list.ToNarrow().c_str(), count);
+            buf10[0] = 'G';
+            buf10[1] = '1';
+            buf10[2] = 'K';
+            buf10[3] = 's';
+            buf10[4] = (unsigned char)((unsigned int)count >> 24);
+            buf10[5] = (unsigned char)(count >> 16);
+            buf10[6] = (unsigned char)(count >> 8);
+            buf10[7] = (unsigned char)count;
+            memcpy(buf10 + 8, list.ToNarrow().c_str(), count);
             PutByte(buf10, 'e', count + 8);
             CVirtualMachine *vm = owner;
             sendLength = count + 9;
@@ -1187,53 +1189,53 @@ void ScriptDebugger::SendStringLists()
             name = commands->GetGameDefinedStructureDisplayName(i);
         }
         int count = (int)name.size();
-        ((unsigned char *)buf10)[0] = 'G';
+        buf10[0] = 'G';
         if (i == 0)
         {
-            ((unsigned char *)buf10)[1] = '2';
-            ((unsigned char *)buf10)[2] = 'T';
+            buf10[1] = '2';
+            buf10[2] = 'T';
         }
         else if (i == 1)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'T';
+            buf10[1] = '3';
+            buf10[2] = 'T';
         }
         else if (i == 2)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'O';
+            buf10[1] = '3';
+            buf10[2] = 'O';
         }
         else if (i == 3)
         {
-            ((unsigned char *)buf10)[1] = '3';
-            ((unsigned char *)buf10)[2] = 'V';
+            buf10[1] = '3';
+            buf10[2] = 'V';
         }
         else if (i == 4)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'E';
+            buf10[1] = '4';
+            buf10[2] = 'E';
         }
         else if (i == 5)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'O';
+            buf10[1] = '4';
+            buf10[2] = 'O';
         }
         else if (i == 6)
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'I';
+            buf10[1] = '4';
+            buf10[2] = 'I';
         }
         else
         {
-            ((unsigned char *)buf10)[1] = '4';
-            ((unsigned char *)buf10)[2] = 'G';
+            buf10[1] = '4';
+            buf10[2] = 'G';
         }
-        ((unsigned char *)buf10)[3] = 's';
-        ((unsigned char *)buf10)[4] = (unsigned char)((unsigned int)count >> 24);
-        ((unsigned char *)buf10)[5] = (unsigned char)(count >> 16);
-        ((unsigned char *)buf10)[6] = (unsigned char)(count >> 8);
-        ((unsigned char *)buf10)[7] = (unsigned char)count;
-        memcpy((unsigned char *)buf10 + 8, name.ToNarrow().c_str(), count);
+        buf10[3] = 's';
+        buf10[4] = (unsigned char)((unsigned int)count >> 24);
+        buf10[5] = (unsigned char)(count >> 16);
+        buf10[6] = (unsigned char)(count >> 8);
+        buf10[7] = (unsigned char)count;
+        memcpy(buf10 + 8, name.ToNarrow().c_str(), count);
         PutByte(buf10, 'e', count + 8);
         sendLength = count + 9;
         owner->implementer->SendToDebugger(buf10, count + 9);
@@ -1409,19 +1411,19 @@ int ScriptDebugger::ResumeExecution(unsigned int mode)
 int ScriptDebugger::ProcessCommand(int *pos)
 {
     int offset = *pos;
-    if (((char *)buf08)[*pos] == 'D')
+    if (static_cast<char>(buf08[*pos]) == 'D')
     {
-        if (((char *)buf08)[*pos + 1] == '0' && ((char *)buf08)[*pos + 2] == 'X' && ((char *)buf08)[*pos + 3] == 'e')
+        if (static_cast<char>(buf08[*pos + 1]) == '0' && static_cast<char>(buf08[*pos + 2]) == 'X' && static_cast<char>(buf08[*pos + 3]) == 'e')
         {
             *pos += 4;
             return 0;
         }
-        if (((char *)buf08)[*pos + 1] == '2' && ((char *)buf08)[*pos + 2] == 'F')
+        if (static_cast<char>(buf08[*pos + 1]) == '2' && static_cast<char>(buf08[*pos + 2]) == 'F')
         {
             *pos += 3;
             _ReadWriteBarrier();
             unsigned int frame;
-            if (ReadInt(pos, &frame) == 1 && ((char *)buf08)[*pos] == 'e')
+            if (ReadInt(pos, &frame) == 1 && static_cast<char>(buf08[*pos]) == 'e')
             {
                 *pos = *pos + 1;
                 _ReadWriteBarrier();
@@ -1430,11 +1432,11 @@ int ScriptDebugger::ProcessCommand(int *pos)
             }
         }
         offset = *pos;
-        if (((char *)buf08)[offset + 1] == '3' && ((char *)buf08)[offset + 2] == 'F')
+        if (static_cast<char>(buf08[offset + 1]) == '3' && static_cast<char>(buf08[offset + 2]) == 'F')
         {
             *pos = offset + 3;
             ECBase::ECString s;
-            if (ReadString(pos, &s) == 1 && ((char *)buf08)[*pos] == 'e')
+            if (ReadString(pos, &s) == 1 && static_cast<char>(buf08[*pos]) == 'e')
             {
                 *pos = *pos + 1;
                 ToggleExpanded(s);

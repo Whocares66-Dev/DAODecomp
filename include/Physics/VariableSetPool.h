@@ -144,7 +144,7 @@ template <class T> T *VariableSetPool<T>::Allocate()
             {
                 idx = count;
                 count = idx + 1;
-                result = *static_cast<T **>(items.At(idx));
+                result = *items.At(idx);
             }
         }
         lock.Unlock();

@@ -20,6 +20,10 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
                       (`->*reinterpret_cast<`, `.*reinterpret_cast<`), raw vtable-slot `*reinterpret_cast<void***>`,
                       inline fn-ptr `reinterpret_cast<...(*...)>`, typedef/call fn-ptr `reinterpret_cast<...>(...)(`,
                       and C-style fn-ptr casts `(ret (*)(args))expr`
+  duplicate local type  a type name defined in two or more .cpp files (a private copy of one type), or a .cpp type
+                      whose name is a type an include/ header defines: one item per defining file
+  local overlay type  a type a .cpp defines and then uses through a pointer cast (`(T *)p`, `reinterpret_cast<T *>`)
+                      to view another object's memory: one item per type and file
   reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
                       from `fnptr cast` so expressions are not double-counted)
 """
@@ -47,6 +51,8 @@ KINDS = (
     "unmarked warning hack",
     "fnptr cast",
     "reinterpret_cast",
+    "duplicate local type",
+    "local overlay type",
 )
 
 FESL = re.compile(
@@ -211,6 +217,14 @@ def census(splits=name_splits.OUTPUT):
             pos = rm.start()
             if not any(lo <= pos < hi for lo, hi in fnptr_spans):
                 out["reinterpret_cast"][rel].append("reinterpret_cast")
+    cpp = {}
+    for p in code_files():
+        if p.suffix.lower() == ".cpp" and p.relative_to(ROOT).as_posix().startswith("src/"):
+            cpp[p.relative_to(ROOT).as_posix()] = p.read_text(
+                encoding="utf-8", errors="replace"
+            )
+    for k, d in local_type_kinds(cpp).items():
+        out[k].update(d)
     fake = name_splits.fake_overloads(splits)
     if fake is None:
         out["fake overload"] = None
@@ -221,6 +235,50 @@ def census(splits=name_splits.OUTPUT):
         k: ({f: v for f, v in d.items() if v} if d is not None else None)
         for k, d in out.items()
     }
+
+
+def local_types(text):
+    """[qualified name] of every class, struct or union the .cpp text defines (inside functions too)."""
+    import header_spans
+
+    return [n for n, _, _ in header_spans.class_spans(text)]
+
+
+def _header_types():
+    import header_spans
+
+    names = set()
+    for p in (ROOT / "include").rglob("*.h"):
+        names.update(
+            n.split("::")[-1]
+            for n, _, _ in header_spans.class_spans(
+                p.read_text(encoding="utf-8", errors="replace")
+            )
+        )
+    return names
+
+
+def local_type_kinds(texts):
+    """{kind: {file: [items]}} for 'duplicate local type' and 'local overlay type'; texts = {rel: .cpp text}."""
+    defs = {rel: sorted(set(local_types(t))) for rel, t in texts.items()}
+    where = defaultdict(set)
+    for rel, names in defs.items():
+        for n in names:
+            where[n.split("::")[-1]].add(rel)
+    header = _header_types()
+    out = {k: defaultdict(list) for k in ("duplicate local type", "local overlay type")}
+    for rel, names in defs.items():
+        code = classdb.strip(texts[rel])
+        for short in sorted({n.split("::")[-1] for n in names}):
+            if len(where[short]) > 1 or short in header:
+                out["duplicate local type"][rel].append(short)
+            cast = re.compile(
+                r"\(\s*(?:const\s+)?(?:struct\s+|class\s+)?(?:\w+::)*%s\s*\*+\s*\)"
+                r"|reinterpret_cast\s*<\s*(?:const\s+)?(?:\w+::)*%s\s*\*" % (short, short)
+            )
+            if cast.search(code):
+                out["local overlay type"][rel].append(short)
+    return out
 
 
 def totals(c):

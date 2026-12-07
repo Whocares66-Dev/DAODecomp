@@ -7,7 +7,6 @@
 #include <utility>
 #include <limits.h>
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 namespace Graphics
 {
 class GraphicsDriver;

@@ -801,7 +801,7 @@ void CCTriggerAudioVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
 {
     Gff4::BlockRef list;
-    int elem[3];
+    Gff4::BlockRef elem;
 
     if (*(int *)blockRef != 0)
     {
@@ -815,12 +815,12 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
             blockRef = (void *)0xffffffff;
             do
             {
-                list.GetStructListElement(elem, index);
-                int objId = ((Gff4::BlockRef *)elem)->GetRawDword(0x17, (unsigned int *)&blockRef);
+                list.GetStructListElement(&elem, index);
+                int objId = elem.GetRawDword(0x17, (unsigned int *)&blockRef);
                 CCSoundObject *obj = new CCSoundObjectPannable(this, objId);
                 if (obj != 0)
                 {
-                    if (obj->LoadFromSaveStruct(elem) != 0)
+                    if (obj->LoadFromSaveStruct(&elem) != 0)
                     {
                         ((CCObject *)obj)->SetPosition(&position, false);
                         unsigned int id = obj->CGameObject_data.Get();

@@ -11,7 +11,7 @@ class ScriptVariableKey
     {
     }
     void Init(ScriptVariableNames *table, wchar_t *name, int mode);
-    void *ScriptVariableKey_wstring(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode);
+    ScriptVariableKey(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode); // 0x004E8960
     ECBase::ECString GetName();
     ECBase::ECString GetName() const;
     bool operator==(ScriptVariableKey *other);

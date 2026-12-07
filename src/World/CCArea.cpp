@@ -3,6 +3,7 @@
 
 #define NOMINMAX
 #include "NoWinClassMacros.h"
+#include "InventoryFlagsGuard.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ScriptVariableTable.h"
@@ -144,6 +145,7 @@ void ProfileLoadTag(int);
 #include "CGameEffect.h"
 #include "CResARE.h"
 #include "CCPlaceable.h"
+#include "CWalkHitInfo.h"
 #include "Store.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"
@@ -242,7 +244,7 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
 
-template <> void *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
+template <> GroundHit *ECBase::ECDynArray<GroundHit>::At(unsigned int index);
 
 static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
 {
@@ -382,24 +384,6 @@ struct LocalRes
 
 #pragma pack(pop)
 
-namespace
-{
-struct ScopedVisualEffectParams : VisualEffectParams
-{
-    ScopedVisualEffectParams()
-    {
-        f0 = 0;
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~ScopedVisualEffectParams()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
 static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
@@ -435,12 +419,13 @@ template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
 {
     unsigned int out[2];
-    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+    // The result is the first two words (block, blockOffset) of the out buffer.
+    return *reinterpret_cast<Gff4::RefOut *>(b.GetGenericListElement((Gff4::BlockRef *)out, i));
 }
 
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
 {
-    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+    return *img.GetRootStructReader(&buf);
 }
 
 static __forceinline CCSoundObject *NewSound(int id)
@@ -475,24 +460,6 @@ __declspec(align(16)) struct Vector3 : ::Vector3
 
 } // namespace RaycastWalk
 typedef RaycastWalk::Vector3 SegmentVector;
-
-struct Pos3
-{
-    float x, y, z;
-};
-
-struct HitInfo
-{
-    int pad0;
-    unsigned flags; // +4
-    Pos3 pos;       // +8
-    Pos3 normal;    // +0x14
-    int collisionMask;
-    Physics::ISimulatable *ownerSimulatable; // +0x24
-    int pad28[6];
-    int hitFlag;
-    int surfaceFlag;
-};
 
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
@@ -538,7 +505,7 @@ __declspec(align(16)) struct LosVec4
 };
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name);
+                                           Gff4::Field *field, const ECBase::ECString &name);
 
 template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
 {
@@ -607,7 +574,7 @@ unsigned int __cdecl MakeAOE1Template(void *a);
 
 void *__cdecl MakeWPT1Template(void *a);
 
-unsigned int __cdecl MakeSTO1Template(void *a);
+unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
@@ -659,63 +626,9 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
 
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
-class KDEntrySub
-{
-  public:
-    char pad0[0x278];
-    NodeMask8 mask;
-};
-
-class KDEntry
-{
-  public:
-    char pad0[0x41c];
-    KDEntrySub *sub;
-};
-
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectMatcherVector.h"
 #include "EffectsManager.h"
-
-struct VisualEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline VisualEffectMatchers() : matchers(0)
-    {
-        EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
-        matcher.arg = 0;
-        matcher.flag = false;
-        matchers.push_back(matcher);
-    }
-    ~VisualEffectMatchers()
-    {
-    }
-};
-
-struct DeathEffectMatchers
-{
-    EffectMatcherVector matchers;
-    __forceinline DeathEffectMatchers() : matchers(0)
-    {
-        EffectMatcher desc;
-        desc.fn = (void *)EffectMatcher::DurationTypeIs;
-        desc.arg = 6;
-        desc.flag = 0;
-        matchers.push_back(desc);
-    }
-    ~DeathEffectMatchers() throw()
-    {
-    }
-};
-
-struct IdMatchers : public EffectMatcherVector
-{
-    __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
-    {
-        push_back(EffectMatcher(effectId));
-    }
-};
 
 Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 
@@ -779,8 +692,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern LodManager g_lodManager;
 
-extern unsigned int g_inventoryFlags;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const float DAT_00B0F268;
@@ -824,12 +735,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
 
 namespace
 {
-struct TagRec
-{
-    int pad0[5];
-    int length;
-};
-
 struct TemplateText
 {
     ECBase::ECString value;
@@ -839,33 +744,6 @@ struct TemplateText
     __forceinline operator const ECBase::ECString &() const
     {
         return value;
-    }
-};
-
-struct InventoryFlagRestore
-{
-    unsigned int saved;
-    InventoryFlagRestore(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= bits;
-    }
-    ~InventoryFlagRestore()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-class InventoryFlagsGuard
-{
-  public:
-    unsigned int saved;
-    __forceinline InventoryFlagsGuard() : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags |= 2;
-    }
-    __forceinline ~InventoryFlagsGuard()
-    {
-        g_inventoryFlags = saved;
     }
 };
 
@@ -934,13 +812,6 @@ __forceinline int LastThird(int n)
 {
     return LastAgain(n);
 }
-
-struct __declspec(align(16)) CellLocation
-{
-    Math::Vector4f pos;
-    float x, y, z, w;
-    int area;
-};
 
 __forceinline const wchar_t *StringChars(const ECBase::ECString &text)
 {
@@ -1052,29 +923,21 @@ __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, i
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
+    return it.handle && (unsigned char)it.handle->IsValid();
 }
 
 __forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
-        return ((ItemIteratorImpl *)it.handle)->Current();
+        return it.handle->Current();
     return 0;
 }
 
 __forceinline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
-        ((ItemIteratorImpl *)it.handle)->Next();
+        it.handle->Next();
 }
-
-__declspec(align(16)) struct Quat4
-{
-    union {
-        float v[4];
-        char raw[16];
-    };
-};
 
 } // namespace
 __forceinline float Abs(float v)
@@ -1201,8 +1064,8 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 {
     if (handle)
     {
-        int *field = (int *)self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
-        if (field && *field == 15)
+        CResGFF::FieldEntry *field = self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
+        if (field && field->type == 15)
         {
             unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
             if (p && (unsigned int)*bytes >= 4)
@@ -1247,14 +1110,9 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
-template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
+template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
@@ -1397,10 +1255,10 @@ void KDCreatureNode::SetCreature(void *creature, int unused)
 
 // From src/AI/0x0067A350_KDCreatureNode_GetEntry.cpp
 // FUNCTION: 0x0067A350
-void KDCreatureNode::GetEntry(unsigned int *out)
+void KDCreatureNode::GetEntry(CreatureTreeEntry *out)
 {
-    *out = unk4;
-    out[1] = unk8;
+    out->creature = static_cast<CCCreature *>(creature);
+    out->flags = unk8;
 }
 
 // FUNCTION: 0x0067A370
@@ -1932,7 +1790,7 @@ bool CCArea::IsChunkedLayout()
 // FUNCTION: 0x0067B4F0
 void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
 {
-    unsigned int entry[2];
+    CreatureTreeEntry entry;
     if (node->vf04())
     {
         CCCreature *c = (CCCreature *)creature;
@@ -1947,8 +1805,8 @@ void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
         } while (node->vf04());
         creature = c;
     }
-    node->GetEntry(entry);
-    if (entry[0] == (unsigned int)creature)
+    node->GetEntry(&entry);
+    if (entry.creature == creature)
         node->creature = 0;
 }
 
@@ -2821,8 +2679,7 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         Gff4::TemplateView tvBuf;
-        void *field =
-            ((Gff4::TemplateView *)reader.GetTemplateView(&tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+        Gff4::Field *field = reader.GetTemplateView(&tvBuf)->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -3059,12 +2916,12 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
 }
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name)
+                                           Gff4::Field *field, const ECBase::ECString &name)
 {
     unsigned int nameId = (unsigned int)name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    const Gff4::StructReader *s = &reader.GetStructField(field);
     return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
@@ -3175,34 +3032,34 @@ KDCreatureBranch::KDCreatureBranch() throw()
     left = 0;
     right = 0;
     axis = 0;
-    roomMask[4] = 0;
-    roomMask[5] = 0;
-    roomMask[6] = 0;
-    roomMask[7] = 0;
-    roomMask[0] = 0;
-    roomMask[1] = 0;
-    roomMask[2] = 0;
-    roomMask[3] = 0;
+    roomMask.vis.a = 0;
+    roomMask.vis.b = 0;
+    roomMask.vis.c = 0;
+    roomMask.vis.d = 0;
+    roomMask.own.a = 0;
+    roomMask.own.b = 0;
+    roomMask.own.c = 0;
+    roomMask.own.d = 0;
 }
 
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
-NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
+RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, void *node)
 {
     if (static_cast<IKDNode *>(node)->vf04() == 1)
     {
-        *out = *(NodeMask8 *)((KDCreatureBranch *)node)->roomMask;
+        *out = ((KDCreatureBranch *)node)->roomMask;
         return out;
     }
-    unsigned int entryBuf[2];
-    ((KDCreatureNode *)node)->GetEntry(entryBuf);
-    KDEntry *entry = (KDEntry *)entryBuf[0];
-    NodeMask8 tmp;
+    CreatureTreeEntry entryBuf;
+    ((KDCreatureNode *)node)->GetEntry(&entryBuf);
+    CCObject *entry = entryBuf.creature;
+    RoomMask tmp;
     memset(&tmp, 0, 32);
     memset(&tmp, 0, 16);
-    if (entry->sub != 0)
+    if (entry->room != 0)
     {
-        tmp = entry->sub->mask;
+        tmp = entry->room->masks;
     }
     *out = tmp;
     return out;
@@ -3377,7 +3234,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
         float x = moving->AsObject()->position.x;
         int next = index + 1;
         CCObject *neighbor;
-        if (next != count && (!(neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(next)))) ||
+        if (next != count && (!(neighbor = GetCCObjectById(*objectIds.At(next))) ||
                               !(neighbor->position.x >= x)))
         {
             do
@@ -3396,7 +3253,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
         else if (index != 0)
         {
             int previous = index - 1;
-            neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(previous)));
+            neighbor = GetCCObjectById(*objectIds.At(previous));
             if (!neighbor || !(neighbor->position.x <= x))
             {
                 do
@@ -3419,8 +3276,8 @@ int CCArea::ResortObjectByX(CGameObject *object)
 // FUNCTION: 0x0067F960
 void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
 {
-    NodeMask8 a;
-    NodeMask8 b;
+    RoomMask a;
+    RoomMask b;
     split = param_4;
     left = param_1;
     axis = param_3;
@@ -3428,18 +3285,18 @@ void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float para
     GetNodeMasks(&a, param_1);
     GetNodeMasks(&b, param_2);
     unsigned int *p;
-    p = roomMask + 4;
-    *p = *p | a[4];
-    p = roomMask + 5;
-    *p = *p | a[5];
-    p = roomMask + 6;
-    *p = *p | a[6];
-    p = roomMask + 7;
-    *p = *p | a[7];
-    roomMask[4] |= b[4];
-    roomMask[5] |= b[5];
-    roomMask[6] |= b[6];
-    roomMask[7] |= b[7];
+    p = &roomMask.vis.a;
+    *p = *p | a.vis.a;
+    p = &roomMask.vis.b;
+    *p = *p | a.vis.b;
+    p = &roomMask.vis.c;
+    *p = *p | a.vis.c;
+    p = &roomMask.vis.d;
+    *p = *p | a.vis.d;
+    roomMask.vis.a |= b.vis.a;
+    roomMask.vis.b |= b.vis.b;
+    roomMask.vis.c |= b.vis.c;
+    roomMask.vis.d |= b.vis.d;
 }
 
 // FUNCTION: 0x0067F9E0
@@ -4390,7 +4247,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
             if ((*ids)[center] == sourceId)
                 break;
         }
-        if (center < static_cast<int>(ids->InlineSize()) && *static_cast<unsigned int *>(ids->At(center)) == sourceId)
+        if (center < static_cast<int>(ids->InlineSize()) && *ids->At(center) == sourceId)
         {
             if (includeSource &&
                 ObjectPassesSearchFilter(source, typeMask, tag, group, source, hostility, living, perceived))
@@ -4430,7 +4287,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                         if (static_cast<int>(distances.InlineSize()) >= count)
                         {
                             double xDistance = dx;
-                            if (xDistance * xDistance > *static_cast<float *>(distances.At(count - 1)))
+                            if (xDistance * xDistance > *distances.At(count - 1))
                             {
                                 int step = abs(offset);
                                 if (offset > 0)
@@ -4520,7 +4377,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
                     if (static_cast<int>(distances.InlineSize()) >= maxCount)
                     {
                         double xDistance = dx;
-                        if (xDistance * xDistance > *static_cast<float *>(distances.At(maxCount - 1)))
+                        if (xDistance * xDistance > *distances.At(maxCount - 1))
                         {
                             int step = abs(offset);
                             if (offset > 0)
@@ -4586,7 +4443,7 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
 }
 
 // FUNCTION: 0x006851D0
-bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, HitInfo *info)
+bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, CWalkHitInfo *info)
 {
     *outA = *a;
     *outB = *b;
@@ -4603,7 +4460,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         unsigned count = hits.Count();
         unsigned idx = count - 1;
         Math::CollisionOutputParameter *p = GetHit(hits, 0);
-        Pos3 tmp;
+        Math::CollisionOutputParameter::Point3 tmp;
         SegmentVector &vv = frame.vv;
         SegmentVector *v = &vv;
         tmp.x = p->pointX;
@@ -4631,31 +4488,31 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
 
         if (info != 0)
         {
-            Math::CollisionOutputParameter *e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
+            Math::CollisionOutputParameter *e = hits.At(0);
             tmp.x = e->pointX;
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
             v->CopyXYZ(&tmp);
-            info->pos.x = v->x;
-            info->pos.y = v->y;
-            info->pos.z = v->z;
-            *(volatile unsigned *)&info->flags |= 1;
-            e = static_cast<Math::CollisionOutputParameter *>(hits.At(0));
+            info->pointX = v->x;
+            info->pointY = v->y;
+            info->pointZ = v->z;
+            info->volatileWrittenFields |= 1;
+            e = hits.At(0);
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
             v->CopyXYZ(&tmp);
-            info->normal.x = v->x;
-            info->normal.y = v->y;
-            info->normal.z = v->z;
-            *(volatile unsigned *)&info->flags |= 2;
-            info->collisionMask = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->collisionMask;
-            info->flags |= 4;
-            Physics::ISimulatable *value = static_cast<Math::CollisionOutputParameter *>(hits.At(0))->ownerSimulatable;
-            info->flags |= 8;
+            info->normalX = v->x;
+            info->normalY = v->y;
+            info->normalZ = v->z;
+            info->volatileWrittenFields |= 2;
+            info->collisionMask = hits.At(0)->collisionMask;
+            info->writtenFields |= 4;
+            Physics::ISimulatable *value = hits.At(0)->ownerSimulatable;
+            info->writtenFields |= 8;
             info->ownerSimulatable = value;
-            info->hitFlag = 1;
-            info->surfaceFlag = 1;
+            info->unk40 = 1;
+            info->unk44 = 1;
         }
         return false;
     }
@@ -4777,7 +4634,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
 
 // FUNCTION: 0x00685790
 int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
-                        Math::CollisionOutputParameter *collision)
+                        CWalkHitInfo *collision)
 {
     SegPoint firstHit;
     SegPoint hit;
@@ -4819,7 +4676,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
             target.z = clearance + pos.z;
         }
         if (!RaycastAllSegmentWalk((__m128 *)&pos, (__m128 *)&target, (__m128 *)&firstHit, (__m128 *)&hit,
-                                   (HitInfo *)collision))
+                                   collision))
         {
             result = -1;
             break;
@@ -4834,7 +4691,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
 
 // FUNCTION: 0x00685920
 int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
-                     Math::CollisionOutputParameter *collision)
+                     CWalkHitInfo *collision)
 {
     struct Work
     {
@@ -4843,7 +4700,7 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             const float *width;
             float scale;
         };
-        Math::CollisionOutputParameter *collision;
+        CWalkHitInfo *collision;
         __declspec(align(16)) SegPoint perpendicular, direction, temporary;
 
         static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, __m128 b)
@@ -4868,7 +4725,7 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             direction.z = 0.0f;
             _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&temporary, &direction)->x));
         }
-        __forceinline Work(const float *w, Math::CollisionOutputParameter *c) : width(w), collision(c)
+        __forceinline Work(const float *w, CWalkHitInfo *c) : width(w), collision(c)
         {
         }
     };
@@ -4948,7 +4805,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     };
     if (node->vf04() == 0)
     {
-        ((KDCreatureNode *)node)->GetEntry((unsigned int *)&e);
+        ((KDCreatureNode *)node)->GetEntry(&e);
         CCCreature *obj = e.creature;
         _ReadWriteBarrier();
         if (obj != 0)
@@ -4971,7 +4828,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     }
     KDCreatureBranch *br = (KDCreatureBranch *)node;
     RoomMask *const mask = roomMask;
-    if (reinterpret_cast<RoomMask *>(br->roomMask)->IntersectsRoomMask(mask))
+    if (br->roomMask.IntersectsRoomMask(mask))
     {
         axis = 1;
         float split = 0.0f;
@@ -5178,7 +5035,7 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 }
 
 // FUNCTION: 0x00686490
-void *__cdecl CCArea::BuildSaveTemplate(void *definition_arg)
+void *__cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
 {
     Gff4::Template local(0x31455241);
     AddFieldInline(local, Gff4::FieldId::Tag, 0xe);
@@ -5856,7 +5713,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
         if (tagLength != 0)
         {
             int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
-            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
+            CCWayPoint *wp = g_clientExoApp->GetWayPointById(wpId);
             if (wp != 0)
             {
                 pos.v = wp->position.v;
@@ -5985,15 +5842,14 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 
 // The original 0x00587F20 body is visible to this caller.
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const void *fieldRef,
+                                                                                 const Gff4::Field *field,
                                                                                  const Math::Vector4f &fallback)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
-        unsigned int imageInfo[2];
-        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
-        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
+        Gff4::ImageView imageInfo;
+        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }
@@ -6552,21 +6408,21 @@ int CCArea::Load()
 
         Math::Vector4f vMin;
         {
-            unsigned int srBuf[4];
+            Gff4::StructReader srBuf;
             ReadMinimapVector(GetRootReader(img, srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
                               Math::Vector4f(0.0f, 0.0f, 0.0f));
         }
         {
             Math::Vector4f vMax;
             {
-                unsigned int srBuf[4];
+                Gff4::StructReader srBuf;
                 ReadMinimapVector(GetRootReader(img, srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
                                   Math::Vector4f(0.0f, 0.0f, 0.0f));
             }
             {
                 Math::Vector4f vSize;
                 {
-                    unsigned int srBuf[4];
+                    Gff4::StructReader srBuf;
                     ReadMinimapVector(GetRootReader(img, srBuf), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
                                       Math::Vector4f(1.0f, 1.0f, 1.0f));
                 }
@@ -6627,7 +6483,7 @@ int CCArea::Load()
             }
             else if (links[linkIdx].second.EqualsNoCase(areaName))
             {
-                MinimapLink *linkPair = static_cast<MinimapLink *>(links.At(linkIdx));
+                MinimapLink *linkPair = links.At(linkIdx);
                 other = linkPair->first;
             }
             else

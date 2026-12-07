@@ -147,18 +147,12 @@ namespace
 
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
 #include <dao_x87.h>
 #include <math.h>
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Resources.h"
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
-
-struct FlatRefLocal
-{
-    int v[4];
-};
 
 #include "GraphicsStructures/MeshBuilderXML2.h"
 
@@ -503,7 +497,7 @@ __forceinline Resources::~Resources()
 
 // From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
 // FUNCTION: 0x0057F700
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldRef, const unsigned char *value)
 {
     if (fieldRef != 0)
     {
@@ -1078,7 +1072,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         field38 = builder->s3.b;
         field3C = builder->s3.c;
         if (!builder->buildFailed)
-            static_cast<MeshXMLBuilder *>(*static_cast<XMLBuilder **>(field1C.At(0)))->AddChunk(builder);
+            static_cast<MeshXMLBuilder *>(*field1C.At(0))->AddChunk(builder);
         else
             delete builder;
     }
@@ -1093,7 +1087,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         builder->Finish();
         if (builder->isEmpty == 0)
         {
-            XMLBuilder **parent = static_cast<XMLBuilder **>(field1C.At(field1C.size() - 2));
+            XMLBuilder **parent = field1C.At(field1C.size() - 2);
             static_cast<MeshChunkXMLBuilder *>(*parent)->AddStream(builder);
         }
         else
@@ -1231,10 +1225,14 @@ GraphicsStructures::MeshBuilderXML2::~MeshBuilderXML2()
 // FUNCTION: 0x005815E0
 void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 {
-    unsigned int buffer[5];
+    struct
+    {
+        unsigned int format;
+        Gff4::TemplateView view;
+    } buffer;
     flatRef40.SetStringField(2, &name);
-    buffer[0] = model.Get()->indexFormat;
-    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer[1])->FindFieldById(0x1f60), &buffer[0]);
+    buffer.format = model.Get()->indexFormat;
+    flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer.view)->FindFieldById(0x1f60), &buffer.format);
 }
 
 // FUNCTION: 0x00581640

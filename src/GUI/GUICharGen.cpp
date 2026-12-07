@@ -110,7 +110,7 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-__forceinline void CharGenBeardCall(GUI::AppearanceSliderGroup **g, int arg)
+inline void CharGenBeardCall(GUI::AppearanceSliderGroup **g, int arg)
 {
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
         *sub = &(*g)->sub;
@@ -1975,7 +1975,7 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Int
 
 namespace
 {
-__forceinline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member,
+inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member,
                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
@@ -1983,7 +1983,7 @@ __forceinline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase
     attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
 
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
@@ -2168,7 +2168,7 @@ __forceinline unsigned int SliderArraySize(ECBase::ECDynArray<GUI::AppearanceSli
     return static_cast<unsigned int>(range.last - range.first);
 }
 
-__forceinline GUI::AppearanceSlider<float> **SliderAt(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr,
+inline GUI::AppearanceSlider<float> **SliderAt(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr,
                                                       unsigned i)
 {
     if (i < arr->size())
@@ -2178,7 +2178,7 @@ __forceinline GUI::AppearanceSlider<float> **SliderAt(ECBase::ECDynArray<GUI::Ap
     return &ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::s_default;
 }
 
-__forceinline void RefreshSliderAttr(SmartData::IAttribute *a)
+inline void RefreshSliderAttr(SmartData::IAttribute *a)
 {
     a->NotifyObservers();
 }
@@ -2292,7 +2292,7 @@ struct SliderIterSlot
     void *ptr;
 };
 
-__forceinline void *__cdecl operator new(size_t, SliderIterSlot slot) throw()
+inline void *__cdecl operator new(size_t, SliderIterSlot slot) throw()
 {
     return slot.ptr;
 }
@@ -2341,7 +2341,7 @@ namespace
 {
 template <class T> struct PointerArrayAccess
 {
-    static __forceinline void *Get(T *v, unsigned int i)
+    static void *Get(T *v, unsigned int i)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(v, i);
     }
@@ -2349,7 +2349,7 @@ template <class T> struct PointerArrayAccess
 
 template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 {
-    static __forceinline void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
+    static void *Get(ECBase::ECDynArray<E> *v, unsigned int i)
     {
         E *p = v->GetOrDefault(i);
         if (*p != 0)

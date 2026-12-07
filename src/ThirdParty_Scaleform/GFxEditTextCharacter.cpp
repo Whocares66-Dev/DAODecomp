@@ -45,10 +45,6 @@
 #include "gfx/GFxText.h"
 #include "gfx/GFxShapeWithStyles.h"
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 static const unsigned short g_gfxTextAlignTable[6] = {0, 1, 2, 2, 1, 3};
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)

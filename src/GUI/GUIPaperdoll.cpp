@@ -1681,8 +1681,8 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
         {
             for (unsigned int index = 0; index < partNames->size(); ++index)
             {
-                if (static_cast<ECBase::ECString *>(partNames->At(index))
-                        ->operator!=(static_cast<ECBase::ECString *>(storedPartNames->At(index))))
+                if (partNames->At(index)
+                        ->operator!=(storedPartNames->At(index)))
                 {
                     changed = true;
                     break;
@@ -2170,7 +2170,6 @@ int GUI::ComposeMorphTask::Execute(float unused)
 
 static __forceinline AnimBase *GetCreatureAnimBarrier(CCCreature *creature)
 {
-    _ReadWriteBarrier();
     return creature->GetAnimation();
 }
 
@@ -2867,12 +2866,12 @@ void GUI::GUIPaperdoll::SetBeard(float value)
     {
         hr = GetHeroRaceGenderIndex();
         cfg = CharGenMorphConfig::Get();
-        *static_cast<ECBase::ECString *>(morphRecipe->names.At(3)) =
-            *static_cast<ECBase::ECString *>(cfg->beards[hr].At(idx));
+        *morphRecipe->names.At(3) =
+            *cfg->beards[hr].At(idx);
         QueueMorphUpdate();
         return;
     }
-    static_cast<ECBase::ECString *>(morphRecipe->names.At(3))->Assign(L"");
+    morphRecipe->names.At(3)->Assign(L"");
     QueueMorphUpdate();
 }
 
@@ -3020,8 +3019,8 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
 
     eyeColor =
-        GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(2)), CharGenMorphConfig::Get()->eyeColors);
-    eyeShadowColor = GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(4)),
+        GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
+    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4),
                                   CharGenMorphConfig::Get()->eyeShadowColors);
     eyeShadowIntensity = 1.0f;
     int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
@@ -3200,9 +3199,8 @@ static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase
 }
 
 // Inline variant used by LoadHeadPresetFile (0x00809F50).
-static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, void *valueRef)
+static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff4::Field *field)
 {
-    const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
         int fieldOffset = field->offset;
@@ -3211,7 +3209,7 @@ static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *read
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
             unsigned imageAddress = reinterpret_cast<unsigned>(reader->image);
-            unsigned data = reader->image->dataBase + imageAddress;
+            unsigned data = reader->image->dataOffset + imageAddress;
             unsigned address = data + listOffset;
             return Gff4::ListReader(address, imageAddress, reader->imageSize, elementType);
         }
@@ -3270,7 +3268,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             index = (int)data->weights.InlineSize();
             data->weights.push_back(mw);
         }
-        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+        HeadPreset::ModelWeight *p = morphRecipe->weights.At((unsigned)index);
         if (add)
         {
             p = (HeadPreset::ModelWeight *)&p->weight;
@@ -3284,7 +3282,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         if (q->weight > -0.0010000000474974513f)
         {
             HeadPreset::ModelWeight *r =
-                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+                morphRecipe->weights.At((unsigned)index);
             if (r->weight < 0.0010000000474974513f)
             {
                 morphRecipe->weights.RemoveAt((unsigned)index);
@@ -3785,34 +3783,31 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
         return;
     {
         unsigned size = (unsigned)name.Size();
-        void *data = name.Data();
-        Gff4::ImageView view;
-        view.data = data;
-        view.size = size;
-        if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
+        Gff4::ImageView view(name.Data(), size);
+        if (view.IsValid())
         {
-            int reader[4];
-            view.GetRootStructReader(reader);
-            LoadHeadPresetFile(reader, true);
+            Gff4::StructReader reader;
+            view.GetRootStructReader(&reader);
+            LoadHeadPresetFile(&reader, true);
         }
     }
 }
 
 // Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
-Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
 {
     Gff4::ListReader out;
     if (valueRef != 0)
     {
-        int listOffset = *(const int *)(dataPtr + static_cast<const Gff4::Field *>(valueRef)->offset);
+        int listOffset = *(const int *)(dataPtr + valueRef->offset);
         if (listOffset != -1)
         {
             unsigned int elementType =
-                static_cast<unsigned short>(static_cast<const Gff4::Field *>(valueRef)->typeWord);
+                static_cast<unsigned short>(valueRef->typeWord);
             _ReadBarrier();
-            Gff4::ImageHeader *img = this->image;
+            Gff4::FileHeader *img = this->image;
             unsigned int size = imageSize;
-            out.listAddress = (int)img + listOffset + img->dataBase;
+            out.listAddress = (int)img + listOffset + img->dataOffset;
             out.elementType = elementType;
             out.imageAddress = (unsigned int)img;
             out.imageSize = size;

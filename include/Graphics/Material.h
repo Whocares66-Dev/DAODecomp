@@ -25,7 +25,7 @@ class Material : public Multithreading::SynchSafePointerList<Material>, public I
     virtual int GetSerial();                                        // slot 3, 0x004F6A90
     virtual ECBase::ECDynArray<MaterialSemantic *> *GetSemantics(); // slot 4 (+0x10)
     virtual MaterialSemantic *GetDefaultSemantic();                 // slot 5, 0x0096BDF0
-    virtual void *FindSemanticByName(void *name);                   // slot 6, 0x00503140
+    virtual MaterialSemantic *FindSemanticByName(const ECBase::ECString *name);                   // slot 6, 0x00503140
     virtual bool IsValid();                                         // slot 7 (+0x1C)
     virtual void VisitPassShaders(void *device);                    // slot 8, 0x005034C0
     virtual void AddSemantic(MaterialSemantic *semantic);           // slot 9, 0x00503520
@@ -33,7 +33,7 @@ class Material : public Multithreading::SynchSafePointerList<Material>, public I
     virtual bool SetDefaultSemantic(MaterialSemantic *semantic);    // slot 11, 0x00503110
     virtual bool Validate();                                        // slot 12, 0x00503240
     virtual void DeleteSemantics();                                 // slot 13, 0x005035E0
-    void *FindSemanticById(int id);                                 // 0x005031C0
+    MaterialSemantic *FindSemanticById(int id);                                 // 0x005031C0
     void RebindPasses();                                            // 0x005032D0
     void SelectTechniques();                                        // 0x005033B0
 

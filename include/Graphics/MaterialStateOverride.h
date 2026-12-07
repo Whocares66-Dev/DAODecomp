@@ -28,7 +28,7 @@ class MaterialStateOverride
     void ClearStates();
     void Reset(int);
     MaterialStateOverride();
-    __forceinline unsigned int StatesSize() const
+    unsigned int StatesSize() const
     {
         return (unsigned int)states.size();
     }

@@ -20,8 +20,6 @@ extern CClientExoApp *g_clientExoApp;
 
 Messages::ClassInfo GameModeDead::s_classInfo = {-1, 0};
 
-void *GetControlledCreature(); // 0x00694990
-
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
@@ -108,7 +106,7 @@ bool GameModeDead::HandleMessage(const ::DeathResurrectPartyMessage &)
 {
     CCModule *module = g_clientExoApp->GetModule();
     unsigned int moduleId = module->CGameObject_data.Get();
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    CCCreature *creature = GetControlledCreature();
     if (creature != 0)
     {
         CScriptEvent *ev = new CScriptEvent();

@@ -41,7 +41,7 @@ template <> void Map<unsigned int, CCItem *>::DeleteValues()
 
 // From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
-SlotItemIteratorImpl::SlotItemIteratorImpl(void *map) : MapItemIteratorImpl(map)
+SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)
 {
 }
 
@@ -52,9 +52,9 @@ bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocatio
 }
 
 // FUNCTION: 0x007F4DE0
-void *SlotItemLocation::CreateIterator()
+ItemIteratorImpl *SlotItemLocation::CreateIterator()
 {
-    return new SlotItemIteratorImpl(&slots);
+    return new SlotItemIteratorImpl(&slots.entries);
 }
 
 // From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp
@@ -119,7 +119,7 @@ unsigned int SlotItemLocation::GetItemIdAt(int slot)
 // FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
 
 // FUNCTION: 0x007F4FD0
-unsigned char SlotItemLocation::ContainsItem(void *item)
+unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 {
     SlotMap::Iterator current((SlotMap::Iterator::UninitTag()));
     SlotEntries::const_iterator &it = current.it;

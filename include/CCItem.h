@@ -20,6 +20,7 @@ class AttachRuneToItemMessage;
 namespace Gff4
 {
 class Template;
+class RootedFile;
 }
 
 class DetachRuneFromItemMessage;
@@ -80,13 +81,13 @@ class CCItem : public CCObject, public CItem
         DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
     } // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template *schema,
-                                   void *arg2); // 0x007570F0
+                                   Gff4::RootedFile *file); // 0x007570F0
     static CCItem *CreateFromTemplate(void *resref,
                                       void *tagStruct); // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(void *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
-    static void RemoveAllEffectsCallback(void *item);                             // 0x0069EC40
-    static void ApplyAllEffectsCallback(void *item);                              // 0x0069EC50
+    static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
+    static void ApplyAllEffectsCallback(CCItem *item);                              // 0x0069EC50
     static unsigned char IsDroppableByte(CCItem *item);                           // 0x006A4440
     int GetReservationCount();                                                    // 0x006A9600
     bool HasReservation(unsigned int creatureId);                                 // 0x006AE360
@@ -126,7 +127,7 @@ class CCItem : public CCObject, public CItem
     void SumPropertyPower(int propertyId, int *sum,
                           char includeRunes); // 0x007556D0
     bool CanMergeWith(CCItem *other);         // 0x00755A70
-    int CanStack(void *other);                // 0x00755CB0
+    int CanStack(CCItem *other);                // 0x00755CB0
     bool MergeStack(CCItem *other);           // 0x00755D10
     bool IgnoresRequirements();               // 0x00755E50
     void RemoveProperty(int propertyId);      // 0x007562E0

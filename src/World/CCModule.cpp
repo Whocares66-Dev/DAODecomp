@@ -152,15 +152,6 @@ template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynA
     return ECBase::ECDynArray<T>::s_default;
 }
 
-struct SmallImage
-{
-    unsigned char *data;
-    unsigned size;
-    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
-    {
-    }
-};
-
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
@@ -334,7 +325,7 @@ CCArea *CCModule::CurrentArea()
 }
 
 // FUNCTION: 0x005FE5E0
-template <> inline void *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
+template <> inline TagIndexEntry *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int n)
 {
     if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
     {
@@ -667,12 +658,11 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
         mrm->ReadTree(reader, 0);
     for (unsigned int i = 0; i < cifs.size(); ++i)
     {
-        SmallImage v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
-        if (v.data != 0 && v.size > 0x1c && *(unsigned int *)v.data == 0x20464647 &&
-            ((unsigned int *)v.data)[1] == 0x302e3456)
+        Gff4::ImageView v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
+        if (v.IsValid())
         {
             Gff4::StructReader buf;
-            ((Gff4::ImageView *)&v)->GetRootStructReader(&buf);
+            v.GetRootStructReader(&buf);
             ECBase::ECString name = cifs.GetOrDefault(i)->GetSourceName();
             name = name.CheckedSubstring(0, name.Find(L"\\", 0));
             mrm->ReadTree(&buf, &name);
@@ -717,7 +707,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     {
         if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
-            return ((TagIndexEntry *)tagIndex.At(idx))->objectId;
+            return (tagIndex.At(idx))->objectId;
         }
     }
     return -1;
@@ -743,7 +733,7 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
             objectType == ((CGameObject *)obj)->objectType)
         {
             if (!(unsigned &)skipLeft)
-                return ((TagIndexEntry *)tagIndex.At(index))->objectId;
+                return (tagIndex.At(index))->objectId;
             --(unsigned &)skipLeft;
         }
     }
@@ -1363,7 +1353,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
     names.push_back(L"PATCH:");
     names.push_back(L"ADDINS:");
     names.push_back(L"BUILD_ADDINS:");
-    reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(flag);
+    EclipseGame::Get()->LoadAddInsXml(flag);
     if (flag && EclipseGame::Get())
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
@@ -1574,12 +1564,12 @@ CCModule::CCModule(ECBase::ECString n)
     field_0x498 = new TutorialControl;
 }
 
-static unsigned int ListCount(const Gff4::ListReader &list)
+static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
 }
 
-static __forceinline unsigned int ImageAddressOf(Gff4::ImageHeader *header)
+static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }
@@ -1589,7 +1579,7 @@ static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4
     return *reinterpret_cast<const int *>(reader.dataPtr + field.offset);
 }
 
-static Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
+static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
 {
     Gff4::ListReader out;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
@@ -1597,11 +1587,11 @@ static Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     if (field && (offset = ListOffset(reader, *field)) != -1)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *header = reader.image;
+        Gff4::FileHeader *header = reader.image;
         unsigned int size = reader.imageSize;
         // HACK(0x006048B0): the sum is a named local stored after the phantom compare below, so it is a colouring
         // candidate written in this block (it ends CON(-1)'s split region here; CON(-1) is esi as in the exe).
-        char *list = reinterpret_cast<char *>(header) + header->dataBase + offset; // HACK(0x006048B0): named sum
+        char *list = reinterpret_cast<char *>(header) + header->dataOffset + offset; // HACK(0x006048B0): named sum
         out.imageSize = size;
         // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
         // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
@@ -1628,7 +1618,7 @@ static Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     return out;
 }
 
-static Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
+static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
 {
     Gff4::ListReader result;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
@@ -1636,9 +1626,9 @@ static Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
     if (field && (offset = ListOffset(reader, *field)) != -1)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *header = reader.image;
+        Gff4::FileHeader *header = reader.image;
         unsigned int size = reader.imageSize;
-        result.base = reinterpret_cast<char *>(header) + header->dataBase + offset;
+        result.base = reinterpret_cast<char *>(header) + header->dataOffset + offset;
         result.imageAddress = ImageAddressOf(header);
         result.imageSize = size;
         result.elementType = type;
@@ -1771,7 +1761,7 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
         if (offset != -1)
         {
             unsigned int image = ImageAddressOf(row.image);
-            return Gff4::ListReader(image + row.image->dataBase + offset, image, row.imageSize,
+            return Gff4::ListReader(image + row.image->dataOffset + offset, image, row.imageSize,
                                     (unsigned short)field->typeWord);
         }
     }
@@ -1781,10 +1771,8 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
 // FUNCTION: 0x00604E30
 void CCModule::LoadCampaignCif()
 {
-    Gff4::ImageView image;
     unsigned int size = res.Size();
-    image.data = res.Data();
-    image.size = size;
+    Gff4::ImageView image(res.Data(), size);
     if (!image.IsValid())
         return;
 

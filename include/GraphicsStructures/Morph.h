@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 // GraphicsStructures::Morph, from the exe (dev/2026-11-24-cluster-CO6.md):
 // 0x180 bytes. The constructor 0x0056EB00: vftable 0x00AF9EE8 at +0 (one slot,
 // GetMemoryFootprint 0x00569CD0), vbtable 0x00AF9EF4 at +4; the virtual
@@ -21,6 +25,7 @@ class WideStringStream;
 namespace Graphics
 {
 class MaterialObject;
+class MaterialObjectInstance;
 class VertexRenderStream;
 } // namespace Graphics
 namespace Gff4
@@ -72,13 +77,13 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
             return *this;
         }
         virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
-        void VisitResources(void *visitor);                     // 0x00569110
-        void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0
+        void VisitResources(Graphics::MemoryFootprintTally *visitor);                     // 0x00569110
+        void ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool flag);    // 0x005696E0
         void Release(void *manager);                            // 0x00569500 (~Morph passes its manager)
         void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,
                       const ECBase::ECString &name);                                 // 0x0056B500
-        ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(void *name); // 0x00569090
+        ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(const ECBase::ECString *name); // 0x00569090
         Vector3 translation;                                                         // +0x04
         Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         VertexElement *vertexDeclaration;           // +0x14
@@ -90,7 +95,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     explicit Morph(void *manager);                          // 0x0056EB00
     virtual ~Morph();                                       // 0x0056EC40
     virtual void GetMemoryFootprint(int *main, int *other); // 0x00569CD0
-    void VisitResources(void *visitor);                     // 0x00569680
+    void VisitResources(Graphics::MemoryFootprintTally *visitor);                     // 0x00569680
     void AddTargets(const void *preset);                    // 0x005701A0
     void ApplyMaterialParameters(const void *preset);       // 0x00570B30
     bool HasNode(const std::wstring *name);                 // 0x00571B30

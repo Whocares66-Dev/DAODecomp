@@ -183,8 +183,6 @@ void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern int g_primitiveSegments;
 
 extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -230,7 +228,7 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECStri
 
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
 
-void __cdecl SetColor(Graphics::IBaseObject *, void *);
+void __cdecl SetColor(Graphics::IBaseObject *, const Math::VectorUA4f *);
 
 void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
 
@@ -589,7 +587,7 @@ static SphereCount SphereDoubleCount(int count)
 
 void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value);
 
-void __cdecl SetNodeTreeParameter(ObjectNode *node, void *name, void *value);
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value);
 
 static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
@@ -598,10 +596,10 @@ static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *o
     SetNodeTreeFloatParameter(node, name, value);
 }
 
-static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, void *value)
+static void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
+    SetNodeTreeParameter(owner->rootNode, &name, value);
 }
 
 static unsigned int PackColorComponents(float a, float r, float g, float b)
@@ -676,7 +674,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *nam
         s_task.SetParameters(&s_doneEvent, *static_cast<const ECBase::ECString *>(name),
                              *static_cast<const ECBase::ECString *>(name2), target, GetMaxInt(),
                              ECMemory::GetCurrentPoolId(), a4, a5, a6);
-        static_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(&s_task, 0);
+        Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }

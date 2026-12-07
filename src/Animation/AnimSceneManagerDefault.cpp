@@ -31,7 +31,7 @@ void Animation::AnimSceneManagerDefault::BeginUpdate(void *unused1, void *unused
     {
         g->removedFromQueue = false;
         g->queueRemovalAcknowledged = false;
-        Multithreading::ThreadManager *tm = (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+        Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
         tm->QueueTask(g, 0);
     }
 }

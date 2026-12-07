@@ -21,13 +21,13 @@ class MaterialArtParameter : public IMemoryFootprint
     }
     virtual int GetType() = 0;
     virtual void SetStage(unsigned short stage);
-    virtual void SetSamplerName(void *name); // an ECString*
-    virtual void SetDefault(void *text);     // an ECString*
-    virtual void SetMin(void *text);
-    virtual void SetMax(void *text);
+    virtual void SetSamplerName(ECBase::ECString *name); // an ECString*
+    virtual void SetDefault(ECBase::ECString *text);     // an ECString*
+    virtual void SetMin(ECBase::ECString *text);
+    virtual void SetMax(ECBase::ECString *text);
     virtual bool Validate();
-    void SetName(void *name); // 0x0050F070: MaterialParameterNames' id for the name
-    void *GetName();          // 0x0050F090
+    void SetName(ECBase::ECString *name); // 0x0050F070: MaterialParameterNames' id for the name
+    ECBase::ECString *GetName(); // 0x0050F090
     // Out of line, `mov al,[ecx+4]; ret`, at 0x004ECF60 (the library's
     // MaterialArtParameter::IsDefault, folded with G2DA::IsLoaded): whether a
     // default was read (MaterialObject::ApplyParamDefaults 0x005028C0 calls it).
