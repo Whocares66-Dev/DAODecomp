@@ -4572,7 +4572,7 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
         msg.screenshotType = text;
         msg.storyEventIdText = name;
         GameModeController *gm = g_clientExoApp->gameModeController;
-        gm->HandleMessage_TakeScreenshotMessage(msg);
+        gm->HandleMessage(msg);
         if (g_ClientOptions->autoScreenshotsNotification.Get() && g_clientExoApp->GetParty() != 0)
         {
             LocString *alert;

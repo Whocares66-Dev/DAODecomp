@@ -60,42 +60,17 @@ class GameModeController : public SmartData::SmartObject
     // // override slot 1 of the table at +28, 0x00640C30 (not declared: secondary
     // table) virtual ~GameModeController();  // override slot 0 of the table at
     // +32, 0x00640C40 (not declared: secondary table)
-    void ClearRequests();                                                   // 0x00641700
-    void DestroyModes();                                                    // 0x0063FFA0
-    GameModeController(const GameModeController &other);                    // 0x00641050
-    GameModeController();                                                   // 0x00641370
-    int GetGameMode();                                                      // 0x00640060
-    bool HandleMessage_GUIMessage(const ::GUI::GUIMessage &message);        // 0x006400E0
-    bool HandleMessage_GameMessage(const ::Messages::GameMessage &message); // 0x00640080
-    bool HandleMessage_LoadGameMessage(const ::LoadGameMessage &message);   // 0x00640140
-    bool HandleMessage_OpenConsoleMessage(void *msg);               // body uses the raw parameter  // 0x006401A0
-    bool HandleMessage_PauseMessage(const ::PauseMessage &message); // 0x00640100
-    void HandleMessage_RawInputMessage(void *msg);                  // body uses the raw parameter  // 0x0063FE70
-    bool HandleMessage_SelectNextCharacterMessage(const ::SelectNextCharacterMessage &message); // 0x00640160
-    bool HandleMessage_SetGameModeMessage(const ::SetGameModeMessage &message);                 // 0x006416E0
-    bool HandleMessage_UnpauseMessage(const ::UnpauseMessage &message);                         // 0x00640120
-    bool HandleMessage_UserTogglePauseMessage(void *msg); // body uses the raw parameter  // 0x006403C0
-    bool HandleMessage_TakeScreenshotMessage(const ::TakeScreenshotMessage &message); // 0x00642050
-    bool HasLoadingRequest();                                                         // 0x00640360
-    int Initialize(int startMode);                                                    // 0x00641870
+    void ClearRequests();                                // 0x00641700
+    void DestroyModes();                                 // 0x0063FFA0
+    GameModeController(const GameModeController &other); // 0x00641050
+    GameModeController();                                // 0x00641370
+    int GetGameMode();                                   // 0x00640060
+    bool HasLoadingRequest();                            // 0x00640360
+    int Initialize(int startMode);                       // 0x00641870
     void InsertRequest(const Gff4::StructReader &value,
-                       unsigned index);                    // 0x00641220
-    bool IsLoading();                                      // 0x00640070
-    void OnPausedChanged(bool paused);                     // 0x006402F0
-    void RegisterHandler_GUIMessage();                     // 0x006405D0
-    void RegisterHandler_GameMessage();                    // 0x006404F0
-    void RegisterHandler_LoadGameMessage();                // 0x006408B0
-    void RegisterHandler_OpenConsoleMessage();             // 0x00640630
-    void RegisterHandler_PauseMessage();                   // 0x006406B0
-    void RegisterHandler_RawInputMessage();                // 0x00640A30
-    void RegisterHandler_SaveGameMessage();                // 0x00640830
-    void RegisterHandler_SelectNextCharacterMessage();     // 0x00640930
-    void RegisterHandler_SelectPreviousCharacterMessage(); // 0x006409B0
-    void RegisterHandler_SetGameModeMessage();             // 0x006417F0
-    void RegisterHandler_ShutDownToStartMenuMessage();     // 0x00640550
-    void RegisterHandler_TakeScreenshotMessage();          // 0x00642A50
-    void RegisterHandler_UnpauseMessage();                 // 0x00640730
-    void RegisterHandler_UserTogglePauseMessage();         // 0x006407B0
+                       unsigned index); // 0x00641220
+    bool IsLoading();                   // 0x00640070
+    void OnPausedChanged(bool paused);  // 0x006402F0
     static ECBase::ECString s_screenshotPrefix;
     // All direct callers pass their game mode in ECX. The body uses the global controller.
     static void __fastcall RequestCameraReset(GameMode *mode); // 0x006949C0
