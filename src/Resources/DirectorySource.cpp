@@ -541,7 +541,7 @@ bool DirectorySource::Add(void *name, unsigned int size)
         if (fileSize == 0)
         {
             ECFileAccess::FileAccess file(folder + *resName, DAT_00AF0444, DAT_00AF0458, 2);
-            if (file.handle != (void *)-1)
+            if (file.handle != INVALID_HANDLE_VALUE)
             {
                 fileSize = file.Size();
             }
