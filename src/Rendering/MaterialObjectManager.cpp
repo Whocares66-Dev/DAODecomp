@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Morph.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -79,9 +80,25 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
     }
 }
 
-// From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7140 WStringMap<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::GetOrDefault
 
+// FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
+template <>
+void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
+{
+    if (this != &other)
+    {
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
+        }
+    }
+}
+
+// From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230
 Handle Graphics::MaterialObjectManager::Find(void *name)
 {

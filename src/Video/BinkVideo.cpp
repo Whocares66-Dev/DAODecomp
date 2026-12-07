@@ -357,6 +357,15 @@ void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, boo
     }
 }
 
+// FUNCTION: 0x004D7310 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release
+template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release()
+{
+    Graphics::MaterialVertexShader *t = target;
+    if (t != 0)
+        t->RemoveHolder((unsigned int)this, weak);
+    target = 0;
+}
+
 // From
 // src/Core/0x004D7360_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004D7360
@@ -378,6 +387,53 @@ void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool fl
     ++strongCount;
 done:
     lock.Unlock();
+}
+
+// FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
+template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(void *object)
+{
+    target = static_cast<Graphics::MaterialVertexShader *>(object);
+    weak = false;
+    if (target != 0)
+        target->AddHolder(this, false);
+}
+
+// FUNCTION: 0x004D7450 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::operator=
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialVertexShader>::operator=(Graphics::MaterialVertexShader *object)
+{
+    if (target != object)
+    {
+        if (target != 0)
+            target->RemoveHolder((unsigned int)this, weak);
+        target = object;
+        weak = false;
+        if (object != 0)
+            object->AddHolder(this, false);
+    }
+    return *this;
+}
+
+// FUNCTION: 0x004D74A0
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
+    Graphics::MaterialVertexShader>::operator=(const SynchSafePointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            target->RemoveHolder((unsigned int)this, weak);
+        }
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            target->AddHolder(this, weak);
+        }
+    }
+    return *this;
 }
 
 // FUNCTION: 0x004D74F0
