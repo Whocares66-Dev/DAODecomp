@@ -23,7 +23,7 @@ __forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
     ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry> &a, unsigned int i)
 {
     if (i < a.size())
-        return &a.ElementAt(i);
+        return &static_cast<std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &>(a)[i];
     return &FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
 }
 
@@ -155,7 +155,7 @@ void __cdecl OC3Ent::Face::FxAnimGroupNode::Construct(void *node)
 FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(unsigned int i)
 {
     if (i < size())
-        return &ElementAt(i);
+        return &std::vector<PoseEntry>::operator[](i);
     return &s_default;
 }
 
@@ -572,19 +572,22 @@ template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::Po
 {
 }
 
+static inline void ResizePoseEntries(std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &poses,
+                                     unsigned int count);
+
 // FUNCTION: 0x008507C0
 FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector(unsigned int count)
 {
     if (count > 0)
     {
-        resize(count, PoseEntry());
+        ResizePoseEntries(*this, count);
     }
 }
 
 // FUNCTION: 0x00850850
 void FacialAnimation::FacialAnimationPlayer::PoseVector::Resize(unsigned int count)
 {
-    resize(count, PoseEntry());
+    ResizePoseEntries(*this, count);
 }
 
 // FUNCTION: 0x00850890
@@ -911,3 +914,9 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
 }
 
 } // namespace FacialAnimation
+
+static inline void ResizePoseEntries(std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &poses,
+                                     unsigned int count)
+{
+    poses.resize(count, FacialAnimation::FacialAnimationPlayer::PoseEntry());
+}

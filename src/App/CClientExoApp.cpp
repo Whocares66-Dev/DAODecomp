@@ -13,6 +13,9 @@
 #include "GUI/GUICredits.h"
 #include "SaveGameMessage.h"
 #include "LoadExternalSaveMessage.h"
+#include "Messages/DataStream.h"
+#include "Resources.h"
+#include "LocString.h"
 #include "CProjectileManager.h"
 #include "CVirtualMachine.h"
 #include "GameModeLoadingData.h"
@@ -90,9 +93,33 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(const ECBase::ECDynArray<PrereqItem> &);
 template <> ECBase::ECDynArray<SaveGame::AddInNames>::ECDynArray(unsigned int);
 
-Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
+// File-scope constants in .rdata (0x00B00080..0x00B00093) immediately preceding SaveGameMessage's vftable.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const unsigned __int64 kSaveGameBudgetHighUs = 200000ULL; // 0x00B00080
+extern const unsigned __int64 kSaveGameBudgetLowUs = 50000ULL;   // 0x00B00088
+extern const float kSaveGameMathPi = 3.1415927f;                 // 0x00B00090
+
+Messages::ClassInfo SaveGameMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo ResumeGameMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo LoadExternalSaveMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo GUIDialogResultMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo LoadModuleSkipUnauthorizedMessage::s_classInfo = {-1, 0};
+Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
+
+unsigned int SaveGameMessage::GetType::s_guard;
 unsigned int ResumeGameMessage::GetType::s_guard;
+unsigned int LoadExternalSaveMessage::GetType::s_guard;
+unsigned int GUIDialogResultMessage::GetType::s_guard;
+unsigned int LoadModuleSkipUnauthorizedMessage::GetType::s_guard;
+
+static __forceinline void LinkGameMessageParent()
+{
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
 
 #ifdef CreateFile
 #undef CreateFile
@@ -251,6 +278,67 @@ static __forceinline void LoadModuleRim(const ECBase::ECString &name, int fallba
     ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
 }
 
+// From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
+// FUNCTION: 0x005D4110
+SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), name()
+{
+}
+
+// From src/Messaging/0x005D4170_SaveGameMessage_GetType.cpp
+// FUNCTION: 0x005D4170
+void *SaveGameMessage::GetType()
+{
+    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
+    {
+        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x005D41B0_SaveGameMessage_InitType.cpp
+// FUNCTION: 0x005D41B0
+void SaveGameMessage::InitType()
+{
+    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
+    {
+        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x005D4210_SaveGameMessage_Read.cpp
+// FUNCTION: 0x005D4210
+void SaveGameMessage::Read(void *stream)
+{
+    Messages::DataStream *ar = (Messages::DataStream *)stream;
+    ar->ReadInt32(&this->slot);
+    ar->ReadInt32(&this->kind);
+    ar->ReadString(&this->name);
+}
+
+// From src/Messaging/0x005D4250_SaveGameMessage_SaveGameMessage_constSaveGameMessage.cpp
+// FUNCTION: 0x005D4250
+SaveGameMessage::SaveGameMessage(const SaveGameMessage &other)
+    : Messages::GameMessage(other), slot(other.slot), kind(other.kind), name(other.name)
+{
+}
+
 // FUNCTION: 0x005D42C0
 void CClientExoApp::DestroyInstance()
 {
@@ -297,6 +385,49 @@ void ResumeGameMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// From src/Messaging/0x005D4380_LoadExternalSaveMessage_LoadExternalSaveMessage.cpp
+// FUNCTION: 0x005D4380
+LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
+{
+}
+
+// From src/Messaging/0x005D43E0_LoadExternalSaveMessage_GetType.cpp
+// FUNCTION: 0x005D43E0
+void *LoadExternalSaveMessage::GetType()
+{
+    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
+    {
+        LoadExternalSaveMessage::GetType::s_guard = LoadExternalSaveMessage::GetType::s_guard | 1;
+        LinkGameMessageParent();
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x005D4420_LoadExternalSaveMessage_InitType.cpp
+// FUNCTION: 0x005D4420
+void LoadExternalSaveMessage::InitType()
+{
+    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
+    {
+        LoadExternalSaveMessage::GetType::s_guard = LoadExternalSaveMessage::GetType::s_guard | 1;
+        LinkGameMessageParent();
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x005D4480_LoadExternalSaveMessage_LoadExternalSaveMessage_constLoadExternalSaveMessage.cpp
+// FUNCTION: 0x005D4480
+LoadExternalSaveMessage::LoadExternalSaveMessage(const LoadExternalSaveMessage &other)
+    : Messages::GameMessage(other), name(other.name)
+{
 }
 
 // FUNCTION: 0x005D44F0
@@ -382,6 +513,61 @@ void CClientExoApp::DeleteSaveGame()
     }
 }
 
+// FUNCTION: 0x005D4880
+GUIDialogResultMessage::GUIDialogResultMessage() : result(0)
+{
+}
+
+// FUNCTION: 0x005D48E0
+void *GUIDialogResultMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// FUNCTION: 0x005D4910
+void GUIDialogResultMessage::InitType()
+{
+    if ((GUIDialogResultMessage::GetType::s_guard & 1) == 0)
+    {
+        GUIDialogResultMessage::GetType::s_guard = GUIDialogResultMessage::GetType::s_guard | 1;
+        GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// FUNCTION: 0x005D4930
+GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &other)
+    : Messages::Message(other), result(other.result), text(other.text)
+{
+}
+
+// From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
+// FUNCTION: 0x005D4A00
+void *LoadModuleSkipUnauthorizedMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x005D4A30_LoadModuleSkipUnauthorizedMessage_InitType.cpp
+// FUNCTION: 0x005D4A30
+void LoadModuleSkipUnauthorizedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
 // FUNCTION: 0x005D4A50
 inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo()
 {
@@ -389,6 +575,33 @@ inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo(
 }
 
 // FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
+
+// FUNCTION: 0x005D4AC0
+void *GUIDialogResultMessage::Create()
+{
+    return new GUIDialogResultMessage();
+}
+
+// FUNCTION: 0x005D4B30
+void *LoadModuleSkipUnauthorizedMessage::Create()
+{
+    return new LoadModuleSkipUnauthorizedMessage();
+}
+
+// From src/Messaging/0x005D4CF0_SaveGameMessage_Clone.cpp
+// FUNCTION: 0x005D4CF0
+void *SaveGameMessage::Clone()
+{
+    return new SaveGameMessage(*this);
+}
+
+// From src/Messaging/0x005D4D60_SaveGameMessage_GetName.cpp
+// FUNCTION: 0x005D4D60
+void *SaveGameMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SaveGameMessage");
+    return &s_name;
+}
 
 // From src/Messaging/0x005D4DD0_ResumeGameMessage_Clone.cpp
 // FUNCTION: 0x005D4DD0
@@ -405,12 +618,27 @@ void *ResumeGameMessage::GetName()
     return &s_name;
 }
 
+// From src/Messaging/0x005D4EB0_LoadExternalSaveMessage_Clone.cpp
+// FUNCTION: 0x005D4EB0
+void *LoadExternalSaveMessage::Clone()
+{
+    return new LoadExternalSaveMessage(*this);
+}
+
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
 {
     guiSystem = sys;
     return sys->Initialize(g_ClientOptions->attr118.GetValueAddress());
+}
+
+// From src/Messaging/0x005D4F50_LoadExternalSaveMessage_GetName.cpp
+// FUNCTION: 0x005D4F50
+void *LoadExternalSaveMessage::GetName()
+{
+    static ECBase::ECString s_name(L"LoadExternalSaveMessage");
+    return &s_name;
 }
 
 // From src/App/0x005D4FC0_CClientExoApp_GetModule.cpp
@@ -949,6 +1177,17 @@ ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias,
     return result;
 }
 
+// FUNCTION: 0x005D5DD0
+ECBase::ECString CClientExoApp::BuildPackageFolder(const ECBase::ECString &package, const ECBase::ECString &alias)
+{
+    ECBase::ECString path = Resources::BuildPackagePath(package);
+    if (alias.size() != 0)
+        path.append(ECFileAccess::Aliases::Get()->Find(alias));
+    else
+        path.append(L"\\");
+    return path;
+}
+
 // From src/App/0x005D5E70_CClientExoApp_GetGameMode.cpp
 // FUNCTION: 0x005D5E70
 int CClientExoApp::GetGameMode()
@@ -1025,6 +1264,34 @@ void CClientExoApp::SendLoadExternalSave(void *path)
     Messages::Send(&msg, proxy);
 }
 
+// FUNCTION: 0x005D6110
+void *GUIDialogResultMessage::Clone()
+{
+    return new GUIDialogResultMessage(*this);
+}
+
+// FUNCTION: 0x005D6180
+void *GUIDialogResultMessage::GetName()
+{
+    static ECBase::ECString s_name(L"GUIDialogResultMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x005D6210_LoadModuleSkipUnauthorizedMessage_Clone.cpp
+// FUNCTION: 0x005D6210
+void *LoadModuleSkipUnauthorizedMessage::Clone()
+{
+    return new LoadModuleSkipUnauthorizedMessage(*this);
+}
+
+// From src/Messaging/0x005D6280_LoadModuleSkipUnauthorizedMessage_GetName.cpp
+// FUNCTION: 0x005D6280
+void *LoadModuleSkipUnauthorizedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"LoadModuleSkipUnauthorizedMessage");
+    return (void *)&s_name;
+}
+
 // FUNCTION: 0x005D62F0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x005D6330 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -1035,6 +1302,43 @@ template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void
     static ECBase::ECString s_name;
     ((ECBase::ECString *)&s_name)->IntToWide(index);
     return &s_name;
+}
+
+static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wchar_t *title);
+static inline CCArea *GetAreaForControlledCreature(CClientExoApp *app);
+static inline CCObject *LookupAppObject(unsigned int id);
+static inline Messages::ClassInfo *GetAppStaticClassInfo();
+
+// FUNCTION: 0x005D64E0
+void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
+{
+    g_tlkTable = new CTlkTable();
+    {
+        ECBase::ECString core(L"Core");
+        g_tlkTable->LoadTables(core);
+    }
+    if (EclipseGame::Get() != 0)
+    {
+        Eclipse::IPlatform *obj = EclipseGame::Get()->platform;
+        if (obj != 0)
+        {
+            LocString s(0x63788);
+            if (s.EnsureResolved() != 0)
+            {
+                char *txt = (char *)s.GetText();
+                const wchar_t *lp;
+                if (*(unsigned int *)(txt + 0x18) >= 8)
+                {
+                    lp = *(const wchar_t **)(txt + 4);
+                }
+                else
+                {
+                    lp = (const wchar_t *)(txt + 4);
+                }
+                SetPlatformWindowTitle(obj, lp);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x005D6610
@@ -1224,7 +1528,7 @@ skip:
 // FUNCTION: 0x005D6B30
 CCArea *CClientExoApp::GetControlledCreatureArea()
 {
-    return (CCArea *)(GetAreaById(GetControlledCreatureAreaId()));
+    return GetAreaForControlledCreature(this);
 }
 
 // From src/App/0x005D6B50_CClientExoApp_RunScriptOnControlledCreature.cpp
@@ -1337,7 +1641,7 @@ template <>
 void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::FindMember(unsigned int id)
 {
-    CCObject *object = g_clientExoApp->GetObjectById(id);
+    CCObject *object = LookupAppObject(id);
     if (object != 0)
     {
         return static_cast<IAttribute *>(object);
@@ -1350,7 +1654,7 @@ template <>
 bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                           SmartData::ObserverNotification>::HasMember(unsigned int id)
 {
-    return g_clientExoApp->GetObjectById(id) != 0;
+    return LookupAppObject(id) != 0;
 }
 
 // FUNCTION: 0x005D7060
@@ -1918,11 +2222,63 @@ void LoadExternalSaveMessage::vf28(int)
 {
 }
 
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void LoadExternalSaveMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+}
+
+// the exe folds this body with 0x0061A920
+void GUIDialogResultMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&result);
+    input->ReadString(&text);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SaveGameMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SaveGameMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SaveGameMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void SaveGameMessage::vf20(int, int, int, int)
+{
+}
+
+// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+__declspec(noinline) ResourceSlot::ResourceSlot() throw() : ptr(0)
+{
+}
+
+// Folded default constructor (0x00451780): initializes resource to null.
+Resources::Resources()
+{
+    resource = 0;
+}
+
+// Folded with every other "store the argument at [this]" constructor (0x008C9290).
+Resources::Resources(Resource *raw)
+{
+    resource = raw;
+}
+
 // From src/App/0x005D94E0_CClientExoApp_GetClassInfo.cpp
 // FUNCTION: 0x005D94E0
 Messages::ClassInfo *CClientExoApp::GetClassInfo()
 {
-    return StaticClassInfo();
+    return GetAppStaticClassInfo();
 }
 
 // FUNCTION: 0x005D9540 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -2764,3 +3120,23 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *>
 }
 
 } // namespace SmartData
+
+static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wchar_t *title)
+{
+    SetWindowTextW((HWND)platform->vf10(), title);
+}
+
+static inline CCArea *GetAreaForControlledCreature(CClientExoApp *app)
+{
+    return (CCArea *)(app->GetAreaById(app->GetControlledCreatureAreaId()));
+}
+
+static inline CCObject *LookupAppObject(unsigned int id)
+{
+    return g_clientExoApp->GetObjectById(id);
+}
+
+static inline Messages::ClassInfo *GetAppStaticClassInfo()
+{
+    return CClientExoApp::StaticClassInfo();
+}
