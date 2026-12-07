@@ -441,20 +441,20 @@ __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, i
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid();
+    return it.handle && (unsigned char)it.handle->IsValid();
 }
 
 __forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
 {
     if (it.handle)
-        return ((ItemIteratorImpl *)it.handle)->Current();
+        return it.handle->Current();
     return 0;
 }
 
 __forceinline void IteratorNext(ItemIteratorHandle &it)
 {
     if (it.handle)
-        ((ItemIteratorImpl *)it.handle)->Next();
+        it.handle->Next();
 }
 
 __declspec(align(16)) struct Quat4
@@ -750,7 +750,7 @@ void CCPlaceable::SetRoomSeenState(int *state)
 }
 
 // FUNCTION: 0x0074BE00
-void CCPlaceable::OnItemAdded(void *item)
+void CCPlaceable::OnItemAdded(CCItem *item)
 {
     ItemPossessor::OnItemAdded(item);
     inventory.NotifyObservers();
@@ -2422,14 +2422,14 @@ void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool 
 }
 
 // FUNCTION: 0x0074FC60
-void CCPlaceable::OnItemRemoved(void *item)
+void CCPlaceable::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     inventory.NotifyObservers();
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        unsigned int itemId = static_cast<CCItem *>(item)->CGameObject_data.Get();
+        unsigned int itemId = item->CGameObject_data.Get();
         party->ForgetStoredItem(itemId);
     }
     HandleEmptiedContainer();
@@ -2644,7 +2644,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if ((flags & 9) != 9 && inventory.Get())
     {
         unsigned char saved = interactive;
-        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, (int)h);
+        (*inventory.GetValueAddress())->LoadItemsFromTemplate(gff, h);
         interactive = saved;
     }
     treasureRank = ReadInt(gff, h, "Rank", &ok, treasureRank);
@@ -3040,7 +3040,7 @@ struct SaveTemplate : Gff4::Template
 } // namespace
 
 // FUNCTION: 0x00751C30
-unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
+unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     SaveTemplate local(0x31434c50);
     CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
@@ -3065,7 +3065,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
     local.AddField(Gff4::FieldId::SavegameObjectRank, 5);
     local.AddField(Gff4::FieldId::SavegameObjectPickLock, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTreasureGroup, 5);
-    ListItemLocation::AddSaveFieldsToSchema(&local, (unsigned int)registry, Gff4::FieldId::SavegameItems);
+    ListItemLocation::AddSaveFieldsToSchema(&local, registry, Gff4::FieldId::SavegameItems);
     local.AddField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
     local.AddField(Gff4::FieldId::SavegameTeamID, 5);
     local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);

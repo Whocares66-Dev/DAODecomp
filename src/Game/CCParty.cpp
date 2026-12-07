@@ -217,7 +217,7 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if (static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool())
+        if (it.handle->IsValidBool())
             return true;
     }
     return false;
@@ -225,18 +225,18 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
+    return it.handle ? it.handle->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        static_cast<ItemIteratorImpl *>(it.handle)->Next();
+        it.handle->Next();
 }
 
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? (unsigned int)static_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
+    return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
 }
 
 template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
@@ -341,7 +341,7 @@ static __forceinline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if ((unsigned char)static_cast<ItemIteratorImpl *>(it.handle)->IsValid())
+        if ((unsigned char)it.handle->IsValid())
             return true;
     }
     return false;
@@ -1489,9 +1489,9 @@ void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &
 }
 
 // FUNCTION: 0x006313A0
-void CCParty::OnItemAdded(void *item)
+void CCParty::OnItemAdded(CCItem *item)
 {
-    CCItem *it = (CCItem *)item;
+    CCItem *it = item;
     ItemPossessor::OnItemAdded(item);
 
     Backpack *loc = *this->inventory->backpack.GetValueAddress();
@@ -1540,7 +1540,7 @@ void CCParty::OnItemAdded(void *item)
 }
 
 // FUNCTION: 0x00631470
-void CCParty::OnItemRemoved(void *item)
+void CCParty::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     unsigned int id;
@@ -1557,10 +1557,10 @@ void CCParty::OnItemRemoved(void *item)
     {
         static_cast<ItemPossessor *>(creature)->RaiseInventoryRemovedEvent(item);
     }
-    unsigned int ability = ((CCItem *)item)->abilityId.Get();
+    unsigned int ability = item->abilityId.Get();
     if (ability != 200000)
     {
-        this->RemoveItemAbilityFromMembers((CCItem *)item);
+        this->RemoveItemAbilityFromMembers(item);
     }
 }
 

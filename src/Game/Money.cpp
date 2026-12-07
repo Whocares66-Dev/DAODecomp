@@ -110,9 +110,8 @@ Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
 
 // From src/Game/0x007CA4B0_Money_SaveSchema.cpp
 // FUNCTION: 0x007CA4B0
-void Money::SaveSchema(void *saveTemplate, void *registry)
+void Money::SaveSchema(Gff4::Template *t, Gff4::RootedFile *registry)
 {
     (void)registry;
-    Gff4::Template *t = static_cast<Gff4::Template *>(saveTemplate);
     t->AddField(0x3f54, 5);
 }

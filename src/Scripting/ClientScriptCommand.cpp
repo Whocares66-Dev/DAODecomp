@@ -4020,21 +4020,21 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
                             if ((!filter ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->baseItemRow == filter) &&
+                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->tagText == tag))
+                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
                 if (mode != 2)
@@ -4042,21 +4042,21 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     ItemIteratorHandle it((ItemLocation *)creature->inventory.Get());
                     for (;;)
                     {
-                        if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                        if (it.handle ? it.handle->Current() : 0)
                         {
                             if ((!filter ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->baseItemRow == filter) &&
+                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
                                 (!tag.size() ||
-                                 (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)->tagText == tag))
+                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
                             {
-                                unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                                unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                                 items.push_back(id);
                             }
                         }
                         if (it.handle)
-                            ((ItemIteratorImpl *)it.handle)->Next();
+                            it.handle->Next();
                     }
                 }
             }
@@ -4069,15 +4069,15 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
-                    if (!(it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false))
+                    if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                         break;
-                    if (it.handle ? ((ItemIteratorImpl *)it.handle)->Current() : 0)
+                    if (it.handle ? it.handle->Current() : 0)
                     {
-                        unsigned int id = it.handle ? ((ItemIteratorImpl *)it.handle)->CurrentId() : -1;
+                        unsigned int id = it.handle ? it.handle->CurrentId() : -1;
                         items.push_back(id);
                     }
                     if (it.handle)
-                        ((ItemIteratorImpl *)it.handle)->Next();
+                        it.handle->Next();
                 }
             }
         }

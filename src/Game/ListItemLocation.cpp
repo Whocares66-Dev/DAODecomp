@@ -17,7 +17,7 @@
 
 // From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
 // FUNCTION: 0x007CA4D0
-ListItemIteratorImpl::ListItemIteratorImpl(void *itemVector) : ArrayItemIteratorImpl(itemVector)
+ListItemIteratorImpl::ListItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemVector) : ArrayItemIteratorImpl(itemVector)
 {
 }
 
@@ -29,7 +29,7 @@ void ListItemLocation::SetMaxInventorySize(int maxSize)
 
 // From src/Game/0x007CA500_ListItemLocation_CreateIterator.cpp
 // FUNCTION: 0x007CA500
-void *ListItemLocation::CreateIterator()
+ItemIteratorImpl *ListItemLocation::CreateIterator()
 {
     return new ListItemIteratorImpl(&items);
 }
@@ -82,44 +82,41 @@ ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
 }
 
 // FUNCTION: 0x007CA6C0
-ItemLocationKey ListItemLocation::PositionToLocation(void *position)
+ItemLocationKey ListItemLocation::PositionToLocation(const Math::Vector4f *position)
 {
-    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    const Math::Vector4f &point = *position;
     unsigned int x = static_cast<unsigned int>(point.x);
     unsigned int y = static_cast<unsigned int>(point.y);
     return ItemLocationKey(ItemLocationKeyHead(x, y));
 }
 
 // FUNCTION: 0x007CA730
-void *ListItemLocation::LocationToPosition(void *outPosition, void *location)
+Math::Vector4f *ListItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *location)
 {
-    unsigned int *loc = (unsigned int *)location;
-    float *__restrict out = (float *)outPosition;
-    out[0] = (float)loc[0];
-    location = (void *)loc[1];
-    out[1] = (float)(unsigned int)location;
-    out[2] = 0.0f;
-    return outPosition;
+    out->x = (float)location->index;
+    out->y = (float)location->group;
+    out->z = 0.0f;
+    return out;
 }
 
 // From src/Game/0x007CA770_ListItemLocation_ReAddItem.cpp
 // FUNCTION: 0x007CA770
-void ListItemLocation::ReAddItem(void *item)
+void ListItemLocation::ReAddItem(CCItem *item)
 {
     InventoryFlagsGuard guard(0x46);
-    Remove((CCItem *)item, -1);
-    AddItemFindingPlace((CCItem *)item);
+    Remove(item, -1);
+    AddItemFindingPlace(item);
 }
 
 // From src/Game/0x007CA810_ListItemLocation_SaveItemList.cpp
 // FUNCTION: 0x007CA810
-void ListItemLocation::SaveItemList(void *blockRef, unsigned int arg)
+void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         ItemLocation::SaveItemList(blockRef, arg);
         int value = maxItems.Get();
-        ((Gff4::BlockRef *)blockRef)->SetInt32(0x3f62, &value);
+        blockRef->SetInt32(0x3f62, &value);
     }
 }
 
@@ -166,21 +163,21 @@ CCItem *ListItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x007CA990
-void ListItemLocation::LoadItemList(void *blockRef, unsigned int arg)
+void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int arg)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         SmartData::Attribute<int> *a = &maxItems;
         unsigned int value = a->Get();
-        a->Set(((Gff4::BlockRef *)blockRef)->GetRawDword(0x3f62, &value));
+        a->Set(blockRef->GetRawDword(0x3f62, &value));
         ItemLocation::LoadItemList(blockRef, arg);
     }
 }
 
 // FUNCTION: 0x007CA9E0
-unsigned char ListItemLocation::ContainsItem(void *item)
+unsigned char ListItemLocation::ContainsItem(CCItem *item)
 {
-    CCItem *id = (CCItem *)item;
+    CCItem *id = item;
     return items.VectorContains(id);
 }
 
@@ -245,10 +242,10 @@ void ListItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x007CAC90
-void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int listLabel, unsigned int unused)
+void __cdecl ListItemLocation::AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4::RootedFile *file, unsigned int listId)
 {
-    ItemLocation::AddItemListToSchema((Gff4::Template *)tmpl, (Gff4::RootedFile *)listLabel, unused);
-    ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
+    ItemLocation::AddItemListToSchema(tmpl, file, listId);
+    tmpl->AddField(0x3f62, Gff4::FieldType(5));
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

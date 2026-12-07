@@ -1254,9 +1254,9 @@ fail:
 }
 
 // FUNCTION: 0x00755CB0
-int CCItem::CanStack(void *other)
+int CCItem::CanStack(CCItem *other)
 {
-    CCItem *o = (CCItem *)other;
+    CCItem *o = other;
     if (o->IsStackable())
     {
         if (IsStackable())
@@ -1302,7 +1302,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (volatile int &)values.maxStack;
+                    int limit = (int &)values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();
@@ -1561,7 +1561,7 @@ CCItem::CCItem(const CCItem &other)
 }
 
 // FUNCTION: 0x007570F0
-void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
+void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
     CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
     CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);
@@ -2418,7 +2418,6 @@ void CCItem::ApplyProperties(CCObject *wearer, CCObject *outer_item)
     {
         ECBase::ECDynArray<unsigned int> *rs = runeSlots.GetValueAddress();
         unsigned int *first = rs->RawFirst();
-        _ReadBarrier();
         unsigned int &id = (j < (first == 0 ? 0u : (unsigned int)(rs->RawLast() - first)))
                                ? (_ReadBarrier(), first[j])
                                : ECBase::ECDynArray<unsigned int>::s_default;
