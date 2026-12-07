@@ -1430,7 +1430,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, uns
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1457,7 +1457,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *st
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
@@ -1488,7 +1488,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuf
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::VertexElement *declarationElements = static_cast<GraphicsStructures::VertexElement *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);
