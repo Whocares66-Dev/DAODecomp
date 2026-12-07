@@ -73,7 +73,6 @@ namespace Math
 {
 class Sphere;
 }
-class Room;
 class RoomMask;
 class IRoomLayout;
 class KDCreatureBranch;
@@ -217,7 +216,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                        void *outPoint);       // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                               // arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int *outId); // 0x0067CC80
-    void *GetRoomById(int id);                // 0x0067B430
+    IRoomLayout *GetRoomById(int id);                // 0x0067B430
     IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
     unsigned int GetRoomCount();              // 0x0067B4B0
     int GetRoomIdAt(void *point);             // 0x0067B3D0
@@ -343,7 +342,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void VisitCreatures_NoOp();                    // 0x0073D710
     int WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
                  Math::CollisionOutputParameter *collision); // 0x00685920
-    bool WalkRoomsForSight(Room *roomp, Room *originRoom,
+    bool WalkRoomsForSight(IRoomLayout *roomp, IRoomLayout *originRoom,
                            unsigned int targetRoomId); // 0x00686A70
     int WalkSegment(const Vector3 &start, const Vector3 &end, float height,
                     Math::CollisionOutputParameter *collision); // 0x00685790

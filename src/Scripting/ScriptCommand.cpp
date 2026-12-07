@@ -18641,7 +18641,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
 
         Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
         int roomId = source->roomId;
-        IRoomLayout *room = static_cast<IRoomLayout *>(source->Area()->GetRoomById(roomId));
+        IRoomLayout *room = source->Area()->GetRoomById(roomId);
         RoomMask *roomMask = &room->masks;
         std::vector<CreatureTreeEntry> *hits =
             source->Area()->SpatialQuerySphere(reinterpret_cast<int>(roomMask), &sphere);

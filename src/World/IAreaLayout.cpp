@@ -213,7 +213,7 @@ template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(u
 }
 
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
-void *IAreaLayout::GetLayoutChunk()
+IRoomLayout *IAreaLayout::GetLayoutChunk()
 {
     return 0;
 }
@@ -251,7 +251,7 @@ IRoomLayout *IAreaLayout::GetRoomAtIndex(int index)
 
 // From src/World/0x005CFAF0_IAreaLayout_GetRoomById.cpp
 // FUNCTION: 0x005CFAF0
-void *IAreaLayout::GetRoomById(int id)
+IRoomLayout *IAreaLayout::GetRoomById(int id)
 {
     unsigned int count = rooms.count;
     unsigned int i = 0;

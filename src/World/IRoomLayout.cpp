@@ -461,7 +461,7 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout *layout)
         {
             do
             {
-                IRoomLayout *room = static_cast<IRoomLayout *>(layout->GetRoomById(ids[i]));
+                IRoomLayout *room = layout->GetRoomById(ids[i]);
                 if (room != 0)
                 {
                     Bits4 bits = rb->FromIndex(room->GetIndex());

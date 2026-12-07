@@ -1896,13 +1896,13 @@ IRoomLayout *CCArea::GetRoomByIndex(int index)
 }
 
 // FUNCTION: 0x0067B430
-void *CCArea::GetRoomById(int id)
+IRoomLayout *CCArea::GetRoomById(int id)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (cm != 0)
     {
-        void *p = cm->GetLayoutChunk();
-        if (p != 0 && static_cast<IRoomLayout *>(cm->GetLayoutChunk())->roomId == id)
+        IRoomLayout *p = cm->GetLayoutChunk();
+        if (p != 0 && cm->GetLayoutChunk()->roomId == id)
             return cm->GetLayoutChunk();
         int index = 0;
         int count = cm->GetRoomCount();
@@ -5328,10 +5328,8 @@ void CCArea::RebuildReverbPresetList()
 // GFF struct), places it in the area and records its id in the area's reverb,
 // volume and trap lists.
 // FUNCTION: 0x00686A70
-bool CCArea::WalkRoomsForSight(Room *roomp, Room *originRoom, unsigned int targetRoomId)
+bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned int targetRoomId)
 {
-    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(roomp);
-    IRoomLayout *origin = reinterpret_cast<IRoomLayout *>(originRoom);
     {
         unsigned int local = room->roomId;
         visitedRoomIds.push_back(local);
@@ -5369,10 +5367,10 @@ bool CCArea::WalkRoomsForSight(Room *roomp, Room *originRoom, unsigned int targe
                 {
                     return true;
                 }
-                Room *next = static_cast<Room *>(GetRoomById(doorRoom));
+                IRoomLayout *next = GetRoomById(doorRoom);
                 if (next != 0)
                 {
-                    if (WalkRoomsForSight(next, originRoom, targetRoomId))
+                    if (WalkRoomsForSight(next, origin, targetRoomId))
                     {
                         return true;
                     }
@@ -5737,7 +5735,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
 // FUNCTION: 0x00687EC0
 bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 {
-    IRoomLayout *room = static_cast<IRoomLayout *>(GetRoomById(roomId));
+    IRoomLayout *room = GetRoomById(roomId);
     if (room != 0)
     {
         if (reinterpret_cast<std::vector<void *> *>(&room->connectivityList)->empty())
@@ -5749,7 +5747,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
         }
     }
     visitedRoomIds.Clear(false);
-    return WalkRoomsForSight(reinterpret_cast<Room *>(visitor), reinterpret_cast<Room *>(visitor), roomId);
+    return WalkRoomsForSight(visitor, visitor, roomId);
 }
 
 // From src/World/0x00687F20_NamedHashMap_ClearAndDeleteValues.cpp
@@ -5932,7 +5930,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         {
             do
             {
-                IRoomLayout *room = static_cast<IRoomLayout *>(self->GetRoomById((*param_1)[i]));
+                IRoomLayout *room = self->GetRoomById((*param_1)[i]);
                 if (room != 0)
                 {
                     unsigned int value = (*param_1)[i];

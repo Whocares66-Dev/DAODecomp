@@ -1463,7 +1463,7 @@ void CCPlaceable::UpdateAILevel()
 
 static __forceinline IRoomLayout *GetLayout(CCArea &area, int id)
 {
-    return static_cast<IRoomLayout *>(area.GetRoomById(id));
+    return area.GetRoomById(id);
 }
 
 // FUNCTION: 0x0074D8C0
