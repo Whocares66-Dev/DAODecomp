@@ -115,8 +115,6 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
 
 namespace Gff4
 {
-unsigned int ReadDwordAt(void *base, unsigned int offset);
-
 }
 
 // FUNCTION: 0x004EBCF0

@@ -93,6 +93,7 @@ no ordinary 64-byte engine type copies the same way, so the local `SkyMatrix { i
 - Measured with a `static_cast<Object*>(IBaseObject*)` at the push: `AppendModelObjects` becomes 77 bytes (original 43) and `ApplyShownInRoomFlag` 479 (original 376), because the downcast subtracts 8 and tests for null.
 - Current spelling: `reinterpret_cast<Object*>` at the pushes and an `AsBaseObject` readback helper.
 - Open question: what `currentModel` / `GetCurrentModel` / `GetModelObject` were declared as in the original so that an `Object*` array receives the sub-object pointer unadjusted (a `void*` return would do it, at the cost of casts at about 60 callers).
+- Same pattern in GraphicsStructuresManager (`objects`, +0x78): `ECDynArray<Object*>` holding the IBaseObject sub-object pointer (0x005738F0, 0x00573A00, 0x00578700, 0x00575250, 0x00578780); `RegisterObject`/`UnregisterObject` reinterpret the parameter, the readers go through the file-local `AsBaseObject`.
 Each entry: where, why it is needed, what removes it.
 
 ## SelectionBox::CreateGraphics 0x00555000: LiteralWString storage

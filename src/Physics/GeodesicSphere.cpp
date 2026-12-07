@@ -69,11 +69,11 @@ static inline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
 }
 
 // FUNCTION: 0x00A3CAF0
-void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, ECBase::ECDynArray<int> *outIndices)
+void GeodesicSphere::SubdivideTriangle(unsigned int i0, unsigned int i1, unsigned int i2, ECBase::ECDynArray<unsigned int> *outIndices)
 {
     int o1 = i1;
     int o0 = i0;
-    ECBase::ECDynArray<int> *out = outIndices;
+    ECBase::ECDynArray<unsigned int> *out = outIndices;
 
     __declspec(align(16)) union {
         float half[4];
@@ -107,16 +107,16 @@ void GeodesicSphere::SubdivideTriangle(int i0, int i1, int i2, ECBase::ECDynArra
     }
 
     out->push_back(i0);
-    out->push_back((int &)temporary.indices.a);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.a);
+    out->push_back(temporary.indices.a);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.a);
     out->push_back(i1);
-    out->push_back((int &)temporary.indices.c);
-    out->push_back((int &)temporary.indices.a);
-    out->push_back((int &)temporary.indices.c);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.b);
-    out->push_back((int &)temporary.indices.c);
+    out->push_back(temporary.indices.c);
+    out->push_back(temporary.indices.a);
+    out->push_back(temporary.indices.c);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.b);
+    out->push_back(temporary.indices.c);
     out->push_back(i2);
 }
 
@@ -132,7 +132,7 @@ GeodesicSphere::GeodesicSphere(int levels)
         Vector3::Normalized(Vector3f(-1, s_goldenRatio, 0)), Vector3::Normalized(Vector3f(-1, -s_goldenRatio, 0)),
         Vector3::Normalized(Vector3f(s_goldenRatio, 0, 1)),  Vector3::Normalized(Vector3f(s_goldenRatio, 0, -1)),
         Vector3::Normalized(Vector3f(-s_goldenRatio, 0, 1)), Vector3::Normalized(Vector3f(-s_goldenRatio, 0, -1))};
-    static int s_icosahedronIndices[60] = {1, 4, 6, 0, 6,  4,  0,  2, 10, 0,  8, 2, 1, 3, 9, 1, 11, 3,  2, 5,
+    static unsigned int s_icosahedronIndices[60] = {1, 4, 6, 0, 6,  4,  0,  2, 10, 0,  8, 2, 1, 3, 9, 1, 11, 3,  2, 5,
                                                     7, 3, 7, 5, 6,  10, 11, 7, 11, 10, 4, 9, 8, 5, 8, 9, 0,  10, 6, 0,
                                                     4, 8, 1, 6, 11, 1,  9,  4, 3,  11, 7, 3, 5, 9, 2, 7, 10, 2,  8, 5};
     float scale = (float)pow(4.0, (double)(float)(unsigned int)levels);
@@ -141,11 +141,11 @@ GeodesicSphere::GeodesicSphere(int levels)
     count = 12;
 
     {
-        ECBase::ECDynArray<int> indices(s_icosahedronIndices, 60);
-        ECBase::ECDynArray<int> next(0);
+        ECBase::ECDynArray<unsigned int> indices(s_icosahedronIndices, 60);
+        ECBase::ECDynArray<unsigned int> next(0);
         next.ReserveIfAboveSize(indices.size() * 4);
-        ECBase::ECDynArray<int> *src = &indices;
-        ECBase::ECDynArray<int> *dst = &next;
+        ECBase::ECDynArray<unsigned int> *src = &indices;
+        ECBase::ECDynArray<unsigned int> *dst = &next;
         for (unsigned level = 0; level < static_cast<unsigned>(levels); ++level)
         {
             unsigned int n = src->size();

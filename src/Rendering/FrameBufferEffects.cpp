@@ -59,7 +59,7 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
-void *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
@@ -72,7 +72,6 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void AddClearedResource(void *effect);
-void __cdecl LoadFBEffectFileByName(void *fileName);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)
@@ -243,9 +242,9 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 } // namespace Renderer
 
 // FUNCTION: 0x00455AC0
-void *__cdecl Renderer::GetPreallocatedResource(int index)
+Renderer::FrameBufferResource *__cdecl Renderer::GetPreallocatedResource(int index)
 {
-    void *r = 0;
+    FrameBufferResource *r = 0;
     if (index > 0 && (unsigned)index <= 1)
         r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
     return r;
@@ -1274,11 +1273,11 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
 }
 
 // FUNCTION: 0x00458190
-void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
+void __cdecl Renderer::LoadFBEffectFileByName(ECBase::ECString *fileName)
 {
-    bool isDefault = ((ECBase::ECString *)fileName)->operator==(g_emptyString);
+    bool isDefault = fileName->operator==(g_emptyString);
     ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
-                                    : *(const ECBase::ECString *)fileName);
+                                    : *fileName);
     QueueFBEffectRequest(0, copy, copy);
     ProcessFBEffectRequests();
 }
@@ -1540,8 +1539,8 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 }
 
 // FUNCTION: 0x00458E80
-void *__cdecl GetSharedTarget(void *name)
+Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetSharedTarget(ECBase::ECString *name)
 {
-    return &s_sharedTargets.map[*static_cast<const ECBase::ECString *>(name)];
+    return reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(&s_sharedTargets.map[*name]);
 }
 } // namespace Renderer

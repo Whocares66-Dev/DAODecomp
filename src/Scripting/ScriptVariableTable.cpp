@@ -178,8 +178,6 @@ struct ValueBlock
     };
 };
 
-ECBase::ECString __cdecl ReadStringAt(unsigned int *base, unsigned int offset);
-
 } // namespace Gff4
 
 extern const int DAT_00B5940C;
@@ -588,7 +586,7 @@ unsigned int ValueRef::ReadDword()
 // FUNCTION: 0x00702E30
 ECBase::ECString ValueRef::ReadString()
 {
-    return ReadStringAt(reinterpret_cast<unsigned int *>(block->bytes + block->base), offset);
+    return ReadStringAt(block->bytes + block->base, offset);
 }
 } // namespace Gff4
 

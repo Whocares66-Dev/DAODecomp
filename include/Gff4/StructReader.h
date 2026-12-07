@@ -32,6 +32,7 @@ struct FileHeader;
 
 __declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
+ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 unsigned char ReadByte(void *base, int fieldOffset);

@@ -327,8 +327,6 @@ namespace Gff4
 {
 const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
 
-float ReadFloat(char *base, int fieldOffset);
-
 } // namespace Gff4
 
 namespace ECMemory

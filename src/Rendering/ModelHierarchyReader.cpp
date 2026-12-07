@@ -115,8 +115,6 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
-
 } // namespace Gff4
 
 namespace ECMemory
@@ -383,13 +381,7 @@ namespace
 }
 unsigned int GetPrimitiveSize(unsigned int type);
 
-unsigned int ReadDwordAt(char *base, unsigned int offset);
-
-float ReadFloat(char *base, int fieldOffset);
-
 unsigned char ReadByte(unsigned char *base, int fieldOffset);
-
-float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
 
 void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 

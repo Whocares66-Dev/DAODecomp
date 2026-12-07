@@ -93,7 +93,7 @@ void AutoDetectVideoSettings();
 
 void InitUmbra(bool toolset);
 
-Renderer *CreateRenderer(Graphics::GraphicsDriver *, void *, void *, int, int, int, int, int, int, int, bool);
+Renderer *CreateRenderer(Graphics::GraphicsDriver *, HWND__ *, void *, int, int, int, int, int, int, int, bool);
 
 Renderer *CreateOverlayRenderer(Renderer *);
 
@@ -261,7 +261,7 @@ void *__cdecl GetNearPartition();
 void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-void *__cdecl GetPreallocatedResource(int index);
+FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -1760,7 +1760,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
     GraphicsStructures::CreateParticleVertexPools();
 
     renderer =
-        Renderer::CreateRenderer(directDriver, reinterpret_cast<void *>(window),
+        Renderer::CreateRenderer(directDriver, window,
                                  &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;
