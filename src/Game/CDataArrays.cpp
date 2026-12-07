@@ -872,10 +872,6 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
     }
 }
 
-// Expose the out-of-line GraphicsStructures::Array::PushBack COMDAT bodies so
-// VC8's intra-TU escape analysis sees that `quat` and `vec` do not escape.
-template void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &);
-
 static __forceinline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
 {
     array.push_back(value);

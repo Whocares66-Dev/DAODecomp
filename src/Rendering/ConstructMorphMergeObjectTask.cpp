@@ -359,8 +359,28 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Ma
 // src/Rendering/0x00572C40_GraphicsStructures_ConstructObjectTask_Execute.cpp
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00572830 GraphicsStructures::Array<Vector3f>::PushBack
-template void Array<Vector3f>::PushBack(const Vector3f &);
+// FUNCTION: 0x00572830
+template <> void Array<Vector3f>::PushBack(const Vector3f &value)
+{
+    if (size == capacity)
+    {
+        unsigned int cap = capacity;
+        double next;
+        if (cap != 0)
+        {
+            float count = static_cast<float>(cap);
+            next = count * 1.414f;
+        }
+        else
+        {
+            next = 16.0;
+        }
+        SetCapacity(static_cast<unsigned int>(next));
+    }
+    Vector3f *slot = data + size;
+    ++size;
+    slot->simd = value.simd;
+}
 
 // FUNCTION: 0x005728C0
 template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other)

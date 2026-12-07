@@ -279,10 +279,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
     }
 }
 
-// FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
-template __declspec(noinline) GraphicsStructures::Splat &GraphicsStructures::Array<
-    GraphicsStructures::Splat>::operator[](unsigned int);
-
 // The header's inline UnitZW, emitted here out of line.
 // FUNCTION: 0x0053DD30 Math::Vector4f::UnitZW
 extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitZW)() = &Math::Vector4f::UnitZW;

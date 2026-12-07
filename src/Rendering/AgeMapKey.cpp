@@ -82,8 +82,8 @@ __declspec(selectany) GraphicsStructures::TriangleIndices16
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
-template __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int);
 
 } // namespace GraphicsStructures
 
