@@ -405,7 +405,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
                 char *str = text.data;
                 if (!str)
                 {
-                    str = FxAlloc(16);
+                    str = static_cast<char *>(FxAlloc(16));
                     unsigned oldCapacity = text.capacity;
                     text.data = str;
                     text.capacity = 16;
