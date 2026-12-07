@@ -5,6 +5,10 @@
 #include <windows.h>
 #include <GraphicsStructures/VertexElement.h>
 
+namespace Graphics
+{
+class VertexRenderStream;
+}
 namespace GraphicsStructures
 {
 struct SelectionBoxVertex
@@ -37,7 +41,7 @@ class SelectionBox : public IGameRenderOperation
     SelectionBoxVertex vertices[5]; // +0x8
     void *materialInstance;         // +0x6C
     void *drawBatch;                // +0x70
-    void *vertexBuffer;             // +0x74
+    Graphics::VertexRenderStream *vertexBuffer; // +0x74
     bool visible;                   // +0x78
     char pad_0079[0x3];             // +0x79 to the end, unproven
 };

@@ -23,6 +23,7 @@
 #include "Quaternion.h"
 #include "Math/Matrix4x4f.h"
 #include "ECBase/ECDynArray.h"
+#include "Renderer/VertexStreamList.h"
 #include <stdlib.h>
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
@@ -267,12 +268,12 @@ void GUI::GUIMap::CreateMaskResources()
     vertices[3].v = 1.0f;
     brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
 
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
-    D3DDriver::VertexStreamBinding binding;
-    binding.offset = 0;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    Renderer::VertexStreamEntry binding;
+    binding.byteOffset = 0;
     binding.number = 0;
     binding.stride = sizeof(MaskVertex);
-    binding.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(brushVertexStream);
+    binding.stream = brushVertexStream;
     streams.push_back(binding);
     brushBatch = driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
 }

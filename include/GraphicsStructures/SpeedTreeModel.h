@@ -1,5 +1,7 @@
 #pragma once
 #include <stddef.h>
+#include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/VertexElement.h"
 // GraphicsStructures::SpeedTreeModel: one SpeedTree model (all trees of one
 // species), the exe's class with RTTI and a one-slot vftable: slot 0 0x00536E60
 // `scalar deleting destructor' (RTTI -> COL -> vftable 0x00AF75EC). Size 0xD60:
@@ -45,7 +47,7 @@ class SpeedTreeModel : public CSpeedTreeRT
       public:
         KindGeometry(); // 0x00535440
         ~KindGeometry();
-        void *vertexElements;                // +0x00 (0x00533D4B mov [edi],ebp)
+        VertexElement *vertexElements;       // +0x00 (0x00533D4B mov [edi],ebp)
         unsigned int vertexSize;             // +0x04
         unsigned int vertexCount;            // +0x08
         Map<int, int> elementKinds;          // +0x0C, 0x14 bytes (0x00533D26 lea ecx,[edi+0xC])
@@ -86,7 +88,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     void SetBranchMaterialMaps(void *mapBank); // 0x0052F400
     void SetFrondMaterialMaps(void *mapBank);  // 0x0052F6D0
     bool SetupMaterials();                     // 0x0052F9C0
-    void CreateLeafCardLodMeshes(void *buffer,
+    void CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
                                  unsigned int baseOffset);                                            // 0x00530960
     void AppendBillboardTexCoords(SpeedTreeLibrary *library);                                         // 0x00530B70
     void DrawInstance(void *instance, void *drawArg);                                                 // 0x00530C20
@@ -95,9 +97,9 @@ class SpeedTreeModel : public CSpeedTreeRT
     void BuildGeometry(int kind);                                                                     // 0x005339E0
     void FillVertexBuffer(void *dest, int kind);                                                      // 0x005359F0
     void WriteVertices(void *dest, const SGeometry::IndexedGeometry *geometry, KindGeometry *layout); // 0x00533F70
-    void CreateLeafMeshLodMeshes(void *buffer,
+    void CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
                                  unsigned int baseOffset); // 0x00535A80
-    void BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex,
+    void BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers, unsigned int baseVertex,
                            unsigned int kind);                                                     // 0x00536E80
     void EnsureSptExtension(ECBase::ECString *wstr);                                               // 0x0052BFA0
     void ScaleExtent(float *colors, float scale);                                                  // 0x0052C040

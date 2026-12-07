@@ -47,14 +47,19 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x00A21F50
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x00A22430
-    virtual Graphics::Batch *CreateIndexedBatch(void *indexBuffer, void *streams, unsigned int indexCount,
-                                                unsigned int primitiveType, int p5, int p6, int p7, void *elements,
-                                                int vertexCount, int unused,
+    virtual Graphics::Batch *CreateIndexedBatch(Graphics::RenderStream *indexBuffer,
+                                                ECBase::ECDynArray<::Renderer::VertexStreamEntry> *streams,
+                                                unsigned int indexCount, unsigned int primitiveType, int p5, int p6,
+                                                int p7, GraphicsStructures::VertexElement *elements, int vertexCount,
+                                                int unused,
                                                 bool alternateType); // 0x00A21F60
-    virtual Graphics::Batch *CreateBatch(void *streams, unsigned int vertexCount, unsigned int primitiveType,
-                                         unsigned int firstVertex, void *elements,
+    virtual Graphics::Batch *CreateBatch(ECBase::ECDynArray<::Renderer::VertexStreamEntry> *streams,
+                                         unsigned int vertexCount, unsigned int primitiveType,
+                                         unsigned int firstVertex, GraphicsStructures::VertexElement *elements,
                                          int unused); // 0x00A21F70
-    virtual Graphics::Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, void *a6,
+    virtual Graphics::Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<::Renderer::VertexStreamEntry> *streams,
+                                                      int count, int primitive, int a4, int firstVertex,
+                                                      GraphicsStructures::VertexElement *elements,
                                                       int a7); // 0x00A21F80
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
@@ -108,8 +113,9 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void UnbindRenderTarget(unsigned int index);                        // 0x00A23200
     virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                              int filter);                           // 0x00A23270
-    virtual void *CreateFontGlyphBatch(int a, int b, int c, int d); // 0x00A22070
-    virtual void DestroyFontGlyphBatch(void *batch);                // 0x00A22700
+    virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
+                                                                     int flags);                    // 0x00A22070
+    virtual void DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch);                // 0x00A22700
     virtual unsigned int PackColor(const float *color);             // 0x00A22080
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00A22090
@@ -118,10 +124,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     {
         return wrappedDriver;
     } // 0x00A222A0 (folded GetDword_0x4)
-    virtual void BindSwapSurface(void *surface); // 0x00A23330
-    virtual void PresentSurfaceRect(void *surface, int a, int b, int c, int d,
-                                    int e);                                                         // 0x00A23410
-    virtual void PresentSurface(void *surface);                                                     // 0x00A233A0
+    virtual void BindSwapSurface(Graphics::SwapChain *swapChain); // 0x00A23330
+    virtual void PresentSurfaceRect(Graphics::SwapChain *swapChain, int left, int right, int top, int bottom,
+                                    HWND__ *window);                                                // 0x00A23410
+    virtual void PresentSurface(Graphics::SwapChain *swapChain);                                    // 0x00A233A0
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
     virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
     virtual int vfunction69(
@@ -139,13 +145,13 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetShaderParameterBool(void *param, int index,
                                         bool value); // 0x00A239A0
     virtual void SetShaderParameterMatrix(void *param, int index,
-                                          void *data); // 0x00A23980
+                                          const float *data); // 0x00A23980
     virtual void SetShaderParameterVector(void *param, int index,
-                                          void *data); // 0x00A23960
+                                          const float *data); // 0x00A23960
     virtual void SetShaderParameterFloat4(void *param, int index,
                                           float *data); // 0x00A23870
     virtual void SetShaderParameterScalar(void *param, int index,
-                                          void *data); // 0x00A23850
+                                          const float *data); // 0x00A23850
     virtual void SetShaderParameterData(void *param, int index, void *data,
                                         int size); // 0x00A23A40 (one jmp to the overload below)
     void SetShaderParameterData(void *param, int index, const void *data,
@@ -162,16 +168,17 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                             Graphics::Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x00A23CC0
     virtual void SaveToFileOther(Graphics::RenderTarget *target, const ECBase::ECString &path, int format,
                                  Graphics::Rect rect, ECFileAccess::ImageTextInfo *info); // 0x00A23E20
-    virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
-                             unsigned int flags);      // 0x00A22E60
-    virtual void UnlockBuffer(void *buffer);           // 0x00A22EA0
+    virtual void *LockBuffer(Graphics::RenderStream *buffer, unsigned int offset, unsigned int size,
+                             unsigned int flags);        // 0x00A22E60
+    virtual void UnlockBuffer(Graphics::RenderStream *buffer);     // 0x00A22EA0
     virtual void *GetUmbraRenderer();                  // 0x00A222B0
     virtual void DestroyUmbraRenderer(void *renderer); // 0x00A222C0
-    virtual void vfunction91(void *texture, void *a2, void *a3, void *a4,
-                             void *a5);                                                           // 0x00A22170
-    virtual void UploadTextureLevel(void *texture, int level, int *rect, int unused, void *data); // 0x00A23AE0
-    virtual void SetGammaRamp(const int *red, const int *green,
-                              const int *blue); // 0x00A23BF0
+    virtual void vfunction91(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *locked,
+                             int unused); // 0x00A22170
+    virtual void UploadTextureLevel(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *source,
+                                    unsigned int flags); // 0x00A23AE0
+    virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
+                              const unsigned short *blue); // 0x00A23BF0
     virtual void SetMaxAnisotropy(int value);   // 0x00A221A0
     virtual int GetMaxAnisotropy();             // 0x00A221C0
 

@@ -70,17 +70,18 @@ Graphics::IndexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateIndexStr
 // From
 // src/Rendering/0x00A21F60_Renderer_ThreadedGraphicsDriver_CreateIndexedBatch.cpp
 // FUNCTION: 0x00A21F60
-Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateIndexedBatch(void *a1, void *a2, unsigned int a3,
-                                                                         unsigned int a4, int a5, int a6, int a7,
-                                                                         void *a8, int a9, int a10, bool a11)
+Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateIndexedBatch(
+    Graphics::RenderStream *a1, ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a2, unsigned int a3,
+    unsigned int a4, int a5, int a6, int a7, GraphicsStructures::VertexElement *a8, int a9, int a10, bool a11)
 {
     return wrappedDriver->CreateIndexedBatch(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
 }
 
 // From src/Rendering/0x00A21F70_Renderer_ThreadedGraphicsDriver_CreateBatch.cpp
 // FUNCTION: 0x00A21F70
-Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(void *a1, unsigned int a2, unsigned int a3,
-                                                                  unsigned int a4, void *a5, int a6)
+Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a1,
+                                                                  unsigned int a2, unsigned int a3, unsigned int a4,
+                                                                  GraphicsStructures::VertexElement *a5, int a6)
 {
     return wrappedDriver->CreateBatch(a1, a2, a3, a4, a5, a6);
 }
@@ -88,8 +89,9 @@ Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(void *a1, unsi
 // From
 // src/Rendering/0x00A21F80_Renderer_ThreadedGraphicsDriver_CreateBatchWithPrimitive.cpp
 // FUNCTION: 0x00A21F80
-Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5,
-                                                                               void *a6, int a7)
+Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatchWithPrimitive(
+    ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a1, int a2, int a3, int a4, int a5,
+    GraphicsStructures::VertexElement *a6, int a7)
 {
     return wrappedDriver->CreateBatchWithPrimitive(a1, a2, a3, a4, a5, a6, a7);
 }
@@ -209,9 +211,10 @@ HWND__ * ::Renderer::ThreadedGraphicsDriver::GetWindowHandle()
 // From
 // src/Rendering/0x00A22070_Renderer_ThreadedGraphicsDriver_CreateFontGlyphBatch.cpp
 // FUNCTION: 0x00A22070
-void * ::Renderer::ThreadedGraphicsDriver::CreateFontGlyphBatch(int a, int b, int c, int d)
+GraphicsStructures::FontGlyphBatch * ::Renderer::ThreadedGraphicsDriver::CreateFontGlyphBatch(
+    const ECBase::ECString *name, int sizeA, int sizeB, int flags)
 {
-    return wrappedDriver->CreateFontGlyphBatch(a, b, c, d);
+    return wrappedDriver->CreateFontGlyphBatch(name, sizeA, sizeB, flags);
 }
 
 // From src/Rendering/0x00A22080_Renderer_ThreadedGraphicsDriver_PackColor.cpp
@@ -312,10 +315,11 @@ int ::Renderer::ThreadedGraphicsDriver::vfunction70(
 
 // From src/Rendering/0x00A22170_Renderer_ThreadedGraphicsDriver_vfunction91.cpp
 // FUNCTION: 0x00A22170
-void ::Renderer::ThreadedGraphicsDriver::vfunction91(void *texture, void *a2, void *a3, void *a4, void *a5)
+void ::Renderer::ThreadedGraphicsDriver::vfunction91(Graphics::Texture2D *texture, int level, int *rect,
+                                                     Graphics::LockedRect *locked, int)
 {
-    ((Graphics::TextureInternal *)texture)->LockMutex();
-    ((Graphics::Texture2D *)texture)->GetDynamicData((int)a2, (int *)a3, (Graphics::LockedRect *)a4);
+    texture->LockMutex();
+    texture->GetDynamicData(level, rect, locked);
 }
 
 // From
@@ -599,7 +603,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTar
 // From
 // src/Rendering/0x00A22700_Renderer_ThreadedGraphicsDriver_DestroyFontGlyphBatch.cpp
 // FUNCTION: 0x00A22700
-void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(void *batch)
+void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch)
 {
     if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
     {
@@ -935,8 +939,8 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
 }
 
 // FUNCTION: 0x00A22E60
-void *Renderer::ThreadedGraphicsDriver::LockBuffer(void *buffer, unsigned int offset, unsigned int size,
-                                                   unsigned int flags)
+void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *buffer, unsigned int offset,
+                                                   unsigned int size, unsigned int flags)
 {
     D3DDriver::D3DVertexStreamDriver *stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(buffer);
     stream->t.b = offset;
@@ -959,7 +963,7 @@ void *Renderer::ThreadedGraphicsDriver::LockBuffer(void *buffer, unsigned int of
 // From
 // src/Rendering/0x00A22F80_Renderer_ThreadedGraphicsDriver_SetPixelShader.cpp
 // FUNCTION: 0x00A22EA0
-void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void *buffer)
+void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *buffer)
 {
     D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((stream->t.c & 2) != 0)
@@ -1166,7 +1170,7 @@ void ::Renderer::ThreadedGraphicsDriver::StretchRect(void *src, void *dst, const
 // From
 // src/Rendering/0x00A23330_Renderer_ThreadedGraphicsDriver_BindSwapSurface.cpp
 // FUNCTION: 0x00A23330
-void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(void *surface)
+void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(Graphics::SwapChain *surface)
 {
     char *ring = (char *)commandRing;
     *(int *)(ring + 0x60000c) -= 8;
@@ -1188,7 +1192,7 @@ void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(void *surface)
 // From
 // src/Rendering/0x00A233A0_Renderer_ThreadedGraphicsDriver_PresentSurface.cpp
 // FUNCTION: 0x00A233A0
-void ::Renderer::ThreadedGraphicsDriver::PresentSurface(void *surface)
+void ::Renderer::ThreadedGraphicsDriver::PresentSurface(Graphics::SwapChain *surface)
 {
     GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 8;
@@ -1209,7 +1213,8 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurface(void *surface)
 // From
 // src/Rendering/0x00A23410_Renderer_ThreadedGraphicsDriver_PresentSurfaceRect.cpp
 // FUNCTION: 0x00A23410
-void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(void *surface, int a, int b, int c, int d, int e)
+void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(Graphics::SwapChain *surface, int a, int b, int c, int d,
+                                                            HWND__ *e)
 {
     GraphicsCommandRing *ring = commandRing;
     ring->freeBytes = ring->freeBytes - 0x1c;
@@ -1243,7 +1248,7 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(void *surface, int a
     ring->writeCursor = (char *)ring->writeCursor + 4;
 
     ring = commandRing;
-    *(int *)ring->writeCursor = e;
+    *(HWND__ **)ring->writeCursor = e;
     ring->writeCursor = (char *)ring->writeCursor + 4;
 
     InterlockedIncrement((long *)&commandRing->pendingCommands);
@@ -1393,9 +1398,9 @@ skip:;
 // From
 // src/Rendering/0x00A23850_Renderer_ThreadedGraphicsDriver_SetShaderParameterScalar.cpp
 // FUNCTION: 0x00A23850
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void *param, int index, void *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(void *param, int index, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, (const void *)data, 4);
+    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 4);
 }
 
 // From
@@ -1437,17 +1442,17 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(void *param, i
 // From
 // src/Rendering/0x00A23960_Renderer_ThreadedGraphicsDriver_SetShaderParameterVector.cpp
 // FUNCTION: 0x00A23960
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(void *param, int index, void *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(void *param, int index, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, (const void *)data, 0x10);
+    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x10);
 }
 
 // From
 // src/Rendering/0x00A23980_Renderer_ThreadedGraphicsDriver_SetShaderParameterMatrix.cpp
 // FUNCTION: 0x00A23980
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(void *param, int index, void *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(void *param, int index, const float *data)
 {
-    ThreadedGraphicsDriver::SetShaderParameterData(param, index, (const void *)data, 0x40);
+    ThreadedGraphicsDriver::SetShaderParameterData(param, index, data, 0x40);
 }
 
 // From
@@ -1530,12 +1535,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, v
 // From
 // src/Rendering/0x00A23AE0_Renderer_ThreadedGraphicsDriver_UploadTextureLevel.cpp
 // FUNCTION: 0x00A23AE0
-void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void *texture, int level, int *rect, int unused, void *data)
+void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D *texture, int level, int *rect,
+                                                            Graphics::LockedRect *source, unsigned int flags)
 {
-    Graphics::Texture2D *tex = (Graphics::Texture2D *)texture;
-    tex->UnlockMutex();
+    texture->UnlockMutex();
     GraphicsCommandRing *ring = commandRing;
-    int extra = tex->lockedSpan;
+    int extra = texture->lockedSpan;
     ring->freeBytes -= 0x24;
     if (ring->freeBytes <= 0)
     {
@@ -1571,7 +1576,7 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void *texture, int l
     ppvVar1 = &r->writeCursor;
     *ppvVar1 = (char *)*ppvVar1 + 4;
     r = commandRing;
-    *(void **)r->writeCursor = data;
+    *(unsigned int *)r->writeCursor = flags;
     ppvVar1 = &r->writeCursor;
     *ppvVar1 = (char *)*ppvVar1 + 4;
     r = commandRing;
@@ -1584,7 +1589,8 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(void *texture, int l
 #pragma intrinsic(memcpy)
 
 // FUNCTION: 0x00A23BF0
-void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const int *red, const int *green, const int *blue)
+void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const unsigned short *red, const unsigned short *green,
+                                                      const unsigned short *blue)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 8;

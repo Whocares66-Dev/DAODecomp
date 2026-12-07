@@ -2812,7 +2812,8 @@ bool SpeedTreeModel::SetupMaterials()
 }
 
 // FUNCTION: 0x00530960
-void SpeedTreeModel::CreateLeafCardLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -4329,7 +4330,7 @@ namespace GraphicsStructures
 {
 static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
 {
-    return static_cast<const VertexElement *>(geom.vertexElements)[index];
+    return geom.vertexElements[index];
 }
 
 static __forceinline void WriteWindAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom,
@@ -4927,7 +4928,8 @@ void SpeedTreeModel::FillVertexBuffer(void *dest, int kind)
 }
 
 // FUNCTION: 0x00535A80
-void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffset)
+void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::VertexStreamEntry> *buffer,
+                                             unsigned int baseOffset)
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -4951,10 +4953,11 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
                 }
                 if (n != 0)
                 {
-                    mesh = driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(mesh));
+                    Graphics::IndexRenderStream *indexStream =
+                        driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                    indexBufferHandles.push_back(indexStream);
                     mesh =
-                        driver->CreateIndexedBatch(mesh, buffer, n, 0, baseOffset, 0, 0,
+                        driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
                                                    leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
                 }
             }
@@ -5320,7 +5323,8 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00536E80
-void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex, unsigned int kind)
+void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers,
+                                       unsigned int baseVertex, unsigned int kind)
 {
     if ((kindMask & kind) == 0)
     {
@@ -5362,8 +5366,8 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
             if (lists->stripCounts[i] != 0)
             {
                 int n = lists->stripLengths[i][0];
-                void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
-                indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(buf));
+                Graphics::IndexRenderStream *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
+                indexBufferHandles.push_back(buf);
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);

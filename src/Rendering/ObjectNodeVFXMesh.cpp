@@ -353,7 +353,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(void *sphere, void *aabb)
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    void *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
+    Graphics::RenderStream *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
     dev->UnlockBuffer(buf);
@@ -365,7 +365,7 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    void *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
+    Graphics::RenderStream *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     m->GetCurrentDriver()->UnlockBuffer(v);
 }
@@ -451,7 +451,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
 // From
 // src/Rendering/0x0055A7C0_GraphicsStructures_ObjectNodeMesh_MergeVertexDeclarations.cpp
 // FUNCTION: 0x0055A7C0
-void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
+GraphicsStructures::VertexElement *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
                                                                   GraphicsStructures::VertexElement *declB)
 {
     int countA = GraphicsStructures::CountVertexElements(declA);
@@ -939,7 +939,7 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
                                                  ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                  unsigned vertices, unsigned primitiveType, unsigned startIndex,
-                                                 void *elements)
+                                                 GraphicsStructures::VertexElement *elements)
 {
     return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
 }
@@ -948,7 +948,8 @@ static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver
                                                         GraphicsStructures::ObjectNodeMeshBlueprint *bp,
                                                         ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                         unsigned count, unsigned primitiveType, unsigned baseVertex,
-                                                        unsigned startIndex, void *elements, unsigned vertices)
+                                                        unsigned startIndex, GraphicsStructures::VertexElement *elements,
+                                                        unsigned vertices)
 {
     return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
                                       elements, vertices, 1, false);
@@ -1036,8 +1037,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
         stream.stride = stride;
         stream.byteOffset = 0;
         streams.push_back(stream);
-        VertexElement *merged =
-            static_cast<VertexElement *>(MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration));
+        VertexElement *merged = MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration);
         batchMesh = static_cast<ObjectNodeMeshBlueprint *volatile &>(mesh);
         declaration = merged;
     }
@@ -1097,7 +1097,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void **decl, unsigned
     {
         *byte_size = sp.Get()->vertexByteSize;
     }
-    void *buf = sp.Get()->deviceBuffer0;
+    Graphics::RenderStream *buf = sp.Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     return mgr->GetCurrentDriver()->LockBuffer(buf, 0, 0, 0);
 }
@@ -1118,7 +1118,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
     {
         *a = mesh.Get()->indexFormat;
     }
-    void *handle = mesh.Get()->deviceBuffer1;
+    Graphics::RenderStream *handle = mesh.Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     return mgr->GetCurrentDriver()->LockBuffer(handle, 0, 0, 1);
 }
@@ -1177,7 +1177,7 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
             streams.push_back(stream);
             VertexElement *extraDeclaration = extra->vertexElements;
             VertexElement *baseDeclaration = base->vertexElements;
-            void *elements = MergeVertexDeclarations(baseDeclaration, extraDeclaration);
+            VertexElement *elements = MergeVertexDeclarations(baseDeclaration, extraDeclaration);
             if (drawBatch)
                 Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
             int indexCount = static_cast<int>(base->indexCount);

@@ -145,11 +145,11 @@ void GraphicsStructures::Font::LoadDefinition()
 
 // the device's slot 0xE4 takes the batch's name by pointer; the original passes
 // the temporary built from the text
-static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *owner, const ECBase::ECString &name,
-                                                                          const int &a, const int &b)
+static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(Graphics::GraphicsDriver *owner,
+                                                                          const ECBase::ECString &name, const int &a,
+                                                                          const int &b)
 {
-    typedef void *(__thiscall * CreateBatchFn)(void *self, const void *name, int a, int b, int flags);
-    return (GraphicsStructures::FontGlyphBatch *)((CreateBatchFn)((*(void ***)owner)[0xe4 / 4]))(owner, &name, a, b, 0);
+    return owner->CreateFontGlyphBatch(&name, a, b, 0);
 }
 
 // From src/Rendering/0x0053C710_GraphicsStructures_Font_DrawText.cpp
@@ -185,7 +185,7 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
     sizeA = sizeA_;
     sizeB = sizeB_;
     material = 0;
-    glyphBatch = CreateGlyphBatch(owner, s_defaultFontFace.c_str(), sizeA, sizeB);
+    glyphBatch = CreateGlyphBatch(static_cast<Graphics::GraphicsDriver *>(owner), s_defaultFontFace.c_str(), sizeA, sizeB);
     CreateMaterialInstance(&s_defaultMaterialName);
     LoadDefinition();
 }

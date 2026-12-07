@@ -20,6 +20,9 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Physics/IPhysicsScene.h"
 #include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
 #include <intrin.h>
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
@@ -596,11 +599,6 @@ static __forceinline const Vector3f &AsVector3fRef(const float *p)
 static __forceinline const Vector3f &AsVector3fRef(const __m128 &v)
 {
     return *reinterpret_cast<const Vector3f *>(&v);
-}
-
-static __forceinline void *AsBufferPtr(unsigned int handle)
-{
-    return reinterpret_cast<void *>(handle);
 }
 
 static __forceinline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
@@ -1199,30 +1197,30 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     array->SetSize(last);
 }
 
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(void *vertexDeclaration)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexElement *vertexDeclaration)
 {
     ReleaseDrawBatch();
-    void *vb;
-    void *ib;
+    Graphics::VertexRenderStream *vb;
+    Graphics::IndexRenderStream *ib;
     if (unk510 == 0)
     {
         ParticleVertexPool *pool = g_particleStandardVertexPool;
-        vb = AsBufferPtr(pool->vertexBuffer);
-        ib = AsBufferPtr(pool->indexBuffer);
+        vb = pool->vertexBuffer;
+        ib = pool->indexBuffer;
     }
     else
     {
         ParticleVertexPool *pool = g_particleTangentVertexPool;
-        vb = AsBufferPtr(pool->vertexBuffer);
-        ib = AsBufferPtr(pool->indexBuffer);
+        vb = pool->vertexBuffer;
+        ib = pool->indexBuffer;
     }
-    D3DDriver::VertexStreamBinding elem;
+    Renderer::VertexStreamEntry elem;
     int stride = GetVertexStride();
-    elem.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(vb);
+    elem.stream = vb;
     elem.number = 0;
-    elem.offset = 0;
+    elem.byteOffset = 0;
     elem.stride = stride;
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> batch(0);
     batch.push_back(elem);
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     drawBatch = device->CreateIndexedBatch(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);

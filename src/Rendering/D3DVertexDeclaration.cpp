@@ -4,22 +4,13 @@
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DStateCache.h"
+#include "GraphicsStructures/VertexElement.h"
 
 namespace D3DDriver
 {
 struct Entry8
 {
     unsigned char b[8];
-};
-
-struct CreateDeviceDeclarationElement
-{
-    int stream;
-    int offset;
-    int type;
-    int usage;
-    unsigned char usageIndex;
-    unsigned char pad[7];
 };
 
 } // namespace D3DDriver
@@ -34,10 +25,10 @@ void D3DDriver::D3DVertexDeclaration::Bind(D3DStateCache *stateCache)
 // From
 // src/Rendering/0x00879DE0_D3DDriver_D3DVertexDeclaration_CreateDeviceDeclaration.cpp
 // FUNCTION: 0x00879DE0
-void D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration(int *param_1, IDirect3DDevice9 *device)
+void D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration(GraphicsStructures::VertexElement *src,
+                                                              IDirect3DDevice9 *device)
 {
-    CreateDeviceDeclarationElement *src = (CreateDeviceDeclarationElement *)param_1;
-    CreateDeviceDeclarationElement *s = src;
+    GraphicsStructures::VertexElement *s = src;
     unsigned int count = 1;
     while (s->stream != -1)
     {
@@ -56,7 +47,7 @@ void D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration(int *param_1, IDir
     if (n > 0)
     {
         unsigned char *d = dst + 4;
-        CreateDeviceDeclarationElement *e = src;
+        GraphicsStructures::VertexElement *e = src;
         do
         {
             *(short *)(d - 4) = (short)e->stream;
@@ -107,7 +98,8 @@ void D3DDriver::D3DVertexDeclaration::GetMemoryFootprint(int *bytes, int *other)
 // From
 // src/Rendering/0x00879F30_D3DDriver_D3DVertexDeclaration_D3DVertexDeclaration.cpp
 // FUNCTION: 0x00879F30
-D3DDriver::D3DVertexDeclaration::D3DVertexDeclaration(int *param_1, IDirect3DDevice9 *param_2, void *param_3)
+D3DDriver::D3DVertexDeclaration::D3DVertexDeclaration(GraphicsStructures::VertexElement *param_1,
+                                                      IDirect3DDevice9 *param_2, void *param_3)
     : D3DResetable(static_cast<D3DGraphicsDriver *>(param_3)), Graphics::IMemoryFootprint()
 {
     CreateDeviceDeclaration(param_1, param_2);

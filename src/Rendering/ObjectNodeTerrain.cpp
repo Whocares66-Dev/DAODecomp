@@ -485,7 +485,7 @@ unsigned int GetVertexStride(VertexElement *declaration);
 
 static __forceinline Graphics::Batch *CreateTerrainBatch(
     Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, void *volatile &declaration,
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, GraphicsStructures::VertexElement *declaration,
     volatile unsigned &vertexCount, Graphics::Batch *previous)
 {
     if (previous)
@@ -553,7 +553,8 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
     this->drawBatch =
-        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, declaration, vertexCount, this->drawBatch);
+        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, static_cast<VertexElement *>(declaration), vertexCount,
+                           this->drawBatch);
     return true;
 }
 
