@@ -11,6 +11,8 @@
 #include "VfxManager.h"
 #include "Animation/AnimationManager.h"
 #include "ECStack.h"
+class CVirtualMachineScript;
+class CGameObject;
 
 extern CVirtualMachine *g_VirtualMachine;
 
@@ -36,7 +38,7 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
         switch (kind)
         {
         case 1:
-            g_VirtualMachine->DeleteScript((CVirtualMachineScript *)(payload));
+            g_VirtualMachine->DeleteScript(static_cast<CVirtualMachineScript *>(payload));
             break;
         }
     }
@@ -66,7 +68,7 @@ int ClientAIMaster::IsFrontEventDue(int day, int time)
 }
 
 // FUNCTION: 0x00649A20
-void *ClientAIMaster::PopFrontEvent()
+CAIEvent *ClientAIMaster::PopFrontEvent()
 {
     if (delayedEvents.size() == 0)
         return 0;
@@ -91,12 +93,12 @@ ClientAIMaster::ClientAIMaster() : objectIds(-1), deferredRemovals(0), delayedEv
 }
 
 // FUNCTION: 0x00649BE0
-int ClientAIMaster::AddObject(void *object)
+int ClientAIMaster::AddObject(CGameObject *object)
 {
     int n = 0;
     if (object != 0)
     {
-        SmartData::Attribute<unsigned int> *attr = &static_cast<CGameObject *>(object)->CGameObject_data;
+        SmartData::Attribute<unsigned int> *attr = &object->CGameObject_data;
         if (attr->Get() == static_cast<unsigned int>(-1))
         {
         }
@@ -111,9 +113,9 @@ int ClientAIMaster::AddObject(void *object)
 }
 
 // FUNCTION: 0x00649C30
-int ClientAIMaster::UnregisterObject(void *object)
+int ClientAIMaster::UnregisterObject(CGameObject *object)
 {
-    unsigned int id = static_cast<CGameObject *>(object)->CGameObject_data.Get();
+    unsigned int id = object->CGameObject_data.Get();
     if (walking != 0)
     {
         deferredRemovals.push_back(id);
@@ -323,7 +325,7 @@ void ClientAIMaster::Update()
     if (IsFrontEventDue(day, ms) == 1)
         do
         {
-            CAIEvent *ev = (CAIEvent *)PopFrontEvent();
+            CAIEvent *ev = PopFrontEvent();
             if (ev)
             {
                 a4 = ev->dueDay;
