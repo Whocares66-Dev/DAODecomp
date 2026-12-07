@@ -54,7 +54,7 @@ template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array,
 }
 
 __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArray *array, int elementType,
-                                         const int *savedValues, CVirtualMachine *vm, int valueIndex,
+                                         const CVirtualMachineStack::Cell *savedValues, CVirtualMachine *vm, int valueIndex,
                                          unsigned int element)
 {
     switch (elementType)
@@ -64,7 +64,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<int *>(elements->At(element)) = stack->values[valueIndex];
+            *static_cast<int *>(elements->At(element)) = stack->values[valueIndex].i;
         }
         break;
     }
@@ -73,7 +73,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<float *>(elements->At(element)) = reinterpret_cast<const float *>(stack->values)[valueIndex];
+            *static_cast<float *>(elements->At(element)) = stack->values[valueIndex].f;
         }
         break;
     }
@@ -82,7 +82,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             GrowArrayForElement(*elements, element);
-            *static_cast<unsigned int *>(elements->At(element)) = static_cast<unsigned int>(stack->values[valueIndex]);
+            *static_cast<unsigned int *>(elements->At(element)) = stack->values[valueIndex].u;
         }
         break;
     }
@@ -91,7 +91,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             ECBase::PoolString *newValue =
-                new ECBase::PoolString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
+                new ECBase::PoolString(static_cast<const ECBase::PoolString &>(*stack->values[valueIndex].str));
             GrowArrayForElement(*elements, element);
             if (*static_cast<ECBase::PoolString **>(elements->At(element)) != 0)
             {
@@ -112,7 +112,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         if (elements != 0)
         {
             ECBase::ECString *newValue =
-                new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
+                new ECBase::ECString(static_cast<const ECBase::PoolString &>(*stack->values[valueIndex].str));
             GrowArrayForElement(*elements, element);
             if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
             {
@@ -143,7 +143,7 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
         {
             CVirtualMachineCmdImplementer *implementer = vm->implementer;
             void *copiedValue = implementer->CopyGameDefinedStructure(
-                elementType - 0x10, reinterpret_cast<void *>(savedValues[valueIndex]));
+                elementType - 0x10, savedValues[valueIndex].p);
             GrowArrayForElement(*elements, element);
             *static_cast<void **>(elements->At(element)) = copiedValue;
         }
@@ -320,19 +320,19 @@ void CVirtualMachineStack::SetCellType(int type, int index)
         goto ze;
     if (type == 4)
     {
-        ((float *)this->values)[index] = 0.0f;
+        this->values[index].f = 0.0f;
         return;
     }
     if (type == 6)
     {
-        this->values[index] = -1;
+        this->values[index].i = -1;
     }
     return;
 zc:
-    this->values[index] = 0;
+    this->values[index].i = 0;
     return;
 ze:
-    this->values[index] = 0;
+    this->values[index].i = 0;
 }
 
 // From src/Scripting/0x00A2D110_CVirtualMachineStack_AddToInteger.cpp
@@ -341,8 +341,8 @@ int CVirtualMachineStack::AddToInteger(int index, int delta)
 {
     if (index >= 0 && this->owner != 0 && this->tags[index] == 3)
     {
-        int *p = this->values;
-        this->values[index] += delta;
+        Cell *p = this->values;
+        this->values[index].i += delta;
         return (int)&p[index];
     }
     return index;
@@ -395,7 +395,7 @@ int CVirtualMachine::StackPeekString(void **outString, int depth)
         }
         if (stack.tags[count] == Scripting::ScriptType::String)
         {
-            *outString = (void *)stack.values[count];
+            *outString = stack.values[count].p;
             return 1;
         }
     }
@@ -575,7 +575,7 @@ void CVirtualMachineStack::PushCell(int tag)
     if (this->sp == this->capacity)
     {
         this->capacity += 0x100;
-        int *dst = new int[this->capacity];
+        Cell *dst = new Cell[this->capacity];
         int *dst2 = new int[this->capacity];
         if (this->sp != 0)
         {
@@ -648,7 +648,7 @@ int CVirtualMachine::StackPushInteger(int value)
 {
     stack.PushCell(Scripting::ScriptType::Int);
     int index = stack.GetDword_0x0();
-    stack.values[index - 1] = value;
+    stack.values[index - 1].i = value;
     return 1;
 }
 
@@ -658,7 +658,7 @@ int CVirtualMachine::StackPushFloat(float value)
 {
     stack.PushCell(Scripting::ScriptType::Float);
     int index = stack.GetDword_0x0();
-    ((float *)stack.values)[index - 1] = value;
+    stack.values[index - 1].f = value;
     return 1;
 }
 
@@ -688,7 +688,7 @@ int CVirtualMachine::StackPushString(ECBase::ECString *s)
     stack.PushCell(Scripting::ScriptType::String);
     int idx = stack.GetDword_0x0();
     ECBase::ECString *p = new ECBase::ECString(*s);
-    stack.values[idx - 1] = (int)p;
+    stack.values[idx - 1].p = p;
     return 1;
 }
 
@@ -700,7 +700,7 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
     {
         stack.PushCell(array->type);
         int count = stack.GetDword_0x0();
-        stack.values[count - 1] = (int)new ScriptArray(*array);
+        stack.values[count - 1].array = new ScriptArray(*array);
         return 1;
     }
     return 0;
@@ -713,7 +713,7 @@ int CVirtualMachine::StackPushResource(ECBase::ECString *s)
     stack.PushCell(Scripting::ScriptType::Resource);
     int idx = stack.GetDword_0x0();
     WStringBox *p = new WStringBox(*(WStringBox *)s);
-    stack.values[idx - 1] = (int)p;
+    stack.values[idx - 1].p = p;
     return 1;
 }
 
@@ -728,7 +728,7 @@ int CVirtualMachine::StackPushEngineStructure(int a, void *b)
     void *handle = implementer->CopyGameDefinedStructure(a, b);
     stack.PushCell(a + Scripting::ScriptType::EngineStructure);
     int index = stack.GetDword_0x0();
-    stack.values[index - 1] = reinterpret_cast<int>(handle);
+    stack.values[index - 1].p = handle;
     return 1;
 }
 
@@ -738,7 +738,7 @@ int CVirtualMachine::StackPushObject(int value)
 {
     stack.PushCell(Scripting::ScriptType::Object);
     int idx = stack.GetDword_0x0();
-    stack.values[idx - 1] = value;
+    stack.values[idx - 1].i = value;
     return 1;
 }
 
@@ -1007,8 +1007,8 @@ int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsi
     {
         if (element <= 0x400)
         {
-            const int *savedValues = values;
-            ScriptArray *array = reinterpret_cast<ScriptArray *>(savedValues[arrayIndex]);
+            const Cell *savedValues = values;
+            ScriptArray *array = savedValues[arrayIndex].array;
             int valueType = tags[valueIndex];
             int elementType = ScriptArray::ElementType(tags[arrayIndex]);
             if (valueType == elementType)
@@ -1053,7 +1053,7 @@ int CVirtualMachine::StackPushNewArray(int arrayType)
     stack.PushCell(arrayType);
     int idx = stack.GetDword_0x0();
     ScriptArray *arr = new ScriptArray(arrayType);
-    stack.values[idx - 1] = (int)arr;
+    stack.values[idx - 1].array = arr;
     return 1;
 }
 
@@ -1112,7 +1112,7 @@ void CVirtualMachineStack::FreeCellValue(int type, void **cell)
 // FUNCTION: 0x00A2F300
 void CVirtualMachineStack::ClearCell(int index)
 {
-    FreeCellValue(this->tags[index], (void **)(this->values + index));
+    FreeCellValue(this->tags[index], &this->values[index].p);
     this->tags[index] = 0;
 }
 
@@ -1174,7 +1174,7 @@ int CVirtualMachine::StackPopInteger(int *out)
     {
         return 0;
     }
-    *out = stack.values[n];
+    *out = stack.values[n].i;
     stack.Truncate(n);
     return 1;
 }
@@ -1189,7 +1189,7 @@ int CVirtualMachine::StackPopFloat(float *out)
     n = n - 1;
     if (stack.tags[n] != Scripting::ScriptType::Float)
         return 0;
-    *out = ((float *)stack.values)[n];
+    *out = stack.values[n].f;
     stack.Truncate(n);
     return 1;
 }
@@ -1231,7 +1231,7 @@ int CVirtualMachine::StackPopString(ECBase::ECString *out)
     {
         return 0;
     }
-    *out = *(ECBase::ECString *)stack.values[n];
+    *out = *stack.values[n].str;
     stack.Truncate(n);
     return 1;
 }
@@ -1248,7 +1248,7 @@ int CVirtualMachine::StackPopArray(ScriptArray **out)
     if (!((tag >= Scripting::ScriptType::IntArray && tag <= Scripting::ScriptType::EngineStructureArray + 9) ||
           tag == Scripting::ScriptType::ResourceArray))
         return 0;
-    ScriptArray *p = new ScriptArray(*(ScriptArray *)stack.values[n]);
+    ScriptArray *p = new ScriptArray(*stack.values[n].array);
     *out = p;
     stack.Truncate(n);
     return 1;
@@ -1268,7 +1268,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
     {
         return 0;
     }
-    *out = *(ECBase::ECString *)stack.values[n];
+    *out = *stack.values[n].str;
     stack.Truncate(n);
     return 1;
 }
@@ -1287,7 +1287,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, void **out)
     {
         return 0;
     }
-    int value = stack.values[n];
+    int value = stack.values[n].i;
     if (implementer == 0)
     {
         return 0;
@@ -1310,7 +1310,7 @@ int CVirtualMachine::StackPopObject(int *out)
     {
         return 0;
     }
-    *out = stack.values[n];
+    *out = stack.values[n].i;
     stack.Truncate(n);
     return 1;
 }
@@ -1388,7 +1388,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
 {
     if (arrayCell >= 0 && destinationCell >= 0 && owner != 0)
     {
-        ScriptArray *arr = (ScriptArray *)values[arrayCell];
+        ScriptArray *arr = values[arrayCell].array;
         int elemType = ScriptArray::ElementType(tags[arrayCell]);
         if (destinationCell == sp)
             PushCell(elemType);
@@ -1404,19 +1404,19 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                 case 3: {
                     ScriptArray::IntArray *v = arr->GetIntVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell] = *(int *)v->At(elementIndex);
+                        values[destinationCell].i = *(int *)v->At(elementIndex);
                     break;
                 }
                 case 4: {
                     ScriptArray::FloatArray *v = arr->GetFloatVector();
                     if (v && elementIndex < v->size())
-                        ((float *)values)[destinationCell] = *(float *)v->At(elementIndex);
+                        values[destinationCell].f = *(float *)v->At(elementIndex);
                     break;
                 }
                 case 6: {
                     ScriptArray::ObjectArray *v = arr->GetObjectVector();
                     if (v && elementIndex < v->size())
-                        values[destinationCell] = *(unsigned int *)v->At(elementIndex);
+                        values[destinationCell].u = *(unsigned int *)v->At(elementIndex);
                     break;
                 }
                 case 5: {
@@ -1424,21 +1424,21 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                     if (v && elementIndex < v->size())
                     {
                         ECBase::PoolString *s = new ECBase::PoolString(**(ECBase::PoolString **)v->At(elementIndex));
-                        ((ECBase::PoolString **)values)[destinationCell] = s;
+                        values[destinationCell].p = s;
                         break;
                     }
-                    ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");
+                    values[destinationCell].str = new ECBase::ECString("");
                     return 1;
                 }
                 case 0x60: {
                     ScriptArray::ResourceArray *v = arr->GetResourceVector();
                     if (v && elementIndex < v->size())
                     {
-                        ((ECBase::PoolString **)values)[destinationCell] = new ECBase::ECString(
+                        values[destinationCell].str = new ECBase::ECString(
                             static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
                         break;
                     }
-                    ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");
+                    values[destinationCell].str = new ECBase::ECString("");
                     break;
                 }
                 case 0x10:
@@ -1464,7 +1464,8 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                                 (int)(*copy)(impl, destType - 0x10,
                                              *(void **)((ScriptArray::StructureArray *volatile &)v)->At(elementIndex));
                         }
-                        ((volatile int *)values)[destinationCell] = val;
+                        volatile int &slot = values[destinationCell].i;
+                        slot = val;
                     }
                     break;
                 }
@@ -1529,7 +1530,7 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsByt
     {
         int cap = total + 0x10;
         this->tags = new int[cap];
-        this->values = new int[cap];
+        this->values = new Cell[cap];
         this->capacity = cap;
         this->sp = total;
         this->bp = globalsBytes;
@@ -2089,20 +2090,20 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                 int tag = stack.tags[idx];
                 if (tag == Scripting::ScriptType::Int)
                 {
-                    eq &= static_cast<unsigned char>(stack.values[idx] == stack.values[idx - byteSize]);
+                    eq &= static_cast<unsigned char>(stack.values[idx].i == stack.values[idx - byteSize].i);
                 }
                 else if (tag == Scripting::ScriptType::Float)
                 {
-                    eq &= static_cast<int>(*(float *)&stack.values[idx] == *(float *)&stack.values[idx - byteSize]);
+                    eq &= static_cast<int>(stack.values[idx].f == stack.values[idx - byteSize].f);
                 }
                 else if (tag == Scripting::ScriptType::Object)
                 {
-                    eq &= static_cast<unsigned char>(stack.values[idx] == stack.values[idx - byteSize]);
+                    eq &= static_cast<unsigned char>(stack.values[idx].i == stack.values[idx - byteSize].i);
                 }
                 else if (tag == Scripting::ScriptType::String || tag == Scripting::ScriptType::Resource)
                 {
-                    ECBase::ECString *left = (ECBase::ECString *)stack.values[idx];
-                    ECBase::ECString *right = (ECBase::ECString *)stack.values[idx - byteSize];
+                    ECBase::ECString *left = stack.values[idx].str;
+                    ECBase::ECString *right = stack.values[idx - byteSize].str;
                     eq &= static_cast<unsigned char>(left->EqualsNoCase(*right));
                 }
                 else
@@ -2112,8 +2113,8 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                     {
                         return Scripting::VMError::UnknownTypeOnRunTimeStack;
                     }
-                    void *left = (void *)stack.values[idx];
-                    void *right = (void *)stack.values[idx - byteSize];
+                    void *left = stack.values[idx].p;
+                    void *right = stack.values[idx - byteSize].p;
                     if (!implementer)
                     {
                         return Scripting::VMError::CommandImplementerNotSet;
@@ -2984,7 +2985,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                     if (stack.tags[count] == Scripting::ScriptType::Int)
                     {
                         returnType = Scripting::ScriptType::Int;
-                        returnValue = stack.values[count];
+                        returnValue = stack.values[count].i;
                     }
                     stack.Truncate(count);
                     if (nestingLevel == -1)

@@ -688,22 +688,22 @@ ECBase::ECString ScriptDebugger::FormatValue(int slot, const ECBase::ECString &t
     if (kind[0] == 'i')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%d", vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%d", vm->stack.values[slot].i);
     }
     else if (kind[0] == 'f')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%f", (double)*(float *)&vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%f", (double)vm->stack.values[slot].f);
     }
     else if (kind[0] == 'o')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString::Format(&s, L"%08x", vm->stack.values[slot]);
+        ECBase::ECString::Format(&s, L"%08x", vm->stack.values[slot].i);
     }
     else if (kind[0] == 's')
     {
         CVirtualMachine *vm = owner;
-        ECBase::ECString *p = (ECBase::ECString *)vm->stack.values[slot];
+        ECBase::ECString *p = vm->stack.values[slot].str;
         ECBase::ECString::Format(&s, L"%c%s%c", 0x22, p->c_str(), 0x22);
     }
     return s;
@@ -972,7 +972,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 {
                     if (stackSlot >= 0)
                     {
-                        owner->implementer->DescribeObject(owner->stack.values[stackSlot], &count, (void **)labels,
+                        owner->implementer->DescribeObject(owner->stack.values[stackSlot].i, &count, (void **)labels,
                                                            (void **)values);
                     }
                     else
@@ -1002,7 +1002,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
             {
                 char tag3[3];
                 WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
-                owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', (void *)owner->stack.values[stackSlot],
+                owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', owner->stack.values[stackSlot].p,
                                                                  &count, (void **)labels, (void **)values);
                 SendChildren(this, id, labels, values, count);
             }

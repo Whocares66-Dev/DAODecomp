@@ -1,6 +1,11 @@
 #pragma once
 
+namespace ECBase
+{
+class ECString;
+}
 class CVirtualMachine;
+class ScriptArray;
 
 // The script VM's operand stack (0x18 bytes; CVirtualMachine embeds one at
 // +0x1738). Layout and members from the exe (structs.csv: PushCell 0x00A2D420
@@ -12,7 +17,16 @@ class CVirtualMachineStack
     int bp;                 // +0x4
     int capacity;           // +0x8
     int *tags;              // +0xC cell types
-    int *values;            // +0x10 cell values
+    // A cell value: the tag in tags[] says which member is live
+    union Cell {
+        int i;
+        unsigned int u;
+        float f;
+        void *p;
+        ECBase::ECString *str;
+        ScriptArray *array;
+    };
+    Cell *values;           // +0x10 cell values
     CVirtualMachine *owner; // +0x14
 
     CVirtualMachineStack() throw();                     // the compiler-made stack constructor, out of
