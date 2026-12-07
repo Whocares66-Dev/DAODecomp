@@ -53,7 +53,7 @@ namespace nx_header_workaround
 
 void __cdecl operator delete(void *) throw();
 
-inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     d->row[0] = s->row[0];
     d->row[1] = s->row[1];
@@ -87,7 +87,7 @@ int ToNxD6JointMotion(int *motion);
 
 int ToNxJointProjectionMode(int *mode);
 
-static inline PhysicsActor *AsPhysicsActor(ActorRef *ref)
+static __forceinline PhysicsActor *AsPhysicsActor(ActorRef *ref)
 {
     return reinterpret_cast<PhysicsActor *>(ref);
 }
@@ -98,7 +98,7 @@ static const float s_infinity = std::numeric_limits<float>::infinity();
 
 // Called after the drive members and position have been constructed, before
 // orientation. The two constructors schedule the zero stores differently.
-inline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restrict p, bool named)
+__forceinline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restrict p, bool named)
 {
     static_cast<volatile float &>(p->xDrive.spring) = 0.0f;
     p->xDrive.damping = 0.0f;
@@ -146,16 +146,16 @@ inline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restrict p, b
     static_cast<volatile float &>(p->drivePosition.z) = 0.0f;
 }
 
-inline SphericalJointPrototype::Limit::Limit()
+__forceinline SphericalJointPrototype::Limit::Limit()
 {
 }
 
-inline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
+__forceinline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
     : value(value), restitution(restitution), hardness(hardness)
 {
 }
 
-inline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
 {
     low.value = 0.0f;
     low.restitution = 0.0f;
@@ -165,7 +165,7 @@ inline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDista
     high.hardness = 1.0f;
 }
 
-inline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
 {
     low.hardness = 1.0f;
     high.hardness = 1.0f;
@@ -175,7 +175,7 @@ inline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : p
     high.restitution = 0.0f;
 }
 
-inline SphericalJointPrototype::Springs::Springs()
+__forceinline SphericalJointPrototype::Springs::Springs()
 {
     twist.spring = 0.0f;
     twist.damper = 0.0f;
