@@ -18,7 +18,7 @@ int __cdecl ProtoAriesGetSecureState(const unsigned int *key, unsigned int *keyO
                                      unsigned int *ticketOut); // 0x0044ED70
 int __cdecl ProtoAriesSecureInit(ProtoAriesSecureState *state,
                                  const unsigned char *key); // 0x0044EDB0
-void __cdecl ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, void *data,
+void __cdecl ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, unsigned char *data,
                                      int length);                                                // 0x0044EE00
 int __cdecl ProtoAriesSecureVerify(ProtoAriesSecureState *state, unsigned char *data, int size); // 0x0044EE30
 int __cdecl ProtoAriesSecureStrip(ProtoAriesSecureState *state,

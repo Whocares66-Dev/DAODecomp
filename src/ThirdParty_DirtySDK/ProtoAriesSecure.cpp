@@ -29,11 +29,11 @@ int ProtoAriesSecureInit(ProtoAriesSecureState *state, const unsigned char *key)
 }
 
 // FUNCTION: 0x0044EE00
-void ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, void *data, int length)
+void ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, unsigned char *data, int length)
 {
     if (state->enabled != 0)
     {
-        CryptArc4Apply(&state->recv, (unsigned char *)data, length);
+        CryptArc4Apply(&state->recv, data, length);
         state->received = 1;
     }
 }
