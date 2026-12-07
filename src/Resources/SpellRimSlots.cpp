@@ -224,9 +224,9 @@ void __cdecl ReleaseAll()
 } // namespace SpellRimSlots
 
 // FUNCTION: 0x00706D50
-void RimRefCount::Acquire(void *name)
+void RimRefCount::Acquire(ECBase::ECString *name)
 {
-    ECBase::ECString &rimName = *static_cast<ECBase::ECString *>(name);
+    ECBase::ECString &rimName = *name;
     if (g_rimRefCounts.map[rimName] == 0)
     {
         ECResMan::Manager()->LoadRim(&rimName, true, 0, 0, 0x50, -1, -1);
