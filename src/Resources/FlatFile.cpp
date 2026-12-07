@@ -91,11 +91,11 @@ inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 
 } // namespace
 // FUNCTION: 0x00A2A3F0
-void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned char * offset)
+void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
 {
     this->file = file;
     this->index = index;
-    this->dataOffsetPtr = offset;
+    this->dataOffsetPtr = reinterpret_cast<unsigned char *>(offset);
     return this;
 }
 
@@ -165,7 +165,7 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 // FUNCTION: 0x00A2A5B0
 void Gff4::Field::SwapEndian()
 {
-    unsigned int *p = this;
+    void *p = this;
     int n = 3;
     do
     {
@@ -255,11 +255,11 @@ void Gff4::FlatRef::SetOffsetField(void *field, unsigned int value)
 
 // From src/Resources/0x00A2AA80_Gff4_FlatRef_SetGenericRef.cpp
 // FUNCTION: 0x00A2AA80
-void Gff4::FlatRef::SetGenericRef(unsigned int *field, TypeWord a, unsigned int b)
+void Gff4::FlatRef::SetGenericRef(void *field, TypeWord a, unsigned int b)
 {
     if (field != 0)
     {
-        unsigned int flags = field[1];
+        unsigned int flags = ((unsigned int *)field)[1];
         unsigned char hi = (unsigned char)(flags >> 29);
         if ((hi & 1) != 0)
         {
@@ -329,7 +329,7 @@ Gff4::TemplateView Gff4::FlatRef::GetTemplateView()
 
 // From src/Resources/0x00A2AEB0_Gff4_FlatFile_GetRefAtOffset.cpp
 // FUNCTION: 0x00A2AEB0
-Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned char * offset)
+Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 {
     // the block's template index is the low word of the type word recorded when
     // it was appended
@@ -607,7 +607,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
 
 // From src/Resources/0x00A2BD90_Gff4_File_AllocStruct.cpp
 // FUNCTION: 0x00A2BD90
-unsigned char * Gff4::FlatFile::AllocStruct(unsigned int templateIndex, const void *data)
+unsigned int Gff4::FlatFile::AllocStruct(unsigned int templateIndex, const void *data)
 {
     TemplateView view;
     GetTemplateView(&view, templateIndex);
