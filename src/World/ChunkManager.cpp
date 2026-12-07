@@ -547,11 +547,11 @@ void EC::ChunkManager::LoadTrees()
     float diffuseColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     float figure[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     unsigned char sunFlag;
-    Renderer::LightManagerDefault *mgr = scene->GetManager(1);
+    Graphics::ISceneSubManager *mgr = scene->GetManager(1);
     bool sunOk = false;
     if (mgr != 0)
     {
-        sunOk = mgr->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
+        sunOk = static_cast<Renderer::LightManagerDefault *>(mgr)->GetSun(&sun[0], diffuseColor, figure, &sunFlag);
     }
     __declspec(align(16)) Math::VectorUA4f light;
     if (sunOk)
