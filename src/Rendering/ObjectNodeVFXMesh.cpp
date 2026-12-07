@@ -412,18 +412,10 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void *a, void *b, 
     Umbra::Object *obj;
     if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *(Umbra::Object **)umbraBlock))
     {
-        struct MatrixStorage
-        {
-            float m[16];
-        } mStorage, transStorage;
-        Math::Matrix4x4f &m = *(Math::Matrix4x4f *)&mStorage;
+        Math::Matrix4x4f m;
+        Math::Matrix4x4f transposed;
         m = *(Math::Matrix4x4f *)static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
-        Math::Matrix4x4f *t = m.Transpose((Math::Matrix4x4f *)&transStorage);
-        struct Copy
-        {
-            int v[16];
-        };
-        Copy values = *(Copy *)t;
+        Math::Matrix4x4f values = *m.Transpose(&transposed);
         obj->setObjectToCellMatrix((float *)&values);
     }
 }

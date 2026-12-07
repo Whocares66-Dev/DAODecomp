@@ -6,6 +6,6 @@
  "unmarked warning hack": 0,
  "fnptr cast": 0,
  "reinterpret_cast": 2413,
- "duplicate local type": 212,
- "local overlay type": 125
+ "duplicate local type": 210,
+ "local overlay type": 122
 }
