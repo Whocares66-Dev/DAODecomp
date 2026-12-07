@@ -3118,34 +3118,34 @@ KDCreatureBranch::KDCreatureBranch() throw()
     left = 0;
     right = 0;
     axis = 0;
-    roomMask[4] = 0;
-    roomMask[5] = 0;
-    roomMask[6] = 0;
-    roomMask[7] = 0;
-    roomMask[0] = 0;
-    roomMask[1] = 0;
-    roomMask[2] = 0;
-    roomMask[3] = 0;
+    roomMask.vis.a = 0;
+    roomMask.vis.b = 0;
+    roomMask.vis.c = 0;
+    roomMask.vis.d = 0;
+    roomMask.own.a = 0;
+    roomMask.own.b = 0;
+    roomMask.own.c = 0;
+    roomMask.own.d = 0;
 }
 
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
-NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
+RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, void *node)
 {
     if (static_cast<IKDNode *>(node)->vf04() == 1)
     {
-        *out = *(NodeMask8 *)((KDCreatureBranch *)node)->roomMask;
+        *out = ((KDCreatureBranch *)node)->roomMask;
         return out;
     }
     CreatureTreeEntry entryBuf;
     ((KDCreatureNode *)node)->GetEntry(&entryBuf);
     CCObject *entry = entryBuf.creature;
-    NodeMask8 tmp;
+    RoomMask tmp;
     memset(&tmp, 0, 32);
     memset(&tmp, 0, 16);
     if (entry->room != 0)
     {
-        memcpy(&tmp, &entry->room->masks, sizeof(tmp));
+        tmp = entry->room->masks;
     }
     *out = tmp;
     return out;
@@ -3363,8 +3363,8 @@ int CCArea::ResortObjectByX(CGameObject *object)
 // FUNCTION: 0x0067F960
 void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
 {
-    NodeMask8 a;
-    NodeMask8 b;
+    RoomMask a;
+    RoomMask b;
     split = param_4;
     left = param_1;
     axis = param_3;
@@ -3372,18 +3372,18 @@ void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float para
     GetNodeMasks(&a, param_1);
     GetNodeMasks(&b, param_2);
     unsigned int *p;
-    p = roomMask + 4;
-    *p = *p | a[4];
-    p = roomMask + 5;
-    *p = *p | a[5];
-    p = roomMask + 6;
-    *p = *p | a[6];
-    p = roomMask + 7;
-    *p = *p | a[7];
-    roomMask[4] |= b[4];
-    roomMask[5] |= b[5];
-    roomMask[6] |= b[6];
-    roomMask[7] |= b[7];
+    p = &roomMask.vis.a;
+    *p = *p | a.vis.a;
+    p = &roomMask.vis.b;
+    *p = *p | a.vis.b;
+    p = &roomMask.vis.c;
+    *p = *p | a.vis.c;
+    p = &roomMask.vis.d;
+    *p = *p | a.vis.d;
+    roomMask.vis.a |= b.vis.a;
+    roomMask.vis.b |= b.vis.b;
+    roomMask.vis.c |= b.vis.c;
+    roomMask.vis.d |= b.vis.d;
 }
 
 // FUNCTION: 0x0067F9E0
@@ -4928,7 +4928,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     }
     KDCreatureBranch *br = (KDCreatureBranch *)node;
     RoomMask *const mask = roomMask;
-    if (reinterpret_cast<RoomMask *>(br->roomMask)->IntersectsRoomMask(mask))
+    if (br->roomMask.IntersectsRoomMask(mask))
     {
         axis = 1;
         float split = 0.0f;
