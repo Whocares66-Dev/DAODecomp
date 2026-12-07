@@ -327,11 +327,6 @@ template __declspec(noinline) bool std::vector<Multithreading::SynchSafePointer<
 // From
 // src/Core/0x00812F20_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F20 Multithreading::SynchSafePointerList<Animation::AnimationTree>::SynchSafePointerList
-template <class T> Multithreading::SynchSafePointerList<T>::SynchSafePointerList()
-{
-    strongCount = 0;
-}
-
 // From
 // src/Core/0x00812F70_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F70 Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointerList

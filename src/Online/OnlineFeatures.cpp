@@ -306,18 +306,18 @@ template <class FieldPtr> static __forceinline unsigned int GetFieldOffset(Field
     return field->offset;
 }
 
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+static Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
 {
     Gff4::File *file = ref->block->file;
     return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+static unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+static Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
@@ -325,7 +325,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
     return file;
 }
 
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+static void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
     result->blockOffset = offset;
@@ -405,7 +405,7 @@ static __forceinline Fesl::AchievementManager *GetProfileAchievementManager()
 // FUNCTION: 0x00474050 Fesl::ConnectionListener::~ConnectionListener
 // FUNCTION: 0x00474080 Fesl::AchievementManagerListener::~AchievementManagerListener
 
-template __declspec(noinline) std::vector<Online::DatedRecord>::~vector();
+template std::vector<Online::DatedRecord>::~vector();
 
 // From src/Messaging/0x004740B0_MessageRegistry_Get.cpp
 // FUNCTION: 0x004740B0
@@ -444,7 +444,7 @@ ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
     return ECBase::ECString(s);
 }
 
-template __declspec(noinline) std::vector<OnlineFeatures::Achievement>::~vector();
+template std::vector<OnlineFeatures::Achievement>::~vector();
 
 namespace
 {
@@ -562,7 +562,7 @@ class FeslRecordTarget
 
 struct FeslRecordLocal
 {
-    inline __declspec(noinline) FeslRecordLocal() : value(0), flag(0)
+    inline FeslRecordLocal() : value(0), flag(0)
     {
     }
     __int64 value;
@@ -682,12 +682,10 @@ void ReConnectMessage::InitType()
 
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
-template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
 
 namespace ATL
 {
@@ -701,7 +699,7 @@ template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
 // FUNCTION: 0x00474500
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x0048D4B0.
-inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
+inline Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -1019,7 +1017,6 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 }
 
 
-template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
 
@@ -1790,7 +1787,7 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
 
 // From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
 // FUNCTION: 0x004783B0
-inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1810,7 +1807,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, 
 
 // From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
 // FUNCTION: 0x00478420
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2207,7 +2204,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
 }
 
 // FUNCTION: 0x004799E0
-inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
+inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -2676,15 +2673,15 @@ namespace
 class ProfileFieldText
 {
   public:
-    __forceinline ProfileFieldText(const wchar_t *value)
+    ProfileFieldText(const wchar_t *value)
     {
         get().ECString::ECString(value);
     }
-    __forceinline ~ProfileFieldText() throw()
+    ~ProfileFieldText() throw()
     {
         get().~ECString();
     }
-    __forceinline ECBase::ECString &get()
+    ECBase::ECString &get()
     {
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
@@ -2701,7 +2698,7 @@ class WriteStringField
     {
         block.SetStringById(id, &text.get());
     }
-    __forceinline ~WriteStringField() throw()
+    ~WriteStringField() throw()
     {
     }
 };
@@ -3196,35 +3193,35 @@ static __forceinline void CopyNarrowText(char *dst, const char *src)
 struct TelemetryString
 {
     char storage[sizeof(ECBase::ECString)];
-    __forceinline ECBase::ECString *get() const
+    ECBase::ECString *get() const
     {
         return reinterpret_cast<ECBase::ECString *>(const_cast<char *>(storage));
     }
-    __forceinline TelemetryString()
+    TelemetryString()
     {
         get()->ECBase::ECString::ECString();
     }
-    __forceinline TelemetryString(const wchar_t *s)
+    TelemetryString(const wchar_t *s)
     {
         get()->ECBase::ECString::ECString(s);
     }
-    __forceinline TelemetryString(int (*f)())
+    TelemetryString(int (*f)())
     {
         get()->ECBase::ECString::ECString((long)reinterpret_cast<BuildVersion *>(f())->GetBuildNumber(), 0);
     }
-    __forceinline TelemetryString(long n, const wchar_t *fmt)
+    TelemetryString(long n, const wchar_t *fmt)
     {
         get()->ECBase::ECString::ECString(n, fmt);
     }
-    __forceinline TelemetryString(unsigned long n, const wchar_t *fmt)
+    TelemetryString(unsigned long n, const wchar_t *fmt)
     {
         get()->ECBase::ECString::ECString(n, fmt);
     }
-    __forceinline TelemetryString(double n, const wchar_t *fmt)
+    TelemetryString(double n, const wchar_t *fmt)
     {
         get()->ECBase::ECString::ECString(n, fmt);
     }
-    __forceinline ~TelemetryString()
+    ~TelemetryString()
     {
         get()->~ECString();
     }
@@ -4402,10 +4399,10 @@ AddInItem::~AddInItem()
 // (emitted as COMDAT via Online::HttpRequest::~HttpRequest)
 
 // FUNCTION: 0x00484970 std::vector<OnlineRec84>::resize
-template __declspec(noinline) void std::vector<OnlineRec84>::resize(unsigned int);
+template void std::vector<OnlineRec84>::resize(unsigned int);
 
 // FUNCTION: 0x004849C0 std::vector<OnlineRec84>::push_back
-template __declspec(noinline) void std::vector<OnlineRec84>::push_back(const OnlineRec84 &);
+template void std::vector<OnlineRec84>::push_back(const OnlineRec84 &);
 
 // From
 // src/Resources/0x00484A70_ECFileAccess_ImageTextInfo_ImageTextInfo_constECFileAccess_ImageTextInfo.cpp
@@ -4432,10 +4429,10 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 }
 
 // FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
-template __declspec(noinline) NameValueHash::_Hash(const Online::StringMap::key_compare &,
+template NameValueHash::_Hash(const Online::StringMap::key_compare &,
                                                    const Online::StringMap::allocator_type &);
 
-// Direct resize(0) avoids the extra ECDynArrayResize template pass (0x00485340 in DAOrigins.exe).
+// FUNCTION: 0x00485340
 template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release)
 {
     if (release)
@@ -4850,7 +4847,7 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 
 } // namespace Online
 // FUNCTION: 0x00486B80
-__declspec(noinline) void OnlineFeatures::InitializeOfflineAchievements()
+void OnlineFeatures::InitializeOfflineAchievements()
 {
     C2DASource *table = (C2DASource *)g_rules->gdaStore->FindTable(0x10c);
     if (table)
@@ -5072,10 +5069,10 @@ void __cdecl FormatBoolToWString(bool *value, void *out)
 // FUNCTION: 0x004895E0 stdext::unchecked_copy<Online::DatedRecord*,Online::DatedRecord*>
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
-template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
     const unsigned int &);
 
-template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
@@ -5974,7 +5971,7 @@ MessageFactoryRegistry *MessageFactoryRegistry::Get()
 
 // FUNCTION: 0x00489CB0
 template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
+inline ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString result;
     bool value = Get();
@@ -6523,7 +6520,7 @@ Online::TextTable::TextTable(ECBase::ECString s)
 }
 
 // FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
-template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+template Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
 // FUNCTION: 0x0048CE60
 OnlineFeatures::~OnlineFeatures()
@@ -6617,12 +6614,12 @@ void OnlineFeatures::vf54(int)
 {
 }
 
-__declspec(noinline) void OnlineFeatures::OnOfferBanned(void *)
+void OnlineFeatures::OnOfferBanned(void *)
 {
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
-__declspec(noinline) void OnlineFeatures::RefreshEntitlements()
+void OnlineFeatures::RefreshEntitlements()
 {
 }
 

@@ -30,9 +30,7 @@ static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, 
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-template __declspec(noinline) void SlotTree::_Erase(SlotTree::_Nodeptr);
 
-template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
 template <> void Map<unsigned int, CCItem *>::DeleteValues()
 {
@@ -119,7 +117,6 @@ unsigned int SlotItemLocation::GetItemIdAt(int slot)
 }
 
 // FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
-template __declspec(noinline) SlotTree::iterator SlotTree::find(const SlotTree::key_type &);
 
 // FUNCTION: 0x007F4FD0
 unsigned char SlotItemLocation::ContainsItem(void *item)

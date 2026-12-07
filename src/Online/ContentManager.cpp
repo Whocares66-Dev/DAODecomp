@@ -35,7 +35,6 @@ extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
 
 // Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
 template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
@@ -158,7 +157,6 @@ typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
 {
     PRCInstalledContent **slot = &a->ElementAt(n);
-    _ReadWriteBarrier();
     return *slot;
 }
 
@@ -191,13 +189,13 @@ static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, c
     return OfferManager::HasOffer(dadm, regionArg, contentArg);
 }
 
-template <> inline __declspec(noinline) unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
+template <> inline unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
 {
     return size();
 }
 
 template <>
-__forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
+std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
     const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,
                                                                                    const ECBase::ECString *_Last1,
                                                                                    const ECBase::ECString *_First2,
@@ -214,7 +212,7 @@ namespace SmartData
 typedef Attribute<ECBase::ECString> ECStringAttribute;
 
 template <>
-inline __declspec(noinline) bool operator==
+inline bool operator==
     <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
                                                                               const ECStringAttribute &b);
 
@@ -265,10 +263,6 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
 
-template <>
-bool SmartData::operator==
-    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
-        const ECStringAttribute &a, const ECStringAttribute &b);
 
 
 namespace
@@ -287,11 +281,11 @@ template <class T> struct ContentIteratorTraits
 
 template <class E> struct ContentIteratorTraits<ECBase::ECDynArray<E *> >
 {
-    static __forceinline bool IsValid(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<E *> > *self)
+    static bool IsValid(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<E *> > *self)
     {
         return self->index >= 0 && self->index < (int)self->view->size();
     }
-    static __forceinline void *GetValue(ECBase::ECDynArray<E *> *view, int index)
+    static void *GetValue(ECBase::ECDynArray<E *> *view, int index)
     {
         E **p = view->GetOrDefault(index);
         if (*p != 0)
@@ -338,7 +332,7 @@ template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004A98A0
 template <>
-inline __declspec(noinline) bool SmartData::operator==
+inline bool SmartData::operator==
     <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
         const ECStringAttribute &a, const ECStringAttribute &b)
 {
@@ -1190,8 +1184,11 @@ ContentManager::ContentManager()
 // FUNCTION: 0x004AF4B0
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x004AF550.
-inline __declspec(noinline) Messages::ClassInfo *ContentManager::StaticClassInfo(){
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+inline Messages::ClassInfo *ContentManager::StaticClassInfo()
+{
+    static Messages::ClassInfoLink link(&s_classInfo, SmartData::SmartObject::StaticClassInfo());
+    return &s_classInfo;
+}
 
 // From src/Online/0x004AF510_ContentManager_GetClassInfo.cpp
 // FUNCTION: 0x004AF510
@@ -1762,7 +1759,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 
 // FUNCTION: 0x004B1BF0
 template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+inline ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     unsigned int value = Get();

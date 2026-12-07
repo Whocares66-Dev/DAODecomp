@@ -132,11 +132,7 @@ GraphicsStructures::Mesh::~Mesh()
     chunks.DeleteAll(false);
 }
 
-// FUNCTION: 0x00555670
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x00555670 Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList
 
 // From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x005556F0

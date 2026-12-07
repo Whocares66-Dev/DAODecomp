@@ -5,7 +5,6 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 
-template <> int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 
 #include "Notifications.h"
 #include "Alert.h"
@@ -58,7 +57,6 @@ static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
 // Defined out of line in src/Core/ECDynArray.cpp (0x006285F0, 89B).
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::Back();
 
 // Match 0x0068F840 (269B) despite the noinline std::vector<Alert *>::resize(size_type) above.
 template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::DestroyAll(char freeStorage)

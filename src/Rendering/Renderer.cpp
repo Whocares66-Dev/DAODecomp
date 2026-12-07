@@ -38,11 +38,6 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
 
-// Externally defined specializations (owned by GroupHostility.cpp / ObjectNodeMeshBlueprint.cpp).
-template <>
-bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                          SmartData::ObserverNotification>::Get() const;
-template <> void *Multithreading::SynchSafePointer<void>::Get();
 
 namespace Graphics
 {

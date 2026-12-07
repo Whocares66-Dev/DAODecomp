@@ -138,10 +138,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
@@ -180,11 +176,6 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
 // Specialized below (0x00696730).
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification> *
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification>::Set(const ECBase::ECString &value);
 
 static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
@@ -235,8 +226,6 @@ template <> inline __declspec(noinline) void FixedArray<AttackRecord *>::Resize(
         Free();
     }
 }
-
-template <> void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release);
 
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void *>::RemoveValue
 
@@ -742,8 +731,6 @@ void CCObject::RefreshGroundCache()
         }
     }
 }
-
-template <> unsigned int &ECBase::ECList<unsigned int>::front();
 
 // From src/Game/0x00695540_CCObject_SetPosition.cpp
 // FUNCTION: 0x00695540
@@ -1580,12 +1567,6 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
 }
 
 // FUNCTION: 0x00696950 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::~Attribute
-
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const Attribute &other)
-{
-}
 
 // FUNCTION: 0x006969D0
 void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
@@ -3255,9 +3236,7 @@ CCObject::~CCObject()
         if (ai != 0)
         {
             CSCommandHandler *handler = ai->commandHandler;
-            _ReadWriteBarrier();
             ChunkPool<Command> *pool = &handler->pool;
-            _ReadWriteBarrier();
             static_cast<CommandPool *>(pool)->ReleaseQueue(&commandQueue);
             if (previousCommand != 0)
             {
@@ -3613,7 +3592,6 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     groupId = gff->ReadFieldDWORD(handle, "GroupId", &success, groupId);
     teamId = gff->ReadFieldINT(handle, "TeamId", &success, teamId);
     originalTeamId = teamId;
-    _ReadWriteBarrier();
     int level = aiLevel;
     level = gff->ReadFieldINT(handle, "AILevel", &success, level);
     if (success)

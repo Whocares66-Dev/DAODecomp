@@ -68,8 +68,6 @@ template <>
 SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
     Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                          SmartData::ObserverNotification> &);
-template <> ItemViewAttribute::~Attribute();
-template <> ItemViewAttribute::Attribute(const ItemViewAttribute &);
 
 template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttribute::GetValueAddress()
 {
@@ -77,7 +75,6 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
 }
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <> ECBase::ECString ItemViewAttribute::GetText();
 
 static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {

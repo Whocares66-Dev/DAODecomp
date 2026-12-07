@@ -35,11 +35,7 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 {
     return this->value;
 }
-template <> void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int);
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "CRules.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -225,6 +221,16 @@ template <> void std::list<unsigned int>::push_back(const unsigned int &);
 #include "CCCreature/LockedQueue.h"
 #include "GUI/DragData.h"
 #include <sstream>
+
+unsigned int AcquireAllItemsMessage::GetType::s_guard;
+unsigned int AcquireItemMessage::GetType::s_guard;
+unsigned int DropItemMessage::GetType::s_guard;
+unsigned int EquipItemMessage::GetType::s_guard;
+unsigned int HideAbilityHeaderMessage::GetType::s_guard;
+unsigned int SetQuickslotMessage::GetType::s_guard;
+unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
+unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;
+unsigned int UnequipItemMessage::GetType::s_guard;
 
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
@@ -468,8 +474,6 @@ static __forceinline float TiltAbs(float v)
     return fabsf(v);
 }
 
-template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
-
 static __forceinline void *TemplateResourceAddress(const CResRef &resource)
 {
     return const_cast<CResRef *>(&resource);
@@ -528,7 +532,6 @@ static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, c
 template <class T> static __forceinline T Snapshot(const T &field)
 {
     T value = field;
-    _ReadWriteBarrier();
     return value;
 }
 
@@ -595,10 +598,6 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
-
-template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
-
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
 {
@@ -642,7 +641,6 @@ using ECBase::ECString;
 using GraphicsStructures::Morph;
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
-
 
 extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 
@@ -967,7 +965,6 @@ static __forceinline void AddActionProgressMember(SmartData::IAttribute *self, c
 static __forceinline unsigned int InventoryOwnerId(CCCreature *self)
 {
     unsigned int result = self->CGameObject_data.Get();
-    _ReadWriteBarrier();
     return result;
 }
 
@@ -1704,19 +1701,12 @@ void CCCreature::RefreshInputEffectGroups()
 }
 
 // From src/Game/0x0069F330_ClampReach60.cpp
-extern const float DAT_00ADEF18; // 60.0f: ranged attack reach cap
-
 // Caps a ranged attack's reach at 60.0f. Defined as a __thiscall member even
 // though it never reads `this`, matching the exe callers that load ecx.
 // FUNCTION: 0x0069F330
 float CCCreature::ClampReach60(float value)
 {
-    double d;
-    if (!(value < 60.0))
-        d = DAT_00ADEF18; // 60.0f
-    else
-        d = value;
-    return (float)d;
+    return value < 60.0 ? value : 60.0f;
 }
 
 // From src/Game/0x0069F360_CCCreature_SetDecayDelay.cpp
@@ -2012,7 +2002,6 @@ StringHandlePair::StringHandlePair(const StringHandlePair &source) : text(source
 
 // FUNCTION: 0x0069FB40 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-#pragma inline_depth(0)
 // FUNCTION: 0x0069FC20
 template <>
 bool SmartData::operator==
@@ -2022,7 +2011,6 @@ bool SmartData::operator==
 {
     return a.Get() == b.Get();
 }
-#pragma inline_depth()
 
 namespace SmartData
 {
@@ -7425,7 +7413,6 @@ bool CCCreature::HasLootableBodyBag()
     CCPlaceable *bag = app->GetPlaceableById(id);
     if (bag == 0)
     {
-        _ReadWriteBarrier();
         return false;
     }
     if (!bag->GetAction(0))
@@ -7871,7 +7858,6 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     {
         __declspec(align(16)) Math::Vector4f n1;
         __m128 dirv = *(__m128 *)dir;
-        _ReadWriteBarrier();
         *(__m128 *)&diff = _mm_sub_ps(other->position.v, dirv);
         Vector3::Normalized((Vector3 *)&n1, (Vector3 *)&diff);
         *(__m128 *)&diff = _mm_sub_ps(other->position.v, position.v);
@@ -8266,7 +8252,7 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
     return result;
 }
 
-// Defined out of line in src/Core/ECDynArray.cpp (0x005E06A0).
+// Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
 template <> void *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
 
 // FUNCTION: 0x006ACF60
@@ -9167,8 +9153,6 @@ struct ItemInventoryFlagsGuard
 };
 
 // From src/Game/0x006AF430_CCCreature_RaiseAbilityImpact.cpp
-#pragma inline_depth(0)
-#pragma auto_inline(off)
 
 // FUNCTION: 0x006AF430
 void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
@@ -9221,8 +9205,6 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
     }
 }
 
-#pragma auto_inline(on)
-#pragma inline_depth()
 
 // From src/Game/0x006AF630_CCCreature_CanEquipItemInSlot.cpp
 // FUNCTION: 0x006AF630
@@ -10359,7 +10341,6 @@ ItemMove CCCreature::TakeItemsByTag(void *tag, int n)
     ItemMove taken = (*inventory.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n);
     if (taken.count < n)
     {
-        _ReadWriteBarrier();
         ItemMove rest =
             (*equipment.GetValueAddress())->RemoveByTag(*static_cast<const ECBase::ECString *>(tag), n - taken.count);
         return rest;
@@ -10370,8 +10351,6 @@ ItemMove CCCreature::TakeItemsByTag(void *tag, int n)
 // From src/Game/0x006B3540_CCCreature_ForScript_RemoveItemProperty.cpp
 
 typedef SmartData::Attribute<int> ItemProperty;
-
-template <> __declspec(nothrow) int ECBase::ECDynArray<ItemProperty>::IndexOf(const ItemProperty &);
 
 // FUNCTION: 0x006B3540
 void CCCreature::ForScript_RemoveItemProperty(CCItem *self, unsigned int propertyId)
@@ -11447,7 +11426,6 @@ LAB_709f:
         unsigned int projectileBase = state.value.baseItem;
         proj->projectileRow = projectileRow;
         bool projectileFlag = flags.local42;
-        _ReadWriteBarrier();
         proj->attachedVfxRow = projectileLocal;
         Command *command = state.zz_cmd.cmd;
         _ReadWriteBarrier();
@@ -14090,7 +14068,6 @@ int CCCreature::LoadFromStruct(void *saveStruct)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         const unsigned char loadingNow = proxy->importingHero;
-        _ReadWriteBarrier();
         if (!loadingNow && !proxy->importingAppearanceOnly)
             spawnEventSent = 1;
         else
@@ -14154,7 +14131,6 @@ int CCCreature::LoadFromStruct(void *saveStruct)
             {
                 unsigned char def = 0;
                 bool enabled = block->GetUInt8(0x41b5, &def) != 0;
-                _ReadWriteBarrier();
                 if (enabled)
                 {
                     EnsurePartyTactics();

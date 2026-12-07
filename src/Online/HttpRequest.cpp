@@ -91,7 +91,6 @@ void FUN_0042EBD0();
 
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 

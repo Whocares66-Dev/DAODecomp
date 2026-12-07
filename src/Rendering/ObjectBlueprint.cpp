@@ -239,11 +239,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectBlueprint::Fi
 
 template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
 
-// FUNCTION: 0x00567D80
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
+// FUNCTION: 0x00567D80 Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList
 
 // FUNCTION: 0x00567DD0
 template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList()

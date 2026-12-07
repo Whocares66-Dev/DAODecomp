@@ -10,7 +10,6 @@
 #include <vector>
 #include "DirtyFlaggableInline.h"
 
-template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
 {
