@@ -20,10 +20,6 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 
-template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
-{
-}
-
 // From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x005657D0
 inline void GraphicsStructures::ExportValue::Set(float *source)
