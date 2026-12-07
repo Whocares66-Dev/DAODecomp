@@ -390,7 +390,7 @@ __declspec(noinline) int SubAction::RemainingMs(SubAction *self)
 
 // From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
 // FUNCTION: 0x007A1B00
-int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a, int b)
+int CCObject::AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a, int b)
 {
     if (object != 0)
     {
@@ -406,10 +406,10 @@ int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned 
 
 // From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
 // FUNCTION: 0x007A1BD0
-int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+int CCObject::AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
                                          int front)
 {
-    CCObject *self = static_cast<CGameObject *>(owner)->GetCreature();
+    CCObject *self = owner->GetCreature();
     if (self != 0)
     {
         CDataArrays *arr = new CDataArrays();
@@ -425,7 +425,7 @@ int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int
 
 // From src/Game/0x007A1CC0_CCObject_AddWaitSubAction.cpp
 // FUNCTION: 0x007A1CC0
-int CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
+int CCObject::AddWaitSubAction(CCObject *owner, int delayMs, int front)
 {
     if (owner != 0)
     {
@@ -473,18 +473,18 @@ static inline int CallAddSubAction41(CSSubActionHandler *self, CCObject *owner, 
     return AsSubActionHost(self)->AddSubAction41(owner, targetId, f, a, b);
 }
 
-static inline int CallAddWaitSubAction(CSSubActionHandler *self, void *owner, int delayMs, int front)
+static inline int CallAddWaitSubAction(CSSubActionHandler *self, CCObject *owner, int delayMs, int front)
 {
     return AsSubActionHost(self)->AddWaitSubAction(owner, delayMs, front);
 }
 
-static inline int CallAddApproachRangedSubAction(CSSubActionHandler *self, void *owner, unsigned int targetId,
+static inline int CallAddApproachRangedSubAction(CSSubActionHandler *self, CGameObject *owner, unsigned int targetId,
                                                         int flag1, float f0, float f1, int unused, int front)
 {
     return AsSubActionHost(self)->AddApproachRangedSubAction(owner, targetId, flag1, f0, f1, unused, front);
 }
 
-static inline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, void *owner, void *pos,
+static inline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, CCObject *owner, Math::Vector4f *pos,
                                                         unsigned char flag, float value, int a, int b)
 {
     return AsSubActionHost(self)->AddMoveToLocationSubAction(owner, pos, flag, value, a, b);
@@ -682,7 +682,7 @@ inline __declspec(noinline) int MovementController::HasAlternatePath()
 }
 
 // FUNCTION: 0x007A23C0
-void MovementController::SetDesiredDirection(void *vector)
+void MovementController::SetDesiredDirection(Math::Vector4f *vector)
 {
     Math::Vector4f tmp;
     __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
@@ -966,7 +966,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
 }
 
 // FUNCTION: 0x007A2AE0
-bool CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)
+bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
 {
     CCCreature *c = (CCCreature *)creature;
     unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
@@ -1170,7 +1170,7 @@ void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *s
 }
 
 // FUNCTION: 0x007A3190
-int CSSubActionHandler::FilterMoveResult(void *creature, int result)
+int CSSubActionHandler::FilterMoveResult(CCCreature *creature, int result)
 {
     if (result == 0 || result == 2)
     {
@@ -2418,9 +2418,9 @@ bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creat
 // the angles and distance that place the actor around the partner; then the clip's fixed yaw (f0)
 // or target point (vec), its distance f2 (negative: to that distance from the point; positive:
 // back along the yaw) and, with zeroB, the ground height at the result.
-void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipRequest, void *outPlacement)
+void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *clipRequest, void *outPlacement)
 {
-    CCObject *const self = (CCObject *)actor;
+    CCObject *const self = actor;
     ClipArgs *clip = (ClipArgs *)clipRequest;
     AnimationPlacement *out = (AnimationPlacement *)outPlacement;
     Vector3f &outPos = (Vector3f &)out->pos; // pos and positionW: one 16-aligned vector, moved with movaps
@@ -2522,10 +2522,10 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
 }
 
 // FUNCTION: 0x007A5E80
-int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5,
+int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5,
                                      unsigned char p6, unsigned char p7)
 {
-    SubAction *sa = (SubAction *)subAction;
+    SubAction *sa = subAction;
     CDataArrays *arrays = sa->data;
     int result = 0;
     if (arrays != 0)
@@ -3149,7 +3149,7 @@ void __cdecl CSSubActionHandler::PlayEffectOneShotPlaced(CCObject *self, SubActi
 }
 
 // FUNCTION: 0x007A7300
-int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
+int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 {
     int result = -1;
     if (subAction != 0 && owner != 0)
@@ -4403,7 +4403,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                 if (isCreature)
                 {
                     data->SetVector(3, data->GetVector(1));
-                    if (creature->Movement()->LookAheadApproach(&creature->position, &spot,
+                    if (creature->Movement()->LookAheadApproach(&creature->position.x, &spot.x,
                                                                 s_pathShortcutBudgetSeconds))
                         data->SetFlag(3, 0);
                 }

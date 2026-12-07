@@ -875,11 +875,11 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
         gff->WriteFieldBYTE((void *)&structIndex, (unsigned char)isStatic, "Static");
         if (data != 0)
         {
-            int local[3];
-            local[0] = 0;
-            local[1] = 0;
-            local[2] = 0;
-            data->WriteToSave(gff, (unsigned int)&structIndex, local);
+            Gff4::BlockRef local;
+            local.block = 0;
+            local.blockOffset = 0;
+            local.offset = 0;
+            data->WriteToSave(gff, (unsigned int *)&structIndex, &local);
         }
     }
     return 1;
@@ -1297,7 +1297,7 @@ LocString Command::GetDisplayName()
 
 // From src/Game/0x00744DF0_Command_Read.cpp
 // FUNCTION: 0x00744DF0
-int Command::Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStruct)
+int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruct)
 {
     unsigned char def;
     Gff4::BlockRef local;
@@ -1328,19 +1328,20 @@ int Command::Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStru
         return true;
     }
     int handle;
+    int success;
     dataNode->GetStruct(&handle, key, "CommandNode");
-    def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &key, 0);
-    if (key == 1)
+    def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &success, 0);
+    if (success == 1)
     {
         SetType(def);
     }
-    unsigned short seq = dataNode->ReadFieldWORD((unsigned int *)&handle, "Id", &key, 0);
-    if (key == 1)
+    unsigned short seq = dataNode->ReadFieldWORD((unsigned int *)&handle, "Id", &success, 0);
+    if (success == 1)
     {
         SetSequence(seq);
     }
-    unsigned int st = dataNode->ReadFieldBYTE((unsigned int *)&handle, "Static", &key, 0);
-    if (key == 1)
+    unsigned int st = dataNode->ReadFieldBYTE((unsigned int *)&handle, "Static", &success, 0);
+    if (success == 1)
     {
         isStatic = st;
     }
@@ -1351,7 +1352,7 @@ int Command::Read(CResGFF *dataNode, unsigned int * key, Gff4::BlockRef &gffStru
     local.block = 0;
     local.blockOffset = 0;
     local.offset = 0;
-    data->ReadFromSave(dataNode, (unsigned int)&handle, &local);
+    data->ReadFromSave(dataNode, (unsigned int *)&handle, &local);
     return true;
 }
 
@@ -1558,7 +1559,7 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
 // FUNCTION: 0x00745630
 int CSCommandHandler::MoveToLocationStart(Command *command, CCObject *object)
 {
-    CCObject *self = object->GetCreature();
+    CCCreature *self = object->GetCreature();
     CDataArrays *arr = 0;
     if (self != 0)
     {
@@ -1606,7 +1607,7 @@ int CSCommandHandler::MoveToPointsStart(Command *command, CCObject *object)
 // FUNCTION: 0x00745870
 int CSCommandHandler::DriveStart(Command *command, CCObject *object)
 {
-    CCObject *obj = object->GetCreature();
+    CCCreature *obj = object->GetCreature();
     CDataArrays *arr = 0;
     if (obj != 0)
     {

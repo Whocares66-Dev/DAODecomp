@@ -28,7 +28,6 @@
 #include "TutorialControl.h"
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
-namespace AppearanceCache { class AppearanceEntry; }
 
 namespace ECBase
 {
@@ -365,9 +364,9 @@ ECBase::ECDynArray<unsigned int> *CCCreatureStats::GetAbilityVector(int abilityT
     unsigned idx = abilityType - 1;
     if (idx < 4)
     {
-        return (char *)this + (idx + 0x15) * 16;
+        return &talents[idx];
     }
-    return &talents;
+    return &talents[0];
 }
 
 // FUNCTION: 0x007199F0
@@ -661,7 +660,7 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 // FUNCTION: 0x0071A210
 unsigned int CCCreatureAppearance::GetRestrictionGroup()
 {
-    AppearanceCache::AppearanceEntry *entry = g_appearanceCache.GetEntry(restrictionKey);
+    AppearanceCache::AppearanceEntry *entry = static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(restrictionKey));
     return entry->i9C.v;
 }
 

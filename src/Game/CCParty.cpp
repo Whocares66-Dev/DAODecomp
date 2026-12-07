@@ -596,7 +596,7 @@ ECBase::ECString *CCParty::GetDogNameString()
 LocString TlkString::ReadFromStruct(Gff4::Block *reader, unsigned int offset)
 {
     LocString result;
-    const char *data = static_cast<const char *>(static_cast<void *volatile &>(reader->data));
+    const char *data = reader->data;
     const unsigned int pos = offset;
     unsigned int id = *reinterpret_cast<const unsigned int *>(data + pos);
     result.stringId = id;
@@ -1048,7 +1048,7 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                     CCCreature *c0 = app->GetCreatureById(*ids->At(0));
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
-                    ECBase::ECString *tag = (char *)obj + 0xb8;
+                    ECBase::ECString *tag = &obj->tagText;
                     if (st->HasAbilitySource((int)item, tag, a3))
                     {
                         CCItem *found = c0->FindAbilityItem((int)item, tag, true);
@@ -1434,7 +1434,7 @@ void CCParty::RegisterWithTokenManager()
     SmartData::TokenManager *tm;
     RegisterTokenObject(tm, L"Party", this);
     typedef void *(__thiscall * GetObservableFn)(void *);
-    Messages::Observable *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
+    Messages::Observable *observable = static_cast<Messages::Observable *>((*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures));
     Observe(observable);
     vf64();
 }
@@ -2409,7 +2409,7 @@ int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
 // Keep the integer writers visible to VC8 so it can reuse both approval field temporaries.
 inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
-    memcpy(static_cast<unsigned char *>(data) + offset, value, sizeof(*value));
+    memcpy(data + offset, value, sizeof(*value));
 }
 inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {

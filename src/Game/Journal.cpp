@@ -791,11 +791,11 @@ JournalEntry::JournalEntry()
 // FUNCTION: 0x006EC320 JournalEntry::~JournalEntry
 // From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC420
-PlotGroup::PlotGroup(ECBase::ECString *resRefIn, TlkString *nameIn)
-    : resRef(*resRefIn), name(*nameIn),
+PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
+    : resRef(*resRefIn), name(static_cast<const TlkString &>(*nameIn)),
       expandedInCurrentQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
       expandedInCompletedQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
-      priority((resRefIn = (void *)0xffff, *(unsigned short *)&resRefIn))
+      priority((resRefIn = (ECBase::ECString *)0xffff, *(unsigned short *)&resRefIn))
 {
     {
         PlotMemberName temporary(L"ResRef");
@@ -2115,7 +2115,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                         {
                         normalAlert:
                             party = g_clientExoApp->GetParty();
-                            party->notifications.AddCodexAlert(reinterpret_cast<unsigned int>(entryResRef), 0);
+                            party->notifications.AddCodexAlert(entryResRef, 0);
                         }
 
                         AIMaster *ai;

@@ -67,7 +67,7 @@ void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 // From
 // src/Physics/0x005ACDC0_GraphicsStructures_PHYToXMLBuilder_CreateElement.cpp
 // FUNCTION: 0x005ACDC0
-bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *document, IXMLDOMNode *parent, const wchar_t *name, void **outElement)
+bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *document, void *parent, const wchar_t *name, void **outElement)
 {
     BSTR bstr = SysAllocString(name);
     IXMLDOMDocument *doc = document;
@@ -80,7 +80,7 @@ bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *documen
     }
     if (parent != 0)
     {
-        hr = parent->appendChild(elem, 0);
+        hr = static_cast<IXMLDOMNode *>(parent)->appendChild(elem, 0);
     }
     else
     {
@@ -98,14 +98,14 @@ bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *documen
 // From
 // src/Physics/0x005ACE50_GraphicsStructures_PHYToXMLBuilder_SetAttribute.cpp
 // FUNCTION: 0x005ACE50
-bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(IXMLDOMElement *element, const wchar_t *name, const wchar_t *value)
+bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(void *element, const wchar_t *name, const wchar_t *value)
 {
     BSTR bstrValue = SysAllocString(value);
     BSTR bstrName = SysAllocString(name);
     VARIANT v;
     v.vt = VT_BSTR;
     v.bstrVal = bstrValue;
-    HRESULT hr = element->setAttribute(bstrName, v);
+    HRESULT hr = static_cast<IXMLDOMElement *>(element)->setAttribute(bstrName, v);
     SysFreeString(bstrName);
     SysFreeString(bstrValue);
     return hr >= 0;
@@ -733,7 +733,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginNode(const ECBase::ECString &node
 {
     static const wchar_t *s_Node = L"Node";
     static const wchar_t *s_Name = L"Name";
-    IXMLDOMNode *parent = *nodes8.rbegin();
+    void *parent = *nodes8.rbegin();
     {
         IUnknown *element;
         CreateElement(obj4, parent, s_Node, (void **)&element);

@@ -24,7 +24,7 @@ class RaycastReportClosest : public NxUserRaycastReport
   public:
     // inline: PhysicsScene::RaycastClosestSegmentMasked 0x0082E1C0 builds it on
     // its stack
-    RaycastReportClosest(void *o, unsigned a, unsigned b, float d)
+    RaycastReportClosest(Math::CollisionOutputParameter *o, unsigned a, unsigned b, float d)
         : result(o), includeMask(a), excludeMask(b), hitOwner(0),
           maxDistance(d), closestDistance(3.4028234663852886e+38f)
     {

@@ -564,7 +564,7 @@ void MeleeRing::BuildPlaces()
 
 // From src/Game/0x007CB620_MeleeRing_PlaceMiddle.cpp
 // FUNCTION: 0x007CB620
-void *MeleeRing::PlaceMiddle(float *param_1, unsigned int *param_2)
+Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *param_2)
 {
     Math::Vector4f a, b, r;
     Math::Vector4f **pp;
@@ -582,7 +582,7 @@ void *MeleeRing::PlaceMiddle(float *param_1, unsigned int *param_2)
     (*pp)->Add(&b, (const Math::Vector4f *)this);
 
     *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
-    Vector3::DivideScalar(param_1, &r, 2.0f);
+    Vector3::DivideScalar(&param_1->x, &r.x, 2.0f);
     return param_1;
 }
 
@@ -590,7 +590,7 @@ void *MeleeRing::PlaceMiddle(float *param_1, unsigned int *param_2)
 // FUNCTION: 0x007CB6B0
 Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
 {
-    AVector3 local = *(AVector3 *)PlaceMiddle(&local, index) - *(AVector3 *)&centre;
+    AVector3 local = *(AVector3 *)PlaceMiddle((Math::Vector4f *)&local, index) - *(AVector3 *)&centre;
     Vector3::Normalized(out, (const Vector3 *)&local);
     return out;
 }
@@ -698,12 +698,12 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     tmp[0] = d[0] * r;
     tmp[1] = d[1] * r;
     tmp[2] = r * d[2];
-    __declspec(align(16)) float sum[4];
-    *(__m128 *)sum = _mm_add_ps(*(__m128 *)&centre, _mm_load_ps(tmp));
+    Math::Vector4f sum;
+    sum.v = _mm_add_ps(*(__m128 *)&centre, _mm_load_ps(tmp));
     for (; i < places.Size(); ++i)
     {
         MeleeRing::Place **slot = &PlaceSlot(i);
-        if (!PlaceCoveredByCircle(&(*slot)->lowCorner, sum, width))
+        if (!PlaceCoveredByCircle(&(*slot)->lowCorner, &sum, width))
             return result;
         result = result + 2;
     }
@@ -819,7 +819,7 @@ __declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
     disabledEnd = end;
 }
 
-static inline float RingDistance(Math::Vector4f *point, const Math::Vector4f &position)
+static inline float RingDistance(const Math::Vector4f *point, const Math::Vector4f &position)
 {
     __declspec(align(16)) Math::Vector4f p;
     p.x = position.x;

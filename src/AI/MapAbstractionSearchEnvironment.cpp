@@ -88,14 +88,14 @@ Pathfinding::World::~World()
 
 // From src/AI/0x00A46710_Pathfinding_World_CanWalkStraight.cpp
 // FUNCTION: 0x00A46710
-bool Pathfinding::World::CanWalkStraight(void *location, float *goal, int flagA, int flagB)
+bool Pathfinding::World::CanWalkStraight(void *location, void *goal, int flagA, int flagB)
 {
     bool result = false;
     AreaGridEntry *grid = areaGrids->Find(((::Location *)location)->areaId);
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        if (pathfinder.CanWalkStraight((const float *)location, goal, (char)flagA, (char)flagB))
+        if (pathfinder.CanWalkStraight((const float *)location, (const float *)goal, (char)flagA, (char)flagB))
         {
             result = true;
         }
