@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodeAmbientLight, 0x1B0 bytes (structs.csv): its
 // colour after ObjectNodeLight (0x1A0).
 #include "GraphicsStructures/ObjectNodeLight.h"
@@ -51,7 +52,7 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B3340
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x0055F7E0
+                                    Graphics::GraphicsDriver *readerWord); // 0x0055F7E0
     virtual unsigned GetNodeSize();                   // 0x0055F440
     static void *__cdecl ConstructNode(void *memory, void *owner,
                                        void *blueprint); // 0x0055F280

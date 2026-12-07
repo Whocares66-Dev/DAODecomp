@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 // GraphicsStructures::ObjectNodeBone, 0x200 bytes (GetMemoryFootprint
 // 0x005B5D00 adds 0x200): an ObjectNode with its inverse bind matrix (+0x180,
 // UpdateBindPose 0x005B5DB0) and its skinning matrix (+0x1C0,
@@ -52,7 +53,7 @@ class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
-                                    int *readerWord); // 0x005B09A0
+                                    Graphics::GraphicsDriver *readerWord); // 0x005B09A0
     int boneIndex;                                    // +0x130
     // inline in ModelHierarchyReader::ReadBoneBlueprint 0x00595610: no bone yet
     ObjectNodeBoneBlueprint() : boneIndex(-1)

@@ -72,14 +72,14 @@ class ConstructMorphMergeObjectTask : public GraphicsStructures::ConstructTask
     virtual ~ConstructMorphMergeObjectTask(); // 0x005795F0
     virtual int Execute(float timeout);       // 0x00572DC0
     ConstructMorphMergeObjectTask(Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
-                                  Multithreading::SynchSafePointer<Morph> morphHandle, unsigned char flag,
+                                  Multithreading::SynchSafePointer<Morph> morphHandle, bool flag,
                                   const ECBase::ECString &name, int w58, int pool, int w4c, int w50,
                                   int w54); // 0x005794F0
 
     Multithreading::Event *field1C;                  // +0x1C
     ECBase::ECDynArray<ECBase::ECString> *field20;   // +0x20
     Multithreading::SynchSafePointer<Morph> field24; // +0x24
-    unsigned char field2C;                           // +0x2C
+    bool field2C;                                    // +0x2C
     char pad_002D[0x3];
     ECBase::ECString field30; // +0x30
     int field4C;              // +0x4C

@@ -47,7 +47,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
         {
             return *(FixedArray<float> *)&angles;
         }
-        void Fill(float *, float, float);
+        void Fill(OscillationParameters *, float, float);
     };
     WindInstance(void *owner);
     virtual ~WindInstance();

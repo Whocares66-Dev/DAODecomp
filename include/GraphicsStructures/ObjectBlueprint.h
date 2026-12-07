@@ -1,4 +1,5 @@
 #pragma once
+namespace Graphics { class GraphicsDriver; }
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -45,7 +46,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ECBase::ECDynArray<ECBase::ECString> meshNames;                     // +0x24
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > meshes; // +0x34
     ObjectNodeBlueprint *rootNodeBlueprint;                             // +0x44
-    int * readerWord;                                            // +0x48
+    Graphics::GraphicsDriver * readerWord;                                            // +0x48
     ECBase::ECString faceFxActorName;                                   // +0x4C
     void *faceFxActor;                                                  // +0x68
     int isReady;                                                        // +0x6C (1 after the constructor)
