@@ -864,6 +864,36 @@ template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](uns
     return s_default;
 }
 
+static __forceinline unsigned int GetBlockRefFieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+// FUNCTION: 0x0062F610
+void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) != 8)
+            return;
+        Gff4::Field *f = (Gff4::Field *)block;
+        f->StoreFloat(GetBlockRefFieldOffset(field) + blockOffset, value);
+    }
+}
+
 // FUNCTION: 0x0062F820
 void CCParty::SendInventoryFullTelemetry(bool *added)
 {
@@ -1306,6 +1336,45 @@ template <> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
+
+// FUNCTION: 0x00630810
+void Gff4::BlockRef::SetTlkString(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (!neg)
+        {
+            bool f29 = ((t >> 29) & 1) != 0;
+            if (!f29)
+            {
+                bool f30 = ((t >> 30) & 1) != 0;
+                if (!f30 && (t & 0xffff) == 0x11)
+                {
+                    block->SetLocalisedString(GetBlockRefFieldOffset(field) + blockOffset, value);
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00630880
+LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    if (field != 0)
+    {
+        return block->ReadTlkStringAt(blockOffset + GetBlockRefFieldOffset(field), TypeWord(field->typeWord));
+    }
+    return defaultValue;
+}
+
 // FUNCTION: 0x00630920
 void CCParty::RegisterHandler_ToggleHoldPartyMessage()
 {
@@ -1581,6 +1650,20 @@ void CCParty::OnItemRemoved(void *item)
     {
         this->RemoveItemAbilityFromMembers((CCItem *)item);
     }
+}
+
+// FUNCTION: 0x006315C0
+float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
+{
+    TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Field *field = static_cast<Field *>(view.FindFieldById(fieldId));
+    if (field)
+    {
+        return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field),
+                                  reinterpret_cast<const TypeWord &>(field->typeWord));
+    }
+    return defaultValue;
 }
 
 // From src/Scripting/0x006316D0_CCParty_IsSelected.cpp
@@ -2217,6 +2300,8 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
 // FUNCTION: 0x00633450 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006334D0 SmartData::operator==<bool>
+
+// FUNCTION: 0x006334F0 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName
 
 // FUNCTION: 0x00633570 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 

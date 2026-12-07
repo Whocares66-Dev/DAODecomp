@@ -88,4 +88,11 @@ template <class A> class IndexedMemberLookup
         return 0;
     }
 };
+
+template <class A> void *IndexedMemberLookup<A>::GetMemberName(A *, int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
 } // namespace SmartData
