@@ -137,7 +137,7 @@ class BlockRef
     bool RemoveListElement(unsigned int index);                  // 0x004DD810
     BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
-    RefOut *GetGenericListElement(RefOut *out, unsigned int index); // 0x004DA1C0
+    BlockRef *GetGenericListElement(BlockRef *out, unsigned int index); // 0x004DA1C0
     RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
     void SetListUInt8(unsigned int index, unsigned char *value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940

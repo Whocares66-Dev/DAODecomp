@@ -566,14 +566,14 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int 
 
 // From src/Resources/0x004DA1C0_Gff4_BlockRef_GetGenericListElement.cpp
 // FUNCTION: 0x004DA1C0
-Gff4::RefOut *Gff4::BlockRef::GetGenericListElement(RefOut *out, unsigned int index)
+Gff4::BlockRef *Gff4::BlockRef::GetGenericListElement(BlockRef *out, unsigned int index)
 {
     Gff4::Block *found = 0;
     bool ok = block->FindChild(blockOffset, &found);
     if (ok)
     {
         out->block = found;
-        out->offset = index * 8 + 4;
+        out->blockOffset = index * 8 + 4;
         return out;
     }
     out->block = 0;
