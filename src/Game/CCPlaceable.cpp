@@ -752,7 +752,7 @@ bool CCPlaceable::HandleMessage(const ::DisplayFloatyMessage &msg_)
 
 // From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
 // FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType() const
+Messages::ClassInfo *InventoryClosedMessage::GetType() const
 {
     if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
     {
