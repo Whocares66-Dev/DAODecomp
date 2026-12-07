@@ -7,6 +7,7 @@
 #include "Quaternion.h"
 #include "WStringArray.h"
 #include "Math/Vector4f.h"
+#include "Gff4/StructReader.h"
 #include <xmmintrin.h>
 #include <stddef.h>
 
@@ -45,12 +46,10 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     Math::Vector4f gad;                 // +0x90
     Quaternion appliedGadRotation;      // +0xA0
     char pad_00B0[0x4];                 // +0xB0 unproven
-    unsigned char *gadPositionData;     // +0xB4
-    unsigned int gadPositionListOffset; // +0xB8
-    unsigned char *gadRotationData;     // +0xBC
-    unsigned int gadRotationListOffset; // +0xC0
-    void *clipTimeSampleData;           // +0xC4
-    int clipTimeSampleListOffset;       // +0xC8
+    Gff4::StructReader::ListPointer gadPosition; // +0xB4
+    Gff4::StructReader::ListPointer gadRotation; // +0xBC
+    void *clipTimeSampleData;                    // +0xC4
+    int clipTimeSampleListOffset;                // +0xC8
 };
 } // namespace Cutscene
 } // namespace EC

@@ -7,24 +7,36 @@
 class AnimClip : public Gff4::ImageView
 {
   public:
+    // Keyframes of a gob track: a time and the value that follows it
+    struct RotationKey
+    {
+        float time;     // +0x0
+        float value[4]; // +0x4: quaternion x, y, z, w
+    };
+    struct VectorKey
+    {
+        float time;     // +0x0
+        float value[3]; // +0x4: translation x, y, z
+    };
+
     AnimClip(Resources resource, unsigned int id); // 0x00A39430
     // The executable folds destruction into the Resources::Release adjustor at
     // +0x8.
     ~AnimClip();
 
-    static void *NextRotationKey(void *key); // 0x00A38B60
-    static void *NextVectorKey(void *key);   // 0x00A38B70
+    static const RotationKey *NextRotationKey(const RotationKey *key); // 0x00A38B60
+    static const VectorKey *NextVectorKey(const VectorKey *key); // 0x00A38B70
     static float *CopyRotationKeyValue(float *__restrict out,
-                                       const void *key); // 0x00A38BB0
+                                       const RotationKey *key); // 0x00A38BB0
     static Vector3 *CopyVectorKeyValue(Vector3 *__restrict out,
-                                       const void *key); // 0x00A38BD0
+                                       const VectorKey *key); // 0x00A38BD0
     static float *InterpolateRotationKeys(float *out, float t0, float t1, float time, float *q0,
                                           float *q1); // 0x00A38BF0
     static Math::Vector4f InterpolateVectorKeys(float t0, float t1, float time, const Math::Vector4f &v0,
                                                 const Math::Vector4f &v1); // 0x00A38C60
-    static float *SampleRotationKeys(float *out, void *keys, unsigned int count,
+    static float *SampleRotationKeys(float *out, const RotationKey *keys, unsigned int count,
                                      float time);                                                      // 0x00A38D20
-    static float *SampleVectorKeys(float *__restrict out, void *keys, unsigned int count, float time); // 0x00A38DE0
+    static float *SampleVectorKeys(float *__restrict out, const VectorKey *keys, unsigned int count, float time); // 0x00A38DE0
 
     int GetLengthMs();                                // 0x00A38ED0
     bool HasGobAnim();                                // 0x00A38F20

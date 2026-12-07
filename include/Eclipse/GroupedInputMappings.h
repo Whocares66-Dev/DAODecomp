@@ -103,7 +103,7 @@ class GroupedInputMappings : public SmartData::SmartObject
     void AddBindingPair(const InputWord &first, const InputWord &second, const int &input); // 0x008937F0
     void ClearKeys();                                                                       // 0x00893D70
     GroupedInputs *GetAction(ECBase::ECString key);                                         // 0x00894630
-    void *GetKeyText(const ECBase::ECString &name);                                         // 0x00894710
+    ECBase::ECString *GetKeyText(const ECBase::ECString &name);                                        // 0x00894710
     bool SetKey(const ECBase::ECString &key, unsigned int *id, int value,
                 bool flag);                                // 0x00894CC0
     void LoadFromConfig(const ECBase::ECString &fileName); // 0x00895580

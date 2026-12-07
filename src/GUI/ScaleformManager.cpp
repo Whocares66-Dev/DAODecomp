@@ -158,12 +158,12 @@ static __forceinline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *> 
 
 inline void PushInputMode(const ECBase::ECString &name)
 {
-    static_cast<InputModes *>(InputModes::Get())->Push(&name);
+    InputModes::Get()->Push(&name);
 }
 
 inline void PopInputMode(const ECBase::ECString &name)
 {
-    static_cast<InputModes *>(InputModes::Get())->Pop(name);
+    InputModes::Get()->Pop(name);
 }
 
 // From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp

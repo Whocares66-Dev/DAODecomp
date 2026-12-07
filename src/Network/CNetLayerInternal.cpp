@@ -554,7 +554,7 @@ int ReceiveUDPTask::Execute(float timeBudget)
             ready = select(udpSocket + 1, &readfds, 0, 0, &tv);
             if (ready > 0)
             {
-                (EngineServices::GetRandomGenerator())->AddTimingEntropy();
+                EngineServices::GetRandomGenerator()->AddTimingEntropy();
                 net->ReceiveDatagram(g_udpNetworkHandle, udpSocket, 0, 1);
             }
             tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));

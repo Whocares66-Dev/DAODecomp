@@ -344,12 +344,12 @@ void std::_Tree<
 // string rules).
 static __forceinline void PushInputMode(const ECBase::ECString &name)
 {
-    static_cast<InputModes *>(InputModes::Get())->Push(&name);
+    InputModes::Get()->Push(&name);
 }
 
 static __forceinline void PopInputMode(const ECBase::ECString &name)
 {
-    static_cast<InputModes *>(InputModes::Get())->Pop(name);
+    InputModes::Get()->Pop(name);
 }
 
 class SoundPlayParams;

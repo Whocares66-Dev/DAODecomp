@@ -470,8 +470,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 0, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
         for (treeB.Begin(it); it.valid; treeB.Next(it))
@@ -481,8 +480,7 @@ void Console::Console::DrawStrings()
             if (str != 0)
             {
                 GetLineScreenPosition(&x, &y, 1, index, 2.0f);
-                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
             }
         }
     }
@@ -493,8 +491,7 @@ void Console::Console::DrawStrings()
         {
             x = messagePositions[i]->x;
             y = messagePositions[i]->y;
-            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
-                                                           reinterpret_cast<unsigned int>(str->GetColor()));
+            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
     static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
