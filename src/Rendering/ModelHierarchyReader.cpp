@@ -520,8 +520,8 @@ void *Gff4::StructReader::ReadMatrix4(void *out, Field *field, void *defaultValu
     if (field != 0)
     {
         Gff4::ImageView local;
-        ImageHeader *header = GetQword_0x0(&local)->data;
-        unsigned char *base = (unsigned char *)header + header->dataBase;
+        FileHeader *header = GetQword_0x0(&local)->data;
+        unsigned char *base = (unsigned char *)header + header->dataOffset;
         int offset = field->offset + (int)dataPtr - (int)base;
         ReadMatrix4At(out, base, offset);
         return out;
@@ -630,8 +630,8 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
     Gff4::ImageView local;
     if (field != 0)
     {
-        ImageHeader *header = GetQword_0x0(&local)->data;
-        unsigned char *base = (unsigned char *)header + header->dataBase;
+        FileHeader *header = GetQword_0x0(&local)->data;
+        unsigned char *base = (unsigned char *)header + header->dataOffset;
         ReadVector4At(out, base, (int)((int)dataPtr + field->offset - (int)base));
         return out;
     }
@@ -1034,8 +1034,8 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
         if (offset != (unsigned int)-1)
         {
             Gff4::ImageView buf;
-            ImageHeader *header = GetQword_0x0(&buf)->data;
-            list->data = reinterpret_cast<char *>(header) + header->dataBase;
+            FileHeader *header = GetQword_0x0(&buf)->data;
+            list->data = reinterpret_cast<char *>(header) + header->dataOffset;
             list->offset = offset;
             return list;
         }
@@ -1156,8 +1156,8 @@ inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(Field *fi
     if (field)
     {
         Gff4::ImageView buf;
-        ImageHeader *header = GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(header) + header->dataBase;
+        FileHeader *header = GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(header) + header->dataOffset;
         return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
@@ -3627,9 +3627,9 @@ static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4:
         int offset = static_cast<int>(ReadUInt32At(reader->dataPtr, base));
         if (offset != -1)
         {
-            Gff4::ImageHeader *image = reader->image;
+            Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
-            const char *list = reinterpret_cast<const char *>(image) + image->dataBase;
+            const char *list = reinterpret_cast<const char *>(image) + image->dataOffset;
             list += offset;
             Gff4::ListPtr *out = static_cast<Gff4::ListPtr *>(result);
             out->list = reinterpret_cast<const unsigned *>(list);

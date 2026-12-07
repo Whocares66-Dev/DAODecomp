@@ -80,13 +80,13 @@ namespace
 {
 inline unsigned int *FieldAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + image.data->dataBase + offset);
+    return reinterpret_cast<unsigned int *>(static_cast<char *>(static_cast<void *>(image.data)) + image.data->dataOffset + offset);
 }
 
 inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    int dataBase = image.data->dataBase;
-    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + dataBase + offset);
+    int dataBase = image.data->dataOffset;
+    return reinterpret_cast<unsigned int *>(static_cast<char *>(static_cast<void *>(image.data)) + dataBase + offset);
 }
 
 } // namespace
@@ -517,13 +517,13 @@ unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int e
 void Gff4::SwapImageEndian(void *image, unsigned int size)
 {
     ImageView view(image, size);
-    int dataBase = view.data->dataBase;
+    int dataBase = view.data->dataOffset;
     unsigned int dataSize = view.size - dataBase;
     std::vector<bool> visited(dataSize);
     SwapStructEndian(view, TypeWord(0x40000000), 0, visited);
 
-    ImageHeader *header = view.data;
-    for (unsigned int templateIndex = 0; templateIndex < header->words[5]; ++templateIndex)
+    FileHeader *header = view.data;
+    for (unsigned int templateIndex = 0; templateIndex < header->structCount; ++templateIndex)
     {
         TemplateView layout;
         view.GetTemplateView(&layout, templateIndex);
@@ -538,8 +538,8 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
         Endian::SwapUInt32(&record->structSize);
     }
 
-    Endian::SwapUInt32(&header->words[5]);
-    Endian::SwapUInt32(&header->dataBase);
+    Endian::SwapUInt32(&header->structCount);
+    Endian::SwapUInt32(&header->dataOffset);
 }
 
 // FUNCTION: 0x00A2BA50

@@ -242,8 +242,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
     if (valueRef != 0)
     {
         Gff4::ImageView local;
-        Gff4::ImageHeader *header = GetQword_0x0(&local)->data;
-        int base = (int)header + header->dataBase;
+        Gff4::FileHeader *header = GetQword_0x0(&local)->data;
+        int base = (int)header + header->dataOffset;
         int offset = (int)dataPtr + valueRef->offset - base;
         CopyFloatVector3((float *)outVector3, (const void *)base, offset);
         return outVector3;
@@ -527,8 +527,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field
     if (field)
     {
         Gff4::ImageView imageWords;
-        Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
-        char *base = reinterpret_cast<char *>(header) + header->dataBase;
+        Gff4::FileHeader *header = GetQword_0x0(&imageWords)->data;
+        char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
     return *static_cast<void **>(fallback);
@@ -833,7 +833,7 @@ static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::
     {
         const int offset = MorphListOffset(reader, *field);
         const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataBase;
+        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataOffset;
         list.imageAddress = reinterpret_cast<unsigned int>(reader.image);
         list.imageSize = reader.imageSize;
         list.elementType = type;

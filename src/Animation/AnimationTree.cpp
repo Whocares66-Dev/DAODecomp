@@ -54,8 +54,8 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field 
     if (field != 0)
     {
         Gff4::ImageView buf;
-        Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
-        char *base = reinterpret_cast<char *>(p) + p->dataBase;
+        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
+        char *base = (char *)p + p->dataOffset;
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
@@ -72,7 +72,7 @@ __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4:
             unsigned int count = (unsigned short)field->typeWord;
             unsigned int *img = (unsigned int *)image;
             unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + ((Gff4::ImageHeader *)img)->dataBase;
+            out->listAddress = (unsigned int)img + idx + ((Gff4::FileHeader *)img)->dataOffset;
             out->elementType = count;
             out->imageAddress = (unsigned int)img;
             out->imageSize = size;
@@ -381,9 +381,9 @@ void Animation::AnimationTree::Load(void *gff)
         Gff4::TemplateView tv;
         Gff4::StructReader *reader = (Gff4::StructReader *)gff;
 
-        Gff4::ImageHeader *header = reader->GetQword_0x0(QwordResult().Get())->data;
-        char *blk = reinterpret_cast<char *>(header);
-        int offset = header->dataBase;
+        Gff4::FileHeader *header = reader->GetQword_0x0(QwordResult().Get())->data;
+        char *blk = (char *)header;
+        int offset = header->dataOffset;
         _ReadWriteBarrier();
         blk += offset;
         nameBase = blk;

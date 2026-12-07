@@ -809,8 +809,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
     if (field != 0)
     {
         ImageView local;
-        ImageHeader *header = GetQword_0x0(&local)->data;
-        const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
+        FileHeader *header = GetQword_0x0(&local)->data;
+        const char *base = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - base;
         CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
         return outVector3;

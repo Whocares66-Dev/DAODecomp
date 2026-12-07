@@ -309,8 +309,8 @@ static __forceinline unsigned int PlotCount(Plots &plots)
     memcpy(&offset, root.dataPtr + field->offset, sizeof(offset));
     if (offset == -1)
         return 0;
-    const Gff4::ImageHeader *image = root.image;
-    const int dataBase = image->dataBase;
+    const Gff4::FileHeader *image = root.image;
+    const int dataBase = image->dataOffset;
     const char *list = reinterpret_cast<const char *>(image) + dataBase + offset;
     unsigned count = 0;
     if (list)
@@ -867,8 +867,8 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(Gff4::Field 
     if (field != 0)
     {
         Gff4::ImageView buf;
-        Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
-        char *base = reinterpret_cast<char *>(p) + p->dataBase;
+        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
+        char *base = (char *)p + p->dataOffset;
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }

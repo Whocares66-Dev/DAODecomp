@@ -1619,10 +1619,10 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
         if (offset != -1)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader.image;
+            Gff4::FileHeader *image = reader.image;
             unsigned size = reader.imageSize;
             unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataBase + offset;
+            unsigned address = base + image->dataOffset + offset;
             return Gff4::ListReader(address, base, size, type);
         }
     }

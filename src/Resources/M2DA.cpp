@@ -209,8 +209,8 @@ ECBase::ECString Gff4::StructReader::ReadWString(Field *field, const ECBase::ECS
     if (field != 0)
     {
         ImageView local;
-        ImageHeader *q = GetQword_0x0(&local)->data;
-        char *base = (char *)q + q->dataBase;
+        FileHeader *q = GetQword_0x0(&local)->data;
+        char *base = (char *)q + q->dataOffset;
         int off = field->offset + (int)dataPtr - (int)base;
         return Gff4::ReadWString(base, off);
     }
@@ -224,8 +224,8 @@ float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue)
     if (field != 0)
     {
         ImageView local;
-        ImageHeader *obj = GetQword_0x0(&local)->data;
-        int base = obj->dataBase + (int)obj;
+        FileHeader *obj = GetQword_0x0(&local)->data;
+        int base = obj->dataOffset + (int)obj;
         int off = (int)dataPtr + field->offset - base;
         return Gff4::ReadFloat((void *)base, off);
     }
@@ -241,7 +241,7 @@ unsigned char Gff4::StructReader::ReadByte(Field *field, unsigned char *defaultV
         Gff4::ImageView buf;
         StructReader *s = this;
         ImageView *q = s->GetQword_0x0(&buf);
-        int b = q->data->dataBase + (int)q->data;
+        int b = q->data->dataOffset + (int)q->data;
         return Gff4::ReadByte((void *)b, field->offset + (int)dataPtr - b);
     }
     return *defaultValue;

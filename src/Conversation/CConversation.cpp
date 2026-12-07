@@ -281,9 +281,9 @@ bool Conversation::PlotConditionHolds(ECBase::ECString *plotGuid, int flag, bool
 int Conversation::HasConvHeader()
 {
     Gff4::ImageView *image = AsImageView(this);
-    const Gff4::ImageHeader *words = image->data;
-    if (words != 0 && image->size > 0x1c && words->words[0] == 0x20464647 && words->words[1] == 0x302e3456 &&
-        words->words[3] == 0x564e4f43 && words->words[4] == 0x312e3056)
+    const Gff4::FileHeader *words = image->data;
+    if (words != 0 && image->size > 0x1c && words->magic == 0x20464647 && words->version == 0x302e3456 &&
+        words->fileType == 0x564e4f43 && words->fileVersion == 0x312e3056)
         return 1;
     return 0;
 }
@@ -1224,9 +1224,9 @@ Conversation::~Conversation()
 {
     Gff4::ImageView *img = &dlgImage;
     ending = true;
-    const Gff4::ImageHeader *piVar1 = img->data;
-    if (piVar1 && img->size > 0x1c && piVar1->words[0] == 0x20464647 && piVar1->words[1] == 0x302e3456 &&
-        piVar1->words[3] == 0x564e4f43 && piVar1->words[4] == 0x312e3056)
+    const Gff4::FileHeader *piVar1 = img->data;
+    if (piVar1 && img->size > 0x1c && piVar1->magic == 0x20464647 && piVar1->version == 0x302e3456 &&
+        piVar1->fileType == 0x564e4f43 && piVar1->fileVersion == 0x312e3056)
     {
         ConversationFile *f = AsConversationFile(img);
         RunAction(f->EndScript(), f->EndScriptParameter(), f->EndPlotGuid(), f->EndPlotFlag(), f->EndPlotTest());
@@ -1275,7 +1275,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             }
             else
             {
-                entry = (int)root.image + root.image->dataBase + off;
+                entry = (int)root.image + root.image->dataOffset + off;
                 refImage = root.image;
                 refSize = root.imageSize;
             }
@@ -1326,7 +1326,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             }
             else
             {
-                entry = (int)root.image + root.image->dataBase + off;
+                entry = (int)root.image + root.image->dataOffset + off;
                 refImage = root.image;
                 refSize = root.imageSize;
             }
@@ -1647,7 +1647,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     }
     else
     {
-        int dataBase = root.image->dataBase;
+        int dataBase = root.image->dataOffset;
         list.list =
             reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + dataBase + offset);
         list.block = reinterpret_cast<Gff4::Block *>(root.image);
@@ -1895,9 +1895,9 @@ bool Conversation::PlayLine(int line)
 bool Conversation::Start()
 {
     Gff4::ImageView *image = &dlgImage;
-    const Gff4::ImageHeader *dlg = image->data;
-    if (dlg != 0 && image->size > 0x1c && dlg->words[0] == 0x20464647 && dlg->words[1] == 0x302e3456 &&
-        dlg->words[3] == 0x564e4f43 && dlg->words[4] == 0x312e3056)
+    const Gff4::FileHeader *dlg = image->data;
+    if (dlg != 0 && image->size > 0x1c && dlg->magic == 0x20464647 && dlg->version == 0x302e3456 &&
+        dlg->fileType == 0x564e4f43 && dlg->fileVersion == 0x312e3056)
     {
         if (startStrref != -1)
         {

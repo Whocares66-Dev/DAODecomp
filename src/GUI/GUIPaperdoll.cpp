@@ -3210,7 +3210,7 @@ static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *read
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
             unsigned imageAddress = reinterpret_cast<unsigned>(reader->image);
-            unsigned data = reader->image->dataBase + imageAddress;
+            unsigned data = reader->image->dataOffset + imageAddress;
             unsigned address = data + listOffset;
             return Gff4::ListReader(address, imageAddress, reader->imageSize, elementType);
         }
@@ -3806,9 +3806,9 @@ Gff4::ListReader Gff4::StructReader::ReadList(Gff4::Field *valueRef)
             unsigned int elementType =
                 static_cast<unsigned short>(valueRef->typeWord);
             _ReadBarrier();
-            Gff4::ImageHeader *img = this->image;
+            Gff4::FileHeader *img = this->image;
             unsigned int size = imageSize;
-            out.listAddress = (int)img + listOffset + img->dataBase;
+            out.listAddress = (int)img + listOffset + img->dataOffset;
             out.elementType = elementType;
             out.imageAddress = (unsigned int)img;
             out.imageSize = size;

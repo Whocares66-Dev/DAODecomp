@@ -339,12 +339,12 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     return result;
 }
 
-static __forceinline char *ImageDataAt(Gff4::ImageHeader *image, unsigned int raw)
+static __forceinline char *ImageDataAt(Gff4::FileHeader *image, unsigned int raw)
 {
-    return reinterpret_cast<char *>(image) + image->dataBase + raw;
+    return reinterpret_cast<char *>(image) + image->dataOffset + raw;
 }
 
-static __forceinline unsigned int ImageAddr(Gff4::ImageHeader *image)
+static __forceinline unsigned int ImageAddr(Gff4::FileHeader *image)
 {
     return reinterpret_cast<unsigned int>(image);
 }
@@ -357,7 +357,7 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
     if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *image = reader.image;
+        Gff4::FileHeader *image = reader.image;
         list.base = ImageDataAt(image, raw);
         list.imageAddress = ImageAddr(image);
         list.imageSize = reader.imageSize;
@@ -378,7 +378,7 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
     unsigned int raw;
     if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
     {
-        Gff4::ImageHeader *image = reader.image;
+        Gff4::FileHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
         list.base = ImageDataAt(image, raw);
         list.imageAddress = ImageAddr(image);

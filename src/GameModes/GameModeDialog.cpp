@@ -1680,7 +1680,7 @@ void GameModeDialog::AddResponse(int reply_index)
 }
 
 // A list element's reference, built in place as the call's temporary.
-static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHeader *image, unsigned int size,
+static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
                                          int offset, unsigned int type)
 {
     Gff4::GenericRef ref;
@@ -1720,7 +1720,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
             const unsigned int *entries;
-            Gff4::ImageHeader *gImage;
+            Gff4::FileHeader *gImage;
             unsigned int gSize;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
@@ -1730,7 +1730,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             }
             else
             {
-                const int dataBase = root.image->dataBase;
+                const int dataBase = root.image->dataOffset;
                 entries =
                     reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + ofs + dataBase);
                 gImage = root.image;

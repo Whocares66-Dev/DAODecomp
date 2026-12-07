@@ -77,8 +77,8 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, float *defau
     if (field != 0)
     {
         ImageView buf;
-        ImageHeader *image = GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
+        FileHeader *image = GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
         int offset = field->offset + static_cast<int>(dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;
@@ -124,8 +124,8 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field,
     {
         ImageView buf;
         StructReader *s = this;
-        ImageHeader *image = s->GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
+        FileHeader *image = s->GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
         return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
@@ -161,7 +161,7 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
     {
         unsigned elementType = static_cast<unsigned short>(field->typeWord);
         list.first =
-            reinterpret_cast<unsigned *>(reader.image->dataBase + reinterpret_cast<char *>(reader.image) + listOffset);
+            reinterpret_cast<unsigned *>(reader.image->dataOffset + reinterpret_cast<char *>(reader.image) + listOffset);
         list.imageAddress = reinterpret_cast<unsigned>(reader.image);
         list.imageSize = reader.imageSize;
         list.elementType = elementType;
@@ -218,7 +218,7 @@ static __forceinline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         unsigned int image = reinterpret_cast<unsigned int>(reader.image);
-        return Gff4::ListReader(image + reader.image->dataBase + offset, image, reader.imageSize, type);
+        return Gff4::ListReader(image + reader.image->dataOffset + offset, image, reader.imageSize, type);
     }
     return Gff4::ListReader(0, 0, 0, 0);
 }

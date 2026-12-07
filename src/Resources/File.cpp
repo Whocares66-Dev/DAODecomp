@@ -2323,8 +2323,8 @@ void Gff4::File::Reset()
 bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
 {
     ImageView view(const_cast<void *>(data), size);
-    head = *reinterpret_cast<const FileHeader *>(view.data);
-    unsigned int count = reinterpret_cast<const FileHeader *>(view.data)->structCount;
+    head = *view.data;
+    unsigned int count = view.data->structCount;
     templates.ReserveIfAboveSize(count);
     unsigned int index = 0;
     if (count > 0)

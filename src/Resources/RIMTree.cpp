@@ -475,8 +475,8 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
         unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
         if (offset != ~0u)
         {
-            ImageHeader *header = GetQword_0x0(&local)->data;
-            char *data = reinterpret_cast<char *>(header) + header->dataBase;
+            FileHeader *header = GetQword_0x0(&local)->data;
+            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
             list->offset = offset;
             list->data = data;
             return list;
@@ -498,11 +498,11 @@ static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &re
         if (index != -1)
         {
             Gff4::ListReader result;
-            Gff4::ImageHeader *header = reader.image;
+            Gff4::FileHeader *header = reader.image;
             unsigned int imageAddress = reinterpret_cast<unsigned int>(header);
             unsigned int size = reader.imageSize;
             result.elementType = static_cast<unsigned short>(field->typeWord);
-            result.listAddress = imageAddress + header->dataBase + index;
+            result.listAddress = imageAddress + header->dataOffset + index;
             result.imageAddress = imageAddress;
             result.imageSize = size;
             return result;

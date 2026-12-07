@@ -1,12 +1,9 @@
 #pragma once
+#include "Gff4/FileHeader.h"
 
 namespace Gff4
 {
-struct ImageHeader
-{
-    unsigned int words[6];
-    int dataBase;
-};
+
 class StructReader;
 class TemplateView;
 class ImageView
@@ -17,14 +14,14 @@ class ImageView
     ImageView()
     {
     }
-    ImageView(void *image, unsigned int length) : data(static_cast<ImageHeader *>(image)), size(length)
+    ImageView(void *image, unsigned int length) : data(static_cast<FileHeader *>(image)), size(length)
     {
     }
     __forceinline bool IsValid() const
     {
-        return data && size > 0x1c && data->words[0] == 0x20464647 && data->words[1] == 0x302e3456;
+        return data && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
     }
-    ImageHeader *data;
+    FileHeader *data;
     unsigned int size;
 };
 } // namespace Gff4

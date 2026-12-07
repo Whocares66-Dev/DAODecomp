@@ -469,7 +469,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
     }
     else
     {
-        result.first = (unsigned int *)((char *)reader.image + reader.image->dataBase + offset);
+        result.first = (unsigned int *)((char *)reader.image + reader.image->dataOffset + offset);
         result.imageAddress = (unsigned int)reader.image;
         result.imageSize = reader.imageSize;
         result.elementType = (field->typeWord >> 16);
@@ -490,7 +490,7 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
     }
     else
     {
-        r.first = (unsigned int *)((char *)reader->image + reader->image->dataBase + iVar1);
+        r.first = (unsigned int *)((char *)reader->image + reader->image->dataOffset + iVar1);
         r.imageAddress = (unsigned int)reader->image;
         r.imageSize = reader->imageSize;
         r.elementType = (f->typeWord >> 16);
@@ -708,18 +708,18 @@ template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(Stru
         if (offset != -1)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader->image;
+            Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
             unsigned base = reinterpret_cast<unsigned>(image);
             unsigned address;
             if (SplitAdd)
             {
-                unsigned data = base + image->dataBase;
+                unsigned data = base + image->dataOffset;
                 address = data + offset;
             }
             else
             {
-                address = base + image->dataBase + offset;
+                address = base + image->dataOffset + offset;
             }
             return Gff4::ListReader(address, base, size, type);
         }
@@ -748,9 +748,9 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
         memcpy(&offset, reader->dataPtr + fieldOffset, sizeof(offset));
         if (offset != -1)
         {
-            Gff4::ImageHeader *image = reader->image;
+            Gff4::FileHeader *image = reader->image;
             result.imageSize = reader->imageSize;
-            result.list = reinterpret_cast<unsigned *>(reinterpret_cast<char *>(image) + image->dataBase + offset);
+            result.list = reinterpret_cast<unsigned *>(reinterpret_cast<char *>(image) + image->dataOffset + offset);
             result.block = reinterpret_cast<Gff4::Block *>(image);
             return result;
         }
@@ -1919,8 +1919,8 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
     if (field != 0)
     {
         Gff4::ImageView view;
-        Gff4::ImageHeader *header = GetQword_0x0(&view)->data;
-        int rel = header->dataBase;
+        Gff4::FileHeader *header = GetQword_0x0(&view)->data;
+        int rel = header->dataOffset;
         char *base = (char *)header + rel;
         return GetDoubleAtOffset(base, ((int *)field)[2] + (int)dataPtr - (int)base);
     }
@@ -3047,8 +3047,8 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     else
     {
         unsigned int flags = (unsigned short)((Gff4::Field *)field)->typeWord;
-        Gff4::ImageHeader *img = local20.image;
-        int p = (int)img + img->dataBase;
+        Gff4::FileHeader *img = local20.image;
+        int p = (int)img + img->dataOffset;
         p += iVar1;
         local30.listAddress = p;
         local30.imageAddress = (unsigned int)img;
@@ -3080,8 +3080,8 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
         else
         {
             unsigned int flags = (unsigned short)((Gff4::Field *)field)->typeWord;
-            Gff4::ImageHeader *img = root.image;
-            int p = (int)img + img->dataBase;
+            Gff4::FileHeader *img = root.image;
+            int p = (int)img + img->dataOffset;
             p += iVar1;
             list.listAddress = p;
             list.imageAddress = (unsigned int)img;
@@ -3150,8 +3150,8 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     else
     {
         unsigned int flags = (unsigned short)((Gff4::Field *)field)->typeWord;
-        Gff4::ImageHeader *img = local20.image;
-        int p = (int)img + img->dataBase;
+        Gff4::FileHeader *img = local20.image;
+        int p = (int)img + img->dataOffset;
         p += iVar1;
         local30.listAddress = p;
         local30.imageAddress = (unsigned int)img;
@@ -3185,8 +3185,8 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
         else
         {
             unsigned int flags = (unsigned short)((Gff4::Field *)field)->typeWord;
-            Gff4::ImageHeader *img = root.image;
-            int p = (int)img + img->dataBase;
+            Gff4::FileHeader *img = root.image;
+            int p = (int)img + img->dataOffset;
             p += off;
             local30.listAddress = p;
             local30.imageAddress = (unsigned int)img;
@@ -5543,7 +5543,7 @@ static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
             unsigned image = reinterpret_cast<unsigned>(reader.image);
-            unsigned base = reader.image->dataBase + image;
+            unsigned base = reader.image->dataOffset + image;
             return Gff4::ListReader(base + offset, image, reader.imageSize, type);
         }
     }
@@ -7210,15 +7210,15 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
     EC::Cutscene::Actor *owner = self->actor;
     CutscenePlayer *player = owner->player;
     _ReadBarrier();
-    const Gff4::ImageHeader *header = static_cast<const Gff4::ImageHeader *>(player->stageData);
-    if (!header || player->stageSize <= sizeof(Gff4::ImageHeader) || header->words[0] != 0x20464647)
+    const Gff4::FileHeader *header = static_cast<const Gff4::FileHeader *>(player->stageData);
+    if (!header || player->stageSize <= sizeof(Gff4::FileHeader) || header->magic != 0x20464647)
         return;
     if (self->firstFrame)
     {
-        if (header->words[1] != 0x302e3456)
+        if (header->version != 0x302e3456)
             return;
     }
-    else if (header->words[1] != 0x302e3456)
+    else if (header->version != 0x302e3456)
     {
         return;
     }

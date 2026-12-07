@@ -25,7 +25,7 @@ namespace Gff4
 class Field;
 class ListReader;
 class ImageView;
-struct ImageHeader;
+struct FileHeader;
 
 __declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
@@ -41,7 +41,7 @@ void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
 class StructReader
 {
   public:
-    ImageHeader *image;
+    FileHeader *image;
     unsigned int imageSize;
     unsigned int typeIndex;
     char *dataPtr;
@@ -49,11 +49,11 @@ class StructReader
     StructReader()
     {
     }
-    StructReader(int base, int size, int data) : image((ImageHeader *)base), imageSize(size), dataPtr((char *)data)
+    StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
     {
     }
     StructReader(int base, int size, int type, int data)
-        : image((ImageHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
+        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
     StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
@@ -61,7 +61,7 @@ class StructReader
     {
         imageSize = size;
         typeIndex = type;
-        image = (ImageHeader *)base;
+        image = (FileHeader *)base;
         dataPtr = (char *)data;
         if (data > base + size || data <= base)
         {

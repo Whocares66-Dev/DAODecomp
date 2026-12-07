@@ -314,7 +314,7 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, uns
 // FUNCTION: 0x00A38EA0
 __declspec(noinline) int Gff4::StructReader::HasGff4Header()
 {
-    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
+    return image != 0 && imageSize > 0x1c && image->magic == 0x20464647 && image->version == 0x302e3456;
 }
 
 // FUNCTION: 0x00A38ED0

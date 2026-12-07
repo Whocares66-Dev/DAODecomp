@@ -1592,7 +1592,7 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-static __forceinline unsigned int ImageAddressOf(Gff4::ImageHeader *header)
+static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
 }
@@ -1610,11 +1610,11 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     if (field && (offset = ListOffset(reader, *field)) != -1)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *header = reader.image;
+        Gff4::FileHeader *header = reader.image;
         unsigned int size = reader.imageSize;
         // HACK(0x006048B0): the sum is a named local stored after the phantom compare below, so it is a colouring
         // candidate written in this block (it ends CON(-1)'s split region here; CON(-1) is esi as in the exe).
-        char *list = reinterpret_cast<char *>(header) + header->dataBase + offset; // HACK(0x006048B0): named sum
+        char *list = reinterpret_cast<char *>(header) + header->dataOffset + offset; // HACK(0x006048B0): named sum
         out.imageSize = size;
         // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
         // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
@@ -1649,9 +1649,9 @@ static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
     if (field && (offset = ListOffset(reader, *field)) != -1)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *header = reader.image;
+        Gff4::FileHeader *header = reader.image;
         unsigned int size = reader.imageSize;
-        result.base = reinterpret_cast<char *>(header) + header->dataBase + offset;
+        result.base = reinterpret_cast<char *>(header) + header->dataOffset + offset;
         result.imageAddress = ImageAddressOf(header);
         result.imageSize = size;
         result.elementType = type;
@@ -1784,7 +1784,7 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
         if (offset != -1)
         {
             unsigned int image = ImageAddressOf(row.image);
-            return Gff4::ListReader(image + row.image->dataBase + offset, image, row.imageSize,
+            return Gff4::ListReader(image + row.image->dataOffset + offset, image, row.imageSize,
                                     (unsigned short)field->typeWord);
         }
     }

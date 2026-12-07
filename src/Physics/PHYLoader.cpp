@@ -95,8 +95,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Gff4::Field 
     if (field)
     {
         Gff4::ImageView imageWords;
-        Gff4::ImageHeader *header = GetQword_0x0(&imageWords)->data;
-        char *base = reinterpret_cast<char *>(header) + header->dataBase;
+        Gff4::FileHeader *header = GetQword_0x0(&imageWords)->data;
+        char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
     return *static_cast<void **>(fallback);
@@ -165,9 +165,9 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, Field *field, void *defaul
     if (field != 0)
     {
         Gff4::ImageView buf;
-        Gff4::ImageHeader *p = GetQword_0x0(&buf)->data;
+        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
         char *base = reinterpret_cast<char *>(p);
-        void *data = base + p->dataBase;
+        void *data = base + p->dataOffset;
         int offset = field->offset + (int)dataPtr - (int)data;
         ReadFloatVector4At(out, data, offset);
         return out;
@@ -691,8 +691,8 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
         int idx = *(int *)(p + (int)dataPtr);
         if (idx != -1)
         {
-            ImageHeader *h = image;
-            char *sum = (char *)h + h->dataBase;
+            FileHeader *h = image;
+            char *sum = (char *)h + h->dataOffset;
             sum += idx;
             unsigned int *o = (unsigned int *)out;
             o[0] = (unsigned int)sum;

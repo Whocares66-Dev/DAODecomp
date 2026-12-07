@@ -567,8 +567,8 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(Field *field
     if (field != 0)
     {
         Gff4::ImageView buf;
-        ImageHeader *header = GetQword_0x0(&buf)->data;
-        char *base = (char *)header + header->dataBase;
+        FileHeader *header = GetQword_0x0(&buf)->data;
+        char *base = (char *)header + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
     }
     return *(void **)defaultValue;
@@ -643,7 +643,7 @@ inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *fi
             unsigned int count = (unsigned short)field->typeWord;
             unsigned int *img = (unsigned int *)(unsigned int)image;
             unsigned int size = imageSize;
-            out->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
+            out->listAddress = (int)img + idx + ((FileHeader *)img)->dataOffset;
             out->elementType = count;
             out->imageAddress = (unsigned int)img;
             out->imageSize = size;
@@ -1245,7 +1245,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                             field = element.GetTemplateView(&valueView)->FindFieldById(0x1594);
                             type = *element.GetFieldTypeWord(&typeWord, field);
                             unsigned int raw = element.GetFieldRawDword(field);
-                            Gff4::ImageHeader *image = element.image;
+                            Gff4::FileHeader *image = element.image;
                             unsigned int imageSize = element.imageSize;
                             value.offset = raw;
                             int kind = resource->kind;

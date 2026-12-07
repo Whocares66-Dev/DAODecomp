@@ -16466,7 +16466,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     {
         int size = res.Size();
         Gff4::StructReader *reader = (Gff4::StructReader *)buf;
-        reader->image = (Gff4::ImageHeader *)res.Data();
+        reader->image = (Gff4::FileHeader *)res.Data();
         reader->imageSize = size;
         if ((unsigned char)reader->HasGff4Header())
         {

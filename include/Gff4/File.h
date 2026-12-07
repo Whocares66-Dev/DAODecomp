@@ -12,6 +12,7 @@
 #include <algorithm>
 #include "ECBase/ECDynArray.h"
 #include "Gff4/TypeWord.h"
+#include "Gff4/FileHeader.h"
 #include "Gff4/Template.h"
 #include "Gff4/Block.h"
 
@@ -20,19 +21,6 @@
 namespace Gff4
 {
 class TemplateView;
-struct FileHeader
-{
-    void SetPlatform(int value);                       // 0x0041CD70 (folded Stub::SetDword_0x8)
-    void SetFileTypeAndVersion(int type, int version); // 0x00899700 (folded with CLCDBase::SetOrigin(POINT))
-
-    unsigned int magic;       // +0x00 'GFF '
-    unsigned int version;     // +0x04 'V4.0'
-    unsigned int platform;    // +0x08 'PC  '
-    unsigned int fileType;    // +0x0C
-    unsigned int fileVersion; // +0x10
-    unsigned int structCount; // +0x14
-    unsigned int dataOffset;  // +0x18
-};
 
 class File
 {

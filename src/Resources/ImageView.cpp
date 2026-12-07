@@ -18,7 +18,7 @@ namespace Gff4
 
 // FUNCTION: 0x004D50E0
 Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
-    : image(static_cast<ImageHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
+    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
 {
     if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
     {
@@ -181,7 +181,7 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
     unsigned int end = *(unsigned int *)(base + 0x18) + base;
     StructReader *o = out;
     o->imageSize = len;
-    o->image = (ImageHeader *)base;
+    o->image = (FileHeader *)base;
     o->typeIndex = 0;
     o->dataPtr = (char *)end;
     if (end <= base + len)
@@ -224,7 +224,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
         unsigned int end = (unsigned int)(header->dataOffset + size);
         out->imageSize = lo;
         end += (unsigned int)header;
-        out->image = (ImageHeader *)header;
+        out->image = (FileHeader *)header;
         out->dataPtr = (char *)end;
         lo += (unsigned int)header;
         if ((end > lo) || (end <= (unsigned int)header))
@@ -251,7 +251,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
 Gff4::TemplateView *Gff4::ListReader::GetElementTemplateView(TemplateView *out)
 {
     Gff4::ImageView view;
-    view.data = reinterpret_cast<ImageHeader *>(imageAddress);
+    view.data = reinterpret_cast<FileHeader *>(imageAddress);
     view.size = imageSize;
     view.GetTemplateView(out, elementType);
     return out;

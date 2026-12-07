@@ -94,8 +94,8 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(Field *field,
     {
         ImageView buf;
         StructReader *s = this;
-        ImageHeader *image = s->GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(image) + image->dataBase;
+        FileHeader *image = s->GetQword_0x0(&buf)->data;
+        char *data = reinterpret_cast<char *>(image) + image->dataOffset;
         return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
@@ -181,7 +181,7 @@ void *TlkFile::FindString(unsigned int key)
         if (listOffset != -1)
         {
             unsigned int elementType = static_cast<unsigned short>(listField->typeWord);
-            char *data = (char *)root.image + root.image->dataBase;
+            char *data = (char *)root.image + root.image->dataOffset;
             list.imageAddress = reinterpret_cast<unsigned int>(root.image);
             list.base = data + listOffset;
             list.imageSize = root.imageSize;

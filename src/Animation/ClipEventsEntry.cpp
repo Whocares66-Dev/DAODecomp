@@ -28,7 +28,7 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
     {
         result.elementType = static_cast<unsigned short>(field->typeWord);
         result.imageAddress = reinterpret_cast<int>(reader.image);
-        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
+        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataOffset + offset;
         result.imageSize = reader.imageSize;
     }
     else
@@ -57,7 +57,7 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
     {
         unsigned size = resource.Size();
         Gff4::ImageView view;
-        view.data = static_cast<Gff4::ImageHeader *>(resource.Data());
+        view.data = static_cast<Gff4::FileHeader *>(resource.Data());
         view.size = size;
         if (view.IsValid())
         {
