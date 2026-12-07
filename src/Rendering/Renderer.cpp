@@ -346,7 +346,7 @@ void Renderer::Renderer::PresentSurface()
 }
 
 // FUNCTION: 0x00459460
-void Renderer::Renderer::PresentSurfaceRect(ECFileAccess::ImageTextInfo * a, ECFileAccess::ImageTextInfo * b, ECFileAccess::ImageTextInfo * c, ECFileAccess::ImageTextInfo * d, HWND__ *e)
+void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, HWND__ *e)
 {
     if (surface0C != 0)
     {
@@ -501,7 +501,7 @@ void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 }
 
 // FUNCTION: 0x00459860
-void Renderer::Renderer::CollectResourceFootprint(ECFileAccess::ImageTextInfo * arg)
+void Renderer::Renderer::CollectResourceFootprint(int arg)
 {
     if (synch14.target != 0)
     {

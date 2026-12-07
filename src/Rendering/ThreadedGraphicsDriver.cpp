@@ -143,7 +143,7 @@ Graphics::VertexShader * ::Renderer::ThreadedGraphicsDriver::CreateVertexShaderF
 // src/Rendering/0x00A21FE0_Renderer_ThreadedGraphicsDriver_CreateTexture2D.cpp
 // FUNCTION: 0x00A21FE0
 Graphics::Texture2D * ::Renderer::ThreadedGraphicsDriver::CreateTexture2D(int width, int height, int levels,
-                                                                          IDirect3DTexture9 * usageMask, int formatIndex,
+                                                                          unsigned int usageMask, int formatIndex,
                                                                           int type)
 {
     return wrappedDriver->CreateTexture2D(width, height, levels, usageMask, formatIndex, type);

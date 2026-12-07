@@ -37,7 +37,7 @@ void Graphics::GraphicsDriver::PresentSurface(SwapChain *swapChain)
 }
 
 // FUNCTION: 0x0053A7E0
-void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, ECFileAccess::ImageTextInfo * left, ECFileAccess::ImageTextInfo * right, ECFileAccess::ImageTextInfo * top, ECFileAccess::ImageTextInfo * bottom,
+void Graphics::GraphicsDriver::PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
                                                   HWND__ *window)
 {
     bool presented = swapChain->PresentSurfaceRect(left, right, top, bottom, window);
