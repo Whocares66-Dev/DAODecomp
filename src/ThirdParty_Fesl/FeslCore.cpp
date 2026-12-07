@@ -18,7 +18,7 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include "Fesl/IntrusiveList.h"
+#include "FeslCore/IntrusiveList.cpp"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/ServiceHub.h"
@@ -845,11 +845,6 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 #include "Fesl/FeslStatService.h"
 
 // FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
-
-// FUNCTION: 0x0041CAF0
-Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
-{
-}
 
 // FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
 
