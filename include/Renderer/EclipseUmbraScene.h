@@ -3,6 +3,7 @@
 // vftable 0x00AE7D64 (2 slots: deleting destructor,
 // SetMeshObjectsUmbraProperty0). Members from constructor 0x00467750,
 // destructor 0x004672D0, UpdateEmitters 0x00467380, RemoveNode 0x004675D0.
+#include "Renderer/ICameraInternal.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
 
