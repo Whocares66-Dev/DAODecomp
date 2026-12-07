@@ -102,8 +102,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x00474500
 
-    OnlineFeatures();                            // 0x0048F200
-    OnlineFeatures(const OnlineFeatures &other); // 0x0048EC80
+    OnlineFeatures(); // 0x0048F200 (implicit copy ctor 0x0048EC80)
 
     // Fesl::ConnectionListener overrides (primary vftable +0x0)
     virtual void vf00(int a, int b);
@@ -272,7 +271,6 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char subscribeToNewsletter; // +0x0060
     unsigned char addInChangesPending;   // +0x0061
     unsigned char isShutDown;            // +0x0062
-    char pad_0063;                       // +0x0063
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         loggedIn; // +0x0064
@@ -302,20 +300,16 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char connectPending;                      // +0x00E4
     unsigned char createAccountOnConnect;              // +0x00E5
     unsigned char accountCreationAvailable;            // +0x00E6
-    char pad_00E7;                                     // +0x00E7
     unsigned int connectAttempts;                      // +0x00E8
     unsigned char serverClosed;                        // +0x00EC
     unsigned char prcRebootFlag;                       // +0x00ED
-    char pad_00EE[2];                                  // +0x00EE
     Online::TextTable textTable;                       // +0x00F0
     ECBase::ECDynArray<int> vec11C;                    // +0x011C
     ECBase::ECDynArray<int> vec12C;                    // +0x012C
     unsigned char awardsReceived;                      // +0x013C
-    char pad_013D[3];                                  // +0x013D
     OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
     ECBase::ECDynArray<int> vec6B80;                   // +0x6B80
     unsigned char profileLoaded;                       // +0x6B90
-    char pad_6B91[3];                                  // +0x6B91
     ECBase::ECString strA;                             // +0x6B94
     ECBase::ECString str6BB0;                          // +0x6BB0
     ECBase::ECString str6BCC;                          // +0x6BCC
@@ -332,7 +326,6 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
     ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
     unsigned char statsEnabled;                        // +0x6D08
-    char pad_6D09[3];                                  // +0x6D09
     void *p6D0C;                                       // +0x6D0C
     void *p6D10;                                       // +0x6D10
     void *p6D14;                                       // +0x6D14
@@ -344,7 +337,6 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     DADM dadm;                                         // +0x6D2C..+0x6EE8
     void *p6EE8;                                       // +0x6EE8
     unsigned char offlineAchievementsInitialized;      // +0x6EEC
-    char pad_6EED[3];                                  // +0x6EED
     ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
     ECBase::ECDynArray<int> vec6F00;                   // +0x6F00
     Gff4::RootedFile *file6F10;                        // +0x6F10
