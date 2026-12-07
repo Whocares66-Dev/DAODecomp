@@ -26,6 +26,6 @@ class CraftItemMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    unsigned int recipeId;
+    int recipeId;
     unsigned int objectId;
 };

@@ -23,5 +23,5 @@ class PerformAbilityOnPlayerMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int playerId;
+    unsigned int playerId;
 };

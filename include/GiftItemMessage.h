@@ -22,6 +22,6 @@ class GiftItemMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int recipientId;
-    int itemId;
+    unsigned int recipientId;
+    unsigned int itemId;
 };
