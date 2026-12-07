@@ -39,7 +39,7 @@ class Inventory : public ItemLocation
     virtual void AddAt(CCItem *item, const ItemLocationKey &location);  // slot 14
     virtual void RemoveItem(CCItem *item);                              // slot 15
     virtual int GetItemCount();                                         // slot 16, 0x0073F670
-    virtual unsigned char ContainsItem(void *item);                     // slot 17, 0x0073F680
+    virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x0073F680
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x0073F6D0 (named GetItemAt)
     virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x0073F6F0
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x0073F710

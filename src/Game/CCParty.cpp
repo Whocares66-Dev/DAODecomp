@@ -1515,9 +1515,9 @@ void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &
 }
 
 // FUNCTION: 0x006313A0
-void CCParty::OnItemAdded(void *item)
+void CCParty::OnItemAdded(CCItem *item)
 {
-    CCItem *it = (CCItem *)item;
+    CCItem *it = item;
     ItemPossessor::OnItemAdded(item);
 
     Backpack *loc = *this->inventory->backpack.GetValueAddress();
@@ -1566,7 +1566,7 @@ void CCParty::OnItemAdded(void *item)
 }
 
 // FUNCTION: 0x00631470
-void CCParty::OnItemRemoved(void *item)
+void CCParty::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     unsigned int id;
@@ -1583,10 +1583,10 @@ void CCParty::OnItemRemoved(void *item)
     {
         static_cast<ItemPossessor *>(creature)->RaiseInventoryRemovedEvent(item);
     }
-    unsigned int ability = ((CCItem *)item)->abilityId.Get();
+    unsigned int ability = item->abilityId.Get();
     if (ability != 200000)
     {
-        this->RemoveItemAbilityFromMembers((CCItem *)item);
+        this->RemoveItemAbilityFromMembers(item);
     }
 }
 

@@ -300,8 +300,8 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual int CountItemsByTag(void *tag);                // slot 3, 0x006A2EA0
     virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
     virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
-    virtual void OnItemAdded(void *item);                  // slot 7, 0x006A2EE0
-    virtual void OnItemRemoved(void *item);                // slot 8, 0x006A2FA0
+    virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(CCItem *item);                // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, void *sourceObject); // 0x006A8A70
     void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240

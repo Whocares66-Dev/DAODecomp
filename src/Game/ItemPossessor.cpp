@@ -56,7 +56,7 @@ int ItemPossessor::CountItemsByTag(void *tag)
 
 // From src/Game/0x00763100_ItemPossessor_RaiseInventoryAddedEvent.cpp
 // FUNCTION: 0x00763100
-void ItemPossessor::RaiseInventoryAddedEvent(void *item)
+void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
 {
     if (g_inventoryFlags & 2)
         return;
@@ -66,12 +66,12 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
         return;
     if (obj->IsEventEnabled(6) != 1)
         return;
-    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
+    if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 6;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute<unsigned int> *)((char *)item + 4))->Get());
+    ev->SetObject(0, item->CGameObject_data.Get());
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
@@ -84,7 +84,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
 
 // From src/Game/0x00763240_ItemPossessor_RaiseInventoryRemovedEvent.cpp
 // FUNCTION: 0x00763240
-void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
+void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
 {
     if (g_inventoryFlags & 2)
         return;
@@ -94,12 +94,12 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
         return;
     if (obj->IsEventEnabled(7) != 1)
         return;
-    if (static_cast<CCItem *>(item)->defaultAmmo.Get())
+    if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 7;
     ev->creator = id;
-    ev->SetObject(0, ((SmartData::Attribute<unsigned int> *)((char *)item + 4))->Get());
+    ev->SetObject(0, item->CGameObject_data.Get());
     ev->SetFlag(0, (g_inventoryFlags >> 5) & 1);
     if ((g_inventoryFlags & 0x400) == 0)
     {
@@ -113,26 +113,24 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
 
 // From src/Game/0x00763390_ItemPossessor_OnItemAdded.cpp
 // FUNCTION: 0x00763390
-void ItemPossessor::OnItemAdded(void *item)
+void ItemPossessor::OnItemAdded(CCItem *item)
 {
     int value = GetOwnerId();
-    CItem *s = (CItem *)((char *)item + 0x440);
-    s->SetOwnerId(value);
+    item->SetOwnerId(value);
     RaiseInventoryAddedEvent(item);
 }
 
 // From src/Game/0x007633C0_ItemPossessor_OnItemRemoved.cpp
 // FUNCTION: 0x007633C0
-void ItemPossessor::OnItemRemoved(void *item)
+void ItemPossessor::OnItemRemoved(CCItem *item)
 {
-    CItem *s = (CItem *)((char *)item + 0x440);
-    s->SetOwnerId(-1);
+    item->SetOwnerId(-1);
     RaiseInventoryRemovedEvent(item);
 }
 
 // From src/Game/0x007633F0_ItemPossessor_MoveItemIn.cpp
 // FUNCTION: 0x007633F0
-ItemMove ItemPossessor::MoveItemIn(void *item)
+ItemMove ItemPossessor::MoveItemIn(CCItem *item)
 {
     ItemMove r;
     ItemLocation *loc = GetItemLocation();

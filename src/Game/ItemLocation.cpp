@@ -3,6 +3,7 @@
 
 #include "CCParty.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "ItemLocation.h"
 #include "ItemMove.h"
@@ -105,7 +106,7 @@ int ItemLocation::GetItemCount()
 }
 
 // FUNCTION: 0x00761230
-int ItemLocation::ContainsItemOrFalse(void *item)
+int ItemLocation::ContainsItemOrFalse(CCItem *item)
 {
     if (item != 0)
     {
@@ -189,9 +190,8 @@ CCItem *ItemLocation::FindByTag(const ECBase::ECString &tag)
 }
 
 // FUNCTION: 0x00761470
-void ItemLocation::SaveEmptyItemList(void *saveStruct, unsigned int fieldId)
+void ItemLocation::SaveEmptyItemList(Gff4::BlockRef *ref, unsigned int fieldId)
 {
-    Gff4::BlockRef *ref = (Gff4::BlockRef *)saveStruct;
     if (ref->block != 0)
     {
         Gff4::BlockRef list;
@@ -215,20 +215,19 @@ void ItemLocation::MakeAllItemsDroppable(int unused)
 }
 
 // FUNCTION: 0x00761560
-ItemLocationKey ItemLocation::PositionToLocation(void *positionIn)
+ItemLocationKey ItemLocation::PositionToLocation(const Math::Vector4f *positionIn)
 {
     return s_invalidLocation;
 }
 
 // FUNCTION: 0x007615A0
-void *ItemLocation::LocationToPosition(void *outVector, void *locationIn)
+Math::Vector4f *ItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *locationIn)
 {
     const Vector3f &zero = Vector3f::Zero();
-    Vector3 *__restrict out = static_cast<Vector3 *>(outVector);
     out->x = zero.x;
     out->y = zero.y;
     out->z = zero.z;
-    return outVector;
+    return out;
 }
 
 // FUNCTION: 0x007615F0
@@ -392,13 +391,9 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
 }
 
 // FUNCTION: 0x00761D10
-void ItemLocation::SaveItemList(void *structBuilder, unsigned int listId)
+void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
 {
-    __declspec(align(16)) struct
-    {
-        int v[4];
-    } pos;
-    Gff4::BlockRef *sb = (Gff4::BlockRef *)structBuilder;
+    Math::Vector4f pos;
     if (sb->block != 0)
     {
         Gff4::BlockRef list;
@@ -639,12 +634,12 @@ static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &
 // The string field's default is the address of a zero temporary (the exe
 // shares its slot with the dword field's -1).
 // FUNCTION: 0x007626C0
-void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
+void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listId)
 {
-    if (*(int *)structReader != 0)
+    if (structReader->block != 0)
     {
         Gff4::BlockRef list;
-        ((Gff4::BlockRef *)structReader)->GetStructListField(&list, listId);
+        structReader->GetStructListField(&list, listId);
         if (list.block != 0)
         {
             DestroyAllItems();
@@ -688,10 +683,7 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
                     if (item != 0)
                     {
                         item->LoadFromStruct(&entry);
-                        __declspec(align(16)) struct
-                        {
-                            float x, y, z, w;
-                        } p;
+                        Math::Vector4f p;
                         p.x = item->position.x;
                         p.y = item->position.y;
                         p.z = item->position.z;
@@ -746,12 +738,12 @@ ItemMove __cdecl ItemLocation::AddItemTo(CCItem *item, ItemLocation *dest)
 }
 
 // FUNCTION: 0x00762C40
-ItemMove ItemLocation::MoveItemFindingPlace(void *item, ItemLocation *dest)
+ItemMove ItemLocation::MoveItemFindingPlace(CCItem *item, ItemLocation *dest)
 {
     if (item != 0)
     {
         InventoryFlagGuard guard(8);
-        ItemMove moved = MoveItemTo((CCItem *)item, dest, &dest->FindLocationForOrInvalid((CCItem *)item));
+        ItemMove moved = MoveItemTo(item, dest, &dest->FindLocationForOrInvalid(item));
         if (dest != 0)
         {
             unsigned int ownerId = dest->ownerId;
@@ -806,7 +798,7 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
 }
 
 // Folded trivial base virtuals (Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0).
-void ItemLocation::ReAddItem(void *)
+void ItemLocation::ReAddItem(CCItem *)
 {
 }
 
@@ -815,11 +807,11 @@ int ItemLocation::GetSortMode()
     return 0;
 }
 
-void ItemLocation::OnItemAdded(void *)
+void ItemLocation::OnItemAdded(ItemMove *)
 {
 }
 
-void ItemLocation::OnItemRemoved(void *)
+void ItemLocation::OnItemRemoved(ItemMove *)
 {
 }
 

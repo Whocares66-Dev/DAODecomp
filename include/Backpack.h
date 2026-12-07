@@ -8,12 +8,12 @@
 class Backpack : public ListItemLocation, public DirtyFlaggable
 {
   public:
-    virtual void Save(void *saveStruct);      // new slot 26, 0x0080D140
-    virtual void SaveEmpty(void *saveStruct); // new slot 27, 0x0080D180
-    virtual void Load(void *saveStruct);      // new slot 28, 0x0080D160
+    virtual void Save(Gff4::BlockRef *saveStruct);      // new slot 26, 0x0080D140
+    virtual void SaveEmpty(Gff4::BlockRef *saveStruct); // new slot 27, 0x0080D180
+    virtual void Load(Gff4::BlockRef *saveStruct);      // new slot 28, 0x0080D160
     virtual ~Backpack();                      // override slot 0, 0x0080D200
-    virtual void OnItemAdded(void *item);     // override slot 21, 0x0080D1A0
-    virtual void OnItemRemoved(void *item);   // override slot 22, 0x0080D1A0
+    virtual void OnItemAdded(ItemMove *event);     // override slot 21, 0x0080D1A0
+    virtual void OnItemRemoved(ItemMove *event);   // override slot 22, 0x0080D1A0
     // virtual ~Backpack();  // override slot 0 of the table at +72, 0x0080D1F0
     // (not declared: secondary table)
     Backpack(unsigned int owner, unsigned int arg2,

@@ -13280,7 +13280,7 @@ int ScriptCommand::MOVEITEM(int, int)
         return Scripting::VMError::StackUnderflow;
     void *p1 = g_clientExoApp->GetItemPossessorById(a);
     ItemPossessor *p2 = (ItemPossessor *)g_clientExoApp->GetItemPossessorById(b);
-    void *item = g_clientExoApp->GetItemById(c);
+    CCItem *item = g_clientExoApp->GetItemById(c);
     if (item != 0 && p1 != 0 && p2 != 0)
     {
         InventoryFlagsGuard flags(0x10);

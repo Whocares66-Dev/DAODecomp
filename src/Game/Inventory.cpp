@@ -87,7 +87,7 @@ int Inventory::GetItemCount()
 }
 
 // FUNCTION: 0x0073F680
-unsigned char Inventory::ContainsItem(void *item)
+unsigned char Inventory::ContainsItem(CCItem *item)
 {
     if (((CCItem *)item)->plot != 0)
         return plotItems.Get()->ContainsItemOrFalse(item);

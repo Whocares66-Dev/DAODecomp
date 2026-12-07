@@ -97,44 +97,41 @@ ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
 }
 
 // FUNCTION: 0x007CA6C0
-ItemLocationKey ListItemLocation::PositionToLocation(void *position)
+ItemLocationKey ListItemLocation::PositionToLocation(const Math::Vector4f *position)
 {
-    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    const Math::Vector4f &point = *position;
     unsigned int x = static_cast<unsigned int>(point.x);
     unsigned int y = static_cast<unsigned int>(point.y);
     return ItemLocationKey(ItemLocationKeyHead(x, y));
 }
 
 // FUNCTION: 0x007CA730
-void *ListItemLocation::LocationToPosition(void *outPosition, void *location)
+Math::Vector4f *ListItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *location)
 {
-    unsigned int *loc = (unsigned int *)location;
-    float *__restrict out = (float *)outPosition;
-    out[0] = (float)loc[0];
-    location = (void *)loc[1];
-    out[1] = (float)(unsigned int)location;
-    out[2] = 0.0f;
-    return outPosition;
+    out->x = (float)location->index;
+    out->y = (float)location->group;
+    out->z = 0.0f;
+    return out;
 }
 
 // From src/Game/0x007CA770_ListItemLocation_ReAddItem.cpp
 // FUNCTION: 0x007CA770
-void ListItemLocation::ReAddItem(void *item)
+void ListItemLocation::ReAddItem(CCItem *item)
 {
     FlagGuard guard;
-    Remove((CCItem *)item, -1);
-    AddItemFindingPlace((CCItem *)item);
+    Remove(item, -1);
+    AddItemFindingPlace(item);
 }
 
 // From src/Game/0x007CA810_ListItemLocation_SaveItemList.cpp
 // FUNCTION: 0x007CA810
-void ListItemLocation::SaveItemList(void *blockRef, unsigned int arg)
+void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         ItemLocation::SaveItemList(blockRef, arg);
         int value = maxItems.Get();
-        ((Gff4::BlockRef *)blockRef)->SetInt32(0x3f62, &value);
+        blockRef->SetInt32(0x3f62, &value);
     }
 }
 
@@ -181,21 +178,21 @@ CCItem *ListItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x007CA990
-void ListItemLocation::LoadItemList(void *blockRef, unsigned int arg)
+void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int arg)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         SmartData::Attribute<int> *a = &maxItems;
         unsigned int value = a->Get();
-        a->Set(((Gff4::BlockRef *)blockRef)->GetRawDword(0x3f62, &value));
+        a->Set(blockRef->GetRawDword(0x3f62, &value));
         ItemLocation::LoadItemList(blockRef, arg);
     }
 }
 
 // FUNCTION: 0x007CA9E0
-unsigned char ListItemLocation::ContainsItem(void *item)
+unsigned char ListItemLocation::ContainsItem(CCItem *item)
 {
-    CCItem *id = (CCItem *)item;
+    CCItem *id = item;
     return items.VectorContains(id);
 }
 

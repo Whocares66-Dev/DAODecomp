@@ -119,7 +119,7 @@ unsigned int SlotItemLocation::GetItemIdAt(int slot)
 // FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
 
 // FUNCTION: 0x007F4FD0
-unsigned char SlotItemLocation::ContainsItem(void *item)
+unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 {
     SlotMap::Iterator current((SlotMap::Iterator::UninitTag()));
     SlotEntries::const_iterator &it = current.it;

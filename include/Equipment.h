@@ -34,16 +34,16 @@ class Equipment : public ItemLocation, public DirtyFlaggable
                        const ItemLocationKey &location);                // slot 14, AddAt 0x00797AA0
     virtual void RemoveItem(CCItem *item);                              // slot 15, 0x00797660
     virtual int GetItemCount();                                         // slot 16, 0x00797100
-    virtual unsigned char ContainsItem(void *item);                     // slot 17, 0x00797B80
+    virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x00797B80
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x00797C00 (named GetItemAt)
     virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x00797C80
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x00797EC0
-    virtual void OnItemAdded(void *item);                                          // slot 21, 0x00797D10
-    virtual void OnItemRemoved(void *item);                                        // slot 22, 0x00797E20
+    virtual void OnItemAdded(ItemMove *event);                                          // slot 21, 0x00797D10
+    virtual void OnItemRemoved(ItemMove *event);                                        // slot 22, 0x00797E20
     virtual void *CreateIterator();                                                // slot 23, 0x00797740
-    virtual ItemLocationKey PositionToLocation(void *position); // slot 24, 0x00797420 (SlotItemLocation's body)
-    virtual void *LocationToPosition(void *outVector,
-                                     void *location); // slot 25, 0x00797490
+    virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position); // slot 24, 0x00797420 (SlotItemLocation's body)
+    virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
+                                      const ItemLocationKey *location); // slot 25, 0x00797490
     virtual void Save(Gff4::BlockRef *saveStruct);    // new slot 26, 0x00797700
     virtual void Load(Gff4::BlockRef *saveStruct);    // new slot 27, 0x00797F70
 

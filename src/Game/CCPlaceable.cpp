@@ -804,7 +804,7 @@ void CCPlaceable::SetRoomSeenState(int *state)
 }
 
 // FUNCTION: 0x0074BE00
-void CCPlaceable::OnItemAdded(void *item)
+void CCPlaceable::OnItemAdded(CCItem *item)
 {
     ItemPossessor::OnItemAdded(item);
     inventory.NotifyObservers();
@@ -2476,14 +2476,14 @@ void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool 
 }
 
 // FUNCTION: 0x0074FC60
-void CCPlaceable::OnItemRemoved(void *item)
+void CCPlaceable::OnItemRemoved(CCItem *item)
 {
     ItemPossessor::OnItemRemoved(item);
     inventory.NotifyObservers();
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        unsigned int itemId = static_cast<CCItem *>(item)->CGameObject_data.Get();
+        unsigned int itemId = item->CGameObject_data.Get();
         party->ForgetStoredItem(itemId);
     }
     HandleEmptiedContainer();

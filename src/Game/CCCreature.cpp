@@ -3672,7 +3672,7 @@ int CCCreature::CountItemsByTag(void *tag)
 
 // From src/Game/0x006A2EE0_CCCreature_OnItemAdded.cpp
 // FUNCTION: 0x006A2EE0
-void CCCreature::OnItemAdded(void *item)
+void CCCreature::OnItemAdded(CCItem *item)
 {
     if (GetParty() != 0)
     {
@@ -3689,7 +3689,7 @@ void CCCreature::OnItemAdded(void *item)
 
 // From src/Game/0x006A2FA0_CCCreature_OnItemRemoved.cpp
 // FUNCTION: 0x006A2FA0
-void CCCreature::OnItemRemoved(void *item)
+void CCCreature::OnItemRemoved(CCItem *item)
 {
     if (GetParty() != 0)
     {
