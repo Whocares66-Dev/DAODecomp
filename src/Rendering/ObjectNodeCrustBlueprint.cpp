@@ -57,14 +57,14 @@ void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size,
 {
     int *piVar1 = size;
     int *piVar2 = extra;
-    int **pa = &size;
-    int **pb = &extra;
+    int baseSize;
+    int baseExtra;
     *piVar1 = 0;
     *piVar2 = 0;
     *piVar1 += 0x140;
-    ObjectNodeBlueprint::GetMemoryFootprint((int *)pa, (int *)pb);
-    *piVar1 += (int)size;
-    *piVar2 += (int)extra;
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseSize, &baseExtra);
+    *piVar1 += baseSize;
+    *piVar2 += baseExtra;
 }
 
 // From
