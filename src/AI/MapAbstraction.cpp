@@ -7,33 +7,6 @@
 
 namespace Pathfinding
 {
-struct Block3
-{
-    int *first;
-    int *last;
-    int *end;
-    void Tidy()
-    {
-        if (first != 0)
-        {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-};
-
-struct BlockList
-{
-    int *first;
-    int *last;
-    unsigned size() const
-    {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-};
-
 } // namespace Pathfinding
 
 void __cdecl _invalid_parameter_noinfo();
@@ -50,74 +23,12 @@ struct Binding
     unsigned char pad[3];
 };
 
-struct BindingVec
-{
-    Binding *first;
-    Binding *last;
-    Binding *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    Binding &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
-};
-
 struct SuperPlace
 {
     unsigned int block;
     int entrance;
     unsigned char place;
     unsigned char pad[3];
-};
-
-struct SuperPlaceVec
-{
-    SuperPlace *first;
-    SuperPlace *last;
-    SuperPlace *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    SuperPlace &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
 };
 
 struct ListRef
@@ -131,20 +42,6 @@ struct ListRef
 };
 
 } // namespace Pathfinding
-
-struct UintVec
-{
-    unsigned int *first;
-    unsigned int *last;
-    __forceinline unsigned int &operator[](unsigned int i)
-    {
-        if (!(i < (first == 0 ? 0u : (unsigned int)(last - first))))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return *(first + i);
-    }
-};
 
 __forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
 {

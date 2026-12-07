@@ -222,11 +222,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -334,11 +329,6 @@ __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned 
         return name.textref()[i];
     return 0;
 }
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.

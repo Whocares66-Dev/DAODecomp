@@ -229,11 +229,6 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct FlatRefLocal
-{
-    int v[4];
-};
-
 void _invalid_parameter_noinfo();
 
 #include <wchar.h>
@@ -511,23 +506,6 @@ void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file
 
 namespace Graphics
 {
-class ShaderParamValue
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void *v);
-};
-
 } // namespace Graphics
 
 namespace GraphicsStructures

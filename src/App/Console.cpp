@@ -90,12 +90,6 @@ static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, vo
 
 namespace Core
 {
-class QueueItem
-{
-  public:
-    virtual void Execute();
-};
-
 } // namespace Core
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole

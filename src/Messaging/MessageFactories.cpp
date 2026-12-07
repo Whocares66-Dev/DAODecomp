@@ -10188,24 +10188,6 @@ unsigned int UnselectPartyMemberMessage::GetType::s_guard;
 unsigned int SkipDialogMessage::GetType::s_guard;
 unsigned int SelectResponseMessage::GetType::s_guard;
 
-class MessageStream
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void ReadField(void *field);
-};
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void PerformPrimaryActionOnTargetUnderCursorMessage::vf28(int)
 {

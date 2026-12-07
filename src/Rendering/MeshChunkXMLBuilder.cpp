@@ -155,11 +155,6 @@ namespace
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
-struct FlatRefLocal
-{
-    int v[4];
-};
-
 #include "GraphicsStructures/MeshBuilderXML2.h"
 
 template __declspec(noinline) std::vector<void *>::~vector();

@@ -165,11 +165,6 @@ extern bool g_shadowPartitionActive;
 
 namespace Math
 {
-struct __declspec(align(16)) Matrix4x4fOut
-{
-    float f[16];
-};
-
 } // namespace Math
 
 namespace Geometry

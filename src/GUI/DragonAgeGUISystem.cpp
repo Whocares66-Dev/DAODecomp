@@ -310,17 +310,6 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *sy
                                                           float y);
 
 } // namespace GUI
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-};
-
 namespace
 {
 __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)

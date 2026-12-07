@@ -39,12 +39,6 @@ void __cdecl operator delete(void *) throw();
 
 namespace Physics
 {
-class ConvexShapeData
-{
-  public:
-    virtual void Release(int freeMemory);
-};
-
 RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
                                                  const Math::VectorUA4f *rotation);
 

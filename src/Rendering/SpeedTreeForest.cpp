@@ -1527,11 +1527,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 extern ECBase::ECString g_emptyString;
 
 namespace Graphics
@@ -1580,40 +1575,8 @@ class IRenderable
 
 void __cdecl _invalid_parameter_noinfo();
 
-class EyeTarget
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void SetEye(Vector3 *eye);
-};
-
 namespace Renderer
 {
-class ISortable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
-
 namespace ShadowMaps
 {
 void StartPartition(void *partition);
@@ -1682,38 +1645,6 @@ using ECBase::ECString;
 
 extern unsigned int DAT_00c33ae4;
 
-
-struct Driver
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void DestroyBatch(void *b);
-};
 
 struct __declspec(align(16)) LightDirVectorStorage
 {

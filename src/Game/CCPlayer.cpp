@@ -56,11 +56,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-struct SaveprofileTemplateArg
-{
-    Template *builder;
-};
-
 struct SaveprofileFileArg
 {
     RootedFile *file;

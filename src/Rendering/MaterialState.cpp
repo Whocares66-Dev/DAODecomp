@@ -72,11 +72,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
 
-struct ColorValue
-{
-    float x, y, z, w;
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -128,11 +123,6 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
-
-struct __declspec(align(16)) MatrixStorage
-{
-    Math::Float4 row0, row1, row2, row3;
-};
 
 extern bool g_forceSimplePixelShader;
 

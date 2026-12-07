@@ -120,11 +120,6 @@ __forceinline Math::Vector4f SunDirection(float x, float y, float z)
     return v;
 }
 
-__declspec(align(16)) struct Aligned4f
-{
-    float v[4];
-};
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 typedef ECBase::ECDynArray<GraphicsStructures::ILight *> LightVector;
@@ -290,14 +285,6 @@ void InitUmbra(bool toolset);
 void ShutdownUmbra();
 
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
-
-struct LightSlotLess
-{
-    bool operator()(LightSlot *left, LightSlot *right) const
-    {
-        return LightList::LightBefore(left->light.Get()->node, right->light.Get()->node);
-    }
-};
 
 } // namespace Renderer
 

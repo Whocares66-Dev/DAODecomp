@@ -108,13 +108,6 @@ __forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value,
     result.z = value.z * scalar;
 }
 
-struct SampleWork
-{
-    Math::Float4 b;
-    Math::Float4 a;
-    Math::Float4 tmp;
-};
-
 __forceinline void CopyRotation(Math::Float4 &dest, const float *src)
 {
     dest.x = src[0];

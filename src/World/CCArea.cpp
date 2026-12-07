@@ -835,12 +835,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
 
 namespace
 {
-struct TagRec
-{
-    int pad0[5];
-    int length;
-};
-
 struct TemplateText
 {
     ECBase::ECString value;
@@ -945,13 +939,6 @@ __forceinline int LastThird(int n)
 {
     return LastAgain(n);
 }
-
-struct __declspec(align(16)) CellLocation
-{
-    Math::Vector4f pos;
-    float x, y, z, w;
-    int area;
-};
 
 __forceinline const wchar_t *StringChars(const ECBase::ECString &text)
 {
@@ -1078,14 +1065,6 @@ __forceinline void IteratorNext(ItemIteratorHandle &it)
     if (it.handle)
         ((ItemIteratorImpl *)it.handle)->Next();
 }
-
-__declspec(align(16)) struct Quat4
-{
-    union {
-        float v[4];
-        char raw[16];
-    };
-};
 
 } // namespace
 __forceinline float Abs(float v)
@@ -1257,11 +1236,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
 }
-
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 

@@ -18,11 +18,6 @@
 #include "INetLayer.h"
 #include "CNetLayerPlayerInfo.h"
 
-struct EndpointRecord
-{
-    int a, b, c, d;
-};
-
 extern const unsigned short DAT_00B58EA8;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport

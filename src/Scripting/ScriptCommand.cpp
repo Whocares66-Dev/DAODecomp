@@ -16948,18 +16948,6 @@ template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray
 
 #pragma pack(push, 1)
 
-struct LocalRes
-{
-    char a;
-    char b;
-    char c;
-    struct
-    {
-        int w[16];
-        char tail;
-    } ref; // Unconstructed ResRef representation.
-};
-
 #pragma pack(pop)
 
 struct StoreAllocation
@@ -17204,12 +17192,6 @@ static __forceinline void CopyLocString(LocString &dst, const LocString &src)
     dst.isLiteral = src.isLiteral;
 }
 
-struct ExpansionEntry
-{
-    LocString name;
-    int id;
-};
-
 static __forceinline bool Within(float target, double hit)
 {
     return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
@@ -17231,22 +17213,6 @@ static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *n
 {
     return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
 }
-
-struct CompareByX
-{
-    bool operator()(const IKDNode *a, const IKDNode *b) const
-    {
-        return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
-    }
-};
-
-struct CompareByY
-{
-    bool operator()(const IKDNode *a, const IKDNode *b) const
-    {
-        return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
-    }
-};
 
 template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
 {

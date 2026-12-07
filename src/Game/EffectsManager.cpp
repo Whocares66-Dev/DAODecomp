@@ -78,20 +78,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-class EffectIndices : public std::vector<unsigned>
-{
-  public:
-    unsigned &operator[](unsigned i)
-    {
-        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
-        if (i < count)
-            _ReadWriteBarrier();
-        else
-            _ReadWriteBarrier();
-        return _Myfirst[i];
-    }
-};
-
 class MatcherPattern : public EffectMatcherVector
 {
   public:

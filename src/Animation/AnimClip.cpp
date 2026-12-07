@@ -40,11 +40,6 @@ __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
     return storage;
 }
 
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
 // FUNCTION: 0x00A38B50
