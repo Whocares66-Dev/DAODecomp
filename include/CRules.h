@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Container12.h"
+#include "AIEventList.h"
 
 #include "C2DASource.h"
 #include "GdaStore.h"
@@ -10,7 +10,7 @@ namespace ECBase
 {
 class ECString;
 }
-class PlaceableStateTableCache : public Container12
+class PlaceableStateTableCache : public AIEventList
 {
   public:
     PlaceableStateTableCache()

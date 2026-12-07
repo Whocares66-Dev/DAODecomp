@@ -21,6 +21,10 @@ inline Container12::~Container12()
     reinterpret_cast<PooledList *>(this)->~PooledList();
 }
 
+inline AIEventList::~AIEventList()
+{
+}
+
 static __forceinline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
 {
     if (table != 0)
@@ -221,7 +225,7 @@ PlaceableStateTable::PlaceableStateTable(const ECBase::ECString &tableName) : na
 // FUNCTION: 0x00A3BE40
 PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    AIEventList *list = this;
     void *node = list->GetFrontNode();
     PlaceableStateTable *t = 0;
     while (node != 0)
@@ -252,7 +256,7 @@ PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *t
 // FUNCTION: 0x00A3BF20
 void PlaceableStateTableCache::PurgeUnused()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    AIEventList *list = this;
     void *node = list->GetFrontNode();
     while (node != 0)
     {
@@ -273,7 +277,7 @@ void PlaceableStateTableCache::PurgeUnused()
 // FUNCTION: 0x00A3BF90
 PlaceableStateTableCache::~PlaceableStateTableCache()
 {
-    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    AIEventList *list = this;
     void *node = list->GetFrontNode();
     while (node != 0)
     {
