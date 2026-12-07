@@ -803,8 +803,9 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 } // namespace Gff4
 
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const Field *field,
-                                                                       const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
+                                                                                 const Field *field,
+                                                                                 const float *defaultValue)
 {
     if (field != 0)
     {
@@ -812,17 +813,18 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
         FileHeader *header = GetQword_0x0(&local)->data;
         const char *base = reinterpret_cast<const char *>(header) + header->dataOffset;
         int offset = dataPtr + field->offset - base;
-        CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
+        CopyFloatVector3(&outVector3->x, base, offset);
         return outVector3;
     }
-    static_cast<float *>(outVector3)[0] = defaultValue[0];
-    static_cast<float *>(outVector3)[1] = defaultValue[1];
-    static_cast<float *>(outVector3)[2] = defaultValue[2];
+    outVector3->x = defaultValue[0];
+    outVector3->y = defaultValue[1];
+    outVector3->z = defaultValue[2];
     return outVector3;
 }
 
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
-                                                                           const float *defaultValue)
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3,
+                                                                                     int fieldId,
+                                                                                     const float *defaultValue)
 {
     TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -849,15 +851,12 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     {
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
         Math::Vector4f pos;
-        _mm_store_ps(
-            &positionX,
-            static_cast<Math::Vector4f *>(root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x))->v);
+        _mm_store_ps(&positionX, root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v);
     }
     {
         Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f rotation;
-        Math::Vector4f *rot = static_cast<Math::Vector4f *>(
-            root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, static_cast<void *>(&identity)));
+        Math::Vector4f *rot = root.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &identity);
         rotationX = rot->x;
         rotationY = rot->y;
         rotationZ = rot->z;
@@ -883,15 +882,14 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         const Math::Vector4f *unit = Math::Vector4f::UnitZW();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
         Math::Vector4f dir;
-        dynShadowDirection = *static_cast<Math::Vector4f *>(
-            root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x));
+        dynShadowDirection = *root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
     }
     else
     {
         root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
         const Vector3 *unit = (Vector3 *)&Vector3f::UnitZ();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
-        Vector3 direction;
+        Math::Vector4f direction;
         root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);
         dynShadowDirection = Math::Vector4f(direction.x, direction.y, direction.z, 0.0f);
     }

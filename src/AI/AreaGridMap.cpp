@@ -10,11 +10,11 @@
 #include "Gff4/ImageView.h"
 #include <float.h>
 
-inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
 {
     TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(static_cast<ListPointer *>(out), f);
+    MakeListReader(out, f);
     return out;
 }
 
