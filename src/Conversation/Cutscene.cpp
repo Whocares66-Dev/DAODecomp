@@ -1228,8 +1228,6 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
     return *(double *)(base + offset);
 }
 
-template <> void FixedArray<double>::Resize(unsigned int n);
-
 namespace EC
 {
 namespace Cutscene

@@ -11,7 +11,7 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int length)
+template <> FxArray<FxChannelNodeState>::FxArray(unsigned int length)
 {
     capacity = length;
     if (length == 0)
@@ -29,7 +29,7 @@ static FxObject *ReturnNullObject()
     return 0;
 }
 
-static __forceinline bool EqualNames(FxName &name, const FxName &other)
+static inline bool EqualNames(FxName &name, const FxName &other)
 {
     if (name.entry)
         return *name.entry == *other.entry;
@@ -345,7 +345,7 @@ template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
         FxArray pending(newCapacity);
         for (; pending.count < count; ++pending.count)
         {
-            const FxChannelNodeState *source = static_cast<FxChannelNodeState *volatile &>(data) + pending.count;
+            const FxChannelNodeState *source = data + pending.count;
             FxChannelNodeState *destination = pending.data + pending.count;
             new (destination) FxChannelNodeState(*source);
         }
@@ -363,7 +363,7 @@ template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState 
         FxArray replacement(capacity == 0 ? 1 : capacity * 2);
         for (; replacement.count < count; ++replacement.count)
         {
-            const FxChannelNodeState *source = static_cast<FxChannelNodeState *volatile &>(data) + replacement.count;
+            const FxChannelNodeState *source = data + replacement.count;
             FxChannelNodeState *destination = replacement.data + replacement.count;
             new (destination) FxChannelNodeState(*source);
         }
@@ -508,10 +508,10 @@ void FxActorInstance::SetActor(void *value)
     {
         if (!same)
             actor->RemoveInstance(this);
-        FxChannelNodeState *old = static_cast<FxChannelNodeState *volatile &>(channels.data);
+        FxChannelNodeState *old = channels.data;
         static_cast<FxChannelNodeState *volatile &>(channels.data) = 0;
         unsigned capacity = static_cast<volatile unsigned &>(channels.capacity);
-        static_cast<volatile unsigned &>(channels.capacity) = 0;
+        channels.capacity = 0;
         static_cast<volatile unsigned &>(channels.count) = 0;
         FxFree(old, capacity * sizeof(*old));
         actor = 0;
