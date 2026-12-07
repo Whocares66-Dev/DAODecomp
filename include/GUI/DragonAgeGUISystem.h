@@ -276,50 +276,6 @@ class DragonAgeGUISystem : public GUISystem
     void HideAndUnstack(int sceneId);                              // 0x0060FAC0
     int IsFullScreenPanelShown();                                  // 0x00606DB0
     void PopFullScreen();                                          // 0x0060F1E0
-    void RegisterHandler_CycleFullScreenGUILeftMessage();          // 0x00613980
-    void RegisterHandler_CycleFullScreenGUIRightMessage();         // 0x006138D0
-    void RegisterHandler_DialogBoxClosedMessage();                 // 0x0060FF50
-    void RegisterHandler_DisplayContextMenuMessage();              // 0x0060CD20
-    void RegisterHandler_DisplayLastFullScreenGUIMessage();        // 0x00613820
-    void RegisterHandler_ForceInventoryRefreshMessage();           // 0x0060DCF0
-    void RegisterHandler_GoToCodexMessage();                       // 0x0060D580
-    void RegisterHandler_GoToForgotPasswordMessage();              // 0x0060DA00
-    void RegisterHandler_GoToForumsMessage();                      // 0x0060D8E0
-    void RegisterHandler_GoToGuiWithFollowerMessage();             // 0x0060D7C0
-    void RegisterHandler_GoToItemMessage();                        // 0x0060D6A0
-    void RegisterHandler_GoToJournalPRCTabMessage();               // 0x0060D610
-    void RegisterHandler_GoToLevelUpMessage();                     // 0x0060D730
-    void RegisterHandler_GoToOnlineProfileMessage();               // 0x0060D970
-    void RegisterHandler_GoToQuestMessage();                       // 0x0060D4F0
-    void RegisterHandler_GoToStoreMessage();                       // 0x0060D850
-    void RegisterHandler_HideCharGenGUIMessage();                  // 0x0060D150
-    void RegisterHandler_HideContainerGUIMessage();                // 0x0060D3D0
-    void RegisterHandler_HideContextMenuMessage();                 // 0x0060CDD0
-    void RegisterHandler_HideCraftingGUIMessage();                 // 0x0060D290
-    void RegisterHandler_HideFullScreenGUIMessage();               // 0x0060CC70
-    void RegisterHandler_HideGUIScreenMessage();                   // 0x0060FEA0
-    void RegisterHandler_HideInventoryGUIMessage();                // 0x0060CF10
-    void RegisterHandler_HideJournalGUIMessage();                  // 0x0060D030
-    void RegisterHandler_InvokeCallbackMessage();                  // 0x0060F130
-    void RegisterHandler_PopGUIScreenMessage();                    // 0x0060F6E0
-    void RegisterHandler_PushGUIScreenMessage();                   // 0x00611600
-    void RegisterHandler_SelectNextCharacterMessage();             // 0x0060F840
-    void RegisterHandler_SelectPreviousCharacterMessage();         // 0x0060F8F0
-    void RegisterHandler_SetFullScreenGUIMessage();                // 0x0060CB10
-    void RegisterHandler_SetSoundSetMessage();                     // 0x0060DBB0
-    void RegisterHandler_ShowCharGenGUIMessage();                  // 0x0060D0C0
-    void RegisterHandler_ShowContainerGUIMessage();                // 0x0060D340
-    void RegisterHandler_ShowCraftingGUIMessage();                 // 0x0060D1E0
-    void RegisterHandler_ShowDialogBoxMessage();                   // 0x0060DA90
-    void RegisterHandler_ShowInventoryGUIMessage();                // 0x0060CE80
-    void RegisterHandler_ShowItemSplitDialogMessage();             // 0x0060DB20
-    void RegisterHandler_ShowJournalGUIMessage();                  // 0x0060CFA0
-    void RegisterHandler_StartDraggingMessage();                   // 0x0060F9A0
-    void RegisterHandler_StopDraggingMessage();                    // 0x0060FA30
-    void RegisterHandler_TestSoundSetMessage();                    // 0x0060DC60
-    void RegisterHandler_ToggleFullScreenGUIMessage();             // 0x0060F790
-    void RegisterHandler_ToggleMainInterfaceMessage();             // 0x0060CBC0
-    void RegisterHandler_UpdateFloatyLayerStageSizeMessage();      // 0x0060D460
     void SelectAdjacentCharacter(int direction);                   // 0x0060EE60 (ret 4 at 0x0060F0C5;
                                                                    // the select handlers push 1 / -1)
     void SelectDefaultCharacter();                                 // 0x0060C890
