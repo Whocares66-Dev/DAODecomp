@@ -53,6 +53,7 @@ extern int g_graphicsDetailLevel;
 extern ECBase::ECString g_emptyString;
 extern Graphics::RenderTarget *g_mainRenderTarget;
 extern void _invalid_parameter_noinfo();
+static wchar_t s_buffer[128];
 static unsigned s_anonymousCount;
 void *g_pendingFBBind;
 
@@ -596,7 +597,6 @@ void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
 int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t *text, float *scale)
 {
     static const wchar_t *s_sizeSeparators = L" \t/+*-";
-    static wchar_t s_buffer[128];
     *scale = -1.0f;
     unsigned len = wcslen(text);
     if (len < 0xb)
