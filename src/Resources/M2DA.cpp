@@ -160,51 +160,6 @@ unsigned char Gff4::ReadByte(void *base, int fieldOffset)
 // 0x00A7C953).
 // FUNCTION: 0x004EBD50 C2DASource::~C2DASource
 
-// Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
-bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetStringByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
-}
-
-bool G2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
-    }
-    return false;
-}
-
-bool G2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-        return GetIntByIndices(rowIndex, columnIndex, out);
-    return false;
-}
-
-bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetBoolByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
-}
-
-// folded in the exe with 0x004431A0
-int G2DA::vf14()
-{
-    return rowCount;
-}
-
 // From src/Resources/0x004EBD80_M2DA_GetStringByRowId.cpp
 // FUNCTION: 0x004EBD80
 bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, void *outWString)
@@ -694,26 +649,6 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
         return count;
     }
     return -1;
-}
-
-// FUNCTION: 0x004ECD50
-bool C2DASource::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-        return GetIntByIndices(rowIndex, columnIndex, out);
-    return false;
-}
-
-// FUNCTION: 0x004ECD90
-bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetBoolByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
 }
 
 // Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).

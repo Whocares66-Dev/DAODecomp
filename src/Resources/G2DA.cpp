@@ -21,6 +21,71 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
 
 extern const unsigned int DAT_00AF046C;
 
+// FUNCTION: 0x004ECD50
+bool C2DASource::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+        return GetIntByIndices(rowIndex, columnIndex, out);
+    return false;
+}
+
+// FUNCTION: 0x004ECD90
+bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetBoolByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}
+
+// Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
+bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetStringByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}
+
+bool G2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, void *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetFloatByIndices(rowIndex, columnIndex, (float *)out);
+    }
+    return false;
+}
+
+bool G2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+        return GetIntByIndices(rowIndex, columnIndex, out);
+    return false;
+}
+
+bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+{
+    int columnIndex = FindColumn(columnHash);
+    if (columnIndex != -1)
+    {
+        return GetBoolByIndices(rowIndex, columnIndex, out);
+    }
+    return false;
+}
+
+// folded in the exe with 0x004431A0
+int G2DA::vf14()
+{
+    return rowCount;
+}
+
 // From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
 // FUNCTION: 0x004ECDD0
 void G2DA::FreeImage()

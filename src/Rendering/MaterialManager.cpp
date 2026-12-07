@@ -14,6 +14,50 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern "C" void _ReadWriteBarrier();
 
+ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
+
+static const wchar_t *s_standardMaterialNames[] = {L"Default_BadStream.mat",
+                                                   L"Default_Missing.mat",
+                                                   L"Black.mat",
+                                                   L"Canopy.mat",
+                                                   L"Cloth.mat",
+                                                   L"Clouds.mat",
+                                                   L"DABloom.mat",
+                                                   L"DADistortion.mat",
+                                                   L"DADistortionMask.mat",
+                                                   L"dof.mat",
+                                                   L"DistortionMaskDiffuse.mat",
+                                                   L"Eye.mat",
+                                                   L"Face.mat",
+                                                   L"Fade.mat",
+                                                   L"GeneralGui.mat",
+                                                   L"HSLMatrix.mat",
+                                                   L"Lava.mat",
+                                                   L"LightProbeProj.mat",
+                                                   L"MixGUI.mat",
+                                                   L"Prop.mat",
+                                                   L"Sky.mat",
+                                                   L"Static.mat",
+                                                   L"Terrain.mat",
+                                                   L"VFX.mat",
+                                                   L"Vista.mat",
+                                                   L"Water.mat",
+                                                   L"Weapon.mat",
+                                                   L"Weapontrail.mat",
+                                                   L"SPT_Billboards0.mat",
+                                                   L"SPT_Fronds.mat",
+                                                   L"SPT_Branch.mat",
+                                                   L"SPT_LeafCards.mat",
+                                                   L"SPT_LeafMesh.mat",
+                                                   L"ScreenSpace.mat",
+                                                   L"GaussianBlur.mat",
+                                                   L"GUIMaterial.mat",
+                                                   L"GUIMaterial_MaxAlpha.mat",
+                                                   L"GUIMaterial_MinAlpha.mat",
+                                                   L"HairAlpha.mat",
+                                                   L"Character.mat",
+                                                   L""};
+
 static __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
@@ -114,11 +158,20 @@ inline void Graphics::MaterialManager::PurgeExpired()
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
 
-// From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
-// FUNCTION: 0x004F7FF0
-Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
+namespace Graphics
 {
-}
+bool __cdecl IsValidResourceName(const ECBase::ECString &name);
+
+} // namespace Graphics
+
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+
+} // namespace XMLParser2
+extern const unsigned int DAT_00AF046C;
 
 // From src/Rendering/0x004F8060_Graphics_MaterialManager_ReleaseAll.cpp
 // FUNCTION: 0x004F8060
@@ -137,26 +190,10 @@ Graphics::MaterialManager *Graphics::MaterialManager::Get()
     return &s_instance;
 }
 
-namespace Graphics
+// From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
+// FUNCTION: 0x004F7FF0
+Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
 {
-bool __cdecl IsValidResourceName(const ECBase::ECString &name);
-
-} // namespace Graphics
-
-namespace XMLParser2
-{
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-
-void __cdecl DestroyXMLParser(IXMLParser *parser);
-
-} // namespace XMLParser2
-extern const unsigned int DAT_00AF046C;
-
-// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
-// FUNCTION: 0x004F80F0
-void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
-{
-    materials.push_back(handle);
 }
 
 // FUNCTION: 0x004F8150
@@ -226,54 +263,11 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
     return loaded;
 }
 
-ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
-
 // From
 // src/Rendering/0x004F8500_Graphics_MaterialManager_LoadStandardMaterials.cpp
 // FUNCTION: 0x004F8500
 void Graphics::MaterialManager::LoadStandardMaterials()
 {
-    static const wchar_t *s_standardMaterialNames[] = {L"Default_BadStream.mat",
-                                                       L"Default_Missing.mat",
-                                                       L"Black.mat",
-                                                       L"Canopy.mat",
-                                                       L"Cloth.mat",
-                                                       L"Clouds.mat",
-                                                       L"DABloom.mat",
-                                                       L"DADistortion.mat",
-                                                       L"DADistortionMask.mat",
-                                                       L"dof.mat",
-                                                       L"DistortionMaskDiffuse.mat",
-                                                       L"Eye.mat",
-                                                       L"Face.mat",
-                                                       L"Fade.mat",
-                                                       L"GeneralGui.mat",
-                                                       L"HSLMatrix.mat",
-                                                       L"Lava.mat",
-                                                       L"LightProbeProj.mat",
-                                                       L"MixGUI.mat",
-                                                       L"Prop.mat",
-                                                       L"Sky.mat",
-                                                       L"Static.mat",
-                                                       L"Terrain.mat",
-                                                       L"VFX.mat",
-                                                       L"Vista.mat",
-                                                       L"Water.mat",
-                                                       L"Weapon.mat",
-                                                       L"Weapontrail.mat",
-                                                       L"SPT_Billboards0.mat",
-                                                       L"SPT_Fronds.mat",
-                                                       L"SPT_Branch.mat",
-                                                       L"SPT_LeafCards.mat",
-                                                       L"SPT_LeafMesh.mat",
-                                                       L"ScreenSpace.mat",
-                                                       L"GaussianBlur.mat",
-                                                       L"GUIMaterial.mat",
-                                                       L"GUIMaterial_MaxAlpha.mat",
-                                                       L"GUIMaterial_MinAlpha.mat",
-                                                       L"HairAlpha.mat",
-                                                       L"Character.mat",
-                                                       L""};
     void *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     bool done = false;
     const wchar_t **p = s_standardMaterialNames;
@@ -290,4 +284,11 @@ void Graphics::MaterialManager::LoadStandardMaterials()
             ++p;
         }
     } while (!done);
+}
+
+// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
+// FUNCTION: 0x004F80F0
+void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
+{
+    materials.push_back(handle);
 }

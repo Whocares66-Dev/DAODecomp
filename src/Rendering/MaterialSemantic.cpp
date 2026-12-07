@@ -29,7 +29,10 @@
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 
-WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
+namespace Graphics
+{
+static wchar_t s_buffer[512];
+}
 
 namespace Graphics
 {
@@ -243,10 +246,6 @@ __int64 Graphics::MaterialSemantic::GetCategories()
     return categories;
 }
 
-int Graphics::MaterialSemantic::s_nextInstanceId;
-
-int Graphics::MaterialSemantic::s_nextNameId;
-
 // FUNCTION: 0x004F6A70
 bool Graphics::MaterialSemantic::IsValid()
 {
@@ -316,7 +315,6 @@ void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int
 // FUNCTION: 0x004F6B40
 unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list)
 {
-    static wchar_t s_buffer[512];
     union {
         unsigned long long q;
         struct
@@ -341,6 +339,12 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list
     }
     return r.q;
 }
+
+int Graphics::MaterialSemantic::s_nextInstanceId;
+
+int Graphics::MaterialSemantic::s_nextNameId;
+
+WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
 
 __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
