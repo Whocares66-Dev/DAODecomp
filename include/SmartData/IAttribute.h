@@ -41,7 +41,7 @@ class IAttribute
     virtual void NotifyObservers() = 0;
 #endif
     virtual void SetFromText(const ECBase::ECString *text) = 0;
-    virtual void *GetTextInto(void *outText) = 0;
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *outText) = 0;
     virtual ECBase::ECString GetText() = 0;
     virtual double GetNumber() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS

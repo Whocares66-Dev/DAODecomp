@@ -158,9 +158,9 @@ void Attribute<TlkString, L, S, N>::SetFromText(const ECBase::ECString *text)
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<TlkString, L, S, N>::GetTextInto(void *out)
+ECBase::ECString *Attribute<TlkString, L, S, N>::GetTextInto(ECBase::ECString *out)
 {
-    *static_cast<ECBase::ECString *>(out) = *GetValueAddress()->GetText();
+    *out = *GetValueAddress()->GetText();
     return out;
 }
 

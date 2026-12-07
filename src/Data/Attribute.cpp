@@ -23,7 +23,7 @@ bool AttributeTable::vf20()
     return true;
 }
 
-void *AttributeTable::GetTextInto(void *out)
+ECBase::ECString *AttributeTable::GetTextInto(ECBase::ECString *out)
 {
     return out;
 }
