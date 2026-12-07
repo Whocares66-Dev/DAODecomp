@@ -77,47 +77,47 @@ class StructReader
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
     unsigned int GetFieldRawDword(Field *field);
     StructReader GetStructField(Field *field);
-    void GetStructField(void *out, void *field);
+    void GetStructField(StructReader *out, Field *field);
     void *GetValueRefById(void *out, unsigned int fieldId);
-    void *ReadStringPtr(void *field, void *defaultValue);
+    void *ReadStringPtr(Field *field, void *defaultValue);
     void *ReadStringById(unsigned int id, void *defaultString);
-    ListReader ReadList(void *field);
-    void *ReadList(void *out, void *field);
+    ListReader ReadList(Field *field);
+    ListReader *ReadList(ListReader *out, Field *field);
     void *ReadListById(void *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
-    unsigned int ReadDword(void *field, unsigned int *value);
+    unsigned int ReadDword(Field *field, unsigned int *value);
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
-    ECBase::ECString ReadWString(void *field, const ECBase::ECString &defaultText);
-    float ReadFloat(void *field, float *defaultValue);
-    unsigned char ReadByte(void *field, unsigned char *defaultValue);
+    ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
+    float ReadFloat(Field *field, float *defaultValue);
+    unsigned char ReadByte(Field *field, unsigned char *defaultValue);
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
     void *ReadStructById(void *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    __declspec(noalias) void *ReadFloatVector4(void *out, void *field, float *defaultValue);
-    void *ReadFloatVector4(void *out, void *field, void *defaultValue);
+    __declspec(noalias) void *ReadFloatVector4(void *out, Field *field, float *defaultValue);
+    void *ReadFloatVector4(void *out, Field *field, void *defaultValue);
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer
     {
         char *data;
         unsigned int offset;
     };
-    __declspec(noalias) void *MakeListReader(void *out, void *valueRef);
+    __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     void *GetListReaderById(void *out, unsigned int id);
     void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
     __declspec(noalias) void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
-    void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
-    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const void *field,
+    void *ReadFloatVector3(void *out, const Field *field, const float *defaultValue);
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
                                      const Math::Vector4f &fallback);              // 0x00587F20
     void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue); // 0x00588290
     __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
-    void *ReadMatrix4(void *out, void *field, void *defaultValue);
-    void *ReadVector4(void *out, void *field, void *defaultValue);
+    void *ReadMatrix4(void *out, Field *field, void *defaultValue);
+    void *ReadVector4(void *out, Field *field, void *defaultValue);
     __declspec(noalias) void *ReadVector4ById(void *out, unsigned int id, void *defaultValue); // 0x0058D060
-    LocString ReadLocalisedString(const void *field, const LocString &defaultValue);
+    LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
-    double ReadDouble(void *field, double *defaultValue);
+    double ReadDouble(Field *field, double *defaultValue);
     int HasGff4Header();
     int HasGff4Header() const;
 };
