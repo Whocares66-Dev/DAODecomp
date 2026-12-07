@@ -54,7 +54,7 @@ struct ClassInfoLink
 // exception frame.
 #define DAO_DECLARE_CLASS_INFO_MEMBER(ParentInfo)                                                                      \
     static Messages::ClassInfo s_classInfo;                                                                            \
-    __forceinline Messages::ClassInfo *StaticClassInfo()                                                               \
+    inline Messages::ClassInfo *StaticClassInfo()                                                                      \
     {                                                                                                                  \
         static int s_guard;                                                                                            \
         if ((s_guard & 1) == 0)                                                                                        \
