@@ -40,7 +40,7 @@ class FillTGADataOp
     virtual bool Execute();       // new slot 0, matched, 0x0084C4C0
     Graphics::Texture2D *texture; // +0x4
     void *fileData;               // +0x8
-    unsigned short *header;                 // +0xC
+    void *header;                 // +0xC
     void *format;                 // +0x10
 };
 } // namespace TexManager

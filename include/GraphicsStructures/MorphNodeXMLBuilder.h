@@ -14,7 +14,6 @@
 #include "GraphicsStructures/TransformBuilder.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-struct AttrList;
 
 namespace Gff4
 {
@@ -35,9 +34,9 @@ class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
     MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner);                // 0x005888A0
     virtual Morph::NodeInfo *vf18();                 // 0x00818630
     virtual ~MorphNodeXMLBuilder();                  // 0x00588410
-    virtual void ReadAttributes(AttrList *attributeMap); // 0x00589C90
+    virtual void ReadAttributes(void *attributeMap); // 0x00589C90
     virtual void *StartChildElement(const wchar_t *name,
-                                    AttrList *attributeMap); // 0x005892C0
+                                    void *attributeMap); // 0x005892C0
     virtual bool EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child,
                                  bool *done);       // 0x00588490
     virtual void EndElement(const wchar_t *unused); // 0x005885B0
