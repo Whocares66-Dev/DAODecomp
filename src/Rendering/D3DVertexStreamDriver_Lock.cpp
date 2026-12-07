@@ -276,7 +276,7 @@ template <> void DefaultSet<unsigned int>::Insert(const unsigned int *value)
 
 // From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
 // FUNCTION: 0x008707A0
-void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
+void Graphics::MemoryFootprintTally::Add(const void *key, int bytes)
 {
     int idx = 4;
     if (!(flags & 0x10))
@@ -290,7 +290,7 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
         else if (flags & 1)
             idx = 0;
     }
-    unsigned int k = key;
+    unsigned int k = reinterpret_cast<unsigned int>(key);
     if (!seen.Contains(&k))
     {
         counts[idx] += bytes;
@@ -303,7 +303,7 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    tally->Add((unsigned int)vertexBuffer, bufferSize);
+    tally->Add(vertexBuffer, bufferSize);
 }
 
 // folded in the exe with Stub::GetDword_0x38 (0x00870300)
@@ -323,7 +323,7 @@ IDirect3DVertexBuffer9 *D3DDriver::D3DVertexStreamDriver::GetVertexBuffer()
 // FUNCTION: 0x00870830
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    tally->Add((unsigned int)indexBuffer, length);
+    tally->Add(indexBuffer, length);
 }
 
 // folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)

@@ -113,11 +113,6 @@ static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
 }
 
-static __forceinline unsigned int PtrToUInt(const void *p)
-{
-    return reinterpret_cast<unsigned int>(p);
-}
-
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
@@ -174,7 +169,7 @@ void D3DDriver::D3DPixelShader::SetBoolConstant(ShaderParameter *param, const vo
 {
     if (param != 0 && param->kind == 3)
     {
-        (*(IDirect3DDevice9 **)deviceRef)->SetPixelShaderConstantB(param->registerIndex, (const BOOL *)data, size >> 2);
+        stateCache->device->SetPixelShaderConstantB(param->registerIndex, (const BOOL *)data, size >> 2);
     }
 }
 
@@ -226,7 +221,7 @@ void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, const v
         {
             count = n;
         }
-        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantF(param->registerIndex, data, count, 0);
+        stateCache->SetPixelShaderConstantF(param->registerIndex, data, count, 0);
     }
 }
 
@@ -243,7 +238,7 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, const voi
         {
             n = count;
         }
-        ((D3DStateCache *)deviceRef)->SetPixelShaderConstantI(param->registerIndex, data, n, 0);
+        stateCache->SetPixelShaderConstantI(param->registerIndex, data, n, 0);
     }
 }
 
@@ -320,7 +315,7 @@ void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally *tally)
     {
         unsigned int local = 0;
         self->d3dResource->GetFunction(0, &local);
-        tally->Add(PtrToUInt(self->d3dResource), local);
+        tally->Add(self->d3dResource, local);
     }
 }
 
@@ -373,7 +368,7 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
 D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                           const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                           D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef(static_cast<int>(PtrToUInt(&driver->stateCache))), parameters(0),
+    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(0),
       compiledFromSource(true), constants(0)
 {
     bytecodeCopy = 0;
@@ -409,7 +404,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
 // From src/Rendering/0x00873E40_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x00873E40
 D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef(static_cast<int>(PtrToUInt(&driver->stateCache))), parameters(0),
+    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(0),
       compiledFromSource(false), constants(0)
 {
     device = dev;
@@ -481,7 +476,7 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTall
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        tally->Add(PtrToUInt(d3dResource), local);
+        tally->Add(d3dResource, local);
     }
 }
 
