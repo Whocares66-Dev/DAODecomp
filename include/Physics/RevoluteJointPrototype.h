@@ -2,6 +2,11 @@
 #include "Physics/JointPrototype.h"
 #include "Math/Vector3.h"
 
+namespace GraphicsStructures
+{
+class PHYToBlueprintBuilder;
+}
+
 namespace Physics
 {
 class RevoluteJointPrototype : public JointPrototype
@@ -22,6 +27,8 @@ class RevoluteJointPrototype : public JointPrototype
     unsigned int GetFlags();                             // 0x00830D20
 
   private:
+    friend class GraphicsStructures::PHYToBlueprintBuilder;
+
     struct Limit
     {
         float value, restitution, hardness;
@@ -34,7 +41,7 @@ class RevoluteJointPrototype : public JointPrototype
     struct Motor
     {
         float velocity, maxForce;
-        unsigned int freeSpin;
+        bool freeSpin;
     } motor;                                   // +0xB8
     Vector3 spring;                            // +0xC4
     float projectionDistance, projectionAngle; // +0xD0, +0xD4

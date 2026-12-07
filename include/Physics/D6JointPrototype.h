@@ -3,6 +3,11 @@
 #include "Math/VectorUA4f.h"
 #include "Physics/JointPrototype.h"
 
+namespace GraphicsStructures
+{
+class PHYToBlueprintBuilder;
+}
+
 namespace Physics
 {
 
@@ -26,6 +31,8 @@ struct D6JointPrototype : public JointPrototype
     unsigned int GetFlags();                             // 0x00830D00
 
   private:
+    friend class GraphicsStructures::PHYToBlueprintBuilder;
+
     struct SoftLimit
     {
         float value, restitution, spring, damping;
@@ -48,7 +55,7 @@ struct D6JointPrototype : public JointPrototype
     JointVec3 driveLinearVelocity, driveAngularVelocity;                  // +0x190
     int projectionMode;                                                   // +0x1B0
     float projectionDistance, projectionAngle, gearRatio;                 // +0x1B4
-    int field_0x1C0;
+    int flags;
 };
 
 } // namespace Physics

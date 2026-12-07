@@ -2,6 +2,11 @@
 
 #include "Physics/JointPrototype.h"
 
+namespace GraphicsStructures
+{
+class PHYToBlueprintBuilder;
+}
+
 namespace Physics
 {
 
@@ -24,6 +29,8 @@ class SphericalJointPrototype : public JointPrototype
     virtual JointPrototype *Clone();                     // 0x008334E0
 
   private:
+    friend class GraphicsStructures::PHYToBlueprintBuilder;
+
     struct Limit
     {
         Limit();

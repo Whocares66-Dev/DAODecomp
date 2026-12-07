@@ -25,88 +25,8 @@ namespace Physics
 {
 class ShapePrototype;
 } // namespace Physics
-struct PHYBlueprintJointData
-{
-    int pad[0x50 / 4];
-    __m128 localAnchorA, localAnchorB;
-};
-struct PHYToBlueprintBuilderData
-{
-    int pad[0x170 / 4];
-    __m128 d6Position;
-};
-struct PHYD6Drive
-{
-    int pad[0x1a0 / 4];
-    __m128 angularVelocity;
-};
 namespace GraphicsStructures
 {
-struct PHYToBlueprintData
-{
-    int unk0;
-    int pad4[0x70 / 4 - 1];
-    float maxForce, maxTorque;
-    unsigned char jointCollisionEnabled;
-    char pad79[3];
-    ECBase::ECString target;
-    int pad98[2];
-    union {
-        struct
-        {
-            union {
-                int d6XMotion;
-                float distanceMax;
-            };
-            union {
-                int d6YMotion;
-                float distanceMin;
-            };
-            int d6ZMotion, d6Swing1Motion;
-            union {
-                int d6Swing2Motion;
-                float sphericalProjection;
-            };
-            unsigned d6TwistFlags;
-            float revoluteVelocityTarget, revoluteMaxForce;
-        };
-        struct
-        {
-            __m128 pulleyPointA; // +0xA0 (SetPulleyPoints 0x005AFDE0)
-            __m128 pulleyPointB; // +0xB0
-        };
-    };
-    union {
-        bool revoluteFreeSpin;
-        float pulleyDistance;
-    };
-    float pulleyStiffness, pulleyRatio;
-    unsigned pulleyFlags;
-    union {
-        float velocityTarget;
-        float projectionA;
-    };
-    union {
-        float maxForceMotor;
-        float projectionB;
-    };
-    union {
-        bool freeSpin;
-        unsigned revoluteFlags;
-    };
-    int projectionModeRevolute;
-    int padE0[7];
-    unsigned sphericalFlagsFC; // +0xFC (SetSphericalFlags 0x005AF1D0)
-    int sphericalProjectionMode;
-    int pad104[(0x170 - 0x104) / 4];
-    __m128 d6Position;
-    float d6Orientation[4];
-    __m128 d6LinearVelocity, angularVelocity;
-    unsigned projectionMode;
-    float distance, angle, gearRatio;
-    int d6Flags;
-    int sphericalFlags;
-};
 class PHYToBlueprintBuilder : public PHYBuilder
 {
   public:
@@ -212,7 +132,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     Physics::RigidBodyPrototype *rigidBody;
     Physics::ShapePrototype *shape;
     int shapeType;
-    PHYToBlueprintData *data28;
+    Physics::JointPrototype *joint;
     int jointType;
 };
 } // namespace GraphicsStructures

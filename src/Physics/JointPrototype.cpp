@@ -197,7 +197,7 @@ unsigned int SphericalJointPrototype::GetFlags()
 // FUNCTION: 0x00830D00
 unsigned int D6JointPrototype::GetFlags()
 {
-    int flags = field_0x1C0;
+    int flags = this->flags;
     if (flags == 1)
         return 1;
     return ((flags != 2) - 1) & 2;
@@ -328,7 +328,7 @@ D6JointPrototype::D6JointPrototype()
 {
     projectionMode = 0;
     projectionDistance = 0.1f;
-    field_0x1C0 = -1;
+    flags = -1;
     projectionAngle = 0.0872f;
     gearRatio = 1.0f;
 }
@@ -355,7 +355,7 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     static_cast<volatile int &>(twistMotion) = 2;
     static_cast<volatile float &>(gearRatio) = 1.0f;
     static_cast<volatile int &>(projectionMode) = 0;
-    static_cast<volatile int &>(field_0x1C0) = -1;
+    static_cast<volatile int &>(flags) = -1;
 }
 
 // FUNCTION: 0x00832840
@@ -487,7 +487,7 @@ D6JointPrototype *D6JointPrototype::Clone()
     dest->projectionDistance = projectionDistance;
     dest->projectionAngle = projectionAngle;
     dest->gearRatio = gearRatio;
-    dest->field_0x1C0 = field_0x1C0;
+    dest->flags = flags;
     // The executable repeats the assignment to the same inherited string.
     dest->name = name;
     dest->name = name;

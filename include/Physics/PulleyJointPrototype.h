@@ -2,6 +2,11 @@
 
 #include "Physics/JointPrototype.h"
 
+namespace GraphicsStructures
+{
+class PHYToBlueprintBuilder;
+}
+
 namespace Physics
 {
 
@@ -19,6 +24,8 @@ class PulleyJointPrototype : public JointPrototype
     unsigned int GetFlags() const;                          // 0x00830D40
 
   private:
+    friend class GraphicsStructures::PHYToBlueprintBuilder;
+
     struct Motor
     {
         float velocity;
