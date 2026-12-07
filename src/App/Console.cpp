@@ -706,22 +706,6 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
     return ConsoleLineCount(lines);
 }
 
-// A value parameter supplies the insertion slot; keep the result pointer across
-// vector calls.
-static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
-                                      float &seconds)
-{
-    Console::ConsoleString *saved = s;
-    Console::MessagePosition *p = new Console::MessagePosition(x, y);
-    *(unsigned int *)&seconds = (unsigned int)p;
-    Multithreading::ScopedLock lock(&console->mutex, false);
-    lock.Lock(-1);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
-    lock.Unlock();
-    return saved->GetId();
-}
-
 // From src/App/0x008434C0_Console_Console_AddMessage.cpp
 // FUNCTION: 0x008434C0
 int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
@@ -729,7 +713,13 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
     if (text.empty())
         return -1;
     ConsoleString *s = new ConsoleString(text.c_str(), seconds);
-    return StoreMessage(this, s, x, y, seconds);
+    MessagePosition *p = new MessagePosition(x, y);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    messages.push_back(s);
+    messagePositions.push_back(p);
+    lock.Unlock();
+    return s->GetId();
 }
 
 // Update calls both empty() instantiations out of line.
