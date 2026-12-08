@@ -102,48 +102,48 @@ void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, Graphics:
 // FUNCTION: 0x004D6960
 int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, void *frameBuffers)
 {
-    unsigned char *base = (unsigned char *)frameBuffers;
+    FrameBuffers *base = static_cast<FrameBuffers *>(frameBuffers);
     frameBuffers = (void *)0;
-    if (*(int *)(base + 0x20) > 0)
+    if (base->info.TotalFrames > 0)
     {
-        Graphics::Texture2D **e = reinterpret_cast<Graphics::Texture2D **>(base) + 2;
-        int *f = (int *)(base + 0x44);
+        Graphics::Texture2D **e = base->textures + 2;
+        BINKFRAMEPLANE *f = &base->info.Frames[0][1];
         do
         {
             e[-2] = 0;
             e[0] = 0;
             e[-1] = 0;
             e[1] = 0;
-            if (f[-3] != 0)
+            if (f[-1].Allocate != 0)
             {
-                e[-2] = device->CreateTexture2D(*(int *)(base + 0x24), *(int *)(base + 0x28), 1, 1, 0xc, 1);
+                e[-2] = device->CreateTexture2D(base->info.YABufferWidth, base->info.YABufferHeight, 1, 1, 0xc, 1);
             }
-            if (f[0] != 0)
+            if (f[0].Allocate != 0)
             {
-                e[-1] = device->CreateTexture2D(*(int *)(base + 0x2c), *(int *)(base + 0x30), 1, 1, 0xc, 1);
+                e[-1] = device->CreateTexture2D(base->info.cRcBBufferWidth, base->info.cRcBBufferHeight, 1, 1, 0xc, 1);
             }
-            if (f[3] != 0)
+            if (f[1].Allocate != 0)
             {
-                e[0] = device->CreateTexture2D(*(int *)(base + 0x2c), *(int *)(base + 0x30), 1, 1, 0xc, 1);
+                e[0] = device->CreateTexture2D(base->info.cRcBBufferWidth, base->info.cRcBBufferHeight, 1, 1, 0xc, 1);
             }
-            if (f[6] != 0)
+            if (f[2].Allocate != 0)
             {
-                e[1] = device->CreateTexture2D(*(int *)(base + 0x24), *(int *)(base + 0x28), 1, 1, 0xc, 1);
+                e[1] = device->CreateTexture2D(base->info.YABufferWidth, base->info.YABufferHeight, 1, 1, 0xc, 1);
             }
             frameBuffers = (void *)((int)frameBuffers + 1);
             e = e + 4;
-            f = f + 12;
-        } while ((int)frameBuffers < *(int *)(base + 0x20));
+            f = f + 4;
+        } while ((int)frameBuffers < base->info.TotalFrames);
     }
     return true;
 }
 
 // From src/Video/0x004D6A50_BinkVideo_LockPlaneTextures.cpp
 // FUNCTION: 0x004D6A50
-void BinkVideo::LockPlaneTextures(void *bink)
+void BinkVideo::LockPlaneTextures(FrameBuffers *bink)
 {
-    unsigned char *base = (unsigned char *)bink;
-    int cur = *(int *)(base + 0x34);
+    FrameBuffers *base = bink;
+    int cur = base->info.FrameNum;
     Graphics::LockedRect lr;
     RECT rc;
     rc.left = 0;
@@ -151,82 +151,82 @@ void BinkVideo::LockPlaneTextures(void *bink)
     rc.right = 0;
     rc.bottom = 0;
     int i = 0;
-    if (0 < *(int *)(base + 0x20))
+    if (0 < base->info.TotalFrames)
     {
-        Graphics::Texture2D **e = static_cast<Graphics::Texture2D **>(bink) + 2;
-        int *o = (int *)(base + 0x40);
+        Graphics::Texture2D **e = bink->textures + 2;
+        BINKFRAMEPLANE *o = &base->info.Frames[0][0];
         do
         {
             int flags = (i != cur) ? 2 : 0;
             rc.right = e[-2]->GetWidth();
             rc.bottom = e[-2]->GetHeight();
             e[-2]->LockLevel(0, &rc, &lr, flags);
-            o[-1] = (int)lr.bits;
-            o[0] = lr.pitch;
+            o[0].Buffer = lr.bits;
+            o[0].BufferPitch = lr.pitch;
 
             rc.right = e[-1]->GetWidth();
             rc.bottom = e[-1]->GetHeight();
             e[-1]->LockLevel(0, &rc, &lr, flags);
-            o[2] = (int)lr.bits;
-            o[3] = lr.pitch;
+            o[1].Buffer = lr.bits;
+            o[1].BufferPitch = lr.pitch;
 
             rc.right = e[0]->GetWidth();
             rc.bottom = e[0]->GetHeight();
             e[0]->LockLevel(0, &rc, &lr, flags);
-            o[5] = (int)lr.bits;
-            o[6] = lr.pitch;
+            o[2].Buffer = lr.bits;
+            o[2].BufferPitch = lr.pitch;
 
             if (e[1] != 0)
             {
                 rc.right = e[1]->GetWidth();
                 rc.bottom = e[1]->GetHeight();
                 e[1]->LockLevel(0, &rc, &lr, flags);
-                o[8] = (int)lr.bits;
-                o[9] = lr.pitch;
+                o[3].Buffer = lr.bits;
+                o[3].BufferPitch = lr.pitch;
             }
             ++i;
             e += 4;
-            o += 12;
-        } while (i < *(int *)(base + 0x20));
+            o += 4;
+        } while (i < base->info.TotalFrames);
     }
 }
 
 // From src/Video/0x004D6BD0_BinkVideo_UnlockPlaneTextures.cpp
 // FUNCTION: 0x004D6BD0
-void BinkVideo::UnlockPlaneTextures(void *frameBuffers, void *bink)
+void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, void *bink)
 {
-    unsigned char *base = (unsigned char *)frameBuffers;
+    FrameBuffers *base = frameBuffers;
     int i = 0;
-    if (*(int *)(base + 0x20) > 0)
+    if (base->info.TotalFrames > 0)
     {
-        Graphics::Texture2D **p = static_cast<Graphics::Texture2D **>(frameBuffers) + 2;
-        int *d = (int *)(base + 0x48);
+        Graphics::Texture2D **p = frameBuffers->textures + 2;
+        BINKFRAMEPLANE *d = &base->info.Frames[0][0];
         do
         {
             p[-2]->UnlockLevel(0);
-            d[-3] = 0;
+            d[0].Buffer = 0;
             p[-1]->UnlockLevel(0);
-            d[0] = 0;
+            d[1].Buffer = 0;
             p[0]->UnlockLevel(0);
-            d[3] = 0;
+            d[2].Buffer = 0;
             if (p[1] != 0)
             {
                 p[1]->UnlockLevel(0);
-                d[6] = 0;
+                d[3].Buffer = 0;
             }
             i = i + 1;
             p = p + 4;
-            d = d + 12;
-        } while (i < *(int *)(base + 0x20));
+            d = d + 4;
+        } while (i < base->info.TotalFrames);
     }
 }
 
 // From src/Video/0x004D6C50_BinkVideo_DrawFrame.cpp
 // FUNCTION: 0x004D6C50
-void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int c, float f1, float f2, float f3,
+void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, int b, int c, float f1, float f2, float f3,
                           float f4, float f5)
 {
-    Graphics::Texture2D **planes = static_cast<Graphics::Texture2D **>(frame) + (static_cast<int *>(frame)[0xd] << 2);
+    Graphics::Texture2D **planes = frame->textures + (frame->info.FrameNum << 2);
 
     dev->SetRenderState(0, 0);
     dev->SetRenderState(3, 0);

@@ -918,7 +918,7 @@ void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
     count = self->matchingFunctions.size();
     for (unsigned i = 0; (int)i < count; ++i)
     {
-        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
+        ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
         const ECBase::ECString &value = (*p)->vf0C();
         matchingNames.push_back(value);
     }

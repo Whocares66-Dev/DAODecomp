@@ -310,7 +310,7 @@ int CNetLayer::Initialize(CClientExoApp *owner)
     {
         w->Reset(this);
         p->Clear();
-        w = (CNetLayerWindow *)((char *)w + 0x950);
+        ++w;
         ++p;
     } while (--count != 0);
     int result = 1;
@@ -635,7 +635,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
 int CNetLayer::PurgeStaleEndpoints()
 {
     internal->ClearEndpointPins();
-    int *w = (int *)((char *)this + 0x20);
+    int *w = &windows[0].endpointId;
     int n = 4;
     do
     {
@@ -644,7 +644,7 @@ int CNetLayer::PurgeStaleEndpoints()
             internal->SetEndpointPin(w[0], 1);
             internal->SetEndpointPin(w[1], 1);
         }
-        w += 0x254;
+        w += sizeof(CNetLayerWindow) / sizeof(int);
         n = n - 1;
     } while (n != 0);
     internal->PurgeIdleEndpoints(0x1e);
@@ -671,16 +671,16 @@ int CNetLayer::FindConnectionByEndpoint(int endpointId, int *outIndex)
 int CNetLayer::FindActiveConnection(int id, int *outIndex)
 {
     unsigned int i = 0;
-    int *p = &windows[0].connectionId;
+    CNetLayerWindow *p = windows;
     do
     {
-        if (p[-1] == 1 && *p == id)
+        if (p->inUse == 1 && p->connectionId == id)
         {
             *outIndex = i;
             return 1;
         }
         i++;
-        p = (int *)((char *)p + 0x950);
+        ++p;
     } while (i < 4);
     return 0;
 }
@@ -946,7 +946,7 @@ void CNetLayer::ClearSessionPageMarks(unsigned int page)
 int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                   unsigned int *outPort)
 {
-    return internal->GetEndpointAddress(endpointId, outKind, (void **)outAddress, (void *)unused, outPort);
+    return internal->GetEndpointAddress(endpointId, outKind, outAddress, unused, outPort);
 }
 
 // FUNCTION: 0x00A33E00
@@ -1259,7 +1259,7 @@ int CNetLayer::Update(unsigned int mask)
             w->Service(mask);
         }
         i = i + one;
-        w = (CNetLayerWindow *)((char *)w + 0x950);
+        ++w;
     } while (i <= highestWindowIndex);
     return 1;
 }
@@ -1268,13 +1268,13 @@ int CNetLayer::Update(unsigned int mask)
 int CNetLayer::HasUsedConnection()
 {
     unsigned int i = 0;
-    int *p = &windows[0].inUse;
+    CNetLayerWindow *p = windows;
     do
     {
-        if (*p == 1)
+        if (p->inUse == 1)
             return 1;
         ++i;
-        p = (int *)((char *)p + 0x950);
+        ++p;
     } while (i < 4);
     return 0;
 }

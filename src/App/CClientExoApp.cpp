@@ -1324,7 +1324,7 @@ void CClientExoApp::UpdateSoundListener()
     int mode = gameModeController->GetGameMode();
     if (mode == 9 || mode == 8 || mode == -1)
     {
-        SoundManager::Get()->SetListenerPosition(&f.pos.x, 0);
+        SoundManager::Get()->SetListenerPosition(&f.pos, 0);
         goto flush;
     }
     else
@@ -1363,7 +1363,7 @@ void CClientExoApp::UpdateSoundListener()
             f.orient.w = cam->orientation.w;
             SoundManager::Get()->SetListenerOrientationFromQuat(&f.orient.x);
         }
-        SoundManager::Get()->SetListenerPosition(&f.pos.x, moved ? &f.vel.x : 0);
+        SoundManager::Get()->SetListenerPosition(&f.pos, moved ? &f.vel : 0);
     }
 flush:
     SoundManager::Get()->FlushListenerPosition();

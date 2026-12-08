@@ -28,7 +28,7 @@ class CNetLayerInternal
     int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *unused, unsigned int *outPort);
     int FindOrAddEndpoint(int kind, void *address, int unused, unsigned int port);
     int GetEndpointPort(unsigned int endpointId);
-    int GetEndpointAddress(unsigned int endpointId, int *outKind, void **outAddress, void *unused,
+    int GetEndpointAddress(unsigned int endpointId, int *outKind, unsigned int **outAddress, int unused,
                            unsigned int *outPort);
     int FillLocalAddressList(int kind);
     int IsLocalAddress(int kind, void *address, int unused);

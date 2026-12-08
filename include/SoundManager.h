@@ -98,7 +98,7 @@ class SoundManager
     float DecibelsToGain(float decibels);            // 0x005B6110
     bool SetCategory(void *name, float *gain, float *volume,
                      float *pitch);                         // 0x005B6210
-    bool SetListenerPosition(float *camera, float *player); // 0x005B6390
+    bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
     bool FlushListenerPosition();                           // 0x005B6440
     void SetListenerOrientation(const float *forward,
                                 const float *up);     // 0x005B64A0

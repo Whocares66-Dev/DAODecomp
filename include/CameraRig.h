@@ -26,13 +26,13 @@ class CameraRig
     CameraRigBehaviour *FindBehaviour(int kind, int key); // 0x006C2A90
     CCObject *FindObject(unsigned int objectId);          // 0x006C2850
     void FlagControllerBlocked();                         // 0x006C2930
-    void *GetBehaviourCentre(float *out, CameraRigBehaviour *record);   // 0x006C2950
+    Math::Vector4f *GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record);   // 0x006C2950
     bool GetCutsceneCameraView(void *outPosition, float *outOrientation,
                                float *outFov);                    // 0x006C2320
     float GetObjectFade(unsigned int objectId);                   // 0x006C2550
-    void *GetOrbitCentre(void *out);                              // 0x006C31A0
-    void *GetOrbitDirection(void *out);                           // 0x006C31F0
-    float *GetOrbitPlace(float *out);                             // 0x006C3270
+    Math::Vector4f *GetOrbitCentre(Math::Vector4f *out);                              // 0x006C31A0
+    Math::Vector4f *GetOrbitDirection(Math::Vector4f *out);                           // 0x006C31F0
+    Math::Vector4f *GetOrbitPlace(Math::Vector4f *out);                             // 0x006C3270
     float GetOrbitRadius(CameraRigBehaviour *orbitRecord);        // 0x006C2360
     Math::Vector4f *GetShakeOffset();                                    // 0x006C23E0
     float GetYawDegrees();                                        // 0x006C21C0
@@ -44,7 +44,7 @@ class CameraRig
     bool IsSphereClear(Math::Vector4f *position, bool wide);                // 0x006C28B0
     bool IsTrailCountdownRunning();                               // 0x0069F650 (folded: trailCountdown >= 0)
     Vector3 OrbitCloseOffset(const CameraRigBehaviour *src);      // 0x006C29B0
-    void *OrbitFarOffset(void *__restrict out);                   // 0x006C29D0
+    Math::Vector4f *OrbitFarOffset(Math::Vector4f *__restrict out);                   // 0x006C29D0
     void ReleaseAllBehaviours();                                  // 0x006C3D60
     void ReleasePullIn(float dt);                                 // 0x006C35A0
     void RemoveBehaviour(int kind, int key);                      // 0x006C3960
