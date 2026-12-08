@@ -268,7 +268,7 @@ void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<ECBase::ECS
     {
         for (MemberIterator it(lookups[i]); it.IsValid(); it.MoveNext())
         {
-            ECBase::ECString *name = (ECBase::ECString *)it.GetName();
+            ECBase::ECString *name = it.GetName();
             names.push_back(*name);
         }
     }

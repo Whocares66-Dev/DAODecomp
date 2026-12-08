@@ -1,6 +1,11 @@
 #pragma once
+namespace ECBase
+{
+class ECString;
+}
 namespace SmartData
 {
+class IAttribute;
 struct MemberIteratorNode
 {
     virtual ~MemberIteratorNode();
@@ -20,8 +25,8 @@ class MemberIterator
     void MoveNext();
     bool IsValid();
     unsigned int GetKey();
-    void *GetValue();
-    void *GetName();
+    IAttribute *GetValue();
+    ECBase::ECString *GetName();
     void *owner;
     MemberIteratorNode *current;
 };

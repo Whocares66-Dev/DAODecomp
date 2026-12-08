@@ -50,11 +50,11 @@ unsigned int SmartData::MemberIterator::GetKey()
 }
 
 // FUNCTION: 0x005C7E10
-void *SmartData::MemberIterator::GetValue()
+SmartData::IAttribute *SmartData::MemberIterator::GetValue()
 {
     if (current != 0)
     {
-        void *v = current->GetValue();
+        IAttribute *v = static_cast<IAttribute *>(current->GetValue());
         if (v != 0)
         {
             return v;
@@ -64,11 +64,11 @@ void *SmartData::MemberIterator::GetValue()
 }
 
 // FUNCTION: 0x005C7E50
-void *SmartData::MemberIterator::GetName()
+ECBase::ECString *SmartData::MemberIterator::GetName()
 {
     if (owner != 0)
     {
-        return static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey());
+        return static_cast<ECBase::ECString *>(static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey()));
     }
     return &g_emptyString;
 }
