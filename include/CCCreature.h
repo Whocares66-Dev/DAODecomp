@@ -136,10 +136,9 @@ class CCCreature : public CCObject, public ItemPossessor
         // no destructor of its own: ~CCCreature 0x006BAFE0 calls ChunkPool<ChunkRecord8>'s
         // 0x006AF790 for the member
     };
-    // the creature's sound set: a hash map of the set's entries, its name and the
-    // default entry (0x48 bytes)
-    typedef ECBase::ECHashParams<ECBase::ECString> SoundSetCompare;
-    typedef stdext::hash_map<ECBase::ECString, Resources, SoundSetCompare> SoundSetMap;
+    // the creature's sound set: the set's entries by name, with the default key and
+    // entry (0x48 bytes; constructor 0x006B9B30, destructor 0x006B0F10, Insert 0x006B9BC0)
+    typedef ECBase::ECHashMap<ECBase::ECString, Resources> SoundSetMap;
     // what ForScript_InteractWithObject 0x006A9390 stores (its a3..a6) and
     // QueueInteractCommand 0x006A3920 passes on, 16 bytes at +0xC74: a class
     // with an inline constructor, both constructors (0x006B9ED0, 0x006BA890)
@@ -154,18 +153,6 @@ class CCCreature : public CCObject, public ItemPossessor
         int variant;   // +0x4
         int loopCount; // +0x8
         bool repeat;   // +0xC
-    };
-    class SoundSetData
-    {
-      public:
-        SoundSetData(Resources unused);
-        bool InsertName(const ECBase::ECString &name,
-                        const Resources *handle); // 0x006B9BC0
-        ~SoundSetData();
-        bool Contains(const ECBase::ECString &key); // 0x005066E0: `!empty() && find != end`
-        SoundSetMap map;
-        ECBase::ECString name;
-        Resources res;
     };
     // The exe's overloaded name for the message handlers (the template arguments
     // of the handler RTTI carry it); the bodies are the HandleMessage_<Message>
@@ -791,7 +778,7 @@ class CCCreature : public CCObject, public ItemPossessor
     ECBase::ECString soundSetName;     // +0x96C (PlaySoundSetVoice 0x0069FE50 copies
                                        // it with ECString's pool-allocator copy)
     ECBase::ECString soundSetName_988; // +0x988
-    SoundSetData soundSetData;         // +0x9A4
+    SoundSetMap soundSetData;          // +0x9A4
     int unk9EC;                        // +0x9EC
     Pathfinding::Vector4f vel9F0;      // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
                                        // InitMembers 0x006B4070 assigns it with a bare movaps)

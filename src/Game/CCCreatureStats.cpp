@@ -61,14 +61,6 @@ template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::p
 template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
     ECBase::ECString, int>::Base::_Mybase::lower_bound(const ECBase::ECString &key);
 
-// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <>
-__declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::size_type ECBase::ECHashMap<
-    ECBase::ECString, int>::Base::_Mybase::count(const ECBase::ECString &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
 extern CRules *g_rules;
 
 extern const unsigned int g_quickbarFieldIds[5];
@@ -2292,7 +2284,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             g_rules->GetInt(1, ab, 0xde32796d, &local4c);
             ECBase::ECString local48;
             g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
-            if (!(unsigned char)animationTrees.count(local48))
+            if (!animationTrees.Contains(local48))
             {
                 creature->ApplyAnimationTree(0, &local48, false);
             }
@@ -2454,7 +2446,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 g_rules->GetInt(1, ab, 0xde32796d, &local4c);
                 ECBase::ECString t;
                 g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
-                if ((unsigned char)animationTrees.count(t))
+                if (animationTrees.Contains(t))
                 {
                     animationTrees[t] -= 1;
                     if (animationTrees[t] == 0)

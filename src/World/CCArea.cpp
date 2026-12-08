@@ -206,14 +206,6 @@ static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits,
 template __declspec(noinline) CCArea::CreaturePoolMap::Base::iterator CCArea::CreaturePoolMap::Base::_Mybase::
     lower_bound(const ECBase::ECString &key);
 
-// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <>
-__declspec(noinline) CCArea::CreaturePoolMap::Base::size_type CCArea::CreaturePoolMap::Base::_Mybase::count(
-    const ECBase::ECString &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
 template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
 
 template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
@@ -4781,7 +4773,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 {
     if (!templateName.empty())
     {
-        if (!(unsigned char)creaturePools.count(templateName))
+        if (!creaturePools.Contains(templateName))
         {
             creaturePools.Insert(templateName, NewPool());
         }
@@ -4799,7 +4791,7 @@ bool CCArea::CreatePool(const ResRef *name, unsigned int size)
         ECBase::ECString key;
         name->ToString(&key);
         CreaturePoolMap &pools = creaturePools;
-        if (static_cast<unsigned char>(pools.count(key)) == 0)
+        if (!pools.Contains(key))
         {
             ECBase::ECDynArray<unsigned int> *pool = new ECBase::ECDynArray<unsigned int>(size);
             for (unsigned int i = 0; i < pool->size(); ++i)

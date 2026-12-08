@@ -469,17 +469,8 @@ ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry 
 }
 
 // Keep these cursor operations out of line for the archive's texture scan.
-// FUNCTION: 0x004CD5E0
-__declspec(noinline) void ECResMan::ResourceMap::GetFirst(Cursor &cursor)
-{
-    if (empty())
-    {
-        cursor.second = false;
-        return;
-    }
-    cursor.first = begin();
-    cursor.second = true;
-}
+// FUNCTION: 0x004CD5E0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetFirst
+template void ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetFirst(Cursor *cursor);
 
 // FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
 template <>
@@ -642,7 +633,7 @@ void ECResMan::RIMSource::LoadTextures()
         if (ReadBlock() == true && Inflate() == true)
         {
             ResourceMap::Cursor it;
-            map.GetFirst(it);
+            map.GetFirst(&it);
             while (it.second)
             {
                 ECBase::ECString *path = map.GetKey(it);
