@@ -164,9 +164,9 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
         if (!(opacity <= zero))
         {
             unsigned n = GetParticleCount();
-            if (n > 0 && unk50C == 1)
+            if (n > 0 && drawBatchFilled == 1)
             {
-                unk50C = 0;
+                drawBatchFilled = 0;
                 materialInstance->Render(GetDrawBatch(), context, 1);
             }
         }
@@ -240,7 +240,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 // FUNCTION: 0x00550260
 template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill()
 {
-    unk50C = false;
+    drawBatchFilled = false;
     FillSplats();
     float zero = 0.0f;
     if (opacity > zero)
@@ -287,9 +287,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(R
         if (!(opacity <= zero))
         {
             unsigned n = GetParticleCount();
-            if (n > 0 && unk50C == 1)
+            if (n > 0 && drawBatchFilled == 1)
             {
-                unk50C = 0;
+                drawBatchFilled = 0;
                 materialInstance->Render(GetDrawBatch(), context, 1);
             }
         }
@@ -359,7 +359,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVerte
 
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
 {
-    unk50C = false;
+    drawBatchFilled = false;
     FillSplats();
     float zero = 0.0f;
     if (opacity > zero)
@@ -784,7 +784,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                 lowest.v = _mm_min_ps(lowest.v, position.simd);
                 SetActorRadius(particle, larger);
             }
-            unk50C = true;
+            drawBatchFilled = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
@@ -890,7 +890,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     vertices += 4;
                 } while (i < quads);
             }
-            unk50C = true;
+            drawBatchFilled = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
@@ -984,7 +984,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                 lowest.v = _mm_min_ps(lowest.v, position.simd);
                 SetActorRadius(particle, larger);
             }
-            unk50C = true;
+            drawBatchFilled = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
@@ -1090,7 +1090,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                     vertices += 4;
                 } while (i < quads);
             }
-            unk50C = true;
+            drawBatchFilled = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
@@ -1336,7 +1336,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpritePar
     Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNodeEmitter(owner, blueprint), particles(0x100)
 {
-    unk50C = false;
+    drawBatchFilled = false;
     unk510 = 0;
 }
 
@@ -1504,7 +1504,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>:
     Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNodeEmitter(owner, blueprint), particles(0x100)
 {
-    unk50C = false;
+    drawBatchFilled = false;
     unk510 = 0;
 }
 

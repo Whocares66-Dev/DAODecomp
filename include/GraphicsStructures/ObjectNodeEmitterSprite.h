@@ -62,7 +62,7 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     bool GetVertexDeclaration(VertexElement *outElements); // 0x00550160 (ret 4; 4 or 7 elements)
 
     Array<T> particles; // +0x500
-    bool unk50C;        // +0x50C
+    bool drawBatchFilled;        // +0x50C
     int unk510;         // +0x510
 };
 } // namespace GraphicsStructures
