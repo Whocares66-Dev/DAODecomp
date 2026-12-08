@@ -329,7 +329,7 @@ bool AlertPool::Grow(unsigned int n)
     {
         cnt = 1;
     }
-    void *p = ::operator new(cnt * 0x180);
+    Alert *p = static_cast<Alert *>(::operator new(cnt * sizeof(Alert)));
     if (p == 0)
     {
         return false;
@@ -346,9 +346,9 @@ bool AlertPool::Grow(unsigned int n)
             Alert **slot;
             SlotAtOffset(freeList, idx, n, slot);
             n = n + 4;
-            *slot = (Alert *)p;
+            *slot = p;
             idx = idx + 1;
-            p = (char *)p + 0x180;
+            p = p + 1;
             cnt = cnt - 1;
         } while (cnt != 0);
     }

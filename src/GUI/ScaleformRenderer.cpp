@@ -501,14 +501,14 @@ void Renderer::ScaleformRenderer::GetRenderStats(Stats *stats, bool reset)
         stats->Triangles = statTriangles;
         stats->Lines = statLines;
         stats->Primitives = statPrimitives;
-        ((int *)stats)[3] = unk238;
+        stats->Masks = statMasks;
     }
     if (reset)
     {
         statTriangles = 0;
         statLines = 0;
         statPrimitives = 0;
-        unk238 = 0;
+        statMasks = 0;
     }
 }
 
@@ -1182,7 +1182,7 @@ static inline void ResetStream(Renderer::GDynamicVertexStream *stream)
 }
 
 // FUNCTION: 0x00A21D20
-Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0), statPrimitives(0), unk238(0)
+Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0), statPrimitives(0), statMasks(0)
 {
     GRendererNode *head = &textures;
     head->pPrev = head;

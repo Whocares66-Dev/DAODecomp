@@ -182,7 +182,7 @@ class ScaleformRenderer : public GRenderer
     GMatrix2D matrix;                                     // +0x1DC
     GMatrix2D matrix2;                                    // +0x1F4
     Cxform cxform;                                        // +0x20C (GRenderer::Cxform::Cxform 0x009791D0), 0x20 bytes
-    int statTriangles, statLines, statPrimitives, unk238; // +0x22C..+0x238 (zeroed)
+    int statTriangles, statLines, statPrimitives, statMasks; // +0x22C..+0x238 (zeroed)
     GDynamicVertexStream stream;                          // +0x23C, 0xB4 bytes (constructor 0x00A26520,
                                                           // Initialize 0x00A270E0)
     int sampleModeStage0;                                 // +0x2F0
