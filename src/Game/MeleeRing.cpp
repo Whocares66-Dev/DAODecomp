@@ -1054,7 +1054,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
 
 // From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
 // FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, void *area, Math::Vector4f *position, float space,
+unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, unsigned int area, Math::Vector4f *position, float space,
                                        float offset, unsigned char claim)
 {
     if (claim != 0)
@@ -1069,7 +1069,7 @@ unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attacke
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
         MeleeRing *ring = Slot(e->first);
-        if (ring->Claim(out, attackerId, (unsigned int)area, position, space,
+        if (ring->Claim(out, attackerId, area, position, space,
                         offset, *(bool *)&claim))
         {
             return 1;

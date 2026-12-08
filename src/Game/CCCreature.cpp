@@ -6262,9 +6262,9 @@ void CCCreature::RemoveAbility(int abilityId, ECBase::ECString *tag, unsigned ch
 
 // From src/Game/0x006A8A70_CCCreature_AddAbility.cpp
 // FUNCTION: 0x006A8A70
-void CCCreature::AddAbility(int abilityId, void *sourceObject)
+void CCCreature::AddAbility(int abilityId, CCItem *sourceObject)
 {
-    int v = ((SmartData::Attribute<int> *)((char *)sourceObject + 4))->Get();
+    int v = sourceObject->CGameObject_data.Get();
     stats.Get()->AddAbility(abilityId, 4, v);
 }
 
@@ -6415,7 +6415,7 @@ unsigned char CCCreature::MeleeRingSpot(unsigned int attackerId, Math::Vector4f 
             path->LiftObstacle();
         }
         unsigned int area = creature->areaId;
-        result = meleeRings.ClaimNearest(out, attackerId, (void *)area, &creature->position, creature->PersonalSpace(),
+        result = meleeRings.ClaimNearest(out, attackerId, area, &creature->position, creature->PersonalSpace(),
                                          offset, claim);
         if (lifted)
         {

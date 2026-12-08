@@ -22,7 +22,7 @@ class MeleeRings
     void Clear(bool);
     MeleeRing *At(unsigned);
     MeleeRing *NearestUsableRing(const Math::Vector4f *);
-    unsigned char ClaimNearest(Math::Vector4f *, unsigned int, void *, Math::Vector4f *, float, float, unsigned char);
+    unsigned char ClaimNearest(Math::Vector4f *, unsigned int, unsigned int, Math::Vector4f *, float, float, unsigned char);
     __forceinline MeleeRing *&Slot(unsigned i)
     {
         if (i < rings.InlineSize())

@@ -306,7 +306,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
     virtual void OnItemRemoved(CCItem *item);                // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
-    void AddAbility(int abilityId, void *sourceObject); // 0x006A8A70
+    void AddAbility(int abilityId, CCItem *sourceObject); // 0x006A8A70
     void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240
     void AddWeaponAnimationTrees(int kind);             // 0x006B8E70
     void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
