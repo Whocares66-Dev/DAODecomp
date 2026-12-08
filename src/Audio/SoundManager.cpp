@@ -465,7 +465,7 @@ bool SoundEventInstance::ApplyEventProperties()
         {
             is3D = p->is3D;
             maxDistance = p->maxDistance;
-            return c->SetEventProperties(reinterpret_cast<const PropArgs *>(p));
+            return c->SetEventProperties(p);
         }
     }
     return false;
@@ -741,28 +741,28 @@ FMOD::Event *SoundEventInstance::GetEvent()
 }
 
 // FUNCTION: 0x005B6A60
-bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
+bool SoundEventInstance::GetEventProperties(EventProperties *out, bool fromEvent)
 {
     if (content != 0)
     {
         if (!fromEvent && cachedProperties != 0)
         {
-            *static_cast<EventProperties *>(out) = *cachedProperties;
+            *out = *cachedProperties;
             return true;
         }
-        return content->GetEventProperties(static_cast<int *>(out), !fromEvent);
+        return content->GetEventProperties(out, !fromEvent);
     }
     return false;
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(void *block)
+bool SoundEventInstance::SetEventProperties(const EventProperties *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *static_cast<const EventProperties *>(block);
+        *cachedProperties = *block;
         return ApplyEventProperties();
     }
     return false;

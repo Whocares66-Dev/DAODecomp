@@ -1,4 +1,5 @@
 #pragma once
+#include "EventProperties.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
@@ -15,31 +16,6 @@ class Event;
 class SoundDuck;
 struct Vector3;
 
-// The cached block copied by GetEventProperties and SetEventProperties is 0x50
-// bytes.
-struct EventProperties
-{
-    const char *name;
-    float volume;
-    float pitch;
-    int priority;
-    int maxPlaybacks;
-    int is3D;
-    int rolloff;
-    float minDistance;
-    float maxDistance;
-    int headRelative;
-    float coneInsideAngle;
-    float coneOutsideAngle;
-    float coneOutsideVolume;
-    float dopplerScale;
-    float panLevel;
-    float reverbWetLevel;
-    float reverbDryLevel;
-    int fadeInMs;
-    int fadeOutMs;
-    unsigned int positionRandomization;
-};
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in
 // SoundManager::PlayOneShot 0x005BC7F0). Offsets from the address library's
@@ -80,8 +56,8 @@ class SoundEventInstance
     void GetOcclusion(float *a, float *b);                          // 0x005B69F0
     void SetOcclusion(float direct, float reverb);                  // 0x005B6A10
     FMOD::Event *GetEvent();                                               // 0x005B6A40
-    bool GetEventProperties(void *out, bool fromEvent);             // 0x005B6A60
-    bool SetEventProperties(void *block);                           // 0x005B6AB0
+    bool GetEventProperties(EventProperties *out, bool fromEvent);             // 0x005B6A60
+    bool SetEventProperties(const EventProperties *block);                           // 0x005B6AB0
     bool ApplyMaxDistanceScale();                                   // 0x005B6AF0
     bool GetCategoryName(ECBase::ECString &outName);                // 0x005B6B30
     void SmoothOcclusion(float dt);                                 // 0x005B6EB0

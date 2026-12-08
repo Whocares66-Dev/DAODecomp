@@ -284,7 +284,7 @@ bool EclipsePrivate::CContent::SetCustomRolloffMaxDistance(float)
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::SetEventProperties(PropArgs const *)
+bool EclipsePrivate::CContent::SetEventProperties(EventProperties const *)
 {
     return 0;
 }
@@ -296,7 +296,7 @@ bool EclipsePrivate::CContent::Stop(bool)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetEventProperties(int *, bool)
+bool EclipsePrivate::CContent::GetEventProperties(EventProperties *, bool)
 {
     return 0;
 }

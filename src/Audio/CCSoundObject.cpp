@@ -215,10 +215,8 @@ int CCSoundObject::CreateEventInstance()
     SetOrientation((const __m128 *)&orient);
     if (maxDistanceMult > 0.0f)
     {
-        int props[20];
-        float *f = (float *)props;
-        int *v = props;
-        if (eventInstance->GetEventProperties(props, true))
+        EventProperties props;
+        if (eventInstance->GetEventProperties(&props, true))
         {
             if (volume <= 0.0f)
             {
@@ -226,24 +224,24 @@ int CCSoundObject::CreateEventInstance()
                 t = (volatile float &)t;
                 if (t <= 0.001f)
                     t = 0.0f;
-                f[1] *= t;
+                props.volume *= t;
             }
-            f[2] = pitch + f[2];
-            v[17] = fadeInMs;
-            v[18] = fadeOutMs;
-            f[8] *= maxDistanceMult;
-            f[7] *= maxDistanceMult;
-            f[10] = coneInside;
-            f[11] = coneOutside;
+            props.pitch = pitch + props.pitch;
+            props.fadeInMs = fadeInMs;
+            props.fadeOutMs = fadeOutMs;
+            props.maxDistance *= maxDistanceMult;
+            props.minDistance *= maxDistanceMult;
+            props.coneInsideAngle = coneInside;
+            props.coneOutsideAngle = coneOutside;
             if (coneVolume <= 0.0f)
             {
                 float t = DecibelToLinear(coneVolume);
                 t = (volatile float &)t;
                 if (t <= 0.001f)
                     t = 0.0f;
-                f[12] *= t;
+                props.coneOutsideVolume *= t;
             }
-            eventInstance->SetEventProperties(props);
+            eventInstance->SetEventProperties(&props);
         }
     }
     return true;
@@ -268,12 +266,12 @@ int CCSoundObjectPannable::CreateEventInstance()
     int result = CCSoundObject::CreateEventInstance();
     if (eventInstance != 0)
     {
-        int props[20];
-        if (eventInstance->GetEventProperties(props, false))
+        EventProperties props;
+        if (eventInstance->GetEventProperties(&props, false))
         {
-            ((float *)props)[12] = 1.0f;
-            props[19] = 0;
-            eventInstance->SetEventProperties(props);
+            props.coneOutsideVolume = 1.0f;
+            props.positionRandomization = 0;
+            eventInstance->SetEventProperties(&props);
         }
     }
     return result;

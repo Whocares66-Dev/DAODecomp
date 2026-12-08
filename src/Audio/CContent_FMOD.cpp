@@ -646,7 +646,7 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *
 
 // From src/Audio/0x005BE8E0_EclipsePrivate_CContent_FMOD_GetEventProperties.cpp
 // FUNCTION: 0x005BE8E0
-bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
+bool EclipsePrivate::CContent_FMOD::GetEventProperties(EventProperties *out, bool flag)
 {
     int i;
     int count = 0;
@@ -662,86 +662,86 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
                 switch (i)
                 {
                 case 0:
-                    event->getPropertyByIndex(0, out, flag);
+                    event->getPropertyByIndex(0, &out->name, flag);
                     break;
                 case 1:
-                    event->getPropertyByIndex(1, out + 1, flag);
+                    event->getPropertyByIndex(1, &out->volume, flag);
                     break;
                 default:
                     break;
                 case 3:
-                    event->getPropertyByIndex(3, out + 2, flag);
+                    event->getPropertyByIndex(3, &out->pitch, flag);
                     break;
                 case 0xb:
-                    event->getPropertyByIndex(0xb, out + 3, flag);
+                    event->getPropertyByIndex(0xb, &out->priority, flag);
                     break;
                 case 0xc:
-                    event->getPropertyByIndex(0xc, out + 4, false);
+                    event->getPropertyByIndex(0xc, &out->maxPlaybacks, false);
                     break;
                 case 0xe: {
                     int la;
-                    out[5] = 0;
+                    out->is3D = 0;
                     event->getPropertyByIndex(0xe, &la, flag);
                     if (la & 0x10)
                     {
-                        out[5] = 1;
+                        out->is3D = 1;
                     }
                     break;
                 }
                 case 0x10: {
                     unsigned int lb;
-                    *(float *)&out[7] = -1.0f;
-                    *(float *)&out[8] = -1.0f;
+                    out->minDistance = -1.0f;
+                    out->maxDistance = -1.0f;
                     event->getPropertyByIndex(0x10, &lb, flag);
                     if ((lb & 0x100000) != 0)
                     {
-                        out[6] = 1;
+                        out->rolloff = 1;
                     }
                     else
                     {
-                        out[6] = ~(lb >> 0x14) & 2;
+                        out->rolloff = ~(lb >> 0x14) & 2;
                     }
-                    event->getPropertyByIndex(0x11, out + 7, flag);
-                    event->getPropertyByIndex(0x12, out + 8, flag);
+                    event->getPropertyByIndex(0x11, &out->minDistance, flag);
+                    event->getPropertyByIndex(0x12, &out->maxDistance, flag);
                     break;
                 }
                 case 0x13:
-                    out[9] = 0;
+                    out->headRelative = 0;
                     event->getPropertyByIndex(0x13, &lc, flag);
                     if (lc == 0x40000)
                     {
-                        out[9] = 1;
+                        out->headRelative = 1;
                     }
                     break;
                 case 0x14:
-                    event->getPropertyByIndex(0x14, out + 10, flag);
+                    event->getPropertyByIndex(0x14, &out->coneInsideAngle, flag);
                     break;
                 case 0x15:
-                    event->getPropertyByIndex(0x15, out + 11, flag);
+                    event->getPropertyByIndex(0x15, &out->coneOutsideAngle, flag);
                     break;
                 case 0x16:
-                    event->getPropertyByIndex(0x16, out + 12, flag);
+                    event->getPropertyByIndex(0x16, &out->coneOutsideVolume, flag);
                     break;
                 case 0x19:
-                    event->getPropertyByIndex(0x19, out + 13, flag);
+                    event->getPropertyByIndex(0x19, &out->dopplerScale, flag);
                     break;
                 case 0x24:
-                    event->getPropertyByIndex(0x24, out + 17, flag);
+                    event->getPropertyByIndex(0x24, &out->fadeInMs, flag);
                     break;
                 case 0x25:
-                    event->getPropertyByIndex(0x25, out + 18, flag);
+                    event->getPropertyByIndex(0x25, &out->fadeOutMs, flag);
                     break;
                 case 0x22:
-                    event->getPropertyByIndex(0x22, out + 15, flag);
+                    event->getPropertyByIndex(0x22, &out->reverbWetLevel, flag);
                     break;
                 case 0x26:
-                    event->getPropertyByIndex(0x26, out + 16, flag);
+                    event->getPropertyByIndex(0x26, &out->reverbDryLevel, flag);
                     break;
                 case 0x2b:
-                    event->getPropertyByIndex(0x2b, out + 19, flag);
+                    event->getPropertyByIndex(0x2b, &out->positionRandomization, flag);
                     break;
                 case 0x1b:
-                    event->getPropertyByIndex(0x1b, out + 14, flag);
+                    event->getPropertyByIndex(0x1b, &out->panLevel, flag);
                     break;
                 }
             }
@@ -753,7 +753,7 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(int *out, bool flag)
 
 // From src/Audio/0x005BEC30_EclipsePrivate_CContent_FMOD_SetEventProperties.cpp
 // FUNCTION: 0x005BEC30
-bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
+bool EclipsePrivate::CContent_FMOD::SetEventProperties(const EventProperties *a)
 {
     int count = 0;
     if (event != 0 && event->getNumProperties(&count) == 0)
@@ -765,14 +765,14 @@ bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
             case 1: {
                 float tmp = -1.0f;
                 event->getPropertyByIndex(i, &tmp, 1);
-                if (tmp != a->f4)
-                    event->setPropertyByIndex(i, (void *)&a->f4, 1);
+                if (tmp != a->volume)
+                    event->setPropertyByIndex(i, (void *)&a->volume, 1);
                 break;
             }
             case 0x12: {
                 int flags;
                 event->getPropertyByIndex(0x10, &flags, 1);
-                float v = a->f20;
+                float v = a->maxDistance;
                 if (flags & 0x4000000)
                 {
                     float one = 1.0f;
@@ -784,52 +784,52 @@ bool EclipsePrivate::CContent_FMOD::SetEventProperties(const PropArgs *a)
             }
             case 0x11: {
                 float zero = 0.0f;
-                if (a->f1C >= zero)
-                    event->setPropertyByIndex(i, (void *)&a->f1C, 1);
+                if (a->minDistance >= zero)
+                    event->setPropertyByIndex(i, (void *)&a->minDistance, 1);
                 break;
             }
             case 3:
-                event->setPropertyByIndex(i, (void *)&a->f8, 1);
-                basePitch = a->f8;
+                event->setPropertyByIndex(i, (void *)&a->pitch, 1);
+                basePitch = a->pitch;
                 break;
             case 0x24: {
                 int v = 0;
                 event->getPropertyByIndex(i, &v, 1);
-                if (v != a->f44)
+                if (v != a->fadeInMs)
                 {
                     event->stop(1);
-                    event->setPropertyByIndex(i, (void *)&a->f44, 1);
+                    event->setPropertyByIndex(i, (void *)&a->fadeInMs, 1);
                 }
                 break;
             }
             case 0x25: {
                 int v = 0;
                 event->getPropertyByIndex(i, &v, 1);
-                if (v != a->f48)
+                if (v != a->fadeOutMs)
                 {
                     event->stop(1);
-                    event->setPropertyByIndex(i, (void *)&a->f48, 1);
+                    event->setPropertyByIndex(i, (void *)&a->fadeOutMs, 1);
                 }
                 break;
             }
             case 0x14:
-                event->setPropertyByIndex(i, (void *)&a->f28, 1);
+                event->setPropertyByIndex(i, (void *)&a->coneInsideAngle, 1);
                 break;
             case 0x15:
-                event->setPropertyByIndex(i, (void *)&a->f2C, 1);
+                event->setPropertyByIndex(i, (void *)&a->coneOutsideAngle, 1);
                 break;
             case 0x16:
-                event->setPropertyByIndex(i, (void *)&a->f30, 1);
+                event->setPropertyByIndex(i, (void *)&a->coneOutsideVolume, 1);
                 break;
             case 0xb:
-                event->setPropertyByIndex(i, (void *)&a->fC, 1);
+                event->setPropertyByIndex(i, (void *)&a->priority, 1);
                 break;
             case 0x19:
-                event->setPropertyByIndex(i, (void *)&a->f34, 1);
+                event->setPropertyByIndex(i, (void *)&a->dopplerScale, 1);
                 break;
             case 0x13: {
                 int mode = 0x80000;
-                if (a->f24 == 1)
+                if (a->headRelative == 1)
                     mode = 0x40000;
                 event->setPropertyByIndex(i, &mode, 1);
             }
