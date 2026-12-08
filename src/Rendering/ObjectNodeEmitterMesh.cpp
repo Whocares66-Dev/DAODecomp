@@ -58,14 +58,14 @@ template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::Me
 
 // FUNCTION: 0x00583300
 template <>
-GraphicsStructures::MeshParticle &GraphicsStructures::Array<GraphicsStructures::MeshParticle>::operator[](
-    unsigned int index)
+inline __declspec(noinline) GraphicsStructures::MeshParticle &GraphicsStructures::Array<
+    GraphicsStructures::MeshParticle>::operator[](unsigned int index)
 {
     return data[index];
 }
 
 // FUNCTION: 0x00583310
-template <> GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array()
+template <> inline __declspec(noinline) GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array()
 {
     if (data != 0)
     {
@@ -78,7 +78,6 @@ template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshPa
 {
 }
 
-
 namespace Renderer
 {
 
@@ -89,8 +88,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     queue.Reset();
     const wchar_t *semantic = emitterBlueprint->GetSemanticName()->c_str();
     const wchar_t *material = emitterBlueprint->GetMaterialName()->c_str();
-    Renderer::ISubmissionOperation *op =
-        Renderer::ISubmissionOperation::Create(4, material, semantic, 0);
+    Renderer::ISubmissionOperation *op = Renderer::ISubmissionOperation::Create(4, material, semantic, 0);
     Renderer::SubmissionStage *stage = queue.AddGroup()->AddClass();
     stage->AddOperation(op);
     stage->AddAffinityDirective(Renderer::CreateAffinityDirective(0, 0));
@@ -101,7 +99,9 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
 }
 
 // FUNCTION: 0x00583500
-template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity(unsigned int n)
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity(
+    unsigned int n)
 {
     MeshParticle *old = data;
     capacity = n;
@@ -129,7 +129,9 @@ template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Se
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
 // FUNCTION: 0x00583640
-template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(Renderer::RenderContext *context)
+template <>
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(
+    Renderer::RenderContext *context)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -189,7 +191,8 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
 // The same drawing as Render, written out again (the exe holds two copies of the code).
 // FUNCTION: 0x00583960
 template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(
+    Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -246,7 +249,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 }
 
 // FUNCTION: 0x00583C80
-template <> GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array(unsigned int n)
+template <>
+inline __declspec(noinline) GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array(unsigned int n)
 {
     size = 0;
     capacity = 0;
@@ -258,7 +262,8 @@ template <> GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array(u
 }
 
 // FUNCTION: 0x00583CB0
-template <> void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize(unsigned int n)
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize(unsigned int n)
 {
     if (n == 0)
     {
@@ -291,10 +296,8 @@ unsigned ParticleRandomSeedMesh;
 } // namespace GraphicsStructures
 // FUNCTION: 0x00583DC0
 template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(float *position,
-                                                                                                float *direction,
-                                                                                                EmitterUpdateContext *updateContext,
-                                                                                                bool directionGiven)
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(
+    float *position, float *direction, EmitterUpdateContext *updateContext, bool directionGiven)
 {
     if (particles.size < 0x100)
     {
@@ -329,10 +332,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position.v, position, direction,
-              directionGiven);
-        p->InitRoll(updateContext, &params, emitterBlueprint->initialRollBase,
-                    emitterBlueprint->initialRollRange, &worldRotation);
+        Birth(&p->position.v, position, direction, directionGiven);
+        p->InitRoll(updateContext, &params, emitterBlueprint->initialRollBase, emitterBlueprint->initialRollRange,
+                    &worldRotation);
         ++unk564;
     }
 }
@@ -526,7 +528,8 @@ unsigned char GraphicsStructures::ObjectNodeEmitter::SetVectorParameter(ECBase::
     return 0;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
+bool GraphicsStructures::ObjectNodeEmitter::SetVector4ArrayParameter(ECBase::ECString *name,
+                                                                     ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
@@ -602,7 +605,8 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
                         {
                             return false;
                         }
-                        ECBase::ECString *defName = static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
+                        ECBase::ECString *defName =
+                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
                         *out = *defName;
                         return true;
                     }

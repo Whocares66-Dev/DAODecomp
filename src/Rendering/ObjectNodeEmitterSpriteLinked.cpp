@@ -29,17 +29,6 @@
 namespace GraphicsStructures
 {
 
-
-
-
-
-
-
-
-
-
-
-
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = ringTail;
@@ -69,7 +58,8 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(Renderer::Rende
     }
 }
 
-template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *b, unsigned int c)
+template <class T>
+void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *b, unsigned int c)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -78,8 +68,7 @@ template <class T> void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::Rende
         {
             if (GetParticleCount() > 0)
             {
-                materialInstance->RenderPasses(GetDrawBatch(), a, 1, b,
-                                               c);
+                materialInstance->RenderPasses(GetDrawBatch(), a, 1, b, c);
             }
         }
     }
@@ -154,7 +143,8 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 
 // FUNCTION: 0x00584A90
 template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
+void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction,
+                                                                  EmitterUpdateContext *updateContext,
                                                                   bool directionGiven)
 {
     unsigned int cur = ringTail;
@@ -247,7 +237,8 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
 }
 
 // FUNCTION: 0x00584D40
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
+template <>
+void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -290,7 +281,8 @@ namespace GraphicsStructures
 // FUNCTION: 0x00584E10
 template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
-                                                                         EmitterUpdateContext *updateContext, bool directionGiven)
+                                                                         EmitterUpdateContext *updateContext,
+                                                                         bool directionGiven)
 {
     unsigned int idx = ringTail;
     unsigned int next = NextRingIndex(idx);
@@ -361,16 +353,6 @@ static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
-}
-
-static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
-{
-    Math::Float4 t;
-    t.x = u;
-    t.y = v;
-    t.z = w;
-    t.w = a;
-    return t;
 }
 
 // The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
@@ -444,6 +426,15 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 if (current != ringTail)
                 {
                     float segments = (float)divisor;
+                    Math::Float4 uv1, uv2, uv3, uv4;
+                    uv1.x = 1.0f;
+                    uv1.w = 1.0f;
+                    uv2.x = 0.0f;
+                    uv2.w = 1.0f;
+                    uv3.x = 0.0f;
+                    uv3.w = 1.0f;
+                    uv4.x = 1.0f;
+                    uv4.w = 1.0f;
                     do
                     {
                         float startV;
@@ -458,11 +449,13 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         flipVec.z = flipPhase;
                         Math::Vector4f corner;
                         corner.v = F32vec4(previousPosition.v) + F32vec4(up.v);
-                        vertices[0].SetParticleVertexStandard(AsVector3(corner),
-                                                              MakeTexCoord(1.0f, startV, flipVec.z, 1.0f), packed);
+                        uv1.y = startV;
+                        uv1.z = flipVec.z;
+                        vertices[0].SetParticleVertexStandard(AsVector3(corner), uv1, packed);
                         corner.v = F32vec4(previousPosition.v) - F32vec4(up.v);
-                        vertices[1].SetParticleVertexStandard(AsVector3(corner),
-                                                              MakeTexCoord(0.0f, startV, flipVec.z, 1.0f), packed);
+                        uv2.y = startV;
+                        uv2.z = flipVec.z;
+                        vertices[1].SetParticleVertexStandard(AsVector3(corner), uv2, packed);
                         unsigned int nextIndex = NextRingIndex(current);
                         if (nextIndex != ringTail)
                         {
@@ -490,11 +483,13 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             current = nextIndex;
                         }
                         corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
-                        vertices[2].SetParticleVertexStandard(AsVector3(corner),
-                                                              MakeTexCoord(0.0f, previousV, flipVec.z, 1.0f), packed);
+                        uv3.y = previousV;
+                        uv3.z = flipVec.z;
+                        vertices[2].SetParticleVertexStandard(AsVector3(corner), uv3, packed);
                         corner.v = F32vec4(currentPosition.simd) + F32vec4(up.v);
-                        vertices[3].SetParticleVertexStandard(AsVector3(corner),
-                                                              MakeTexCoord(1.0f, previousV, flipVec.z, 1.0f), packed);
+                        uv4.y = previousV;
+                        uv4.z = flipVec.z;
+                        vertices[3].SetParticleVertexStandard(AsVector3(corner), uv4, packed);
                         segment = nextSegment % divisor;
                         vertices += 4;
                         previousPosition.v = currentPosition.simd;
@@ -514,7 +509,8 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOld
 }
 
 // FUNCTION: 0x00584FC0
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
+template <>
+void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = ringHead;
     if (idx != ringTail)
@@ -560,7 +556,7 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdatePar
     }
 }
 
-// NONMATCHING: 141 bytes differ; exact size (1869 B) and frame (sub esp 0x178); slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
+// NONMATCHING: 1243 bytes differ; exact size (1869 B) and frame (sub esp 0x178); stack slots of the sphere, uv1..uv4, up, corner and the call temporaries laid out differently, emitterBlueprint loaded before GetPercentLifeElapsed, commutative addps order
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
 // FUNCTION: 0x00585830
@@ -591,7 +587,7 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     particles.SetSize(0x101);
 }
 
-// NONMATCHING: 141 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 3 minor scheduling/slot differences)
+// NONMATCHING: 1243 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same stack-slot and scheduling differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
 // FUNCTION: 0x00586090
@@ -634,7 +630,8 @@ static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriv
 }
 
 // FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(VertexElement *declaration)
+template <class T>
+bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(VertexElement *declaration)
 {
     this->ReleaseDrawBatch();
     int stride = this->GetVertexStride();
