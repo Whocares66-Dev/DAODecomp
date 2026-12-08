@@ -248,6 +248,7 @@ def compare_all(mode_dir, funcs, name_of):
     equivalent = (
         nonmatching.equivalent()
     )  # address -> the src file marking it NONMATCHING
+    rows = nonmatching.registry()[0]
     out = {}
     for src, addr, sym, r in funcs:
         size = compared_size(r)
@@ -259,6 +260,9 @@ def compare_all(mode_dir, funcs, name_of):
                 status = (
                     "equivalent"  # a known, registered difference (detail keeps where)
                 )
+        drift = None
+        if status == "equivalent":
+            drift, registered = nonmatching.drift(rows[addr], r.get("byte_diffs"))
         out["0x%08X" % addr] = dict(
             file=src,
             symbol=sym,
@@ -272,6 +276,12 @@ def compare_all(mode_dir, funcs, name_of):
                 else "name"
             ),
         )
+        if status == "equivalent":
+            out["0x%08X" % addr].update(
+                registered_bytes=registered,
+                current_bytes=r.get("byte_diffs"),
+                nonmatching_state=drift,
+            )
     (mode_dir / "compare.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
     return out
 
@@ -649,6 +659,12 @@ def plain_mode(a):
         outdir, ctx["funcs"], lambda sym, addr: ("__dao_%08X" % addr, sym)
     )
     summary["compare"] = tally(res.values())
+    drifted = {
+        k: sorted(a for a, v in res.items() if v.get("nonmatching_state") == k)
+        for k in ("REGRESSED", "IMPROVED")
+    }
+    summary["nonmatching_regressed"] = drifted["REGRESSED"]
+    summary["nonmatching_improved"] = drifted["IMPROVED"]
     summary["seconds"] = round(time.time() - ctx["t0"])
     (outdir / "summary.json").write_text(
         json.dumps(summary, indent=1), encoding="utf-8"
@@ -664,6 +680,23 @@ def plain_mode(a):
             else "",
         )
     )
+    for k, tag in (("IMPROVED", "update the row"), ("REGRESSED", "worse than registered")):
+        for addr in drifted[k]:
+            v = res[addr]
+            print(
+                "[plain] NONMATCHING %s %s %s: registered %s bytes, now %s (%s)"
+                % (k, addr, v["file"], v["registered_bytes"], v["current_bytes"], tag),
+                file=sys.stderr if k == "REGRESSED" else sys.stdout,
+                flush=True,
+            )
+    if drifted["REGRESSED"]:  # the whole-program gate: a registered function got worse than its row says
+        print(
+            "[plain] FAIL: %d NONMATCHING functions regressed past dev/nonmatching.tsv"
+            % len(drifted["REGRESSED"]),
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
     if a.strict:
         cmp_ = summary["compare"]
         problems = [

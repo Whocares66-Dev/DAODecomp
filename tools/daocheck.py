@@ -1287,12 +1287,20 @@ def _run_check(args, src, pe, work, *, record_attempt=False):
         )
         if equiv:
             results[-1]["nonmatching"] = True
+            results[-1]["nonmatching_state"] = nonmatching.drift(
+                nm_rows[addr], len(rep["diffs"])
+            )[0]
         if args.json:
             continue
         if equiv:
             print(
                 "EQUIVALENT 0x%08x (%d bytes differ, NONMATCHING) %s"
                 % (addr, len(rep["diffs"]), dem or sym)
+            )
+            state, reg = results[-1]["nonmatching_state"], int(nm_rows[addr]["diff_bytes"])
+            print(
+                "  registered %d bytes, current %d%s"
+                % (reg, len(rep["diffs"]), " -> " + state if state else "")
             )
             if mark[1] != len(rep["diffs"]):
                 print(
