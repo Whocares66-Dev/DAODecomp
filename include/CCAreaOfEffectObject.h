@@ -75,7 +75,7 @@ class CCAreaOfEffectObject : public CCObject
     unsigned char unk4BD[0x3];
     int spellLevel;          // +0x4C0
     int placeAtOwnerPending; // +0x4C4
-    Math::Vector4f *corners; // +0x4C8
+    Vector3f *corners;       // +0x4C8 (new Vector3f[4] in SetShape)
     int areaEffectId;        // +0x4CC
     int unk4D0;
     int abilityId;         // +0x4D4

@@ -61,21 +61,10 @@ static inline void *AsAbilityArg(const unsigned int &abilityId)
 #include "SaveSchema.h"
 class CResGFF;
 
-struct __declspec(align(16)) AlignedVec4
-{
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 v;
-    };
-};
-
-static inline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f Difference(const __m128 &a, const __m128 &b)
 {
     Math::Vector4f result;
-    result.v = _mm_sub_ps(a.v, b.v);
+    result.v = _mm_sub_ps(a, b);
     return result;
 }
 
@@ -136,13 +125,12 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
-    AlignedVec4 v;
-    AlignedVec4 r;
+    Math::Vector4f v;
+    Math::Vector4f r;
     v.x = x;
     v.y = y;
     v.z = 0.0f;
-    AlignedVec4 *rot = reinterpret_cast<AlignedVec4 *>(
-        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), q, reinterpret_cast<const Vector3 *>(&v)));
+    Math::Vector4f *rot = Quaternion::RotateVector(&r, q, reinterpret_cast<const Vector3 *>(&v));
     __m128 sum = _mm_add_ps(*base, rot->v);
     *out = sum;
 }
@@ -178,7 +166,7 @@ void CCAreaOfEffectObject::AIUpdate(float arg)
 int CCAreaOfEffectObject::ContainsPoint(const float *point)
 {
     const Math::Vector4f &pt = *reinterpret_cast<const Math::Vector4f *>(point);
-    Math::Vector4f d = Difference(pt, this->position);
+    Math::Vector4f d = Difference(pt.v, this->position.v);
     float dist = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float r2 = this->radius * this->radius;
     if (dist <= r2)
@@ -189,15 +177,15 @@ int CCAreaOfEffectObject::ContainsPoint(const float *point)
         }
         if (this->shape == 'R')
         {
-            Math::Vector4f *c = this->corners;
+            Vector3f *c = this->corners;
             if (c != 0)
             {
                 float zero = 0.0f;
                 for (int i = 0; i < 4; ++i)
                 {
                     int j = (i == 3) ? 0 : i + 1;
-                    Math::Vector4f p = Difference(pt, c[i]);
-                    Math::Vector4f edge = Difference(this->corners[j], this->corners[i]);
+                    Math::Vector4f p = Difference(pt.v, c[i].simd);
+                    Math::Vector4f edge = Difference(this->corners[j].simd, this->corners[i].simd);
                     float cross = edge.x * p.y - p.x * edge.y;
                     if (cross > zero)
                     {
@@ -225,7 +213,7 @@ void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
             float hb = b * 0.5f;
             this->radius = sqrtf((float)(ha * ha) + (float)(hb * hb));
         }
-        this->corners = reinterpret_cast<Math::Vector4f *>(new Vector3f[4]);
+        this->corners = new Vector3f[4];
         break;
     case 'S':
         this->radius = a;
@@ -828,10 +816,10 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
     if (shape == 'R' && corners)
     {
         Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
-        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, width * 0.5, &corners[0].v);
-        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, -width * 0.5, &corners[1].v);
-        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, -width * 0.5, &corners[2].v);
-        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, width * 0.5, &corners[3].v);
+        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, width * 0.5, &corners[0].simd);
+        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, -width * 0.5, &corners[1].simd);
+        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, -width * 0.5, &corners[2].simd);
+        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, width * 0.5, &corners[3].simd);
     }
 
     if (stationary)
