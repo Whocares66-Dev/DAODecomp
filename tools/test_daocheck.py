@@ -215,5 +215,130 @@ class CheckerTests(unittest.TestCase):
         )  # E8 in an immediate, outside any call site
 
 
+class TemplateArgsTests(unittest.TestCase):
+    """daodb.template_args_agree: an annotation's template arguments against the listing's (compiler's) name."""
+
+    CASES = [
+        # (annotation, compiled, verdict)
+        (
+            "ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray",
+            "ECBase::ECDynArray<OnlineFeatures::Achievement *>::ECDynArray<OnlineFeatures::Achievement *>",
+            False,
+        ),
+        (
+            "ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray",
+            "ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray<OnlineFeatures::Achievement>",
+            True,
+        ),
+        (
+            "ECBase::ECDynArray<Achievement>::GetCount",
+            "ECBase::ECDynArray<OnlineFeatures::Achievement>::GetCount",
+            True,
+        ),
+        (
+            "std::vector<Foo>::erase",
+            "std::vector<Foo,std::allocator<Foo> >::erase",
+            True,
+        ),
+        (
+            "std::vector<Foo>::erase",
+            "std::vector<Foo *,std::allocator<Foo *> >::erase",
+            False,
+        ),
+        (
+            "std::_Uninit_copy<A *,A *,std::allocator<A> >",
+            "std::_Uninit_copy<A * *,A * *,std::allocator<A *> >",
+            False,
+        ),
+        (
+            "std::pair<const int, X>::pair",
+            "std::pair<int const ,X>::pair<int const ,X>",
+            True,
+        ),
+        ("Foo<int>::f", "Foo<unsigned int>::f", False),
+        (
+            "ECBase::ECDynArray<?>::At",
+            "ECBase::ECDynArray<SmartData::SmartObject *>::At",
+            True,
+        ),
+        (
+            "ECBase::ECDynArray<?*>::DeleteAll",
+            "ECBase::ECDynArray<SmartData::SmartObject>::DeleteAll",
+            False,
+        ),
+        (
+            "stdext::_Hash<>::erase",
+            "stdext::_Hash<stdext::_Hmap_traits<int,int> >::erase",
+            True,
+        ),
+        (
+            "F<void (X::*)(const Foo &)>::g",
+            "F<void (__thiscall X::*)(class Foo const &)>::g",
+            True,
+        ),
+        (
+            "eastl::insertion_sort<eastl::ListIterator<A, ...>>",
+            "eastl::insertion_sort<eastl::ListIterator<A,A *,A &>,bool (__cdecl*)(int)>",
+            True,
+        ),
+        # shorthands: not decided
+        (
+            "stdext::_Hash<GUI::AtlasEntry>::_Hash",
+            "stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GUI::AtlasEntry,X,Y,0> >::_Hash<stdext::_Hmap_traits<"
+            "ECBase::ECString,GUI::AtlasEntry,X,Y,0> >",
+            None,
+        ),
+        (
+            "GASGlobalContext::AddBuiltinClassRegistry<GASArrayCtorFunction>",
+            "GASGlobalContext::AddBuiltinClassRegistry<2,GASArrayCtorFunction>",
+            None,
+        ),
+        (
+            "MessageRegistry::RegisterHandler<GameModeGUI,M,{GameModeGUI::HandleMessage,0}>",
+            "MessageRegistry::RegisterHandler<GameModeGUI,M,{GameMode::HandleMessage,0}>",
+            None,
+        ),
+        (
+            "std::ghash_set<GASStringNode>::set_raw_capacity",
+            "std::ghash_set<GASStringNode *,GASStringNodeHashFunc<GASStringNode *> >::set_raw_capacity",
+            False,
+        ),
+        (
+            "`dynamic initializer for 'Foo<A>::s''",
+            "`dynamic initializer for 'Foo<A *>::s''",
+            None,
+        ),
+    ]
+
+    def test_cases(self):
+        for want, got, verdict in self.CASES:
+            with self.subTest(want=want, got=got):
+                self.assertIs(dc.daodb.template_args_agree(want, got), verdict)
+
+    def test_binding(self):
+        # the annotation binds to its own instance, never to another instance of the template
+        procs = [
+            [
+                "??0?$ECDynArray@PAVAchievement@OnlineFeatures@@@ECBase@@QAE@ABV01@@Z",
+                "ECBase::ECDynArray<OnlineFeatures::Achievement *>::ECDynArray<OnlineFeatures::Achievement *>",
+                9,
+            ],
+            [
+                "??0?$ECDynArray@VAchievement@OnlineFeatures@@@ECBase@@QAE@ABV01@@Z",
+                "ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray<OnlineFeatures::Achievement>",
+                9,
+            ],
+        ]
+        lines = [
+            "// FUNCTION: 0x0048DEF0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray"
+        ]
+        with patch.object(dc.daodb, "unity_expand", return_value=(lines, None, None)):
+            out, errors = dc.map_annotations("unit.cpp", procs)
+            self.assertEqual((out, errors), ([(0x0048DEF0, procs[1])], []))
+            out, errors = dc.map_annotations("unit.cpp", procs[:1])
+            self.assertEqual(out, [])
+            self.assertIn("compiled only with other template arguments", errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

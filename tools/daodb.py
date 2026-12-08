@@ -515,6 +515,234 @@ def strip_templates(name):
     return "".join(out).replace(" ", "")
 
 
+_TARG_TOKEN = re.compile(r"\s*(::|\.\.\.|[A-Za-z_$][\w$]*|\d+|\S)")
+_TARG_DROP = {
+    "class",
+    "struct",
+    "union",
+    "enum",
+    "__thiscall",
+    "__cdecl",
+    "__stdcall",
+    "__fastcall",
+}
+
+
+def _targ_tokens(s):
+    s = s.replace("`anonymous namespace'", "anonymous_namespace")
+    s = re.sub(r"\bstd::wstring\b", "std::basic_string<wchar_t>", s)
+    s = re.sub(r"\bstd::string\b", "std::basic_string<char>", s)
+    # a member function pointer argument: {Class::Method,0} (undecorated with its this-adjustment) is &Class::Method
+    s = re.sub(r"\{\s*([\w:]+)\s*,\s*0\s*\}", r"&\1", s)
+    toks = [
+        {"true": "1", "false": "0"}.get(t, t) for t in _TARG_TOKEN.findall(s.strip())
+    ]
+    return [t for t in toks if t not in _TARG_DROP]
+
+
+def _targ_word(t):
+    return t[0].isalpha() or t[0] in "_$"
+
+
+def _targ_seq(toks, i, stops):
+    """Segments up to a stop token at this depth: ('name', ((identifier, (arguments) or None), ...)) for a qualified
+    name, ('tok', t) otherwise; an argument is itself a tuple of segments."""
+    segs = []
+    while i < len(toks) and toks[i] not in stops:
+        if not _targ_word(toks[i]):
+            segs.append(("tok", toks[i]))
+            i += 1
+            continue
+        comps = []
+        while True:
+            ident, args = toks[i], None
+            i += 1
+            if i < len(toks) and toks[i] == "<":
+                args, i = [], i + 1
+                while True:
+                    arg, i = _targ_seq(toks, i, (",", ">"))
+                    if i >= len(toks):
+                        raise ValueError("unbalanced <>")
+                    if arg or toks[i] == ",":
+                        args.append(arg)
+                    i += 1
+                    if toks[i - 1] == ">":
+                        break
+                args = tuple(args)
+            comps.append((ident, args))
+            if i + 1 < len(toks) and toks[i] == "::" and _targ_word(toks[i + 1]):
+                i += 1
+                continue
+            break
+        segs.append(("name", tuple(comps)))
+    return tuple(segs), i
+
+
+def _targ_seq_agree(want, got, loose=False):
+    """One type (or constant) spelled alike. loose: names compared by their last component only."""
+    # `const T` and `T const` are one type (the compiler writes the second)
+    want, got = list(want), list(got)
+    for s in (want, got):
+        if len(s) >= 2 and s[0] == ("name", (("const", None),)) and s[1][0] == "name":
+            s[0], s[1] = s[1], s[0]
+    if not want:
+        return not got
+    w = want[0]
+    if w == ("tok", "?"):
+        # an argument the annotation leaves unknown (`ECDynArray<?>`, `ECDynArray<?*>`): any one or more segments
+        return any(
+            _targ_seq_agree(want[1:], got[k:], loose) for k in range(1, len(got) + 1)
+        )
+    if not got or w[0] != got[0][0]:
+        return False
+    if w[0] == "tok":
+        if w[1] != got[0][1]:
+            return False
+    elif not _targ_name_agree(
+        w[1][-1:] if loose else w[1], got[0][1][-1:] if loose else got[0][1], loose
+    ):
+        return False
+    return _targ_seq_agree(want[1:], got[1:], loose)
+
+
+def _targ_name_agree(want, got, loose=False):
+    """want's components are the trailing components of got's (a name may leave its namespace out), each with the same
+    identifier and, where both spell template arguments, the same arguments; want may leave out trailing (default)
+    arguments, which the compiler always spells out, or end them with `...`."""
+    if len(want) > len(got):
+        return False
+    for (wi, wa), (gi, ga) in zip(reversed(want), reversed(got), strict=False):
+        if wi != gi:
+            return False
+        if wa is not None and ga is not None:
+            spelled = wa[:-1] if wa and wa[-1] == (("tok", "..."),) else wa
+            if len(spelled) > len(ga) or not all(
+                _targ_seq_agree(x, y, loose) for x, y in zip(spelled, ga, strict=False)
+            ):
+                return False
+    return True
+
+
+_TARG_DECL = {("tok", "*"), ("tok", "&"), ("name", (("const", None),))}
+
+
+def _targ_nested(arg):
+    """Every argument inside the template argument lists of arg (not arg itself), also without its * & const."""
+    for seg in arg:
+        if seg[0] == "name":
+            for _, inner in seg[1]:
+                for x in inner or ():
+                    yield x
+                    yield tuple(s for s in x if s not in _TARG_DECL)
+                    yield from _targ_nested(x)
+
+
+def _targ_args_verdict(wa, ga):
+    """True: the annotation's arguments wa are the compiled ones ga; False: one names another type (or constant) at
+    its place; None: a shorthand this cannot compare. An argument is a shorthand when it is the compiled one but for
+    its namespaces (eastl::random_access_iterator_tag for std::random_access_iterator_tag; &GameModeGUI::HandleMessage
+    for the inherited &GameMode::HandleMessage), names another of the compiled arguments (a leading one left out:
+    `AddBuiltinClassRegistry<GASArrayCtorFunction>` for `AddBuiltinClassRegistry<2,GASArrayCtorFunction>`), names a
+    type the compiled argument at its place holds inside (`stdext::_Hash<GUI::AtlasEntry>` for
+    `stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,GUI::AtlasEntry,...> >`, also without a * the inner one has),
+    is the same template with shorthand arguments, or is past the compiled arguments and names a type they hold. A
+    type at the compiled argument's own place that differs only in * & const is never a shorthand
+    (`ECDynArray<Achievement>` is not `ECDynArray<Achievement *>`)."""
+    if wa and wa[-1] == (("tok", "..."),):
+        wa = wa[:-1]
+    verdict = True
+    for k, w in enumerate(wa):
+        g = ga[k] if k < len(ga) else None
+        if g is not None and _targ_seq_agree(w, g):
+            continue
+        if (
+            g is not None
+            and len(w) == len(g) == 1
+            and w[0][0] == g[0][0] == "name"
+            and w[0][1][-1][0] == g[0][1][-1][0]
+            and w[0][1][-1][1] is not None
+            and g[0][1][-1][1] is not None
+        ):
+            # the same template at this place: its own arguments decide
+            if _targ_args_verdict(w[0][1][-1][1], g[0][1][-1][1]) is False:
+                return False
+            verdict = None
+            continue
+        pool = (
+            (g, *(x for j, x in enumerate(ga) if j != k), *_targ_nested(g))
+            if g is not None
+            else (x for a in ga for x in _targ_nested(a))
+        )
+        if any(_targ_seq_agree(w, x, loose=True) for x in pool):
+            verdict = None
+            continue
+        return False
+    return verdict
+
+
+def _targ_scope(name):
+    """The qualified name without its parameter list, and without its last component from an `operator` on (an
+    operator's spelling holds <, >, ( and ) that are not brackets); and whether it was an operator."""
+    m = re.search(r"(?:^|::)operator\b", name)
+    if m:
+        return name[: m.start()], True
+    depth = 0
+    for k, ch in enumerate(name):
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth -= 1
+        elif ch == "(" and depth == 0:
+            return name[:k], False
+    return name, False
+
+
+def template_args_agree(annotated, compiled):
+    """Whether an annotation's name names the compiled function's template instance. False when both names spell
+    template arguments for one component and those name other types: the annotation
+    `ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray` is not the compiled
+    `ECBase::ECDynArray<OnlineFeatures::Achievement *>::ECDynArray<OnlineFeatures::Achievement *>`. True when every
+    component both spell arguments for agrees: names compared from their last component (a name may leave out leading
+    namespaces, also inside arguments); spacing, class/struct/union/enum, calling conventions and const placement do not
+    count; the annotation may leave out trailing (default) arguments, which the compiler spells out, end them with
+    `...`, write `<>` for arguments it leaves unknown or `?` for an unknown type within them (`ECDynArray<?>`,
+    `ECDynArray<?*>`). None when it cannot tell: the annotation names an argument by a type the compiled arguments hold
+    (a shorthand: `stdext::_Hash<GUI::AtlasEntry>`), or by another qualified name of one type; or a name this cannot
+    read (a compiler-made `...' name, an operator's own spelling). A component only one side gives arguments for (a
+    constructor's own name, a name written without them) agrees. annotated: the annotation's name; compiled: the
+    compiler's undecoration of the symbol (the /FAs listing's comment, which keeps the template arguments that
+    demangle() drops). Parameter lists are not compared here."""
+    if any(
+        "`" in n.replace("`anonymous namespace'", "") for n in (annotated, compiled)
+    ):
+        return None
+    (want, wop), (got, gop) = _targ_scope(annotated), _targ_scope(compiled)
+    if wop != gop:
+        return None
+    try:
+        w, _ = _targ_seq(_targ_tokens(want), 0, ())
+        g, _ = _targ_seq(_targ_tokens(got), 0, ())
+    except (ValueError, IndexError):
+        return None
+    if len(w) != 1 or len(g) != 1 or w[0][0] != "name" or g[0][0] != "name":
+        return None
+    w, g = w[0][1], g[0][1]
+    if len(w) > len(g):
+        return None
+    verdict = True
+    for (wi, wa), (gi, ga) in zip(reversed(w), reversed(g), strict=False):
+        if wi != gi:
+            return None  # not the name the old rule matched: no opinion
+        if wa is None or ga is None:
+            continue
+        v = _targ_args_verdict(wa, ga)
+        if v is False:
+            return False
+        if v is None:
+            verdict = None
+    return verdict
+
+
 def _norm(n):
     """Compiler-generated names: drop quotes and adjustor suffixes; a vector deleting destructor in a vftable is the
     scalar one when the program never deletes an array of the class."""

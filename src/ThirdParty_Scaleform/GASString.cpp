@@ -144,7 +144,7 @@ bool operator==(GASStringNode *nodeArg, const GASStringKey &strArg)
 
 bool operator==(GASStringNode *node, const GASStringKey &key);
 
-// FUNCTION: 0x0097FED0 std::ghash_set<GASStringKey>::find_index_core
+// FUNCTION: 0x0097FED0 std::ghash_set<GASStringNode *>::find_index_core<GASStringKey>
 
 // FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode
 
@@ -162,7 +162,7 @@ void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
 
 // FUNCTION: 0x00980080 std::ghash_set::add
 
-// FUNCTION: 0x00980180 std::ghash_set<GASStringNode>::set_raw_capacity
+// FUNCTION: 0x00980180 std::ghash_set<GASStringNode *>::set_raw_capacity
 
 // FUNCTION: 0x009802B0
 void GASStringNode::ReleaseNode()
