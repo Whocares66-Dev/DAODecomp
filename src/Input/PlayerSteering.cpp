@@ -328,7 +328,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
             m->CurrentArea();
         }
         MovementPath *mv = creature->Movement();
-        Math::Vector4f *mp = &mv->goalPosition;
+        Math::Vector4f *mp = &mv->goal.position;
         v.x = mp->x;
         v.y = mp->y;
         v.z = mp->z;

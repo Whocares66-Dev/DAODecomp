@@ -124,8 +124,20 @@ class ISceneInstance
     unsigned char drawEnabled, drawOnce;
     char pad12[2];
     ECBase::ECDynArray<Math::Float4> fogParameters;
-    float waterFogParameters, unk28;
-    int pad2c[2];
+    // The 0x10-byte block GetWaterFogParameters hands out; UpdateSky sets its first two floats from the z and w of
+    // the atmosphere's +0x110 vector.
+    struct WaterFogParameters
+    {
+        float z, w;
+        int pad8[2];
+
+        void Set(const Math::Vector4f &v)
+        {
+            z = v.z;
+            w = v.w;
+        }
+    };
+    WaterFogParameters waterFogParameters; // +0x24
     ECBase::ECDynArray<Math::Float4> skyParameters, cloudParameters;
     ECBase::ECDynArray<ISceneSubManager *> field54;
     EC::ChunkManager *layout;

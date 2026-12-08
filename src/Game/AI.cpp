@@ -165,9 +165,9 @@ bool MovementPath::IsGoalFarFromCameraFocus(MovementPath *movementPath)
     if (p->parameters->modelLodLevel > 2)
     {
         Math::Vector4f pos;
-        pos.x = p->goalPosition.x;
-        pos.y = p->goalPosition.y;
-        pos.z = p->goalPosition.z;
+        pos.x = p->goal.position.x;
+        pos.y = p->goal.position.y;
+        pos.z = p->goal.position.z;
         float d = GameModes::DistanceToFocus2D(&pos);
         if (d > 29.0)
         {

@@ -315,9 +315,9 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             a.y = 0;
             a.z = 0;
             reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x57f7), &a.x);
-            liveAtmosphere.m28 = b.x;
-            liveAtmosphere.m2c = b.y;
-            liveAtmosphere.m30 = b.z;
+            liveAtmosphere.sunColor.r = b.x;
+            liveAtmosphere.sunColor.g = b.y;
+            liveAtmosphere.sunColor.b = b.z;
             needsFallbackColor = false;
         }
         if (reader.GetTemplateView().FindFieldById(0x5800))
@@ -336,9 +336,9 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             a.y = 0;
             a.z = 0;
             reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5801), &a.x);
-            liveAtmosphere.m00 = b.x;
-            liveAtmosphere.m04 = b.y;
-            liveAtmosphere.m08 = b.z;
+            liveAtmosphere.fogColor.r = b.x;
+            liveAtmosphere.fogColor.g = b.y;
+            liveAtmosphere.fogColor.b = b.z;
         }
         if (reader.GetTemplateView().FindFieldById(0x5802))
         {
@@ -418,15 +418,15 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
                fabs(color.z) * 0.11400000005960464;
         if (zero > 0.10000000149011612)
         {
-            liveAtmosphere.m28 = color.x;
-            liveAtmosphere.m2c = color.y;
-            liveAtmosphere.m30 = color.z;
+            liveAtmosphere.sunColor.r = color.x;
+            liveAtmosphere.sunColor.g = color.y;
+            liveAtmosphere.sunColor.b = color.z;
         }
         else
         {
-            liveAtmosphere.m28 = 1.0f;
-            liveAtmosphere.m2c = 1.0f;
-            liveAtmosphere.m30 = 1.0f;
+            liveAtmosphere.sunColor.r = 1.0f;
+            liveAtmosphere.sunColor.g = 1.0f;
+            liveAtmosphere.sunColor.b = 1.0f;
         }
     }
     field = gff->GetTemplateView().FindFieldById(0x5848);
@@ -454,9 +454,9 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         a.y = 0;
         a.z = 0;
         reader.ReadFloatVector3(&b, reader.GetTemplateView().FindFieldById(0x5861), &a.x);
-        liveAtmosphere.m68 = b.x;
-        liveAtmosphere.m6c = b.y;
-        liveAtmosphere.m70 = b.z;
+        liveAtmosphere.cloudColor.r = b.x;
+        liveAtmosphere.cloudColor.g = b.y;
+        liveAtmosphere.cloudColor.b = b.z;
     }
     liveAtmosphere.dirty = 1;
     areaAtmosphere.operator=(liveAtmosphere);

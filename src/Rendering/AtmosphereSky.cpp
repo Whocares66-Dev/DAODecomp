@@ -125,20 +125,20 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     SetVector(v90, m50 * m50 + 1.0, m50 + m50, m3c, m48);
     scaleToAngular(angular, ray, 3.0f, broadcast);
     copy4(vc0, Math::Vector4f::DivideXYZ((&result), (&angular), 50.26548385620117f));
-    vc0.w = m30 * m34;
+    vc0.w = sunColor.b * m34;
     scaleToAngular(angular, mie, 1.0f - m50 * m50, broadcast);
     copy4(vb0, Math::Vector4f::DivideXYZ((&result), (&angular), 12.566370964050293f));
-    vb0.w = m2c * m34;
+    vb0.w = sunColor.g * m34;
     copy4(va0,
           Math::Vector4f::AddHomogeneous((&result), (&ray), (&mie)));
-    va0.w = m28 * m34;
+    va0.w = sunColor.r * m34;
 
     SetVector(vd0, m54, m58, m5c, m60);
-    SetVector(ve0, m68, m6c, m70, m64);
+    SetVector(ve0, cloudColor.r, cloudColor.g, cloudColor.b, m64);
     float low = m24 * m0c;
     float f = time * (m0c - low) + low;
     m88 = time;
-    SetVector(vf0, m00, m04, m08, f * f);
+    SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, f * f);
     SetVector(v100, 1.0f - m10, m4c, (float)(m14 * 0.017453279346227646), m18);
     SetVector(v110, m78, m80, m1c * m1c, 1.0f - m20);
 
@@ -222,9 +222,9 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
 // FUNCTION: 0x0055C910
 void AtmosphereSky::SetDefaults(int preset)
 {
-    m30 = 1.0f;
-    m2c = 1.0f;
-    m28 = 1.0f;
+    sunColor.b = 1.0f;
+    sunColor.g = 1.0f;
+    sunColor.r = 1.0f;
     m34 = 2.0f;
     m38 = 1.0f;
     m3c = 1.0f;
@@ -233,17 +233,17 @@ void AtmosphereSky::SetDefaults(int preset)
     m48 = 1.0f;
     m4c = 1.0f;
     m50 = -0.5f;
-    m70 = 1.0f;
-    m6c = 1.0f;
-    m68 = 1.0f;
+    cloudColor.b = 1.0f;
+    cloudColor.g = 1.0f;
+    cloudColor.r = 1.0f;
     m54 = 1.0f;
     m58 = 0.2f;
     m5c = -120.0f;
     m60 = 2.0f;
     m64 = 2.0f;
-    m08 = 1.0f;
-    m04 = 1.0f;
-    m00 = 1.0f;
+    fogColor.b = 1.0f;
+    fogColor.g = 1.0f;
+    fogColor.r = 1.0f;
     m1c = 0.0f;
     m0c = 0.0f;
     m14 = 0.0f;

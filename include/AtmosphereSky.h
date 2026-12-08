@@ -20,8 +20,26 @@ class AtmosphereSky
     void Recompute(EC::ChunkManager *layout, float time, float airIndex, float molecularDensity,
                    float scatteringParameter); // 0x0055BFA0
 
-    float m00, m04, m08, m0c, m10, m14, m18, m1c, m20, m24, m28, m2c, m30, m34, m38, m3c;
-    float m40, m44, m48, m4c, m50, m54, m58, m5c, m60, m64, m68, m6c, m70, m74, m78, m7c;
+    // An RGB triple, set as a unit from the first three floats of a colour or vector.
+    struct Rgb
+    {
+        float r, g, b;
+
+        void Set(const float *rgb)
+        {
+            r = rgb[0];
+            g = rgb[1];
+            b = rgb[2];
+        }
+    };
+
+    Rgb fogColor; // +0x00
+    float m0c, m10, m14, m18, m1c, m20, m24;
+    Rgb sunColor; // +0x28
+    float m34, m38, m3c;
+    float m40, m44, m48, m4c, m50, m54, m58, m5c, m60, m64;
+    Rgb cloudColor; // +0x68
+    float m74, m78, m7c;
     float m80;
     int dirty;
     float m88;
