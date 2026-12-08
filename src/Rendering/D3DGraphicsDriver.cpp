@@ -296,6 +296,13 @@ void D3DDriver::D3DGraphicsDriver::SetDevice(IDirect3DDevice9 *dev)
     stateCache.SetDevice(device, &caps);
 }
 
+// out of line here, where the capabilities driver is a complete type; the exe's copy is folded with the +0xFC getter
+// (0x0081B2C0)
+Graphics::GraphicsCapabilitiesDriver *D3DDriver::D3DGraphicsDriver::GetCapabilities()
+{
+    return capsDriver;
+}
+
 // FUNCTION: 0x00868400
 bool D3DDriver::D3DGraphicsDriver::Present()
 {

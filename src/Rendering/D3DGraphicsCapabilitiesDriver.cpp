@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #define NOMINMAX
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"
 #include "EngineServices.h"
