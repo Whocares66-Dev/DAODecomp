@@ -72,7 +72,7 @@ class Conversation
     unsigned int LineSpeaker(unsigned int lineIndex);            // 0x007F0210
     CutscenePlayer *MakeLineCutscene(int lineId);                // 0x007F0960
     void MarkLineSeenInGame(int line);                           // 0x007F1700
-    void MarkLineUsedThisConversation(int line);                 // 0x007F1640
+    void MarkLineUsedThisConversation(unsigned int line);        // 0x007F1640
     void OnMissingSpeaker(int line);                             // 0x00455850 (folded Stub::NoOp_4)
     void MarkParticipantForRemoval(unsigned int objectId);       // 0x007F0770
     unsigned char Open(unsigned int ownerId, unsigned int otherId,
