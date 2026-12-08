@@ -660,6 +660,10 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     return result;
 }
 
+static inline Math::Vector4f ScaledXYZ(const Math::Vector4f &v, float s)
+{
+    return Math::Vector4f(v.x * s, v.y * s, v.z * s);
+}
 
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den,
@@ -676,10 +680,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     Math::Vector4f dir;
     PlaceDirection((Vector3 *)&dir, &(*pp)->index);
 
-    Math::Vector4f sc;
-    sc.x = dir.x * den;
-    sc.y = dir.y * den;
-    sc.z = dir.z * den;
+    Math::Vector4f sc = ScaledXYZ(dir, den);
 
     Math::Vector4f pt;
     pt.v = _mm_add_ps(centre.v, sc.v);
@@ -699,11 +700,8 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
         {
             do
             {
-                Math::Vector4f sc2;
                 Math::Vector4f c = MakeVector4f(centre.v);
-                sc2.x = *(volatile float *)&dir.x * r;
-                sc2.y = *(volatile float *)&dir.y * r;
-                sc2.z = dir.z * r;
+                Math::Vector4f sc2 = ScaledXYZ(dir, r);
                 c.v = _mm_add_ps(c.v, sc2.v);
                 pt.v = c.v;
                 if (PointFits(&pt, areaId, space))
