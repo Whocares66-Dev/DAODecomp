@@ -66,7 +66,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
-        return (void *)0;
+        return 0;
     }
 };
 } // namespace
