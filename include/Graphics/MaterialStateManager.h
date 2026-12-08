@@ -22,10 +22,10 @@ class MaterialStateManager : public IMemoryFootprint
     virtual void GetMemoryFootprint(int *main, int *other);
     virtual void PurgeExpired();
     MaterialStateManager();
-    void BeginState(void *state);
+    void BeginState(Multithreading::SynchSafePointer<MaterialState> *state);
     void LoadDefaults();
-    void ApplyState(void *state);
-    void SetState(void *state);
+    void ApplyState(Multithreading::SynchSafePointer<MaterialState> *state);
+    void SetState(Multithreading::SynchSafePointer<MaterialState> *state);
     void Shutdown();
     void Register(Multithreading::SynchSafePointer<MaterialState>);
     Multithreading::SynchSafePointer<MaterialState> Load(ECBase::ECString *, GraphicsDriver *);
