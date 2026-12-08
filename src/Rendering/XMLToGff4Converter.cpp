@@ -23,29 +23,6 @@
 typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
 template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
 
-inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
-{
-    const wchar_t *s = *name;
-    if (s == 0 || *s == L'\0')
-    {
-        return -1;
-    }
-    ECBase::ECString key(s);
-    unsigned int result;
-    if (strings.Contains(key))
-    {
-        unsigned int *v = &strings.GetOrDefault(key);
-        return *v;
-    }
-    const wchar_t *data = *name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
-    unsigned int value = r;
-    refs.insert(RefMap::value_type(r, 0xE));
-    strings.Insert(key, value);
-    result = r;
-    return result;
-}
-
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "ECBase/ECDynArrayOps.h"

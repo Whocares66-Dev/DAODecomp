@@ -794,34 +794,6 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 
 } // namespace Gff4
 
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
-                                                                                 const Field *field,
-                                                                                 const float *defaultValue)
-{
-    if (field != 0)
-    {
-        ImageView local;
-        FileHeader *header = GetQword_0x0(&local)->data;
-        const char *base = reinterpret_cast<const char *>(header) + header->dataOffset;
-        int offset = dataPtr + field->offset - base;
-        CopyFloatVector3(&outVector3->x, base, offset);
-        return outVector3;
-    }
-    outVector3->x = defaultValue[0];
-    outVector3->y = defaultValue[1];
-    outVector3->z = defaultValue[2];
-    return outVector3;
-}
-
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3,
-                                                                                     int fieldId,
-                                                                                     const float *defaultValue)
-{
-    TemplateView buf;
-    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return outVector3;
-}
-
 // FUNCTION: 0x005D3750
 bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {

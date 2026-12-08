@@ -991,25 +991,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     return true;
 }
 
-inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *list, Field *field)
-{
-    if (field)
-    {
-        unsigned int offset = ReadUInt32At(dataPtr, field->offset);
-        if (offset != (unsigned int)-1)
-        {
-            Gff4::ImageView buf;
-            FileHeader *header = GetQword_0x0(&buf)->data;
-            list->data = reinterpret_cast<char *>(header) + header->dataOffset;
-            list->offset = offset;
-            return list;
-        }
-    }
-    list->data = 0;
-    list->offset = (unsigned int)-1;
-    return list;
-}
-
 static __forceinline Gff4::Field *FindClothField_58ECE0(Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::TemplateView view;

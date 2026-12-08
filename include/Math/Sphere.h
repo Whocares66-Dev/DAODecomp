@@ -15,8 +15,8 @@ __declspec(align(16)) class Sphere
     // while the call still counts as one that can throw (SpeedTreeForest::SpeedTreeForest 0x00535BB0)
     __declspec(noalias) Sphere();
     void SetCenterRadius(const void *centerRadius);
-    void Set(const __m128 *c, const float *r);
-    Sphere &operator=(const Sphere &other);
+    __declspec(noalias) void Set(const __m128 *c, const float *r);
+    __declspec(noalias) Sphere &operator=(const Sphere &other);
     Sphere(const void *center, const void *radius);
     void TransformPositionInPlace(float *matrix); // 0x004D4FF0: the center through a 4x4 matrix
     // Inline: ObjectNode::BakeWorldPlacement 0x0055E730 stores the vftable,

@@ -102,33 +102,6 @@ static inline AddInRecord &PickAddIn(AddInList &list, unsigned index)
     return ECBase::ECDynArray<AddInRecord>::s_default;
 }
 
-inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(id);
-    if (field != 0)
-    {
-        unsigned int tw = field->typeWord;
-        bool neg = ((tw >> 31) & 1) != 0;
-        if (!neg)
-        {
-            bool f29 = ((tw >> 29) & 1) != 0;
-            if (!f29)
-            {
-                bool f30 = ((tw >> 30) & 1) != 0;
-                if (!f30)
-                {
-                    if ((tw & 0xffff) == 0xe)
-                    {
-                        block->SetString(field->offset + blockOffset, static_cast<std::wstring *>(value));
-                    }
-                }
-            }
-        }
-    }
-}
-
 #include "AddInRecordPriorityLess.h"
 
 using ECBase::ECString;
