@@ -846,7 +846,7 @@ extern const unsigned short DAT_00AF02C0;
 
 // From src/App/0x00844420_Console_Console_OnCharacter.cpp
 // FUNCTION: 0x00844420
-void *Console::Console::OnCharacter(unsigned short ch)
+ECBase::ECString *Console::Console::OnCharacter(unsigned short ch)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -908,7 +908,7 @@ void Console::Console::HandleCharacter(unsigned short ch)
 }
 
 // FUNCTION: 0x00843AF0
-void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
+ECBase::ECDynArray<ECBase::ECString> *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
 {
     Console *self = this;
     int count;
