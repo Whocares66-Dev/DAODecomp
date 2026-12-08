@@ -882,10 +882,9 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
 }
 
 // FUNCTION: 0x00A22E60
-void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *buffer, unsigned int offset,
+void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *stream, unsigned int offset,
                                                    unsigned int size, unsigned int flags)
 {
-    D3DDriver::D3DVertexStreamDriver *stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(buffer);
     stream->t.b = offset;
     stream->t.c = flags;
     char *r;
@@ -906,9 +905,8 @@ void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *buffe
 // From
 // src/Rendering/0x00A22F80_Renderer_ThreadedGraphicsDriver_SetPixelShader.cpp
 // FUNCTION: 0x00A22EA0
-void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *buffer)
+void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *stream)
 {
-    D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((stream->t.c & 2) != 0)
     {
         stream->t.c = 0;
@@ -919,7 +917,7 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *bu
     int v = stream->t.a;
     if (v == 0)
     {
-        v = stream->GetBufferSize();
+        v = stream->GetSizeInBytes();
     }
     GraphicsCommandRing *r = commandRing;
     r->freeBytes = r->freeBytes - 0x14;
@@ -931,7 +929,7 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *bu
     r = commandRing;
     r->PushInt(0x26);
     r = commandRing;
-    r->PushPtr(buffer);
+    r->PushPtr(stream);
     r = commandRing;
     r->PushInt(stream->t.b);
     r = commandRing;

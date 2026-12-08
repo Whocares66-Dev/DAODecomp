@@ -10,15 +10,6 @@ namespace Graphics
 class IndexRenderStream : public RenderStream
 {
   public:
-    virtual int GetStreamFlags() // slot 1, folded Stub::GetDword_0x8 at 0x007B51E0
-    {
-        return unk4;
-    }
-    virtual void *Lock(unsigned int, unsigned int, unsigned int) = 0;
-    virtual void Unlock() = 0;
-    virtual unsigned int GetSizeInBytes() = 0;
-    virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0;
-    virtual char *GetShadowCopy() = 0;
     virtual D3DFORMAT GetIndexFormat() = 0;
     virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer() = 0;
 };

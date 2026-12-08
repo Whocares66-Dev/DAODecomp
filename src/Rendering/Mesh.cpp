@@ -31,11 +31,11 @@ void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprin
 {
     if (deviceBuffer0 != 0)
     {
-        static_cast<D3DDriver::D3DVertexStream *>(deviceBuffer0)->CollectResourceFootprint(tally);
+        deviceBuffer0->CollectResourceFootprint(tally);
     }
     if (deviceBuffer1 != 0)
     {
-        static_cast<D3DDriver::D3DIndexStream *>(deviceBuffer1)->CollectResourceFootprint(tally);
+        deviceBuffer1->CollectResourceFootprint(tally);
     }
 }
 

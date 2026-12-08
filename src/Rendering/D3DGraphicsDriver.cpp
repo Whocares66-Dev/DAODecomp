@@ -447,9 +447,8 @@ Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(c
 }
 
 // FUNCTION: 0x008688C0
-void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_)
+void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream)
 {
-    D3DVertexStream *stream = (D3DVertexStream *)stream_;
     if (stream->GetStreamFlags() & 2)
         delete static_cast<D3DVertexStreamDriver *>(stream);
     else

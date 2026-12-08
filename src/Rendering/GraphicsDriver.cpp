@@ -121,10 +121,9 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 }
 
 // FUNCTION: 0x0053AA00
-void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
+void *Graphics::GraphicsDriver::LockBuffer(RenderStream *stream, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
-    D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((flags & 2) != 0 && !stream->t.flag)
     {
         stream->t.c = flags;
@@ -136,9 +135,8 @@ void *Graphics::GraphicsDriver::LockBuffer(RenderStream *buffer, unsigned int of
 }
 
 // FUNCTION: 0x0053AA50
-void Graphics::GraphicsDriver::UnlockBuffer(RenderStream *buffer)
+void Graphics::GraphicsDriver::UnlockBuffer(RenderStream *stream)
 {
-    D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
     if ((stream->t.c & 2) != 0 && !stream->t.flag)
     {
         stream->t.c = 0;

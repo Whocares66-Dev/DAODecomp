@@ -438,8 +438,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootp
         indexBuffer = 0;
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        vertexBuffer = static_cast<D3DDriver::D3DVertexStream *>(
-            dev->CreateVertexStream(0, meshData->maxVertices * vertexStride, 3, 1, 0, 0));
+        vertexBuffer = dev->CreateVertexStream(0, meshData->maxVertices * vertexStride, 3, 1, 0, 0);
         indexBuffer = dev->CreateIndexStream(0, meshData->maxIndices * 4, 3, 1);
         if (indexBuffer != 0 && vertexBuffer != 0)
         {
@@ -534,7 +533,7 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
     return true;
 }
 
-static inline void *GetVertexShadowForUpload(D3DDriver::D3DVertexStream *stream, unsigned int size)
+static inline void *GetVertexShadowForUpload(Graphics::VertexRenderStream *stream, unsigned int size)
 {
     stream->t.a = size;
     stream->t.b = 0;
@@ -561,7 +560,7 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
         Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
 
         unsigned int vertexBytes = *physicsCloth->footprint->numVerticesPtr * vertexStride;
-        D3DDriver::D3DVertexStream *stream = vertexBuffer;
+        Graphics::VertexRenderStream *stream = vertexBuffer;
         _ReadWriteBarrier();
         void *dst = GetVertexShadowForUpload(stream, vertexBytes);
         memcpy(dst, physicsCloth->footprint->verticesPosBegin, *physicsCloth->footprint->numVerticesPtr * vertexStride);

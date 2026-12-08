@@ -354,7 +354,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdUnlockBuffer: {
-        Graphics::IndexRenderStream *buf = Read<Graphics::IndexRenderStream *>(ring);
+        Graphics::RenderStream *buf = Read<Graphics::RenderStream *>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
