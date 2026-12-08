@@ -441,7 +441,7 @@ int RoomLoadingTask::Execute(float arg1)
 }
 
 // FUNCTION: 0x005D2D60
-void CRoom::DiscardPendingObjects(void *layout)
+void CRoom::DiscardPendingObjects(IAreaLayout *layout)
 {
     pendingObjects.Clear(false);
     modelHandles = 0;
@@ -485,7 +485,7 @@ void CRoom::UpdateDarkness(float seconds)
 }
 
 // FUNCTION: 0x005D2E60
-void CRoom::Update(float seconds, void *layout)
+void CRoom::Update(float seconds, IAreaLayout *layout)
 {
     if (objectsPending != 0 && pendingEvent.Wait(0))
     {
@@ -577,7 +577,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
 }
 
 // FUNCTION: 0x005D30E0
-void CRoom::Unload(void *layout, int arg2)
+void CRoom::Unload(IAreaLayout *layout, int arg2)
 {
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     for (unsigned int i = 0; i < objects->size(); ++i)

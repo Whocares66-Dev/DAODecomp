@@ -33,7 +33,7 @@ class CExteriorChunk : public IRoomLayout
                       bool background); // slot 6, 0x0048D0A0 (Stub::NoOp_12)
     virtual void SetState(int state, ChunkManager *layout,
                           int unused);           // slot 7, 0x0048D0A0 (Stub::NoOp_12)
-    virtual void Unload(void *layout, int arg2); // slot 8, 0x005CE4C0 (ret 8)
+    virtual void Unload(IAreaLayout *layout, int arg2); // slot 8, 0x005CE4C0 (ret 8)
     virtual int GetIndex();                      // slot 9, 0x005CE370
     virtual int *GetModelPlacements();           // slot 10, 0x005CE390
     virtual int GetModelPlacementCount();        // slot 11, 0x005CE3C0
@@ -42,7 +42,7 @@ class CExteriorChunk : public IRoomLayout
     virtual void SetSeen(int state,
                          int immediate); // slot 22, 0x00738C90 (Stub::NoOp_8)
     virtual void Update(float seconds,
-                        void *layout);         // slot 24, 0x005CE410 (ret 8)
+                        IAreaLayout *layout);         // slot 24, 0x005CE410 (ret 8)
     virtual bool IsLoadPending();              // slot 29, 0x005CD2D0
     virtual void CountModelUses(void *counts); // slot 30, 0x005CF5A0 (ret 4)
     bool LoadTiles(ChunkManager *layout);      // 0x005CF4D0 (ret 4)

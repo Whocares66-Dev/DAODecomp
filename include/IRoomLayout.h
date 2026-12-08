@@ -91,7 +91,7 @@ class IRoomLayout
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
-    virtual void Unload(void *layout, int arg2) = 0;       // slot 8 (CRoom 0x005D30E0)
+    virtual void Unload(IAreaLayout *layout, int arg2) = 0;       // slot 8 (CRoom 0x005D30E0)
     virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
     virtual int *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
@@ -110,7 +110,7 @@ class IRoomLayout
                                                            // CRoom::SetSeen 0x005D2210 overrides it)
     virtual void UpdateDarkness(float seconds); // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
-                        void *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
+                        IAreaLayout *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // slot 25, 0x005CE350
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // slot 26, 0x005CE360
     virtual float GetDarknessLevel();          // slot 27, folded return zero float 0x0083A430
