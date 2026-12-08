@@ -6,7 +6,7 @@
 #include "Math/MathPi.h"
 #include <limits>
 #include "Animation/AnimationManager.h"
-#include "AnimEvent.h"
+#include "AnimationEvent.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Animation/ModelAnimation.h"
@@ -422,7 +422,7 @@ void Animation::AnimationManager::PurgeReleased()
 }
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimEvent *> &out, void *which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, void *which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void *>::Cursor found;
@@ -432,12 +432,12 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     which = *list->GetFirst(&found);
     while (found.second == true)
     {
-        if (which != 0 && ((AnimEvent *)which)->owner == owner)
+        if (which != 0 && ((AnimationEvent *)which)->ownerId == owner)
         {
             key.second = found.second;
             key.first = found.first;
             void *next = *list->GetNext_0xC(&found);
-            out.push_back(reinterpret_cast<AnimEvent *const &>(which));
+            out.push_back(reinterpret_cast<AnimationEvent *const &>(which));
             list->erase(&key);
             which = next;
         }

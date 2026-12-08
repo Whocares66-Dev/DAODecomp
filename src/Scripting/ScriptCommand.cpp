@@ -196,7 +196,7 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "Gff4/FieldIds.h"
 #include "TakeScreenshotMessage.h"
 #include "VC8StringOperations.h"
-#include "AnimEvent.h"
+#include "AnimationEvent.h"
 #include "AnimModelLods.h"
 #include "Graphics/IBaseObject.h"
 #include "CRoom.h"

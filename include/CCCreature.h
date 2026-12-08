@@ -90,8 +90,7 @@ class UnequipItemMessage;
 
 class AbilityMessage;
 class AnimBase;
-struct AnimationEvent;
-typedef AnimationEvent AnimEvent;
+struct AnimEvent;
 class CAppearance;
 class TintBlock;
 class CCCreatureAppearance;
