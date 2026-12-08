@@ -337,7 +337,7 @@ bool AnimClip::HasGobAnim()
 }
 
 // FUNCTION: 0x00A39300
-bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f *base, float scale, Math::Vector4f *out)
+bool AnimClip::GetRootRotation(int timeMs, const Quaternion *base, float scale, Math::Vector4f *out)
 {
     bool result = false;
     if ((unsigned char)((Gff4::StructReader *)this)->HasGff4Header())
@@ -356,7 +356,7 @@ bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f *base, float sca
             q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
         }
         Quaternion product;
-        out->v = *(__m128 *)Quaternion::Multiply(&product, q, reinterpret_cast<const Quaternion &>(*base))
+        out->v = *(__m128 *)Quaternion::Multiply(&product, q, *base)
                       ->GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()));
     }
     return result;

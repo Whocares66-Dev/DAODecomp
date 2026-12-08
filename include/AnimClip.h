@@ -44,7 +44,7 @@ class AnimClip : public Gff4::ImageView
     bool GetGobTranslation(int timeMs, Vector3 *out); // 0x00A390F0
     bool GetRootTranslation(int timeMs, const Math::Vector4f *base, const Quaternion *rotation, float scale,
                             Math::Vector4f *out); // 0x00A39260
-    bool GetRootRotation(int timeMs, const Math::Vector4f *base, float scale,
+    bool GetRootRotation(int timeMs, const Quaternion *base, float scale,
                          Math::Vector4f *out); // 0x00A39300
     bool HasGobYaw();                          // 0x00A394F0
 
