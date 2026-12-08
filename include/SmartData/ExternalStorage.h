@@ -11,7 +11,11 @@ template <class T> class ExternalStorage
     ExternalStorage() : value(0)
     {
     }
-    explicit ExternalStorage(T *source) : value(source)
+    // The attribute's copy constructor passes the other attribute's pointer:
+    // the copy starts unbound and does not point at the other owner's value
+    // (CCObject's copy constructor 0x007515D0 copies its Tag attribute with
+    // 0x007510E0, which stores 0).
+    explicit ExternalStorage(const T *) : value(0)
     {
     }
 
