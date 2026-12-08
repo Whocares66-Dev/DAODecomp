@@ -668,11 +668,12 @@ unknown function. Each answers one question (is the body seen at all, does the a
   right but whose temporaries are all shifted by one object's size: look for a local whose callee is declared with more
   knowledge than the original had. Math::Sphere::Sphere() is plain again for this reason.
 - **A loop variable stored at the latch and reloaded at the loop head** (`mov [esp+N],ebx` ... `jne top`, `top: mov
-  ebx,[esp+N]`, the loop entered by a jump past the reload) is two variables that VC8 did not merge: `current = next;`
-  followed by another statement that still needs a register pair (`segment = nextSegment % divisor;`). With the copy as
-  the body's last statement the two are one register and there is no store; with it before the two calls that precede
-  the latch the store moves up to that point. Source loop forms (`for`, `do`, `while`, one variable or two, a second
-  `Next(current)` in the increment) all come out the same otherwise.
+  ebx,[esp+N]`, the loop entered by a jump past the reload) is two variables that VC8 did not merge, and the order of
+  the body's last statements decides it (Fill, all 24 orders of its four tail statements measured): with `current =
+  nextIndex;` before `segment = nextSegment % divisor;` the copy is a store to current's home, with it after that
+  statement the two share ebx and there is no store; `previousPosition = currentPosition;` before the copy puts the
+  store after the vector's. With the copy before the two calls that precede the latch the store moves up to there.
+  The loop form itself (`for`, `do`, `while`, one variable or two) changes nothing.
 - **Declared and then assigned is not copy-constructed, for operand order.** `Vector3f previousPosition;
   previousPosition.simd = first->position;` and `Math::Vector4f previousPosition(first->position);` store the same
   bytes there, but the later `addps` of `up` and `previousPosition` loads the other operand first (the commutative
