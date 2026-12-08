@@ -12,6 +12,7 @@
 #include "Animation/AnimationManager.h"
 #include "Physics/PhysicsActor.h"
 #include "Math/Vector3f.h"
+#include "Math/Point4f.h"
 #include "dao_x87.h"
 #include <stdlib.h>
 #include <d3d9.h>
@@ -1291,29 +1292,18 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Register
     }
 }
 
+static inline Math::Vector4f FromHomogeneous(const Math::Vector4f &v)
+{
+    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
+    return Math::Vector4f(v.x * inv, v.y * inv, v.z * inv);
+}
+
 // FUNCTION: 0x00552260
 template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement()
 {
-    float inv;
-    Math::Vector4f c;
-    Math::Vector4f p;
-    float zero = 0.0f;
-    p.x = zero;
-    p.y = zero;
-    p.z = zero;
-    p.w = 1.0f;
+    Math::Point4f p;
     GetWorldTranslation(&p.x);
-    if (p.w != 0.0f)
-    {
-        inv = 1.0f / p.w;
-    }
-    else
-    {
-        inv = 1.0f;
-    }
-    c.x = inv * p.x;
-    c.y = (volatile float &)p.y * inv;
-    c.z = inv * p.z;
+    Math::Vector4f c = FromHomogeneous(p);
     previousWorldPosition.v = c.v;
     worldPosition.v = c.v;
     int count = children.InlineSize();

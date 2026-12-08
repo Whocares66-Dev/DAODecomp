@@ -352,6 +352,12 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
     m->GetCurrentDriver()->UnlockBuffer(v);
 }
 
+static inline Math::Vector4f FromHomogeneous(const Math::Vector4f &v)
+{
+    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
+    return Math::Vector4f(v.x * inv, v.y * inv, v.z * inv);
+}
+
 // FUNCTION: 0x0055A450
 void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
@@ -360,20 +366,15 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
         return;
     Math::Sphere sphere;
     Math::AABB box;
-    __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
+    Math::Point4f result;
     GetBounds(&sphere, &box);
     float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
     __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
     __declspec(align(16)) Math::Matrix4x4f::Row output;
     float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
-    if (&result.x != p)
-        result = *(Math::Matrix4x4f::Row *)p;
-    Math::Vector4f center;
-    float inv = result.w != 0 ? 1.0f / result.w : 1.0f;
+    result.Math::Vector4f::operator=(*(const Math::Vector4f *)p);
+    Math::Vector4f center = FromHomogeneous(result);
     Math::Sphere *oldSphere = boundSphere;
-    center.x = inv * result.x;
-    center.y = (volatile float &)result.y * inv;
-    center.z = inv * result.z;
     if (oldSphere)
     {
         oldSphere->Set(&center.v, RadiusAddress(GetRadius(sphere)));
@@ -623,38 +624,16 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     Math::Sphere sphere;
     Math::Sphere *sph = &sphere;
     Math::AABB box;
-    Math::Matrix4x4f::Row res;
+    Math::Point4f res;
     Math::Matrix4x4f::Row out;
-    Math::Vector4f v;
-    res.x = 0.0f;
-    res.y = 0.0f;
-    res.z = 0.0f;
-    res.w = 1.0f;
 
     this->GetBounds(sph, &box);
     float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
-    v.x = sph->center.x;
-    v.y = sph->center.y;
-    v.z = sph->center.z;
-    v.w = 1.0f;
-    float *p = Math::Matrix4x4f::MultiplyVector4(&out.x, m, &v.x);
-    if (&res.x != p)
-    {
-        res = *(Math::Matrix4x4f::Row *)p;
-    }
-    float inv;
-    if (res.w != 0.0f)
-    {
-        inv = 1.0f / res.w;
-    }
-    else
-    {
-        inv = 1.0f;
-    }
+    float *p = Math::Matrix4x4f::MultiplyVector4(
+        &out.x, m, (float *)&Math::Vector4f(sph->center.x, sph->center.y, sph->center.z, 1.0f));
+    res.Math::Vector4f::operator=(*(const Math::Vector4f *)p);
+    Math::Vector4f center = FromHomogeneous(res);
     Math::Sphere *oldSphere = boundSphere;
-    v.x = inv * res.x;
-    v.y = (volatile float &)res.y * inv;
-    v.z = inv * res.z;
 
     if (oldSphere != 0)
     {
@@ -667,7 +646,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     {
         ns = (Math::Sphere *)mem;
         float radius = sph->radius;
-        ns->Math::Sphere::Sphere(v, radius);
+        ns->Math::Sphere::Sphere(center, radius);
     }
     else
     {

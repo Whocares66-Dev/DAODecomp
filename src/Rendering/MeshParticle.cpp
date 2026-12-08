@@ -33,6 +33,13 @@ static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b
     return result;
 }
 
+static inline void ScaleXYZInto(Math::Vector4f &out, const Math::Vector4f &v, float scale)
+{
+    out.x = v.x * scale;
+    out.y = v.y * scale;
+    out.z = v.z * scale;
+}
+
 static inline float VectorLength(const Math::Vector4f &v)
 {
     double y = v.y;
@@ -70,7 +77,6 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
                                               float dt)
 {
     Math::Vector4f offset;
-    Math::Vector4f forceStep;
     Math::Vector4f midpoint;
 
     if (emitter->inheritsMotion && DAT_00AFDD34 < dt)
@@ -84,6 +90,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     }
 
     {
+        Math::Vector4f forceStep;
         Math::Vector4f oldVelocity(velocity.v);
         float accelerationStep = properties->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
@@ -111,6 +118,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
 
     if (properties->flags1 & 0x40)
     {
+        Math::Vector4f forceStep;
         forceStep.v = _mm_sub_ps(properties->v50.v, position.v);
         float distance = VectorLength(forceStep);
         __m128 direction;
@@ -129,20 +137,15 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         forceStep.v = direction;
         if (properties->targetRadius == -1.0f)
         {
-            float s = properties->targetAttraction * dt;
             __m128 start = position.v;
-            offset.x = static_cast<volatile float &>(forceStep.x) * s;
-            offset.y = static_cast<volatile float &>(forceStep.y) * s;
-            offset.z = forceStep.z * s;
+            ScaleXYZInto(offset, forceStep, properties->targetAttraction * dt);
             position.v = _mm_add_ps(start, offset.v);
         }
         else if (properties->targetRadius > distance)
         {
-            float s = (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt;
-            __m128 start = _mm_load_ps(&position.x);
-            offset.x = s * forceStep.x;
-            offset.y = static_cast<volatile float &>(forceStep.y) * s;
-            offset.z = s * forceStep.z;
+            __m128 start = position.v;
+            ScaleXYZInto(offset, forceStep,
+                         (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt);
             position.v = _mm_add_ps(start, offset.v);
         }
         if (properties->flags2 & 1)
