@@ -3433,11 +3433,11 @@ int ScriptCommand::PLAYCUTSCENE(int, int)
 int ScriptCommand::GetEffectValue(int id, int)
 {
     CDataArrays *arr = 0;
-    unsigned int idx;
+    int idx;
     float f;
     if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int *)&arr) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     if (id == 0x2ab)
     {
@@ -4705,12 +4705,12 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
 // FUNCTION: 0x006544F0
 int ScriptCommand::GETM2DAINT(int, int argc)
 {
-    unsigned int tableIdx = -1;
+    int tableIdx = -1;
     ECBase::ECString name;
     int rowIdx = 0;
     int out = 0;
     ECBase::ECString name2;
-    if (g_pVirtualMachine->StackPopInteger((int *)&tableIdx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&tableIdx) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return VMError::StackUnderflow;
@@ -4745,7 +4745,7 @@ int ScriptCommand::GETM2DAINT(int, int argc)
 int ScriptCommand::GETHASHEDM2DAINT(int, int)
 {
     int tableId;
-    unsigned int row;
+    int row;
     int rowId;
     int value;
     tableId = -1;
@@ -4754,7 +4754,7 @@ int ScriptCommand::GETHASHEDM2DAINT(int, int)
     value = 0;
     if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)&row) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&row) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rowId) == 0)
         return VMError::StackUnderflow;
@@ -8915,15 +8915,15 @@ int ScriptCommand::APPLYEFFECTONOBJECT(int, int argumentCount)
 {
     int durationType;
     CGameEffect *effect;
-    unsigned int targetId;
+    int targetId;
     float duration;
-    unsigned int creatorId = 0xFFFFFFFF;
+    int creatorId = 0xFFFFFFFF;
     int ability = 0;
 
     if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
         !g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effect) ||
-        !g_pVirtualMachine->StackPopObject((int *)&targetId) || !g_pVirtualMachine->StackPopFloat(&duration) ||
-        !g_pVirtualMachine->StackPopObject((int *)&creatorId) ||
+        !g_pVirtualMachine->StackPopObject(&targetId) || !g_pVirtualMachine->StackPopFloat(&duration) ||
+        !g_pVirtualMachine->StackPopObject(&creatorId) ||
         (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
     {
         return Scripting::VMError::StackUnderflow;
@@ -11162,8 +11162,8 @@ int ScriptCommand::GETPCSPEAKER(int, int)
 int ScriptCommand::SETACTIVE(int, int argc)
 {
     int mode = 0;
-    unsigned int objectId;
-    if (g_pVirtualMachine->StackPopObject((int *)&objectId) == 0)
+    int objectId;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -12678,10 +12678,10 @@ int ScriptCommand::WORLDMAPCOMPLETERANDOMENCOUNTER(int, int)
 int ScriptCommand::SETWORLDMAPLOCATIONLOCNAME(int, int)
 {
     int objId;
-    unsigned int locId;
+    int locId;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)&locId) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&locId) == 0)
         return Scripting::VMError::StackUnderflow;
     MapLocation *loc = g_clientExoApp->GetMapLocationById(objId);
     if (loc != 0)
@@ -12961,9 +12961,9 @@ int ScriptCommand::SETPLOTACTIONSTATE(int, int)
 // FUNCTION: 0x006659E0
 int ScriptCommand::GETPLOTACTIONSTATE(int, int)
 {
-    unsigned int id;
+    int id;
     unsigned int result = 0;
-    if (g_pVirtualMachine->StackPopInteger((int *)&id) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return -639;
     CCModule *module = g_clientExoApp->GetModule();
     if (module->armyControl != 0)
@@ -12993,8 +12993,8 @@ int ScriptCommand::SETPLOTACTIONCOUNT(int, int)
 int ScriptCommand::GETPLOTACTIONCOUNT(int, int)
 {
     int value = 0;
-    unsigned int id;
-    if (g_pVirtualMachine->StackPopInteger((int *)&id) == 0)
+    int id;
+    if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     CCModule *module = g_clientExoApp->GetModule();
     ArmyControl *army = module->armyControl;
@@ -15994,11 +15994,11 @@ done:
 // FUNCTION: 0x0066CAC0
 int ScriptCommand::GETMELEERINGPOSITION(int, int)
 {
-    unsigned int objectId = 0xffffffff;
-    if (g_pVirtualMachine->StackPopObject((int *)&objectId) == 0)
+    int objectId = 0xffffffff;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    unsigned int index = 0;
-    if (g_pVirtualMachine->StackPopInteger((int *)&index) == 0)
+    int index = 0;
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
     Math::Vector4f pos;
     pos.x = 0.0f;
@@ -16382,11 +16382,11 @@ int ScriptCommand::GETNUMTACTICS(int, int)
 int ScriptCommand::SETNUMTACTICS(int, int argc)
 {
     int obj;
-    unsigned count;
+    int count;
     int extra;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)&count) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&count) == 0)
         return Scripting::VMError::StackUnderflow;
     extra = 0;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&extra) == 0)
@@ -16672,12 +16672,12 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
 // FUNCTION: 0x0066E040
 int ScriptCommand::IsPerceivingOrInAOE(int param_1, int)
 {
-    unsigned int creatureId;
-    unsigned int targetId;
+    int creatureId;
+    int targetId;
     unsigned int value = 0;
-    if (g_pVirtualMachine->StackPopObject((int *)&creatureId) == 0)
+    if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject((int *)&targetId) == 0)
+    if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
         return Scripting::VMError::StackUnderflow;
     CCCreature *c = g_clientExoApp->GetCreatureById(creatureId);
     if (c != 0)
