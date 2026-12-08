@@ -11,24 +11,6 @@ Messages::ClassInfo GUIStartMenu::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-static Messages::ClassInfo *SceneClassInfo()
-{
-    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-}
-} // namespace GUI
-
-namespace
-{
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-} // namespace
-
-namespace GUI
-{
 // FUNCTION: 0x0072E6C0
 void GUIStartMenu::Close()
 {
