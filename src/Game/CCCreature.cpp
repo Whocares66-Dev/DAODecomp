@@ -76,7 +76,6 @@ template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 #include "SaveGame.h"
 #include "Angle.h"
 #include "Notifications.h"
-#include "Abilities.h"
 #include "FormPackage.h"
 #include "AnimationEvent.h"
 #include "ShowAbilityHeaderMessage.h"
@@ -2500,9 +2499,9 @@ void CCCreature::ReleaseAreaSlot()
     }
 }
 
-// From src/Game/0x006A0DA0_Abilities_SetItemObjectForAbility.cpp
+// From src/Game/0x006A0DA0_CCCreature_SetItemObjectForAbility.cpp
 // FUNCTION: 0x006A0DA0
-bool Abilities::SetItemObjectForAbility(CDataArrays *data, int ability, int objectId, int index)
+bool CCCreature::SetItemObjectForAbility(CDataArrays *data, int ability, int objectId, int index)
 {
     if (GetAbilityType(ability, 0) == 4)
     {
@@ -8787,7 +8786,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
         ev->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_IMPACT;
         ev->creator = (unsigned int)pvVar5;
         ev->SetObject(0, (unsigned int)pvVar5);
-        reinterpret_cast<Abilities *>(this)->SetItemObjectForAbility(ev, rec->ability, rec->itemId, 1);
+        SetItemObjectForAbility(ev, rec->ability, rec->itemId, 1);
         ev->SetObject(2, rec->targetId);
         ev->target = rec->targetId;
         unsigned int val = rec->ability;

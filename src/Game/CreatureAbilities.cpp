@@ -644,7 +644,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 {
     AbilityInstance *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 
@@ -669,7 +669,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 {
     AbilityGUIInfo *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 

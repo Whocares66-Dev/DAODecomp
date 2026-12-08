@@ -1258,7 +1258,7 @@ void CCParty::SetHero(CCCreature *creature)
     bool found = false;
     if (creature != 0)
     {
-        LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *loc = creature->nameAttribute.GetValueAddress();
         firstName = *loc->GetText();
         unsigned int token = creature->CGameObject_data.Get();
         hero.Set(token);
@@ -1705,7 +1705,7 @@ inline void *ObjectIDArrayIteratorImpl::GetValue()
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
     {
-        return (char *)o + 0x34;
+        return static_cast<SmartData::IAttribute *>(o);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -1741,7 +1741,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
         CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
         if (obj)
         {
-            return (char *)obj + 0x34;
+            return static_cast<SmartData::IAttribute *>(obj);
         }
     }
     return &SmartData::g_nullAttribute;
@@ -1768,7 +1768,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x34);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1962,7 +1962,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1993,7 +1993,7 @@ inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyM
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -3768,7 +3768,7 @@ void CCParty::BuildPartyPickerList()
         entry->id.Set(heroId);
         entry->tag.Set(creature->tagText);
         entry->wantState.Set(7);
-        LocString *nm = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *nm = creature->nameAttribute.GetValueAddress();
         entry->name.Set(*nm);
         entry->creature.Set(creature);
         ECBase::ECDynArray<PartyPickerEntry *> *list = this->partyPickerList.GetValueAddress();
@@ -3807,7 +3807,7 @@ void CCParty::BuildPartyPickerList()
                             e->id.Set(id);
                             e->tag.Set(tag);
                             e->wantState.Set(this->followerStates.Find(id)->state);
-                            LocString *nm2 = (LocString *)c->nameAttribute.GetValueAddress();
+                            LocString *nm2 = c->nameAttribute.GetValueAddress();
                             e->name.Set(*nm2);
                             e->creature.Set(c);
                             ECBase::ECDynArray<PartyPickerEntry *> *list2 = this->partyPickerList.GetValueAddress();
@@ -4186,7 +4186,7 @@ int CCParty::AddToPool(unsigned int id, int state)
         {
             if (creature->tagText == L"gen00fl_dog")
             {
-                LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+                LocString *loc = creature->nameAttribute.GetValueAddress();
                 this->dogName = *loc->GetText();
             }
         }

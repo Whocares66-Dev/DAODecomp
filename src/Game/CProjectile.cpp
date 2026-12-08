@@ -7,7 +7,6 @@
 #include "CCArea.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
-#include "Abilities.h"
 #include "AIMaster.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
@@ -241,14 +240,14 @@ static __forceinline Vector3f ScaleDirection(const Vector3f &v, float width)
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
 // FUNCTION: 0x007E67F0
-void CProjectile::PlaySurfaceHitSound(void *hit)
+void CProjectile::PlaySurfaceHitSound(World::HitResult *hit)
 {
     int soundMatType = 0;
     if (g_rules->GetInt(4, projectileRow, 0x35db27aa, &soundMatType))
     {
-        if ((((unsigned int *)hit)[9] & 0x1000) == 0)
+        if ((hit->flags & 0x1000) == 0)
         {
-            SoundManager::Get()->PlayWeaponHitSound(soundMatType, ((int *)hit)[10], (Math::Vector4f *)hit);
+            SoundManager::Get()->PlayWeaponHitSound(soundMatType, hit->soundMaterial, (Math::Vector4f *)hit);
         }
     }
 }
@@ -625,7 +624,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
-    Abilities *ab = (Abilities *)receiver->GetCreature();
+    CCCreature *ab = receiver->GetCreature();
     if (ab != 0)
     {
         ab->SetItemObjectForAbility(ev, piVar1->ability, piVar1->itemId, 1);
