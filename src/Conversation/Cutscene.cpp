@@ -1753,17 +1753,11 @@ void EC::Cutscene::Actor::ActionSpeakLine::SetPaused(bool paused)
 // FUNCTION: 0x007CE6F0
 void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
 {
-    struct __declspec(align(16)) FogBlock
-    {
-        float a, b, c, d;
-        float f40;
-        float f44;
-        float f48;
-    } local;
-    local.f44 = this->cap;
-    *(__m128 *)&local = this->fog.value;
-    local.f40 = this->intensity;
-    local.f48 = this->zenith;
+    Graphics::FogOverride local;
+    local.cap = this->cap;
+    *(__m128 *)&local.red = this->fog.value;
+    local.intensity = this->intensity;
+    local.zenith = this->zenith;
     Graphics::SetFogOverride(this->enabled ? &local : 0);
 }
 
