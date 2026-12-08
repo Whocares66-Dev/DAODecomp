@@ -1023,7 +1023,7 @@ void CCPlaceable::GetBodyBagModelName(ECBase::ECString *out, CCCreature *creatur
     C2DASource *table = g_rules->gdaStore->FindTable(2);
     table->GetStringByRowId(bodyBagAppearanceType, 0xce39bfcd, out);
     ECBase::ECString *s = out;
-    if (((int *)out)[5] == 0)
+    if (out->empty())
     {
         *s = ECBase::ECString("PLC_BonePile_01_0");
     }
@@ -2789,21 +2789,21 @@ inline bool CCPlaceable::IsPickable()
 }
 
 // FUNCTION: 0x00750EF0
-inline int *CCPlaceable::GetLocString_0x590()
+inline LocString *CCPlaceable::GetLocString_0x590()
 {
-    return (int *)&locString590;
+    return &locString590;
 }
 
 // FUNCTION: 0x00750F00
-inline void CCPlaceable::SetLocString_0x590(unsigned char *record)
+inline void CCPlaceable::SetLocString_0x590(const LocString *record)
 {
-    unsigned char *r = record;
-    locString590.resolved = *record;
-    locString590.stringId = *(int *)(r + 4);
-    locString590.text = *(ECBase::ECString *)(r + 8);
-    locString590.tlkFlag = *(r + 0x24);
-    locString590.hasText = *(r + 0x25);
-    locString590.isLiteral = *(r + 0x26);
+    const LocString *r = record;
+    locString590.resolved = record->resolved;
+    locString590.stringId = r->stringId;
+    locString590.text = r->text;
+    locString590.tlkFlag = r->tlkFlag;
+    locString590.hasText = r->hasText;
+    locString590.isLiteral = r->isLiteral;
 }
 
 // FUNCTION: 0x00750F50

@@ -127,8 +127,7 @@ using namespace Gff4;
 
 inline bool IsGff4(const ImageView &view)
 {
-    return view.data != 0 && view.size > 0x1c && *(const int *)view.data == 0x20464647 &&
-           ((const int *)view.data)[1] == 0x302e3456;
+    return view.IsValid();
 }
 
 // SAMEUNIT: 0x00474E10

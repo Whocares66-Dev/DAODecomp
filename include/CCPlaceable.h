@@ -110,8 +110,8 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tag);           // slot 112, 0x0074BFB0
     virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
-    virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
-    virtual void SetLocString_0x590(unsigned char *record); // slot 115, 0x00750F00
+    virtual LocString *GetLocString_0x590();       // slot 114, 0x00750EF0
+    virtual void SetLocString_0x590(const LocString *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
     virtual CCItem *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
     virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0

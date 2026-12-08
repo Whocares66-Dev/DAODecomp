@@ -2375,7 +2375,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         tag = g_emptyString;
     }
     out->SetStringById(Gff4::FieldId::SavegameObjectTag, &tag);
-    if (*reinterpret_cast<int *>((char *)g_clientExoApp->GetLoadingData() + 0x70))
+    if (g_clientExoApp->GetLoadingData()->saveStep)
     {
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
@@ -2447,11 +2447,11 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
 {
-    void *entry = FindEventListener(eventType);
+    EventListener *entry = FindEventListener(eventType);
     if (entry != 0)
     {
         void *id = (void *)listenerId;
-        ((ECBase::ECDynArray<void *> *)((char *)entry + 4))->RemoveValue(id);
+        ((ECBase::ECDynArray<void *> *)&entry->objects)->RemoveValue(id);
     }
 }
 

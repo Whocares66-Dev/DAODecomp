@@ -119,7 +119,7 @@ CCItem *MapItemIteratorImpl::Current()
 int MapItemIteratorImpl::CurrentId()
 {
     CCItem *&item = ((ItemMapWithDefaults *)map)->GetValue(cursor);
-    return ((SmartData::Attribute<unsigned int> *)((char *)item + 4))->Get();
+    return item->CGameObject_data.Get();
 }
 
 // From src/Game/0x00764440_MapItemIteratorImpl_Key.cpp

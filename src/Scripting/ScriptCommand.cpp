@@ -16221,7 +16221,8 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     arrays[0] = 0;
     arrays[1] = 0;
     args[0] = 0;
-    int buf[6];
+    Gff4::ImageView view;
+    Gff4::StructReader root;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return -639;
     ECBase::ECString copy(name);
@@ -16241,18 +16242,15 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         return 0;
     {
         int size = res.Size();
-        Gff4::StructReader *reader = (Gff4::StructReader *)buf;
-        reader->image = (Gff4::FileHeader *)res.Data();
-        reader->imageSize = size;
-        if ((unsigned char)reader->HasGff4Header())
+        view.data = (Gff4::FileHeader *)res.Data();
+        view.size = size;
+        if ((unsigned char)((Gff4::StructReader *)&view)->HasGff4Header())
         {
             if (EclipseGame::Get()->f208 != 0)
             {
-                Gff4::ImageView *view = (Gff4::ImageView *)buf;
-                Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
-                view->GetRootStructReader(root);
+                view.GetRootStructReader(&root);
                 const wchar_t *dflt = 0;
-                const wchar_t *s = root->ReadStringById(0x1389, &dflt);
+                const wchar_t *s = root.ReadStringById(0x1389, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
                     g_pVirtualMachine->RunScript(&text, -1, 0, -1);

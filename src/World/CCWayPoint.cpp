@@ -108,7 +108,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 {
     CCWayPoint *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x34);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 
