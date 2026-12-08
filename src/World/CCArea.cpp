@@ -968,23 +968,6 @@ void operator delete(void *p) throw();
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
-// One 12-byte record of the structs table or the fields table.
-
-__forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
-{
-    if (handle)
-    {
-        CResGFF::FieldEntry *field = self->GetStructField(handle, self->FindFieldIndex(handle, (char *)handle + 4));
-        if (field && field->type == 15)
-        {
-            unsigned int *p = (unsigned int *)self->GetListIndicesPtr(field, (int *)bytes);
-            if (p && (unsigned int)*bytes >= 4)
-                return *p;
-        }
-    }
-    return 0;
-}
-
 #include "RoomDoorMap.h"
 
 typedef ECBase::ECDynArray<unsigned int> RoomIds;
@@ -2240,9 +2223,7 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
 float CCArea::GetGridClearance(int unused)
 {
     int areaId;
-    areaId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                    SmartData::ObserverNotification> *)((char *)this + 4))
-                 ->Get();
+    areaId = CGameObject_data.Get();
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     return world->GetClearance(&areaId);
 }
@@ -2431,8 +2412,8 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
     {
         if (!(i < stages.InlineSize()))
             break;
-        char *src = (char *)StageEntryAt(stages, i);
-        ECBase::ECString *s = (ECBase::ECString *)(src + 0x18);
+        StageEntry *src = StageEntryAt(stages, i);
+        ECBase::ECString *s = &src->tag;
         if (*s == *nm)
         {
             SegmentVector v;
@@ -2667,20 +2648,19 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
         }
     }
 fallback: {
-    CResGFF *g = (CResGFF *)((char *)this + 0x18);
-    if (g->GetList(&listBuf, areStruct, "SoundList"))
+    if (GetList(&listBuf, areStruct, "SoundList"))
     {
-        slot = g->GetListCount(&listBuf);
+        slot = GetListCount(&listBuf);
         unsigned int index = 0;
         if (index < slot)
         {
             do
             {
                 unsigned int handle;
-                if (g->GetListElement(&handle, &listBuf, index) && g->GetStructType(&handle) == 6)
+                if (GetListElement(&handle, &listBuf, index) && GetStructType(&handle) == 6)
                 {
                     int success;
-                    unsigned int oid = g->ReadFieldDWORD(&handle, "ObjectId", &success, 0xffffffff);
+                    unsigned int oid = ReadFieldDWORD(&handle, "ObjectId", &success, 0xffffffff);
                     CCSoundObject *obj = new CCSoundObject(oid);
                     if (obj != 0)
                     {
@@ -3573,61 +3553,60 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     int success;
     unsigned element;
     CResGFF::ListRef list;
-    CResGFF *gff = (CResGFF *)((char *)this + 0x18);
-    static_cast<int *>(idInfo)[0] = gff->ReadFieldINT(are_gff, "ID", &success, 0);
-    static_cast<int *>(idInfo)[1] = gff->ReadFieldINT(are_gff, "Creator_ID", &success, 0);
-    static_cast<int *>(idInfo)[2] = gff->ReadFieldDWORD(are_gff, "Version", &success, 0);
-    comments = gff->ReadFieldCExoString(are_gff, "Comments", &success, L"");
+    static_cast<int *>(idInfo)[0] = ReadFieldINT(are_gff, "ID", &success, 0);
+    static_cast<int *>(idInfo)[1] = ReadFieldINT(are_gff, "Creator_ID", &success, 0);
+    static_cast<int *>(idInfo)[2] = ReadFieldDWORD(are_gff, "Version", &success, 0);
+    comments = ReadFieldCExoString(are_gff, "Comments", &success, L"");
 
-    if (gff->GetList(&list, are_gff, "Expansion_List") == 1)
+    if (GetList(&list, are_gff, "Expansion_List") == 1)
     {
-        int count = gff->GetListCount(&list);
+        int count = GetListCount(&list);
         for (int i = 0; i < count; ++i)
         {
-            gff->GetListElement(&element, &list, i);
+            GetListElement(&element, &list, i);
             ExpansionEntry *expansion = new ExpansionEntry;
             if (!expansion)
                 return 0;
-            expansion->id = gff->ReadFieldINT(&element, "Expansion_ID", &success, 0);
+            expansion->id = ReadFieldINT(&element, "Expansion_ID", &success, 0);
             expansions.PushBack(expansion);
         }
     }
 
     ECBase::ECString script;
-    gff->ReadFieldCResRef(are_gff, "OnHeartbeat", &success, ResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnUserDefined", &success, ResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnEnter", &success, ResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "OnExit", &success, ResRef("")).ToString(&script);
-    gff->ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
+    ReadFieldCResRef(are_gff, "OnHeartbeat", &success, ResRef("")).ToString(&script);
+    ReadFieldCResRef(are_gff, "OnUserDefined", &success, ResRef("")).ToString(&script);
+    ReadFieldCResRef(are_gff, "OnEnter", &success, ResRef("")).ToString(&script);
+    ReadFieldCResRef(are_gff, "OnExit", &success, ResRef("")).ToString(&script);
+    ReadFieldCResRef(are_gff, "ScriptResRefID", &success, ResRef("")).ToString(&script);
 
     eventScriptName = script;
-    CopyLocString(areaName, gff->ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
+    CopyLocString(areaName, ReadFieldCExoLocString(are_gff, "Name", &success, LocString()));
     nameAttribute.Set(*areaName.GetText());
 
-    ECBase::ECString rawTag = gff->ReadFieldCExoString(are_gff, "Tag", &success, L"");
+    ECBase::ECString rawTag = ReadFieldCExoString(are_gff, "Tag", &success, L"");
     tag = rawTag.ToIdentifier();
 
-    flags = gff->ReadFieldDWORD(are_gff, "Flags", &success, 0);
+    flags = ReadFieldDWORD(are_gff, "Flags", &success, 0);
     const unsigned previousNoRest = noRest;
-    noRest = gff->ReadFieldBYTE(are_gff, "NoRest", &success, (unsigned char)previousNoRest);
-    loadScreenId = gff->ReadFieldWORD(are_gff, "LoadScreenID", &success, 0);
+    noRest = ReadFieldBYTE(are_gff, "NoRest", &success, (unsigned char)previousNoRest);
+    loadScreenId = ReadFieldWORD(are_gff, "LoadScreenID", &success, 0);
 
-    if (gff->GetList(&list, are_gff, "StageList") == 1)
+    if (GetList(&list, are_gff, "StageList") == 1)
     {
-        int count = gff->GetListCount(&list);
+        int count = GetListCount(&list);
         for (int i = 0; i < count; ++i)
         {
-            gff->GetListElement(&element, &list, i);
+            GetListElement(&element, &list, i);
             StageEntry entry;
-            entry.position.x = gff->ReadFieldFLOAT(&element, "XPosition", &success, 0);
-            entry.position.y = gff->ReadFieldFLOAT(&element, "YPosition", &success, 0);
-            entry.position.z = gff->ReadFieldFLOAT(&element, "ZPosition", &success, 0);
+            entry.position.x = ReadFieldFLOAT(&element, "XPosition", &success, 0);
+            entry.position.y = ReadFieldFLOAT(&element, "YPosition", &success, 0);
+            entry.position.z = ReadFieldFLOAT(&element, "ZPosition", &success, 0);
 
             Quaternion q(0, 0, 0, 1);
-            q.x = gff->ReadFieldFLOAT(&element, "XOrientation", &success, 0);
-            q.y = gff->ReadFieldFLOAT(&element, "YOrientation", &success, 0);
-            q.z = gff->ReadFieldFLOAT(&element, "ZOrientation", &success, 0);
-            q.w = gff->ReadFieldFLOAT(&element, "WOrientation", &success, 1);
+            q.x = ReadFieldFLOAT(&element, "XOrientation", &success, 0);
+            q.y = ReadFieldFLOAT(&element, "YOrientation", &success, 0);
+            q.z = ReadFieldFLOAT(&element, "ZOrientation", &success, 0);
+            q.w = ReadFieldFLOAT(&element, "WOrientation", &success, 1);
 
             Math::Vector4f out;
             const Vector3 &direction = *q.GetYAxis((Vector3 *)&out);
@@ -3635,17 +3614,17 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
 
-            ResRef resource = gff->ReadFieldCResRef(&element, "TemplateResRef", &success, ResRef(""));
+            ResRef resource = ReadFieldCResRef(&element, "TemplateResRef", &success, ResRef(""));
             resource.ToString(&entry.resource);
             entry.resource.append(L".stg");
-            entry.tag = gff->ReadFieldCExoString(&element, "Tag", &success, L"");
+            entry.tag = ReadFieldCExoString(&element, "Tag", &success, L"");
             stages.push_back(entry);
         }
     }
 
-    northAttribute.Set(gff->ReadFieldINT(are_gff, "North", &success, 0));
-    reverbPreset = gff->ReadFieldCExoString(are_gff, "ReverbPreset", &success, L"");
-    musicPreset = gff->ReadFieldCExoString(are_gff, "MusicPreset", &success, L"");
+    northAttribute.Set(ReadFieldINT(are_gff, "North", &success, 0));
+    reverbPreset = ReadFieldCExoString(are_gff, "ReverbPreset", &success, L"");
+    musicPreset = ReadFieldCExoString(are_gff, "MusicPreset", &success, L"");
 
     return 1;
 }
@@ -4786,14 +4765,14 @@ KDCreatureBranch *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a,
         float fv;
         if (flag == 1)
         {
-            fv = *(float *)((char *)*(void **)((char *)L1.node + 4) + 0x124);
+            fv = L1.node->creature->position.y;
             KDCreatureList::PartitionAt(b, flag, fv, L1.count, &L3, &L4);
             c1 = BuildCreatureTreeNode(self, &L1, &L3, 0);
             c2 = BuildCreatureTreeNode(self, &L2, &L4, 0);
         }
         else
         {
-            fv = *(float *)((char *)*(void **)((char *)L1.node + 4) + 0x120);
+            fv = L1.node->creature->position.x;
             KDCreatureList::PartitionAt(a, flag, fv, L1.count, &L5, &L6);
             c1 = BuildCreatureTreeNode(self, &L5, &L1, 1);
             c2 = BuildCreatureTreeNode(self, &L6, &L2, 1);

@@ -1905,7 +1905,7 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
         Gff4::FileHeader *header = GetQword_0x0(&view)->data;
         int rel = header->dataOffset;
         char *base = (char *)header + rel;
-        return GetDoubleAtOffset(base, ((int *)field)[2] + (int)dataPtr - (int)base);
+        return GetDoubleAtOffset(base, field->offset + (int)dataPtr - (int)base);
     }
     return *default_;
 }
@@ -2024,10 +2024,7 @@ void CutscenePlayer::UnbindObject(CCObject *obj)
     Conversation *conv = conversation;
     if (conv != 0)
     {
-        unsigned int objectId =
-            ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)((char *)obj + 4))
-                ->Get();
+        unsigned int objectId = obj->CGameObject_data.Get();
         conv->MarkParticipantForRemoval(objectId);
         return;
     }
@@ -2470,7 +2467,8 @@ EC::Cutscene::Actor *CutscenePlayer::FindActorJumpedToPlaceAt(const ECBase::ECSt
             for (unsigned j = 0; j < actor->actions.size(); ++j)
             {
                 EC::Cutscene::Actor::Action *action = actor->actions[j];
-                if (action->type == 0x19 && ((ECBase::ECString *)(action + 1))->operator==(tag) &&
+                if (action->type == 0x19 &&
+                    static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->placeTag == tag &&
                     time >= action->start && action->stop >= best)
                 {
                     best = action->stop;
@@ -3674,15 +3672,16 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         }
         else
         {
-            char *entry = (char *)area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x);
-            if (*(int *)(entry + 0x48) == 0)
+            CCArea::StageEntry *entry = static_cast<CCArea::StageEntry *>(
+                area->FindNearestNamedEntry((ECBase::ECString *)&tag, &creature->position.x));
+            if (entry->resource.size() == 0)
                 return false;
 
-            placement.pos.CopyXYZ(entry);
+            placement.pos.CopyXYZ(&entry->position);
             __m128 entryPosition = *(__m128 *)&placement.pos;
             _ReadWriteBarrier();
             *(__m128 *)&placement.pos = entryPosition;
-            up.CopyXYZ(entry + 0xc);
+            up.CopyXYZ(&entry->direction);
             *(__m128 *)&dir = *(__m128 *)&up;
         }
         up.x = 0.0f;
