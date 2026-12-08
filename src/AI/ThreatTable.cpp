@@ -6,6 +6,8 @@
 
 extern const double DAT_00ADE210;
 
+float ThreatTable::s_proximityMax = 100.0f;
+float ThreatTable::s_proximityRange = 60.0f;
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static inline float TotalThreat(const ThreatEntry &entry)
@@ -139,10 +141,6 @@ static inline float PlanarDistance(__m128 difference, double z)
     float squared = static_cast<float>(delta.x * delta.x + delta.y * delta.y + z * z);
     return sqrt(squared);
 }
-
-float ThreatTable::s_proximityMax = 100.0f;
-
-float ThreatTable::s_proximityRange = 60.0f;
 
 // FUNCTION: 0x00741AC0
 void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
