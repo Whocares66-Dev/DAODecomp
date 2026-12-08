@@ -8,6 +8,7 @@ class GraphicsDriver;
 namespace Graphics { class GraphicsDriver; }
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -175,11 +176,8 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     Math::Vector4f translation; // +0x20, the rest translation
                                 // (ComputeBindMatrices 0x005718C3)
     Math::Vector4f scale;       // +0x30 (InitNode 0x0057226D)
-    // Math::Matrix4x4f (structs.csv), held as floats until
-    // GraphicsStructures/ObjectNode.h drops its own Math::Matrix4x4f: including
-    // Math/Matrix4x4f.h here redefines it for ObjectNode.h's 117 includers.
-    float bindMatrix[16];        // +0x40 (ComputeBindMatrices 0x005718E2)
-    float bindInverseMatrix[16]; // +0x80 (ComputeBindMatrices
+    Math::Matrix4x4f bindMatrix; // +0x40 (ComputeBindMatrices 0x005718E2)
+    Math::Matrix4x4f bindInverseMatrix; // +0x80 (ComputeBindMatrices
                                  // 0x00571905..0x00571926 movaps [esi+0x80..0xB0])
     ECBase::ECString name;       // +0xC0, constructor 0x00571F2B
     ECBase::ECString name2;      // +0xDC, constructor 0x00571F3B
