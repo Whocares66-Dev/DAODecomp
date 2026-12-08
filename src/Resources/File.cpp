@@ -154,7 +154,7 @@ inline bool IsGff4(const ImageView &view)
 // SAMEUNIT: 0x00474E10
 inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
-    *(this->data + offset) = *value;
+    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
 
 static inline Gff4::TypeWord ElementType(const unsigned int &bits)
