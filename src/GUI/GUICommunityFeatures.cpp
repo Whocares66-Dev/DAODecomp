@@ -1649,7 +1649,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     {
         return;
     }
-    ECFileAccess::JPGFileAccess jpg(info->a58.GetValueAddress(), (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
+    ECFileAccess::JPGFileAccess jpg(info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
     if (jpg.handle != (HANDLE)-1 && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
@@ -1730,8 +1730,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
             GUIScreenshotInfo *info = (*arr)[idx];
             if (info != 0 && !info->loaded)
             {
-                ECFileAccess::JPGFileAccess f(info->a58.GetValueAddress(), (void *)DAT_00AF0448, (void *)DAT_00AF0458,
-                                              (void *)2);
+                ECFileAccess::JPGFileAccess f(info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
                 if (f.handle != (void *)-1 && f.isDragonAgeImage)
                 {
                     {
@@ -1811,7 +1810,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
             }
         }
     }
-    ECFileAccess::JPGFileAccess file(&pendingUploadFileName, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
+    ECFileAccess::JPGFileAccess file(&pendingUploadFileName, DAT_00AF0448, DAT_00AF0458, 2);
     if (file.handle != (void *)-1 && file.isDragonAgeImage)
     {
         AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
