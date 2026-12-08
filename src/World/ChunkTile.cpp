@@ -3,6 +3,7 @@
 
 // Keep each header's private support declarations separate.
 #include "PCH/WorldPCH.h"
+#include "EC/RoomModelUse.h"
 #define NOMINMAX
 
 // Keep this expression at x87 precision until the result is passed to SetLod.
@@ -128,30 +129,6 @@ namespace Multithreading
 extern float g_cutoffFade;
 
 extern unsigned char g_captureMovie;
-
-// CountModelUses shares the model-count map used by CRoom::CountModelUses.
-struct RoomModelUse
-{
-    ECBase::ECString name;
-    unsigned int renderableNodes;
-    int primitives;
-};
-
-struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
-{
-    size_t operator()(const RoomModelUse &key) const
-    {
-        return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
-    }
-
-    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
-    {
-        return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
-               const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
-    }
-};
-
-typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
 
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 

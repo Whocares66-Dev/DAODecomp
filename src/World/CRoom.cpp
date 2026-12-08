@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
+#include "EC/RoomModelUse.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "IntLimits.h"
@@ -62,29 +63,6 @@ extern const float DAT_00B58750;
 extern CClientExoApp *g_clientExoApp;
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
-
-struct RoomModelUse
-{
-    ECBase::ECString name;
-    unsigned int renderableNodes;
-    int primitives;
-};
-
-struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
-{
-    size_t operator()(const RoomModelUse &key) const
-    {
-        return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
-    }
-
-    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
-    {
-        return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
-               const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
-    }
-};
-
-typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {

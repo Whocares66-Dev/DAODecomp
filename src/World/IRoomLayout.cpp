@@ -52,28 +52,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Resources.h"
 #include "ECBase/ECDynArrayOps.h"
 
-struct RoomModelUse
-{
-    ECBase::ECString name;
-    unsigned int renderableNodes;
-    int primitives;
-};
-
-struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
-{
-    size_t operator()(const RoomModelUse &key) const
-    {
-        return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
-    }
-
-    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
-    {
-        return (*this)(left) < (*this)(right);
-    }
-};
-
-typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
-
 static __forceinline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
