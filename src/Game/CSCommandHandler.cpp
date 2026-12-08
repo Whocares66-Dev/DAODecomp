@@ -659,7 +659,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                     g_rules->GetFloat(6, row, 0x81f2a384, &reach);
                 }
                 reach = self->ClampReach60(reach);
-                float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
+                float pers = CCObject::PersonalSpaces(self, target);
                 CDataArrays *a = new CDataArrays();
                 a->SetObject(0, id);
                 a->SetFloat(0, reach);
@@ -1915,7 +1915,7 @@ applyDeathblow:
         else
         {
             newParams->distanceOffset =
-                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+                -(CCObject::PersonalSpaces(creature, target) + 1.2f);
             newParams->blendTime = 0.15f;
         }
         unsigned tableId = 0x76;

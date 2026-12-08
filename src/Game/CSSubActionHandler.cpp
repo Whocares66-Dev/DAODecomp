@@ -3922,7 +3922,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
             if (!sight)
             {
                 if ((band -= 1.0) >
-                    CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(object)))
+                    CCObject::PersonalSpaces(creature, object))
                 {
                     data->SetFloat(2, band);
                     within = false;
