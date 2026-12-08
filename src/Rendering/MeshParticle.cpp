@@ -130,7 +130,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         if (properties->targetRadius == -1.0f)
         {
             float s = properties->targetAttraction * dt;
-            __m128 start = _mm_load_ps(&position.x);
+            __m128 start = position.v;
             offset.x = static_cast<volatile float &>(forceStep.x) * s;
             offset.y = static_cast<volatile float &>(forceStep.y) * s;
             offset.z = forceStep.z * s;
@@ -166,7 +166,7 @@ void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParam
     const Math::Vector4f axis(RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(params->vC0)));
     MeshParticleRandomSeed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
     unsigned int uVar5 = MeshParticleRandomSeed >> 0x10;
-    _mm_store_ps(&spinAxis.x, axis.v);
+    spinAxis.v = axis.v;
     float t = (float)((double)(int)(uVar5 & 0x7fff) * g_randomScale15 - 1.0);
     spinAngle = t * range + base;
 }

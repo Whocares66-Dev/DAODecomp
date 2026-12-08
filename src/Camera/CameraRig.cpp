@@ -673,7 +673,7 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
     }
     __declspec(align(16)) Vector3 diff;
     __declspec(align(16)) Vector3 dir;
-    _mm_store_ps((float *)&diff, _mm_sub_ps(_mm_add_ps(rec->targetOrOffset.v, base), rawPosition.v));
+    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_add_ps(rec->targetOrOffset.v, base), rawPosition.v));
     Vector3::Normalized(&dir, &diff);
     Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
     q.Normalize();

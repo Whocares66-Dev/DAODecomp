@@ -980,8 +980,8 @@ static inline float RoundDown(float x)
 static inline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
 {
     dst.Math::CollisionObject::operator=(src);
-    _mm_store_ps(&dst.min.x, src.min.v);
-    _mm_store_ps(&dst.max.x, src.max.v);
+    dst.min.v = src.min.v;
+    dst.max.v = src.max.v;
     _mm_store_ps(&dst.center.x, _mm_load_ps(&src.center.x));
 }
 

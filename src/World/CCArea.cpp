@@ -1853,7 +1853,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
         if (ps != 0)
         {
             Math::CollisionOutputParameter co;
-            if (ps->RaycastClosestSegment((&co), (const float *)from, (const float *)to, flags,
+            if (ps->RaycastClosestSegment((&co), &from->x, &to->x, flags,
                                           0))
             {
                 bool ok = true;
@@ -1899,7 +1899,7 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
         if (ps != 0)
         {
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((&out), (const float *)from, (const float *)to, 0x24,
+            if (!ps->RaycastClosestSegment((&out), &from->x, &to->x, 0x24,
                                            false))
             {
                 return true;
@@ -2237,7 +2237,7 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
                 mask = 0x2011134;
             }
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((&out), (const float *)&b, (const float *)&a, mask,
+            if (!ps->RaycastClosestSegment((&out), &b.x, &a.x, mask,
                                            false))
             {
                 return true;

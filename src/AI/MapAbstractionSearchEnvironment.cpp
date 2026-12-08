@@ -266,10 +266,10 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
     hi.x = (float)(pos[0] + dr);
     hi.y = (float)(pos[1] + dr);
     hi.z = 0.0f;
-    int minCol = grid->ColumnOfPoint((float *)&lo);
-    int minRow = grid->RowOfPoint((float *)&lo);
-    int maxCol = grid->ColumnOfPoint((float *)&hi);
-    int maxRow = grid->RowOfPoint((float *)&hi);
+    int minCol = grid->ColumnOfPoint(&lo.x);
+    int minRow = grid->RowOfPoint(&lo.x);
+    int maxCol = grid->ColumnOfPoint(&hi.x);
+    int maxRow = grid->RowOfPoint(&hi.x);
     int cCol = grid->ColumnOfPoint(pos);
     int cRow = grid->RowOfPoint(pos);
     int idx = -1;
@@ -291,10 +291,10 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
             }
             {
                 Math::Vector4f c;
-                grid->CellCentreXY((float *)&c, row, col);
-                __m128 dv = _mm_sub_ps(_mm_load_ps((float *)&c), _mm_load_ps(pos));
+                grid->CellCentreXY(&c.x, row, col);
+                __m128 dv = _mm_sub_ps(c.v, _mm_load_ps(pos));
                 Math::Vector4f d;
-                _mm_store_ps((float *)&d, dv);
+                d.v = dv;
                 float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;
                 if (!(distanceSquared > r2) || distanceSquared - r2 < thr)
                 {
@@ -516,10 +516,10 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
         cell.z = 0.0f;
         cell.x = bounds.hi.x;
         cell.y = bounds.lo.y;
-        int row = grid->RowOfPoint((float *)&bounds.lo);
-        limits.rowMax = grid->RowOfPoint((float *)&bounds.hi);
-        int colMin = grid->ColumnOfPoint((float *)&bounds.lo);
-        int colMax = grid->ColumnOfPoint((float *)&bounds.hi);
+        int row = grid->RowOfPoint(&bounds.lo.x);
+        limits.rowMax = grid->RowOfPoint(&bounds.hi.x);
+        int colMin = grid->ColumnOfPoint(&bounds.lo.x);
+        int colMax = grid->ColumnOfPoint(&bounds.hi.x);
 
         for (; row <= limits.rowMax; ++row)
         {
@@ -601,7 +601,7 @@ bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vec
                 {
                     Math::Vector4f buf;
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
-                    _mm_store_ps(&pt.x, *(__m128 *)r);
+                    pt.v = *(__m128 *)r;
                     if (Geometry::PointInTriangle(&pt, p0, p1, p2))
                         return false;
                 }

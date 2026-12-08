@@ -195,7 +195,7 @@ unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
 {
     Math::Vector4f d;
     __m128 v = _mm_sub_ps(point->v, _mm_load_ps(&centre.x));
-    _mm_store_ps(&d.x, v);
+    d.v = v;
     Math::Vector4f n;
     Vector3::Normalized(&n, &d);
     float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
