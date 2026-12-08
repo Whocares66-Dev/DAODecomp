@@ -72,7 +72,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     bool unk1c;
     IDirect3DDevice9 *device;
     D3DStateCache *stateCache;
-    ECBase::ECDynArray<ShaderParameter> parameters;
+    ShaderConstantTable parameters;
     ECBase::PoolCharString str3c, entryPoint, shaderProfile;
     bool compiledFromSource;
     void *bytecodeCopy;

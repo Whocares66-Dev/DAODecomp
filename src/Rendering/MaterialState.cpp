@@ -173,9 +173,6 @@ extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
-// TextureParameterMap has the same tree, default key and default handle as this
-// Map instantiation.
-
 namespace XMLParser2
 {
 

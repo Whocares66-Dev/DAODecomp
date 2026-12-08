@@ -9,11 +9,14 @@ class MemoryFootprintTally;
 // 0x004F5840, VisitResources 0x004F2C50). Fields: the address library's
 // structs.csv and the constructor 0x004F5080.
 #include "Graphics/IMemoryFootprint.h"
-#include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+namespace Graphics { class Texture; }
+// Out of line in the exe (0x004F4D90, ret 4: the default taken by value).
+template <> Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
+    Multithreading::SynchSafePointer<Graphics::Texture>);
 #include <string>
 namespace Graphics { class MaterialTechnique; }
 namespace ECBase
@@ -205,7 +208,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     std::pair<MaterialSemantic *, int> semanticOverride;
     MaterialObjectInstance *inst44;                  // +0x44 (SetInstanceOverride 0x004F2830)
     int unk48;                                       // +0x48 (its clear-after-render flag)
-    TextureParameterMap textureParameters;           // +0x4C (0x004F50FD)
+    Map<unsigned int, Multithreading::SynchSafePointer<Texture> > textureParameters; // +0x4C (0x004F50FD)
     Map<unsigned int, Vector4ArrayProvider *> vector4ArrayProviders; // +0x64
     Map<unsigned int, Vector4Provider *> vector4Providers; // +0x78
     Map<unsigned int, FloatProvider *> floatProviders; // +0x8C

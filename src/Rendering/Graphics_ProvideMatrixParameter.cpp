@@ -261,9 +261,6 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
-// TextureParameterMap has the same tree, default key and default handle as this
-// Map instantiation.
-
 namespace XMLParser2
 {
 

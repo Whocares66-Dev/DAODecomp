@@ -67,9 +67,9 @@ template __forceinline void MorphTargetTable::_Mybase::clear();
 #include "Gff4/FieldIds.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 
-typedef Graphics::TextureParameterMap TextureParameterMap;
-
 typedef Multithreading::SynchSafePointer<Graphics::Texture> StoredTextureHandle;
+
+typedef Map<unsigned int, StoredTextureHandle> TextureParameterMap;
 
 typedef TexManager::TextureManager::TexturePtr TexturePtr;
 
@@ -83,11 +83,11 @@ struct TextureParameterIterator
 
 static __forceinline void BeginTextureParameters(const TextureParameterMap &map, TextureParameterIterator &it)
 {
-    if (map.size() == 0)
+    if (map.entries.size() == 0)
         it.valid = false;
     else
     {
-        it.current = map.begin();
+        it.current = map.entries.begin();
         it.valid = true;
     }
 }
@@ -97,7 +97,7 @@ static __forceinline void NextTextureParameter(const TextureParameterMap &map, T
     if (it.valid)
     {
         ++it.current;
-        if (it.current == map.end())
+        if (it.current == map.entries.end())
             it.valid = false;
     }
 }
@@ -105,13 +105,13 @@ static __forceinline void NextTextureParameter(const TextureParameterMap &map, T
 static __forceinline const unsigned int &TextureParameterKey(const TextureParameterMap &map,
                                                              const TextureParameterIterator &it)
 {
-    return it.valid ? it.current->first : map.defaultKey;
+    return it.valid ? it.current->first : map.key;
 }
 
 static __forceinline const TexturePtr &TextureParameterValue(const TextureParameterMap &map,
                                                              const TextureParameterIterator &it)
 {
-    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
+    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue;
     return handle;
 }
 
@@ -173,7 +173,7 @@ struct XmlTextureParameterIterator
 
 static __forceinline void BeginXmlTextureParameters(const TextureParameterMap &map, XmlTextureParameterIterator &it)
 {
-    it.current = map.begin();
+    it.current = map.entries.begin();
     it.valid = true;
 }
 
@@ -182,7 +182,7 @@ static __forceinline void NextXmlTextureParameter(const TextureParameterMap &map
     if (it.valid)
     {
         ++it.current;
-        if (!(it.current != map.end()))
+        if (!(it.current != map.entries.end()))
             it.valid = false;
     }
 }
@@ -190,13 +190,13 @@ static __forceinline void NextXmlTextureParameter(const TextureParameterMap &map
 static __forceinline const unsigned int &XmlTextureParameterKey(const TextureParameterMap &map,
                                                                 const XmlTextureParameterIterator &it)
 {
-    return it.valid ? it.current->first : map.defaultKey;
+    return it.valid ? it.current->first : map.key;
 }
 
 static __forceinline const TexturePtr &XmlTextureParameterValue(const TextureParameterMap &map,
                                                                 const XmlTextureParameterIterator &it)
 {
-    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
+    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue;
     return handle;
 }
 
@@ -876,13 +876,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
             const Map<unsigned int, Math::Float4> &vectors = material->vector4Defaults;
             const Map<unsigned int, float> &floats = material->floatDefaults;
             const TextureParameterMap &textures = material->textureDefaults;
-            if (arrays.entries.size() || vectors.entries.size() || floats.entries.size() || textures.size())
+            if (arrays.entries.size() || vectors.entries.size() || floats.entries.size() || textures.entries.size())
             {
                 WriteMorphXmlText(stream, "<MaterialObjectParameters>\n");
 
                 {
                     XmlTextureParameterIterator it;
-                    if (textures.size())
+                    if (textures.entries.size())
                         for (BeginXmlTextureParameters(textures, it); it.valid; NextXmlTextureParameter(textures, it))
                         {
                             const ECBase::ECString &key = *(Graphics::MaterialParameterNames::Get()->GetName(XmlTextureParameterKey(textures, it)));
@@ -1167,8 +1167,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     const Map<unsigned, float> &floats = material->floatDefaults;
     const Map<unsigned, Math::Float4> &vectors = material->vector4Defaults;
     const Map<unsigned, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
-    const Graphics::TextureParameterMap &textures = material->textureDefaults;
-    if (!floats.entries.size() && !arrays.entries.size() && !vectors.entries.size() && !textures.size())
+    const TextureParameterMap &textures = material->textureDefaults;
+    if (!floats.entries.size() && !arrays.entries.size() && !vectors.entries.size() && !textures.entries.size())
         return;
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     ECBase::ECDynArray<const float *> floatValues(0);

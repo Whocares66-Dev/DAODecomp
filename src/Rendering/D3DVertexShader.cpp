@@ -27,18 +27,12 @@ template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tid
 #include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/Shader.h"
 
-static inline D3DDriver::ShaderConstantTable *ParameterTable(
-    ECBase::ECDynArray<D3DDriver::ShaderParameter> &params)
-{
-    return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
-}
-
 // From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
 // FUNCTION: 0x008740A0
 D3DDriver::ShaderParameter *Graphics::Shader::GetParameterByName(const ECBase::PoolCharString &name)
 {
     D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
-    return ParameterTable(self->parameters)->FindParameterByName(name);
+    return self->parameters.FindParameterByName(name);
 }
 
 // D3DPixelShader::IsValid has the same code (folded with this one)
@@ -195,7 +189,7 @@ D3DDriver::D3DVertexShader::~D3DVertexShader()
 D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                             const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), stateCache(&drv->stateCache), params(0), usesShaderSource(true), constants(0)
+    : D3DResetable(drv), stateCache(&drv->stateCache), params(), usesShaderSource(true), constants(0)
 {
     bytecodeCopy = 0;
     shader = 0;
@@ -212,7 +206,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
                                &errors, &table);
     if (errors)
         errors->Release();
-    reinterpret_cast<ShaderConstantTable *>(&params)->ReadParameters(table);
+    params.ReadParameters(table);
     table->Release();
     dev->CreateVertexShader((const unsigned long *)compiledBytecode->GetBufferPointer(), &shader);
     bytecodeCopy = 0;
@@ -222,7 +216,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
 // FUNCTION: 0x00874870
 D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), stateCache(&drv->stateCache), params(0), usesShaderSource(false), constants(0)
+    : D3DResetable(drv), stateCache(&drv->stateCache), params(), usesShaderSource(false), constants(0)
 {
     device = dev;
     shader = 0;
@@ -232,7 +226,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDire
     ID3DXConstantTable *table;
     D3DXGetShaderConstantTable(bytecode, &table);
     ShaderConstantTable::ReadConstants(table, &constants);
-    reinterpret_cast<ShaderConstantTable *>(&params)->ReadParameters(table);
+    params.ReadParameters(table);
     (table)->Release();
     unsigned int size;
     shader->GetFunction(0, &size);
@@ -268,7 +262,7 @@ void D3DDriver::D3DVertexShader::SetParameterVector2(ShaderParameter *parameter,
 // folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
 D3DDriver::ShaderParameter *D3DDriver::D3DVertexShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
-    return reinterpret_cast<ShaderConstantTable *>(&params)->FindParameterByName(name);
+    return params.FindParameterByName(name);
 }
 
 // folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)

@@ -765,7 +765,7 @@ void Graphics::MaterialEffectParamTemp::Build()
         case 4: {
             TemplateShaderParamRef<Math::Vector4f> *sp = TemplateShaderParamRef<Math::Vector4f>::Create(&name);
             param = sp;
-            sp->vf2C(reinterpret_cast<Math::Vector4f *>(static_cast<Renderer::FBVector4fResource *>(res)->vecRaw));
+            sp->vf2C(reinterpret_cast<Math::Vector4f *>(&static_cast<Renderer::FBVector4fResource *>(res)->value));
             break;
         }
         }

@@ -9,7 +9,6 @@
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
 #include "dao_vc8_intrin.h"
-#include "Graphics/TextureParameterMap.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialParameterBlock.h"
@@ -374,13 +373,13 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
     // the texture map walked as Map<unsigned int,RefHandle>'s Begin/Value/Next do
     // it, inline, with an iterator whose valid byte is left unset until the walk
     // starts
-    typedef std::map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > Tree;
+    typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Tree Tree;
     struct
     {
         Tree::const_iterator it;
         bool valid;
     } i;
-    const Tree *map = &textureParameters;
+    const Tree *map = &textureParameters.entries;
     if (map->size())
     {
         i.it = map->begin();
@@ -388,19 +387,19 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
         do
         {
             if ((i.valid ? const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(i.it->second)
-                         : textureParameters.defaultValue.ptr)
+                         : textureParameters.defaultValue)
                     .target)
             {
                 Texture *texture =
                     (i.valid ? const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(i.it->second)
-                             : textureParameters.defaultValue.ptr)
+                             : textureParameters.defaultValue)
                         .Get();
                 texture->CollectResourceFootprint(sink);
             }
             if (!i.valid)
                 break;
             ++i.it;
-        } while (i.it != static_cast<const Tree &>(textureParameters).end() && i.valid);
+        } while (i.it != map->end() && i.valid);
     }
 }
 
@@ -436,7 +435,7 @@ void Graphics::MaterialObjectInstance::GetMemoryFootprint(int *systemBytes, int 
     *systemBytes = 0;
     *otherBytes = 0;
     *systemBytes += sizeof(MaterialObjectInstance);
-    CountProviderMemory(textureParameters, systemBytes, 4);
+    CountProviderMemory(textureParameters.entries, systemBytes, 4);
     CountProviderMemory(vector4Providers.entries, systemBytes, 0x14);
     CountProviderMemory(floatProviders.entries, systemBytes, 8);
 }
@@ -478,7 +477,7 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
     {
     case 0: {
         typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureValues;
-        TextureValues &textures = reinterpret_cast<TextureValues &>(textureParameters);
+        TextureValues &textures = textureParameters;
         TextureValues::Iterator pos = textures.Find(key);
         if (pos.valid)
         {
@@ -1033,7 +1032,7 @@ template <> void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvi
 // FUNCTION: 0x004F4A60
 void Graphics::MaterialObjectInstance::ClearParameters()
 {
-    textureParameters.clear();
+    textureParameters.entries.clear();
     vector4Providers.DeleteValues();
     vector4ArrayProviders.DeleteValues();
     floatProviders.DeleteValues();
@@ -1089,8 +1088,8 @@ void Graphics::MaterialObjectInstance::RemoveTextureParameter(const ECBase::ECSt
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    if (textureParameters.find(id) != textureParameters.end())
-        textureParameters.erase(id);
+    if (textureParameters.entries.find(id) != textureParameters.entries.end())
+        textureParameters.entries.erase(id);
 }
 
 // From
@@ -1103,15 +1102,14 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 }
 
 // FUNCTION: 0x004F4D90
-Graphics::TextureParameterMap::TextureParameterMap(Multithreading::SynchSafePointer<Graphics::Texture> handle_object)
+template <>
+__declspec(noinline) Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
+    Multithreading::SynchSafePointer<Graphics::Texture> value)
 {
-    defaultValue.ptr = handle_object;
+    defaultValue = value;
 }
 
-// FUNCTION: 0x004F4E30
-Graphics::TextureParameterMap::~TextureParameterMap()
-{
-}
+// FUNCTION: 0x004F4E30 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::~Map
 
 // From src/Rendering/0x004F4F70_Graphics_MaterialPassStateArray_Resize.cpp
 // FUNCTION: 0x004F4F70
@@ -1343,7 +1341,7 @@ void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECStrin
     unsigned int id = names->GetOrAddId(name);
     TexManager::TextureManager *tm = TexManager::TextureManager::Get();
     TexManager::TextureManager::TexturePtr texture = tm->Load(resourceName, 0, 1);
-    Multithreading::SynchSafePointer<Graphics::Texture> &slot = textureParameters[id];
+    Multithreading::SynchSafePointer<Graphics::Texture> &slot = textureParameters.entries[id];
     slot = texture;
 }
 
@@ -1357,7 +1355,7 @@ void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(const ECBas
     {
         MaterialParameterNames *names = MaterialParameterNames::Get();
         unsigned int id = names->GetOrAddId(name);
-        Multithreading::SynchSafePointer<Graphics::Texture> &slot = textureParameters[id];
+        Multithreading::SynchSafePointer<Graphics::Texture> &slot = textureParameters.entries[id];
         slot = *texture;
     }
 }
@@ -1367,8 +1365,8 @@ Multithreading::SynchSafePointer<Graphics::Texture> *Graphics::MaterialObjectIns
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    if (textureParameters.find(id) != textureParameters.end())
-        return &textureParameters[id];
+    if (textureParameters.entries.find(id) != textureParameters.entries.end())
+        return &textureParameters.entries[id];
     return 0;
 }
 
@@ -1378,29 +1376,28 @@ namespace Graphics
 void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
 {
     {
-        const TextureParameterMap &textures = source->textureParameters;
+        const Map<unsigned int, Multithreading::SynchSafePointer<Texture> > &textures = source->textureParameters;
         struct
         {
-            TextureParameterMap::const_iterator it;
+            Map<unsigned int, Multithreading::SynchSafePointer<Texture> >::Tree::const_iterator it;
             bool valid;
         } texture;
-        if (textures.size())
+        if (textures.entries.size())
         {
-            texture.it = textures.begin();
+            texture.it = textures.entries.begin();
             texture.valid = true;
             do
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
-                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.defaultKey;
+                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.key;
                 const ECBase::ECString *name = names->GetName(key);
                 SetTextureParameterFromHandle(
-                    name, (Multithreading::SynchSafePointer<Texture> *)(texture.valid
-                                                                              ? &texture.it->second
-                                                                              : &source->textureParameters.defaultValue.ptr));
+                    name, const_cast<Multithreading::SynchSafePointer<Texture> *>(
+                              texture.valid ? &texture.it->second : &source->textureParameters.defaultValue));
                 if (!texture.valid)
                     break;
                 ++texture.it;
-            } while (texture.it != static_cast<const TextureParameterMap &>(source->textureParameters).end() &&
+            } while (texture.it != textures.entries.end() &&
                      texture.valid);
         }
     }

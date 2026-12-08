@@ -1241,9 +1241,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                                 break;
                             case 4: {
                                 Math::VectorUA4f v(value.ReadVector4());
-                                reinterpret_cast<Math::VectorUA4f *>(
-                                    static_cast<FBVector4fResource *>(resource)->vecRaw)
-                                    ->Math::VectorUA4f::VectorUA4f(&v);
+                                static_cast<FBVector4fResource *>(resource)->value.Math::VectorUA4f::VectorUA4f(&v);
                                 break;
                             }
                             }

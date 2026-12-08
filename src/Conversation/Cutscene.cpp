@@ -4239,8 +4239,7 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal
                 p.v[c] = EvalCurve(c, tLocal);
         }
         Math::VectorUA4f tmp(p.v);
-        reinterpret_cast<Math::VectorUA4f *>(ParamAtTarget(parameters, j, off2)->target->vecRaw)
-            ->Math::VectorUA4f::VectorUA4f((const void *)&tmp);
+        ParamAtTarget(parameters, j, off2)->target->value.Math::VectorUA4f::VectorUA4f(&tmp);
     }
 
     if (timeResource != 0)
