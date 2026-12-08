@@ -3088,11 +3088,6 @@ static __forceinline unsigned int StringCount(const Gff4::StructReader::ListPoin
     return valid ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
 }
 
-static __forceinline unsigned int StructCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
 static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
@@ -3541,7 +3536,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
     if (morphs.first != 0)
     {
-        for (unsigned int i = 0; i < StructCount(morphs); ++i)
+        for (unsigned int i = 0; i < ListCount(morphs); ++i)
         {
             Gff4::StructReader element = morphs.GetStructElement(i);
             if (element.dataPtr != 0)
@@ -3557,7 +3552,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
     if (values.first != 0)
     {
-        for (unsigned int i = 0; i < StructCount(values); ++i)
+        for (unsigned int i = 0; i < ListCount(values); ++i)
         {
             Gff4::StructReader element = values.GetStructElement(i);
             if (element.dataPtr != 0)
@@ -3577,7 +3572,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
     if (vectors.first != 0)
     {
-        for (unsigned int i = 0; i < StructCount(vectors); ++i)
+        for (unsigned int i = 0; i < ListCount(vectors); ++i)
         {
             Gff4::StructReader element = vectors.GetStructElement(i);
             if (element.dataPtr != 0)
@@ -3601,7 +3596,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, boo
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
     if (textures.first != 0)
     {
-        for (unsigned int i = 0; i < StructCount(textures); ++i)
+        for (unsigned int i = 0; i < ListCount(textures); ++i)
         {
             Gff4::StructReader element = textures.GetStructElement(i);
             if (element.dataPtr != 0)

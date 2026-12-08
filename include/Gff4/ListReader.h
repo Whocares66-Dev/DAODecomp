@@ -37,4 +37,10 @@ class ListReader
     unsigned int imageSize;
     unsigned int elementType;
 };
+
+// The number of elements: the count word the list address points at (0 for no list).
+__forceinline unsigned int ListCount(const ListReader &list)
+{
+    return list.first ? *list.first : 0;
+}
 } // namespace Gff4

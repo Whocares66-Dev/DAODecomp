@@ -1488,11 +1488,6 @@ CCModule::CCModule(ECBase::ECString n)
     tutorialControl = new TutorialControl;
 }
 
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
 static __forceinline unsigned int ImageAddressOf(Gff4::FileHeader *header)
 {
     return reinterpret_cast<unsigned int>(header);
