@@ -246,6 +246,22 @@ Why the original's VC8 did not inline these stock members is still not identifie
 the flags in the out-of-line STL rule above: /Zi and /Z7, a precompiled header (`#pragma hdrstop`), 150 unrelated
 functions before or after the caller (no unit-wide inline budget), a plain explicit instantiation in the same unit.
 Two checks after deleting one: the member's instance can differ by unit (`std::vector<Resource>::erase` 0x004CD710 is 107 bytes from ResourceArray.cpp, the exe's 105 from ErfSource.cpp; keep the declaration where the instance differs and annotate the matching one), and the new instance can call something no object defines (an only-declared comparator or engine member): the measuring link's unresolved count must not rise.
+- One unit, two inlining choices for the same member (measured 2026-12-08, `Object.cpp` +
+  `ObjectNodeLookup.cpp`): `Object::BindEmittersToFollowedActorShapes` 0x00548A70 and `BindEmittersToPhysics`
+  0x0054DD80 are `Object.cpp`'s (two-build sandwich) but call `ECDynArray::Begin/End` (0x005484F0 / 0x00548540,
+  0x00599D50) out of line while the unit's other 275 functions expand them. That is VC8's own per-call choice for a
+  plain `inline` member, not a per-unit `noinline`: with `Begin`/`End` plain `inline` in `ECDynArray.h` (not
+  `__forceinline`) both functions compile in `Object.cpp` with exactly the exe's calls and all 277 match, no
+  instantiation needed; with `__forceinline` only a unit-wide `template __declspec(noinline)` instantiation makes the
+  calls, and that takes 16 other functions out of line. `operator[]` behaves the other way: as plain `inline` it goes
+  out of line at frequency-1 sites the exe expands (17 functions in 14 units, e.g. `CombatAnimTable::PickRandomRow`
+  0x00A3A4A0), so it stays `__forceinline`, and the exe's one out-of-line element call here (0x0053F290, library name
+  `operator[]<Dependency*>`) is `ECDynArray::At` (0 bytes differ, `*deps.At(0)`). The entry test's call to 0x0086BEE0
+  is `ECDynArray::IsEmpty` (folded with `vector::empty`, as for PhysicsObject), not a `noinline` `vector::empty`. So
+  when one unit both expands and calls a header member, first try the member as plain `inline` (and out-of-line
+  members such as `At`/`IsEmpty`/`DataOrNull` for the calls) over the header's whole reach before writing per-unit
+  `noinline` instantiations. Plain `inline` `Begin` costs one function elsewhere so far (`Cutscene::Actor::
+  ApplyBlendGads` 0x007D8240: 2 bytes as for-loops, the `_mm_add_ps` operand registers).
 
 ## Emitter fills: operand order, shared template bodies (2026-12-02)
 

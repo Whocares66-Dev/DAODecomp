@@ -15,7 +15,6 @@ template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::EC
 template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     GraphicsStructures::ObjectNode *>::End();
 template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::End();
-template __declspec(noinline) bool std::vector<GraphicsStructures::ObjectNodeEmitter *>::empty() const;
 template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
     GraphicsStructures::Dependency *>::operator[](unsigned int);
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
@@ -106,7 +105,7 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
 int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *effect)
 {
     Object *object = static_cast<Object *>(effect);
-    if (object->emitters.empty())
+    if (object->emitters.IsEmpty())
         return 2;
     if (physicsObject == 0)
         return object->hasEmitterBindRules ? 1 : 2;

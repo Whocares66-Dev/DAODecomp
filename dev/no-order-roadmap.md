@@ -803,9 +803,12 @@ losing matches). Folds annotated where their object emits them: 0x00597CF0 `NxTr
 (the constructor emits the vftable and deleting destructor).
 
 **Still separate, by cause.**
-- `ObjectNodeLookup.cpp` (6 `Object` members): its functions call `ECDynArray<T*>::Begin/End` and
-  `vector::empty` out of line (explicit `noinline` instantiations); `Object.cpp`'s functions inline the same members.
-  One unit cannot have both: the original's source shape for these calls is not known yet.
+- `ObjectNodeLookup.cpp` (`BindEmittersToFollowedActorShapes` 0x00548A70, `BindEmittersToPhysics` 0x0054DD80, both
+  `Object`'s): the mechanism is known (dev/compiler_tips.md, "One unit, two inlining choices"): `ECDynArray::Begin/End`
+  plain `inline`, `*dependencies.At(0)` for 0x0053F290 and `IsEmpty()` for 0x0086BEE0; then all 277 of `Object.cpp`
+  match with no `noinline` instantiation. Open before the move: the address library names 0x0053F290
+  `ECDynArray<Dependency*>::operator[]` (the `At` call is a name split until it is `At` or a fold row lists `At`), and
+  plain `inline` `Begin` loses `Cutscene::Actor::ApplyBlendGads` 0x007D8240 (2 bytes left as for-loops).
 - `~XMLToGff4Converter` 0x0057A550 sits in `ConstructMorphMergeObjectTask`'s object (its only caller is
   `LoadObjectBlueprint` 0x0057A6F0 there): defined in that unit it inlines its member vectors' destructors and calls
   `~ECString` where the exe calls `vector<void*>::_Tidy` and `~wstring`, so it compiles right only with
