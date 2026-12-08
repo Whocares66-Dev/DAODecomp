@@ -47,6 +47,6 @@ class GoToItemMessage : public Messages::Message
         static unsigned int s_guard;
     };
     unsigned int itemId;
-    static void *Create();
+    static Messages::Message *Create();
 };
 } // namespace GUI

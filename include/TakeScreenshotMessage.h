@@ -23,7 +23,7 @@ class TakeScreenshotMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create(); // 0x00779470
+    static Messages::Message *Create(); // 0x00779470
     bool hideInterface;
     ECBase::ECString title, description, screenshotType, storyEventIdText;
 };

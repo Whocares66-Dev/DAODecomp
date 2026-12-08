@@ -834,7 +834,7 @@ void DisableObjectGlowMessage::InitType()
 
 // From src/Messaging/0x0070B130_SetQuickslotMessage_Create.cpp
 // FUNCTION: 0x0070B130
-void *SetQuickslotMessage::Create()
+Messages::Message *SetQuickslotMessage::Create()
 {
     return new SetQuickslotMessage();
 }

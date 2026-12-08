@@ -11,7 +11,7 @@ class GoToForumsMessage : public Messages::Message
     GoToForumsMessage() : Messages::Message()
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const
     {
         if ((GetType::s_guard & 1) == 0)

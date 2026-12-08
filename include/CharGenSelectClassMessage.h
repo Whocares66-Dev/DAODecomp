@@ -24,5 +24,5 @@ class CharGenSelectClassMessage : public Messages::GameMessage
     unsigned int previousClassId;
     unsigned int classId;
     unsigned int rebuildPaperdoll;
-    static void *Create();
+    static Messages::Message *Create();
 };

@@ -22,5 +22,5 @@ class DirtyPresetMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
 };

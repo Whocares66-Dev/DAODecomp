@@ -8,7 +8,7 @@ class ConsumeTutorialMessage : public Messages::GameMessage
     {
         flag4 = 0;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

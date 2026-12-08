@@ -7,7 +7,7 @@ class ShowCreditsMessage : public Messages::GameMessage
     ShowCreditsMessage() : creditsFileIndex(0)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

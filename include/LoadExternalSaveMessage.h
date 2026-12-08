@@ -22,6 +22,6 @@ class LoadExternalSaveMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name;
 };

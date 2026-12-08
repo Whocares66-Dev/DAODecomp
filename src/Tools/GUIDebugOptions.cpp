@@ -45,7 +45,7 @@ bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
 }
 
 // FUNCTION: 0x0072A2C0
-void *TestMessage::Create()
+Messages::Message *TestMessage::Create()
 {
     TestMessage *p = new TestMessage();
     return p;

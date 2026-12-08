@@ -158,42 +158,42 @@ bool GUI::GUIContentManager::HandleMessage(const AddInStatusMessage &message)
 }
 
 // FUNCTION: 0x00722B10
-void *AddInEnableMessage::Create()
+Messages::Message *AddInEnableMessage::Create()
 {
     return new AddInEnableMessage();
 }
 
 // From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
 // FUNCTION: 0x00722B90
-void *AddInDisableMessage::Create()
+Messages::Message *AddInDisableMessage::Create()
 {
     return new AddInDisableMessage();
 }
 
 // From src/Messaging/0x00722C10_AddInDetailsMessage_Create.cpp
 // FUNCTION: 0x00722C10
-void *AddInDetailsMessage::Create()
+Messages::Message *AddInDetailsMessage::Create()
 {
     return new AddInDetailsMessage();
 }
 
 // From src/Messaging/0x00722C80_AddInStatusMessage_Create.cpp
 // FUNCTION: 0x00722C80
-void *AddInStatusMessage::Create()
+Messages::Message *AddInStatusMessage::Create()
 {
     return new AddInStatusMessage();
 }
 
 // From src/Messaging/0x00722CF0_GoToRedeemCodeMessage_Create.cpp
 // FUNCTION: 0x00722CF0
-void *GoToRedeemCodeMessage::Create()
+Messages::Message *GoToRedeemCodeMessage::Create()
 {
     return new GoToRedeemCodeMessage();
 }
 
 // From src/Messaging/0x00722D50_GUIPRCDialogResultMessage_Create.cpp
 // FUNCTION: 0x00722D50
-void *GUIPRCDialogResultMessage::Create()
+Messages::Message *GUIPRCDialogResultMessage::Create()
 {
     return new GUIPRCDialogResultMessage();
 }

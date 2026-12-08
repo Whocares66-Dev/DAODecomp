@@ -14,7 +14,7 @@ class LoadPresetMessage : public Messages::GameMessage
         presetIndex = other.presetIndex;
         presetType = other.presetType;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual void Read(Messages::DataStream *ar);
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;

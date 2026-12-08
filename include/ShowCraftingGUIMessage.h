@@ -24,5 +24,5 @@ class ShowCraftingGUIMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     unsigned int craftingSkillId;
-    static void *Create();
+    static Messages::Message *Create();
 };

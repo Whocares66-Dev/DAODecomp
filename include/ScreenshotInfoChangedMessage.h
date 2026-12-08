@@ -7,7 +7,7 @@ class ScreenshotInfoChangedMessage : public Messages::Message
     ScreenshotInfoChangedMessage() : screenshotIndex(0)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

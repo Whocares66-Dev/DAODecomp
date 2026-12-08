@@ -459,7 +459,7 @@ inline Messages::ClassInfo *PartyTactics::StaticClassInfo()
 
 // From src/Messaging/0x007AC480_DirtyPresetMessage_Create.cpp
 // FUNCTION: 0x007AC480
-void *DirtyPresetMessage::Create()
+Messages::Message *DirtyPresetMessage::Create()
 {
     DirtyPresetMessage *p = new DirtyPresetMessage();
     return p;
@@ -467,7 +467,7 @@ void *DirtyPresetMessage::Create()
 
 // From src/Messaging/0x007AC4E0_LoadPresetMessage_Create.cpp
 // FUNCTION: 0x007AC4E0
-void *LoadPresetMessage::Create()
+Messages::Message *LoadPresetMessage::Create()
 {
     return new LoadPresetMessage();
 }
@@ -501,28 +501,28 @@ void LoadPresetMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x007AC560_SavePresetMessage_Create.cpp
 // FUNCTION: 0x007AC560
-void *SavePresetMessage::Create()
+Messages::Message *SavePresetMessage::Create()
 {
     return new SavePresetMessage();
 }
 
 // From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp
 // FUNCTION: 0x007AC5E0
-void *SetBehaviourMessage::Create()
+Messages::Message *SetBehaviourMessage::Create()
 {
     return new SetBehaviourMessage();
 }
 
 // From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
 // FUNCTION: 0x007AC660
-void *RefreshTacticsDataMessage::Create()
+Messages::Message *RefreshTacticsDataMessage::Create()
 {
     return new RefreshTacticsDataMessage();
 }
 
 // From src/Messaging/0x007AC6E0_ValidateActionMessage_Create.cpp
 // FUNCTION: 0x007AC6E0
-void *ValidateActionMessage::Create()
+Messages::Message *ValidateActionMessage::Create()
 {
     return new ValidateActionMessage();
 }

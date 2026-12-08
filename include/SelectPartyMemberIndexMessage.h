@@ -4,7 +4,7 @@ namespace Messages { struct ClassInfo; }
 class SelectPartyMemberIndexMessage : public Messages::GameMessage
 {
   public:
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

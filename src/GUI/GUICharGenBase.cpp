@@ -84,7 +84,7 @@ unsigned int LoadSeededCharactersMessage::GetType::s_guard;
 
 // From src/Messaging/0x007FBC10_LoadSeededCharactersMessage_Create.cpp
 // FUNCTION: 0x007FBC10
-void *LoadSeededCharactersMessage::Create()
+Messages::Message *LoadSeededCharactersMessage::Create()
 {
     return new LoadSeededCharactersMessage();
 }
@@ -92,7 +92,7 @@ void *LoadSeededCharactersMessage::Create()
 // From
 // src/Messaging/0x007FBC70_UpdatePaperDollFromSeededCharacterMessage_Create.cpp
 // FUNCTION: 0x007FBC70
-void *UpdatePaperDollFromSeededCharacterMessage::Create()
+Messages::Message *UpdatePaperDollFromSeededCharacterMessage::Create()
 {
     return new UpdatePaperDollFromSeededCharacterMessage();
 }
@@ -590,7 +590,7 @@ bool GUI::GUICharGenBase::HandleMessage(const ResetMessage &)
 
 // From src/Messaging/0x007FC550_CharGenStartMessage_Create.cpp
 // FUNCTION: 0x007FC550
-void *CharGenStartMessage::Create()
+Messages::Message *CharGenStartMessage::Create()
 {
     CharGenStartMessage *result = 0;
     CharGenStartMessage *p = new CharGenStartMessage();
@@ -600,21 +600,21 @@ void *CharGenStartMessage::Create()
 
 // From src/Messaging/0x007FC5D0_ResetMessage_Create.cpp
 // FUNCTION: 0x007FC5D0
-void *ResetMessage::Create()
+Messages::Message *ResetMessage::Create()
 {
     return new ResetMessage();
 }
 
 // From src/Messaging/0x007FC630_CharGenEndMessage_Create.cpp
 // FUNCTION: 0x007FC630
-void *CharGenEndMessage::Create()
+Messages::Message *CharGenEndMessage::Create()
 {
     return new CharGenEndMessage();
 }
 
 // From src/Messaging/0x007FC6B0_CharGenAssignAttributeMessage_Create.cpp
 // FUNCTION: 0x007FC6B0
-void *CharGenAssignAttributeMessage::Create()
+Messages::Message *CharGenAssignAttributeMessage::Create()
 {
     CharGenAssignAttributeMessage *p = new CharGenAssignAttributeMessage();
     return p;
@@ -622,14 +622,14 @@ void *CharGenAssignAttributeMessage::Create()
 
 // From src/Messaging/0x007FC730_CharGenAssignAbilityMessage_Create.cpp
 // FUNCTION: 0x007FC730
-void *CharGenAssignAbilityMessage::Create()
+Messages::Message *CharGenAssignAbilityMessage::Create()
 {
     return new CharGenAssignAbilityMessage();
 }
 
 // From src/Messaging/0x007FC7B0_AutoLevelUpMessage_Create.cpp
 // FUNCTION: 0x007FC7B0
-void *AutoLevelUpMessage::Create()
+Messages::Message *AutoLevelUpMessage::Create()
 {
     return new AutoLevelUpMessage();
 }

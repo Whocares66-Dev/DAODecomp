@@ -197,49 +197,49 @@ void GUI::GUILogin::ResetAccountCreationChoices()
 
 // From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
 // FUNCTION: 0x00619550
-void *__cdecl DoLoginMessage::Create()
+Messages::Message *__cdecl DoLoginMessage::Create()
 {
     return new DoLoginMessage();
 }
 
 // From src/Messaging/0x006195B0_DoLogoutMessage_Create.cpp
 // FUNCTION: 0x006195B0
-void *DoLogoutMessage::Create()
+Messages::Message *DoLogoutMessage::Create()
 {
     return new DoLogoutMessage;
 }
 
 // From src/Messaging/0x00619610_DoCancelLoginMessage_Create.cpp
 // FUNCTION: 0x00619610
-void *__cdecl DoCancelLoginMessage::Create()
+Messages::Message *__cdecl DoCancelLoginMessage::Create()
 {
     return new DoCancelLoginMessage();
 }
 
 // From src/Messaging/0x00619670_ErrorResultMessage_Create.cpp
 // FUNCTION: 0x00619670
-void *ErrorResultMessage::Create()
+Messages::Message *ErrorResultMessage::Create()
 {
     return new ErrorResultMessage();
 }
 
 // From src/Messaging/0x006196E0_BeginAccountCreationFlowMessage_Create.cpp
 // FUNCTION: 0x006196E0
-void *__cdecl BeginAccountCreationFlowMessage::Create()
+Messages::Message *__cdecl BeginAccountCreationFlowMessage::Create()
 {
     return new BeginAccountCreationFlowMessage();
 }
 
 // From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp
 // FUNCTION: 0x00619740
-void *UpdateCountrySelectionMessage::Create()
+Messages::Message *UpdateCountrySelectionMessage::Create()
 {
     return new UpdateCountrySelectionMessage();
 }
 
 // From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
 // FUNCTION: 0x006197C0
-void *UpdateLanguageSelectionMessage::Create()
+Messages::Message *UpdateLanguageSelectionMessage::Create()
 {
     return new UpdateLanguageSelectionMessage();
 }
@@ -253,28 +253,28 @@ Messages::Message *DoCreateAccountMessage::Create()
 
 // From src/Messaging/0x006198A0_CancelAccountCreationMessage_Create.cpp
 // FUNCTION: 0x006198A0
-void *CancelAccountCreationMessage::Create()
+Messages::Message *CancelAccountCreationMessage::Create()
 {
     return new CancelAccountCreationMessage();
 }
 
 // From src/Messaging/0x00619900_ViewTOSMessage_Create.cpp
 // FUNCTION: 0x00619900
-void *__cdecl ViewTOSMessage::Create()
+Messages::Message *__cdecl ViewTOSMessage::Create()
 {
     return new ViewTOSMessage();
 }
 
 // From src/Messaging/0x00619960_CancelTOSMessage_Create.cpp
 // FUNCTION: 0x00619960
-void *CancelTOSMessage::Create()
+Messages::Message *CancelTOSMessage::Create()
 {
     return new CancelTOSMessage();
 }
 
 // From src/Messaging/0x006199C0_AcceptTOSMessage_Create.cpp
 // FUNCTION: 0x006199C0
-void *AcceptTOSMessage::Create()
+Messages::Message *AcceptTOSMessage::Create()
 {
     return new AcceptTOSMessage();
 }
@@ -288,7 +288,7 @@ Messages::Message *HandleOptionChangesMessage::Create()
 
 // From src/Messaging/0x00619A80_SetForwardingIdMessage_Create.cpp
 // FUNCTION: 0x00619A80
-void *SetForwardingIdMessage::Create()
+Messages::Message *SetForwardingIdMessage::Create()
 {
     return new SetForwardingIdMessage();
 }

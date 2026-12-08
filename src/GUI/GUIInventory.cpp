@@ -136,43 +136,43 @@ inline Messages::ClassInfo *GUI::ForceInventoryRefreshMessage::GetType() const
 }
 
 // FUNCTION: 0x007306D0
-void *PartyBackpackChangedMessage::Create()
+Messages::Message *PartyBackpackChangedMessage::Create()
 {
     return new PartyBackpackChangedMessage();
 }
 
 // FUNCTION: 0x00730730
-void *PartyPlotItemsChangedMessage::Create()
+Messages::Message *PartyPlotItemsChangedMessage::Create()
 {
     return new PartyPlotItemsChangedMessage();
 }
 
 // FUNCTION: 0x00730790
-void *ContainerChangedMessage::Create()
+Messages::Message *ContainerChangedMessage::Create()
 {
     return new ContainerChangedMessage();
 }
 
 // FUNCTION: 0x007307F0
-void *SelectedGUICharacterChangedMessage::Create()
+Messages::Message *SelectedGUICharacterChangedMessage::Create()
 {
     return new SelectedGUICharacterChangedMessage();
 }
 
 // FUNCTION: 0x00730850
-void *SetItemListFilterMessage::Create()
+Messages::Message *SetItemListFilterMessage::Create()
 {
     return new SetItemListFilterMessage();
 }
 
 // FUNCTION: 0x007308D0
-void *ClearNewlyAcquiredFlagMessage::Create()
+Messages::Message *ClearNewlyAcquiredFlagMessage::Create()
 {
     return new ClearNewlyAcquiredFlagMessage();
 }
 
 // FUNCTION: 0x00730950
-void *SetBackpackSortMessage::Create()
+Messages::Message *SetBackpackSortMessage::Create()
 {
     return new SetBackpackSortMessage();
 }

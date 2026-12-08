@@ -108,7 +108,7 @@ Messages::ClassInfo *GUILevelUp::GetClassInfo()
 
 // From src/Messaging/0x00733B00_CharGenSelectLevelupClassMessage_Create.cpp
 // FUNCTION: 0x00733B00
-void *CharGenSelectLevelupClassMessage::Create()
+Messages::Message *CharGenSelectLevelupClassMessage::Create()
 {
     CharGenSelectLevelupClassMessage *p = new CharGenSelectLevelupClassMessage();
     return p;

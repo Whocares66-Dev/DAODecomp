@@ -73,14 +73,14 @@ Messages::Message *ShowBookContentsMessage::Create()
 
 // From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716AB0
-void *ShowBookFrontMessage::Create()
+Messages::Message *ShowBookFrontMessage::Create()
 {
     return new ShowBookFrontMessage();
 }
 
 // From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716B10
-void *HideBookFrontMessage::Create()
+Messages::Message *HideBookFrontMessage::Create()
 {
     return new HideBookFrontMessage();
 }

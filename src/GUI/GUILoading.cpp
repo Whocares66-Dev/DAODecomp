@@ -163,7 +163,7 @@ Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
 
 // From src/Messaging/0x00728460_FadeCompleteMessage_Create.cpp
 // FUNCTION: 0x00728460
-void *FadeCompleteMessage::Create()
+Messages::Message *FadeCompleteMessage::Create()
 {
     return new FadeCompleteMessage();
 }

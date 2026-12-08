@@ -4,7 +4,7 @@ namespace Messages { struct ClassInfo; }
 class SwitchWeaponSetNowMessage : public Messages::GameMessage
 {
   public:
-    static void *__cdecl Create();
+    static Messages::Message *__cdecl Create();
     SwitchWeaponSetNowMessage() : Messages::GameMessage()
     {
         weaponSet = 0;

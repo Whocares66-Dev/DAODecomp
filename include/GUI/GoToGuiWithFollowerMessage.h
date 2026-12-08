@@ -44,6 +44,6 @@ class GoToGuiWithFollowerMessage : public Messages::Message
     };
     ECBase::ECString name;
     int followerId;
-    static void *Create();
+    static Messages::Message *Create();
 };
 } // namespace GUI

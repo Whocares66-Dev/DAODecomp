@@ -13,7 +13,7 @@ class ShowItemExamineMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

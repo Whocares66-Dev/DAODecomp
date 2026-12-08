@@ -18,6 +18,6 @@ class BuyDownloadMessage : public Messages::Message
 
     virtual void Read(Messages::DataStream *stream);
     static ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name;
 };

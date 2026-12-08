@@ -22,7 +22,7 @@ class PerformAbilityMessage : public Messages::GameMessage
     PerformAbilityMessage() : abilityId(0), creatureId(0), itemId(0)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     unsigned int abilityId;
     unsigned int creatureId;
     unsigned int itemId;

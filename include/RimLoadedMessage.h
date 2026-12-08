@@ -17,7 +17,7 @@ class RimLoadedMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     ECBase::ECString rimName;
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

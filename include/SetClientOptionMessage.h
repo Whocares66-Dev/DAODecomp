@@ -22,7 +22,7 @@ class SetClientOptionMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name;
     ECBase::ECString value;
 };

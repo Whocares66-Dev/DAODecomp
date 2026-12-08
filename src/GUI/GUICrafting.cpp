@@ -118,14 +118,14 @@ extern unsigned s_rimCount;
 
 // From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
-void *CountIngredientsMessage::Create()
+Messages::Message *CountIngredientsMessage::Create()
 {
     return new CountIngredientsMessage();
 }
 
 // From src/Messaging/0x00725B90_CraftItemMessage_Create.cpp
 // FUNCTION: 0x00725B90
-void *CraftItemMessage::Create()
+Messages::Message *CraftItemMessage::Create()
 {
     return new CraftItemMessage();
 }

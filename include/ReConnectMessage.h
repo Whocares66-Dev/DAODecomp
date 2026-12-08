@@ -12,7 +12,7 @@ class ReConnectMessage : public Messages::Message
     {
     }
     virtual ECBase::ECString *GetName(); // new slot 6, matched, 0x004759F0
-    static void *Create();
+    static Messages::Message *Create();
     static ClassInfo s_classInfo;
     ReConnectMessage() : Messages::Message()
     {

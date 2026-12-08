@@ -8,7 +8,7 @@ class SetCameraPresetMessage : public Messages::Message
     {
         cameraPreset = 0;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

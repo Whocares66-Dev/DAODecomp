@@ -14,7 +14,7 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
         creatureId = other.creatureId;
         classId = other.classId;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

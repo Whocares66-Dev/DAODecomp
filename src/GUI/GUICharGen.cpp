@@ -1395,42 +1395,42 @@ int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStor
 }
 
 // FUNCTION: 0x00735B30
-void *CharGenResetCreatureMessage::Create()
+Messages::Message *CharGenResetCreatureMessage::Create()
 {
     return new CharGenResetCreatureMessage();
 }
 
 // From src/Messaging/0x00735B90_CharGenSelectGenderMessage_Create.cpp
 // FUNCTION: 0x00735B90
-void *CharGenSelectGenderMessage::Create()
+Messages::Message *CharGenSelectGenderMessage::Create()
 {
     return new CharGenSelectGenderMessage();
 }
 
 // From src/Messaging/0x00735C10_CharGenSelectRaceMessage_Create.cpp
 // FUNCTION: 0x00735C10
-void *CharGenSelectRaceMessage::Create()
+Messages::Message *CharGenSelectRaceMessage::Create()
 {
     return new CharGenSelectRaceMessage();
 }
 
 // From src/Messaging/0x00735C90_CharGenSelectClassMessage_Create.cpp
 // FUNCTION: 0x00735C90
-void *CharGenSelectClassMessage::Create()
+Messages::Message *CharGenSelectClassMessage::Create()
 {
     return new CharGenSelectClassMessage();
 }
 
 // From src/Messaging/0x00735D10_CharGenSelectSpecializationMessage_Create.cpp
 // FUNCTION: 0x00735D10
-void *CharGenSelectSpecializationMessage::Create()
+Messages::Message *CharGenSelectSpecializationMessage::Create()
 {
     return new CharGenSelectSpecializationMessage();
 }
 
 // From src/Messaging/0x00735D90_CharGenSelectBackgroundMessage_Create.cpp
 // FUNCTION: 0x00735D90
-void *CharGenSelectBackgroundMessage::Create()
+Messages::Message *CharGenSelectBackgroundMessage::Create()
 {
     CharGenSelectBackgroundMessage *p = new CharGenSelectBackgroundMessage();
     return p;
@@ -1438,7 +1438,7 @@ void *CharGenSelectBackgroundMessage::Create()
 
 // From src/Messaging/0x00735E10_CharGenStartAppearanceSceneMessage_Create.cpp
 // FUNCTION: 0x00735E10
-void *CharGenStartAppearanceSceneMessage::Create(void)
+Messages::Message *CharGenStartAppearanceSceneMessage::Create(void)
 {
     return new CharGenStartAppearanceSceneMessage();
 }
@@ -1446,14 +1446,14 @@ void *CharGenStartAppearanceSceneMessage::Create(void)
 // From
 // src/Messaging/0x00735E90_CharGenSelectAppearanceAndSoundSetMessage_Create.cpp
 // FUNCTION: 0x00735E90
-void *CharGenSelectAppearanceAndSoundSetMessage::Create()
+Messages::Message *CharGenSelectAppearanceAndSoundSetMessage::Create()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage();
 }
 
 // From src/Messaging/0x00735F00_CharGenSelectNameMessage_Create.cpp
 // FUNCTION: 0x00735F00
-void *CharGenSelectNameMessage::Create()
+Messages::Message *CharGenSelectNameMessage::Create()
 {
     return new CharGenSelectNameMessage();
 }

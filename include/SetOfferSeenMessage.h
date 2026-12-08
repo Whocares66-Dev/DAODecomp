@@ -18,6 +18,6 @@ class SetOfferSeenMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static void *Create();
+    static Messages::Message *Create();
     unsigned int offerIndex;
 };

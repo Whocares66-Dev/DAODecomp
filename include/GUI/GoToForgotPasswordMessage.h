@@ -36,7 +36,7 @@ class GoToForgotPasswordMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToForgotPasswordMessage");
         return &s_name;
     }
-    static void *__cdecl Create(void);
+    static Messages::Message *__cdecl Create(void);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

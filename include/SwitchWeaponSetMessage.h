@@ -13,7 +13,7 @@ class SwitchWeaponSetMessage : public Messages::GameMessage
     {
         weaponSet = other.weaponSet;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

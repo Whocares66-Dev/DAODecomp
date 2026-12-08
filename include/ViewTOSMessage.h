@@ -11,7 +11,7 @@ class ViewTOSMessage : public Messages::Message
     ViewTOSMessage(const ViewTOSMessage &other) : Messages::Message(other)
     {
     }
-    static void *__cdecl Create();
+    static Messages::Message *__cdecl Create();
     virtual void Read(Messages::DataStream *stream)
     {
     }

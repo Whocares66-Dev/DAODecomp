@@ -131,7 +131,7 @@ GUI::SetCursorMessage::SetCursorMessage(const SetCursorMessage &other) : Message
 
 // From src/GUI/0x00525510_GUI_PrintToConsoleMessage_Create.cpp
 // FUNCTION: 0x00525510
-void *GUI::PrintToConsoleMessage::Create()
+Messages::Message *GUI::PrintToConsoleMessage::Create()
 {
     return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
 }
@@ -149,42 +149,42 @@ void GUI::RunScriptMessage::Read(Messages::DataStream *stream)
 
 // From src/GUI/0x00525590_GUI_PrintToLogMessage_CreateDefault.cpp
 // FUNCTION: 0x00525590
-void *GUI::PrintToLogMessage::Create()
+Messages::Message *GUI::PrintToLogMessage::Create()
 {
     return new PrintToLogMessage(g_emptyString, 13);
 }
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
 // FUNCTION: 0x00525600
-void *GUI::PrintToLogWindowMessage::Create()
+Messages::Message *GUI::PrintToLogWindowMessage::Create()
 {
     return new PrintToLogWindowMessage(g_emptyString, g_emptyString, true);
 }
 
 // From src/GUI/0x00525670_GUI_RunConsoleCommandMessage_CreateDefault.cpp
 // FUNCTION: 0x00525670
-void *GUI::RunConsoleCommandMessage::Create()
+Messages::Message *GUI::RunConsoleCommandMessage::Create()
 {
     return new RunConsoleCommandMessage();
 }
 
 // From src/GUI/0x005256E0_GUI_RunClientScriptMessage_CreateDefault.cpp
 // FUNCTION: 0x005256E0
-void *GUI::RunClientScriptMessage::Create()
+Messages::Message *GUI::RunClientScriptMessage::Create()
 {
     return new RunClientScriptMessage();
 }
 
 // From src/GUI/0x00525750_GUI_RunScriptMessage_CreateDefault.cpp
 // FUNCTION: 0x00525750
-void *GUI::RunScriptMessage::Create()
+Messages::Message *GUI::RunScriptMessage::Create()
 {
     return new RunScriptMessage();
 }
 
 // From src/GUI/0x005257C0_GUI_SetCursorMessage_CreateDefault.cpp
 // FUNCTION: 0x005257C0
-void *GUI::SetCursorMessage::Create()
+Messages::Message *GUI::SetCursorMessage::Create()
 {
     return new SetCursorMessage();
 }

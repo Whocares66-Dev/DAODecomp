@@ -13,7 +13,7 @@ class GUICanDeleteSSMessage : public Messages::Message
     {
         flag4 = other.flag4;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

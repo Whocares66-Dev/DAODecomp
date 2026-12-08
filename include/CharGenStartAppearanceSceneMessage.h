@@ -10,7 +10,7 @@ class CharGenStartAppearanceSceneMessage : public Messages::GameMessage
         initializeDefaultAppearance = 0;
         skipDefaultAppearance = 0;
     }
-    static void *Create(void);
+    static Messages::Message *Create(void);
     virtual Messages::ClassInfo *GetType() const;
     struct GetType
     {

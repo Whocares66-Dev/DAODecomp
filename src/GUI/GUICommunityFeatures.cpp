@@ -345,28 +345,28 @@ Messages::Message *RetrieveAchievementListMessage::Create()
 
 // From src/Messaging/0x00620A30_RetrieveAchievementInfoMessage_Create.cpp
 // FUNCTION: 0x00620A30
-void *RetrieveAchievementInfoMessage::Create()
+Messages::Message *RetrieveAchievementInfoMessage::Create()
 {
     return new RetrieveAchievementInfoMessage();
 }
 
 // From src/Messaging/0x00620AB0_ClearAchievementStatusMessage_Create.cpp
 // FUNCTION: 0x00620AB0
-void *ClearAchievementStatusMessage::Create()
+Messages::Message *ClearAchievementStatusMessage::Create()
 {
     return new ClearAchievementStatusMessage();
 }
 
 // From src/Messaging/0x00620B30_RetrieveScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620B30
-void *RetrieveScreenshotListMessage::Create()
+Messages::Message *RetrieveScreenshotListMessage::Create()
 {
     return new RetrieveScreenshotListMessage();
 }
 
 // From src/Messaging/0x00620B90_SelectScreenshotMessage_Create.cpp
 // FUNCTION: 0x00620B90
-void *SelectScreenshotMessage::Create()
+Messages::Message *SelectScreenshotMessage::Create()
 {
     return new SelectScreenshotMessage();
 }
@@ -380,7 +380,7 @@ Messages::Message *UploadSelectedScreenshotsMessage::Create()
 
 // From src/Messaging/0x00620C70_DeleteSelectedScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620C70
-void *DeleteSelectedScreenshotsMessage::Create()
+Messages::Message *DeleteSelectedScreenshotsMessage::Create()
 {
     return new DeleteSelectedScreenshotsMessage();
 }
@@ -394,28 +394,28 @@ Messages::Message *UnselectAllScreenshotsMessage::Create()
 
 // From src/Messaging/0x00620D30_ScreenshotInfoChangedMessage_Create.cpp
 // FUNCTION: 0x00620D30
-void *ScreenshotInfoChangedMessage::Create()
+Messages::Message *ScreenshotInfoChangedMessage::Create()
 {
     return new ScreenshotInfoChangedMessage();
 }
 
 // From src/Messaging/0x00620DB0_GUICanDeleteSSMessage_Create.cpp
 // FUNCTION: 0x00620DB0
-void *GUICanDeleteSSMessage::Create()
+Messages::Message *GUICanDeleteSSMessage::Create()
 {
     return new GUICanDeleteSSMessage();
 }
 
 // From src/Messaging/0x00620E30_FilterScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620E30
-void *FilterScreenshotListMessage::Create()
+Messages::Message *FilterScreenshotListMessage::Create()
 {
     return new FilterScreenshotListMessage();
 }
 
 // From src/Messaging/0x00620EB0_LoadScreenshotInfoMessage_Create.cpp
 // FUNCTION: 0x00620EB0
-void *LoadScreenshotInfoMessage::Create()
+Messages::Message *LoadScreenshotInfoMessage::Create()
 {
     return new LoadScreenshotInfoMessage();
 }

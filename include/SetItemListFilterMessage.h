@@ -22,7 +22,7 @@ class SetItemListFilterMessage : public Messages::Message
     {
         filterKey = other.filterKey;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     unsigned int filterKey;
 };

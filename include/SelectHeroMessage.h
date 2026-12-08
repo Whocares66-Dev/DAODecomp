@@ -18,7 +18,7 @@ class SelectHeroMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    static void *Create(void);
+    static Messages::Message *Create(void);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

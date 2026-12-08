@@ -19,6 +19,6 @@ class SetAddInSeenMessage : public Messages::Message
     {
         addInIndex = 0;
     }
-    static void *Create();
+    static Messages::Message *Create();
     unsigned int addInIndex; // +0x4
 };

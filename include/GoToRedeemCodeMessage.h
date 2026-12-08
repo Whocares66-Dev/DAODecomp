@@ -12,7 +12,7 @@ class GoToRedeemCodeMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual ECBase::ECString *GetName();
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

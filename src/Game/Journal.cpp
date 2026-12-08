@@ -495,7 +495,7 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
 
 // From src/Messaging/0x006EB320_SetActiveQuestMessage_Create.cpp
 // FUNCTION: 0x006EB320
-void *SetActiveQuestMessage::Create()
+Messages::Message *SetActiveQuestMessage::Create()
 {
     return new SetActiveQuestMessage();
 }

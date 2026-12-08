@@ -8,7 +8,7 @@ class UpdatePortraitMessage : public Messages::Message
     UpdatePortraitMessage()
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual void Read(Messages::DataStream *stream)
     {
     }

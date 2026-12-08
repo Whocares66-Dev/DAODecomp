@@ -15,7 +15,7 @@ class RunConsoleCommandMessage : public GUIMessage
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
     virtual void Read(Messages::DataStream *ar);
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString text;
     static Messages::ClassInfo s_classInfo;
     struct GetType

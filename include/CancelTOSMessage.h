@@ -15,7 +15,7 @@ class CancelTOSMessage : public Messages::Message
     CancelTOSMessage(const CancelTOSMessage &other) : Messages::Message(other)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

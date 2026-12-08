@@ -11,7 +11,7 @@ class HideAlertMessage : public Messages::Message
     {
         alertType = other.alertType;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

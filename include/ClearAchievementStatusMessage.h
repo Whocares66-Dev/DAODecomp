@@ -18,7 +18,7 @@ class ClearAchievementStatusMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     void *InitTypeX();
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

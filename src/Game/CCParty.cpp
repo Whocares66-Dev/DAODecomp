@@ -694,14 +694,14 @@ inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo()
 
 // From src/Messaging/0x0062EFE0_HideAlertMessage_Create.cpp
 // FUNCTION: 0x0062EFE0
-void *HideAlertMessage::Create()
+Messages::Message *HideAlertMessage::Create()
 {
     return new HideAlertMessage();
 }
 
 // From src/Messaging/0x0062F060_HideUberAlertMessage_Create.cpp
 // FUNCTION: 0x0062F060
-void *HideUberAlertMessage::Create()
+Messages::Message *HideUberAlertMessage::Create()
 {
     return new HideUberAlertMessage();
 }

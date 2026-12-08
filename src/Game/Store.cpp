@@ -195,21 +195,21 @@ static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned i
 
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
-void *BuyItemMessage::Create()
+Messages::Message *BuyItemMessage::Create()
 {
     return new BuyItemMessage();
 }
 
 // From src/Messaging/0x007EAFE0_SellItemMessage_Create.cpp
 // FUNCTION: 0x007EAFE0
-void *SellItemMessage::Create()
+Messages::Message *SellItemMessage::Create()
 {
     return new SellItemMessage();
 }
 
 // From src/Messaging/0x007EB060_CloseStoreMessage_Create.cpp
 // FUNCTION: 0x007EB060
-void *CloseStoreMessage::Create()
+Messages::Message *CloseStoreMessage::Create()
 {
     return new CloseStoreMessage();
 }

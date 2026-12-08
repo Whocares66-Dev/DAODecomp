@@ -5,7 +5,7 @@ namespace Messages { struct ClassInfo; }
 class DoCancelLoginMessage : public Messages::Message
 {
   public:
-    static void *__cdecl Create();
+    static Messages::Message *__cdecl Create();
     DoCancelLoginMessage() : Messages::Message()
     {
     }

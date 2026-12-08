@@ -16,7 +16,7 @@ class CharGenEndMessage : public Messages::GameMessage
         isLevelUp = other.isLevelUp;
         confirmed = other.confirmed;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

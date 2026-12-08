@@ -1361,7 +1361,7 @@ Container12::Container12()
 
 // From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp
 // FUNCTION: 0x0067A880
-void *OnMinimapScaleChangedMessage::Create()
+Messages::Message *OnMinimapScaleChangedMessage::Create()
 {
     return new OnMinimapScaleChangedMessage();
 }

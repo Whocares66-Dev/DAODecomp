@@ -8,7 +8,7 @@ class UpdateHeroAppearanceMessage : public Messages::GameMessage
     UpdateHeroAppearanceMessage() : heroIndex(0), saveIndex(0), refreshSaveList(0)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

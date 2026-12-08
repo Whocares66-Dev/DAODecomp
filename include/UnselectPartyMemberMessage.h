@@ -23,5 +23,5 @@ class UnselectPartyMemberMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     unsigned char slot;
-    static void *Create();
+    static Messages::Message *Create();
 };

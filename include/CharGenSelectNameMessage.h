@@ -22,6 +22,6 @@ class CharGenSelectNameMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     unsigned int creatureId;
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
 };

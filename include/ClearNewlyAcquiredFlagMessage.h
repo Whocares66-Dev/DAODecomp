@@ -14,7 +14,7 @@ class ClearNewlyAcquiredFlagMessage : public Messages::Message
     {
         itemId = 0;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

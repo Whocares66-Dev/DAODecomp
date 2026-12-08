@@ -18,7 +18,7 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
     void *GetType2();
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

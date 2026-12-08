@@ -4,7 +4,7 @@ namespace Messages { struct ClassInfo; }
 class RimUnloadedMessage : public Messages::GameMessage
 {
   public:
-    static void *Create();
+    static Messages::Message *Create();
     RimUnloadedMessage();
     RimUnloadedMessage(const ECBase::ECString &);
     virtual ECBase::ECString *GetName();

@@ -9,7 +9,7 @@ class PlaySoundSetEntryMessage : public Messages::GameMessage
     {
         soundSetId = 0;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();

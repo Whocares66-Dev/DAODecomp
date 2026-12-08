@@ -26,7 +26,7 @@ class GUIPRCDialogResultMessage : public Messages::Message
         contentIndex = other.contentIndex;
     }
     virtual void Read(Messages::DataStream *stream);
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     int dialogChoice; // +0x4
     int contentIndex; // +0x8

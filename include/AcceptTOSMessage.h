@@ -18,7 +18,7 @@ class AcceptTOSMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream)
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -39,7 +39,7 @@ class GoToLevelUpMessage : public Messages::Message
         return &s_name;
     }
     virtual void Read(Messages::DataStream *ar);
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

@@ -14,7 +14,7 @@ class SelectScreenshotMessage : public Messages::Message
         screenshotIndex = other.screenshotIndex;
         isSelected = other.isSelected;
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();

@@ -19,7 +19,7 @@ class CharGenSelectGenderMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
     unsigned int creatureId;
     unsigned int previousGenderId;
     unsigned int genderId;

@@ -22,7 +22,7 @@ class ToggleFullScreenGUIMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString name; // +4: HandleMessage_ToggleFullScreenGUIMessage passes it to
                            // SceneIdByName (slot 12, const ECString&; 0x0060F2D4) and
                            // SetFullScreenGUIMessage(const ECString&) 0x00605DB0

@@ -185,14 +185,14 @@ Messages::Message *DeleteScreenshotsMessage::Create()
 
 // From src/Messaging/0x00720880_UploadScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00720880
-void *UploadScreenshotsMessage::Create()
+Messages::Message *UploadScreenshotsMessage::Create()
 {
     return new UploadScreenshotsMessage();
 }
 
 // From src/Messaging/0x007208E0_SelectNoneAllScreenshotsMessage_Create.cpp
 // FUNCTION: 0x007208E0
-void *SelectNoneAllScreenshotsMessage::Create()
+Messages::Message *SelectNoneAllScreenshotsMessage::Create()
 {
     return new SelectNoneAllScreenshotsMessage();
 }

@@ -165,7 +165,7 @@ Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
 // FUNCTION: 0x00779A10
-void *OpenConsoleMessage::Create()
+Messages::Message *OpenConsoleMessage::Create()
 {
     return new OpenConsoleMessage();
 }
@@ -7533,7 +7533,7 @@ ECBase::ECString *OpenConsoleMessage::GetName()
 
 // From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp
 // FUNCTION: 0x00775FF0
-void *PerformAbilityMessage::Create()
+Messages::Message *PerformAbilityMessage::Create()
 {
     return new PerformAbilityMessage();
 }
@@ -7575,14 +7575,14 @@ void FUN_00AD8230();
 
 // From src/Messaging/0x00776070_GiftItemMessage_Create.cpp
 // FUNCTION: 0x00776070
-void *GiftItemMessage::Create()
+Messages::Message *GiftItemMessage::Create()
 {
     return new GiftItemMessage();
 }
 
 // From src/Messaging/0x007760F0_RequestTargetMessage_Create.cpp
 // FUNCTION: 0x007760F0
-void *RequestTargetMessage::Create()
+Messages::Message *RequestTargetMessage::Create()
 {
     return new RequestTargetMessage();
 }
@@ -7596,7 +7596,7 @@ Messages::Message *SkipDialogMessage::Create()
 
 // From src/Messaging/0x007761D0_SelectResponseMessage_Create.cpp
 // FUNCTION: 0x007761D0
-void *SelectResponseMessage::Create()
+Messages::Message *SelectResponseMessage::Create()
 {
     SelectResponseMessage *p = new SelectResponseMessage();
     return p;
@@ -7631,28 +7631,28 @@ Messages::ClassInfo HideContextMenuMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00776250_SelectCharacterMessage_Create.cpp
 // FUNCTION: 0x00776250
-void *SelectCharacterMessage::Create(void)
+Messages::Message *SelectCharacterMessage::Create(void)
 {
     return new SelectCharacterMessage();
 }
 
 // From src/Messaging/0x007762D0_SelectNextCharacterMessage_Create.cpp
 // FUNCTION: 0x007762D0
-void *SelectNextCharacterMessage::Create()
+Messages::Message *SelectNextCharacterMessage::Create()
 {
     return new SelectNextCharacterMessage();
 }
 
 // From src/Messaging/0x00776330_SelectPreviousCharacterMessage_Create.cpp
 // FUNCTION: 0x00776330
-void *SelectPreviousCharacterMessage::Create()
+Messages::Message *SelectPreviousCharacterMessage::Create()
 {
     return new SelectPreviousCharacterMessage();
 }
 
 // From src/Messaging/0x00776390_SelectPartyMemberIndexMessage_Create.cpp
 // FUNCTION: 0x00776390
-void *SelectPartyMemberIndexMessage::Create()
+Messages::Message *SelectPartyMemberIndexMessage::Create()
 {
     SelectPartyMemberIndexMessage *p = new SelectPartyMemberIndexMessage();
     if (p)
@@ -7696,21 +7696,21 @@ Messages::Message *ToggleFullPartySelectMessage::Create()
 
 // From src/Messaging/0x00776470_ToggleHoldPartyMessage_Create.cpp
 // FUNCTION: 0x00776470
-void *ToggleHoldPartyMessage::Create()
+Messages::Message *ToggleHoldPartyMessage::Create()
 {
     return new ToggleHoldPartyMessage();
 }
 
 // From src/Messaging/0x007764D0_SelectPartyMemberUnderCursorMessage_Create.cpp
 // FUNCTION: 0x007764D0
-void *SelectPartyMemberUnderCursorMessage::Create()
+Messages::Message *SelectPartyMemberUnderCursorMessage::Create()
 {
     return new SelectPartyMemberUnderCursorMessage();
 }
 
 // From src/Messaging/0x00776550_SelectHostileUnderCursorMessage_Create.cpp
 // FUNCTION: 0x00776550
-void *SelectHostileUnderCursorMessage::Create()
+Messages::Message *SelectHostileUnderCursorMessage::Create()
 {
     return new SelectHostileUnderCursorMessage();
 }
@@ -7749,7 +7749,7 @@ unsigned int InventoryClosedMessage::GetType::s_guard;
 
 // From src/Messaging/0x007765B0_ShowPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007765B0
-void *ShowPartyPickerMessage::Create()
+Messages::Message *ShowPartyPickerMessage::Create()
 {
     return new ShowPartyPickerMessage();
 }
@@ -7797,28 +7797,28 @@ Messages::ClassInfo SelectCharacterMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007766D0_CenterOnObjectMessage_Create.cpp
 // FUNCTION: 0x007766D0
-void *CenterOnObjectMessage::Create()
+Messages::Message *CenterOnObjectMessage::Create()
 {
     return new CenterOnObjectMessage();
 }
 
 // From src/Messaging/0x00776750_SetGameModeMessage_Create.cpp
 // FUNCTION: 0x00776750
-void *SetGameModeMessage::Create()
+Messages::Message *SetGameModeMessage::Create()
 {
     return new SetGameModeMessage();
 }
 
 // From src/Messaging/0x007767D0_AcceptChantersQuestMessage_Create.cpp
 // FUNCTION: 0x007767D0
-void *AcceptChantersQuestMessage::Create()
+Messages::Message *AcceptChantersQuestMessage::Create()
 {
     return new AcceptChantersQuestMessage();
 }
 
 // From src/Messaging/0x00776850_ClearChanterBoardMessage_Create.cpp
 // FUNCTION: 0x00776850
-void *ClearChanterBoardMessage::Create()
+Messages::Message *ClearChanterBoardMessage::Create()
 {
     return new ClearChanterBoardMessage();
 }
@@ -7858,14 +7858,14 @@ Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007768B0_ApplyPartyPickerChangesMessage_Create.cpp
 // FUNCTION: 0x007768B0
-void *ApplyPartyPickerChangesMessage::Create()
+Messages::Message *ApplyPartyPickerChangesMessage::Create()
 {
     return new ApplyPartyPickerChangesMessage();
 }
 
 // From src/Messaging/0x00776910_WorldMapClosedMessage_Create.cpp
 // FUNCTION: 0x00776910
-void *WorldMapClosedMessage::Create()
+Messages::Message *WorldMapClosedMessage::Create()
 {
     return new WorldMapClosedMessage();
 }
@@ -7879,7 +7879,7 @@ Messages::Message *WorldMapSwapMapsMessage::Create()
 
 // From src/Messaging/0x007769F0_MakeDonationMessage_Create.cpp
 // FUNCTION: 0x007769F0
-void *MakeDonationMessage::Create()
+Messages::Message *MakeDonationMessage::Create()
 {
     return new MakeDonationMessage();
 }
@@ -7913,21 +7913,21 @@ Messages::ClassInfo SelectPreviousCharacterMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00776A70_MarkCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776A70
-void *MarkCodexAsReadMessage::Create()
+Messages::Message *MarkCodexAsReadMessage::Create()
 {
     return new MarkCodexAsReadMessage();
 }
 
 // From src/Messaging/0x00776AE0_MarkAllCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776AE0
-void *MarkAllCodexAsReadMessage::Create()
+Messages::Message *MarkAllCodexAsReadMessage::Create()
 {
     return new MarkAllCodexAsReadMessage();
 }
 
 // From src/Messaging/0x00776B40_PerformDefaultActionOnTargetMessage_Create.cpp
 // FUNCTION: 0x00776B40
-void *PerformDefaultActionOnTargetMessage::Create()
+Messages::Message *PerformDefaultActionOnTargetMessage::Create()
 {
     return new PerformDefaultActionOnTargetMessage();
 }
@@ -7935,7 +7935,7 @@ void *PerformDefaultActionOnTargetMessage::Create()
 // From
 // src/Messaging/0x00776BA0_PerformSecondaryActionOnTargetMessage_Create.cpp
 // FUNCTION: 0x00776BA0
-void *PerformSecondaryActionOnTargetMessage::Create()
+Messages::Message *PerformSecondaryActionOnTargetMessage::Create()
 {
     return new PerformSecondaryActionOnTargetMessage();
 }
@@ -7971,21 +7971,21 @@ Messages::Message *PreMoveCharacterToLocationMessage::Create()
 
 // From src/Messaging/0x00776C60_MoveCharacterToLocationMessage_Create.cpp
 // FUNCTION: 0x00776C60
-void *MoveCharacterToLocationMessage::Create()
+Messages::Message *MoveCharacterToLocationMessage::Create()
 {
     return new MoveCharacterToLocationMessage();
 }
 
 // From src/Messaging/0x00776CC0_ToggleRunWalkMessage_Create.cpp
 // FUNCTION: 0x00776CC0
-void *ToggleRunWalkMessage::Create()
+Messages::Message *ToggleRunWalkMessage::Create()
 {
     return new ToggleRunWalkMessage();
 }
 
 // From src/Messaging/0x00776D20_ToggleTacticalCameraMessage_Create.cpp
 // FUNCTION: 0x00776D20
-void *ToggleTacticalCameraMessage::Create()
+Messages::Message *ToggleTacticalCameraMessage::Create()
 {
     return new ToggleTacticalCameraMessage();
 }
@@ -8014,7 +8014,7 @@ Messages::ClassInfo ToggleHoldPartyMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00776D80_FocusCameraOnObject_Create.cpp
 // FUNCTION: 0x00776D80
-void *FocusCameraOnObject::Create()
+Messages::Message *FocusCameraOnObject::Create()
 {
     return new FocusCameraOnObject();
 }
@@ -8028,7 +8028,7 @@ Messages::Message *CursorMovedMessage::Create()
 
 // From src/Messaging/0x00776E60_GUICursorLeftButtonDownMessage_Create.cpp
 // FUNCTION: 0x00776E60
-void *GUICursorLeftButtonDownMessage::Create()
+Messages::Message *GUICursorLeftButtonDownMessage::Create()
 {
     return new GUICursorLeftButtonDownMessage();
 }
@@ -8080,7 +8080,7 @@ Messages::Message *GUICursorMiddleButtonDownMessage::Create()
 
 // From src/Messaging/0x00776FE0_GUICursorMiddleButtonUpMessage_Create.cpp
 // FUNCTION: 0x00776FE0
-void *GUICursorMiddleButtonUpMessage::Create()
+Messages::Message *GUICursorMiddleButtonUpMessage::Create()
 {
     return new GUICursorMiddleButtonUpMessage();
 }
@@ -8124,28 +8124,28 @@ unsigned int SelectHostileUnderCursorMessage::GetType::s_guard;
 
 // From src/Messaging/0x007770A0_GUICursorRightButtonDownMessage_Create.cpp
 // FUNCTION: 0x007770A0
-void *GUICursorRightButtonDownMessage::Create()
+Messages::Message *GUICursorRightButtonDownMessage::Create()
 {
     return new GUICursorRightButtonDownMessage();
 }
 
 // From src/Messaging/0x00777100_GUICursorRightButtonUpMessage_Create.cpp
 // FUNCTION: 0x00777100
-void *GUICursorRightButtonUpMessage::Create()
+Messages::Message *GUICursorRightButtonUpMessage::Create()
 {
     return new GUICursorRightButtonUpMessage();
 }
 
 // From src/Messaging/0x00777160_GUICursorRightButtonDblClickMessage_Create.cpp
 // FUNCTION: 0x00777160
-void *GUICursorRightButtonDblClickMessage::Create()
+Messages::Message *GUICursorRightButtonDblClickMessage::Create()
 {
     return new GUICursorRightButtonDblClickMessage();
 }
 
 // From src/Messaging/0x007771C0_GUICursorMovedMessage_Create.cpp
 // FUNCTION: 0x007771C0
-void *GUICursorMovedMessage::Create()
+Messages::Message *GUICursorMovedMessage::Create()
 {
     return new GUICursorMovedMessage();
 }
@@ -8183,7 +8183,7 @@ Messages::Message *GUICursorScrollUpMessage::Create()
 
 // From src/Messaging/0x00777280_GUICursorScrollDownMessage_Create.cpp
 // FUNCTION: 0x00777280
-void *GUICursorScrollDownMessage::Create()
+Messages::Message *GUICursorScrollDownMessage::Create()
 {
     return new GUICursorScrollDownMessage();
 }
@@ -8242,14 +8242,14 @@ Messages::GameMessage *SelectPreviousHostileTargetMessage::Create()
 
 // From src/Messaging/0x00777460_SelectNextUsableObjectMessage_Create.cpp
 // FUNCTION: 0x00777460
-void *SelectNextUsableObjectMessage::Create()
+Messages::Message *SelectNextUsableObjectMessage::Create()
 {
     return new SelectNextUsableObjectMessage();
 }
 
 // From src/Messaging/0x007774C0_SelectPreviousUsableObjectMessage_Create.cpp
 // FUNCTION: 0x007774C0
-void *SelectPreviousUsableObjectMessage::Create()
+Messages::Message *SelectPreviousUsableObjectMessage::Create()
 {
     return new SelectPreviousUsableObjectMessage();
 }
@@ -8294,14 +8294,14 @@ Messages::Message *SelectPreviousCreatureTargetMessage::Create()
 
 // From src/Messaging/0x007775E0_IsValidTargetMessage_Create.cpp
 // FUNCTION: 0x007775E0
-void *IsValidTargetMessage::Create()
+Messages::Message *IsValidTargetMessage::Create()
 {
     return new IsValidTargetMessage();
 }
 
 // From src/Messaging/0x00777660_SetFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x00777660
-void *SetFullScreenGUIMessage::Create()
+Messages::Message *SetFullScreenGUIMessage::Create()
 {
     return new SetFullScreenGUIMessage();
 }
@@ -8341,28 +8341,28 @@ Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x007776D0_ToggleFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x007776D0
-void *ToggleFullScreenGUIMessage::Create()
+Messages::Message *ToggleFullScreenGUIMessage::Create()
 {
     return new ToggleFullScreenGUIMessage();
 }
 
 // From src/Messaging/0x00777740_DisplayLastFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x00777740
-void *DisplayLastFullScreenGUIMessage::Create()
+Messages::Message *DisplayLastFullScreenGUIMessage::Create()
 {
     return new DisplayLastFullScreenGUIMessage();
 }
 
 // From src/Messaging/0x007777A0_HideFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x007777A0
-void *HideFullScreenGUIMessage::Create()
+Messages::Message *HideFullScreenGUIMessage::Create()
 {
     return new HideFullScreenGUIMessage();
 }
 
 // From src/Messaging/0x00777800_ToggleMainInterfaceMessage_Create.cpp
 // FUNCTION: 0x00777800
-void *ToggleMainInterfaceMessage::Create()
+Messages::Message *ToggleMainInterfaceMessage::Create()
 {
     return new ToggleMainInterfaceMessage();
 }
@@ -8397,14 +8397,14 @@ Messages::ClassInfo ClearChanterBoardMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00777860_HideGUIScreenMessage_Create.cpp
 // FUNCTION: 0x00777860
-void *HideGUIScreenMessage::Create()
+Messages::Message *HideGUIScreenMessage::Create()
 {
     return new HideGUIScreenMessage();
 }
 
 // From src/Messaging/0x007778D0_PushGUIScreenMessage_Create.cpp
 // FUNCTION: 0x007778D0
-void *PushGUIScreenMessage::Create()
+Messages::Message *PushGUIScreenMessage::Create()
 {
     return new PushGUIScreenMessage();
 }
@@ -8418,7 +8418,7 @@ Messages::Message *PopGUIScreenMessage::Create()
 
 // From src/Messaging/0x007779A0_ConsumeTutorialMessage_Create.cpp
 // FUNCTION: 0x007779A0
-void *ConsumeTutorialMessage::Create()
+Messages::Message *ConsumeTutorialMessage::Create()
 {
     return new ConsumeTutorialMessage();
 }
@@ -8452,28 +8452,28 @@ Messages::ClassInfo ApplyPartyPickerChangesMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00777A20_CycleFullScreenGUILeftMessage_Create.cpp
 // FUNCTION: 0x00777A20
-void *CycleFullScreenGUILeftMessage::Create()
+Messages::Message *CycleFullScreenGUILeftMessage::Create()
 {
     return new CycleFullScreenGUILeftMessage();
 }
 
 // From src/Messaging/0x00777A80_CycleFullScreenGUIRightMessage_Create.cpp
 // FUNCTION: 0x00777A80
-void *CycleFullScreenGUIRightMessage::Create()
+Messages::Message *CycleFullScreenGUIRightMessage::Create()
 {
     return new CycleFullScreenGUIRightMessage();
 }
 
 // From src/Messaging/0x00777AE0_SetSaveLoadModeMessage_Create.cpp
 // FUNCTION: 0x00777AE0
-void *SetSaveLoadModeMessage::Create()
+Messages::Message *SetSaveLoadModeMessage::Create()
 {
     return new SetSaveLoadModeMessage();
 }
 
 // From src/Messaging/0x00777B60_SaveGameMessage_Create.cpp
 // FUNCTION: 0x00777B60
-void *SaveGameMessage::Create()
+Messages::Message *SaveGameMessage::Create()
 {
     return new SaveGameMessage();
 }
@@ -8509,28 +8509,28 @@ unsigned int MakeDonationMessage::GetType::s_guard;
 
 // From src/Messaging/0x00777BD0_LoadGameMessage_Create.cpp
 // FUNCTION: 0x00777BD0
-void *LoadGameMessage::Create()
+Messages::Message *LoadGameMessage::Create()
 {
     return new LoadGameMessage();
 }
 
 // From src/Messaging/0x00777C50_ResumeGameMessage_Create.cpp
 // FUNCTION: 0x00777C50
-void *ResumeGameMessage::Create()
+Messages::Message *ResumeGameMessage::Create()
 {
     return new ResumeGameMessage();
 }
 
 // From src/Messaging/0x00777CB0_LoadExternalSaveMessage_Create.cpp
 // FUNCTION: 0x00777CB0
-void *LoadExternalSaveMessage::Create()
+Messages::Message *LoadExternalSaveMessage::Create()
 {
     return new LoadExternalSaveMessage();
 }
 
 // From src/Messaging/0x00777D20_DeleteSaveGameMessage_Create.cpp
 // FUNCTION: 0x00777D20
-void *DeleteSaveGameMessage::Create()
+Messages::Message *DeleteSaveGameMessage::Create()
 {
     return new DeleteSaveGameMessage();
 }
@@ -8584,28 +8584,28 @@ Messages::Message *RefreshHeroesMessage::Create()
 
 // From src/Messaging/0x00777E60_RefreshHeroesForImportMessage_Create.cpp
 // FUNCTION: 0x00777E60
-void *RefreshHeroesForImportMessage::Create()
+Messages::Message *RefreshHeroesForImportMessage::Create()
 {
     return new RefreshHeroesForImportMessage();
 }
 
 // From src/Messaging/0x00777EC0_SelectHeroMessage_Create.cpp
 // FUNCTION: 0x00777EC0
-void *SelectHeroMessage::Create(void)
+Messages::Message *SelectHeroMessage::Create(void)
 {
     return new SelectHeroMessage();
 }
 
 // From src/Messaging/0x00777F40_DeleteHeroMessage_Create.cpp
 // FUNCTION: 0x00777F40
-void *DeleteHeroMessage::Create(void)
+Messages::Message *DeleteHeroMessage::Create(void)
 {
     return new DeleteHeroMessage();
 }
 
 // From src/Messaging/0x00777FC0_UpdateHeroAppearanceMessage_Create.cpp
 // FUNCTION: 0x00777FC0
-void *UpdateHeroAppearanceMessage::Create()
+Messages::Message *UpdateHeroAppearanceMessage::Create()
 {
     return new UpdateHeroAppearanceMessage();
 }
@@ -8645,7 +8645,7 @@ Messages::ClassInfo MarkAllCodexAsReadMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00778040_ImportHeroMessage_Create.cpp
 // FUNCTION: 0x00778040
-void *ImportHeroMessage::Create()
+Messages::Message *ImportHeroMessage::Create()
 {
     return new ImportHeroMessage();
 }
@@ -8657,14 +8657,14 @@ inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 }
 
 // FUNCTION: 0x007780C0
-void *CharGenUpdateBeardMessage::Create()
+Messages::Message *CharGenUpdateBeardMessage::Create()
 {
     return new CharGenUpdateBeardMessage();
 }
 
 // From src/Messaging/0x00778130_UsePlotActionMessage_Create.cpp
 // FUNCTION: 0x00778130
-void *UsePlotActionMessage::Create()
+Messages::Message *UsePlotActionMessage::Create()
 {
     return new UsePlotActionMessage();
 }
@@ -8700,7 +8700,7 @@ Messages::ClassInfo PauseMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
 // FUNCTION: 0x00778210
-void *CameraZoomOutMessage::Create()
+Messages::Message *CameraZoomOutMessage::Create()
 {
     return new CameraZoomOutMessage();
 }
@@ -8708,7 +8708,7 @@ void *CameraZoomOutMessage::Create()
 // From
 // src/Messaging/0x00778270_PerformAbilityOnTargetUnderCursorMessage_Create.cpp
 // FUNCTION: 0x00778270
-void *PerformAbilityOnTargetUnderCursorMessage::Create()
+Messages::Message *PerformAbilityOnTargetUnderCursorMessage::Create()
 {
     return new PerformAbilityOnTargetUnderCursorMessage();
 }
@@ -8752,7 +8752,7 @@ Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00778390_PerformAbilityOnPlayerMessage_Create.cpp
 // FUNCTION: 0x00778390
-void *PerformAbilityOnPlayerMessage::Create()
+Messages::Message *PerformAbilityOnPlayerMessage::Create()
 {
     return new PerformAbilityOnPlayerMessage();
 }
@@ -8804,14 +8804,14 @@ Messages::ClassInfo UserTogglePauseMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00778530_HideContextMenuMessage_Create.cpp
 // FUNCTION: 0x00778530
-void *HideContextMenuMessage::Create()
+Messages::Message *HideContextMenuMessage::Create()
 {
     return new HideContextMenuMessage();
 }
 
 // From src/Messaging/0x00778590_PerformUseObjectMessage_Create.cpp
 // FUNCTION: 0x00778590
-void *PerformUseObjectMessage::Create()
+Messages::Message *PerformUseObjectMessage::Create()
 {
     return new PerformUseObjectMessage();
 }
@@ -8825,14 +8825,14 @@ Messages::Message *InventoryClosedMessage::Create()
 
 // From src/Messaging/0x00778670_PauseMessage_Create.cpp
 // FUNCTION: 0x00778670
-void *PauseMessage::Create()
+Messages::Message *PauseMessage::Create()
 {
     return new PauseMessage();
 }
 
 // From src/Messaging/0x007786D0_UnpauseMessage_Create.cpp
 // FUNCTION: 0x007786D0
-void *UnpauseMessage::Create()
+Messages::Message *UnpauseMessage::Create()
 {
     return new UnpauseMessage();
 }
@@ -8880,7 +8880,7 @@ void RimUnloadedMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x00778730_UserTogglePauseMessage_Create.cpp
 // FUNCTION: 0x00778730
-void *UserTogglePauseMessage::Create()
+Messages::Message *UserTogglePauseMessage::Create()
 {
     return new UserTogglePauseMessage();
 }
@@ -8894,21 +8894,21 @@ Messages::Message *RefreshCreditEntriesMessage::Create()
 
 // From src/Messaging/0x007787F0_ShowCreditsMessage_Create.cpp
 // FUNCTION: 0x007787F0
-void *ShowCreditsMessage::Create(void)
+Messages::Message *ShowCreditsMessage::Create(void)
 {
     return new ShowCreditsMessage();
 }
 
 // From src/Messaging/0x00778870_AcquireItemMessage_Create.cpp
 // FUNCTION: 0x00778870
-void *AcquireItemMessage::Create()
+Messages::Message *AcquireItemMessage::Create()
 {
     return new AcquireItemMessage();
 }
 
 // From src/Messaging/0x007788F0_AcquireAllItemsMessage_Create.cpp
 // FUNCTION: 0x007788F0
-void *AcquireAllItemsMessage::Create()
+Messages::Message *AcquireAllItemsMessage::Create()
 {
     return new AcquireAllItemsMessage();
 }
@@ -8917,7 +8917,7 @@ Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00778970_DropItemMessage_Create.cpp
 // FUNCTION: 0x00778970
-void *DropItemMessage::Create()
+Messages::Message *DropItemMessage::Create()
 {
     DropItemMessage *p = new DropItemMessage();
     return p;
@@ -8925,28 +8925,28 @@ void *DropItemMessage::Create()
 
 // From src/Messaging/0x007789F0_EquipItemMessage_Create.cpp
 // FUNCTION: 0x007789F0
-void *EquipItemMessage::Create()
+Messages::Message *EquipItemMessage::Create()
 {
     return new EquipItemMessage();
 }
 
 // From src/Messaging/0x00778A70_UnequipItemMessage_Create.cpp
 // FUNCTION: 0x00778A70
-void *UnequipItemMessage::Create()
+Messages::Message *UnequipItemMessage::Create()
 {
     return new UnequipItemMessage();
 }
 
 // From src/Messaging/0x00778AF0_SwitchWeaponSetMessage_Create.cpp
 // FUNCTION: 0x00778AF0
-void *SwitchWeaponSetMessage::Create()
+Messages::Message *SwitchWeaponSetMessage::Create()
 {
     return new SwitchWeaponSetMessage();
 }
 
 // From src/Messaging/0x00778B70_SwitchWeaponSetNowMessage_Create.cpp
 // FUNCTION: 0x00778B70
-void *__cdecl SwitchWeaponSetNowMessage::Create()
+Messages::Message *__cdecl SwitchWeaponSetNowMessage::Create()
 {
     return new SwitchWeaponSetNowMessage();
 }
@@ -8957,7 +8957,7 @@ unsigned int CameraZoomInMessage::GetType::s_guard;
 
 // From src/Messaging/0x00778BF0_DisplayFloatyMessage_Create.cpp
 // FUNCTION: 0x00778BF0
-void *DisplayFloatyMessage::Create()
+Messages::Message *DisplayFloatyMessage::Create()
 {
     return new DisplayFloatyMessage();
 }
@@ -8971,14 +8971,14 @@ Messages::GameMessage *ShowFloatyMessage::Create()
 
 // From src/Messaging/0x00778CE0_HideFloatyMessage_Create.cpp
 // FUNCTION: 0x00778CE0
-void *HideFloatyMessage::Create()
+Messages::Message *HideFloatyMessage::Create()
 {
     return new HideFloatyMessage();
 }
 
 // From src/Messaging/0x00778D40_ShowAllFloatiesMessage_Create.cpp
 // FUNCTION: 0x00778D40
-void *ShowAllFloatiesMessage::Create()
+Messages::Message *ShowAllFloatiesMessage::Create()
 {
     return new ShowAllFloatiesMessage();
 }
@@ -9035,14 +9035,14 @@ Messages::Message *SkipMovieMessage::Create()
 
 // From src/Messaging/0x00778EE0_RimLoadedMessage_Create.cpp
 // FUNCTION: 0x00778EE0
-void *RimLoadedMessage::Create()
+Messages::Message *RimLoadedMessage::Create()
 {
     return new RimLoadedMessage();
 }
 
 // From src/Messaging/0x00778F50_RimUnloadedMessage_Create.cpp
 // FUNCTION: 0x00778F50
-void *RimUnloadedMessage::Create()
+Messages::Message *RimUnloadedMessage::Create()
 {
     return new RimUnloadedMessage();
 }
@@ -9073,7 +9073,7 @@ unsigned int PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard;
 
 // From src/Messaging/0x00778FC0_ShutDownToStartMenuMessage_Create.cpp
 // FUNCTION: 0x00778FC0
-void *ShutDownToStartMenuMessage::Create()
+Messages::Message *ShutDownToStartMenuMessage::Create()
 {
     return new ShutDownToStartMenuMessage();
 }
@@ -9094,7 +9094,7 @@ Messages::Message *RightThumbstickMessage::Create()
 
 // From src/Messaging/0x007790E0_TeleportPlayerMessage_Create.cpp
 // FUNCTION: 0x007790E0
-void *TeleportPlayerMessage::Create()
+Messages::Message *TeleportPlayerMessage::Create()
 {
     return new TeleportPlayerMessage();
 }
@@ -9125,28 +9125,28 @@ int PerformAbilityOnSelectedTargetMessage::GetType::s_guard;
 
 // From src/Messaging/0x00779140_DeathResurrectPartyMessage_Create.cpp
 // FUNCTION: 0x00779140
-void *DeathResurrectPartyMessage::Create()
+Messages::Message *DeathResurrectPartyMessage::Create()
 {
     return new DeathResurrectPartyMessage();
 }
 
 // From src/Messaging/0x007791A0_ExitToStartMenuMessage_Create.cpp
 // FUNCTION: 0x007791A0
-void *ExitToStartMenuMessage::Create()
+Messages::Message *ExitToStartMenuMessage::Create()
 {
     return new ExitToStartMenuMessage();
 }
 
 // From src/Messaging/0x00779200_CharGenGoBackMessage_Create.cpp
 // FUNCTION: 0x00779200
-void *CharGenGoBackMessage::Create()
+Messages::Message *CharGenGoBackMessage::Create()
 {
     return new CharGenGoBackMessage();
 }
 
 // From src/Messaging/0x00779260_SetClientOptionMessage_Create.cpp
 // FUNCTION: 0x00779260
-void *SetClientOptionMessage::Create()
+Messages::Message *SetClientOptionMessage::Create()
 {
     return new SetClientOptionMessage();
 }
@@ -9177,14 +9177,14 @@ unsigned int PerformAbilityOnPlayerMessage::GetType::s_guard;
 
 // From src/Messaging/0x007792D0_CommitOptionsMessage_Create.cpp
 // FUNCTION: 0x007792D0
-void *CommitOptionsMessage::Create()
+Messages::Message *CommitOptionsMessage::Create()
 {
     return new CommitOptionsMessage();
 }
 
 // From src/Messaging/0x00779330_RestoreDefaultsMessage_Create.cpp
 // FUNCTION: 0x00779330
-void *RestoreDefaultsMessage::Create()
+Messages::Message *RestoreDefaultsMessage::Create()
 {
     return new RestoreDefaultsMessage();
 }
@@ -9198,7 +9198,7 @@ Messages::Message *NextPageMessage::Create()
 
 // From src/Messaging/0x00779410_PrevPageMessage_Create.cpp
 // FUNCTION: 0x00779410
-void *PrevPageMessage::Create()
+Messages::Message *PrevPageMessage::Create()
 {
     return new PrevPageMessage();
 }
@@ -9233,7 +9233,7 @@ Messages::ClassInfo DisplayFloatyMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00779470_TakeScreenshotMessage_Create.cpp
 // FUNCTION: 0x00779470
-void *TakeScreenshotMessage::Create()
+Messages::Message *TakeScreenshotMessage::Create()
 {
     return new TakeScreenshotMessage();
 }
@@ -9258,21 +9258,21 @@ Messages::Message *DisableObjectGlowMessage::Create()
 
 // From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp
 // FUNCTION: 0x007795A0
-void *ShowAllGuiLabelsMessage::Create()
+Messages::Message *ShowAllGuiLabelsMessage::Create()
 {
     return new ShowAllGuiLabelsMessage();
 }
 
 // From src/Messaging/0x00779620_RawInputMessage_Create.cpp
 // FUNCTION: 0x00779620
-void *RawInputMessage::Create()
+Messages::Message *RawInputMessage::Create()
 {
     return new RawInputMessage();
 }
 
 // From src/Messaging/0x007796A0_EnableKeyRemappingMessage_Create.cpp
 // FUNCTION: 0x007796A0
-void *EnableKeyRemappingMessage::Create()
+Messages::Message *EnableKeyRemappingMessage::Create()
 {
     return new EnableKeyRemappingMessage();
 }
@@ -9323,21 +9323,21 @@ Messages::Message *SubmitPartyChangesMessage::Create()
 
 // From src/Messaging/0x007797D0_ExitPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007797D0
-void *ExitPartyPickerMessage::Create()
+Messages::Message *ExitPartyPickerMessage::Create()
 {
     return new ExitPartyPickerMessage();
 }
 
 // From src/Messaging/0x00779830_UnselectPartyMemberMessage_Create.cpp
 // FUNCTION: 0x00779830
-void *UnselectPartyMemberMessage::Create()
+Messages::Message *UnselectPartyMemberMessage::Create()
 {
     return new UnselectPartyMemberMessage();
 }
 
 // From src/Messaging/0x007798B0_ClearPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007798B0
-void *ClearPartyPickerMessage::Create()
+Messages::Message *ClearPartyPickerMessage::Create()
 {
     return new ClearPartyPickerMessage();
 }
@@ -9379,14 +9379,14 @@ unsigned int HideAllFloatiesMessage::GetType::s_guard;
 
 // From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp
 // FUNCTION: 0x00779910
-void *HideAbilityHeaderMessage::Create()
+Messages::Message *HideAbilityHeaderMessage::Create()
 {
     return new HideAbilityHeaderMessage();
 }
 
 // From src/Messaging/0x00779990_ShowAbilityHeaderMessage_Create.cpp
 // FUNCTION: 0x00779990
-void *ShowAbilityHeaderMessage::Create()
+Messages::Message *ShowAbilityHeaderMessage::Create()
 {
     return new ShowAbilityHeaderMessage();
 }

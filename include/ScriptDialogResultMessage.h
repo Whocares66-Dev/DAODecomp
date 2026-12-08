@@ -28,7 +28,7 @@ class ScriptDialogResultMessage : public Messages::Message
         int targetObjectId;
     };
     Data ScriptDialogResultMessage_data;
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

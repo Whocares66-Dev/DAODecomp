@@ -40,7 +40,7 @@ class ShowItemSplitDialogMessage : public Messages::Message
         static ECBase::ECString s_name(L"ShowItemSplitDialogMessage");
         return &s_name;
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

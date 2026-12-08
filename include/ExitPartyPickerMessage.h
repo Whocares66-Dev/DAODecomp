@@ -19,7 +19,7 @@ class ExitPartyPickerMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
-    static void *Create();
+    static Messages::Message *Create();
     struct GetType
     {
         static unsigned int s_guard;

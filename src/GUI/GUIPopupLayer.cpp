@@ -61,7 +61,7 @@ void GUI::GUIPopupLayer::ResetPopup()
 }
 
 // FUNCTION: 0x00709080
-void *ScriptDialogResultMessage::Create()
+Messages::Message *ScriptDialogResultMessage::Create()
 {
     return new ScriptDialogResultMessage();
 }

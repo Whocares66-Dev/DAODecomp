@@ -37,7 +37,7 @@ class GoToStoreMessage : public Messages::Message
     GoToStoreMessage() : Messages::Message()
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
     GoToStoreMessage(const GoToStoreMessage &other) : Messages::Message(other)
     {

@@ -18,6 +18,6 @@ class AddInStatusMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
     ECBase::ECString name;
-    static void *Create();
+    static Messages::Message *Create();
     static Messages::ClassInfo s_classInfo;
 };

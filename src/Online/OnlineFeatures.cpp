@@ -944,7 +944,7 @@ template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
 
 // From src/Messaging/0x00475040_ReConnectMessage_Create.cpp
 // FUNCTION: 0x00475040
-void *__cdecl ReConnectMessage::Create()
+Messages::Message *__cdecl ReConnectMessage::Create()
 {
     return new ReConnectMessage();
 }

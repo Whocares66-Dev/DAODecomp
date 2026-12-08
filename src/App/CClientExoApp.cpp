@@ -560,13 +560,13 @@ inline Messages::ClassInfo *CClientExoApp::StaticClassInfo()
 // FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
 
 // FUNCTION: 0x005D4AC0
-void *GUIDialogResultMessage::Create()
+Messages::Message *GUIDialogResultMessage::Create()
 {
     return new GUIDialogResultMessage();
 }
 
 // FUNCTION: 0x005D4B30
-void *LoadModuleSkipUnauthorizedMessage::Create()
+Messages::Message *LoadModuleSkipUnauthorizedMessage::Create()
 {
     return new LoadModuleSkipUnauthorizedMessage();
 }

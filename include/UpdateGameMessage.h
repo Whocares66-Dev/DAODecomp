@@ -8,7 +8,7 @@ class UpdateGameMessage : public Messages::Message
     UpdateGameMessage()
     {
     }
-    static void *Create();
+    static Messages::Message *Create();
     virtual void Read(Messages::DataStream *stream)
     {
     }

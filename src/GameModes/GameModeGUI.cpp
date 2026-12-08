@@ -151,7 +151,7 @@ void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
 
 // From src/Messaging/0x00717CE0_FindAbilityChainsMessage_Create.cpp
 // FUNCTION: 0x00717CE0
-void *FindAbilityChainsMessage::Create()
+Messages::Message *FindAbilityChainsMessage::Create()
 {
     return new FindAbilityChainsMessage();
 }
@@ -402,7 +402,7 @@ void FindAbilityChainsMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x007184F0_AreaTransitionMessage_Create.cpp
 // FUNCTION: 0x007184F0
-void *AreaTransitionMessage::Create()
+Messages::Message *AreaTransitionMessage::Create()
 {
     return new AreaTransitionMessage();
 }

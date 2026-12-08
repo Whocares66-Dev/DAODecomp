@@ -20,7 +20,7 @@ class PrintToLogWindowMessage : public GUIMessage
     {
         static unsigned int s_guard;
     };
-    static void *Create();
+    static Messages::Message *Create();
     ECBase::ECString text4;
     ECBase::ECString text20;
     bool flag;

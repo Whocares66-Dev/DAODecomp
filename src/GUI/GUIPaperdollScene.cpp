@@ -829,7 +829,7 @@ void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
 }
 
 // FUNCTION: 0x007B1970
-void *SetCameraPresetMessage::Create()
+Messages::Message *SetCameraPresetMessage::Create()
 {
     return new SetCameraPresetMessage();
 }

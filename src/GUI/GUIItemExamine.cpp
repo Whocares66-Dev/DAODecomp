@@ -53,7 +53,7 @@ ShowItemExamineMessage::ShowItemExamineMessage(const ShowItemExamineMessage &oth
 }
 
 // FUNCTION: 0x0071FE30
-void *ShowItemExamineMessage::Create()
+Messages::Message *ShowItemExamineMessage::Create()
 {
     return new ShowItemExamineMessage();
 }

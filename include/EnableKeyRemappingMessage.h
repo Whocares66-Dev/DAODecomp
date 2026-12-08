@@ -20,7 +20,7 @@ class EnableKeyRemappingMessage : public Messages::GameMessage
     static Messages::ClassInfo s_classInfo;
     ECBase::ECString name;
     unsigned int bindingSlot;
-    static void *Create();
+    static Messages::Message *Create();
     struct GetType
     {
         static unsigned int s_guard;
