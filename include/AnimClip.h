@@ -49,7 +49,6 @@ class AnimClip : public Gff4::ImageView
     bool HasGobYaw();                          // 0x00A394F0
 
     void GetGobRotation(int timeMs, Math::Vector4f *out);
-    bool GetGobTranslation(int timeMs, void *out);
 
     Resources resource;       // +0x8
     unsigned int id;          // +0xC
