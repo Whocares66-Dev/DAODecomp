@@ -1003,7 +1003,7 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(Multithreading::SynchSa
     {
         materialObject = *handle;
     }
-    semantic = (MaterialSemantic *)materialObject.Get()->GetSemantic();
+    semantic = materialObject.Get()->GetSemantic();
 }
 
 typedef Map<unsigned int, void *>::Tree ProviderMapTree;

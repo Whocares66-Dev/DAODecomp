@@ -1273,7 +1273,7 @@ bool GraphicsStructures::Object::AttachEffectObject(Graphics::IBaseObject *effec
 {
     if (crustMap != 0)
     {
-        Object *other = effectObject ? (Object *)((char *)effectObject - 8) : 0;
+        Object *other = static_cast<Object *>(effectObject);
         CrustHookMap *cm = other->crustMap;
         if (cm != 0)
         {
@@ -1299,7 +1299,7 @@ void GraphicsStructures::Object::DetachEffectObject(Graphics::IBaseObject *effec
     effectObject->DetachFromNode(node);
     if (crustMap != 0)
     {
-        Object *other = (Object *)((char *)effectObject - 8);
+        Object *other = static_cast<Object *>(effectObject);
         CrustHookMap *cm = other->crustMap;
         other->SetForceUpdate(false);
         if (cm != 0)
@@ -1415,17 +1415,15 @@ void GraphicsStructures::Object::ResetRemoteMaterial()
     {
         return;
     }
-    // the blueprint's remote-material defaults (ObjectBlueprint has no header
-    // yet): enabled +0x90, fresnel falloff +0x94, tint +0xA0, alpha +0xCC
-    if (((char *)blueprint.Get())[0x90] == 0)
+    if (!blueprint.Get()->hasRemoteMaterial)
     {
         return;
     }
     Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
-    v = *(const Math::Vector4f *)((char *)blueprint.Get() + 0xa0);
+    v = blueprint.Get()->remoteMaterialTint;
     m->tint = v;
-    remoteMaterial->fresnelFalloff = *(float *)((char *)blueprint.Get() + 0x94);
-    remoteMaterial->alpha = *(float *)((char *)blueprint.Get() + 0xcc);
+    remoteMaterial->fresnelFalloff = blueprint.Get()->remoteMaterialFresnelFalloff;
+    remoteMaterial->alpha = blueprint.Get()->remoteMaterialAlpha;
 }
 
 // folded in the exe with Stub::GetAddress_0xC (0x00403C70)
@@ -1507,18 +1505,6 @@ struct TrackSlot
     unsigned short cache[2];
 };
 
-struct VecBlendNode
-{
-    RawVec value;
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
-    int pad2C;
-};
-
 struct Vec4BlendNode
 {
     PlainVec4 value;
@@ -1526,19 +1512,6 @@ struct Vec4BlendNode
     unsigned int firstChild, childCount;
     float weight;
     unsigned short track, time;
-    int pad2C;
-};
-
-struct FloatBlendNode
-{
-    float value;
-    int pad04[3];
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
     int pad2C;
 };
 
@@ -1617,38 +1590,38 @@ void AnimationController::ApplyAdditiveVector3(void *out, void *entries, unsigne
 // FUNCTION: 0x00544140
 void AnimationController::BlendTreeVector3(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base)
 {
-    VecBlendNode *n = (VecBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     ZeroVec4 accum;
     ZeroVec4 v;
     float total = 0.0f;
     *(__m128 *)out = *(__m128 *)neutral;
     for (unsigned int i = 0; i < count; i++)
     {
-        VecBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + base];
             RawVec tmp;
             if (t->keys != 0)
-                *(__m128 *)&node->value =
-                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->scale);
+                *(__m128 *)node->rotation =
+                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->sample);
             else
-                *(__m128 *)&node->value = *(__m128 *)neutral;
+                *(__m128 *)node->rotation = *(__m128 *)neutral;
         }
         else
         {
-            *(__m128 *)&accum = *(__m128 *)&n[node->firstChild].value;
+            *(__m128 *)&accum = *(__m128 *)n[node->firstChild].rotation;
             total = n[node->firstChild].weight;
             for (unsigned int k = 1; k < node->childCount; k++)
             {
-                *(__m128 *)&v = *(__m128 *)&n[node->firstChild + k].value;
+                *(__m128 *)&v = *(__m128 *)n[node->firstChild + k].rotation;
                 AccumulateWeightedVector3(&accum, &v, &total, n[node->firstChild + k].weight);
             }
-            *(__m128 *)&node->value = *(__m128 *)&accum;
+            *(__m128 *)node->rotation = *(__m128 *)&accum;
         }
     }
     if (count > 0)
-        *(__m128 *)out = *(__m128 *)&n[count - 1].value;
+        *(__m128 *)out = *(__m128 *)n[count - 1].rotation;
 }
 
 // FUNCTION: 0x00544270
@@ -1743,17 +1716,17 @@ void AnimationController::ApplyAdditiveFloat(void *out, void *entries, unsigned 
 void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int count, void *tracks,
                                          unsigned int trackBase)
 {
-    FloatBlendNode *n = (FloatBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     *out = neutral[0];
     float total = 0.0f;
     for (unsigned int i = 0; i < count; i++)
     {
-        FloatBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + trackBase];
             if (t->keys != 0)
-                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->scale);
+                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->sample);
             else
                 node->value = neutral[0];
         }
@@ -2215,8 +2188,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
     if (this->scale != scale)
     {
         this->scale = scale;
-        // ObjectBlueprint (no header yet): bounds min +0xE0, max +0xF0
-        Math::Vector4f *__restrict p = (Math::Vector4f *)((char *)blueprint.Get() + 0xf0);
+        Math::Vector4f *__restrict p = &blueprint.Get()->boxMax;
         __declspec(align(16)) Math::Vector4f v, t;
         v.x = p->x;
         v.y = p->y;
@@ -2237,7 +2209,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.w = t.w;
         v.NormalizeW();
         boundsMax.v = v.v;
-        p = (Math::Vector4f *)((char *)blueprint.Get() + 0xe0);
+        p = &blueprint.Get()->boxMin;
         v.x = p->x;
         v.y = p->y;
         v.z = p->z;
@@ -2580,36 +2552,25 @@ static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const M
 bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index, void *hit, void *tolerance)
 {
 
-    struct V
-    {
-        void *volatile savedHit;
-        void *volatile savedTolerance;
-        float x, y, z, w;
-        int extra[3];
-        int *volatile savedIndex;
-    };
-    V tol;
-    tol.savedIndex = index;
-    tol.savedHit = hit;
-    tol.savedTolerance = tolerance;
+    Math::Vector4f tol;
     Math::AABB box;
 
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     TriggerSubObject *t = triggerSubObject;
-    *(__m128 *)&box.min = _mm_sub_ps(*(__m128 *)&t->collision.min, *(__m128 *)&tol.x);
+    box.min.v = _mm_sub_ps(t->collision.min.v, tol.v);
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
-    *(__m128 *)&box.max = _mm_add_ps(*(__m128 *)&t->collision.max, *(__m128 *)&tol.x);
+    box.max.v = _mm_add_ps(t->collision.max.v, tol.v);
     if (!ClipTriggerSegmentToAABB(start, end,
                                   &box.min, &box.max))
         return false;
-    unsigned char result = FindTriggerVertexNearSegment(start, end, tol.savedIndex, tol.savedHit);
+    unsigned char result = FindTriggerVertexNearSegment(start, end, index, hit);
     if (result == 1)
         return result;
-    return IntersectTriggerPolygonSegment(start, end, tol.savedHit, 1.0f, tol.savedTolerance) != 0;
+    return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, tolerance) != 0;
 }
 
 // From
@@ -5236,7 +5197,7 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject
     GraphicsStructures::Object *obj;
     if (effectInterface != 0)
     {
-        obj = (GraphicsStructures::Object *)((char *)effectInterface - 8);
+        obj = static_cast<GraphicsStructures::Object *>(effectInterface);
     }
     else
     {
@@ -5850,7 +5811,7 @@ inline float GraphicsStructures::Object::GetScale()
 // FUNCTION: 0x0054F7C0
 inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vector4f *scale)
 {
-    __m128 v = *(const __m128 *)scale;
+    __m128 v = scale->v;
     animationScale.v = v;
 }
 

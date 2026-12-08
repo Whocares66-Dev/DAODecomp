@@ -122,11 +122,6 @@ Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
     return &vertexStreamMask;
 }
 
-static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
-{
-    return reinterpret_cast<const ECBase::ECString &>(name);
-}
-
 // FUNCTION: 0x00503970
 bool Graphics::MaterialEffectPass::Validate()
 {
@@ -134,15 +129,15 @@ bool Graphics::MaterialEffectPass::Validate()
 }
 
 // FUNCTION: 0x00503980
-void *Graphics::MaterialPass::SetVertexShaderName(const std::wstring &name)
+void *Graphics::MaterialPass::SetVertexShaderName(const ECBase::ECString &name)
 {
-    return &(vertexShaderName = AsECString(name));
+    return &(vertexShaderName = name);
 }
 
 // FUNCTION: 0x00503990
-void *Graphics::MaterialPass::SetPixelShaderName(const std::wstring &name)
+void *Graphics::MaterialPass::SetPixelShaderName(const ECBase::ECString &name)
 {
-    return &(pixelShaderName = AsECString(name));
+    return &(pixelShaderName = name);
 }
 
 // FUNCTION: 0x005039A0
@@ -1289,13 +1284,13 @@ bool Graphics::MaterialPass::LoadPixelShader()
 }
 
 // FUNCTION: 0x005062F0
-void Graphics::MaterialPass::LoadStateBlock(const std::wstring &name)
+void Graphics::MaterialPass::LoadStateBlock(const ECBase::ECString &name)
 {
     if (state.target == 0)
     {
         static Graphics::MaterialStateManager *s_stateManager = Graphics::MaterialStateManager::Get();
         Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-            s_stateManager->FindOrLoad(const_cast<ECBase::ECString *>(&AsECString(name)));
+            s_stateManager->FindOrLoad(const_cast<ECBase::ECString *>(&name));
         if (local.target != 0)
         {
             Graphics::MaterialState *st = local.Get();
