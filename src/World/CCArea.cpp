@@ -540,7 +540,7 @@ unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeAOE1Template(Gff4::RootedFile *a);
 
-void *__cdecl MakeWPT1Template(Gff4::RootedFile *a);
+unsigned int __cdecl MakeWPT1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
@@ -4982,7 +4982,7 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 }
 
 // FUNCTION: 0x00686490
-void *__cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
+unsigned int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
 {
     Gff4::Template local(0x31455241);
     AddFieldInline(local, Gff4::FieldId::Tag, 0xe);
@@ -5003,12 +5003,12 @@ void *__cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     AddFieldInline(local, Gff4::FieldId::SavegameAreaTriggers, 0xa000ffff);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaAOEs, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaWaypoints,
-                   (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
+                   SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaStores, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaRoomsViewed, 0x80000005);
-    return SaveGame::s_areaTemplate = (void *)(definition_arg)->AddTemplate(&local);
+    return SaveGame::s_areaTemplate = definition_arg->AddTemplate(&local);
 }
 
 typedef WStringMap<float> PresetWeights;

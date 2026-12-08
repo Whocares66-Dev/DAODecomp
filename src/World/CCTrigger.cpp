@@ -147,9 +147,9 @@ static inline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
 }
 
 // FUNCTION: 0x00798DE0
-int CCTrigger::GetNearestPointOnOutline(void *point, Math::Vector4f *out)
+int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vector4f *out)
 {
-    const Math::Vector4f *__restrict query = static_cast<const Math::Vector4f *>(point);
+    const Math::Vector4f *__restrict query = point;
     Math::Vector4f *result = out;
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
@@ -797,21 +797,21 @@ void CCTriggerAudioVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 }
 
 // FUNCTION: 0x0079A620
-int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
+int CCTriggerAudioVolume::LoadSoundListFromSave(Gff4::BlockRef *blockRef)
 {
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
 
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
-        ((Gff4::BlockRef *)blockRef)->GetStructListField(&list, 0x3eef);
+        blockRef->GetStructListField(&list, 0x3eef);
         unsigned int count = list.GetListCount();
         FixedArray<unsigned int> *soundList = &sounds;
         soundList->Resize(count);
         unsigned int index = 0;
         if (index < count)
         {
-            blockRef = (void *)0xffffffff;
+            blockRef = (Gff4::BlockRef *)0xffffffff;
             do
             {
                 list.GetStructListElement(&elem, index);
@@ -821,7 +821,7 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
                 {
                     if (obj->LoadFromSaveStruct(&elem) != 0)
                     {
-                        ((CCObject *)obj)->SetPosition(&position, false);
+                        obj->SetPosition(&position, false);
                         unsigned int id = obj->CGameObject_data.Get();
                         unsigned int *dest;
                         if (index >= soundList->count)
@@ -863,7 +863,7 @@ Math::Vector4f *Gff4::BlockRef::GetListElementVector3(Math::Vector4f *out, unsig
 // FUNCTION: 0x0079A7E0
 int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    if (*(int *)saveStruct != 0)
+    if (saveStruct->block != 0)
     {
         this->spawnHandled = 1;
         CCObject::LoadFromStruct(saveStruct);
@@ -907,7 +907,7 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079A9B0
 int CCTriggerTrap::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    if (*(int *)saveStruct != 0)
+    if (saveStruct->block != 0)
     {
         CCTrigger::LoadFromStruct(saveStruct);
         return 1;
@@ -919,7 +919,7 @@ int CCTriggerTrap::LoadFromStruct(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079A9D0
 int CCTriggerAudioReverb::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         CCTrigger::LoadFromStruct(blockRef);
         this->reverbString = blockRef->GetStringById(0x3eec, L"");
@@ -933,7 +933,7 @@ int CCTriggerAudioReverb::LoadFromStruct(Gff4::BlockRef *blockRef)
 int CCTriggerAudioMusicVolume::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
     Gff4::BlockRef *br = blockRef;
-    if (*(int *)blockRef != 0)
+    if (blockRef->block != 0)
     {
         CCTrigger::LoadFromStruct(blockRef);
         blockRef = 0;
@@ -950,7 +950,7 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(Gff4::BlockRef *blockRef)
 // FUNCTION: 0x0079AB40
 int CCTriggerAudioVolume::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    if (*(void **)saveStruct != 0)
+    if (saveStruct->block != 0)
     {
         CCTriggerAudioReverb::LoadFromStruct(saveStruct);
         LoadSoundListFromSave(saveStruct);
@@ -1315,7 +1315,7 @@ int CCTriggerTrap::s_saveTemplate;
 // Identical body folded by /OPT:ICF into CCTriggerTrap::LoadFromStruct (0x0079A9B0).
 int CCTriggerAreaTransition::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    if (*(int *)saveStruct != 0)
+    if (saveStruct->block != 0)
     {
         CCTrigger::LoadFromStruct(saveStruct);
         return 1;
@@ -1396,7 +1396,7 @@ void CCTrigger::RegisterSaveStruct(Gff4::RootedFile *registry)
 {
     Gff4::Template b(0x52475254);
     DefineSaveStruct(&b, registry);
-    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
+    s_saveTemplate = registry->AddTemplate(&b);
 }
 
 // From src/World/0x0079BAD0_CCTriggerTrap_RegisterSaveStruct.cpp
@@ -1405,7 +1405,7 @@ void CCTriggerTrap::RegisterSaveStruct(Gff4::RootedFile *registry)
 {
     Gff4::Template t(0x50545254);
     DefineSaveStruct(&t, registry);
-    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&t);
+    s_saveTemplate = registry->AddTemplate(&t);
 }
 
 // From src/World/0x0079BB60_CCTriggerAreaTransition_RegisterSaveStruct.cpp
@@ -1414,7 +1414,7 @@ void __cdecl CCTriggerAreaTransition::RegisterSaveStruct(Gff4::RootedFile *regis
 {
     Gff4::Template fr(0x54415254);
     CCTriggerAreaTransition::DefineSaveStruct(&fr, registry);
-    CCTriggerAreaTransition::s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
+    CCTriggerAreaTransition::s_saveTemplate = registry->AddTemplate(&fr);
 }
 
 int CCTriggerAreaTransition::s_saveTemplate;
@@ -1424,7 +1424,7 @@ void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(Gff4::RootedFile *registry
 {
     Gff4::Template buf(0x52415254);
     CCTriggerAudioReverb::DefineSaveStruct(&buf, registry);
-    CCTriggerAudioReverb::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
+    CCTriggerAudioReverb::s_dataClass = registry->AddTemplate(&buf);
 }
 
 // From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
@@ -1433,7 +1433,7 @@ void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(Gff4::RootedFile *reg
 {
     Gff4::Template fr(0x4d415254);
     CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
-    s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
+    s_dataClass = registry->AddTemplate(&fr);
 }
 
 // FUNCTION: 0x0079BD10
@@ -1441,7 +1441,7 @@ void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(Gff4::RootedFile *registry
 {
     Gff4::Template buf(0x56415254);
     CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
-    CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
+    CCTriggerAudioVolume::s_dataClass = registry->AddTemplate(&buf);
 }
 
 // Folded with Stub::ReturnFour (0x00A11120).

@@ -31,7 +31,7 @@ unsigned int MakeCRL1Template(Gff4::RootedFile *file);  // 0x006B8020
 void AddCRP1Fields(Gff4::Template *builder,
                    Gff4::RootedFile *file);  // 0x006B80B0
 unsigned int MakeCRP1Template(Gff4::RootedFile *file);   // 0x006B81C0
-void *MakeWPT1Template(Gff4::RootedFile *writer);        // 0x007C41E0
+unsigned int MakeWPT1Template(Gff4::RootedFile *writer);        // 0x007C41E0
 unsigned int MakeAOE1Template(Gff4::RootedFile *schema); // 0x007E6630
 unsigned int MakeSTO1Template(Gff4::RootedFile *schema); // 0x007EC600
 } // namespace SaveSchema

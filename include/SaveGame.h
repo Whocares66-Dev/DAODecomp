@@ -96,5 +96,5 @@ class SaveGame
     Gff4::RootedFile *metaFile;           // +0x14 (structs.csv)
     ECBase::ECString characterFolderName; // +0x18: wstring constructor 0x00642BB9
     int unk34;                            // +0x34
-    static void *s_areaTemplate;          // 0x00C34BD0
+    static unsigned int s_areaTemplate;          // 0x00C34BD0
 };

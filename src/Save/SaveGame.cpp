@@ -974,7 +974,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                 refs.genericList.GetGenericListElement(createdRef, index);
                 if (!refs.created.block)
                     goto missing;
-                createdRef->NewStructBlock((unsigned int)s_areaTemplate);
+                createdRef->NewStructBlock(s_areaTemplate);
                 handle = createdRef->ResolveStruct(&refs.result);
                 typeWord = handle->offset;
             }
@@ -1449,7 +1449,7 @@ tail:
     return result;
 }
 
-void *SaveGame::s_areaTemplate;
+unsigned int SaveGame::s_areaTemplate;
 
 int CCTrigger::s_saveTemplate;
 
@@ -2251,7 +2251,7 @@ bool SaveGame::PrepareTemplates()
         }
         else
         {
-            SaveGame::s_areaTemplate = (void *)saveFile->FindTemplateByLabel(0x31455241);
+            SaveGame::s_areaTemplate = saveFile->FindTemplateByLabel(0x31455241);
             CreaturePropertySimple::s_saveTemplate = saveFile->FindTemplateByLabel(0x4c504d53);
             CreaturePropertyAttribute::s_saveTemplate = saveFile->FindTemplateByLabel(0x52545441);
             CreaturePropertyDepletable::s_saveTemplate = saveFile->FindTemplateByLabel(0x544c5044);

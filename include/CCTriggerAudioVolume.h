@@ -30,7 +30,7 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     }
     void WriteSoundListToSave(Gff4::BlockRef *blockRef);                // 0x00799B90
     int ReadSoundList(CResGFF *gff, unsigned int *gffStruct); // 0x0079A000
-    int LoadSoundListFromSave(void *blockRef);                // 0x0079A620
+    int LoadSoundListFromSave(Gff4::BlockRef *blockRef);                // 0x0079A620
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
                                          Gff4::RootedFile *registry);   // 0x0079BA00
     static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BD10

@@ -135,7 +135,7 @@ MapNoteList::~MapNoteList()
 
 // From src/Save/0x007C41E0_SaveSchema_MakeWPT1Template.cpp
 // FUNCTION: 0x007C41E0
-void *__cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
+unsigned int __cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
 {
     Gff4::Template t(0x31545057);
     CCObject::SaveSchema_IdTagPosition(&t, writer);
@@ -146,7 +146,7 @@ void *__cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
     AddField(&t, 0x4149, 4U);
     AddField(&t, 0x4148, 0xeU);
     AddField(&t, 0x414a, 0x11U);
-    return (void *)((Gff4::RootedFile *)writer)->AddTemplate(&t);
+    return writer->AddTemplate(&t);
 }
 
 // FUNCTION: 0x007C4300
