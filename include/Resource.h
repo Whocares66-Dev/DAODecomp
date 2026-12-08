@@ -1,4 +1,5 @@
 #pragma once
+#include "EC/PureResourceHelper.h"
 
 // Resource: one named resource a resource source (ECResMan::ResourceSource)
 // holds. 0x40 bytes: DirectorySource::Add allocates it with `push 0x40` before
@@ -25,22 +26,7 @@ struct ResourceSlot
     ResourceSlot() throw(); // 0x00451780 (folded Stub::ClearDword_0x0)
 };
 
-// What Resource::RegisterProcessor (0x004E6FC0) stores per file extension;
-// TexManager registers one for its textures (0x008470B0). Slots read from their
-// calls (names INFERRED): ReadOnFirstUse 0x004BE950 calls slot 1 with the
-// bytes, their size, the resource and two out pointers, and slot 3; ~Resource
-// 0x004BEAC0 and FreeWhenUnused 0x004BEDE0 call slot 2 with (bytes, length,
-// resource), then slot 3. Slot 3 true: the processor kept the bytes in place.
 template <class T> class WStringMap;
-
-class ResourceProcessor
-{
-  public:
-    virtual ~ResourceProcessor();
-    virtual char Process(unsigned char *bytes, unsigned int size, Resource *resource, unsigned char **out1, void **out2);
-    virtual void Release(void *bytes, unsigned int length, Resource *resource);
-    virtual bool InPlace();
-};
 
 class Resource
 {
@@ -87,10 +73,10 @@ class Resource
     void SetName(ECBase::ECString *name);             // 0x004CEB90
     static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                                                unsigned int c); // 0x004E6550
-    static WStringMap<ResourceProcessor *> s_processors;
-    static ResourceProcessor *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
-    static void RegisterProcessor(const void *extension,
-                                  void *processor); // 0x004E6FC0 (cdecl)
+    static WStringMap<EC::PureResourceHelper *> s_processors;
+    static EC::PureResourceHelper *FindProcessor(ECBase::ECString *extension); // 0x004E6F30 (cdecl)
+    static void RegisterProcessor(const ECBase::ECString *extension,
+                                  EC::PureResourceHelper *processor); // 0x004E6FC0 (cdecl)
 
     ECBase::ECString name;            // +0x00
     ECResMan::ResourceSource *source; // +0x1C

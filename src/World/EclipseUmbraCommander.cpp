@@ -216,12 +216,12 @@ void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
 bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
     DistanceVec4 self(x, y, z);
-    DistanceVec4 pa3 = TranslationOf(a->GetWorldMatrix());
+    DistanceVec4 pa3 = TranslationOf(a->GetWorldMatrix()->m);
     DistanceVec4 pa;
     pa.x = pa3.x;
     pa.y = pa3.y;
     pa.z = pa3.z;
-    DistanceVec4 pb3 = TranslationOf(b->GetWorldMatrix());
+    DistanceVec4 pb3 = TranslationOf(b->GetWorldMatrix()->m);
     DistanceVec4 pb;
     pb.x = pb3.x;
     pb.y = pb3.y;

@@ -309,7 +309,7 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderableNode *object)
 {
     Graphics::IRenderableNode *r = object;
-    float *t = r->GetWorldMatrix();
+    float *t = r->GetWorldMatrix()->m;
     __declspec(align(16)) Vector3 pos;
     pos.x = t[3];
     pos.y = t[7];
@@ -613,8 +613,8 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
             p40[j]->ExecuteOnObject(node);
         }
         ctx->currentNode = node;
-        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
-        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
+        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
+        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
         node->Render(ctx);
     }
 
@@ -662,8 +662,8 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                 for (unsigned int i = 0; i < objCount; ++i)
                 {
                     ctx->currentNode = objects[i];
-                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix());
-                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix());
+                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix()->m);
+                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix()->m);
                     objects[i]->RenderPasses(ctx, pass, passIdx);
                 }
             }
@@ -715,8 +715,8 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             if (!passIndex)
                 node->UpdateBonePalette();
             ctx->currentNode = node;
-            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
-            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
+            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
+            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
             node->RenderPasses(ctx, pass, passIndex);
 
             unsigned nextIndex = nodeIndex + 1;
@@ -858,8 +858,8 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
                 Graphics::MaterialTechnique *tech = ms->GetTechnique();
                 Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
                 ctx->currentNode = f10[i];
-                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix());
-                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix());
+                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix()->m);
+                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix()->m);
                 f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;

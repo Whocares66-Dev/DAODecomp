@@ -56,32 +56,8 @@ inline void AppendEvent(ECBase::ECDynArray<Event> *events, const Event &event)
     events->push_back(event);
 }
 
-struct DIDEVICEOBJECTDATA
-{
-    unsigned int dwOfs, dwData, dwTimeStamp, dwSequence, dwAppData;
-};
-
-struct Entry20
-{
-    int a[5];
-};
-
-extern "C" int __stdcall DirectInput8Create(void *hinst, unsigned int dwVersion, const void *riidltf, void **ppvOut,
-                                            void *punkOuter);
-
-// DirectInput's own data (dxguid.lib, dinput8.lib; the exe holds them at 0x00B47EA4, 0x00B47E44, 0x00B47E54,
-// 0x00B47E2C, 0x00B47C24): the interface and device GUIDs and the keyboard and mouse data formats
-struct _DIDATAFORMAT;
-
-extern "C" const GUID IID_IDirectInput8W;
-
-extern "C" const GUID GUID_SysKeyboard;
-
-extern "C" const GUID GUID_SysMouse;
-
-extern "C" const _DIDATAFORMAT c_dfDIKeyboard;
-
-extern "C" const _DIDATAFORMAT c_dfDIMouse2;
+// DirectInput's own data comes from dinput.h (dxguid.lib, dinput8.lib; the exe holds the interface and device
+// GUIDs and the keyboard and mouse data formats at 0x00B47EA4, 0x00B47E44, 0x00B47E54, 0x00B47E2C, 0x00B47C24)
 
 inline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
@@ -646,27 +622,20 @@ ECInput::RawInputWin32::RawInputWin32()
     mouse = 0;
     directInput = 0;
 
-    void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->instanceHandle;
-    if (DirectInput8Create(hInst, 0x800, &IID_IDirectInput8W, (void **)&directInput, 0) < 0)
+    HINSTANCE hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->instanceHandle;
+    if (DirectInput8Create(hInst, DIRECTINPUT_VERSION, IID_IDirectInput8W, (void **)&directInput, 0) < 0)
     {
         directInputInitialized = false;
     }
 
-    struct
-    {
-        unsigned int dwSize;
-        unsigned int dwHeaderSize;
-        unsigned int dwObj;
-        unsigned int dwHow;
-        unsigned int dwData;
-    } dipdw;
-    dipdw.dwSize = 0x14;
-    dipdw.dwHeaderSize = 0x10;
-    dipdw.dwObj = 0;
-    dipdw.dwHow = 0;
+    DIPROPDWORD dipdw;
+    dipdw.diph.dwSize = sizeof(DIPROPDWORD);
+    dipdw.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    dipdw.diph.dwObj = 0;
+    dipdw.diph.dwHow = DIPH_DEVICE;
     dipdw.dwData = 0x400;
 
-    if (directInputInitialized && directInput->CreateDevice(&GUID_SysKeyboard, &keyboard, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(GUID_SysKeyboard, &keyboard, 0) < 0)
     {
         directInputInitialized = false;
     }
@@ -677,16 +646,16 @@ ECInput::RawInputWin32::RawInputWin32()
     if (directInputInitialized)
     {
         HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
-        if (keyboard->SetCooperativeLevel(hwnd, 6) < 0)
+        if (keyboard->SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
         {
             directInputInitialized = false;
         }
     }
-    if (directInputInitialized && keyboard->SetProperty((void *)1, &dipdw) < 0)
+    if (directInputInitialized && keyboard->SetProperty(DIPROP_BUFFERSIZE, &dipdw.diph) < 0)
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && directInput->CreateDevice(&GUID_SysMouse, &mouse, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(GUID_SysMouse, &mouse, 0) < 0)
     {
         directInputInitialized = false;
     }
@@ -697,7 +666,7 @@ ECInput::RawInputWin32::RawInputWin32()
     if (directInputInitialized)
     {
         HWND__ *hwnd = GameWindow(EclipseGame::Get())->vf10();
-        if (mouse->SetCooperativeLevel(hwnd, 6) < 0)
+        if (mouse->SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND) < 0)
         {
             directInputInitialized = false;
         }
@@ -705,14 +674,14 @@ ECInput::RawInputWin32::RawInputWin32()
     if (directInputInitialized)
     {
         dipdw.dwData = 0x400;
-        if (mouse->SetProperty((void *)1, &dipdw) < 0)
+        if (mouse->SetProperty(DIPROP_BUFFERSIZE, &dipdw.diph) < 0)
         {
             directInputInitialized = false;
         }
     }
 
     RefreshDeviceStates();
-    unsigned int key;
+    DWORD key;
     lastPressTime.entries[key = 0xc] = 0;
     lastPressTime.entries[key = 0xd] = 0;
     lastPressTime.entries[key = 0xe] = 0;
@@ -749,7 +718,7 @@ ECInput::RawInputWin32::~RawInputWin32()
 void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
 {
     bool flag = false;
-    unsigned int count = 0xffffffff;
+    DWORD count = 0xffffffff;
     if (pendingEventSet)
     {
         param_1->push_back(pendingEvent);
@@ -757,15 +726,14 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
     }
     if (keyboard != 0 && directInputInitialized)
     {
-        int hr = keyboard->GetDeviceData(0x14, 0, &count, 1);
+        int hr = keyboard->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, DIGDD_PEEK);
         if (hr >= 0)
         {
             if (count > 0)
             {
-                Entry20 *p = new Entry20[count];
+                DIDEVICEOBJECTDATA *p = new DIDEVICEOBJECTDATA[count];
 
-                hr = keyboard->GetDeviceData(0x14, p, &count, 0);
-                unsigned int *scanBase = (unsigned int *)p;
+                hr = keyboard->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), p, &count, 0);
 
                 if (hr >= 0 && !skipKeyboardRead)
                 {
@@ -775,48 +743,48 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
                     if (count > 0)
                     {
                         unsigned char *state = keyboardState;
-                        unsigned int *scan = scanBase;
+                        DIDEVICEOBJECTDATA *scan = p;
                         do
                         {
-                            if (!(unsigned char)IsModifierScancode((int *)scan))
+                            if (!(unsigned char)IsModifierScancode((int *)&scan->dwOfs))
                             {
-                                if ((scan[1] & 0x80) != 0)
+                                if ((scan->dwData & 0x80) != 0)
                                 {
-                                    unsigned int index = scan[0];
+                                    unsigned int index = scan->dwOfs;
                                     InputWord st;
                                     unsigned int code;
                                     state[index] = 0x80;
                                     code = 0x20000;
                                     st.SetKeyboard(&code);
-                                    unsigned int word0 = scan[0];
+                                    unsigned int word0 = scan->dwOfs;
                                     InputWord kw;
                                     param_1->push_back(
-                                        ECInput::Event(kw.MakeKeyboard(&word0, &mask), &st.value, scan[2], scan[3]));
+                                        ECInput::Event(kw.MakeKeyboard(&word0, &mask), &st.value, scan->dwTimeStamp, scan->dwSequence));
                                 }
                                 else
                                 {
-                                    state[scan[0]] = 0;
-                                    unsigned int word0 = scan[0];
+                                    state[scan->dwOfs] = 0;
+                                    unsigned int word0 = scan->dwOfs;
                                     InputWord st;
                                     unsigned int code = 0x10000;
                                     InputWord kw;
                                     param_1->push_back(ECInput::Event(kw.MakeKeyboard(&word0, &mask),
-                                                                      st.SetKeyboard(&code), scan[2], scan[3]));
+                                                                      st.SetKeyboard(&code), scan->dwTimeStamp, scan->dwSequence));
                                 }
                             }
                             else
                             {
-                                if (scan[1] & 0x80)
-                                    state[scan[0]] = 0x80;
+                                if (scan->dwData & 0x80)
+                                    state[scan->dwOfs] = 0x80;
                                 else
-                                    state[scan[0]] = 0;
+                                    state[scan->dwOfs] = 0;
                                 unsigned int m = GetModifierMask();
                                 EmitKeyReleases(mask, param_1);
                                 EmitKeyPresses(m, param_1);
                                 mask = m;
                             }
                             ++i;
-                            scan += 5;
+                            ++scan;
                         } while (i < count);
                     }
                 }
@@ -849,7 +817,7 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
 // FUNCTION: 0x0087FF40
 void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
 {
-    unsigned count = -1;
+    DWORD count = -1;
     unsigned modifiers = GetModifierMask();
 
     if (const_cast<int &>(cursorX) != const_cast<int &>(previousCursorX))
@@ -878,7 +846,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
         }
         previousMouseModifiers = modifiers;
         count = -1;
-        HRESULT hr = mouse->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, 1);
+        HRESULT hr = mouse->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, DIGDD_PEEK);
         if (hr >= 0)
         {
             if (count > 0)

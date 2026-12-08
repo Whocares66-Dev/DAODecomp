@@ -937,7 +937,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             model = CreateObbModel(bounds);
             object = Umbra::Object::create(model);
             Math::Matrix4x4f world;
-            world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(mesh->GetWorldMatrix()));
+            world = *mesh->GetWorldMatrix();
             Math::Matrix4x4f transposed;
             Math::Matrix4x4f transform = *world.Transpose(&transposed);
             object->setObjectToCellMatrix(transform.m);
@@ -978,7 +978,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         model = Umbra::OBBModel::create(AsUmbraVec3(center), AsUmbraVec3(halfExtents));
         object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
-        world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(node->GetWorldMatrix()));
+        world = *node->GetWorldMatrix();
         Math::Matrix4x4f transposed;
         Math::Matrix4x4f transform = *world.Transpose(&transposed);
         object->setObjectToCellMatrix(transform.m);

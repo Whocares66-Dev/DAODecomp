@@ -307,16 +307,32 @@ def _sdk_include_dirs():
     return physx + fmod + tinyxml
 
 
-def compiler_environment(workdir, msvc_root=None, root=ROOT):
-    """Build VC8 compiler environment matching tools/daocheck.py without circular imports."""
+DXSDK = Path(os.environ.get("DAO_DXSDK_ROOT", r"C:\toolchains\dxsdk-nov2007\x"))
+
+
+def include_dirs(msvc_root=None, root=ROOT):
+    """The ONE definition of the project's compiler include path (every tool that runs cl or clang uses it).
+
+    The checkout's include/, the compiler's headers, the platform SDK, the middleware SDKs, and the DirectX SDK
+    LAST: it has headers the platform SDK lacks (dinput.h) and its copies of the platform ones come later, so
+    nothing that resolves without it can change."""
     msvc = Path(msvc_root or DEFAULT_MSVC)
-    root = Path(root).resolve()
-    env = os.environ.copy()
-    inc_dirs = [
-        root / "include",
+    dirs = [
+        Path(root).resolve() / "include",
         msvc / "VC" / "INCLUDE",
         msvc / "SDK" / "Include",
     ] + _sdk_include_dirs()
+    dx = DXSDK / "Include"
+    if dx.is_dir():
+        dirs.append(dx)
+    return dirs
+
+
+def compiler_environment(workdir, msvc_root=None, root=ROOT):
+    """Build VC8 compiler environment matching tools/daocheck.py without circular imports."""
+    msvc = Path(msvc_root or DEFAULT_MSVC)
+    env = os.environ.copy()
+    inc_dirs = include_dirs(msvc, root)
     env.update(
         INCLUDE=";".join(str(p) for p in inc_dirs),
         LIB=";".join(str(p) for p in (msvc / "VC" / "LIB", msvc / "SDK" / "Lib")),

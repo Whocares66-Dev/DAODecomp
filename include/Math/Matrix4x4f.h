@@ -44,7 +44,7 @@ class Matrix4x4f
                                           float *v); // 0x004D3730, returns out
     Matrix4x4f *Transpose(Matrix4x4f *out);
 
-    float *InverseRigid(float *out);
+    Matrix4x4f *InverseRigid(Matrix4x4f *out);
 
     static void __cdecl FromQuaternion(float *out, const float *quaternion);
     static float *__cdecl PerspectiveFovRH(float *out, float fovY, float aspect, float zn, float zf);

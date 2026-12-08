@@ -39,8 +39,8 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     virtual bool vf84(void *);                               // 33, folded return false 4
     virtual bool vf88(void *);                               // 34, folded return false 4
     virtual void GetMemoryFootprint(int *bytes, int *extra); // 0x0053D4E0
-    virtual float *GetWorldMatrix();                         // 0x0055B430
-    virtual float *GetModelWorldMatrix();                    // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();                         // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                    // 0x005B0EE0
     virtual void Render(Renderer::RenderContext *context);                      // 0x0053D520
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                     // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610

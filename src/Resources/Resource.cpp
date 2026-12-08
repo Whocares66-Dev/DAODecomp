@@ -79,16 +79,16 @@ void Resource::ReadOnFirstUse()
         out[0] = 0;
         out[1] = 0;
         ECBase::ECString ext = ECResMan::GetFileExtension(&name);
-        ResourceProcessor *proc = FindProcessor(&ext);
+        EC::PureResourceHelper *proc = FindProcessor(&ext);
         if (proc == 0)
         {
             state = 2;
         }
         else
         {
-            unsigned char *o1 = 0;
-            void *o2 = 0;
-            if (proc->Process(bytes, fileSize, this, &o1, &o2) == 1)
+            void *o1 = 0;
+            unsigned int o2 = 0;
+            if (proc->LoadResource(bytes, fileSize, this, &o1, &o2) == 1)
             {
                 if (!proc->InPlace())
                 {
@@ -97,7 +97,7 @@ void Resource::ReadOnFirstUse()
                         void *old = bytes;
                         ::operator delete(old);
                     }
-                    bytes = o1;
+                    bytes = static_cast<unsigned char *>(o1);
                 }
                 state = 2;
             }
@@ -164,10 +164,10 @@ Resource::~Resource()
     }
     else if (state == 2 && bytes != 0)
     {
-        ResourceProcessor *proc = FindProcessor(&ECResMan::GetFileExtension(&name));
+        EC::PureResourceHelper *proc = FindProcessor(&ECResMan::GetFileExtension(&name));
         if (proc != 0)
         {
-            proc->Release(bytes, length, this);
+            proc->FreeResource(bytes, length, this);
             if (!proc->InPlace())
             {
                 bytes = 0;
@@ -320,12 +320,12 @@ bool Resource::FreeWhenUnused()
             {
                 if (bytes != 0)
                 {
-                    ResourceProcessor *p;
+                    EC::PureResourceHelper *p;
                     ECBase::ECString ext = ECResMan::GetFileExtension(&name);
                     p = Resource::FindProcessor(&ext);
                     if (p != 0 && read)
                     {
-                        p->Release(bytes, length, this);
+                        p->FreeResource(bytes, length, this);
                         if (!p->InPlace())
                         {
                             bytes = 0;

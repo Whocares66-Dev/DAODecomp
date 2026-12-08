@@ -87,8 +87,8 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index) = 0;        // slot 17
     virtual int GetPrimitiveCount();                              // 0x00559FA0
     virtual int GetVertexCount();                                 // 0x00563790
-    virtual float *GetWorldMatrix();                              // 0x0055B430
-    virtual float *GetModelWorldMatrix();                         // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();                              // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                         // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                          // 0x0055B440
     virtual void SetUserParameters(UserParamMap *);                       // 0x005413E0
     virtual void GetUserParamName(ECBase::ECString *out);                     // 0x0053EE90
