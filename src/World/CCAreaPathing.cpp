@@ -827,27 +827,25 @@ int CCArea::GetAreasOfEffectAffecting(const Math::Vector4f &position, ECBase::EC
     return result;
 }
 
+// The (centre, radius) constructor, inline here (out-of-line copy 0x00559FF0).
+inline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
+{
+    const float *xyz = static_cast<const float *>(centerPosition);
+    center.x = xyz[0];
+    center.y = xyz[1];
+    center.z = xyz[2];
+    radius = *static_cast<const float *>(radiusValue);
+}
+
 // FUNCTION: 0x0073F0E0
 void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filter, std::vector<CGameObject *> *out)
 {
-    __declspec(align(16)) struct Wrapper
-    {
-        int storage[sizeof(Math::Sphere) / sizeof(int)];
-        __forceinline Wrapper(const Math::Vector4f &p, float r)
-        {
-            Math::Sphere *sphere = new (storage) Math::Sphere(p);
-            sphere->radius = r;
-        }
-        inline ~Wrapper()
-        {
-            ((Math::Sphere *)storage)->Math::Sphere::~Sphere();
-        }
-    } wrapper(static_cast<CCObject *>(creature)->position, radius);
+    Math::Sphere sphere(&static_cast<CCObject *>(creature)->position, &radius);
 
     IRoomLayout *room = RoomAt(&static_cast<CCObject *>(creature)->position);
     if (room != 0)
     {
-        std::vector<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, (Math::Sphere *)wrapper.storage);
+        std::vector<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, &sphere);
         unsigned int count = q->size();
         CreatureTreeEntry *base = q->empty() ? 0 : &q->front();
         for (unsigned int i = 0; i < count; ++i)
