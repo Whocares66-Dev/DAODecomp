@@ -2557,36 +2557,25 @@ static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const M
 bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index, void *hit, void *tolerance)
 {
 
-    struct V
-    {
-        void *volatile savedHit;
-        void *volatile savedTolerance;
-        float x, y, z, w;
-        int extra[3];
-        int *volatile savedIndex;
-    };
-    V tol;
-    tol.savedIndex = index;
-    tol.savedHit = hit;
-    tol.savedTolerance = tolerance;
+    Math::Vector4f tol;
     Math::AABB box;
 
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     TriggerSubObject *t = triggerSubObject;
-    box.min.v = _mm_sub_ps(t->collision.min.v, *(__m128 *)&tol.x);
+    box.min.v = _mm_sub_ps(t->collision.min.v, tol.v);
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
-    box.max.v = _mm_add_ps(t->collision.max.v, *(__m128 *)&tol.x);
+    box.max.v = _mm_add_ps(t->collision.max.v, tol.v);
     if (!ClipTriggerSegmentToAABB(start, end,
                                   &box.min, &box.max))
         return false;
-    unsigned char result = FindTriggerVertexNearSegment(start, end, tol.savedIndex, tol.savedHit);
+    unsigned char result = FindTriggerVertexNearSegment(start, end, index, hit);
     if (result == 1)
         return result;
-    return IntersectTriggerPolygonSegment(start, end, tol.savedHit, 1.0f, tol.savedTolerance) != 0;
+    return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, tolerance) != 0;
 }
 
 // From
