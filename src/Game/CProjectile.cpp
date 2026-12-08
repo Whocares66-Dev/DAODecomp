@@ -910,7 +910,7 @@ Quaternion CProjectile::GetLaunchRotation()
     {
         angle = ComputeLaunchAngle();
     }
-    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(const Vector3 *)&s.dir), angle, 0.0f);
+    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(*&s.dir), angle, 0.0f);
 }
 
 // From src/Game/0x007E7FC0_CProjectile_SetWeaponTrailsActive.cpp
@@ -1445,7 +1445,7 @@ void CProjectile::UpdateFlying(float step)
     if (!stopped && !hit && !arrived)
     {
         Vector dirW;
-        Vector3 &dirV = *(Vector3 *)&dirW;
+        Vector3 &dirV = *&dirW;
         Vector3::Normalized(&dirV, (Vector3 *)v);
         __declspec(align(16)) Quaternion q =
             Quaternion::FromYawPitchRoll(Vector3::ToAngle(dirV), Vector3::Elevation(&dirV), 0.0f);
