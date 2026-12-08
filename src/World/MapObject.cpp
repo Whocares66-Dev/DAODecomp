@@ -217,7 +217,7 @@ bool MapObject::SetPlayerLocationByArea(const ECBase::ECString &areaTag)
     unsigned int count = arr->size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        found = const_cast<ECBase::ECString &>(areaTag).operator==(*(*arr->GetOrDefault(i))->areaTag.GetValueAddress());
+        found = areaTag == *(*arr->GetOrDefault(i))->areaTag.GetValueAddress();
         if (found)
         {
             playerLocation.Set(*arr->GetOrDefault(i));
@@ -262,7 +262,7 @@ bool MapObject::FindPinIndexByTag(const ECBase::ECString &tag, unsigned int *out
         unsigned int count = arr->size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            found = const_cast<ECBase::ECString &>(tag).operator==(*(*arr->GetOrDefault(i))->tag.GetValueAddress());
+            found = tag == *(*arr->GetOrDefault(i))->tag.GetValueAddress();
             if (found)
             {
                 *outIndex = i;
@@ -311,7 +311,7 @@ MapLocation *MapObject::FindPinByTag(const ECBase::ECString &tag)
     for (unsigned int i = 0; i < count; ++i)
     {
         const ECBase::ECString *other = (*arr->GetOrDefault(i))->tag.GetValueAddress();
-        if (const_cast<ECBase::ECString &>(tag).operator==(*other))
+        if (tag == *other)
             result = *arr->GetOrDefault(i);
     }
     return result;

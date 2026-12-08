@@ -9,9 +9,10 @@ namespace Online
 class EntitlementInfo
 {
   public:
-    EntitlementInfo();  // 0x00474190
-    ~EntitlementInfo(); // 0x004741E0
-    // Copy ctor (0x00475170) is compiler-generated inline.
+    EntitlementInfo(); // 0x00474190
+    // Copy ctor (0x00475170) and destructor (0x004741E0) are compiler-generated
+    // inline: the exe's _Destroy_range<PrereqItem *> 0x0047CC80 destroys the two
+    // strings itself.
     ECBase::ECString w00; // +0x00 the offer's microContentID
                           // (AddInItem::ParsePrereqItem 0x0049E290)
     int productId;        // +0x1C the ProductID

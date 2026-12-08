@@ -90,12 +90,6 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
     return &this->value;
 }
 
-template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value)
-{
-    CCItem *saved = value;
-    this->insert(this->end(), saved);
-}
-
 namespace SaveSchema
 {
 

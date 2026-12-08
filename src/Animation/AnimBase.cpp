@@ -2093,7 +2093,7 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
     if (rootMotion.clip != 0)
     {
         ECBase::ECString *name = GdaTables::GetAnimNameOrEmpty(rootMotion.clip->id);
-        if (const_cast<ECBase::ECString &>(clip) == *name)
+        if (clip == *name)
         {
             rootMotion.Reset();
         }

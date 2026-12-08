@@ -171,7 +171,7 @@ __declspec(noinline) ECBase::ECString::ECString()
 
 // From src/Core/0x004C0DE0_ECBase_ECString_operator.cpp
 // FUNCTION: 0x004C0DE0
-bool ECBase::ECString::operator==(const ECString &other)
+bool ECBase::ECString::operator==(const ECString &other) const
 {
     unsigned n = other._Mysize;
     const wchar_t *s = other.c_str();

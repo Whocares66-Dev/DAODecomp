@@ -12,8 +12,6 @@ class Field
     unsigned int typeWord; // +0x4 type word (type + flags)
     int offset;            // +0x8 byte offset within struct data
 };
-inline bool operator==(const Field &a, const Field &b)
-{
-    return a.label == b.label && a.typeWord == b.typeWord && a.offset == b.offset;
-}
+// out of line (0x004D5190): std::_Mismatch<const Field *> 0x004D94E0 calls it
+bool operator==(const Field &a, const Field &b);
 } // namespace Gff4
