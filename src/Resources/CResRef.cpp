@@ -119,7 +119,7 @@ CResRef CResRef::SetFromWideCString(const wchar_t *name)
 
 // From src/Resources/0x00A2A1C0_CResRef_FromCString.cpp
 // FUNCTION: 0x00A2A1C0
-void *CResRef::FromCString(char *name)
+CResRef *CResRef::FromCString(const char *name)
 {
     SetFromCString(name);
     return this;
@@ -127,9 +127,9 @@ void *CResRef::FromCString(char *name)
 
 // From src/Resources/0x00A2A1E0_CResRef_FromWideCString.cpp
 // FUNCTION: 0x00A2A1E0
-CResRef *CResRef::FromWideCString(unsigned short *name)
+CResRef *CResRef::FromWideCString(const wchar_t *name)
 {
-    SetFromWideCString((const wchar_t *)name);
+    SetFromWideCString(name);
     return this;
 }
 

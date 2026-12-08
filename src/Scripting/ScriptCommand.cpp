@@ -3032,8 +3032,8 @@ int ScriptCommand::GETSTRINGBYSTRID(int, int)
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return VMError::StackUnderflow;
     LocString s(id);
-    void *text = s.GetText();
-    if (g_pVirtualMachine->StackPushString((ECBase::ECString *)text) == 0)
+    ECBase::ECString *text = s.GetText();
+    if (g_pVirtualMachine->StackPushString(text) == 0)
         return VMError::StackOverflow;
     return 0;
 }
@@ -5119,7 +5119,7 @@ int ScriptCommand::SETPOSITION(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(*(int *)&objF);
+    CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(objF);
     if (obj == 0)
         return 0;
     if (obj->AsObject() == 0)
@@ -5781,8 +5781,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
                 backend = 0;
             else
             {
-                char *r = (char *)obj->AsObject();
-                backend = (ScriptVariableTable *)(r + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (backend != 0)
@@ -5872,8 +5871,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                char *base = (char *)obj->AsObject();
-                self = (ScriptVariableTable *)(base + 0x2e0);
+                self = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
 
@@ -5956,9 +5954,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
                 sb = 0;
             else
             {
-                char *p = (char *)go->AsObject();
-                p += 0x2e0;
-                sb = (ScriptVariableTable *)p;
+                sb = GetVariables(go->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (sb != 0)
@@ -7021,13 +7017,11 @@ int ScriptCommand::GETRESREF(int, int)
         {
             if (obj->objectType == 4)
             {
-                char *p = reinterpret_cast<char *>(obj->AsArea()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = obj->AsArea()->GetResRef().GetBuffer();
             }
             else if (obj->objectType == 3)
             {
-                char *p = reinterpret_cast<char *>(obj->AsModule()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = obj->AsModule()->GetResRef().GetBuffer();
             }
         }
     }
@@ -9347,16 +9341,16 @@ int ScriptCommand::LOADITEMSFROMTEMPLATE(int, int)
 // FUNCTION: 0x0065D9A0
 int ScriptCommand::BEGINCONVERSATION(int, int argc)
 {
-    void *objs[2];
-    objs[1] = (void *)-1;
-    objs[0] = (void *)-1;
+    int objs[2];
+    objs[1] = -1;
+    objs[0] = -1;
     int value = 0;
     ECBase::ECString resource;
     if (argc > 0)
     {
-        if (g_pVirtualMachine->StackPopObject((int *)&objs[0]) == 0)
+        if (g_pVirtualMachine->StackPopObject(&objs[0]) == 0)
             return Scripting::VMError::StackUnderflow;
-        if (g_pVirtualMachine->StackPopObject((int *)&objs[1]) == 0)
+        if (g_pVirtualMachine->StackPopObject(&objs[1]) == 0)
             return Scripting::VMError::StackUnderflow;
         if (g_pVirtualMachine->StackPopResource(&resource) == 0)
             return Scripting::VMError::StackUnderflow;
@@ -9364,14 +9358,14 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
     ECBase::ECString name(resource);
     name = name.Left(name.find(0x2e, 0));
     if (objs[0] == objs[1])
-        objs[0] = (void *)g_clientExoApp->GetControlledCreatureId();
-    CCObject *obj = g_clientExoApp->GetObjectById((unsigned)objs[1]);
+        objs[0] = g_clientExoApp->GetControlledCreatureId();
+    CCObject *obj = g_clientExoApp->GetObjectById(objs[1]);
     if (obj != 0)
     {
         if (obj->IsActive())
         {
             if (obj->ForScript_IsDead() == 0)
-                value = obj->BeginConversation((int)objs[0], &name);
+                value = obj->BeginConversation(objs[0], &name);
         }
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
@@ -9424,9 +9418,9 @@ int ScriptCommand::BEGINSLIDESHOW(int, int)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString name(s);
     name = (&name)->Left(name.find(0x2e, 0));
-    void *dlg = GameModeDialogData::Create(0xffffffff, 0xffffffff, &name, 1);
+    GameModeData *dlg = GameModeDialogData::Create(0xffffffff, 0xffffffff, &name, 1);
     if (dlg != 0)
-        g_clientExoApp->gameModeController->SetGameMode(4, 1, (GameModeData *)dlg);
+        g_clientExoApp->gameModeController->SetGameMode(4, 1, dlg);
     return 0;
 }
 
@@ -13088,7 +13082,7 @@ int ScriptCommand::MOVEITEM(int, int)
     int c = 0;
     if (g_pVirtualMachine->StackPopObject(&c) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *p1 = g_clientExoApp->GetItemPossessorById(a);
+    ItemPossessor *p1 = g_clientExoApp->GetItemPossessorById(a);
     ItemPossessor *p2 = g_clientExoApp->GetItemPossessorById(b);
     CCItem *item = g_clientExoApp->GetItemById(c);
     if (item != 0 && p1 != 0 && p2 != 0)
@@ -14285,7 +14279,7 @@ int ScriptCommand::SETTAG(int, int)
 // Creates an object of the template at a script location. Inline in
 // CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
 // position is filled in between the pushes.
-static inline void *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef, const CScriptLocation *location)
+static inline CCObject *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef, const CScriptLocation *location)
 {
     Math::Vector4f pos;
     pos.x = location->position.x;
@@ -14324,7 +14318,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     if (area)
     {
         a = (int)(log((double)a) / log(2.0)) + 1;
-        CCObject *obj = (CCObject *)CreateObjectAt(area, a, resource, p);
+        CCObject *obj = CreateObjectAt(area, a, resource, p);
         if (obj)
         {
             Math::Vector4f ori;
@@ -14432,10 +14426,10 @@ int ScriptCommand::UPDATECREATUREPROPERTY(int, int)
     switch (mode)
     {
     case ScriptConst::PROPERTY_VALUE_MODIFIER:
-        ((CCCreatureStats *)c->stats.Get())->AddModifier(prop, val, 1);
+        c->stats.Get()->AddModifier(prop, val, 1);
         break;
     case ScriptConst::PROPERTY_VALUE_CURRENT:
-        ((CCCreatureStats *)c->stats.Get())->AddToCurrent(prop, val, 1);
+        c->stats.Get()->AddToCurrent(prop, val, 1);
         break;
     }
     return 0;
@@ -15273,7 +15267,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
             CCCreature *o = obj->GetCreature();
             if (o != 0)
             {
-                CCCreatureStats *cs = (CCCreatureStats *)o->stats.Get();
+                CCCreatureStats *cs = o->stats.Get();
                 if (cs != 0)
                 {
                     int id = arr->GetInteger(0);
@@ -15564,10 +15558,10 @@ int ScriptCommand::ISITEMINDESTRUCTIBLE(int, int)
     unsigned int result = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *item = g_clientExoApp->GetItemById(obj);
+    CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
     {
-        result = static_cast<CCItem *>(item)->indestructible.Get();
+        result = item->indestructible.Get();
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
         return 0;
@@ -16207,10 +16201,10 @@ int ScriptCommand::GETCOMMANDQUEUESIZE(int, int)
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    void *o = g_clientExoApp->GetObjectById(obj);
+    CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
     {
-        size = static_cast<CCObject *>(o)->commandQueue.GetSize();
+        size = o->commandQueue.GetSize();
     }
     return g_pVirtualMachine->StackPushInteger(size) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }

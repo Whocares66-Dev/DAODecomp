@@ -35,13 +35,13 @@ class CResRef
     }
     __forceinline CResRef(const char *s)
     {
-        FromCString((char *)s);
+        FromCString(s);
     }
     // CResRef::FromWideCString 0x00A2A1E0 over the default one
     // (CCCreature 0x006B9620, from L"gen_im_copper.uti")
     __forceinline CResRef(const wchar_t *s)
     {
-        FromWideCString((unsigned short *)s);
+        FromWideCString(s);
     }
     // CResRef::FromWString 0x00A2A2B0, from the engine string
     // (EC::ChunkManager::LoadInteriorRooms 0x005C906F passes GetRoomName's, and
@@ -72,8 +72,8 @@ class CResRef
     // lowers up to 0x20 of the NUL-terminated wide characters at [esp+8] into
     // this, returns a copy of this by value.
     CResRef SetFromWideCString(const wchar_t *name);
-    void *FromCString(char *name);                  // 0x00A2A1C0
-    CResRef *FromWideCString(unsigned short *name); // 0x00A2A1E0
+    CResRef *FromCString(const char *name);        // 0x00A2A1C0
+    CResRef *FromWideCString(const wchar_t *name);  // 0x00A2A1E0
     // returns int: CCPlaceable::LoadFromAreaInstance 0x0074EFE0 tests eax after
     // the call (+0x102)
     int IsNotEqual(const CResRef *other); // 0x00A2A200

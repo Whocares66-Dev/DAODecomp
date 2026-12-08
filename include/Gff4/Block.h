@@ -62,8 +62,8 @@ class Block
     // readers and writers. The second argument of the *Checked readers is the
     // field's type word (callers pass it from Field::typeWord); the string
     // readers take their result's address (the library's rows)
-    void SetString(unsigned int field, std::wstring *text);                     // 0x00478A40
-    void SetStringPtr(unsigned int offset, wchar_t **str);                      // 0x00475930
+    void SetString(unsigned int field, const ECBase::ECString *text);          // 0x00478A40
+    void SetStringPtr(unsigned int offset, const wchar_t **str);              // 0x00475930
     ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord); // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset,
                                    TypeWord typeWord); // 0x00479A90

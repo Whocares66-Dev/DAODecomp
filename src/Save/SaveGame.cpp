@@ -282,18 +282,6 @@ float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 
 }
 
-namespace Gff4
-{
-ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
-
-void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
-
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-
-unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
-
-} // namespace Gff4
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -624,7 +612,7 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
 }
 
 // FUNCTION: 0x006432A0
-void Gff4::BlockRef::SetWideString(int fieldId, void *text)
+void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -643,7 +631,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, void *text)
             return;
         if ((t & 0xffff) == 0xe)
         {
-            block->SetStringPtr(GetFieldOffset(field) + blockOffset, static_cast<wchar_t **>(text));
+            block->SetStringPtr(GetFieldOffset(field) + blockOffset, text);
         }
     }
 }
@@ -974,7 +962,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                 refs.genericList.GetGenericListElement(createdRef, index);
                 if (!refs.created.block)
                     goto missing;
-                createdRef->NewStructBlock((unsigned int)s_areaTemplate);
+                createdRef->NewStructBlock(s_areaTemplate);
                 handle = createdRef->ResolveStruct(&refs.result);
                 typeWord = handle->offset;
             }
@@ -1044,7 +1032,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
-void SaveGame::ForScript_LogStoryEvent(unsigned int a, void *b)
+void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b)
 {
     unsigned long long t;
     Gff4::BlockRef handle;
@@ -1449,7 +1437,7 @@ tail:
     return result;
 }
 
-void *SaveGame::s_areaTemplate;
+int SaveGame::s_areaTemplate;
 
 int CCTrigger::s_saveTemplate;
 
@@ -2116,7 +2104,6 @@ void SaveGame::CreateMetaFile()
 // FUNCTION: 0x00648110
 void SaveGame::WriteMetadata(ECBase::ECString *saveName)
 {
-    void *name = saveName;
     Gff4::BlockRef root;
     CreateMetaFile();
     GetMetaRootStruct(&root);
@@ -2131,7 +2118,7 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
         }
         if (root.HasField(Gff4::FieldId::SavegameMetaSaveName))
         {
-            root.SetStringById(Gff4::FieldId::SavegameMetaSaveName, name);
+            root.SetStringById(Gff4::FieldId::SavegameMetaSaveName, saveName);
         }
         CCCreatureStats *stats = creature->GetStats();
         CreatureAbilities *abil = stats->creatureAbilities;
@@ -2251,7 +2238,7 @@ bool SaveGame::PrepareTemplates()
         }
         else
         {
-            SaveGame::s_areaTemplate = (void *)saveFile->FindTemplateByLabel(0x31455241);
+            SaveGame::s_areaTemplate = saveFile->FindTemplateByLabel(0x31455241);
             CreaturePropertySimple::s_saveTemplate = saveFile->FindTemplateByLabel(0x4c504d53);
             CreaturePropertyAttribute::s_saveTemplate = saveFile->FindTemplateByLabel(0x52545441);
             CreaturePropertyDepletable::s_saveTemplate = saveFile->FindTemplateByLabel(0x544c5044);

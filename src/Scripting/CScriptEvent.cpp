@@ -137,13 +137,13 @@ ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
 }
 
 // FUNCTION: 0x0069BE50
-void Gff4::BlockRef::SetListElementString(int index, void *str)
+void Gff4::BlockRef::SetListElementString(int index, const ECBase::ECString *str)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->SetString(size * index + 4, static_cast<std::wstring *>(str));
+        child->SetString(size * index + 4, str);
     }
 }
 
@@ -243,7 +243,7 @@ unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
     AddFieldInline(&local, 0x4122, 0xe);
     AddFieldInline(&local, 0x4123, 0x8000000e);
     AddFieldInline(&local, 0x4121, r | 0x40000000);
-    return ((Gff4::RootedFile *)context)->AddTemplate(&local);
+    return context->AddTemplate(&local);
 }
 
 // FUNCTION: 0x0069CDC0

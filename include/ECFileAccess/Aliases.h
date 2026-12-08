@@ -36,7 +36,7 @@ class Aliases
     void Clear();                                               // 0x004CA590
     const ECBase::ECString &Find(const ECBase::ECString &name); // 0x004CA8D0
     ECBase::ECString Path(const ECBase::ECString &name);        // 0x004CA780
-    ECBase::ECString GetExtensionForType(int *type);            // 0x004C9E30
+    ECBase::ECString GetExtensionForType(const int &type);         // 0x004C9E30
     bool Remove(ECBase::ECString *name);                                    // 0x004CA710
     // 0x004CA910: whether the name has a three-letter extension (a '.' four
     // characters from the end); __thiscall on Aliases::Get()'s result, the body

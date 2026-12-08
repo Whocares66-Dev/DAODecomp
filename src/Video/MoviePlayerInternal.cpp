@@ -377,7 +377,7 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
     Multithreading::ScopedLock lock(&mutex, true);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*name);
     BINK *bink;
-    void *handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
+    BINK *handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
     if (handle == 0)
     {
         return false;

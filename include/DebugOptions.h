@@ -39,7 +39,7 @@ class DebugOptions : public SmartData::SmartObject
     DebugOptions();                           // 0x006F8A80
     DebugOptions(const DebugOptions &other);  // 0x005E5C20
     virtual ~DebugOptions();                  // 0x006F9CE0
-    float *GetSliderRange(void *name);        // 0x006F87A0
+    float *GetSliderRange(const ECBase::ECString *name); // 0x006F87A0
     void LoadFromDragonAgeIni();              // 0x006F9F60
     void SaveToDragonAgeIni();                // 0x005BDCF0 (folded no-op)
     static ECBase::ECString s_iniSectionName; // 0x00C35CB0

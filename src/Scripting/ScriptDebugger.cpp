@@ -1,5 +1,6 @@
 #include "PCH/ScriptingPCH.h"
 #include "ScriptDebugger.h"
+#include "ResumeRecord.h"
 #include "CVirtualMachine.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "CVirtualMachineScript.h"
@@ -31,18 +32,6 @@ inline int PreviousFrame(int count)
 {
     return --count;
 }
-
-struct ScriptDebuggerResumeRecord
-{
-    ScriptDebuggerResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
-    {
-    }
-    int flag;
-    unsigned int mode;
-    int unk08;
-    int unk0C;
-    ScriptDebugger *dbg;
-};
 
 // The handle's implicit constructor and destructor, out of line (the debugger's constructor/destructor call them).
 // FUNCTION: 0x00A3D200 ScriptSourceHandle::ScriptSourceHandle
@@ -1392,12 +1381,12 @@ int ScriptDebugger::ResumeExecution(unsigned int mode)
 {
     int flag = (mode != 1);
     const CVirtualMachineScript *f = &owner->scripts[owner->nestingLevel];
-    ScriptDebuggerResumeRecord *r = new ScriptDebuggerResumeRecord;
+    ResumeRecord *r = new ResumeRecord;
     r->flag = flag;
     r->mode = mode;
     r->dbg = this;
     CVirtualMachine *machine = owner;
-    int result = machine->RunScriptChunk(programCounter, f->code, f->codeSize, (int *)r);
+    int result = machine->RunScriptChunk(programCounter, f->code, f->codeSize, r);
     delete r;
     if (result < 0)
     {

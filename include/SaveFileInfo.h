@@ -15,11 +15,10 @@ class SaveFileInfo : public SmartData::SmartObject
     // 1 of the table at +28, 0x006CBBF0 (not declared: secondary table) virtual
     // ~SaveFileInfo();  // override slot 0 of the table at +32, 0x006CBC00 (not
     // declared: secondary table)
-    SaveFileInfo(int slot, int saveType, unsigned int low, unsigned int high,
+    SaveFileInfo(int slot, int saveType, unsigned __int64 key,
                  const ECBase::ECString &name); // 0x006CCA00
 
-    unsigned int keyLow;                               // +0x58
-    unsigned int keyHigh;                              // +0x5C
+    unsigned __int64 key;                              // +0x58
     SmartData::Attribute<int> slot;                    // +0x60: "Slot"
     SmartData::Attribute<int> saveType;                // +0x70: "SaveType"
     SmartData::Attribute<ECBase::ECString> name;       // +0x80: "Name"

@@ -1758,7 +1758,7 @@ int ClientScriptCommand::GET2DAINT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetIntByRowId(
-            row, ((ECBase::ECString *)&popped.Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
+            row, popped.Trim(L" \t").ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -1783,7 +1783,7 @@ int ClientScriptCommand::GET2DAFLOAT(int commandId, int argumentCount)
     if (table != 0)
     {
         table->GetFloatByRowId(
-            row, ((ECBase::ECString *)&popped.Trim(L" \t"))->ToLowerAscii().Crc32(), &value);
+            row, popped.Trim(L" \t").ToLowerAscii().Crc32(), &value);
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return VMError::StackOverflow;
@@ -2556,13 +2556,11 @@ int ClientScriptCommand::GETRESREF(int, int)
         {
             if (obj->objectType == 4)
             {
-                char *p = reinterpret_cast<char *>(obj->AsArea()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = obj->AsArea()->GetResRef().GetBuffer();
             }
             else if (obj->objectType == 3)
             {
-                char *p = reinterpret_cast<char *>(obj->AsModule()) + 0x18;
-                result = CopyResRef(p + 0x68).GetBuffer();
+                result = obj->AsModule()->GetResRef().GetBuffer();
             }
         }
     }
@@ -3093,7 +3091,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
         int slot;
         int type;
         CGameObject *gameObj;
-        unsigned objId;
+        int objId;
         int pair[2];
     } v;
     int defaultSlot = ScriptConst::INVALID_WEAPON_SET;
@@ -3102,7 +3100,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
     int result = defaultSlot;
     if (!g_VirtualMachine->StackPopInteger(&v.type))
         return VMError::StackUnderflow;
-    if (!g_VirtualMachine->StackPopObject((int *)&v.objId))
+    if (!g_VirtualMachine->StackPopObject(&v.objId))
         return VMError::StackUnderflow;
     if (!g_VirtualMachine->StackPopInteger(&v.slot))
         return VMError::StackUnderflow;

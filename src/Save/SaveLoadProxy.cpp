@@ -680,9 +680,9 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
 #pragma inline_depth(255)
 
 // FUNCTION: 0x006CCA00
-SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned int low, unsigned int high,
+SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned __int64 keyValue,
                            const ECBase::ECString &screenshotValue)
-    : keyLow(low), keyHigh(high), slot(slotValue), saveType((slotValue = saveTypeValue, slotValue)), name(),
+    : key(keyValue), slot(slotValue), saveType((slotValue = saveTypeValue, slotValue)), name(),
       classID((slotValue = 0, slotValue)), area(), story(), screenshot(screenshotValue), timePlayed(), lastPlayed()
 {
     RegisterSaveMember(*this, L"Slot", &slot, slotValue);
@@ -698,7 +698,7 @@ SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned int low, u
 
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
-    : timestampLow(static_cast<unsigned int>(time)), timestampHigh(static_cast<int>(time >> 32)), m60(0),
+    : timestamp(time), m60(0),
       m70(ECBase::ECString()), m98(name), mB4(LocString()), mE8(0),
       mF8(LocString()), m12C(LocString()),
       m160(LocString()), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
@@ -896,7 +896,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     for (unsigned int i = 0; i < count; ++i)
     {
         HeroInfo *other = *heroes->GetOrDefault(i);
-        if (time > *reinterpret_cast<const __int64 *>(&other->timestampLow))
+        if (time > static_cast<__int64>(other->timestamp))
         {
             heroes->InsertAt(hero, i);
             return;
@@ -971,8 +971,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
                                     Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
 {
     SmartData::Attribute<int> &saveMode = mode;
-    SaveFileInfo *info = new SaveFileInfo(number, kind, static_cast<unsigned int>(timeVal),
-                                          static_cast<unsigned int>(timeVal >> 32), screenshotPath);
+    SaveFileInfo *info = new SaveFileInfo(number, kind, timeVal, screenshotPath);
     SaveFileInfo *selected = info;
 
     ECBase::ECString prefix, separator;
@@ -1029,7 +1028,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     for (unsigned int i = 0; i < count; ++i)
     {
         SaveFileInfo *existing = saves[i];
-        if (static_cast<__int64>(timeVal) > *reinterpret_cast<const __int64 *>(&existing->keyLow))
+        if (static_cast<__int64>(timeVal) > static_cast<__int64>(existing->key))
         {
             saves.InsertAt(info, i);
             return;
@@ -1416,7 +1415,7 @@ void SaveLoadProxy::RefreshSaves()
         }
         if (mode.Get() == 1)
         {
-            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
+            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, SaveNameString(L""));
             ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)
             {

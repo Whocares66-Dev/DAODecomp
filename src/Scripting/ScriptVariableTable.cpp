@@ -253,7 +253,7 @@ ECBase::ECString Gff4::GenericRef::GetWideString()
 }
 
 // FUNCTION: 0x007025B0
-void *Gff4::File::NewInt32Value(const int *value)
+Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 {
     Block *block = NewBlockFwd(TypeWord(5), 0, 0);
     block->WriteUint32(0, (unsigned int *)value);
@@ -360,7 +360,7 @@ ECBase::ECString ScriptVariableKey::GetName()
 void Gff4::GenericRef::SetInt32(int value)
 {
     File *f = block->file;
-    void *child = f->NewInt32Value(&value);
+    Block *child = f->NewInt32Value(&value);
     block->SetChild(imageSize + 4, child);
     value = 5;
     block->WriteUint32(imageSize, (unsigned int *)&value);
@@ -403,7 +403,7 @@ int Gff4::GenericRef::GetInt32()
 }
 
 // FUNCTION: 0x007028A0
-void *Gff4::File::NewUInt32Value(const unsigned int *value)
+Gff4::Block *Gff4::File::NewUInt32Value(const unsigned int *value)
 {
     Block *block = NewBlockFwd(TypeWord(4), 0, 0);
     block->WriteUint32(0, value);
@@ -476,7 +476,7 @@ namespace Gff4
 {
 static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
 {
-    return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
+    return file->NewBlockFwd(14, count, text);
 }
 
 } // namespace Gff4
@@ -498,7 +498,7 @@ void Gff4::GenericRef::SetWideString(ECBase::ECString value)
 void Gff4::GenericRef::SetUInt32(unsigned int value)
 {
     File *f = block->file;
-    void *child = f->NewUInt32Value(&value);
+    Block *child = f->NewUInt32Value(&value);
     block->SetChild(imageSize + 4, child);
     value = 4;
     block->WriteUint32(imageSize, &value);
@@ -527,7 +527,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
     }
     case 3:
     case 12:
-        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, rec->value);
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, static_cast<const ECBase::ECString *>(rec->value));
         return;
     }
 }
@@ -1124,27 +1124,27 @@ void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::Rooted
     Gff4::Template svi(0x31495653);
     AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
     AddFieldInline(svi, Gff4::FieldId::ScriptVarTableValue, 5);
-    g_scriptVarTemplateSVI1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svi);
+    g_scriptVarTemplateSVI1 = registry->AddTemplate(&svi);
 
     Gff4::Template svf(0x31465653);
     AddFieldInline(svf, Gff4::FieldId::ScriptVarTableName, 0xe);
     AddFieldInline(svf, Gff4::FieldId::ScriptVarTableValue, 8);
-    g_scriptVarTemplateSVF1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svf);
+    g_scriptVarTemplateSVF1 = registry->AddTemplate(&svf);
 
     Gff4::Template svs(0x31535653);
     AddFieldInline(svs, Gff4::FieldId::ScriptVarTableName, 0xe);
     AddFieldInline(svs, Gff4::FieldId::ScriptVarTableValue, 0xe);
-    g_scriptVarTemplateSVS1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svs);
+    g_scriptVarTemplateSVS1 = registry->AddTemplate(&svs);
 
     Gff4::Template svo(0x314f5653);
     AddFieldInline(svo, Gff4::FieldId::ScriptVarTableName, 0xe);
     AddFieldInline(svo, Gff4::FieldId::ScriptVarTableValue, 4);
-    g_scriptVarTemplateSVO1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svo);
+    g_scriptVarTemplateSVO1 = registry->AddTemplate(&svo);
 
     Gff4::Template svr(0x31525653);
     AddFieldInline(svr, Gff4::FieldId::ScriptVarTableName, 0xe);
     AddFieldInline(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
-    g_scriptVarTemplateSVR1 = ((Gff4::RootedFile *)registry)->AddTemplate(&svr);
+    g_scriptVarTemplateSVR1 = registry->AddTemplate(&svr);
 
     AddFieldInline(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
 }

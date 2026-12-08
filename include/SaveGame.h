@@ -64,7 +64,7 @@ class SaveGame
     unsigned int BuildStoryEventTemplate(Gff4::RootedFile *file);                  // 0x00647A60
     unsigned int BuildStoryLevelUpTemplate(Gff4::RootedFile *file);    // 0x00647B40
     unsigned int BuildVersionTemplate(Gff4::RootedFile *file);                     // 0x00647990
-    void ForScript_LogStoryEvent(unsigned int a, void *b);             // 0x00643BF0
+    void ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b);          // 0x00643BF0
     static void __fastcall ForScript_SetCheatUsedFlag(SaveGame *save); // 0x00643570
     Gff4::BlockRef GetAreaStruct(const ECBase::ECString &areaName,
                                  bool create);         // 0x006439A0
@@ -96,5 +96,5 @@ class SaveGame
     Gff4::RootedFile *metaFile;           // +0x14 (structs.csv)
     ECBase::ECString characterFolderName; // +0x18: wstring constructor 0x00642BB9
     int unk34;                            // +0x34
-    static void *s_areaTemplate;          // 0x00C34BD0
+    static int s_areaTemplate;           // 0x00C34BD0
 };

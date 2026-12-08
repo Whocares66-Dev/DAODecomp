@@ -102,7 +102,7 @@ static inline AddInRecord &PickAddIn(AddInList &list, unsigned index)
     return ECBase::ECDynArray<AddInRecord>::s_default;
 }
 
-inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, const ECBase::ECString *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -121,7 +121,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, 
                 {
                     if ((tw & 0xffff) == 0xe)
                     {
-                        block->SetString(field->offset + blockOffset, static_cast<std::wstring *>(value));
+                        block->SetString(field->offset + blockOffset, value);
                     }
                 }
             }

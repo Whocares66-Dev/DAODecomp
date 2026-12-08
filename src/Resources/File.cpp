@@ -790,7 +790,7 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord 
 }
 
 // FUNCTION: 0x004DA9B0
-Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int count, void *data)
+Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int count, const void *data)
 {
     unsigned int size = 0;
     unsigned int padded = 0;
@@ -1006,7 +1006,7 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord,
 }
 
 // FUNCTION: 0x004DB0E0
-Gff4::Block *Gff4::File::NewBlockFwd(TypeWord typeWord, unsigned int count, void *data)
+Gff4::Block *Gff4::File::NewBlockFwd(TypeWord typeWord, unsigned int count, const void *data)
 {
     return NewBlock(this, typeWord, count, data);
 }

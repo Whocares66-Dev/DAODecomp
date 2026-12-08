@@ -423,7 +423,7 @@ void CSAreaList::PrepareSaveStructs()
                 unsigned int genericBuf[2];
                 BlockRef &element = *reinterpret_cast<BlockRef *>(genericBuf);
                 genericList.GetGenericListElement(&element, start + i);
-                element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
+                element.NewStructBlock(SaveGame::s_areaTemplate);
                 Gff4::BlockRef handle;
                 CopyRef(record, element.ResolveStruct(&handle));
             }
