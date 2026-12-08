@@ -10,6 +10,8 @@ NONMATCHING needs both
         address  function  file  diff_bytes  size_exact  why  equivalence_check
 tools/daocheck.py then prints EQUIVALENT for that function instead of failing; a marker without a row still fails.
 tools/lint.py fails on a marker without a row, a row without a marker, or the two disagreeing (bytes, file).
+drift() compares the current byte-diff count with the row: daocheck prints it, measure_link reports it in compare.json
+and exits 1 on REGRESSED (the whole-program gate), IMPROVED suggests the row update.
 
 Marked hack matches: `// HACK(0x<ADDR>)` comments in src/ or include/ (a hack may sit in a header), one row an address
 in dev/hack-matches.tsv (DAO_HACK_MATCHES_TSV names another file); tools/lint.py fails on a marked address without a
@@ -175,3 +177,13 @@ def equivalent(roots=("src",)):
     marks, _ = scan(roots)
     rows, _ = registry()
     return {a: m[0] for a, m in marks.items() if a in rows}
+
+
+def drift(row, current):
+    """('REGRESSED' | 'IMPROVED' | None, registered) for a registered NONMATCHING function whose current byte-diff
+    count (tools/daocheck.py's, also measure_link's per-file result) is larger / smaller than its row's diff_bytes.
+    The one rule behind daocheck's note, measure_link's compare.json and the gate (measure_link exits 1 on REGRESSED)."""
+    reg = int(row["diff_bytes"])
+    if current is None or current == reg:
+        return None, reg
+    return ("REGRESSED" if current > reg else "IMPROVED"), reg
