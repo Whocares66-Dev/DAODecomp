@@ -93,7 +93,6 @@ object	main_file	address	current_file
 0x00542610	src/Rendering/Object.cpp	0x00548A70	src/Rendering/ObjectNodeLookup.cpp
 0x00542610	src/Rendering/Object.cpp	0x0054D860	src/Rendering/ObjectNodeLookup.cpp
 0x00542610	src/Rendering/Object.cpp	0x0054DD80	src/Rendering/ObjectNodeLookup.cpp
-0x00542610	src/Rendering/Object.cpp	0x0054E770	src/World/ModelPlacementOverrides.cpp
 0x00542610	src/Rendering/Object.cpp	0x0054F7B0	src/Rendering/ObjectNodeLookup.cpp
 0x00542610	src/Rendering/Object.cpp	0x0054F810	src/App/EclipseGame_Console.cpp
 0x00542610	src/Rendering/Object.cpp	0x0054FEE0	src/Rendering/ParticleVertexPool.cpp
