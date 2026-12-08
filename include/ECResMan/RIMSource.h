@@ -3,6 +3,7 @@
 #include "ECResMan/ErfSource.h"
 #include "Multithreading/Task.h"
 namespace ECBase { class ECString; }
+namespace ECResMan { class ReadRequest; }
 
 namespace ECResMan
 {
@@ -37,7 +38,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
     void SetLoadPhase(int phase);                                                                         // 0x004CC680
     void SetManagerState(int status);                                                                     // 0x004CC710
     bool StartLoad(bool noPendingUser, Multithreading::Task *continuationTask,
-                   void *continuationStatus); // 0x004CC5A0
+                   ReadRequest *continuationStatus); // 0x004CC5A0
     bool TryBeginRun(unsigned int *status);   // 0x004CC830
 
     static float s_infinity; // 0x00C2BF00, Pump 0x004CC7A0
@@ -47,7 +48,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
     ECBase::ECString *wstrArr;   // +0xF0: delete[] in ~RIMSource 0x004CC9A0 and Execute
                                  // 0x004CE970; AttachBlock 0x004CE8E0 walks it as keys
     Multithreading::Task *objF4; // +0xF4
-    void *continuationStatus;    // +0xF8: StartLoad 0x004CC5A0 stores its third
+    ReadRequest *continuationStatus; // +0xF8: StartLoad 0x004CC5A0 stores its third
                                  // argument; FinishLoad 0x004CCBE0 queues it
     int loadPhase;               // +0xFC
     int blockOffset;             // +0x100: ReadBlock 0x004CE5B0 sets it (count*0x48+0x20 or

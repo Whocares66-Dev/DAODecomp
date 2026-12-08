@@ -21,6 +21,7 @@ namespace ECResMan
 {
 class Source;
 class ResourceSource;
+class ReadRequest;
 
 void GpuRimName(ECBase::ECString *name);         // 0x004CC230
 bool IsGpuRimName(const ECBase::ECString *name); // 0x004CC2F0
@@ -52,7 +53,7 @@ class ResMan
                             int zero);                                                                    // 0x006D27D0
     bool HasResource(const ECBase::ECString &name);                                                       // 0x004C5E40
     int GetRimLoadState(ECBase::ECString *name);                                                                      // 0x004C5FA0
-    bool LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, void *b, int offsetOverride, int c, int d); // 0x004C8550
+    bool LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, ReadRequest *b, int offsetOverride, int c, int d); // 0x004C8550
     int GetRimSize(ECBase::ECString *name, bool zeroIfMissing);                                                       // 0x004C6090
     void SetRimState(ECBase::ECString *name, int state);                                                              // 0x004C6180
     bool IsRimRegistered(ECBase::ECString *name);                                                                     // 0x004C6270
@@ -65,7 +66,7 @@ class ResMan
     bool AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip, ResourceSource **out,
                    int flags, int baseArg);             // 0x004C7EA0
     bool ReleaseSource(const ECBase::ECString &source); // 0x004C80F0
-    bool FinishRimLoad(void *source, Multithreading::Task * a, int b);     // 0x004C8190
+    bool FinishRimLoad(void *source, Multithreading::Task * a, ReadRequest *b);     // 0x004C8190
     bool ReleaseRim(const ECBase::ECString &name);      // 0x004C8330
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                      unsigned int flag); // 0x004C7B00

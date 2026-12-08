@@ -175,8 +175,8 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         return 5;
     }
     ECFileAccess::FileAccess *f = this->file;
-    ((ReadRequest *)this->statusTask)->mutex.Lock(-1);
-    ReadRequest *st = (ReadRequest *)this->statusTask;
+    this->statusTask->mutex.Lock(-1);
+    ReadRequest *st = this->statusTask;
     int status = st->status;
     if (status != 4)
     {
@@ -207,11 +207,11 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     }
     if (f != 0 && this->file == 0)
         delete f;
-    ((ReadRequest *)this->statusTask)->status = status;
-    ((ReadRequest *)this->statusTask)->mutex.Unlock();
+    this->statusTask->status = status;
+    this->statusTask->mutex.Unlock();
     if (status == 4)
     {
-        ReadRequest *s = (ReadRequest *)this->statusTask;
+        ReadRequest *s = this->statusTask;
         if (s != 0)
         {
             s->mutex.~Mutex();

@@ -184,7 +184,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
         if (resource != 0 && !closed && open && file != 0)
         {
             ReadRequestTask *waiter = (ReadRequestTask *)ReadRequestTask::CreateForFile(file, a, 1, b);
-            Multithreading::Task *task = resource->GetReadRequest();
+            ECResMan::ReadRequest *task = resource->GetReadRequest();
             if (immediate)
             {
                 waiter->statusTask = task;

@@ -122,7 +122,7 @@ int Multithreading::Thread::Run()
         {
             if (waiter->Execute(1.0f / 60.0f) == 2)
             {
-                Task *task = waiter->statusTask;
+                ECResMan::ReadRequest *task = waiter->statusTask;
                 ThreadManager::Get()->QueueTask(waiter, task);
             }
         }

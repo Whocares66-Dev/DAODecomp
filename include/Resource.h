@@ -63,7 +63,7 @@ class Resource
     }
     ~Resource();            // 0x004BEAC0
     void AddReference();    // 0x004BE8D0
-    Multithreading::Task *GetReadRequest(); // 0x004BE8E0
+    ECResMan::ReadRequest *GetReadRequest(); // 0x004BE8E0
     void ReadOnFirstUse();  // 0x004BE950
     void FreeReadRequest(); // 0x004BEA90
     int UpdateLoadState();  // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed

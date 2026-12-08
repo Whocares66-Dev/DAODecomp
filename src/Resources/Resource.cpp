@@ -52,13 +52,13 @@ void Resource::AddReference()
 }
 
 // FUNCTION: 0x004BE8E0
-Multithreading::Task *Resource::GetReadRequest()
+ECResMan::ReadRequest *Resource::GetReadRequest()
 {
     if (request == 0)
     {
         request = new ECResMan::ReadRequest(this);
     }
-    return reinterpret_cast<Multithreading::Task *>(request);
+    return request;
 }
 
 // FUNCTION: 0x004BE950
