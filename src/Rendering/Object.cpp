@@ -1523,7 +1523,7 @@ float AnimationController::AccumulateOverrideVector3(void *out, ::Animation::Cli
         if (idx != -1 && weight > 0.0f)
         {
             ::Animation::TrackCursor *track = &tracks[idx + base];
-            AnimationController *keys = static_cast<AnimationController *>(track->keys);
+            ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
                 *(__m128 *)&sample =
@@ -1552,7 +1552,7 @@ void AnimationController::ApplyAdditiveVector3(void *out, ::Animation::ClipContr
         if (scale > 0.0f)
         {
             ::Animation::TrackCursor *track = &tracks[entries[i].track + base];
-            AnimationController *k = static_cast<AnimationController *>(track->keys);
+            ::Animation::KeyTrack *k = track->keys;
             if (k != 0)
             {
                 *(__m128 *)cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
@@ -1579,8 +1579,8 @@ void AnimationController::BlendTreeVector3(void *out, ::Animation::BlendNode *no
             ::Animation::TrackCursor *t = &tracks[node->track + base];
             RawVec tmp;
             if (t->keys != 0)
-                *(__m128 *)node->rotation = *(__m128 *)static_cast<AnimationController *>(t->keys)->SampleVector3Track(
-                    &tmp, node->time, &t->key, node->sample);
+                *(__m128 *)node->rotation =
+                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, &t->key, node->sample);
             else
                 *(__m128 *)node->rotation = *(__m128 *)neutral;
         }
@@ -1631,7 +1631,7 @@ float AnimationController::AccumulateOverrideFloat(float *out, ::Animation::Clip
         if (idx != 0xffffffff && weight > 0.0f)
         {
             ::Animation::TrackCursor *track = &tracks[idx + trackBase];
-            AnimationController *keys = static_cast<AnimationController *>(track->keys);
+            ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
                 sample = keys->SampleFloatTrack(entries[i].time, &track->key, &entries[i]);
@@ -1654,7 +1654,7 @@ void AnimationController::ApplyAdditiveFloat(void *out, ::Animation::ClipContrib
         if (scale > 0.0f)
         {
             ::Animation::TrackCursor *slot = &tracks[entries[i].track + base];
-            AnimationController *track = static_cast<AnimationController *>(slot->keys);
+            ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
                 value = track->SampleFloatTrack(entries[i].time, &slot->key, &entries[i]);
@@ -1678,8 +1678,7 @@ void AnimationController::BlendTreeFloat(float *out, ::Animation::BlendNode *nod
         {
             ::Animation::TrackCursor *t = &tracks[node->track + trackBase];
             if (t->keys != 0)
-                node->value =
-                    static_cast<AnimationController *>(t->keys)->SampleFloatTrack(node->time, &t->key, node->sample);
+                node->value = t->keys->SampleFloatTrack(node->time, &t->key, node->sample);
             else
                 node->value = neutral[0];
         }
@@ -1725,7 +1724,7 @@ float AnimationController::BlendRotations(void *outValue, ::Animation::ClipContr
         if (idx != 0xffffffff && weight > 0.0f)
         {
             ::Animation::TrackCursor *track = &tracks[idx + trackBase];
-            ::Animation::ModelAnimationNode *keys = static_cast< ::Animation::ModelAnimationNode *>(track->keys);
+            ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
                 float *s = keys->SampleRotation(&buf.x, entries[i].time, &track->key, &entries[i]);
@@ -1757,7 +1756,7 @@ void AnimationController::ApplyAdditiveRotation(void *output, ::Animation::ClipC
         if (weight > 0.0f)
         {
             ::Animation::TrackCursor *track = &tracks[entries[i].track + base];
-            ::Animation::ModelAnimationNode *node = static_cast< ::Animation::ModelAnimationNode *>(track->keys);
+            ::Animation::KeyTrack *node = track->keys;
             if (node)
             {
                 n = node->SampleRotation(&buf.x, entries[i].time, &track->key, &entries[i]);
@@ -1799,9 +1798,8 @@ void AnimationController::BlendTreeRotation(void *output, ::Animation::BlendNode
                 if (track->keys != 0)
                 {
                     Math::Float4 buffer;
-                    const Math::Float4 *rotation =
-                        (const Math::Float4 *)(static_cast< ::Animation::ModelAnimationNode *>(track->keys)
-                                                   ->SampleRotation(&buffer.x, node->time, &track->key, node->sample));
+                    const Math::Float4 *rotation = (const Math::Float4 *)(track->keys->SampleRotation(
+                        &buffer.x, node->time, &track->key, node->sample));
                     CopyRotation(node->rotation, *rotation);
                 }
                 else
@@ -1850,7 +1848,7 @@ float AnimationController::AccumulateOverrideVector4(void *outQuat, ::Animation:
         if (idx != 0xffffffff && weight > 0.0f)
         {
             ::Animation::TrackCursor *track = tracks + idx + base;
-            AnimationController *keys = static_cast<AnimationController *>(track->keys);
+            ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
                 PlainVec4 *pv = (PlainVec4 *)keys->SampleVector4Track(&tmp, layers[i].time, &track->key, &layers[i]);
@@ -1875,7 +1873,7 @@ void AnimationController::ApplyAdditiveVector4(void *out, ::Animation::ClipContr
         if (scale > 0.0f)
         {
             ::Animation::TrackCursor *slot = &tracks[entries[i].track + base];
-            AnimationController *track = static_cast<AnimationController *>(slot->keys);
+            ::Animation::KeyTrack *track = slot->keys;
             if (track != 0)
             {
                 value = *(PlainVec4 *)track->SampleVector4Track(temp, entries[i].time, &slot->key, &entries[i]);
@@ -1903,8 +1901,7 @@ void AnimationController::BlendTreeVector4(void *out, ::Animation::BlendNode *no
             ::Animation::TrackCursor *t = &tracks[node->track + base];
             PlainVec4 tmp;
             if (t->keys != 0)
-                node->vector4 = *(Vector4 *)static_cast<AnimationController *>(t->keys)->SampleVector4Track(
-                    &tmp, node->time, &t->key, node->sample);
+                node->vector4 = *(Vector4 *)t->keys->SampleVector4Track(&tmp, node->time, &t->key, node->sample);
             else
                 node->vector4 = *(Vector4 *)neutral;
         }

@@ -518,17 +518,16 @@ void ModelAnimationTree::GetMemoryFootprint(int *bytes, int *other)
 }
 
 // FUNCTION: 0x008141B0
-void ModelAnimationTree::EntryRange(Entry **begin, Entry **end)
+void ModelAnimationTree::EntryVector::EntryRange(Entry **first, Entry **last)
 {
-    std::vector<Entry> *vec = reinterpret_cast<std::vector<Entry> *>(this);
-    if (!vec->empty())
+    if (!empty())
     {
-        *begin = &*vec->begin();
-        *end = &*(vec->end() - 1) + 1;
+        *first = &*begin();
+        *last = &*(end() - 1) + 1;
         return;
     }
-    *begin = 0;
-    *end = 0;
+    *first = 0;
+    *last = 0;
 }
 
 // FUNCTION: 0x00814260
@@ -540,7 +539,7 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
     void *sink = (void *)obj->slot15();
     Entry *p;
     Entry *end;
-    reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange(&p, &end);
+    entries.EntryRange(&p, &end);
     unsigned int index = 0;
     Entry *e = p;
     if (e < end)
@@ -577,7 +576,7 @@ void ModelAnimationTree::UpdateWeights()
     {
         Entry *begin;
         Entry *last;
-        reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange(&begin, &last);
+        entries.EntryRange(&begin, &last);
         it = begin;
         end = last;
     }
@@ -730,11 +729,6 @@ static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution
     }
 }
 
-static inline BlendTreeNode &CachedRoot(int (&prefix)[9])
-{
-    return *reinterpret_cast<BlendTreeNode *>(prefix);
-}
-
 static inline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
 {
     ModelAnimation *clip = AsModelAnimation(entry.Get());
@@ -836,17 +830,17 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
         }
         if (activeNodeIndices.size())
         {
-            CachedRoot(cachedRootPrefix) = normal->Back();
-            weight = maximumWeight;
+            cachedRoot = normal->Back();
+            cachedRoot.weight = maximumWeight;
             normal->resize(normal->size() - 1);
             activeNodeIndices.resize(0);
             return;
         }
         else
-            weight = 0.0f;
+            cachedRoot.weight = 0.0f;
     }
     else
-        weight = 0.0f;
+        cachedRoot.weight = 0.0f;
     activeNodeIndices.resize(0);
 }
 
@@ -855,9 +849,9 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
 // FUNCTION: 0x00814FA0
 bool ModelAnimationTree::AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes)
 {
-    if (weight > 0)
+    if (cachedRoot.weight > 0)
     {
-        normalNodes->push_back(CachedRoot(cachedRootPrefix));
+        normalNodes->push_back(cachedRoot);
         return true;
     }
     return false;

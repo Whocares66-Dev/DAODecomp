@@ -296,10 +296,10 @@ float *AnimationController::GetNeutralRotation()
 
 // From src/Animation/0x00811330_Animation_SampleFloatTrack.cpp
 // FUNCTION: 0x00811330
-float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
+float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
 {
     float local;
-    reinterpret_cast<::Animation::KeyTrack *>(this)->FindKeyPair(
+    FindKeyPair(
         (&time), (&local), (float *)&cache, (unsigned short)time, cache);
     float x = *(float *)&cache;
     float t = *(float *)&time;
@@ -449,7 +449,7 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
 
 // From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp
 // FUNCTION: 0x008118D0
-float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short time, unsigned short *cache,
+float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsigned short *cache,
                                                     const void *entry)
 {
     float blend;
@@ -465,25 +465,25 @@ float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short 
     key1.x = 0.0f;
     key1.y = 0.0f;
     key1.z = 0.0f;
-    if (keyType == 0x12)
+    if (stride == 0x12)
     {
-        ((KeyTrack *)this)->FindKeyPair(&key0, &key1, &blend, time, cache);
+        FindKeyPair(&key0, &key1, &blend, time, cache);
     }
-    else if (keyType == 10)
+    else if (stride == 10)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &blend, time, cache);
+        FindKeyPair(keys[0], keys[1], &blend, time, cache);
         ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), &key0.x);
         ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), &key1.x);
     }
-    else if (keyType == 8)
+    else if (stride == 8)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &blend, time, cache);
+        FindKeyPair(keys[0], keys[1], &blend, time, cache);
         ::Animation::DecodeRotation48((unsigned short *)keys[0], &key0.x);
         ::Animation::DecodeRotation48((unsigned short *)keys[1], &key1.x);
     }
-    else if (keyType == 6)
+    else if (stride == 6)
     {
-        ((KeyTrack *)this)->FindKeyPair(keys[1], keys[0], &blend, time, cache);
+        FindKeyPair(keys[1], keys[0], &blend, time, cache);
         ::Animation::DecodeRotation32(*(unsigned int *)keys[1], &key0.x);
         ::Animation::DecodeRotation32(*(unsigned int *)keys[0], &key1.x);
     }
@@ -501,13 +501,12 @@ float *Animation::ModelAnimationNode::SampleRotation(float *out, unsigned short 
 
 // From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
 // FUNCTION: 0x00811A60
-void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+void *Animation::KeyTrack::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Vector4f key0;
     Math::Vector4f key1;
     float blend;
-    ::Animation::KeyTrack *track = (::Animation::KeyTrack *)this;
-    track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
+    FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
     float *o = (float *)out;
     const float *e = (const float *)entry;
     o[0] = key0.x;
@@ -533,12 +532,12 @@ void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsi
 
 // From src/Animation/0x00811B20_Animation_SampleVector4Track.cpp
 // FUNCTION: 0x00811B20
-void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+void *Animation::KeyTrack::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Float4 key0;
     Math::Float4 key1;
     SampleWork w;
-    reinterpret_cast<::Animation::KeyTrack *>(this)->FindKeyPair(
+    FindKeyPair(
         (&key0), (&key1), (float *)&cache, (unsigned short)time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
