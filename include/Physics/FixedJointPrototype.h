@@ -16,7 +16,7 @@ class FixedJointPrototype : public JointPrototype
     {
     }
     virtual void GetMemoryFootprint(int *size, int *other);
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00833690
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x00833690
     virtual JointPrototype *Clone();                     // 0x00836DD0
 };
 } // namespace Physics

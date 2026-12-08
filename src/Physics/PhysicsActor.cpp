@@ -1067,8 +1067,8 @@ void Physics::PhysicsActor::CreateJoints()
     unsigned int count = jointPrototypes.size();
     for (unsigned int i = 0; i < count; i++)
     {
-        void *other = object->FindActorBySimulatableNodeName(&jointPrototypes[i]->name);
-        Joint *joint = (Joint *)jointPrototypes[i]->CreateJoint((ActorRef *)this, (ActorRef *)other);
+        PhysicsActor *other = object->FindActorBySimulatableNodeName(&jointPrototypes[i]->name);
+        Joint *joint = jointPrototypes[i]->CreateJoint(this, other);
         if (joint != 0)
             joints.push_back(joint);
     }
@@ -1087,7 +1087,7 @@ void Physics::PhysicsActor::CreateLinkedObjects()
     unsigned int count = linkedObjectPrototypes.size();
     for (unsigned int i = 0; i < count; i++)
     {
-        void *other = object->FindActorBySimulatableNodeName((char *)linkedObjectPrototypes[i] + 8);
+        PhysicsActor *other = object->FindActorBySimulatableNodeName((const ECBase::ECString *)((char *)linkedObjectPrototypes[i] + 8));
         void *linked = linkedObjectPrototypes[i]->Create(this, other);
         if (linked != 0)
             linkedObjects.push_back(linked);

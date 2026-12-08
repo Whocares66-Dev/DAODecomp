@@ -12,7 +12,7 @@ struct CylindricalJointPrototype : public JointPrototype
     {
     } // 0x00832C20 (scalar deleting destructor)
     virtual void GetMemoryFootprint(int *size, int *other);
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x008348C0
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x008348C0
     virtual JointPrototype *Clone();                     // 0x00832CD0
 };
 } // namespace Physics
