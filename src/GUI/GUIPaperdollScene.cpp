@@ -1272,12 +1272,12 @@ void UploadCharacterInfo(bool silent)
 }
 
 } // namespace Online
-float GUI::GUIPaperdoll::s_cameraHeightOffset = 0.0f;
 
 // The head-morph map's members, emitted for g_paperdollHeadMorphByCreature.
 // FUNCTION: 0x007B38A0
 void GUI::GUIPaperdoll::UpdateCamera(int preset)
 {
+    static float s_cameraHeightOffset = 0.0f;
     static float s_pitchDegrees = -10.0f, s_fovChargen = 45.0f, s_fovOutsideChargen = 40.0f, s_headSideOffset = -0.19f,
                  s_headHeightOffset = -0.05f, s_headDistance = 0.65f, s_yawDegrees = 180.0f, s_bodyShiftScale = -0.7f,
                  s_fitMargin = 1.1f;

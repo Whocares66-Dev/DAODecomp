@@ -3735,11 +3735,11 @@ void GameModeExplore::UpdateDragSelect()
         box->visible = false;
 }
 
-int GameModeExplore::s_markedTargetId = -1;
 
 // FUNCTION: 0x00712700
 void GameModeExplore::UpdateSelectedTargetMarker()
 {
+    static int s_markedTargetId = -1;
     int id = -1;
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)

@@ -773,14 +773,14 @@ void CProjectile::ScatterMissAim()
     targetId = 0xffffffff;
 }
 
-const wchar_t *CProjectile::s_spawnHookNodeName = L"spawnhook";
 
-const wchar_t *CProjectile::s_impactHookNodeName = L"impacthook";
 
 // From src/Game/0x007E79D0_CProjectile_StickInTarget.cpp
 // FUNCTION: 0x007E79D0
 void CProjectile::StickInTarget(CCObject *hitObject)
 {
+    static const wchar_t *s_spawnHookNodeName = L"spawnhook";
+    static const wchar_t *s_impactHookNodeName = L"impacthook";
     StickAttachment attachment;
     GraphicsStructures::ObjectNode *target = GetTargetHookNode();
     if (!target)

@@ -320,16 +320,7 @@ class CCParty;
 #include "CSCommandHandler.h"
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
-static int s_reactBaseChance = 50;
-static int s_reactChancePerCreature = 20;
-static float s_flyTurnMaxDistance = 15.0f;
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
-static float s_flyDefaultEventFraction = 0.7f;
-static float s_flySmallTurnMaxDegrees = 45.0f;
-static float s_flyMediumTurnMaxDegrees = 120.0f;
-static float s_approachRepathNearRange = 4.0f;
-static float s_approachRepathFarTolerance = 1.5f;
-static bool s_reactToBlockersInCombat = true;
 int CSSubActionHandler::s_standingLimitMs = 1000;
 
 extern CClientExoApp *g_clientExoApp;
@@ -930,6 +921,10 @@ bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
 // FUNCTION: 0x007A2B60
 int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
 {
+    static float s_flyTurnMaxDistance = 15.0f;
+    static float s_flyDefaultEventFraction = 0.7f;
+    static float s_flySmallTurnMaxDegrees = 45.0f;
+    static float s_flyMediumTurnMaxDegrees = 120.0f;
     CCCreature *creature = owner->GetCreature();
     if (creature)
     {
@@ -1389,6 +1384,8 @@ int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCre
 // FUNCTION: 0x007A3A20
 void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, ECBase::ECDynArray<CCCreature *> *list)
 {
+    static int s_reactBaseChance = 50;
+    static int s_reactChancePerCreature = 20;
     MovementPath *mp = creature->Movement();
     if (creature->ghost == 0 && mp != 0 && mp->inTheWayState != 3)
     {
@@ -2070,6 +2067,8 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
 // FUNCTION: 0x007A50F0
 bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction, MovementController *controller)
 {
+    static float s_approachRepathNearRange = 4.0f;
+    static float s_approachRepathFarTolerance = 1.5f;
     Math::Vector4f *v = subAction->GetVector(3);
     Math::Vector4f local;
     __m128 cur = _mm_load_ps(&creature->position.x);
@@ -3678,6 +3677,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
                                    int flags)
 {
     static const double s_stalledMoveDistanceSquared = 0.00039999998989515007;
+    static bool s_reactToBlockersInCombat = true;
     MovementPath *path = creature->Movement();
     CCArea *area = creature->Area();
     if (!path || !area)

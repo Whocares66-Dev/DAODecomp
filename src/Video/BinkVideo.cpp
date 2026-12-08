@@ -46,7 +46,6 @@ namespace BinkVideo
 {
 D3DDriver::ShaderParameter *s_alphaPsAlpha;
 
-D3DDriver::ShaderParameter *s_vsAdjustParam;
 
 int s_alphaPsYplane;
 
@@ -454,6 +453,7 @@ void BinkVideo::ReleaseDrawResources(Graphics::GraphicsDriver *driver)
 // FUNCTION: 0x004D7540
 void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width, unsigned int height) throw()
 {
+    static D3DDriver::ShaderParameter *s_vsAdjustParam;
     g_binkTargetWidth = (float)width;
     g_binkTargetHeight = (float)height;
     g_binkQuadVertexBuffer = device->CreateVertexStream(0, 96, 3, 1, false, false);

@@ -42,21 +42,11 @@ float CameraControllerExplore::g_farDistance = 20.0f;
 float CameraControllerExplore::g_closeDistance = 3.0f;
 float CameraControllerExplore::s_tacticalPitchDegrees = 45.0f;
 float CameraControllerExplore::s_closeViewPitchDegrees = 85.0f;
-float CameraControllerExplore::s_closePitchEaseSeconds = 0.1f;
-float CameraControllerExplore::s_arrowPanSpeed = 20.0f;
-float CameraControllerExplore::s_inViewMargin = 0.5f;
-float CameraControllerExplore::s_tacticalPivotHeight = 1.8f;
-float CameraControllerExplore::s_keepInViewMarginFraction = 0.25f;
-float CameraControllerExplore::s_hostileInCentreMarginFraction = 0.33f;
-float CameraControllerExplore::s_tacticalHeightKeepFraction = 0.75f;
-float CameraControllerExplore::s_pullRate = 30.0f;
-float CameraControllerExplore::s_tacticalHeightEaseSeconds = 0.33f;
 float CameraControllerExplore::s_roofFadeSeconds = 0.2f;
 float CameraControllerExplore::s_focusEaseSeconds = 0.6f;
 float CameraControllerExplore::s_focusEaseMinSeconds = 0.3f;
 float CameraControllerExplore::s_focusEaseMaxDistance = 15.0f;
 float CameraControllerExplore::s_closeViewMinPitchDegrees = 30.0f;
-float CameraControllerExplore::s_closeViewMaxPitchDegrees = 150.0f;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -350,6 +340,8 @@ void CameraControllerExplore::UpdateFieldOfView()
 // FUNCTION: 0x0076F1B0
 void CameraControllerExplore::UpdatePitch(float dt)
 {
+    static float s_closePitchEaseSeconds = 0.1f;
+    static float s_closeViewMaxPitchDegrees = 150.0f;
     float zoom = Zoom();
     if (zoom >= s_closeViewZoom)
     {
@@ -495,6 +487,7 @@ void CameraControllerExplore::UpdateRoofFade(bool immediate)
 // FUNCTION: 0x0076F640
 Math::Vector4f *CameraControllerExplore::GetPivotOffset(Math::Vector4f *out)
 {
+    static float s_tacticalPivotHeight = 1.8f;
     float *__restrict position = &out->x;
     position[0] = 0.0f;
     position[1] = 0.0f;
@@ -782,6 +775,7 @@ void CameraControllerExplore::SyncZoomToScene()
 // FUNCTION: 0x0076FDD0
 void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *party)
 {
+    static float s_pullRate = 30.0f;
     float offsetSquared = (panOffset.x * panOffset.x + panOffset.y * panOffset.y) + panOffset.z * panOffset.z;
     if (offsetSquared < Math::EPSILON)
     {
@@ -843,6 +837,8 @@ static __forceinline float GreaterHeight(float a, float b)
 // FUNCTION: 0x00770030
 void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
 {
+    static float s_tacticalHeightKeepFraction = 0.75f;
+    static float s_tacticalHeightEaseSeconds = 0.33f;
     unsigned count = party->InlineSize();
     if (count != 0)
     {
@@ -912,6 +908,7 @@ inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out
 // FUNCTION: 0x00770230
 bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Math::Vector4f *offset)
 {
+    static float s_inViewMargin = 0.5f;
     CameraControllerExplore *self = this;
     CCObject *first = obj;
     PartyMembers *list = party;
@@ -1012,6 +1009,7 @@ static __forceinline Vector3 *AsPlanePointMut(Math::Vector4f *p)
 // FUNCTION: 0x007703F0
 void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *target, PartyMembers *party)
 {
+    static float s_arrowPanSpeed = 20.0f;
     Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     if (camera == 0)
         return;
@@ -1177,6 +1175,7 @@ static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
 // FUNCTION: 0x00770A10
 bool CameraControllerExplore::IsHostileTargetInCentre(CCCreature *leader, PartyMembers *party)
 {
+    static float s_hostileInCentreMarginFraction = 0.33f;
     bool result = false;
     GroupHostility *gh = g_clientExoApp->groupHostility;
     if (gh != 0)
@@ -1217,6 +1216,7 @@ static __forceinline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs
 // FUNCTION: 0x00770BB0
 void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *partyList)
 {
+    static float s_keepInViewMarginFraction = 0.25f;
     if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
         panOffset.v = _mm_add_ps(dragPanOffset.v, panOffset.v);

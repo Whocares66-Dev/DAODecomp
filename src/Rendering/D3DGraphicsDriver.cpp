@@ -616,7 +616,6 @@ void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void *d
 }
 
 const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
-const unsigned int D3DDriver::D3DGraphicsDriver::s_indexFormatToD3D[2] = {0x65, 0x66};
 const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
 static const unsigned int s_renderStateToD3D[67] = {
     7,    8,    9,    0xE,  0xF,  0x13, 0x14, 0x16, 0x17, 0x18, 0x19, 0x1B, 0x1C, 0x22, 0x23, 0x24, 0x25,
@@ -1358,6 +1357,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceLost(int)
 Graphics::IndexRenderStream *D3DDriver::D3DGraphicsDriver::CreateIndexStream(const void *initial, unsigned int size,
                                                                              unsigned int flags, unsigned int fmtIndex)
 {
+    static const unsigned int s_indexFormatToD3D[2] = {0x65, 0x66};
     D3DFORMAT fmt = (D3DFORMAT)s_indexFormatToD3D[fmtIndex];
     unsigned int usage = ToUsage(flags);
     IDirect3DIndexBuffer9 *ib;

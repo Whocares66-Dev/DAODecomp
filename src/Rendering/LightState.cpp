@@ -636,13 +636,13 @@ void Renderer::LightState::SetSun(float *direction, float *colour)
     lightParams[3].w = colour[3];
 }
 
-__m128 Renderer::LightState::s_irradiance[12];
 
 // From
 // src/Rendering/0x0046BC40_Renderer_LightState_ProvideLightProbeIrradiance.cpp
 // FUNCTION: 0x0046BC40
 void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize, float *ambient)
 {
+    static __m128 s_irradiance[12];
     if (g_materialApplyGeneration != filledGeneration)
     {
         Fill(ambient);

@@ -4495,6 +4495,7 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
 // FUNCTION: 0x006A5200
 bool CCCreature::ThrottleUpdate(float *param_1)
 {
+    static unsigned char s_throttleUpdates = 1;
     UpdateModelOnScreen();
     if (timeSinceFullUpdate < 0.0f)
     {
@@ -6360,6 +6361,7 @@ int Pathfinding::Path::GetPointCount()
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
 {
+    static const char *s_bodyBagTemplateResRef = "gen_ip_bodybag";
     unsigned int none = 0xffffffff;
     if (GetDecayBehaviour() == 3)
     {
@@ -7484,6 +7486,7 @@ bool CCCreature::IsPerceivingHostiles()
 // FUNCTION: 0x006AC2A0
 void CCCreature::CreateMeleeRings()
 {
+    static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
     CCCreature *volatile self = this;
     unsigned int i;
@@ -14691,9 +14694,7 @@ unsigned int CCCreature::GetOwnerId()
 }
 
 // CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
-const char *CCCreature::s_bodyBagTemplateResRef = "gen_ip_bodybag";
 volatile int CCCreature::s_stealthCrustVfxId = 90284;
-unsigned char CCCreature::s_throttleUpdates = 1;
 int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;

@@ -210,11 +210,10 @@ struct MaskVertex
     float u, v;
 };
 
-const wchar_t *GUI::GUIMap::s_maskName = L"mapmask";
-
 // FUNCTION: 0x0072F5D0
 void GUI::GUIMap::CreateMaskResources()
 {
+    static const wchar_t *s_maskName = L"mapmask";
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     maskViewport = driver->CreateViewport();
     maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);

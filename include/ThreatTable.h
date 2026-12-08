@@ -40,6 +40,4 @@ class ThreatTable
 
     EntryArray entries;                   // +0x0
     static ThreatEntry s_outOfRangeEntry; // 0x00C0CA74
-    static float s_proximityRange;
-    static float s_proximityMax;
 };

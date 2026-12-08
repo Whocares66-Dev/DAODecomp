@@ -106,17 +106,7 @@ class CameraControllerExplore : public CameraControllerBase
     static float s_focusEaseSeconds;     // 0x00C0E044
     static float s_focusEaseMinSeconds;  // 0x00C0E048
     static float s_focusEaseMaxDistance; // 0x00C0E04C
-    static float s_closePitchEaseSeconds;
-    static float s_arrowPanSpeed;
-    static float s_inViewMargin;
-    static float s_tacticalPivotHeight;
-    static float s_keepInViewMarginFraction;
-    static float s_hostileInCentreMarginFraction;
-    static float s_tacticalHeightKeepFraction;
-    static float s_pullRate;
-    static float s_tacticalHeightEaseSeconds;
     static float s_closeViewMinPitchDegrees;
-    static float s_closeViewMaxPitchDegrees;
 
     struct Point2i
     {
