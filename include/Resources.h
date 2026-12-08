@@ -45,7 +45,7 @@ class Resources
     int Size();
     ECBase::ECString GetName();
     void Release();
-    void Assign(void *other);
+    void Assign(const Resources *other);
     Resources &operator=(const Resources &other);
     static bool WaitLoaded(Resources *self);
     ~Resources();
