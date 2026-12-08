@@ -45,6 +45,7 @@ namespace Renderer
 {
 class FrameBufferResource;
 class FBRenderTargetResource;
+class FrameBufferFilter;
 class FrameBufferEffects
 {
   public:
@@ -53,7 +54,7 @@ class FrameBufferEffects
     FrameBufferEffects(unsigned reserve);
     ~FrameBufferEffects();
     static void ForgetBoundTarget(Graphics::RenderTarget *target);
-    static void DrawFilterQuad(void *filter, Graphics::MaterialSemantic *semantic);
+    static void DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic);
     static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
     void SendEvent(void *arg);
     FrameBufferEffect *Find(ECBase::ECString *name);

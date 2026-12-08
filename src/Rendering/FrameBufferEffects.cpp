@@ -436,10 +436,9 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 } // namespace Renderer
 
 // FUNCTION: 0x00456040
-void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, Graphics::MaterialSemantic *semantic)
+void ::Renderer::FrameBufferEffects::DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic)
 {
     static Graphics::Batch *s_overrideQuad;
-    FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     if (filter != 0)
     {
         if (semantic != 0)

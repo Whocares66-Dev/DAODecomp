@@ -288,19 +288,17 @@ Graphics::MaterialSemantic *Renderer::FrameBufferFilter::FindSemantic(wchar_t *n
 namespace Renderer
 {
 // FUNCTION: 0x0045D2F0
-bool __cdecl BindTargetToFilter(void *filter, void *target, wchar_t *param)
+bool __cdecl BindTargetToFilter(FrameBufferFilter *filter, FBRenderTargetResource *resource, wchar_t *param)
 {
-    FBRenderTargetResource *resource = static_cast<FBRenderTargetResource *>(target);
     if (filter && resource && resource->dirty && param && resource->kind == 0)
     {
         ECBase::ECString s(param);
-        FrameBufferFilter *f = (FrameBufferFilter *)filter;
-        if (f->GetTextureParameter(&s) != 0)
+        if (filter->GetTextureParameter(&s) != 0)
         {
         }
         else
         {
-            f->SetTextureParameter(&s, &resource->textureHandle);
+            filter->SetTextureParameter(&s, &resource->textureHandle);
             return true;
         }
     }
@@ -358,11 +356,11 @@ void Renderer::FBIAssignFloat32::Execute()
 // From
 // src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp
 // FUNCTION: 0x0045D4E0
-Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(EclipseSource *resource, FrameBufferFilter *filter,
+Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(FBEclipseResource *resource, FrameBufferFilter *filter,
                                                                wchar_t *param)
     : FrameBufferInstruction(2)
 {
-    if (filter != 0 && resource != 0 && param != 0 && resource->ready != 0)
+    if (filter != 0 && resource != 0 && param != 0 && resource->dirty != 0)
     {
         ECBase::ECString name(param);
         this->source = resource;
@@ -391,19 +389,18 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // From
 // src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
-Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(void *resource, void *filter, wchar_t *param)
+Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(FBVector4fResource *resource, FrameBufferFilter *filter, wchar_t *param)
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        this->srcBase = (char *)resource;
-        ::Renderer::FrameBufferFilter *f = (::Renderer::FrameBufferFilter *)filter;
-        this->dest = f->GetVector4Parameter(&name);
+        this->source = resource;
+        this->dest = filter->GetVector4Parameter(&name);
         if (this->dest == 0)
         {
-            const Math::VectorUA4f *init = (const Math::VectorUA4f *)(this->srcBase + 0x2c);
-            this->dest = f->SetVector4Parameter(&name, init);
+            const Math::VectorUA4f *init = reinterpret_cast<const Math::VectorUA4f *>(this->source->vecRaw);
+            this->dest = filter->SetVector4Parameter(&name, init);
         }
         if (this->dest != 0)
         {
@@ -419,7 +416,7 @@ void Renderer::FBIAssignVector4fFromResource::Execute()
 {
     if (this->enabled != 0)
     {
-        this->dest->VectorUA4f::VectorUA4f(this->srcBase + 0x2c);
+        this->dest->VectorUA4f::VectorUA4f(this->source->vecRaw);
     }
 }
 
@@ -496,7 +493,7 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
-::Renderer::FBIRunSemantic::FBIRunSemantic(void *filter, Graphics::MaterialSemantic *semantic, FBRenderTargetResource *target) : FrameBufferInstruction(11)
+::Renderer::FBIRunSemantic::FBIRunSemantic(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic, FBRenderTargetResource *target) : FrameBufferInstruction(11)
 {
     if (semantic != 0 && filter != 0)
     {
@@ -1276,17 +1273,17 @@ void Renderer::FBIAssignFloat32ToResource::Execute()
 // From
 // src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
 // FUNCTION: 0x0045F3A0
-Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(void *resource, void *filter, const wchar_t *param)
+Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Resource *resource, FrameBufferFilter *filter, const wchar_t *param)
     : FrameBufferInstruction(1)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        field10 = (FBFloat32Resource *)resource;
-        field0C = ((FrameBufferFilter *)filter)->GetFloatParameter(&name);
+        field10 = resource;
+        field0C = filter->GetFloatParameter(&name);
         if (field0C == 0)
         {
-            field0C = ((FrameBufferFilter *)filter)->SetFloatParameter(&name, field10->GetValue());
+            field0C = filter->SetFloatParameter(&name, field10->GetValue());
         }
         if (field0C != 0)
         {
@@ -1759,7 +1756,7 @@ void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruc
 
 namespace Renderer
 {
-bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
+bool __cdecl BindTargetToFilter(FrameBufferFilter *, FBRenderTargetResource *, wchar_t *);
 
 #pragma strict_gs_check(on)
 
@@ -1768,7 +1765,7 @@ bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
 bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
     ECBase::ECString name(lhs);
-    FBFloat32Resource *resource = (FBFloat32Resource *)(effect->FindResource(&name));
+    FrameBufferResource *resource = effect->FindResource(&name);
     wchar_t *token = wcstok(0, L" \t");
     while (!_wcsicmp(token, L"="))
     {
@@ -1780,8 +1777,8 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     {
         if (!iswdigit(*token))
             return false;
-        FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32ToResource(
-            resource, (float)_wtof(token));
+        FrameBufferInstruction *ins = new FBIAssignFloat32ToResource(
+            static_cast<FBFloat32Resource *>(resource), (float)_wtof(token));
         if (ins->enabled)
         {
             filter->AddInstruction(ins);
@@ -1791,26 +1788,26 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     }
     name.Assign(token);
-    resource = (FBFloat32Resource *)(effect->FindResource(&name));
+    resource = effect->FindResource(&name);
     if (resource)
     {
         FrameBufferInstruction *ins = 0;
         switch (resource->kind)
         {
         case 3:
-            ins = (FrameBufferInstruction *)new FBIAssignFloat32FromResource(resource, filter, lhs);
+            ins = new FBIAssignFloat32FromResource(static_cast<FBFloat32Resource *>(resource), filter, lhs);
             break;
         case 4:
-            ins = (FrameBufferInstruction *)new FBIAssignVector4fFromResource(resource, filter, lhs);
+            ins = new FBIAssignVector4fFromResource(static_cast<FBVector4fResource *>(resource), filter, lhs);
             break;
         case 5:
-            ins = (FrameBufferInstruction *)new FBIAssignEclipseParameter((EclipseSource *)resource, filter, lhs);
+            ins = new FBIAssignEclipseParameter(static_cast<FBEclipseResource *>(resource), filter, lhs);
             break;
         case 0:
-            return BindTargetToFilter(filter, resource, lhs);
+            return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(resource), lhs);
         case 1: {
-            int index = static_cast<FBBackbufferResource *>(static_cast<FrameBufferResource *>(resource))->sizeClass;
-            return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
+            int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+            return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(GetPreallocatedResource(index)), lhs);
         }
         default:
             return false;
@@ -1828,7 +1825,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     }
     if (iswdigit(*token))
     {
-        FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32(filter, lhs, (float)_wtof(token));
+        FrameBufferInstruction *ins = new FBIAssignFloat32(filter, lhs, (float)_wtof(token));
         if (ins->enabled)
         {
             filter->AddInstruction(ins);
@@ -1842,30 +1839,28 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     ECBase::ECString base = name.CheckedSubstring(0u, pos);
     ECBase::ECString field = name.CheckedSubstring(pos + 1, name.size() - pos - 1);
-    resource = (FBFloat32Resource *)(effect->FindResource(&base));
+    resource = effect->FindResource(&base);
     if (!resource || (resource->kind != 0 && resource->kind != 1))
         return false;
-    FBFloat32Resource *target = 0;
+    FBRenderTargetResource *target = 0;
     switch (resource->kind)
     {
     case 0:
-        target = resource;
+        target = static_cast<FBRenderTargetResource *>(resource);
         break;
     case 1: {
-        int index = static_cast<FBBackbufferResource *>(static_cast<FrameBufferResource *>(resource))->sizeClass;
-        target = (FBFloat32Resource *)GetPreallocatedResource(index);
+        int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+        target = static_cast<FBRenderTargetResource *>(GetPreallocatedResource(index));
         break;
     }
     }
     FrameBufferInstruction *ins;
     if (!_wcsicmp(field.c_str(), L"width"))
         ins = new FBIAssignFloat32(filter, lhs,
-                                   static_cast<float>(static_cast<unsigned int>(
-                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->width)));
+                                   static_cast<float>(static_cast<unsigned int>(target->width)));
     else if (!_wcsicmp(field.c_str(), L"height"))
         ins = new FBIAssignFloat32(filter, lhs,
-                                   static_cast<float>(static_cast<unsigned int>(
-                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->height)));
+                                   static_cast<float>(static_cast<unsigned int>(target->height)));
     else
         return false;
     if (ins && ins->enabled)

@@ -9,6 +9,7 @@
 
 namespace Renderer
 {
+class FrameBufferFilter;
 class FBIAssignFloat32FromResource : public FrameBufferInstruction
 {
   public:
@@ -23,7 +24,7 @@ class FBIAssignFloat32FromResource : public FrameBufferInstruction
     __declspec(property(get = EnabledFlag, put = SetEnabledFlag)) unsigned char field4;
     float *field0C;
     FBFloat32Resource *field10;
-    FBIAssignFloat32FromResource(void *resource, void *filter, const wchar_t *param);
+    FBIAssignFloat32FromResource(FBFloat32Resource *resource, FrameBufferFilter *filter, const wchar_t *param);
     virtual void Execute();
 };
 } // namespace Renderer
