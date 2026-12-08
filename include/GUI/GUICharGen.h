@@ -70,7 +70,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
         float rangeMax;                                 // +0x48
         char pad_004C[0x4];                             // +0x4C
     };
-    DAO_DECLARE_CLASS_INFO_GUARDED(GUICharGenBase::StaticClassInfo())
+    DAO_DECLARE_CLASS_INFO(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00739890
     {
         return StaticClassInfo();
@@ -83,26 +83,26 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     virtual void Close();                    // override slot 6, 0x007355D0
     virtual void _purecall();                // IPaperdollLister slot 1 override (OnPaperdollChanged)
     void AddAppearanceSlider(int sliderId, int group,
-                             ECBase::ECDynArray<GUIPaperdoll::SliderEntry> *sliderDefs);          // 0x00739B10
-    GUICharGen(const GUICharGen &other);                                                          // 0x007399D0
-    GUICharGen();                                                                                 // 0x0073B460
-    bool HandleMessage(const ::CharGenResetCreatureMessage &message);                                     // 0x00738410
-    bool HandleMessage(const ::CharGenSaveInfoMessage &message);                                          // 0x007371C0
-    bool HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage &message);                 // 0x00736E10
-    bool HandleMessage(const ::CharGenSelectBackgroundMessage &message);                                   // 0x00736C80
-    bool HandleMessage(const ::CharGenSelectClassMessage &message);                                        // 0x007369F0
-    bool HandleMessage(const ::CharGenSelectGenderMessage &message);                                // 0x00736760
-    bool HandleMessage(const ::CharGenSelectNameMessage &message);                                  // 0x00736F00
-    bool HandleMessage(const ::CharGenSelectRaceMessage &message);                                         // 0x00736860
-    bool HandleMessage(const ::CharGenSelectSpecializationMessage &message);                        // 0x00736B80
-    bool HandleMessage(const ::CharGenStartAppearanceSceneMessage &message);                               // 0x00739D20
-    bool HandleMessage(const ::CharGenStartMessage &message);                                              // 0x00736680
-    bool HandleMessage(const ::CharGenUpdateBeardMessage &message);  // 0x00737050
-    bool HandleMessage(const ::CharGenUploadInfoMessage &message);                                        // 0x00734390
-    bool HandleMessage(const ::ImportHeroMessage &message);                            // 0x007386B0
-    bool HandleMessage(const ::UpdateHeroAppearanceMessage &message);                                      // 0x00738550
-    void RebuildPaperCreature(int arg);                                                           // 0x007356F0
-    void UpdatePaperdoll(float dt);                                                               // 0x007343C0
+                             ECBase::ECDynArray<GUIPaperdoll::SliderEntry> *sliderDefs); // 0x00739B10
+    GUICharGen(const GUICharGen &other);                                                 // 0x007399D0
+    GUICharGen();                                                                        // 0x0073B460
+    bool HandleMessage(const ::CharGenResetCreatureMessage &message);                    // 0x00738410
+    bool HandleMessage(const ::CharGenSaveInfoMessage &message);                         // 0x007371C0
+    bool HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage &message);      // 0x00736E10
+    bool HandleMessage(const ::CharGenSelectBackgroundMessage &message);                 // 0x00736C80
+    bool HandleMessage(const ::CharGenSelectClassMessage &message);                      // 0x007369F0
+    bool HandleMessage(const ::CharGenSelectGenderMessage &message);                     // 0x00736760
+    bool HandleMessage(const ::CharGenSelectNameMessage &message);                       // 0x00736F00
+    bool HandleMessage(const ::CharGenSelectRaceMessage &message);                       // 0x00736860
+    bool HandleMessage(const ::CharGenSelectSpecializationMessage &message);             // 0x00736B80
+    bool HandleMessage(const ::CharGenStartAppearanceSceneMessage &message);             // 0x00739D20
+    bool HandleMessage(const ::CharGenStartMessage &message);                            // 0x00736680
+    bool HandleMessage(const ::CharGenUpdateBeardMessage &message);                      // 0x00737050
+    bool HandleMessage(const ::CharGenUploadInfoMessage &message);                       // 0x00734390
+    bool HandleMessage(const ::ImportHeroMessage &message);                              // 0x007386B0
+    bool HandleMessage(const ::UpdateHeroAppearanceMessage &message);                    // 0x00738550
+    void RebuildPaperCreature(int arg);                                                  // 0x007356F0
+    void UpdatePaperdoll(float dt);                                                      // 0x007343C0
 
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

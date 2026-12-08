@@ -38,7 +38,7 @@ namespace GUI
 class GUILogin : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0061C980
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0061CE40
     virtual void RegisterClass();                // override slot 2, 0x0061E900
@@ -65,7 +65,7 @@ class GUILogin : public GUI::GUIScene
                                                    // ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
     void SetTOSText(char *text);                   // 0x0061B760
     void ShowErrorResult(int result, int count, const Fesl::FieldError *errors); // 0x0061E590
-    bool StoreAccountCreationDetails();                        // 0x0061B590
+    bool StoreAccountCreationDetails();                                          // 0x0061B590
 
     // member types from the destructor 0x0061C760, which destroys each at its
     // offset: ~Attribute<ECString> 0x00403310, ~Attribute<int> 0x004039F0,

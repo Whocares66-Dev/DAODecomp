@@ -9,7 +9,7 @@ namespace GUI
 class GUITactics : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072DB40
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072DBD0
     virtual void RegisterClass();                // override slot 2, 0x0072DB90

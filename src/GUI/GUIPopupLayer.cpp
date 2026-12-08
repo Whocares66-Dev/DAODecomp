@@ -26,7 +26,7 @@ Messages::ClassInfo GUI::GUIPopupLayer::s_classInfo = {-1, 0};
 
 template <class T, template <class> class Lookup>
 static inline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
-                                            typename SmartData::AttributeArg<T>::Type value)
+                                     typename SmartData::AttributeArg<T>::Type value)
 {
     attribute.Set(value);
 }
@@ -199,7 +199,7 @@ inline void GUI::GUIPopupLayer::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartObject::RegisterClass();
         }

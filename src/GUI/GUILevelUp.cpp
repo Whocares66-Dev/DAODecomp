@@ -132,7 +132,7 @@ void GUICharGenBase::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }

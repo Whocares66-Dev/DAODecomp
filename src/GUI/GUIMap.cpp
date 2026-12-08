@@ -28,7 +28,6 @@
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
-
 namespace Renderer
 {
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot); // 0x00455DA0
@@ -63,8 +62,7 @@ void GUI::GUIMap::StampBrush(float *pos)
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int *)&seed);
         Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, pos,
-                                                         &scale.x);
+        Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, pos, &scale.x);
         visibilityBrushMaterial->Render(brushBatch, brushRenderContext, 1);
     }
 }
@@ -153,7 +151,7 @@ void GUI::GUIMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }
@@ -211,11 +209,9 @@ void GUI::GUIMap::CreateMaskResources()
     maskViewport = driver->CreateViewport();
     maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);
     visibilityBrushMaterial =
-        Graphics::MaterialObjectManager::Get()->CreateInstance(
-            &static_cast<const ECBase::ECString &>(L"mapvisbrush"));
+        Graphics::MaterialObjectManager::Get()->CreateInstance(&static_cast<const ECBase::ECString &>(L"mapvisbrush"));
     fogBrushMaterial =
-        Graphics::MaterialObjectManager::Get()->CreateInstance(
-            &static_cast<const ECBase::ECString &>(L"mapfogbrush"));
+        Graphics::MaterialObjectManager::Get()->CreateInstance(&static_cast<const ECBase::ECString &>(L"mapfogbrush"));
     holder = TexManager::TextureManager::Get()->CreateRenderTarget(&static_cast<const ECBase::ECString &>(s_maskName),
                                                                    256, 256, 1, 3, 1, 0, 0);
     brushRenderContext = new Renderer::RenderContext();

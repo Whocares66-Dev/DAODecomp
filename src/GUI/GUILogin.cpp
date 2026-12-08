@@ -265,13 +265,7 @@ Messages::Message *SetForwardingIdMessage::Create()
     return new SetForwardingIdMessage();
 }
 
-// The class info itself: the scenes' own class infos call it with no this set
-// up.
-// FUNCTION: 0x00619AF0
-inline __declspec(noinline) Messages::ClassInfo *GUI::GUIScene::GetClassInfo(...)
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x00619AF0 GUI::GUIScene::StaticClassInfo
 
 // From src/Messaging/0x00619B50_DoLoginMessage_GetType.cpp
 // FUNCTION: 0x00619B50
@@ -942,7 +936,8 @@ void GUI::GUILogin::SetTOSText(char *text)
 }
 
 // FUNCTION: 0x0061BD50
-GUIISOEntry::GUIISOEntry(const ECBase::ECString *isoCode, const ECBase::ECString *displayName) : name(ECBase::ECString()), m80(ECBase::ECString())
+GUIISOEntry::GUIISOEntry(const ECBase::ECString *isoCode, const ECBase::ECString *displayName)
+    : name(ECBase::ECString()), m80(ECBase::ECString())
 {
     AddNamedMember(L"ISOCode", &name);
     AddNamedMember(L"Name", &m80);
@@ -1070,8 +1065,7 @@ inline Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
 // FUNCTION: 0x0061C9B0
 inline void GUI::GUIScene::RegisterClass()
 {
-    Messages::ClassInfo *info = static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-    if (info->id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         SmartObject::RegisterClass();
     }
@@ -1088,7 +1082,7 @@ GUI::GUIScene::GUIScene(const GUIScene &other)
 // FUNCTION: 0x0061CAE0
 inline Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
 {
-    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x0061CAF0
@@ -1463,7 +1457,7 @@ void GUI::GUILogin::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }

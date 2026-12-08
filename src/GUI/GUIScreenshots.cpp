@@ -33,8 +33,8 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 namespace ECBase
 {
 template <>
-inline void ECDynArrayResizeDefault(
-    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+inline void ECDynArrayResizeDefault(std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v,
+                                    unsigned int n)
 {
     v.resize(n);
 }
@@ -81,9 +81,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &*cursor->first;
 }
 
-template <>
-inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
-    Cursor *cursor)
+template <> inline ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -400,7 +398,7 @@ inline void GUI::GUIScreenshots::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }

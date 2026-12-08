@@ -142,8 +142,7 @@ void GUI::GUIDebugOptions::OnShow()
                     args[1].SetBoolean(attrB.Get());
                     movie->Invoke("DebugOptions.AddToggle", 0, args, 2);
                 }
-                else if (it.GetValue()->GetTypeTag() ==
-                         attrI.IAttribute::GetTypeTag())
+                else if (it.GetValue()->GetTypeTag() == attrI.IAttribute::GetTypeTag())
                 {
                     attrI.SetFromAttribute(it.GetValue());
                     GFxValue args[4];
@@ -199,7 +198,7 @@ void GUI::GUIDebugOptions::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }

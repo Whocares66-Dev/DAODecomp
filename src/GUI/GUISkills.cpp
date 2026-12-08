@@ -44,7 +44,7 @@ void GUISkills::RegisterClass()
     StaticClassInfo();
     if (s_classInfo.id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartObject::RegisterClass();
         }

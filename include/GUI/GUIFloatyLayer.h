@@ -18,7 +18,7 @@ namespace GUI
 class GUIFloatyLayer : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     GUIFloatyLayer();                            // 0x00724FE0
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00725110
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x00725180

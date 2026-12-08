@@ -15,21 +15,23 @@ class GUISystem;
 class GUIScene : public SmartData::SmartObject
 {
   public:
-    DAO_DECLARE_CLASS_INFO_FORCED(SmartData::SmartObject::StaticClassInfo())
+    // StaticClassInfo() 0x00619AF0: three nested links after expanding
+    // SmartObject's, which VC8 declines to expand further, so the scenes'
+    // StaticClassInfo() call it.
+    DAO_DECLARE_CLASS_INFO(SmartData::SmartObject::StaticClassInfo())
     GUIScene(const ECBase::ECString &name, const ECBase::ECString &filename, int layer, unsigned int behaviourMask,
-             unsigned int movieFlags);             // 0x00A55AC0
-    GUIScene(const GUIScene &other);               // 0x0061C9D0
-    virtual Messages::ClassInfo *GetClassInfo();   // slot 0, 0x0061CAE0 (a jmp to the static one)
-    static Messages::ClassInfo *GetClassInfo(...); // 0x00619AF0, called by the scenes' class infos with no this set up
-    virtual SmartData::SmartObject *Clone();       // slot 1, 0x0061CAF0
-    virtual void RegisterClass();                  // slot 2, 0x0061C9B0
-    virtual ~GUIScene();                           // slot 4, 0x00A559E0 (deleting 0x00733C90)
-    virtual void OnShow();                         // slot 5, 0x00A55820
-    virtual void Close();                          // slot 6, 0x00A55910
-    virtual void Hide();                           // slot 7, 0x00A55990
-    virtual void OnNotify(void *message);          // slot 0 of the Observer table at +8,
-                                                   // 0x00A55A70 (GUI::GUIScene::OnNotify)
-    ECBase::ECString name;                         // +0x58
+             unsigned int movieFlags);           // 0x00A55AC0
+    GUIScene(const GUIScene &other);             // 0x0061C9D0
+    virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x0061CAE0 (a jmp to StaticClassInfo)
+    virtual SmartData::SmartObject *Clone();     // slot 1, 0x0061CAF0
+    virtual void RegisterClass();                // slot 2, 0x0061C9B0
+    virtual ~GUIScene();                         // slot 4, 0x00A559E0 (deleting 0x00733C90)
+    virtual void OnShow();                       // slot 5, 0x00A55820
+    virtual void Close();                        // slot 6, 0x00A55910
+    virtual void Hide();                         // slot 7, 0x00A55990
+    virtual void OnNotify(void *message);        // slot 0 of the Observer table at +8,
+                                                 // 0x00A55A70 (GUI::GUIScene::OnNotify)
+    ECBase::ECString name;                       // +0x58
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         filename;               // +0x74

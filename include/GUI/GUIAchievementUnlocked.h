@@ -33,7 +33,7 @@ class GUIAchievementUnlocked : public GUI::GUIScene
   public:
     // s_classInfo 0x00C06678, linked to GUIScene's under the guard 0x00C35E38 by
     // GetClassInfo 0x00707A20 and RegisterClass 0x00707A50
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00707A20
     {
         return StaticClassInfo();
@@ -43,7 +43,7 @@ class GUIAchievementUnlocked : public GUI::GUIScene
     {
         if (StaticClassInfo()->id == -1)
         {
-            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            if (GUIScene::StaticClassInfo()->id == -1)
             {
                 SmartData::SmartObject::RegisterClass();
             }

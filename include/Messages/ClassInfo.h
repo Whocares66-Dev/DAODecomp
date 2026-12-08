@@ -39,9 +39,8 @@ struct ClassInfoLink
         DAO_CLASS_INFO_BODY(ParentInfo)                                                                                \
     }
 
-// As DAO_DECLARE_CLASS_INFO, with the compiler told to expand it where the
-// parent's is itself expanded (the GUI scenes), and for the message classes:
-// Messages::RegisterFactories 0x0078D1A0 expands the first 52 messages' links
+// As DAO_DECLARE_CLASS_INFO, with the compiler told to expand it, for the
+// message classes: Messages::RegisterFactories 0x0078D1A0 expands the first 52 messages' links
 // (two each) and calls GetType for the rest, but as plain inline functions our
 // unit runs out of inline budget after 34 of them.
 #define DAO_DECLARE_CLASS_INFO_FORCED(ParentInfo)                                                                      \
@@ -49,22 +48,6 @@ struct ClassInfoLink
     static __forceinline Messages::ClassInfo *StaticClassInfo()                                                        \
     {                                                                                                                  \
         DAO_CLASS_INFO_BODY(ParentInfo)                                                                                \
-    }
-
-// For a parent whose class info is an out-of-line call (the GUI scenes call
-// GUIScene's, 0x00619AF0): StaticClassInfo() with a plain guarded store, which
-// needs no exception frame around the call.
-#define DAO_DECLARE_CLASS_INFO_GUARDED(ParentInfo)                                                                     \
-    static Messages::ClassInfo s_classInfo;                                                                            \
-    static Messages::ClassInfo *StaticClassInfo()                                                                      \
-    {                                                                                                                  \
-        static int s_guard;                                                                                            \
-        if ((s_guard & 1) == 0)                                                                                        \
-        {                                                                                                              \
-            s_guard |= 1;                                                                                              \
-            s_classInfo.parent = ParentInfo;                                                                           \
-        }                                                                                                              \
-        return &s_classInfo;                                                                                           \
     }
 
 // In a class body: StaticClassInfo() out of line (the class's GetClassInfo

@@ -22,7 +22,7 @@ namespace GUI
 class GUICredits : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x0071F790
     {
         return StaticClassInfo();
@@ -32,7 +32,7 @@ class GUICredits : public GUI::GUIScene
     {
         if (StaticClassInfo()->id == -1)
         {
-            if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            if (GUIScene::StaticClassInfo()->id == -1)
             {
                 SmartData::SmartObject::RegisterClass();
             }
@@ -47,8 +47,8 @@ class GUICredits : public GUI::GUIScene
     // ~GUICredits();  // override slot 0 of the table at +32, 0x0071F780 (not
     // declared: secondary table)
     unsigned CountNewlines(const ECBase::ECString *text); // 0x0071F8B0
-    GUICredits(const GUICredits &other);        // 0x0071F800
-    GUICredits();                               // 0x0071F980
+    GUICredits(const GUICredits &other);                  // 0x0071F800
+    GUICredits();                                         // 0x0071F980
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

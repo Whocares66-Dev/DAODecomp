@@ -176,10 +176,9 @@ static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBa
 namespace
 {
 inline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
-                             const ECBase::ECString &title, const ECBase::ECString &description,
-                             const ECBase::ECString &date, const ECBase::ECString &hero,
-                             const ECBase::ECString &heroClassID, const ECBase::ECString &status,
-                             const ECBase::ECString &type)
+                      const ECBase::ECString &title, const ECBase::ECString &description, const ECBase::ECString &date,
+                      const ECBase::ECString &hero, const ECBase::ECString &heroClassID, const ECBase::ECString &status,
+                      const ECBase::ECString &type)
 {
     screenshot->Init(&filename, &title, &description, &date, &hero, &heroClassID, &status, &type, false, false, true,
                      false);
@@ -927,11 +926,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
     if (message.screenshotIndex >= 0 &&
         message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
         (*attr128.GetValueAddress())[message.screenshotIndex] != 0 &&
-        (*attr128.GetValueAddress()->At(message.screenshotIndex))->attr1b8.Get() !=
-            message.isSelected)
+        (*attr128.GetValueAddress()->At(message.screenshotIndex))->attr1b8.Get() != message.isSelected)
     {
-        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))
-            ->attr1b8.Set(message.isSelected);
+        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))->attr1b8.Set(message.isSelected);
         selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
     }
@@ -1132,8 +1129,8 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementInfoMes
             int count = static_cast<int>(arr->InlineSize());
             if (index < count)
             {
-                OnlineFeatures::Achievement ach = EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(
-                    static_cast<unsigned int>(*arr->At(index)));
+                OnlineFeatures::Achievement ach =
+                    EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(static_cast<unsigned int>(*arr->At(index)));
                 if (self->attr0e8.Get() != 0)
                 {
                     delete self->attr0e8.Get();
@@ -1268,8 +1265,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMes
                         if (s->requiredCount != -1)
                         {
                             attr0f8 += 1;
-                            OnlineFeatures::Achievement *r =
-                                *list->At(index);
+                            OnlineFeatures::Achievement *r = *list->At(index);
                             achievementIds.push_back(r->id);
                         }
                     }
@@ -1719,7 +1715,7 @@ void GUI::GUICommunityFeatures::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
         {
             SmartData::SmartObject::RegisterClass();
         }

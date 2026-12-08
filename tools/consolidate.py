@@ -147,9 +147,6 @@ def convert(text, qual, header, defines):
     idioms = []
     blk = text[a:b]
     body_ = blk[blk.index("{") + 1 :]
-    mg = re.search(r"struct\s+GetClassInfo\s*\{\s*static\s+(\w+)\s+s_guard", body_)
-    if mg and "DAOH_GCI_GUARD_T" in need_text(header):
-        idioms.append("DAOH_GCI_GUARD_T %s" % mg.group(1))
     flat_ = re.sub(r"(?:struct|class)\s+\w+\s*\{[^{}]*\}\s*;", "", body_)
     idioms.extend(
         "DAOH_STATIC_%s %s" % (ms.group(2), ms.group(1))

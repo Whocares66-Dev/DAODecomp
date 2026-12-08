@@ -39,7 +39,7 @@ void GUIPartyPicker::Close()
 // FUNCTION: 0x0072B570
 void GUIPartyPicker::RegisterClass()
 {
-    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+    if (StaticClassInfo()->id == -1 && GUIScene::StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }

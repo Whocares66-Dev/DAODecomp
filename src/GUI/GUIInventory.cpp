@@ -66,8 +66,7 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
 static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<CCPlaceable *>(
-        manager->GetObject(manager->tokens.GetMemberId(&name)));
+    return static_cast<CCPlaceable *>(manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
@@ -668,7 +667,7 @@ void GUI::GUIInventory::RegisterClass()
     StaticClassInfo();
     if (s_classInfo.id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
             SmartData::SmartObject::RegisterClass();
         GUIInventory::RegisterMessageHandlers();
     }

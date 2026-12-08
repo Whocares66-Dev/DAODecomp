@@ -47,7 +47,7 @@ void GUIMainMenu::OnShow()
 // FUNCTION: 0x0072E190
 void GUIMainMenu::RegisterClass()
 {
-    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+    if (StaticClassInfo()->id == -1 && GUIScene::StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }

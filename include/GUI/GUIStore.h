@@ -22,7 +22,7 @@ namespace GUI
 class GUIStore : public GUI::GUIScene
 {
   public:
-    DAO_DECLARE_CLASS_INFO_GUARDED(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00729650
     {
         return StaticClassInfo();

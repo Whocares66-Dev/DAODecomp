@@ -132,16 +132,14 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<Fil
 }
 
 // FUNCTION: 0x00729440
-template <>
-inline SmartData::Attribute<FilteredGroupedItemView *,
-                                                 SmartData::IndexedPointerMemberLookup>::~Attribute()
+template <> inline SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::~Attribute()
 {
 }
 
 // FUNCTION: 0x007294A0
 template <>
-inline bool SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int key)
+inline bool SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(
+    unsigned int key)
 {
     FilteredGroupedItemView *view = Get();
     const int found = view != 0 ? static_cast<int>(key < static_cast<unsigned int>(view->GetEntryCount())) : 0;
@@ -152,8 +150,7 @@ inline bool SmartData::Attribute<
 
 // FUNCTION: 0x007294C0
 template <>
-inline int SmartData::Attribute<FilteredGroupedItemView *,
-                                                     SmartData::IndexedPointerMemberLookup>::GetMemberCount()
+inline int SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberCount()
 {
     if (value != 0)
     {
@@ -164,8 +161,8 @@ inline int SmartData::Attribute<FilteredGroupedItemView *,
 
 // FUNCTION: 0x007294F0
 template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(FilteredGroupedItemView *,
-                                                                                      unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(
+    FilteredGroupedItemView *, unsigned int index)
 {
     static ECBase::ECString s_buffer;
     s_buffer.IntToWide(index);
@@ -303,8 +300,8 @@ bool GUI::GUIStore::HandleMessage(const ::SetBackpackSortMessage &message)
 
 // FUNCTION: 0x00729AC0
 template <>
-inline void *SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(unsigned int key)
+inline void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::FindMember(
+    unsigned int key)
 {
     FilteredGroupedItemView *view = *GetValueAddress();
     if (view != 0)
@@ -319,8 +316,8 @@ inline void *SmartData::Attribute<
 
 // FUNCTION: 0x00729AF0
 template <>
-inline ECBase::ECString *SmartData::Attribute<
-    FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+inline ECBase::ECString *SmartData::Attribute<FilteredGroupedItemView *,
+                                              SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
 {
     return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
 }
@@ -328,8 +325,7 @@ inline ECBase::ECString *SmartData::Attribute<
 // FUNCTION: 0x00729B10
 template <>
 inline void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup,
-                                                       SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification>::CreateMemberIterator()
+                                  SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     FilteredGroupedItemView *v = value;
     if (v != 0)
@@ -386,7 +382,7 @@ void GUI::GUIStore::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        if (GUIScene::StaticClassInfo()->id == -1)
             SmartData::SmartObject::RegisterClass();
         GUIStore::RegisterMessageHandlers();
     }
@@ -423,4 +419,3 @@ SmartData::SmartObject *GUI::GUIStore::Clone()
 {
     return new GUIStore(*this);
 }
-

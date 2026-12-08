@@ -486,6 +486,8 @@ def main():
     out.append("#define %s_H" % re.sub(r"\W", "_", qual.upper()))
     if any("__m128" in m for m in meths):
         out.append("#include <xmmintrin.h>")
+    if any("GetClassInfo" in v for v in virt.values()):
+        out.append('#include "Messages/ClassInfo.h"')
     body = []
     pos = 4 if virt else 0
     used = {m.split("(")[0].split()[-1] for m in meths if "(" in m} | {
@@ -619,25 +621,18 @@ def main():
     out.append("class %s {" % short)
     out.append("public:")
     gci = any("GetClassInfo" in v for v in virt.values())
-    vlines = [
-        (
-            "#ifdef DAOH_GCI_GUARD_T\n    %s\n#else\n%s\n#endif"
-            % (re.sub(r"GetClassInfo", "vf%d" % i, vl.strip()), vl)
-        )
-        if "GetClassInfo" in vl
-        else vl
-        for i, vl in enumerate(vlines)
-    ]
     if gci:
-        out.append("#ifdef DAOH_GCI_GUARD_T")
+        # The class info idiom (include/Messages/ClassInfo.h): s_classInfo plus an inline StaticClassInfo() whose
+        # function-local static link makes the compiler emit the exe's guard; GetClassInfo stays the slot-0 virtual.
+        parent = next((b for b, boff in d["bases"] if boff == 0), None)
         out.append(
-            "    struct GetClassInfo { static DAOH_GCI_GUARD_T s_guard; };   // function-local-static guard idiom"
+            "    DAO_DECLARE_CLASS_INFO(%s)"
+            % ("%s::StaticClassInfo()" % parent if parent else "0 /* parent class info */")
         )
-        out.append("#endif")
     out.extend(
         "#ifdef DAOH_STATIC_%s\n    static DAOH_STATIC_%s %s;\n#endif" % (sn, sn, sn)
         for sn in sorted(mine_statics(qual))
-        if sn != "s_guard"
+        if sn != "s_guard" and not (gci and sn == "s_classInfo")
     )
     out += vlines
     out += ["    " + m for m in sorted(set(meths))]
