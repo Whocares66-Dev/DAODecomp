@@ -25,7 +25,7 @@ FORK = "https://github.com/Whocares66-Dev/EASTL"
 ITEMS = {
     "eastl": dict(
         url="%s/archive/%s.zip" % (FORK, daodb.EASTL_COMMIT),
-        sha256=None,  # TODO-after-push: sha256 of GitHub's archive of daodb.EASTL_COMMIT
+        sha256="cf6579019a761a56c7559287d99d1b8770b903822c007b0a8377262ddab1d995",  # GitHub's archive of daodb.EASTL_COMMIT (stable across downloads; equals `git archive --prefix=EASTL-<sha>/`)
         folder=daodb.EASTL_FOLDER,
     ),
 }

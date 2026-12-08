@@ -232,7 +232,7 @@ into `third_party/dl/eastl/`, checks the sha256, unpacks it with `tools/third_pa
 
 | `third_party/src/` folder | Source | Commit (`daodb.EASTL_COMMIT`) | Archive URL | Archive SHA-256 |
 |---|---|---|---|---|
-| `eastl-dao-59dbb36532c8` | `https://github.com/Whocares66-Dev/EASTL`, branch `dao-decomp` | `59dbb36532c825de81ceadacaa08325644631c24` | `https://github.com/Whocares66-Dev/EASTL/archive/59dbb36532c825de81ceadacaa08325644631c24.zip` | TODO-after-push |
+| `eastl-dao-59dbb36532c8` | `https://github.com/Whocares66-Dev/EASTL`, branch `dao-decomp` | `59dbb36532c825de81ceadacaa08325644631c24` | `https://github.com/Whocares66-Dev/EASTL/archive/59dbb36532c825de81ceadacaa08325644631c24.zip` | `cf6579019a761a56c7559287d99d1b8770b903822c007b0a8377262ddab1d995` |
 
 The branch starts from the original upstream, `https://github.com/paulhodge/EASTL` commit
 `b76917f2a8e6348a2dfd9068c4a2e5462ad31461` (EA's EASTL as published in 2010: vector, list, string, the fixed
