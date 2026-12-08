@@ -1,5 +1,4 @@
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #include "PlayerSteering.h"
 #include "MapWithDescriptor.h"
 typedef unsigned long DWORD;
@@ -255,7 +254,7 @@ void PlayerSteering::UpdateDirection(float dt)
     }
     float mag = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
     mag = sqrtf(mag);
-    if (mag > 1e-6f)
+    if (mag > Math::EPSILON)
     {
         Math::Vector4f *n = (Math::Vector4f *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&vec);
         vec.v = n->v;

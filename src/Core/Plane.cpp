@@ -144,7 +144,7 @@ void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normal
     if (normalise)
     {
         float len = sqrtf(src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
-        if (len >= 0.000001f)
+        if (len >= Math::EPSILON)
         {
             float inv = 1.0f / len;
             Math::Vector4f s;

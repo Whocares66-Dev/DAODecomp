@@ -3,7 +3,6 @@
 
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "PCH/GUIPCH.h"
-#include "Math/MathEpsilon.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GUI/GUIPaperdoll.h"
 #include "ECResMan/ReadRequest.h"
@@ -2570,7 +2569,7 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
 void GUI::GUIPaperdoll::SetTattooIntensity(float value)
 {
     tattooIntensity = value;
-    float minV = 0.000001f;
+    float minV = Math::EPSILON;
     if (!(tattoo < minV))
     {
         if (tattoos.size() != 0)

@@ -892,7 +892,7 @@ void CameraRig::ReleasePullIn(float dt)
         {
             local78 = 0.0f;
         }
-        if (collisionMode == 1 && (fabsf(local78 - pullIn) > 1e-6f))
+        if (collisionMode == 1 && (fabsf(local78 - pullIn) > Math::EPSILON))
         {
             World *w = g_clientExoApp->world;
             if (w != 0)

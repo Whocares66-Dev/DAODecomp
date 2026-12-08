@@ -698,7 +698,7 @@ void Renderer::FBFloat32Resource::SetAttribute(const wchar_t *name, const wchar_
         float v = (float)_wtof(value);
         this->value = v;
         float d = rangeMin - rangeMax;
-        if (fabsf(d) > 9.999999974752427e-07f)
+        if (fabsf(d) > Math::EPSILON)
         {
             float c;
             if (v <= rangeMin)
@@ -1077,7 +1077,7 @@ void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource *other, float du
     {
         float from = static_cast<FBFloat32Resource *>(other)->GetValue();
         float d = value - from;
-        if (fabs(d) > 0.000001f)
+        if (fabs(d) > Math::EPSILON)
             ramp.Begin(&from, &value, duration);
     }
 }

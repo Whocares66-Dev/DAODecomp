@@ -102,7 +102,7 @@ void RootMotion::SetYawScale(float scale)
     yawScale = scale;
     scale = (float)(scale - 1.0);
     scale = fabs(scale);
-    if (scale > 1e-6f)
+    if (scale > Math::EPSILON)
     {
         if (clip != 0)
         {
@@ -184,7 +184,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
 
                 d.v = SubtractPosition(targetPosition.v, position.v);
                 float mag = Vector3::Magnitude(*(Vector3 *)&d);
-                if (mag > 0.000001f)
+                if (mag > Math::EPSILON)
                 {
 
                     Math::Vector4f *nn = Vector3::Normalized(&temp, &d);
@@ -207,7 +207,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
                 Quaternion::Multiply((Quaternion *)&d, *(Quaternion *)&temp, *conj);
                 float fVar8 = Quaternion::Yaw(orientation);
                 float fVar9 = Quaternion::Yaw((Quaternion *)&d);
-                if (fabs(fVar9) > 0.000001f)
+                if (fabs(fVar9) > Math::EPSILON)
                 {
                     Quaternion *p = new ((Quaternion *)&extra)
                         Quaternion(Quaternion::FromYawPitchRoll((float)(fVar9 * ratio) + fVar8, 0.0f, 0.0f));

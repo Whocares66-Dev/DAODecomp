@@ -4,7 +4,6 @@
 // From
 // src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include "CameraRig.h"
@@ -3584,7 +3583,7 @@ float EC::Cutscene::Curve::SlopeAt(float t)
         unsigned int next = index + 1;
         double d = GetVertexTime(next);
         float seg = (float)(d - GetVertexTime(index));
-        if (seg <= 1e-06f)
+        if (seg <= Math::EPSILON)
             return 0.0f;
         {
             int kindBuffer[4];

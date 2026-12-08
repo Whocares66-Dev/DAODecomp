@@ -1294,7 +1294,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
             desc.density = body->density;
             if (desc.density == 0.0f)
             {
-                desc.density = 9.999999974752427e-07f;
+                desc.density = Math::EPSILON;
             }
         }
         else

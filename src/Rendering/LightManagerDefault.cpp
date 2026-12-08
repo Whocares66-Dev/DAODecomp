@@ -357,7 +357,7 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     Math::Vector4f local(v[0], v[1], v[2], v[3]);
     local.NormalizeW();
     float d = Dot4(local, local);
-    if (d <= 1e-06f)
+    if (d <= Math::EPSILON)
     {
         static int s_guard;
         static float s_unitX;

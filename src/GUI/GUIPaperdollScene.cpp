@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #include "GUI/GUIPaperdoll.h"
 #include "AnimModelLods.h"
 #include "CClientExoApp.h"
@@ -1701,7 +1700,7 @@ void GUI::GUIPaperdoll::Update(float dt)
             Math::Vector4f *pCur = &cameraPosition;
             Math::Vector4f *pTgt = &cameraTargetPosition;
             float d = Math::Vector4f::DistanceSquared(pTgt, pCur);
-            if (!(d < 1e-6f))
+            if (!(d < Math::EPSILON))
             {
                 float v = cameraBlendElapsed + dt;
                 cameraBlendElapsed = v;

@@ -41,7 +41,7 @@ unsigned int GeodesicSphere::AddUniqueVertex(Vector3 *point)
     for (unsigned int index = 0; index < count; ++index)
     {
         const Vector3f &vertex = vertices[index];
-        if (fabsf(n.x - vertex.x) < 1e-06f && fabsf(n.y - vertex.y) < 1e-06f && fabsf(n.z - vertex.z) < 1e-06f)
+        if (fabsf(n.x - vertex.x) < Math::EPSILON && fabsf(n.y - vertex.y) < Math::EPSILON && fabsf(n.z - vertex.z) < Math::EPSILON)
             return index;
     }
     vertices[count].simd = *(const __m128 *)&n;

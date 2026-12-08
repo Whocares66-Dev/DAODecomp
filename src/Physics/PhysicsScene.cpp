@@ -441,7 +441,7 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
     d.v = _mm_sub_ps(*(__m128 *)end, a);
     float sq = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float s = sqrtf(sq);
-    if (s <= 1e-6f)
+    if (s <= Math::EPSILON)
     {
         return false;
     }
@@ -2832,7 +2832,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
     *(__m128 *)&delta = _mm_sub_ps(*(const __m128 *)&end, *(const __m128 *)&origin);
     float len2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     float len = sqrtf(len2);
-    if (len <= 1e-6f)
+    if (len <= Math::EPSILON)
         return false;
     NxRaycastHit hit;
     locals.ray.NxRay::NxRay(ToNxVec3(&saved->x),
@@ -2890,13 +2890,13 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
     __m128 a = *(const __m128 *)start;
     d.v = _mm_sub_ps(*(const __m128 *)end, a);
     float len2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
-    if (len2 <= 1e-6f)
+    if (len2 <= Math::EPSILON)
     {
         return false;
     }
     {
         float len = sqrtf(len2);
-        if (len <= 1e-6f)
+        if (len <= Math::EPSILON)
         {
             return false;
         }
@@ -2940,11 +2940,11 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
     __declspec(align(16)) Math::Vector4f d;
     SubtractVec(d.v, *(const __m128 *)a, *(const __m128 *)b);
     float len2 = d.x * d.x + d.y * d.y + d.z * d.z;
-    if (len2 <= 0.000001f)
+    if (len2 <= Math::EPSILON)
         return;
     {
         float len = sqrtf(len2);
-        if (len <= 0.000001f)
+        if (len <= Math::EPSILON)
             return;
         {
             __declspec(align(16)) Math::Vector4f scaled;

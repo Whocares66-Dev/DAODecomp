@@ -6,7 +6,6 @@
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #ifdef GetObject
 #undef GetObject
 #endif
@@ -1024,7 +1023,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         work.y = turnAngle;
         work.z = 0;
         turnAngle = Vector3::SignedAngleBetween(&work, &creature->orientation);
-        if (distance < 0.000001f && fabs(turnAngle) < 0.000001f)
+        if (distance < Math::EPSILON && fabs(turnAngle) < Math::EPSILON)
             return 1;
         if (distance > s_flyMaxDistance)
             return -4;
@@ -2168,7 +2167,7 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
 int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target, bool flag)
 {
     float lenSq = dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2];
-    if (!(lenSq < 1e-06f))
+    if (!(lenSq < Math::EPSILON))
     {
         Math::Vector4f in;
         in.x = dir[0];
@@ -2269,7 +2268,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         away.v = (Vector3f(position.v) - Vector3f(place->v)).simd;
         away.z = 0.0f;
         float lengthSq = away.x * away.x + away.y * away.y + away.z * away.z;
-        if (lengthSq > 0.000001f)
+        if (lengthSq > Math::EPSILON)
         {
             rightAngle = 0;
         }
@@ -2465,7 +2464,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *cli
                 out->targetYaw = VecToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
             }
             out->hasTargetYaw = true;
-            if (clip->f2 < -0.000001f)
+            if (clip->f2 < -Math::EPSILON)
             {
                 Vector3f dir(_mm_sub_ps(pos.simd, outPos.simd));
                 float d = clip->f2;
@@ -2483,7 +2482,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *cli
     }
     else if (clip->b2 != 0)
     {
-        if (clip->f2 < -0.000001f)
+        if (clip->f2 < -Math::EPSILON)
         {
             out->targetYaw = VecToAngle(outPos - Vector3f(clip->vec.v));
             Vector3f dir = Vector3f(clip->vec.v) - outPos;
@@ -2497,7 +2496,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, void *cli
         }
         out->hasTargetYaw = true;
     }
-    if (clip->f2 > 0.000001f)
+    if (clip->f2 > Math::EPSILON)
     {
         Math::Vector4f r;
         Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),

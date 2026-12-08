@@ -3,7 +3,6 @@
 
 #include "PCH/AnimationPCH.h"
 #include "dao_vc8_intrin.h"
-#include "Math/MathEpsilon.h"
 #include "AnimClip.h"
 #include "Math/Vector3f.h"
 #include "Gff4/ListReader.h"
@@ -385,7 +384,7 @@ bool AnimClip::HasGobYaw()
     if (GetGobRotation(len, &q))
     {
         float y = fabs(Quaternion::Yaw(&q));
-        result = y > 9.999999974752427e-07f;
+        result = y > Math::EPSILON;
     }
     return result;
 }
