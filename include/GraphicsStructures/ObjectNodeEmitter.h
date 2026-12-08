@@ -27,7 +27,6 @@ namespace Physics { class PhysicsActor; }
 namespace GraphicsStructures
 {
 class ObjectNodeEmitterBlueprint;
-class EmitterRenderData;
 struct EmitterUpdateContext;
 class SplatObject;
 class Splat;

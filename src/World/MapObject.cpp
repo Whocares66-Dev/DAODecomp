@@ -824,9 +824,10 @@ MapObject::MapObject(ECBase::ECString *arg)
       locations(ECBase::ECDynArray<MapLocation *>(0)), trails(0),
       travelPathBeforeRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
       travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
-      ownResourceName(*arg), playerLocation(*(MapLocation **)&(arg = 0))
+      ownResourceName(*arg), playerLocation(0)
 {
-    RegisterLocationMember(this, L"Locations", &locations, *reinterpret_cast<unsigned int *>(&arg));
+    unsigned int key;
+    RegisterLocationMember(this, L"Locations", &locations, key);
     AddNamedMember(L"TravelPathBeforeRandomEncounter", &travelPathBeforeRandomEncounter);
     AddNamedMember(L"TravelPathAfterRandomEncounter", &travelPathAfterRandomEncounter);
     AddNamedMember(L"Tag", &tag);

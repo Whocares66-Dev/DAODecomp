@@ -519,7 +519,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
                 }
 
-                node->SetFaceFXTransform(&rotation.x, &position.x, reinterpret_cast<int>(&scaling));
+                node->SetFaceFXTransform(&rotation.x, &position.x, &scaling.x);
 
                 PoseEntry &pPos = *PoseAt(poses, i);
                 pPos.positionX = position.x;

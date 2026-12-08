@@ -13,7 +13,7 @@ class VectorEase
     Math::Vector4f to;
     float length;
     int pad0[(0x30 - 0x24) / 4];
-    __m128 current;
+    Math::Vector4f current;
     Math::Vector4f unk40; // +0x40, initialized by the explore camera
     float elapsed;
     float fraction;
@@ -28,9 +28,9 @@ class VectorEase
         to.x = 0;
         to.y = 0;
         to.z = 0;
-        current.m128_f32[0] = 0.0f;
-        current.m128_f32[1] = 0.0f;
-        current.m128_f32[2] = 0.0f;
+        current.x = 0.0f;
+        current.y = 0.0f;
+        current.z = 0.0f;
         unk40.x = 0;
         unk40.y = 0;
         unk40.z = 0;

@@ -27,7 +27,6 @@
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
-#include "GraphicsStructures/EmitterRenderData.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/PhysicsActor.h"
 #include "GraphicsStructures/SpriteParticle.h"
@@ -607,16 +606,14 @@ GraphicsStructures::AgeMapKey::AgeMapKey() : color(0.0f, 0.0f, 0.0f, 0.0f)
     scaleY = 1.0f;
 }
 
-// From
-// src/Rendering/0x00540010_GraphicsStructures_EmitterRenderData_EmitterRenderData.cpp
 // FUNCTION: 0x00540010
-GraphicsStructures::EmitterRenderData::~EmitterRenderData()
+GraphicsStructures::SplatObject::~SplatObject()
 {
-    Graphics::GetSubmitDriver()->DestroyBatch(unk4);
-    if (first)
-        delete first;
-    if (second)
-        delete second;
+    Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
+    if (materialInstance)
+        delete materialInstance;
+    if (vertexPool)
+        delete vertexPool;
 }
 
 static inline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
@@ -669,8 +666,7 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         float age = SplatPercentLifeElapsed(particle);
         float scaleX, scaleY;
         emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
-                                         *reinterpret_cast<const Math::PointUA4f *>(object->colourMultiplier), 1.0f,
-                                         1.0f, 1.0f);
+                                         object->colourMultiplier, 1.0f, 1.0f, 1.0f);
         Math::Vector4f &colorVec = reinterpret_cast<Math::Vector4f &>(color);
         colorVec.Saturate();
         color = reinterpret_cast<const Math::PointUA4f &>(static_cast<const Math::Float4 &>(colorVec.Scaled(255.0f)));
@@ -948,7 +944,7 @@ gridDone:
         Array<Splat> &splats = splatObject->arr;
         splats.SetSize(splats.size + 1);
         Splat &splat = splats[splats.size - 1];
-        reinterpret_cast<__m128 &>(splat) = particle->position;
+        splat.position.v = particle->position;
         splat.poolSlot = slot;
         splat.inverseLife = (float)(1.0 / blueprint->splat.lifetime);
         splat.age = 0.0f;
@@ -1033,7 +1029,7 @@ GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter()
     if (updateTask)
         delete updateTask;
     if (splatObject)
-        delete reinterpret_cast<EmitterRenderData *>(splatObject);
+        delete splatObject;
 }
 
 // FUNCTION: 0x00541610
@@ -1071,14 +1067,9 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
 GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h,
-                                             unsigned int d, void *vec4)
-    : arr(0)
+                                             unsigned int d, const Math::PointUA4f *colourMul)
+    : arr(0), colourMultiplier(*colourMul)
 {
-    const int *v = (const int *)vec4;
-    colourMultiplier[0] = v[0];
-    colourMultiplier[1] = v[1];
-    colourMultiplier[2] = v[2];
-    colourMultiplier[3] = v[3];
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     materialInstance = mgr->CreateInstance(unused);
     vertexPool = new SplatObjectVertexPool(w, h, d);
