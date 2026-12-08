@@ -205,10 +205,10 @@ Math::Vector4f MeleeRing::PointAtRingHeight(const Math::Vector4f &point)
 
 // From src/Game/0x007CAF60_MeleeRing_PlaceOfPoint.cpp
 // FUNCTION: 0x007CAF60
-unsigned int MeleeRing::PlaceOfPoint(void *point)
+unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
 {
     AVector3 d;
-    __m128 v = _mm_sub_ps(*(__m128 *)point, _mm_load_ps(&centre.x));
+    __m128 v = _mm_sub_ps(point->v, _mm_load_ps(&centre.x));
     _mm_store_ps(&d.x, v);
     AVector3 n;
     Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&d);
@@ -1054,7 +1054,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
 
 // From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
 // FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, void *area, Math::Vector4f *position, float space,
+unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, unsigned int area, Math::Vector4f *position, float space,
                                        float offset, unsigned char claim)
 {
     if (claim != 0)
@@ -1069,7 +1069,7 @@ unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attacke
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
         MeleeRing *ring = Slot(e->first);
-        if (ring->Claim(out, attackerId, (unsigned int)area, position, space,
+        if (ring->Claim(out, attackerId, area, position, space,
                         offset, *(bool *)&claim))
         {
             return 1;

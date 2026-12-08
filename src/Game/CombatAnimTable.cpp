@@ -70,12 +70,12 @@ unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values, ECBas
 }
 
 // FUNCTION: 0x00A3A440
-unsigned int CombatAnimTable::PackKeyFromLists(void *firstValues, void *secondValues, void *thirdValues)
+unsigned int CombatAnimTable::PackKeyFromLists(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
+                                              ECBase::ECDynArray<int> *thirdValues)
 {
-    typedef ECBase::ECDynArray<int> List;
-    unsigned int first = PackBitList(static_cast<List *>(firstValues), &firstWidths, firstBits);
-    unsigned int second = PackBitList(static_cast<List *>(secondValues), &secondWidths, secondBits);
-    unsigned int third = PackBitList(static_cast<List *>(thirdValues), &thirdWidths, thirdBits);
+    unsigned int first = PackBitList(firstValues, &firstWidths, firstBits);
+    unsigned int second = PackBitList(secondValues, &secondWidths, secondBits);
+    unsigned int third = PackBitList(thirdValues, &thirdWidths, thirdBits);
     return PackKey(first, second, third);
 }
 
@@ -94,7 +94,8 @@ unsigned int CombatAnimTable::PickRandomRow(int key)
 }
 
 // FUNCTION: 0x00A3A510
-unsigned int CombatAnimTable::PickRandomAnimation(void *firstValues, void *secondValues, void *thirdValues)
+unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
+                                                 ECBase::ECDynArray<int> *thirdValues)
 {
     return PickRandomRow(PackKeyFromLists(firstValues, secondValues, thirdValues));
 }
@@ -175,7 +176,7 @@ unsigned int CombatAnimTable::PickNonRepeating(int key, unsigned int attackerId)
 }
 
 // FUNCTION: 0x00A3B0D0
-unsigned int CombatAnimTable::PickAnimation(void *firstValues, void *secondValues, void *thirdValues,
+unsigned int CombatAnimTable::PickAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues, ECBase::ECDynArray<int> *thirdValues,
                                             unsigned int attackerId)
 {
     return PickNonRepeating(PackKeyFromLists(firstValues, secondValues, thirdValues), attackerId);

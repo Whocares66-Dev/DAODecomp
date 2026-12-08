@@ -30,7 +30,7 @@ class CCAreaOfEffectObject : public CCObject
     static void CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out); // 0x007E4730
     void ExitListedCreatures(int unused);                                                          // 0x007E5560
     void FreeStateBuffers();                                                                       // 0x007E45E0
-    void GetCreaturesInside(void *outIds);                                                         // 0x007E5E60
+    void GetCreaturesInside(ECBase::ECDynArray<unsigned int> *outIds);                                                       // 0x007E5E60
     int ReadFields(CResGFF *gff3Struct, unsigned int *resGff,
                    Gff4::BlockRef *gff4Struct); // 0x007E5060
     void ReattachToOwner(CCArea *area,

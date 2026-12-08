@@ -6417,7 +6417,7 @@ unsigned char CCCreature::MeleeRingSpot(unsigned int attackerId, Math::Vector4f 
             path->LiftObstacle();
         }
         unsigned int area = creature->areaId;
-        result = meleeRings.ClaimNearest(out, attackerId, (void *)area, &creature->position, creature->PersonalSpace(),
+        result = meleeRings.ClaimNearest(out, attackerId, area, &creature->position, creature->PersonalSpace(),
                                          offset, claim);
         if (lifted)
         {

@@ -80,7 +80,7 @@ CCObject::GetModelLodLevel */
     void StopEffectVisualsMatching(EffectMatcherVector *filter);
     void RemoveAllEffectsAndDropQuiet();
     void RemoveEffectById(int effectId);
-    int AddEffect(void *effect);
+    int AddEffect(CGameEffect *effect);
     bool IsHolderCreator(CGameEffect *effect); // 0x0079F4F0 (thiscall on the
                                                // SEffectsHolder subobject)
     int SyncPartner(CGameEffect *effect);      // 0x0079F510

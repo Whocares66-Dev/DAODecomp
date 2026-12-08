@@ -1434,9 +1434,9 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
 }
 
 // FUNCTION: 0x00745240
-void CurrentActionQueue::RemoveSubAction(void *command)
+void CurrentActionQueue::RemoveSubAction(SubAction *command)
 {
-    subActions.ListRemoveValue(reinterpret_cast<SubAction *const *>(&command));
+    subActions.ListRemoveValue(&command);
 }
 
 // FUNCTION: 0x00745250

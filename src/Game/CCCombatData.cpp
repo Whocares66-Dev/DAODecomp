@@ -74,12 +74,12 @@ unsigned char CCCombatData::WeaponsDrawn()
 }
 
 // FUNCTION: 0x007C3500
-void CCCombatData::ChooseWeaponSetRecord(void *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
+void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
-    WeaponSetRecord *r = static_cast<WeaponSetRecord *>(outRecord);
-    r->styleId = s_weaponSetNone.styleId;
-    r->nameA = s_weaponSetNone.nameA;
-    r->nameB = s_weaponSetNone.nameB;
+    CombatTreeSetRecord *r = outRecord;
+    r->weaponSet = s_weaponSetNone.styleId;
+    r->name = s_weaponSetNone.nameA;
+    r->desc = s_weaponSetNone.nameB;
     Equipment *a = attribute->Get();
     CCItem *item = a->slots.ItemIn(0);
     if (item != 0)
@@ -88,9 +88,9 @@ void CCCombatData::ChooseWeaponSetRecord(void *outRecord, SmartData::Attribute<E
         {
             if (item->IsTwoHanded())
             {
-                r->styleId = s_weaponSetTW.styleId;
-                r->nameA = s_weaponSetTW.nameA;
-                r->nameB = s_weaponSetTW.nameB;
+                r->weaponSet = s_weaponSetTW.styleId;
+                r->name = s_weaponSetTW.nameA;
+                r->desc = s_weaponSetTW.nameB;
                 return;
             }
             a = attribute->Get();

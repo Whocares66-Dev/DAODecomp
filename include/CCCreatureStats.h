@@ -72,7 +72,7 @@ class CCCreatureStats : public SmartData::SmartObject
     float ForScript_GetRemainingCooldown(unsigned int a,
                                          ECBase::ECString * b); // 0x0071CE60
     void ForScript_SetAutoLevelUp(int value);             // 0x00719B10
-    AbilityInstance *GetAbilityGuiInfo(int ability, int flag);       // 0x00719A70
+    AbilityInstance *GetAbilityGuiInfo(int ability, ECBase::ECString *tag);      // 0x00719A70
     bool GetAbilityList(AbilityList *out, unsigned int type,
                         int onlyCooling);    // 0x0071D920
     ECBase::ECDynArray<unsigned int> *GetAbilityVector(int abilityType); // 0x007199D0

@@ -29,16 +29,16 @@ class CombatAnimTable
                          unsigned int third); // 0x00A3A340
     void UnpackKey(unsigned int key, unsigned int *first, unsigned int *second,
                    unsigned int *third); // 0x00A3A2E0
-    unsigned int PackKeyFromLists(void *firstValues, void *secondValues,
-                                  void *thirdValues); // 0x00A3A440
+    unsigned int PackKeyFromLists(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
+                                  ECBase::ECDynArray<int> *thirdValues); // 0x00A3A440
     unsigned int PickRandomRow(int key);              // 0x00A3A4A0
-    unsigned int PickRandomAnimation(void *firstValues, void *secondValues,
-                                     void *thirdValues); // 0x00A3A510
+    unsigned int PickRandomAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
+                                     ECBase::ECDynArray<int> *thirdValues); // 0x00A3A510
     // avoids the attacker's last row: reads CombatAnimPicker::lastPickByAttacker
     // (+0x50)
     unsigned int PickNonRepeating(int key,
                                   unsigned int attackerId); // 0x00A3AFE0
-    unsigned int PickAnimation(void *firstValues, void *secondValues, void *thirdValues,
+    unsigned int PickAnimation(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues, ECBase::ECDynArray<int> *thirdValues,
                                unsigned int attackerId); // 0x00A3B0D0
 
     Map<int, ECBase::ECDynArray<int> *> rowsByKey; // +0x00

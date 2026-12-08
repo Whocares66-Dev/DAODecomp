@@ -603,14 +603,14 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 
 // From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
-void *ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
+unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
 {
     SaveTemplate local(0x49415450);
     AddFieldInline(local, 0x41cc, 2);
     AddFieldInline(local, 0x41cd, 2);
     AddFieldInline(local, 0x41ce, 5);
     AddFieldInline(local, 0x41cf, 1);
-    return (void *)(a)->AddTemplate(&local);
+    return a->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60
@@ -635,11 +635,11 @@ ArmyControl::~ArmyControl()
 // FUNCTION: 0x006FE100
 unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 {
-    void *v = ArmyInfo::DefineSaveStruct(builder);
+    unsigned int v = ArmyInfo::DefineSaveStruct(builder);
     Gff4::Template local(0x41415450);
     AddSaveField(local, 0x41c9, 2);
     AddSaveField(local, 0x41ca, 2);
-    AddSaveField(local, 0x41cb, (unsigned int)v | 0xc0000000);
+    AddSaveField(local, 0x41cb, v | 0xc0000000);
     return builder->AddTemplate(&local);
 }
 

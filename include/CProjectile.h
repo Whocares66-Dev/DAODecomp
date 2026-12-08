@@ -42,7 +42,7 @@ class CProjectile : public CCObject
     void PlaySurfaceHitSound(World::HitResult *hit);   // 0x007E67F0
     void MarkForRemoval();                 // 0x007E6850
     void StopAttachedEffect();             // 0x007E6860
-    bool SetModelRotation(void *rotation); // 0x007E6880
+    bool SetModelRotation(Quaternion *rotation); // 0x007E6880
     AttackRecord *GetAttackRecord();       // 0x007E68A0: records.Get(0)
     CastRecord *GetCastRecord();           // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the
                                            // records' cast record)

@@ -38,7 +38,7 @@ class CreatureAbilities
     CreatureAbilities();                    // 0x0062E460
     void DetachInstanceCooldown(int abilityId, int type,
                                 ECBase::ECString *tag);          // 0x0062AF50
-    AbilityInstance *FindInstance(int abilityId, void *itemTag); // 0x0062AF90
+    AbilityInstance *FindInstance(int abilityId, ECBase::ECString *itemTag); // 0x0062AF90
     AbilityInstance *FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
                                 ECBase::ECString *itemTag); // 0x0062A300
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *GetInstanceList(

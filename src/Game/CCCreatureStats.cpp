@@ -404,11 +404,11 @@ void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
 }
 
 // FUNCTION: 0x00719A70
-AbilityInstance *CCCreatureStats::GetAbilityGuiInfo(int ability, int flag)
+AbilityInstance *CCCreatureStats::GetAbilityGuiInfo(int ability, ECBase::ECString *tag)
 {
     if (creatureAbilities != 0)
     {
-        return creatureAbilities->FindInstance(ability, (void *)flag);
+        return creatureAbilities->FindInstance(ability, tag);
     }
     return 0;
 }

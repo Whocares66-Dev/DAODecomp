@@ -14,7 +14,7 @@ class CurrentActionQueue
   public:
     static int __cdecl BuildSaveTemplate(Gff4::RootedFile *builder); // 0x00746770
     CurrentActionQueue();                                // 0x00745AE0
-    void RemoveSubAction(void *command);                 // 0x00745240
+    void RemoveSubAction(SubAction *command);               // 0x00745240
     void Write(Gff4::BlockRef *gffStruct);                         // 0x00745110
     static void WriteBlank(Gff4::BlockRef *structRef);             // 0x00743D80
     ~CurrentActionQueue();                               // 0x00745C50

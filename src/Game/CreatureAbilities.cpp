@@ -484,7 +484,7 @@ void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, ECString
 }
 
 // FUNCTION: 0x0062AF90
-AbilityInstance *CreatureAbilities::FindInstance(int abilityId, void *itemTag)
+AbilityInstance *CreatureAbilities::FindInstance(int abilityId, ECBase::ECString *itemTag)
 {
     unsigned int abilityType = GetAbilityType(abilityId, 0);
     if (abilityType == 0)
@@ -492,7 +492,7 @@ AbilityInstance *CreatureAbilities::FindInstance(int abilityId, void *itemTag)
         return 0;
     }
     return FindInList(
-        abilityId, GetInstanceList(abilityType)->GetValueAddress(), static_cast<ECString *>(itemTag));
+        abilityId, GetInstanceList(abilityType)->GetValueAddress(), itemTag);
 }
 
 // From src/Game/0x0062AFD0_CreatureAbilities_SetInstanceError.cpp
