@@ -7,31 +7,14 @@
 #include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatFile.h"
+namespace Math
+{
+class Vector4f;
+}
 namespace Gff4
 {
 class Field;
 struct FlatListRef;
-struct FieldRef
-{
-    unsigned int unk0;
-    union {
-        unsigned int flags;
-        struct
-        {
-            unsigned short index, unk6;
-        };
-    };
-    unsigned int offset;
-    bool IsStructRef() const
-    {
-        return ((flags >> 29) & 1) != 0;
-    }
-    static bool Bit30(unsigned int w)
-    {
-        return ((w >> 30) & 1) != 0;
-    }
-};
-
 class FlatRef
 {
   public:
@@ -47,18 +30,20 @@ class FlatRef
         unsigned int dataOffset;
         unsigned char *dataOffsetPtr;
     };
-    void *GetFieldPtr(void *);
-    void SetVector4Field(Field *, const float *);
-    void SetVector4Field(FieldRef *, const float *);
+    void *GetFieldPtr(Field *field);
+    // Two setters the exe keeps apart by the value's type: 0x00569170 copies an aligned 16-byte vector with movaps (and
+    // aligns its frame), 0x0057F720 assigns a Math::Vector4f (its operator=: a copy behind a self check).
+    void SetVector4Field(Field *field, const float *value);          // 0x00569170
+    void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
     void SetDwordField(Field *, const unsigned int *);
     void SetDwordField(Field *, const unsigned int &);
     void SetFloatField(Field *, const float *);
     TemplateView *GetTemplateView(TemplateView *);
     TemplateView GetTemplateView();
-    void SetOffsetField(void *, unsigned int);
+    void SetOffsetField(Field *field, unsigned int value);
     void SetOffsetFieldById(int, unsigned int);
     void *Set(FlatFile *, unsigned int, unsigned int);
-    void *GetStructListElement(void *, unsigned int);
+    FlatRef *GetStructListElement(FlatRef *out, unsigned int index);
     void SetVector4FieldById(unsigned int, const float *);
     void SetStringElement(unsigned int, const wchar_t *);
     inline __declspec(noinline) void SetStringField(unsigned int fieldId, const ECBase::ECString *text)
@@ -77,18 +62,16 @@ class FlatRef
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);
     }
-    FlatRef *GetFieldRefById(FlatRef *, unsigned int);
-    void *GetFieldRefById(FieldRef *, unsigned int);
-    void SetStructRefField(void *);
-    void SetStructRefFieldById(unsigned int, void *);
+    FlatRef *GetFieldRefById(FlatRef *out, unsigned int id); // 0x007B1910 (through GetFieldRef)
+    FlatRef GetFieldRefById(unsigned int id);                // 0x0057F9B0 (a missing field gives (file, 0, 0))
+    void SetStructRefFieldById(unsigned int id, FlatRef *target);
     void SetDword4Field(Field *, const unsigned int *);
-    void SetFloat16Field(unsigned int, float *);
+    void SetFloat16Field(Field *field, float *matrix);
     void SetFloat4Field(Field *, const float *);
-    void *GetFieldRef(void *, void *);
+    FlatRef *GetFieldRef(FlatRef *out, Field *field);
     void *GetDataPtr();
-    void SetGenericRef(void *, unsigned int, unsigned int);
-    void SetGenericRef(void *, TypeWord, unsigned int);
-    void SetStructRefField(FieldRef *, FlatRef *);
+    void SetGenericRef(Field *field, TypeWord type, unsigned int offset);
+    void SetStructRefField(Field *field, FlatRef *target);
 };
 } // namespace Gff4
 #pragma pop_macro("TypeWord")
