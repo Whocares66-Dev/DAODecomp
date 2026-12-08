@@ -631,20 +631,6 @@ static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *fie
     return field->offset;
 }
 
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
-{
-    selected = child;
-    return Gff4::TypeWord(4);
-}
-
 #include "CCCombatData.h"
 
 static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)

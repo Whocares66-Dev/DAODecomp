@@ -15,11 +15,6 @@
 #include "Math/SineFade.h"
 #include "Math/Math.h"
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
 inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;

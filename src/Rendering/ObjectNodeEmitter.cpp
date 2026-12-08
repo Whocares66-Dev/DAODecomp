@@ -86,17 +86,6 @@ unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-namespace GraphicsStructures
-{
-inline bool IsExpired(const Splat &splat)
-{
-    if (splat.age < 0.0f)
-        return true;
-    return splat.inverseLife * splat.age >= 1.0;
-}
-
-} // namespace GraphicsStructures
-
 // Preserve the executable's out-of-line library calls.
 
 namespace Renderer
@@ -120,11 +109,6 @@ extern float g_emitterLodDistance0[3];
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
-
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
 
 extern unsigned int g_randomState;
 
@@ -218,36 +202,6 @@ bool GraphicsStructures::ObjectNodeEmitter::UnlockSplatBuffer()
 {
     return splatObject->vertexPool->Unlock();
 }
-
-namespace
-{
-inline Vector3f Scaled(const Vector3f &axis, float factor)
-{
-    return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
-}
-
-// The ray end points are unnamed temporaries (they share stack slots with
-// columnOrigin and the scaled column step, as in the original frame). The
-// store keeps z, and with it y, in a float temporary until x has been
-// written, which is the order the original stores them in.
-inline Vector3f RayPoint(const Vector3f &p, double dz)
-{
-    float y = p.y;
-    float z;
-    // HACK(0x005405E0): store restores the original y/z float staging (see the comment above)
-    z = (float)(p.z + dz);
-    return Vector3f(p.x, y, z);
-}
-
-inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
-{
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-    return dst;
-}
-
-} // namespace
 
 // FUNCTION: 0x0053DCA0
 const ECBase::ECString &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const

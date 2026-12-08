@@ -690,13 +690,6 @@ class Curve;
 
 } // namespace EC
 
-static void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
 // FUNCTION: 0x0068D8F0
 bool GameModeDialog::TakeReply(int index)
 {

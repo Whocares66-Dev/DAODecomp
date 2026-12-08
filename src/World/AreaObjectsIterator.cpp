@@ -57,11 +57,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static inline bool HasBit(unsigned int flags, unsigned int bit)
-{
-    return ((flags >> bit) & 1) ? true : false;
-}
-
 static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
 {
     Math::Vector4f delta;

@@ -202,12 +202,6 @@ static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
     return field->offset;
 }
 
-static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {

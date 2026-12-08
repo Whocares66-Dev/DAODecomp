@@ -11,11 +11,6 @@ static inline float Len2(Vector3 v)
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
 void *Vector3::Scale3(void *out, const float *v, float s)

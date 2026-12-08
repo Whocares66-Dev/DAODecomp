@@ -30,21 +30,6 @@ using namespace Pathfinding;
 // Grid default constant in .rdata (0x00B5930C; 0x00B59308 is EPSILON from Vector3f.h).
 extern const float kGridDefaultClearance = 1.0f; // 0x00B5930C
 
-inline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
-{
-    return first == 0 ? 0 : (unsigned int)(last - first);
-}
-
-inline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
-{
-    return first == 0 ? 0 : int(last - first);
-}
-
-inline short addBlock(int block, int delta)
-{
-    return (short)(block + delta);
-}
-
 // FUNCTION: 0x00A48F00
 Pathfinding::Grid::Grid()
 {

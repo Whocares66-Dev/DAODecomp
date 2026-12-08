@@ -348,11 +348,6 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
     return 0.0f;
 }
 
-static __forceinline ResRef CopyResRef(const void *p)
-{
-    return *static_cast<const ResRef *>(p);
-}
-
 
 #pragma inline_depth(0)
 #include "ECResMan/ResMan.h"
@@ -371,27 +366,6 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
-{
-    unsigned int n = text.size();
-    if (i > n)
-        return 0;
-    return text.c_str()[i];
-}
-
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
-{
-    const wchar_t *value = text.c_str();
-    return value;
-}
-
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
-{
-    if (pos <= s.length())
-        return s[pos];
-    return s[s.length()];
-}
-
 extern const int DAT_00B190A4;
 
 extern const wchar_t g_consoleLineBreak[]; // "["
@@ -399,12 +373,6 @@ extern const wchar_t g_consoleLineBreak[]; // "["
 extern const wchar_t g_consolePromptDelim[]; // "]"
 
 extern CVirtualMachine *g_pVirtualMachine;
-
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
-                                      float seconds)
-{
-    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
-}
 
 namespace ECResMan
 {
@@ -511,14 +479,6 @@ void operator delete(void *p) throw();
 class CNetLayer;
 
 #include "LocString.h"
-
-__forceinline ECBase::ECString LookupText(int id)
-{
-    ECBase::ECString tmp;
-    g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, (&tmp), 0);
-    return tmp;
-}
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp

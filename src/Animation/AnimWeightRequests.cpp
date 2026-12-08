@@ -4,11 +4,6 @@
 // the exe calls resize(n) out of line (0x007F4CC0)
 template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
 
-inline double MaxWeight(double a, double b)
-{
-    return a < b ? b : a;
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Animation/0x007F4A50_AnimWeightRequests_Apply.cpp

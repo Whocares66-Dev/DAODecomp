@@ -1103,11 +1103,6 @@ static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
     return ref.GetTemplateView().FindFieldById(id);
 }
 
-static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
-{
-    ref.SetFloatField(FindField(ref, id), &value);
-}
-
 // FUNCTION: 0x007FECF0
 void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
 {

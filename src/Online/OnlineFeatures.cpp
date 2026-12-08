@@ -298,33 +298,6 @@ template <class FieldPtr> static inline unsigned int GetFieldOffset(FieldPtr fie
     return field->offset;
 }
 
-static Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-static unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
-static Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
-}
-
 extern const int DAT_00B5940C;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

@@ -61,18 +61,6 @@ extern CRules *g_rules;
 // column) as text
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
 
-// Inline Crc32Wide over s's characters as-is (does not lowercase; identical to HashLower below).
-inline unsigned int Hash(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), s.size());
-}
-
-// Identical to Hash above: computes Crc32Wide over s's characters as-is without lowercasing.
-inline unsigned int HashLower(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), s.size());
-}
-
 extern GUI::ScaleformManager *g_scaleformManager;
 
 template void std::basic_string<wchar_t, std::char_traits<wchar_t>,
@@ -85,19 +73,7 @@ void ReplaceDesignerTags(ECBase::ECString *text);
 
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
-// GUIManager::PlaySound (declared void*) takes the event name by reference
-inline void PlayEvent(const ECBase::ECString &eventName)
-{
-    GUI::GUIManager::Get()->PlaySound(&eventName);
-}
-
 typedef std::vector<ECBase::ECString> GuiStringVector;
-
-static void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
-                                          GuiStringVector::iterator last)
-{
-    strings.erase(first, last);
-}
 
 static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 {
@@ -564,18 +540,6 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// the CRC of the narrowed name over the wide name's length: the narrow copy is
-// made before the length is read
-static unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
-{
-    unsigned int length = name.length();
-    return Crc32((const unsigned char *)narrow.c_str(), length);
-}
-
-static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
-{
-}
 
 // From src/GUI/0x00716540_GuiCommands_RegisterDragonAgeCommands.cpp
 // FUNCTION: 0x00716540

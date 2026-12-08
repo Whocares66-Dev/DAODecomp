@@ -439,29 +439,9 @@ static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &dire
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
-// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
-}
-
 static __forceinline float Square(float v)
 {
     return v * v;
-}
-
-static __forceinline float LengthSquared(const Vector3f &v)
-{
-    return Square(v.y) + Square(v.x) + Square(v.z);
-}
-
-static __forceinline float Range(float &t, const double &hi, const double &lo)
-{
-    if (hi < t)
-        t = static_cast<float>(hi);
-    if (lo > t)
-        t = static_cast<float>(lo);
-    return t;
 }
 
 namespace Geometry
@@ -503,25 +483,6 @@ extern ECBase::ECString g_emptyString;
 
 template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
-
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
-{
-    if (ptr)
-    {
-        delete ptr;
-        ptr = 0;
-    }
-}
-
 template <>
 inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
                                                                                 const int &_Val)
@@ -530,11 +491,6 @@ inline std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::ite
     const int saved = _Val;
     insert(_Where, (size_type)1, saved);
     return (begin() + _Off);
-}
-
-__forceinline int MaxInt(int a, int b)
-{
-    return a < b ? b : a;
 }
 
 template std::pair<std::list<SubAction *>::iterator, bool>::pair();

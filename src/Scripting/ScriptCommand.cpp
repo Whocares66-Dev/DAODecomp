@@ -1164,14 +1164,6 @@ static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *ou
     table->GetString(id, out, 0);
 }
 
-__forceinline ECBase::ECString LookupText(int id)
-{
-    ECBase::ECString tmp;
-    g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, (&tmp), 0);
-    return tmp;
-}
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)
