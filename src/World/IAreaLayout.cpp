@@ -278,7 +278,7 @@ void EC::ChunkManager::SetAtmosphere(AtmosphereConstants *src)
 {
     liveAtmosphere.AtmosphereConstants::operator=(*src);
     liveAtmosphere.dirty = 1;
-    liveAtmosphere.Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
+    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
 }
 
 // From src/World/0x005CFBD0_EC_ChunkManager_ResetAtmosphere.cpp
@@ -397,7 +397,7 @@ struct __declspec(align(16)) AtmosphereReadWorkspace
 void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 {
     // The live constants start with the sky fields used by SetDefaults.
-    liveAtmosphere.SetDefaults(0);
+    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).SetDefaults(0);
     AtmosphereReadWorkspace work;
     bool needsFallbackColor = true;
     Gff4::Field *field;

@@ -703,7 +703,7 @@ void Math::CollisionOutputParameter::Reset()
 AtmosphereConstants::AtmosphereConstants(void *owner)
 {
     this->owner = owner;
-    SetDefaults(2);
+    ((AtmosphereSky *)this)->SetDefaults(2);
 }
 
 // From src/Rendering/0x00538490_AtmosphereConstants_operator.cpp
@@ -995,13 +995,13 @@ void Graphics::ISceneInstance::UpdateSky()
     {
         AtmosphereConstants *sky = &owner->liveAtmosphere;
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
-        sky->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+        ((AtmosphereSky *)sky)->Recompute(owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
                         0.0035f);
         *atmosphere = *sky;
     }
     else
     {
-        atmosphere->SetDefaults(2);
+        ((AtmosphereSky *)atmosphere)->SetDefaults(2);
     }
     if (g_fogOverrideEnabled)
     {
@@ -1011,7 +1011,7 @@ void Graphics::ISceneInstance::UpdateSky()
         AtmosphereConstants *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->dirty = 1;
-        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -1093,7 +1093,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m7c = s_savedDiscAngle;
             atmosphere->dirty = 1;
         }
-        atmosphere->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
+        ((AtmosphereSky *)atmosphere)->Recompute(owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
@@ -1322,7 +1322,7 @@ Graphics::ISceneInstance::ISceneInstance(bool deferring)
         emitterManager = Graphics::ISceneSubManager::Create(2, this);
     }
     atmosphere = new AtmosphereConstants(this);
-    atmosphere->SetDefaults(2);
+    ((AtmosphereSky *)atmosphere)->SetDefaults(2);
     s_backgroundCategories = ParseMaterialCategories(L"vista") | ParseMaterialCategories(L"static3") |
                              ParseMaterialCategories(L"sky") | ParseMaterialCategories(L"terrain");
     s_terrainCategory = ParseMaterialCategories(L"terrain");

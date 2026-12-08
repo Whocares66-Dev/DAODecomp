@@ -4,14 +4,7 @@
 // and AtmosphereSky::Recompute (0x0055BFA0).
 #include <stddef.h>
 #include <xmmintrin.h>
-
-struct AtmosphereVec4
-{
-    float x, y, z, w;
-    AtmosphereVec4() : x(0.0), y(0.0), z(0.0), w(1.0)
-    {
-    }
-};
+#include "AtmosphereConstants.h"
 
 namespace EC
 {
@@ -21,9 +14,6 @@ class ChunkManager;
 class AtmosphereSky
 {
   public:
-    __forceinline AtmosphereSky()
-    {
-    }
     void SetDefaults(int preset); // 0x0055C910
     void Recompute(EC::ChunkManager *layout, float time, float airIndex, float molecularDensity,
                    float scatteringParameter); // 0x0055BFA0
