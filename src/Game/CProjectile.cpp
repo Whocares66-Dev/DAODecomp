@@ -1192,7 +1192,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
         World *staticWorld = g_clientExoApp->world;
         if (staticWorld->RaycastClosest(&hit, &from->x, &to->x, kProjectileStaticMask) == true)
         {
-            outHitPoint->v = hit.position.v;
+            outHitPoint->v = _mm_load_ps(&hit.position.x);
             if (hit.type == 1)
             {
                 PlaySurfaceHitSound(&hit);
