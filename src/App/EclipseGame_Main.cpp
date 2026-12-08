@@ -469,7 +469,7 @@ inline LocString &LocString::operator=(const LocString &o)
 // FUNCTION: 0x00401ED0
 int UpdateSplashScreenTask::Execute(float dt)
 {
-    this->splash->Slot5();
+    platform->CreateSplashScreen();
     while (g_splashScreenActive != 0)
     {
         Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
@@ -477,9 +477,9 @@ int UpdateSplashScreenTask::Execute(float dt)
         {
             break;
         }
-        this->splash->Slot6();
+        platform->PumpSplashScreenMessages();
     }
-    this->splash->Slot7();
+    platform->DestroySplashScreen();
     delete this;
     return 3;
 }
@@ -1908,7 +1908,7 @@ bool EclipseGame::Initialize()
     if (unk1EC == 1)
         return false;
 
-    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(reinterpret_cast<SplashSubobject *>(platform));
+    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(platform);
     Multithreading::ThreadManager::Get()->QueueTask(task, 0);
     int show = !IsInputSuspended();
     Eclipse::PlatformWin32 *pw = static_cast<Eclipse::PlatformWin32 *>(platform);
