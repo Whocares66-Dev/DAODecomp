@@ -1312,7 +1312,7 @@ static __forceinline bool TryGetObjectProperty(CCObject *obj, int propertyId, in
     switch (propertyId)
     {
     case 0x8d:
-        result = (unsigned char)static_cast<SEffectsHolder *>(obj)->IsActive() != 0;
+        result = static_cast<SEffectsHolder *>(obj)->IsActive() != 0;
         return true;
     case 0xc0:
         result = obj->GetEffectsFlags();
@@ -1899,8 +1899,8 @@ static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
 
 static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
-    unsigned int last = (unsigned int)e->entries.size() - 1;
-    if ((unsigned int)stats->quickbarCursor >= last)
+    unsigned int last = e->entries.size() - 1;
+    if (stats->quickbarCursor >= last)
     {
         stats->PublishQuickslotReasons();
         stats->quickbarCursor = 0;
@@ -4822,7 +4822,7 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
     else
     {
         GdaStore *store = g_rules->gdaStore;
-        table = static_cast<C2DASource *>(store->FindTableByName(&name));
+        table = store->FindTableByName(&name);
     }
     if (table != 0)
     {
@@ -4862,7 +4862,7 @@ int ScriptCommand::GETTLKTABLESTRING(int, int)
         return VMError::StackUnderflow;
     if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
         flag = DAT_00AF1110;
-    SetTlkFlagAndGet(g_tlkTable, (unsigned char)flag, id, &s1);
+    SetTlkFlagAndGet(g_tlkTable, flag, id, &s1);
     s2 = s1;
     if (g_pVirtualMachine->StackPushString(&s2) == 0)
         return VMError::StackOverflow;
@@ -7598,7 +7598,7 @@ int ScriptCommand::SETCREATUREGENDER(int, int)
         return 0;
     CAppearance *app = new CAppearance();
     app->CopyFrom(creature->appearance);
-    app->SetGender((unsigned char)gender);
+    app->SetGender(gender);
     creature->SetAppearance(app, 0, 0, 0);
     creature->SetGender(gender);
     return 0;
@@ -8114,7 +8114,7 @@ int ScriptCommand::SETLOCATION(int, int)
     if (obj != 0)
     {
         Math::Vector4f v;
-        if (obj->areaId != (unsigned int)p->area)
+        if (obj->areaId != p->area)
         {
             CCArea *area = g_clientExoApp->GetAreaById(p->area);
             if (area != 0)
@@ -8594,7 +8594,7 @@ int ScriptCommand::SETCOMMANDRESULT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCObject *o = g_clientExoApp->GetObjectById((unsigned int)obj);
+    CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
         o->commandResult = value;
     return 0;
@@ -9352,14 +9352,14 @@ int ScriptCommand::SETITEMHERALDRY(int, int)
     CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item == 0)
         return 0;
-    item->heraldry = (unsigned char)value;
+    item->heraldry = value;
     unsigned int cid = item->ownerId;
     CClientExoApp *app = g_clientExoApp;
     CCCreature *creature = app->GetCreatureById(cid);
     if (creature == 0 || creature->appearance == 0)
         return 0;
     unsigned int slot = CAppearance::SlotOfInventorySlot(Items::MaskToSlot(item->GetEquippableSlots()));
-    creature->appearance->SetSlotHeraldry((unsigned char)slot, value);
+    creature->appearance->SetSlotHeraldry(slot, value);
     creature->SetAppearance(creature->appearance, 0, 1, 0);
     return 0;
 }
@@ -9408,7 +9408,7 @@ int ScriptCommand::BEGINCONVERSATION(int, int argc)
     CCObject *obj = g_clientExoApp->GetObjectById((unsigned)objs[1]);
     if (obj != 0)
     {
-        if ((unsigned char)obj->IsActive())
+        if (obj->IsActive())
         {
             if (obj->ForScript_IsDead() == 0)
                 value = obj->BeginConversation((int)objs[0], &name);
@@ -11186,7 +11186,7 @@ int ScriptCommand::SETACTIVE(int, int argc)
     int pri = obj->GetTopEffectAnimationPriority();
     if (modeSet)
     {
-        if ((unsigned char)obj->IsActive())
+        if (obj->IsActive())
             return 0;
         if (obj->deactivationPending != 0)
             obj->ForScript_ClearAllCommands(1, 1);
@@ -11209,7 +11209,7 @@ int ScriptCommand::SETACTIVE(int, int argc)
     }
     if (!modeSet)
     {
-        if (!(unsigned char)obj->IsActive())
+        if (!obj->IsActive())
             return 0;
         if (a != 0 && pri <= 0)
         {
@@ -11326,7 +11326,7 @@ int ScriptCommand::FireProjectile(int cmd, int argc)
         p->attachedVfxRow = crust;
         p->wideAngle = wide != 0;
         p->eventTargetId = event;
-        CCItem *item = g_clientExoApp->GetItemById((unsigned int)obj);
+        CCItem *item = g_clientExoApp->GetItemById(obj);
         if (item == 0 || item->GetArea() == 0)
             g_clientExoApp->GetControlledCreatureArea();
         mgr->AddProjectile(p, 0);
@@ -11691,7 +11691,7 @@ int ScriptCommand::SETCANLEVELUP(int, int count)
         return Scripting::VMError::StackUnderflow;
     if (count >= 2 && g_pVirtualMachine->StackPopInteger(&count) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCCreature *c = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    CCCreature *c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
         c->UpdateCanLevelUp();
     return 0;
@@ -12053,7 +12053,7 @@ int ScriptCommand::HIGHLIGHTGUIELEMENT(int param_1, int param_2)
     }
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
-        gui->SetGuiHighlight((unsigned int)a, true, b);
+        gui->SetGuiHighlight(a, true, b);
     return 0;
 }
 
@@ -12212,7 +12212,7 @@ int ScriptCommand::SETCREATURERANK(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rank) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCCreature *c = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    CCCreature *c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
         c->rank.Set(rank);
     return 0;
@@ -12292,8 +12292,8 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
         if (id != 0)
         {
             loc->area = id;
-            *(__m128 *)&loc->orientation = dir;
-            *(__m128 *)&loc->position = pos;
+            loc->orientation = dir;
+            loc->position = pos;
         }
     }
 push:
@@ -12705,7 +12705,7 @@ int ScriptCommand::ADDITEMPROPERTY(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&c) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCItem *item = g_clientExoApp->GetItemById((unsigned int)obj);
+    CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item != 0 && b > 0 && c > 0)
     {
         unsigned int wearer = item->wearerId;
@@ -13234,7 +13234,7 @@ int ScriptCommand::INITHEARTBEAT(int, int)
     obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCCreature *creature = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
     float interval = 0.0f;
     if (g_pVirtualMachine->StackPopFloat(&interval) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16692,7 +16692,7 @@ int ScriptCommand::IsPerceivingOrInAOE(int param_1, int)
         {
             r = c->IsInsideTriggerOrAOE(targetId);
         }
-        value = (unsigned int)r;
+        value = r;
     }
     int ok = g_pVirtualMachine->StackPushInteger(value);
     return ok ? 0 : Scripting::VMError::StackOverflow;
@@ -17199,7 +17199,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, value);
-            arr->SetObject(0, (unsigned int)obj);
+            arr->SetObject(0, obj);
             cmd->data = arr;
             cmd->SetType('&');
             cmd->isStatic = 1;
@@ -18176,7 +18176,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
                 CClientExoApp *app = g_clientExoApp;
                 CCObject *obj = app->GetObjectById(*objects->At(index));
                 char keep = 0;
-                if (obj && (unsigned char)obj->IsActive() && obj->IsOfTypeMask(mask) &&
+                if (obj && obj->IsActive() && obj->IsOfTypeMask(mask) &&
                     (!alive || !obj->ForScript_IsDead()))
                 {
                     switch (shape)
@@ -18619,7 +18619,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
         if (player != 0 && player->party != 0)
         {
             CCParty *party = player->party;
-            Prepare(effect, durationType, duration, (unsigned int)creatorId, abilityId);
+            Prepare(effect, durationType, duration, creatorId, abilityId);
             ECBase::ECDynArray<unsigned int> ids(0);
             ids = party->activePartyIds;
             for (unsigned int i = 0; i < ids.InlineSize(); ++i)
@@ -18629,7 +18629,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
                 if (obj != 0)
                 {
                     IsLogSuppressed();
-                    if ((unsigned int)creatorId != *ids.At(i) || excludeCreator == 0)
+                    if (creatorId != *ids.At(i) || excludeCreator == 0)
                     {
                         CGameEffect *copy = new CGameEffect(*effect);
                         obj->AddEffect(copy);
@@ -19640,7 +19640,7 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
         if (creature->GetAnimation())
         {
             unsigned char flags = creature->GetAnimation()->flags;
-            if (!(flags & (unsigned char)newApp->GetModelKind(0)))
+            if (!(flags & newApp->GetModelKind(0)))
                 goto cleanup;
         }
         {
