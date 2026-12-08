@@ -489,6 +489,8 @@ ECBase::ECString *UnselectPartyMemberMessage::GetName()
 
 // FUNCTION: 0x00765BF0 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::operator[]
 
+// FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
 // From src/GUI/0x00765F90_GameModePartyPicker_StageEntry_PlaceEffect.cpp
 // FUNCTION: 0x00765F90
 void GameModePartyPicker::StageEntry::PlaceEffect()

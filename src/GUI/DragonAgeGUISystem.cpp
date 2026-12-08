@@ -4963,8 +4963,7 @@ MapWithDescriptor DAT_00c338b8((LocString()));
 
 MapWithDescriptor DAT_00c338f0((LocString()));
 
-// Non-GUI COMDAT strays (GOG copies live in src/Game/CCCreature.cpp and src/Game/ArmyControl.cpp):
-// FUNCTION: 0x006BFAE0 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+// Non-GUI COMDAT stray (the GOG copy lives in src/Game/ArmyControl.cpp):
 // FUNCTION: 0x006FDEE0 SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''

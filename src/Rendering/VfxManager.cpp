@@ -62,8 +62,6 @@ static inline unsigned int EffectKey(const VisualEffectParams &params)
     return params.f0;
 }
 
-// FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
-
 // FUNCTION: 0x0079D360
 LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *params, float scale) : Multithreading::Task(5)
 {

@@ -92,10 +92,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect* >::At
-
-// FUNCTION: 0x00759FE0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
-
 // FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // From src/Game/0x0079F110_EffectsManager_MarkStaticsInitialized.cpp

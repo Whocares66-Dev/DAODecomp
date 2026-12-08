@@ -15,6 +15,8 @@ void AbilityInstance::ResetAttributes()
     pendingActivation.Set(0);
 }
 
+// FUNCTION: 0x00759FE0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
 // FUNCTION: 0x0075A010 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0075A040 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 

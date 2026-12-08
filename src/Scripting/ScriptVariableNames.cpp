@@ -123,6 +123,8 @@ NameEntryPool::~NameEntryPool()
         ::operator delete(blocks[i]);
 }
 
+// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<ScriptVariableNames::Member>::operator=
+
 // FUNCTION: 0x004E7E80 ECBase::ECDynArray<ScriptVariableNames::Member>::ECDynArray
 
 // FUNCTION: 0x004E7EF0
