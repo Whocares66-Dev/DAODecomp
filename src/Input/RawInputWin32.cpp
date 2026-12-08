@@ -12,15 +12,6 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 struct HWND__;
 
-namespace ECBase
-{
-template <> void ECDynArrayResizeDefault(std::vector<ECInput::TypedCharacter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
 extern CClientOptions *g_ClientOptions;
 
 struct AxisTemps
