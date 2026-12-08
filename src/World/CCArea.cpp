@@ -660,11 +660,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
     return &this->value;
 }
 
-__forceinline float Abs(float v)
-{
-    return fabs(v);
-}
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *arg);
@@ -690,25 +685,12 @@ static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *fie
     return field->offset;
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
 static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
     alignment = padding = size = 0;
     return file;
-}
-
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
 }
 
 static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
@@ -5031,25 +5013,6 @@ void CCArea::CreatePoolCreatures()
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
-{
-    out.x = hit.volatilePointX;
-    out.y = hit.volatilePointY;
-    out.z = hit.volatilePointZ;
-}
-
-__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                    bool &missingStorage)
-{
-    if (hits.RawFirst())
-    {
-        missingStorage = false;
-        return (unsigned int)(hits.RawLast() - hits.RawFirst());
-    }
-    missingStorage = true;
-    return 0;
-}
 
 __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
 {

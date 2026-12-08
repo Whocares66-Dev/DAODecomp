@@ -340,27 +340,6 @@ float g_debugSpeedTreeWorldTime;
 
 void operator delete(void *) throw();
 
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    d->row[0] = s->row[0];
-    d->row[1] = s->row[1];
-    d->row[2] = s->row[2];
-    d->row[3] = s->row[3];
-}
-
-struct Vec3T
-{
-    float x, y, z;
-    int w;
-    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    float *p()
-    {
-        return &x;
-    }
-};
-
 class Axis3
 {
   public:

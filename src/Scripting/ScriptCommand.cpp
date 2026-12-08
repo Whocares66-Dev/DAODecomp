@@ -1430,6 +1430,11 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 
 namespace ECBase
 {
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
 } // namespace ECBase
 
 extern const double DAT_00ADE210;
