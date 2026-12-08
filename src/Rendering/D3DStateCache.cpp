@@ -593,7 +593,7 @@ void D3DDriver::D3DStateCache::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT b
 
 // FUNCTION: 0x0086F4B0
 void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType, unsigned int primitiveCount,
-                                                     void *vertexData, unsigned int stride)
+                                                     const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
     device->DrawPrimitiveUP((D3DPRIMITIVETYPE)primitiveType, primitiveCount, vertexData, stride);
@@ -602,7 +602,8 @@ void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType,
 // FUNCTION: 0x0086F4E0
 void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(unsigned int primitiveType, unsigned int minVertexIndex,
                                                             unsigned int numVertices, unsigned int primitiveCount,
-                                                            void *indexData, unsigned int indexFormat, void *vertexData,
+                                                            const void *indexData, unsigned int indexFormat,
+                                                            const void *vertexData,
                                                             unsigned int stride)
 {
     this->Flush(0);

@@ -1162,7 +1162,7 @@ void CCArea::ResetCreatureTreePools()
 
 // From src/AI/0x0067A270_KDCreatureNode_LinkSorted.cpp
 // FUNCTION: 0x0067A270
-void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
+void KDCreatureNode::LinkSorted(IKDNode **nodes, unsigned int count, int axis)
 {
     unsigned int n = count - 1;
     unsigned int i = 0;
@@ -1172,8 +1172,8 @@ void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
         {
             do
             {
-                KDCreatureNode *a = ((KDCreatureNode **)nodes)[i];
-                KDCreatureNode *b = ((KDCreatureNode **)nodes)[i + 1];
+                KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
+                KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
                 a->nextByY = b;
                 i = i + 1;
             } while (i < n);
@@ -1183,8 +1183,8 @@ void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
     {
         do
         {
-            KDCreatureNode *a = ((KDCreatureNode **)nodes)[i];
-            KDCreatureNode *b = ((KDCreatureNode **)nodes)[i + 1];
+            KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
+            KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
             a->nextByX = b;
             i = i + 1;
         } while (i < n);
