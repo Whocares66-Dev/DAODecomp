@@ -3373,13 +3373,13 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
 // FUNCTION: 0x00651090
 int ScriptCommand::ISCOMMANDPLAYERISSUED(int, int)
 {
-    int obj = 0;
+    Command *obj = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Command - ScriptType::EngineStructure, (void **)&obj) ==
         0)
         return VMError::StackUnderflow;
     int value = 0;
     if (obj != 0)
-        value = *(int *)(obj + 0x10);
+        value = obj->playerIssued;
     int ok = g_pVirtualMachine->StackPushInteger(value);
     return ok ? 0 : VMError::StackOverflow;
 }
@@ -17236,14 +17236,14 @@ int ScriptCommand::COMMANDTURN(int, int)
 int ScriptCommand::REMOVECOMMAND(int, int)
 {
     int obj;
-    unsigned short *cmd;
+    Command *cmd;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return Scripting::VMError::StackUnderflow;
     CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
-        o->ForScript_RemoveCommand(*cmd);
+        o->ForScript_RemoveCommand(cmd->sequence);
     ReleaseCommandSlot(this, &cmd);
     return 0;
 }
@@ -17252,12 +17252,12 @@ int ScriptCommand::REMOVECOMMAND(int, int)
 // FUNCTION: 0x0066EBA0
 int ScriptCommand::GETCOMMANDTYPE(int, int)
 {
-    int cmd = 0;
+    Command *cmd = 0;
     unsigned char type = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return Scripting::VMError::StackUnderflow;
     if (cmd != 0)
-        type = *(unsigned char *)(cmd + 2);
+        type = cmd->type;
     if (g_pVirtualMachine->StackPushInteger(type) == 0)
         return Scripting::VMError::StackOverflow;
     ReleaseCommandSlot(this, &cmd);
@@ -17268,7 +17268,7 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
 // FUNCTION: 0x0066EC10
 int ScriptCommand::GETCOMMANDPRIORITY(int, int)
 {
-    int cmd = 0;
+    Command *cmd = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
@@ -17282,14 +17282,14 @@ int ScriptCommand::GETCOMMANDPRIORITY(int, int)
 int ScriptCommand::GETCOMMANDINT(int, int)
 {
     int value = 0;
-    int cmd = 0;
+    Command *cmd = 0;
     int idx = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     if (cmd != 0)
-        value = ((CDataArrays *)*(int *)(cmd + 4))->GetInteger(idx);
+        value = cmd->data->GetInteger(idx);
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
     ReleaseCommandSlot(this, &cmd);
@@ -17300,7 +17300,7 @@ int ScriptCommand::GETCOMMANDINT(int, int)
 // FUNCTION: 0x0066ED10
 int ScriptCommand::SETCOMMANDINT(int, int)
 {
-    int local_c = 0;
+    Command *local_c = 0;
     int local_4 = 0;
     int local_8 = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
@@ -17310,7 +17310,7 @@ int ScriptCommand::SETCOMMANDINT(int, int)
     if (g_pVirtualMachine->StackPopInteger(&local_4) == 0)
         return Scripting::VMError::StackUnderflow;
     if (local_c != 0)
-        (*(CDataArrays **)(local_c + 4))->SetInteger(local_4, local_8);
+        local_c->data->SetInteger(local_4, local_8);
     ((CommandPool *)this)->ReleaseCommand(&local_c);
     return 0;
 }
@@ -17381,7 +17381,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
 // FUNCTION: 0x0066EFC0
 int ScriptCommand::SETCOMMANDOBJECT(int, int)
 {
-    int local_c = 0;
+    Command *local_c = 0;
     int local_4 = 0;
     int local_8 = -1;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
@@ -17392,10 +17392,10 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (local_c != 0)
     {
-        CDataArrays *arr = *(CDataArrays **)(local_c + 4);
+        CDataArrays *arr = local_c->data;
         arr->SetObject(local_4, local_8);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, (void *)local_c) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(2, local_c) == 0)
         return Scripting::VMError::StackOverflow;
     ReleaseCommandSlot(this, &local_c);
     return 0;
