@@ -1201,7 +1201,7 @@ int ClientScriptCommand::PERFORMWALKTO(int id, int nArgs)
     pos.x = zero;
     pos.y = zero;
     pos.z = zero;
-    if (g_VirtualMachine->StackPopVector((float *)&pos) == 0)
+    if (g_VirtualMachine->StackPopVector(&pos.x) == 0)
         return VMError::StackUnderflow;
     if (g_clientExoApp->GetParty() != 0)
     {
@@ -1233,7 +1233,7 @@ int ClientScriptCommand::VECTOR(int id, int nArgs)
         if (g_VirtualMachine->StackPopFloat(&v.y) != 0)
         {
             if (g_VirtualMachine->StackPopFloat(&v.z) != 0)
-                return g_VirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : VMError::StackOverflow;
+                return g_VirtualMachine->StackPushVector(&v.x) != 0 ? 0 : VMError::StackOverflow;
         }
     }
     return VMError::StackUnderflow;
@@ -2460,7 +2460,7 @@ int ClientScriptCommand::GETPOSITION(int commandId, int argumentCount)
             }
         }
     }
-    return g_VirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : VMError::StackOverflow;
+    return g_VirtualMachine->StackPushVector(&v.x) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // FUNCTION: 0x006D7210
