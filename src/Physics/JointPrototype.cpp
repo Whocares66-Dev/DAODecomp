@@ -82,7 +82,7 @@ NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const D6JointPrototype::SoftLimit *v
 
 NxJointDriveDesc ToNxJointDriveDesc(const D6JointPrototype::Drive *value);
 
-NxMotorDesc ToNxMotorDesc(const float *value);
+NxMotorDesc ToNxMotorDesc(const JointMotor *motor);
 
 int ToNxD6JointMotion(int *motion);
 
@@ -643,7 +643,7 @@ Joint *RevoluteJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&options.projectionMode));
     // The original converts the spring as a triplet, in NxSpringDesc field order.
     desc.spring = ToNxSpringDesc(&spring.x);
-    desc.motor = ToNxMotorDesc(&motor.velocity);
+    desc.motor = ToNxMotorDesc(&motor);
     if (!desc.isValid())
         return 0;
     NxJoint *joint = scene->createJoint(desc);
@@ -817,7 +817,7 @@ Joint *PulleyJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.stiffness = stiffness;
     desc.ratio = ratio;
     desc.flags = GetFlags();
-    desc.motor = ToNxMotorDesc(&motor.velocity);
+    desc.motor = ToNxMotorDesc(&motor);
     if (!desc.isValid())
         return 0;
     NxJoint *joint = scene->createJoint(desc);

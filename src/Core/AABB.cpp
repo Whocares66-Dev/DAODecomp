@@ -250,46 +250,40 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mx.NormalizeW();
     max.v = mx.v;
 
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        float *p = (float *)((char *)points + 8);
-        unsigned int remaining = count;
-        do
-        {
-            float f;
-            if (p[-2] < min.x)
-                f = p[-2];
-            else
-                f = min.x;
-            min.x = f;
-            if (p[-1] < min.y)
-                f = p[-1];
-            else
-                f = min.y;
-            min.y = f;
-            if (p[0] < min.z)
-                f = p[0];
-            else
-                f = min.z;
-            min.z = f;
-            if (p[-2] > max.x)
-                f = p[-2];
-            else
-                f = max.x;
-            max.x = f;
-            if (p[-1] > max.y)
-                f = p[-1];
-            else
-                f = max.y;
-            max.y = f;
-            if (p[0] > max.z)
-                f = p[0];
-            else
-                f = max.z;
-            p = (float *)((char *)p + stride);
-            remaining = remaining - 1;
-            max.z = f;
-        } while (remaining != 0);
+        const ::Vector3 *p = (const ::Vector3 *)((const char *)points + i * stride);
+        float f;
+        if (p->x < min.x)
+            f = p->x;
+        else
+            f = min.x;
+        min.x = f;
+        if (p->y < min.y)
+            f = p->y;
+        else
+            f = min.y;
+        min.y = f;
+        if (p->z < min.z)
+            f = p->z;
+        else
+            f = min.z;
+        min.z = f;
+        if (p->x > max.x)
+            f = p->x;
+        else
+            f = max.x;
+        max.x = f;
+        if (p->y > max.y)
+            f = p->y;
+        else
+            f = max.y;
+        max.y = f;
+        if (p->z > max.z)
+            f = p->z;
+        else
+            f = max.z;
+        max.z = f;
     }
     UpdateCenter();
 }

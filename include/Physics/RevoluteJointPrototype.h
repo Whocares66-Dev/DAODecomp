@@ -31,11 +31,7 @@ class RevoluteJointPrototype : public JointPrototype
     };
 
     Limit lowLimit, highLimit; // +0xA0, +0xAC
-    struct Motor
-    {
-        float velocity, maxForce;
-        bool freeSpin;
-    } motor;                                   // +0xB8
+    JointMotor motor;          // +0xB8
     Vector3 spring;                            // +0xC4
     float projectionDistance, projectionAngle; // +0xD0, +0xD4
     struct Options

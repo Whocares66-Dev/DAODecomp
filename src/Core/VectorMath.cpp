@@ -52,10 +52,11 @@ void Endian::SwapVector3Array(void *p, int count)
 {
     if (0 < count)
     {
+        Vector3f *v = (Vector3f *)p;
         do
         {
-            ((Endian *)p)->SwapVector3();
-            p = (void *)((int)p + 0x10);
+            ((Endian *)v)->SwapVector3();
+            v += 1;
             count = count + -1;
         } while (count != 0);
     }
@@ -67,10 +68,11 @@ void Endian::SwapVector4Array(void *p, int count)
 {
     if (count > 0)
     {
+        Math::Vector4f *v = (Math::Vector4f *)p;
         do
         {
-            ((Endian *)p)->SwapVector4();
-            p = (char *)p + 0x10;
+            ((Endian *)v)->SwapVector4();
+            v += 1;
             count = count - 1;
         } while (count != 0);
     }
@@ -171,14 +173,16 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
 {
     __declspec(align(16)) Vector4f v1;
     __declspec(align(16)) Vector4f v0;
-    v0.x = ((float *)a)[0];
-    v0.y = ((float *)a)[1];
-    v0.z = ((float *)a)[2];
-    v0.w = ((float *)a)[3];
-    v1.x = ((float *)b)[0];
-    v1.y = ((float *)b)[1];
-    v1.z = ((float *)b)[2];
-    v1.w = ((float *)b)[3];
+    const VectorUA4f *va = static_cast<const VectorUA4f *>(a);
+    const VectorUA4f *vb = static_cast<const VectorUA4f *>(b);
+    v0.x = va->x;
+    v0.y = va->y;
+    v0.z = va->z;
+    v0.w = va->w;
+    v1.x = vb->x;
+    v1.y = vb->y;
+    v1.z = vb->z;
+    v1.w = vb->w;
     v0.NormalizeW();
     v1.NormalizeW();
     if (v0.x == v1.x && v0.y == v1.y && v0.z == v1.z && v0.w == v1.w)
@@ -293,8 +297,10 @@ float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
 // FUNCTION: 0x004D4C20
 float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
 {
-    __declspec(align(16)) Vector3 va(((const float *)a)[0], ((const float *)a)[1], 0.0f);
-    __declspec(align(16)) Vector3 vb(((const float *)b)[0], ((const float *)b)[1], 0.0f);
+    const Vector3 *pa = static_cast<const Vector3 *>(a);
+    const Vector3 *pb = static_cast<const Vector3 *>(b);
+    __declspec(align(16)) Vector3 va(pa->x, pa->y, 0.0f);
+    __declspec(align(16)) Vector3 vb(pb->x, pb->y, 0.0f);
     __declspec(align(16)) Vector3 normalizedB;
     // VC8 passes the result buffer as the first argument and returns its address.
     typedef Vector3 (*NormalizeByValue)(const Vector3 &);
@@ -318,9 +324,9 @@ float Vector3::AngleBetween(const Vector3 *a, const Vector3 *b)
 float Vector3::SignedAngleBetweenRadians(void *a, void *b)
 {
     float result = AngleBetweenUnit(a, b);
-    float *pa = (float *)a;
-    float *pb = (float *)b;
-    float r = (pb[1] * pa[0] - pa[1] * pb[0] < 0.0) ? -result : result;
+    const Vector3 *pa = static_cast<const Vector3 *>(a);
+    const Vector3 *pb = static_cast<const Vector3 *>(b);
+    float r = (pb->y * pa->x - pa->y * pb->x < 0.0) ? -result : result;
     return r;
 }
 

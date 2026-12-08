@@ -36,10 +36,11 @@ void Endian::SwapUInt64Array(void *p, int count)
 {
     if (count > 0)
     {
+        unsigned __int64 *q = (unsigned __int64 *)p;
         do
         {
-            SwapUInt64(p);
-            p = (char *)p + 8;
+            SwapUInt64(q);
+            q += 1;
             count = count - 1;
         } while (count != 0);
     }
