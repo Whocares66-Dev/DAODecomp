@@ -47,10 +47,6 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-// File-scope math constant in .rdata (0x00AFF1C4) preceding g_reverbDefaultFadeSeconds (0x00AFF1C8).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kCContentFmodEpsilon = 0.000001f; // 0x00AFF1C4
-
 extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 extern ECBase::ECString g_emptyString;
