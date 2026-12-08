@@ -1401,14 +1401,11 @@ inline bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInst
 
 // From src/Physics/0x0052D5E0_CInstancePhysicsNode_CInstancePhysicsNode.cpp
 // FUNCTION: 0x0052D5E0
-CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, float *q)
+CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::VectorUA4f &p, float *q)
     : unk4(0), owner(owner)
 {
-    __declspec(align(16)) Math::Vector3f v;
-    v.x = p.x;
-    v.y = p.y;
-    v.z = p.z;
-    Math::Matrix4x4f::FromQuaternionTranslation(&worldRows[0], q, &v);
+    Vector3f v(p.x, p.y, p.z);
+    Math::Matrix4x4f::FromQuaternionTranslation(worldRows[0].m128_f32, q, &v.x);
 }
 
 // From src/Physics/0x0052D670_CInstancePhysicsNode_GetWorldMatrix.cpp
@@ -3076,7 +3073,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             p.z = position.z;
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
+            simulatableNode = new CInstancePhysicsNode(this, vec, q2.v);
             Physics::PhysicsObject *object = physicsObject;
             SpeedTreeModel *tree = model;
             const ECBase::ECString &name = tree->name;
@@ -3097,7 +3094,7 @@ void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
         Math::Matrix4x4f m;
         Quaternion q;
         SpeedTree::QuaternionFromAngles(&q, 0.0f, 0.0f, yaw);
-        Math::Matrix4x4f::FromQuaternionTranslation(&m, &q, &position);
+        Math::Matrix4x4f::FromQuaternionTranslation(&m.m00, &q.x, &position.x);
         physicsActor->SetGlobalPose((const float *)&m);
     }
 }
