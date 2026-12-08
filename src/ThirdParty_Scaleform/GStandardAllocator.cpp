@@ -20,14 +20,6 @@
 #include "gfx/GAllocList.h"
 #define GFC_MEMORY_TRACKSIZES
 
-namespace GUI
-{
-class ScaleformDebugMemoryAllocator;
-
-extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
-
-} // namespace GUI
-
 // FUNCTION: 0x0041A9E0
 void *GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra)
 {
@@ -985,10 +977,4 @@ void GAllocList::DumpBlocks()
     }
 
     GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
-}
-
-// FUNCTION: 0x00AD5B90
-void FUN_00AD5B90()
-{
-    new (&GUI::g_scaleformDebugAllocator) GDebugAllocator;
 }
