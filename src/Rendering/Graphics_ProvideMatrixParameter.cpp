@@ -161,7 +161,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         bl = true;
     case 0x25:
         local350 = *(Math::Matrix4x4f *)renderContext->GetViewMatrix();
-        local350 = *(Math::Matrix4x4f *)local350.InverseRigid((float *)&temps[3]);
+        local350 = *local350.InverseRigid(&temps[3]);
         break;
     case 2:
         bl = true;
@@ -176,7 +176,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 6:
         bl = true;
     case 5:
-        local350 = *(Math::Matrix4x4f *)renderContext->partMatrix.InverseRigid((float *)&temps[8]);
+        local350 = *renderContext->partMatrix.InverseRigid(&temps[8]);
         break;
     case 8:
         bl = true;
@@ -197,10 +197,10 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 12:
         bl = true;
     case 11:
-        local350 = *(Math::Matrix4x4f *)Math::Matrix4x4f::Multiply(
+        local350 = *Math::Matrix4x4f::Multiply(
                         &temps[2], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
                         &renderContext->partMatrix)
-                        ->InverseRigid((float *)&temps[1]);
+                        ->InverseRigid(&temps[1]);
         break;
     case 0x27:
         local350 = *Math::Matrix4x4f::Multiply(

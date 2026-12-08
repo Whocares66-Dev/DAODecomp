@@ -613,9 +613,9 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
     return false;
 }
 
-float *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
 {
-    return worldMatrix.Floats();
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitter::GetMaterialInstance()
@@ -644,9 +644,9 @@ bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(ECBase::ECStr
     return true;
 }
 
-float *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
 {
-    return objectWorldMatrix.Floats();
+    return &objectWorldMatrix;
 }
 
 // the exe folds these trivial emitter virtuals with Stub::NoOp (0x005BDCF0) / Stub::NoOp_4 (0x00455850)

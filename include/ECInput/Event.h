@@ -14,7 +14,7 @@ struct Event
     unsigned int sequence;
     InputMapper::KeyWord GetKeyWord() const; // 0x00880550 (folded code)
     Event();
-    Event(unsigned int *word, unsigned int *state, unsigned int timestamp, unsigned int sequence);
+    Event(InputWord *word, InputWord *state, unsigned int timestamp, unsigned int sequence);
 };
 } // namespace ECInput
 #pragma pop_macro("InputMapper")

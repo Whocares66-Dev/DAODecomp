@@ -30,12 +30,12 @@ void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
         {
             RenderContext *ctx = drawContext;
             ctx->currentNode = item;
-            const Math::Matrix4x4f *model = reinterpret_cast<const Math::Matrix4x4f *>(item->GetModelWorldMatrix());
+            const Math::Matrix4x4f *model = item->GetModelWorldMatrix();
             ctx->objectMatrix.row[0] = model->row[0];
             ctx->objectMatrix.row[1] = model->row[1];
             ctx->objectMatrix.row[2] = model->row[2];
             ctx->objectMatrix.row[3] = model->row[3];
-            const Math::Matrix4x4f *world = reinterpret_cast<const Math::Matrix4x4f *>(item->GetWorldMatrix());
+            const Math::Matrix4x4f *world = item->GetWorldMatrix();
             ctx->partMatrix.row[0] = world->row[0];
             ctx->partMatrix.row[1] = world->row[1];
             ctx->partMatrix.row[2] = world->row[2];

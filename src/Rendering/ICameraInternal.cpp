@@ -189,8 +189,8 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
     Math::Matrix4x4f::FromQuaternion(rot.m, rotation);
     Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(&prod, &rot, &trans);
     view = *m;
-    float *r = view.InverseRigid(prod.m);
-    cameraToWorld = *(Math::Matrix4x4f *)r;
+    Math::Matrix4x4f *r = view.InverseRigid(&prod);
+    cameraToWorld = *r;
     GetPosition(cachedPosition);
 }
 
@@ -204,8 +204,8 @@ void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
     v->row[1] = src[1];
     v->row[2] = src[2];
     v->row[3] = src[3];
-    Math::Matrix4x4fBuf inv;
-    __m128 *r = (__m128 *)v->InverseRigid(inv.v);
+    Math::Matrix4x4f inv;
+    __m128 *r = v->InverseRigid(&inv)->row;
     Math::Matrix4x4f *c = &cameraToWorld;
     c->row[0] = r[0];
     c->row[1] = r[1];

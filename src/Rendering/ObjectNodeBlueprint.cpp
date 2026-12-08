@@ -196,7 +196,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     local_70.v = _mm_add_ps(pos, rot);
     Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &local_80.x, &local_70.x);
     Math::Matrix4x4f local_50;
-    const Math::Matrix4x4f *inv = reinterpret_cast<const Math::Matrix4x4f *>(bindMatrix.InverseRigid(local_50.m));
+    const Math::Matrix4x4f *inv = bindMatrix.InverseRigid(&local_50);
 
     bindInverseMatrix.row[0] = inv->row[0];
     bindInverseMatrix.row[1] = inv->row[1];

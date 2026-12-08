@@ -16,15 +16,11 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 
-
-template InputMapper::MappingList &InputMapper::MappingList::operator=(
-    const InputMapper::MappingList &);
+template InputMapper::MappingList &InputMapper::MappingList::operator=(const InputMapper::MappingList &);
 
 template Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-
 
 namespace Messages
 {
@@ -47,14 +43,14 @@ InputMapper::Entry::Entry(unsigned int w, unsigned int s, ECBase::ECString t, bo
 // FUNCTION: 0x0087B6B0 std::vector<InputMapper::Entry>::size
 
 // FUNCTION: 0x0087B970
-int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
+int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
 {
     Entry &entry = texts[index];
-    if (*key != 0)
+    if (key->value != 0)
     {
         unsigned state = entry.state;
         KeyWord empty;
-        if (!(empty != KeyWordPtr(MergeEvent(key, &state))))
+        if (!(empty != KeyWordPtr(MergeEvent(&key->value, &state))))
             return 0;
     }
     return 1;
@@ -92,7 +88,7 @@ template <> inline void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool 
 }
 
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
-                                                const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
+                                         const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {
     if (cursor->second)
         return *cursor->first;
@@ -143,25 +139,25 @@ InputMapper *InputMapper::Get()
 }
 
 // FUNCTION: 0x0087D480
-unsigned int InputMapper::AddEntry(unsigned int *word, unsigned int *state, ECBase::ECString *text, bool *flag)
+unsigned int InputMapper::AddEntry(InputWord *word, InputWord *state, ECBase::ECString *text, bool *flag)
 {
-    unsigned int index;
+    InputWord index;
     BindingMap::Tree *mappings = &byKeyWithModifiers.entries;
-    KeyWord key(word, state);
+    KeyWord key(&word->value, &state->value);
     if (*flag)
     {
-        key = KeyWord(reinterpret_cast<InputWord *>(word)->StripModifiers(&index), state);
+        key = KeyWord(&word->StripModifiers(&index)->value, &state->value);
         mappings = &byKeyWithoutModifiers.entries;
     }
     unsigned int count = texts.size();
-    index = count;
+    index.value = count;
     texts.push_back(Entry(key.word, key.state, *text, *flag));
-    (*mappings)[key].push_back(index);
+    (*mappings)[key].push_back(index.value);
     return count;
 }
 
 static inline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
-                                                          const unsigned &index)
+                                                   const unsigned &index)
 {
     if (entries.RawFirst())
     {
@@ -182,8 +178,9 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     KeyWord word = MergeEvent(&key.value, &static_cast<const unsigned &>(static_cast<int>(entry.state)));
     if (entry.ignoreModifiers)
     {
-        unsigned stripped;
-        word = MergeEvent(key.StripModifiers(&stripped), &static_cast<const unsigned &>(static_cast<int>(entry.state)));
+        InputWord stripped;
+        word = MergeEvent(&key.StripModifiers(&stripped)->value,
+                          &static_cast<const unsigned &>(static_cast<int>(entry.state)));
         mappings = &byKeyWithoutModifiers.entries;
     }
     if (word != &entry.word)

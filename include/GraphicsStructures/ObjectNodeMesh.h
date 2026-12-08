@@ -57,8 +57,8 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual ECBase::ECString *GetName();              // both bases' slot (thunk 0x005B2480 in the +0x180 table)
     virtual int GetPrimitiveCount();      // 0x00559FA0
     virtual int GetVertexCount();         // 0x00563790
-    virtual float *GetWorldMatrix();      // 0x0055B430
-    virtual float *GetModelWorldMatrix(); // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();      // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix(); // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();  // 0x0055B440
     virtual unsigned char slot08();       // 0x0055B450 (byte1C8)
     virtual bool IsMultiPass();           // 0x004137C0

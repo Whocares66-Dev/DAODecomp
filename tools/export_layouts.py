@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
+import pch_build  # noqa: E402
 
 REPO = daodb.REPO
 MSVC = Path(os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8"))
@@ -35,13 +36,7 @@ ANNOT = re.compile(r"//\s*FUNCTION:\s*0x[0-9a-fA-F]+")
 def report(path):
     env = dict(
         os.environ,
-        INCLUDE=";".join(
-            [
-                str(REPO / "include"),
-                str(MSVC / "VC" / "INCLUDE"),
-                str(MSVC / "SDK" / "Include"),
-            ]
-        ),
+        INCLUDE=";".join(str(p) for p in pch_build.include_dirs(MSVC, REPO)),
         PATH=str(MSVC / "VC" / "Bin") + os.pathsep + os.environ.get("PATH", ""),
     )
     import tempfile

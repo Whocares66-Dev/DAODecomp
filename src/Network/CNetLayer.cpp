@@ -382,7 +382,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     if (len < DAT_00B58E10)
         return 0;
-    if ((((unsigned char *)frame)[7] & 4) == 0)
+    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 4) == 0)
         return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
     if (length < DAT_00B58E10 + 4)
         return 0;
@@ -405,7 +405,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     usingStream = false;
     stream = 0;
-    if ((((unsigned char *)frame)[7] & 1) == 0)
+    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 1) == 0)
     {
         result = uncompress(out, &decodedLength, (unsigned char *)frame + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
     }
@@ -1341,8 +1341,8 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
         unsigned int skip = DAT_00B58E14;
         unsigned int crc = ComputeCrc32((unsigned char *)packet + skip, length - skip);
         unsigned short v = (unsigned short)crc;
-        ((unsigned char *)packet)[1] = (unsigned char)(v >> 8);
-        ((unsigned char *)packet)[2] = (unsigned char)v;
+        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] = (unsigned char)(v >> 8);
+        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1] = (unsigned char)v;
     }
 }
 
@@ -1352,8 +1352,8 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
     if (length < DAT_00B58E10)
         return 0;
     unsigned int crc = ComputeCrc32((unsigned char *)packet + DAT_00B58E14, length - DAT_00B58E14);
-    unsigned short stored = (unsigned short)(((unsigned char *)packet)[1] * 0x100 + ((unsigned char *)packet)[2]);
-    if (stored == (unsigned short)crc && *(char *)packet == 'R')
+    unsigned short stored = (unsigned short)(static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] * 0x100 + static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1]);
+    if (stored == (unsigned short)crc && static_cast<CNetLayerWindow::FrameHeader *>(packet)->marker == 'R')
         return 1;
     return 0;
 }

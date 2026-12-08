@@ -752,7 +752,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.hotkeyMods = 0;
             input.hotkeyCode = 0xb7;
             ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
-                                 &input.hotkeyState.value, 0, 0);
+                                 &input.hotkeyState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
@@ -781,7 +781,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.releaseMods = 0;
             input.releaseCode = 0xb7;
             ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
-                                 &input.releaseState.value, 0, 0);
+                                 &input.releaseState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }

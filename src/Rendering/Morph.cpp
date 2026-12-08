@@ -1784,9 +1784,9 @@ const ECBase::ECString *Graphics::MaterialPassTemp::GetPixelShader()
 }
 
 // FUNCTION: 0x00571510
-float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 {
-    return (float *)&matB;
+    return &matB;
 }
 
 // Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.

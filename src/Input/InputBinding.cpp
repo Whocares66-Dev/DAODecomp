@@ -16,10 +16,8 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-
-
 static inline unsigned int &CurrentBindingIndex(Input::BindingList *list,
-                                                       const Input::BindingList::Cursor *__restrict cursor)
+                                                const Input::BindingList::Cursor *__restrict cursor)
 {
     if (cursor->second)
         return *cursor->first;
@@ -70,21 +68,20 @@ inline __declspec(noinline) InputWord *InputBinding::SecondKey(InputWord *out)
 }
 
 // FUNCTION: 0x00891100
-int Input::IsKeyValidForBinding(int *index, unsigned int *word)
+int Input::IsKeyValidForBinding(int *index, InputWord *word)
 {
     unsigned int idx = *index;
     InputBinding *b;
     if (idx < bindings.InlineSize())
         b = &bindings.CheckedAt(idx);
     else
-        b = (&ECBase::ECDynArray<Input::Binding>::s_default);
-    if (*word != 0)
+        b = &ECBase::ECDynArray<Input::Binding>::s_default;
+    if (word->value != 0)
     {
         // Validated's unused integer argument carries FirstKey's pointer in the
         // executable.
         if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))),
-                                 reinterpret_cast<InputWord *>(word))
+                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<InputWord *>(&index))), word)
                 ->value == 0)
             return 0;
     }
@@ -92,7 +89,7 @@ int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 }
 
 // FUNCTION: 0x00891170
-void Input::Bind(int *key, unsigned int * input)
+void Input::Bind(int *key, const InputWord *input)
 {
     unsigned idx = (unsigned)*key;
     Binding *p;
@@ -116,7 +113,7 @@ typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compa
 
 // FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
 template stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
-                                                                          const InputBindingMap::allocator_type &);
+                                                     const InputBindingMap::allocator_type &);
 
 // FUNCTION: 0x00891B40
 template <>

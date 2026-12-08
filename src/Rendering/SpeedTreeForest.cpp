@@ -3856,9 +3856,9 @@ GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
 }
 
 // FUNCTION: 0x00533030
-inline float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
+inline Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
 {
-    return (float *)&matA;
+    return &matA;
 }
 
 // FUNCTION: 0x00533040

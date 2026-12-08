@@ -61,8 +61,8 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual int GetVertexCount();    // 0x00563790
     // 0x00564980: renderable slots 2 and 3 share the
     // Math::Matrix4x4f::GetIdentity thunk.
-    virtual float *GetWorldMatrix();
-    virtual float *GetModelWorldMatrix();
+    virtual Math::Matrix4x4f *GetWorldMatrix();
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();
     virtual void Render(Renderer::RenderContext *context);              // 0x00564700
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();             // 0x0055B440
     virtual Graphics::IBaseObject *GetOwnerObject(); // 0x00541610
