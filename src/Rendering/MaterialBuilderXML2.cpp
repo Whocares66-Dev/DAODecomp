@@ -87,25 +87,6 @@ void __cdecl ProcessFBEffectRequests();
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
 
-namespace Graphics
-{
-class ShaderParamValue
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(void *v);
-};
-} // namespace Graphics
 
 // FUNCTION: 0x00508C10
 Graphics::MaterialArtEffectTexture::MaterialArtEffectTexture()
@@ -380,11 +361,11 @@ void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString &val
 }
 
 // FUNCTION: 0x005095E0
-void Graphics::MaterialLogicTemp::SetTechnique(void *child)
+void Graphics::MaterialLogicTemp::SetTechnique(MaterialTechniqueTemp *child)
 {
     if (technique == 0)
     {
-        technique = (MaterialTechniqueTemp *)child;
+        technique = child;
     }
 }
 
@@ -401,11 +382,11 @@ void Graphics::MaterialPassTemp::SetVertexShader(const ECBase::ECString &value)
 }
 
 // FUNCTION: 0x00509620
-void Graphics::MaterialSemanticTemp::SetLogic(void *child)
+void Graphics::MaterialSemanticTemp::SetLogic(MaterialLogicTemp *child)
 {
     if (logic == 0)
     {
-        logic = static_cast<MaterialLogicTemp *>(child);
+        logic = child;
     }
 }
 
@@ -448,9 +429,9 @@ Graphics::MaterialInternalParamTemp::MaterialInternalParamTemp() : MaterialBuild
 }
 
 // FUNCTION: 0x005097F0
-int Graphics::MaterialInternalParamTemp::GetParam()
+Graphics::MaterialParam *Graphics::MaterialInternalParamTemp::GetParam()
 {
-    return (int)param;
+    return param;
 }
 
 // FUNCTION: 0x00509800
@@ -775,15 +756,15 @@ void Graphics::MaterialEffectParamTemp::Build()
             param = 0;
             return;
         case 3: {
-            ShaderParamValue *sp = (ShaderParamValue *)TemplateShaderParamRef<float>::Create(&name);
-            param = (int)sp;
-            sp->vf2C(res);
+            TemplateShaderParamRef<float> *sp = TemplateShaderParamRef<float>::Create(&name);
+            param = sp;
+            sp->vf2C(reinterpret_cast<float *>(res));
             break;
         }
         case 4: {
-            ShaderParamValue *sp = (ShaderParamValue *)TemplateShaderParamRef<Math::Vector4f>::Create(&name);
-            param = (int)sp;
-            sp->vf2C((char *)res + 0x2c);
+            TemplateShaderParamRef<Math::Vector4f> *sp = TemplateShaderParamRef<Math::Vector4f>::Create(&name);
+            param = sp;
+            sp->vf2C(reinterpret_cast<Math::Vector4f *>(reinterpret_cast<char *>(res) + 0x2c));
             break;
         }
         }
@@ -791,7 +772,7 @@ void Graphics::MaterialEffectParamTemp::Build()
 done:
     if (param != 0)
     {
-        *(int *)(param + 0x20) = paramKind;
+        param->usage = paramKind;
     }
 }
 
@@ -1435,11 +1416,11 @@ Graphics::MaterialTechniqueTemp::MaterialTechniqueTemp() : MaterialBuilderTemp(8
 }
 
 // FUNCTION: 0x0050C170
-void Graphics::MaterialTemp::AddSemantic(unsigned int child)
+void Graphics::MaterialTemp::AddSemantic(MaterialSemanticTemp *child)
 {
     if (child != 0)
     {
-        semantics.push_back(reinterpret_cast<MaterialSemanticTemp *const &>(child));
+        semantics.push_back(child);
     }
 }
 
@@ -1558,7 +1539,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         child->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 1)
-            ((MaterialTemp *)parent)->AddSemantic((unsigned)child);
+            static_cast<MaterialTemp *>(parent)->AddSemantic(static_cast<MaterialSemanticTemp *>(child));
         else
             goto discard;
         goto finish;
@@ -1568,9 +1549,9 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         child->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 2)
-            ((MaterialSemanticTemp *)parent)->SetLogic(child);
+            static_cast<MaterialSemanticTemp *>(parent)->SetLogic(static_cast<MaterialLogicTemp *>(child));
         else if (parent->GetKind() & 4)
-            ((MaterialLogicTemp *)parent)->AddPass((unsigned)child);
+            static_cast<MaterialLogicTemp *>(parent)->AddPass(static_cast<MaterialLogicTemp *>(child));
         else
             goto discard;
         goto finish;
@@ -1594,7 +1575,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
         child->Build();
         MaterialBuilderTemp *parent = *stack.At(stack.size() - 2);
         if (parent->GetKind() & 4)
-            ((MaterialLogicTemp *)parent)->SetTechnique(child);
+            static_cast<MaterialLogicTemp *>(parent)->SetTechnique(static_cast<MaterialTechniqueTemp *>(child));
         else
             delete child;
         goto finish;
@@ -1639,7 +1620,7 @@ void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
             if (((MaterialInternalParamTemp *)child)->GetParam())
             {
                 ((MaterialPassTemp *)parent)
-                    ->AddInternalParam((MaterialParam *)((MaterialInternalParamTemp *)child)->GetParam(), false);
+                    ->AddInternalParam(((MaterialInternalParamTemp *)child)->GetParam(), false);
                 delete child;
             }
             else
@@ -1979,9 +1960,9 @@ Graphics::MaterialLogicBlock *Graphics::MaterialLogicTemp::GetBlock()
 }
 
 // folded in the exe with Graphics::MaterialTechniqueTemp::AddPass (0x0050C3D0)
-void Graphics::MaterialLogicTemp::AddPass(unsigned int child)
+void Graphics::MaterialLogicTemp::AddPass(MaterialLogicTemp *child)
 {
-    data.push_back(reinterpret_cast<MaterialLogicTemp *const &>(child));
+    data.push_back(child);
 }
 
 // folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
@@ -2029,5 +2010,5 @@ Graphics::MaterialSemantic *Graphics::MaterialSemanticTemp::GetSemantic()
 // FUNCTION: 0x0096CDA0
 Graphics::MaterialParam *Graphics::MaterialEffectParamTemp::GetParam()
 {
-    return reinterpret_cast<MaterialParam *>(param);
+    return param;
 }
