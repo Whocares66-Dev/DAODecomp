@@ -6893,9 +6893,9 @@ void CCCreature::SetVisible(bool visible)
 
 // From src/Game/0x006AA8F0_CCCreature_FadeOutFinishedAnimation.cpp
 // FUNCTION: 0x006AA8F0
-bool CCCreature::FadeOutFinishedAnimation(void *event)
+bool CCCreature::FadeOutFinishedAnimation(AnimationEvent *event)
 {
-    if (((AnimationEvent *)event)->GetAnimationId() == 0x6d)
+    if (event->GetAnimationId() == 0x6d)
     {
         if (!IsInCombat())
         {
@@ -8766,13 +8766,13 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo
 // From src/Game/0x006AF430_CCCreature_RaiseAbilityImpact.cpp
 
 // FUNCTION: 0x006AF430
-void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
+void CCCreature::RaiseAbilityImpact(AnimationEvent *param_1)
 {
     CastRecord *rec = GetCastRecord();
     bool bVar6 = false;
     if (param_1 != 0)
     {
-        int iVar3 = reinterpret_cast<AnimationEvent *>(param_1)->GetAnimationId();
+        int iVar3 = param_1->GetAnimationId();
         AnimBase *anim = GetAnimation();
         bVar6 = iVar3 != anim->currentAnimId;
     }
@@ -8882,7 +8882,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
 // FUNCTION: 0x006AF790 ChunkPool<ChunkRecord8>::~ChunkPool
 
 // FUNCTION: 0x006AFA40
-unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
+unsigned char CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
     CastRecord *rec;
     GetLookAt()->shotLoaded = 0;
@@ -14264,9 +14264,8 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
 }
 
 // FUNCTION: 0x006C0BF0
-bool CCCreature::OnAnimationEvent(void *animationEvent, bool skip)
+bool CCCreature::OnAnimationEvent(AnimationEvent *event, bool skip)
 {
-    AnimEvent *event = static_cast<AnimEvent *>(animationEvent);
     if (!skip)
     {
         bool handled = false;
@@ -14283,7 +14282,7 @@ bool CCCreature::OnAnimationEvent(void *animationEvent, bool skip)
         case 7: {
             const wchar_t *value = event->value;
             GetCastRecord()->eventName.Assign(value);
-            RaiseAbilityImpact(static_cast<CScriptEvent *>(animationEvent));
+            RaiseAbilityImpact(event);
             handled = true;
             break;
         }

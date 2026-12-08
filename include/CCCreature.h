@@ -91,6 +91,7 @@ class UnequipItemMessage;
 class AbilityMessage;
 class AnimBase;
 struct AnimEvent;
+class AnimationEvent;
 class CAppearance;
 class TintBlock;
 class CCCreatureAppearance;
@@ -212,11 +213,11 @@ class CCCreature : public CCObject, public ItemPossessor
                                         int flag);
     virtual float PersonalSpace();
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
-    virtual bool OnAnimationEvent(void *event, bool skip);
+    virtual bool OnAnimationEvent(AnimationEvent *event, bool skip);
     virtual void EventHandler(int event, int a, void *data, int b, int c);
-    virtual bool FadeOutFinishedAnimation(void *event);
+    virtual bool FadeOutFinishedAnimation(AnimationEvent *event);
     virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
-    virtual unsigned char RaiseProjectileLaunched(void *eventRecord);
+    virtual unsigned char RaiseProjectileLaunched(AnimationEvent *eventRecord);
     virtual void OnCommandStarted(int commandType);
     virtual void OnAnimEventProjectileLoad();
     virtual void ConsumeAmmunition();
@@ -545,7 +546,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                ECBase::ECString *b);          // 0x0069EE80 (b goes to CDataArrays::SetString
                                                               // 0x00A5BA10's string)
     int QueueTurnCommand(float angle);                        // 0x006A22D0
-    void RaiseAbilityImpact(CScriptEvent *param_1);           // 0x006AF430
+    void RaiseAbilityImpact(AnimationEvent *param_1);           // 0x006AF430
     void RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact);        // 0x006A6080
     bool ReapplyGoreThreshold(CAppearance *app);              // 0x006B19B0
     int RebuildAppearanceFromEquipment();                     // 0x006C1BF0

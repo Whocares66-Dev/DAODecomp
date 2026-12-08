@@ -844,22 +844,21 @@ void CCPlaceable::PlayOpenContainerSound()
 }
 
 // FUNCTION: 0x0074C360
-bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
+bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
 {
     enum AnimationEventType
     {
         AnimEventAnimationDone = 0xd,
         AnimEventPlaceableSound = 0x1b,
     };
-    int *event = (int *)eventPtr;
-    switch (event[0])
+    switch (event->type)
     {
     case AnimEventAnimationDone:
         if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
             doorMoving = 0;
         break;
     case AnimEventPlaceableSound: {
-        ECBase::ECString key((const wchar_t *)event[7]);
+        ECBase::ECString key(event->value);
         if (key.size() == 0)
             return false;
         CRules *rules = g_rules;
@@ -897,7 +896,7 @@ bool CCPlaceable::OnAnimationEvent(void *eventPtr, bool skip)
         return true;
     }
     }
-    return CCObject::OnAnimationEvent(eventPtr, skip);
+    return CCObject::OnAnimationEvent(event, skip);
 }
 
 // FUNCTION: 0x0074C720
@@ -1169,7 +1168,7 @@ bool CCPlaceable::IsRemovedWhenDead()
 }
 
 // FUNCTION: 0x0074D200
-unsigned char CCPlaceable::OnAnimEventAnimationDone(void *eventRecord)
+unsigned char CCPlaceable::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
     stateAnimationPlaying = 0;
     if (health <= 0)

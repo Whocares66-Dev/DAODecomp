@@ -66,10 +66,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);         // slot 38, 0x0074F240
-    virtual bool OnAnimationEvent(void *event, bool skip); // slot 46, 0x0074C360
+    virtual bool OnAnimationEvent(AnimationEvent *event, bool skip); // slot 46, 0x0074C360
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c);                                  // slot 50, 0x0074D030
-    virtual unsigned char OnAnimEventAnimationDone(void *eventRecord); // slot 51, 0x0074D200
+    virtual unsigned char OnAnimEventAnimationDone(AnimationEvent *eventRecord); // slot 51, 0x0074D200
     virtual void PlayImpactSound(int weaponMaterial,
                                  Math::Vector4f *position); // slot 54, 0x0074C110
     virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
