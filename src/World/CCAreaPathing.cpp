@@ -827,20 +827,10 @@ int CCArea::GetAreasOfEffectAffecting(const Math::Vector4f &position, ECBase::EC
     return result;
 }
 
-// The (centre, radius) constructor, inline here (out-of-line copy 0x00559FF0).
-inline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
-{
-    const float *xyz = static_cast<const float *>(centerPosition);
-    center.x = xyz[0];
-    center.y = xyz[1];
-    center.z = xyz[2];
-    radius = *static_cast<const float *>(radiusValue);
-}
-
 // FUNCTION: 0x0073F0E0
 void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filter, std::vector<CGameObject *> *out)
 {
-    Math::Sphere sphere(&static_cast<CCObject *>(creature)->position, &radius);
+    Math::Sphere sphere(static_cast<CCObject *>(creature)->position, radius);
 
     IRoomLayout *room = RoomAt(&static_cast<CCObject *>(creature)->position);
     if (room != 0)

@@ -231,15 +231,6 @@ VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *elements, unsi
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
 
-inline Math::Sphere::Sphere(const void *point, const void *r) : center()
-{
-    const float *xyz = static_cast<const float *>(point);
-    center.x = xyz[0];
-    center.y = xyz[1];
-    center.z = xyz[2];
-    radius = *static_cast<const float *>(r);
-}
-
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
 
 static inline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIterator &it)
@@ -1516,7 +1507,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     diff.v = _mm_sub_ps(minPos.v, center.v);
     float radius = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
 
-    Math::Sphere sphere(&center, &radius);
+    Math::Sphere sphere(center, radius);
     Math::AABB aabb;
     aabb.min.v = minPos.v;
     aabb.max.v = maxPos.v;

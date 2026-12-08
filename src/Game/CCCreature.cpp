@@ -11338,15 +11338,6 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
     }
 }
 
-__forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
-{
-    const float *xyz = static_cast<const float *>(centerPosition);
-    center.x = xyz[0];
-    center.y = xyz[1];
-    center.z = xyz[2];
-    radius = *static_cast<const float *>(radiusValue);
-}
-
 static __forceinline bool CanTrack(CCCreature *other, CCParty::Survival *party)
 {
     if (!other->trackable)
@@ -11388,7 +11379,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
         range = stats.Get()->perceptionRange;
     }
 
-    Math::Sphere sphere(&position, &range);
+    Math::Sphere sphere(position, range);
 
     std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
     unsigned count = results->size();
