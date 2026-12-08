@@ -480,8 +480,9 @@ void CCVisualEffect::PlayPhaseSound(int phase)
     {
     case 2: {
         unsigned int key = row;
-        char *e = (char *)g_visualEffectCache.GetEntry(key) + 0x6c;
-        if (*(int *)(e + 0x14) == 0)
+        const ECBase::ECString &sound =
+            static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(key))->impactSound;
+        if (sound.empty())
         {
             return;
         }
@@ -519,8 +520,9 @@ void CCVisualEffect::PlayPhaseSound(int phase)
         break;
     case 4: {
         unsigned int key = row;
-        char *e = (char *)g_visualEffectCache.GetEntry(key) + 0x90;
-        if (*(int *)(e + 0x14) == 0)
+        const ECBase::ECString &sound =
+            static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(key))->cessationSound;
+        if (sound.empty())
         {
             return;
         }
