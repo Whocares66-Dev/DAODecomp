@@ -70,11 +70,6 @@ static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
 
 extern int g_graphicsDetailLevel;
 
-struct SunVec4
-{
-    float x, y, z, w;
-};
-
 typedef void *(__thiscall *Fn_34)(void *self, void *out);
 
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
@@ -536,12 +531,12 @@ void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> 
     ::Renderer::LightState *s = state;
     s->EaseSun(k, atOnce);
     k = s->sunShare;
-    SunVec4 v;
-    v = *(SunVec4 *)colour;
-    v.x = v.x * k;
-    v.y = v.y * k;
-    v.z = v.z * k;
-    s->SetSun(direction, &v.x);
+    float v[4];
+    memcpy(v, colour, sizeof(v));
+    v[0] = v[0] * k;
+    v[1] = v[1] * k;
+    v[2] = v[2] * k;
+    s->SetSun(direction, v);
 }
 
 // From src/Rendering/0x00462520_Renderer_LightManagerDefault_BoundsOf.cpp

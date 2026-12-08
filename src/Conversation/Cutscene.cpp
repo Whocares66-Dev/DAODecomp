@@ -6124,36 +6124,24 @@ EC::Cutscene::Actor::ActionSetGore::ActionSetGore(Gff4::StructReader *gffStruct,
 EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, Actor *actor)
     : Action(gffStruct, actor)
 {
-    __declspec(align(16)) struct Local
-    {
-        Gff4::TemplateView vec;
-        Gff4::TemplateView ref;
-    } local;
-    // The vector result lands in the view slots; a union cannot hold Math::Vector4f (user constructors).
-    Math::Vector4f *vec = (Math::Vector4f *)&local;
-    __declspec(align(16)) struct Vec3F
-    {
-        float x, y, z, w;
-    } def;
-    float d;
-    unsigned char flag;
     Gff4::StructReader *reader = gffStruct;
-    flag = 0;
-    Gff4::Field *field = reader->GetTemplateView(&local.vec)->FindFieldById(0xc60);
+    unsigned char flag = 0;
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(0xc60);
     enabled = reader->ReadByte(field, &flag) != 0;
-    def.x = 0.0f;
-    def.y = 0.0f;
-    def.z = 0.0f;
-    reader->ReadFloatVector3(vec, reader->GetTemplateView(&local.ref)->FindFieldById(0x5801), &def.x);
-    fog.value = vec->v;
-    d = 0.0f;
-    field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5802);
+    Math::Vector4f def(0.0f, 0.0f, 0.0f);
+    {
+        Math::Vector4f vec;
+        reader->ReadFloatVector3(&vec, reader->GetTemplateView().FindFieldById(0x5801), &def.x);
+        fog.value = vec.v;
+    }
+    float d = 0.0f;
+    field = reader->GetTemplateView().FindFieldById(0x5802);
     intensity = reader->ReadFloat(field, &d);
     d = 0.0f;
-    field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5803);
+    field = reader->GetTemplateView().FindFieldById(0x5803);
     cap = reader->ReadFloat(field, &d);
     d = 0.0f;
-    field = reader->GetTemplateView(&local.ref)->FindFieldById(0x5804);
+    field = reader->GetTemplateView().FindFieldById(0x5804);
     zenith = reader->ReadFloat(field, &d);
 }
 
