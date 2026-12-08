@@ -1149,15 +1149,15 @@ void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *s
     {
         if (result == 0)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(subAction->GetProgress());
+            progress->SetValue(subAction->GetProgress());
             return;
         }
         if (result == 1)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(1.0f);
+            progress->SetValue(1.0f);
             return;
         }
-        ((ClampedUnitFloat *)progress)->SetValue(0.0f);
+        progress->SetValue(0.0f);
     }
 }
 
@@ -3155,7 +3155,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
                     progressTypes.VectorContains(static_cast<ProgressType>(id)))
                 {
                     st->subActionType = id;
-                    ((ClampedUnitFloat *)st)->SetValue(0.0f);
+                    st->SetValue(0.0f);
                 }
                 else
                 {
@@ -3449,7 +3449,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
         if (progress != 0)
         {
             progress->subActionType = 0;
-            reinterpret_cast<ClampedUnitFloat *>(progress)->SetValue(0.0f);
+            progress->SetValue(0.0f);
             progress->interrupted = 0;
         }
         if (flags & 1)

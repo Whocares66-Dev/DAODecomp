@@ -5,6 +5,9 @@
 class ClampedUnitFloat
 {
   public:
+    ClampedUnitFloat() : progress(0.0f)
+    {
+    }
     void SetValue(float value); // 0x0069F8D0
 
     int subActionType;
