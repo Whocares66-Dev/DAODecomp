@@ -3304,7 +3304,7 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
 void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
 {
     billboardId = id;
-    model->FillBillboardInstance(this, out);
+    model->FillBillboardInstance(this, static_cast<Math::VectorUA4f *>(out));
 }
 
 // FUNCTION: 0x00531AC0
@@ -4338,7 +4338,7 @@ void SpeedTreeModel::WriteVertices(char *destBuffer, const CSpeedTreeRT::SGeomet
         }
         if (source != 0)
         {
-            CopyAttribute(dest, *geom, source, size, e);
+            CopyAttribute(dest, *geom, static_cast<const char *>(source), size, e);
         }
     }
     for (unsigned int i = 0; i < packed.InlineSize(); ++i)

@@ -724,7 +724,7 @@ GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1
     CreateElement(obj4, 0, s_PHY, &out);
     void *element = out;
     PushNode(element);
-    element->Release();
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEAD0_GraphicsStructures_PHYToXMLBuilder_BeginNode.cpp
@@ -760,7 +760,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
     CreateElement(obj4, *nodes8.rbegin(), s_CollisionObject, (void **)&local8);
     void *element = local8;
     PushNode(element);
-    element->Release();
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEBE0_GraphicsStructures_PHYToXMLBuilder_BeginShape.cpp
@@ -773,7 +773,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
     CreateElement(obj4, *nodes8.rbegin(), s_Shape, &local8);
     void *element = local8;
     PushNode(element);
-    element->Release();
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEC60_GraphicsStructures_PHYToXMLBuilder_EndShape.cpp
@@ -794,7 +794,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
     CreateElement(obj4, *nodes8.rbegin(), s_Joint, &local8);
     void *element = local8;
     PushNode(element);
-    element->Release();
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AECF0_GraphicsStructures_PHYToXMLBuilder_EndJoint.cpp

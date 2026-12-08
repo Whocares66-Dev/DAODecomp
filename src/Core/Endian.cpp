@@ -27,7 +27,7 @@ void Endian::SwapUInt16(void *p)
     char *b = (char *)p;
     unsigned short v = b[1] & 0xff;
     v |= (b[0] & 0xff) << 8;
-    *p = v;
+    *(unsigned short *)p = v;
 }
 
 // From src/Core/0x004E9A20_Endian_SwapUInt64Array.cpp

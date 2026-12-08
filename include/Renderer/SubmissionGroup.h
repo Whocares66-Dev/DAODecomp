@@ -23,7 +23,7 @@ class SubmissionGroup : public ECBase::ECDynArray<void *>
   public:
     SubmissionGroup();
     ~SubmissionGroup();
-    bool Classify(Graphics::IRenderableNode *);
+    bool Classify(void *);
     bool RemoveObject(Graphics::IRenderableNode *);
     void ClearObjects();
     void Render(void *);

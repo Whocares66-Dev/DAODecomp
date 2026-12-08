@@ -602,7 +602,7 @@ int CResGFF::GetFieldType(void *structRef, unsigned int label, int index)
     {
         index = FindFieldIndex((unsigned int *)(structRef), (char *)label);
     }
-    FieldEntry *field = GetStructField(structRef, index);
+    FieldEntry *field = GetStructField((unsigned int *)structRef, index);
     if (field == 0)
     {
         return -1;

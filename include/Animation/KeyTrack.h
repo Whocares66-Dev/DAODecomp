@@ -3,8 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
-namespace Math { class Vector4f; }
-class Quaternion;
 
 namespace Animation
 {
@@ -47,7 +45,7 @@ class Animation
                                void *p7, unsigned int p8, int p9, int p10,
                                unsigned int p11); // 0x00544F30
     // 0x008110F0: ecx unread, but ApplyAdditiveVector3 keeps this for the call
-    void AddScaledVector3(void *dest, Math::Vector4f *vec, float scale);
+    void AddScaledVector3(void *dest, void *vec, float scale);
     // The track samplers run with a KeyTrack as this.
     float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);              // 0x00811330
     void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811A60
