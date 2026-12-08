@@ -5,7 +5,6 @@
 #include "Math/MathEpsilon.h"
 #include "Gff4/FlatFile.h"
 
-bool IsLogSuppressed();
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
@@ -146,11 +145,12 @@ bool IsLogSuppressed();
 #include "Messages/Observable.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
+#include "ECMemory/ECMemory.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadBarrier)
 
 namespace ECMemory
 {
-void __cdecl Free(void *p);
 
 }
 
@@ -1169,7 +1169,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ED40
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
     ECBase::ECDynArray<Response *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

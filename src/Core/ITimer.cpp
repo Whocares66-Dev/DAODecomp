@@ -1,9 +1,9 @@
 #include "PCH/CorePCH.h"
 #include "EC/ITimer.h"
+#include "Clock.h"
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 }
 
 // From src/Core/0x004CB130_EC_ITimer_ITimer.cpp

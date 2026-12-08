@@ -20,7 +20,7 @@ typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::Inte
 static inline void ClearRecordToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 static inline void RegisterRecordAttribute(SmartData::IAttribute *attributes, SmartData::IAttribute *member,
@@ -28,7 +28,7 @@ static inline void RegisterRecordAttribute(SmartData::IAttribute *attributes, Sm
 {
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(hash, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    attributes->SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x00735950

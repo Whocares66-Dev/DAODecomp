@@ -1143,7 +1143,7 @@ void GameModePartyPicker::ReadEntryRows()
 static inline void ClearPartyPickerToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute

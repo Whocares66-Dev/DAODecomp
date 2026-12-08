@@ -27,6 +27,7 @@
 #include "Renderer/Renderer.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
+#include "Renderer/EclipseUmbraCommander.h"
 
 #undef FindResource
 
@@ -50,7 +51,6 @@ struct ValueBlock
     int base; // +0x18
 };
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -59,13 +59,11 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void *__cdecl GetColorCurveTextureRef(void);
-void __cdecl ClearAuxRenderTargets(void);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);

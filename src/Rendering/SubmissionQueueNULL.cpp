@@ -20,7 +20,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530
-void Renderer::SubmissionQueueNULL::Render(void *drawContext)
+void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
 {
     for (unsigned int i = 0; i < items.size();)
     {
@@ -28,7 +28,7 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
         Graphics::MaterialObjectInstance *obj = item->GetMaterialInstance();
         if (obj != 0)
         {
-            RenderContext *ctx = static_cast<RenderContext *>(drawContext);
+            RenderContext *ctx = drawContext;
             ctx->currentNode = item;
             const __m128 *model = reinterpret_cast<const __m128 *>(item->GetModelWorldMatrix());
             ctx->objectMatrix[0] = model[0];
@@ -92,11 +92,11 @@ Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
 
 // From src/Rendering/0x004696D0_Renderer_SubmissionQueue_AddAll.cpp
 // FUNCTION: 0x004696D0
-void Renderer::SubmissionQueue::AddAll(void *items)
+void Renderer::SubmissionQueue::AddAll(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
 {
-    std::vector<void *> &v = *static_cast<std::vector<void *> *>(items);
+    std::vector<Graphics::IRenderableNode *> &v = *items;
     unsigned count = v.size();
-    void **base;
+    Graphics::IRenderableNode **base;
     if (!v.empty())
         base = &v.front();
     else
@@ -109,10 +109,8 @@ void Renderer::SubmissionQueue::AddAll(void *items)
 
 // From src/Rendering/0x00469760_Renderer_SubmissionQueueNULL_Remove.cpp
 // FUNCTION: 0x00469760
-void Renderer::SubmissionQueueNULL::Remove(void *objects)
+void Renderer::SubmissionQueueNULL::Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *v)
 {
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *v =
-        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(objects);
     unsigned int n = v->InlineSize();
     Graphics::IRenderableNode **value = v->Begin();
     if (n > 0)
@@ -138,9 +136,9 @@ Renderer::SubmissionQueueNULL::SubmissionQueueNULL() : SubmissionQueue(0), f8(-1
 
 // From src/Rendering/0x00469850_Renderer_SubmissionQueueNULL_Submit.cpp
 // FUNCTION: 0x00469850
-void Renderer::SubmissionQueueNULL::Submit(void *obj)
+void Renderer::SubmissionQueueNULL::Submit(Graphics::IRenderableNode *obj)
 {
-    items.push_back(reinterpret_cast<Graphics::IRenderableNode *const &>(obj));
+    items.push_back(obj);
 }
 
 // From src/Rendering/0x00469860_Renderer_SubmissionQueueNULL_Clear.cpp

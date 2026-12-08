@@ -1205,7 +1205,7 @@ void GuiFSCommand::ListMemberNames(GuiMovie *movie, const char *name)
             {
                 do
                 {
-                    names.push_back(*(ECBase::ECString *)it.GetName());
+                    names.push_back(*it.GetName());
                     it.MoveNext();
                 } while (it.IsValid());
             }

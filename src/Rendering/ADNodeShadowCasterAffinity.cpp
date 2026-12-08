@@ -19,12 +19,12 @@
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <new>
+#include "Renderer/ShadowMaps.h"
 
 namespace Renderer
 {
 namespace ShadowMaps
 {
-unsigned int __cdecl GetPartitionMask(int index);
 }
 } // namespace Renderer
 

@@ -17,18 +17,19 @@
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxPhonemeMap.h"
+#include "FxSDK.h"
+#include "OC3Ent/Face/FxActor.h"
+#include "OC3Ent/Face/FxActorInstance.h"
+#include "OC3Ent/Face/FxAnim.h"
+#include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxName.h"
 
 namespace OC3Ent
 {
 namespace Face
 {
 
-void FUN_00A08650(const FxMemoryAllocationPolicy *);
-void FUN_00A0DD00();
-void FUN_00A09B50();
-void FUN_00A12450();
-void FUN_00A0E830();
-void FUN_00A0A210();
 extern FxClass *g_fxObjectClass;
 extern FxClass *g_fxRefObjectClass;
 extern FxClass *g_fxRefStringClass;
@@ -49,22 +50,13 @@ extern FxClass *g_fxEmotionsWeightNodeClass;
 extern FxClass *g_fxFaceGraphClass;
 extern FxClass *g_fxAnimCurveClass;
 extern FxClass *g_fxAnimGroupClass;
-FxClass *FUN_00A0D1A0();
 extern FxClass *g_fxAnimSetClass;
 FxClass *FUN_00A0B6F0();
 extern FxClass *g_fxAnimClass;
-FxClass *FUN_00A0D880();
 extern FxClass *g_fxActorClass;
 FxClass *FUN_00A0B410();
 extern FxClass *g_fxActorInstanceClass;
-FxClass *FUN_00A0B8A0();
 extern FxClass *g_fxPhonemeMapClass;
-void FUN_00A08590();
-void FUN_00A09BB0();
-void FUN_00A0B4D0();
-void FUN_00A0DD80();
-void FUN_00A0FE40();
-void FUN_00A12960();
 
 // FUNCTION: 0x00A09D70
 void FxSDKStartup(const FxMemoryAllocationPolicy *p)

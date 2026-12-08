@@ -50,7 +50,7 @@ void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
 static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name));
+    unsigned int h = tm->tokens.GetMemberId(&name);
     tm->ClearObject(h);
 }
 
@@ -80,7 +80,7 @@ static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &nam
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<CCPlaceable *>(
-        manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
+        manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)

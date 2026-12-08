@@ -629,7 +629,7 @@ struct QuickbarSlots : QuickbarMap
 
 // FUNCTION: 0x0062B6B0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
     ECBase::ECDynArray<AbilityInstance *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -653,7 +653,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 
 // FUNCTION: 0x0062B840
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
     ECBase::ECDynArray<AbilityGUIInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

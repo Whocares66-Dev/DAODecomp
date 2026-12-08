@@ -44,11 +44,11 @@ inline Graphics::RenderTarget *MaskRenderTarget(Graphics::TextureInternal *textu
     return texture->GetNativeTexture();
 }
 
-void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 } // namespace
 

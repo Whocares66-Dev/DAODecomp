@@ -18,6 +18,7 @@
 #include "Renderer/RenderContext.h"
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
+#include "Renderer/EclipseUmbraCommander.h"
 namespace GraphicsStructures { class ObjectNodeLight; }
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
@@ -193,7 +194,6 @@ void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 class ObjectNodeLightReference;
 
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 

@@ -9,11 +9,11 @@ class NullAttribute : public IAttribute
     virtual void *FindMember(unsigned int token);
     virtual ~NullAttribute();
     virtual bool HasMember(unsigned int id);
-    virtual void AddMember(unsigned int key, void *value);
+    virtual void AddMember(unsigned int key, SmartData::IAttribute *value);
     virtual void RemoveMember(unsigned int key);
-    virtual void SetMemberName(void *name, unsigned int key);
-    virtual unsigned int GetMemberId(void *name);
-    virtual void *GetMemberName(unsigned int key);
+    virtual void SetMemberName(const ECBase::ECString *name, unsigned int key);
+    virtual unsigned int GetMemberId(const ECBase::ECString *name);
+    virtual ECBase::ECString *GetMemberName(unsigned int key);
     void GetMemberName();
     virtual bool vf20();
     virtual void NotifyObservers();
@@ -22,7 +22,7 @@ class NullAttribute : public IAttribute
     virtual ECBase::ECString GetText(); // 0x005C5EB0
     virtual double GetNumber();
     virtual int *GetTypeTag();
-    virtual bool SetFromAttribute(void *other);
+    virtual bool SetFromAttribute(SmartData::IAttribute *other);
     ECBase::ECString name;
 };
 // the shared null attribute (0x00BF99E0) the member lookups return for an

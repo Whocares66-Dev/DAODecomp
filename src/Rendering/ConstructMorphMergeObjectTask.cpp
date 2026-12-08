@@ -2,6 +2,8 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Array.h"
+#include "GraphicsStructures.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 namespace GraphicsStructures
 {
@@ -140,7 +142,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -161,7 +162,6 @@ Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radi
 
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -178,9 +178,7 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 
-void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -226,13 +224,7 @@ extern float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
 
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
-
-void __cdecl SetColor(Graphics::IBaseObject *, const Math::VectorUA4f *);
-
-void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
 
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
 
@@ -314,13 +306,11 @@ template void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
-void __cdecl BuildCircleVertices(const float *, float, int, float *);
 
 }
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 }
 
@@ -587,9 +577,6 @@ static SphereCount SphereDoubleCount(int count)
     return result;
 }
 
-void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value);
-
-void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value);
 
 static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {

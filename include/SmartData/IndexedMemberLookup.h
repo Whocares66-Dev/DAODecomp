@@ -35,7 +35,7 @@ template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
 template <class A> class IndexedMemberLookup
 {
   public:
-    void *GetMemberName(A *array, int index);
+    ECBase::ECString *GetMemberName(A *array, int index);
 
     static void *FindMemberPolicy(A *array, unsigned int index)
     {
@@ -49,20 +49,20 @@ template <class A> class IndexedMemberLookup
     {
         return index < array->size();
     }
-    static void AddMemberPolicy(A *, unsigned int, void *)
+    static void AddMemberPolicy(A *, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(A *, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(A *, void *, unsigned int)
+    static void SetMemberNamePolicy(A *, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(A *, void *name)
+    static unsigned int GetMemberIdPolicy(A *, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+        return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    void *GetMemberNamePolicy(A *array, unsigned int index)
+    ECBase::ECString *GetMemberNamePolicy(A *array, unsigned int index)
     {
         return this->GetMemberName(array, static_cast<int>(index));
     }
@@ -89,7 +89,7 @@ template <class A> class IndexedMemberLookup
     }
 };
 
-template <class A> void *IndexedMemberLookup<A>::GetMemberName(A *, int index)
+template <class A> ECBase::ECString *IndexedMemberLookup<A>::GetMemberName(A *, int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

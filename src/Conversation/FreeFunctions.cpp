@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include "FreeFunctions.h"
 
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // Candidate for 0x00A3C030 CutsceneShake_FillRandom.

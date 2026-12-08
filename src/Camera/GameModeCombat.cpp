@@ -24,12 +24,12 @@ static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(tokens->GetMemberId(&name));
 }
 
 static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
-    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    attr->RemoveMember(attr->GetMemberId(&name));
 }
 
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
@@ -37,7 +37,7 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x0076E5B0

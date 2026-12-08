@@ -24,16 +24,16 @@ class IAttribute
 #else
     virtual bool HasMember(unsigned int id) = 0;
 #endif
-    virtual void AddMember(unsigned int key, void *value) = 0;
+    virtual void AddMember(unsigned int key, SmartData::IAttribute *value) = 0;
     virtual void RemoveMember(unsigned int key) = 0;
-    virtual void SetMemberName(void *name, unsigned int key) = 0;
+    virtual void SetMemberName(const ECBase::ECString *name, unsigned int key) = 0;
 #if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
-    virtual unsigned int GetMemberId(void *name);
+    virtual unsigned int GetMemberId(const ECBase::ECString *name);
 #else
-    virtual unsigned int GetMemberId(void *name) = 0;
+    virtual unsigned int GetMemberId(const ECBase::ECString *name) = 0;
 #endif
-    virtual void *GetMemberName(unsigned int key) = 0;
+    virtual ECBase::ECString *GetMemberName(unsigned int key) = 0;
     virtual bool vf20() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual void NotifyObservers();
@@ -50,9 +50,9 @@ class IAttribute
     virtual int *GetTypeTag() = 0;
 #endif
 #ifdef DAO_GUI_WSTRING_OPERATIONS
-    virtual bool SetFromAttribute(void *other);
+    virtual bool SetFromAttribute(SmartData::IAttribute *other);
 #else
-    virtual bool SetFromAttribute(void *other) = 0;
+    virtual bool SetFromAttribute(SmartData::IAttribute *other) = 0;
 #endif
     virtual int GetMemberCount()
     {
@@ -83,7 +83,7 @@ class IAttribute
     // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).
     __forceinline IAttribute *FindMemberByName(const ECBase::ECString &name)
     {
-        return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(const_cast<ECBase::ECString *>(&name))));
+        return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(&name)));
     }
 };
 } // namespace SmartData

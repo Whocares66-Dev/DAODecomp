@@ -144,30 +144,30 @@ void GUI::GUIDebugOptions::OnShow()
             temporary.tag = attrB.IAttribute::GetTypeTag();
             do
             {
-                if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == temporary.tag)
+                if (it.GetValue()->GetTypeTag() == temporary.tag)
                 {
                     attrB.SetFromAttribute(it.GetValue());
                     GFxValue args[2];
-                    args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
+                    args[0].SetStringW(it.GetName()->c_str());
                     args[1].SetBoolean(attrB.Get());
                     movie->Invoke("DebugOptions.AddToggle", 0, args, 2);
                 }
-                else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() ==
+                else if (it.GetValue()->GetTypeTag() ==
                          attrI.IAttribute::GetTypeTag())
                 {
                     attrI.SetFromAttribute(it.GetValue());
                     GFxValue args[4];
-                    args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
+                    args[0].SetStringW(it.GetName()->c_str());
                     args[1].SetNumber(attrI.Get());
                     args[2].SetNumber(options->GetSliderRange(it.GetName())[0]);
                     args[3].SetNumber(options->GetSliderRange(it.GetName())[1]);
                     movie->Invoke("DebugOptions.AddSlider", 0, args, 4);
                 }
-                else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == attrF.GetTypeTag())
+                else if (it.GetValue()->GetTypeTag() == attrF.GetTypeTag())
                 {
                     attrF.SetFromAttribute(it.GetValue());
                     GFxValue args[4];
-                    args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
+                    args[0].SetStringW(it.GetName()->c_str());
                     args[1].SetNumber(attrF.Get());
                     args[2].SetNumber(options->GetSliderRange(it.GetName())[0]);
                     args[3].SetNumber(options->GetSliderRange(it.GetName())[1]);

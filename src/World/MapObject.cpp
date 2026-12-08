@@ -41,6 +41,7 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
+#include "WorldMap.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -203,7 +204,6 @@ namespace Gff4
 {
 class RootedFile;
 
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *);
 
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *);
 
@@ -457,7 +457,7 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C69C0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
     ECBase::ECDynArray<MapTravelPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -482,7 +482,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 
 // FUNCTION: 0x007C6C30
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
     ECBase::ECDynArray<MapLocation *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -560,7 +560,6 @@ MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsig
 
 namespace Gff4
 {
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
 // FUNCTION: 0x007C7230 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -815,12 +814,12 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
-static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
+static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, SmartData::IAttribute *member,
                                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
     map->AddMember(key, member);
-    map->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    map->SetMemberName(&name, key);
 }
 
 // From src/World/0x007C89F0_MapObject_MapObject.cpp

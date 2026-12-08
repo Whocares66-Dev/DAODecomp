@@ -2,15 +2,13 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxFaceGraphNodeLink.h"
+#include "OC3Ent/Face/FxLinkFn.h"
 
 namespace OC3Ent
 {
 namespace Face
 {
 
-FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node);
-
-int GetLinkFunctionType(const FxName &name);
 
 template <> inline FxArray<float>::~FxArray()
 {

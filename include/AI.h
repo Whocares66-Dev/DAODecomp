@@ -6,3 +6,18 @@ namespace AI
 {
 int AdjustAILevelForBand(CCCreature *creature, int baseLevel); // 0x007C49B0
 }
+
+// Free functions defined in AI.cpp, declared here once for all users.
+class CCObject;
+
+namespace Lod
+{
+unsigned char IsModelLevelAtMost2(::CCObject *);
+} // namespace Lod
+
+bool IsObjectNearCameraFocus(::CCObject *);
+
+namespace Lod
+{
+unsigned char IsModelLevelAtMost2OrNull(::CCObject *);
+} // namespace Lod
