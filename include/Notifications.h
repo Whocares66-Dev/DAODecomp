@@ -42,7 +42,7 @@ class Notifications : public SmartData::SmartObject
     void HideUberAlert();                                            // 0x00629E50
     Notifications();                                                 // 0x00629520
     void RemoveByType(int type);                                     // 0x00628970
-    void SetLevelUp(unsigned int id, Alert *p);                      // 0x00629770
+    void SetLevelUp(unsigned int id, bool on);                       // 0x00629770
     void AddApprovalChange(int follower, int amount);                // 0x006298F0
 
     ECBase::ECDynArray<unsigned int> vec58; // +0x58 (built by ECDynArray<unsigned>::ECDynArray 0x00519A40)

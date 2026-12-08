@@ -554,7 +554,7 @@ __forceinline int MaxInt(int a, int b)
 
 namespace Items
 {
-ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation);
+ECBase::ECString __cdecl GetVariationModelName(unsigned short baseItem, unsigned char variation);
 }
 
 using ECBase::ECString;
@@ -1691,7 +1691,7 @@ void CCCreature::SetIsStatue(bool on)
 
 // From src/Game/0x0069F530_Combat_MergeAttackResults.cpp
 // FUNCTION: 0x0069F530
-int Combat::MergeAttackResults(int a, int b)
+int CCCreature::MergeAttackResults(int a, int b)
 {
     int r = 0;
     if (a == 2)
@@ -1883,7 +1883,7 @@ void Gff4::BlockRef::SetReferenceNull()
 }
 
 // FUNCTION: 0x0069FA00
-int ItemRepository::CountItemsIf(unsigned char (*predicate)(CCItem *))
+int ItemLocation::CountItemsIf(unsigned char (*predicate)(CCItem *))
 {
     int count = 0;
     ItemIteratorHandle handle(this);
@@ -2174,7 +2174,7 @@ void CCCreature::PlayImpactSound(int weaponMaterial, Math::Vector4f *position)
 
 // From src/Game/0x006A0480_AttackRecord_GetTarget.cpp
 // FUNCTION: 0x006A0480
-CCObject *AttackRecord::GetTarget(AttackRecord *record)
+CCObject *CCCreature::GetAttackTarget(AttackRecord *record)
 {
     if (record == 0)
         return 0;
@@ -2204,7 +2204,7 @@ bool CCCreature::BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key)
         {
             return true;
         }
-        CCObject *target = reinterpret_cast<AttackRecord *>(this)->GetTarget(record);
+        CCObject *target = GetAttackTarget(record);
         if (target != 0)
         {
             if (target->GetCreature() != 0)
@@ -3442,9 +3442,9 @@ int CCCreature::IsHostileTo(int otherId)
 
 // From src/Game/0x006A2BB0_CCCreature_CanPerceive.cpp
 // FUNCTION: 0x006A2BB0
-int CCCreature::CanPerceive(unsigned int id, int flag, CRoom *r, float *pos)
+int CCCreature::CanPerceive(unsigned int id, CCArea *area, CRoom *r, const float *pos)
 {
-    if (flag != 0 && r != 0)
+    if (area != 0 && r != 0)
     {
         CCCreature *other = g_clientExoApp->GetCreatureById(id);
         if (other != 0 && other->areaId == this->areaId)
@@ -4291,7 +4291,7 @@ bool CCCreature::GetSwingResults(int *result, int *wieldMask)
                 mask |= (mainType == 1);
                 *wieldMask = mask;
             }
-            int merged = reinterpret_cast<Combat *>(this)->MergeAttackResults(mainType, offType);
+            int merged = MergeAttackResults(mainType, offType);
             *result = merged;
             return true;
         }
@@ -5317,9 +5317,7 @@ void CCCreature::SetGender(unsigned char gender)
 bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned int p4)
 {
     ECBase::ECString name;
-    typedef ECBase::ECString (*VariationName)(unsigned short, unsigned char);
-    VariationName lookup = reinterpret_cast<VariationName>(&Items::GetVariationModelName);
-    name = lookup(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
+    name = Items::GetVariationModelName(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
     if (name.size() != 0)
     {
         ECBase::ECString::Format(&name, L"%s%s", L"w_", name.c_str());
@@ -6449,12 +6447,9 @@ bool CCCreature::HasLootableItems()
     int n = inventory.Get()->money.Get()->total.Get();
     if (n > 0)
         return true;
-    // 0x0069FA00 is named ItemRepository::CountItemsIf upstream but is called
-    // with ecx = the Equipment and the Inventory (both ItemLocations): no class
-    // between ItemLocation and ItemRepository holds it in the headers yet.
-    if (reinterpret_cast<ItemRepository *>(equipment.Get())->CountItemsIf(&CCItem::IsDroppableByte) > 0)
+    if (equipment.Get()->CountItemsIf(&CCItem::IsDroppableByte) > 0)
         return true;
-    int c = reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf(&CCItem::IsDroppableByte);
+    int c = inventory.Get()->CountItemsIf(&CCItem::IsDroppableByte);
     if (c > 0)
         return true;
     return false;
@@ -7553,7 +7548,7 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
 
 // From src/Game/0x006AC0A0_CCCreature_PushAside.cpp
 // FUNCTION: 0x006AC0A0
-bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
+bool CCCreature::PushAside(CCCreature *other, const Math::Vector4f *dir)
 {
     if (other == 0)
         return false;
@@ -7563,7 +7558,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     __declspec(align(16)) Math::Vector4f diff, n2, target, n3;
     {
         __declspec(align(16)) Math::Vector4f n1;
-        __m128 dirv = *(__m128 *)dir;
+        __m128 dirv = dir->v;
         diff.v = _mm_sub_ps(other->position.v, dirv);
         Vector3::Normalized(&n1, &diff);
         diff.v = _mm_sub_ps(other->position.v, position.v);
@@ -7580,7 +7575,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
     diff.x = 0.0f;
     diff.y = 0.0f;
     diff.z = 0.0f;
-    target.v = _mm_add_ps(prod.v, *(__m128 *)dir);
+    target.v = _mm_add_ps(prod.v, dir->v);
 
     CCArea *area = Area();
     if (area != 0)
@@ -7846,13 +7841,13 @@ void CCCreature::UpdateCanLevelUp()
         {
             unsigned int id2 = CGameObject_data.Get();
             CCParty *party = g_clientExoApp->GetParty();
-            party->notifications.SetLevelUp(id2, *reinterpret_cast<Alert *const *>(&flag));
+            party->notifications.SetLevelUp(id2, flag);
         }
         else
         {
             unsigned int id2 = CGameObject_data.Get();
             CCParty *party = g_clientExoApp->GetParty();
-            party->notifications.SetLevelUp(id2, 0);
+            party->notifications.SetLevelUp(id2, false);
         }
         canLevelUp.Set(flag);
     }
@@ -8524,14 +8519,7 @@ void CCCreature::UpdatePartyAreaSlot()
     CCParty *party = g_clientExoApp->GetParty();
     bool inParty = g_clientExoApp->GetParty()->IsInParty(CGameObject_data.Get()) == 1;
     bool selected = inParty && party->IsSelected(CGameObject_data.Get());
-    struct Locals
-    {
-        Math::Vector4f pos;
-        Math::Vector4f zero;
-    };
-    __declspec(align(16)) Locals loc;
-    Math::Vector4f &pos = loc.pos;
-    Math::Vector4f &zero = loc.zero;
+    Math::Vector4f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -8548,10 +8536,7 @@ void CCCreature::UpdatePartyAreaSlot()
         if (Vector3::NotEquals((const Vector3 *)&areaSlotPosition, (const Vector3 *)&pos))
         {
             ReleaseAreaSlot();
-            zero.x = 0.0f;
-            zero.y = 0.0f;
-            zero.z = 0.0f;
-            ReserveAreaSlot(&pos, zero);
+            ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
             goto store;
         }
         if (pooledVfxHandle != -1)
@@ -8559,10 +8544,7 @@ void CCCreature::UpdatePartyAreaSlot()
             goto store;
         }
     }
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    zero.z = 0.0f;
-    ReserveAreaSlot(&pos, zero);
+    ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
 store:
     areaSlotPosition.v = pos.v;
 }
@@ -9828,15 +9810,15 @@ void CCCreature::AddPerceived(CCCreature *other, bool flag)
 
 // From src/Game/0x006B32A0_CCCreature_TriggerPerception.cpp
 // FUNCTION: 0x006B32A0
-int CCCreature::TriggerPerception(unsigned int targetId, bool partyMember, CCArea *area, CRoom *room,
+int CCCreature::TriggerPerception(unsigned long targetId, bool partyMember, CCArea *area, CRoom *room,
                                   const Math::Vector4f &position)
 {
     if (targetId != CGameObject_data.Get())
     {
         unsigned int id = targetId;
-        if (!perceivedIds.Contains(reinterpret_cast<const unsigned long *>(&targetId)))
+        if (!perceivedIds.Contains(&targetId))
         {
-            if (CanPerceive(id, reinterpret_cast<int>(area), room, const_cast<float *>(&position.x)))
+            if (CanPerceive(id, area, room, &position.x))
             {
                 CCCreature *other = g_clientExoApp->GetCreatureById(id);
                 if (other != 0)
@@ -10986,7 +10968,7 @@ LAB_709f:
             eq = equipment.Get();
             state.zz_cmd.item = eq->slots.ItemIn(2);
             if (state.zz_cmd.item != 0)
-                state.zz_cmd.item->BuildOnHitEvents(&proj->onHitEvents, reinterpret_cast<unsigned int *>(ar),
+                state.zz_cmd.item->BuildOnHitEvents(&proj->onHitEvents, ar,
                                                     CGameObject_data.Get());
         }
         else if (flags.type == 0x19)
@@ -11215,7 +11197,7 @@ ItemMove CCCreature::Unequip(CCItem *item)
                         if (g_clientExoApp->GetModule()->tutorialControl != 0)
                         {
                             TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
-                            tutorial->SendEvent(0x42E, reinterpret_cast<CScriptEvent *>(slot));
+                            tutorial->SendEvent(0x42E, slot);
                         }
                     }
                 }
@@ -12863,7 +12845,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
                     if (g_clientExoApp->GetModule()->tutorialControl != 0)
                     {
                         TutorialControl *tutorialControl = g_clientExoApp->GetModule()->tutorialControl;
-                        tutorialControl->SendEvent(0x42f, reinterpret_cast<CScriptEvent *>(move.key.slot));
+                        tutorialControl->SendEvent(0x42f, move.key.slot);
                     }
                 }
             }

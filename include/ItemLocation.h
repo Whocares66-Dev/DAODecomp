@@ -62,6 +62,7 @@ class ItemLocation
     virtual void RemoveItem(CCItem *item) = 0;               // slot 15
     virtual int GetItemCount() = 0;                          // slot 16 (a body at 0x00761220 too)
     int CountItems();                                        // 0x00761270: ItemLocation::GetItemCount, called directly
+    int CountItemsIf(unsigned char (*predicate)(CCItem *));  // 0x0069FA00 (Equipment and Inventory call it)
     virtual unsigned char ContainsItem(CCItem *item) = 0;      // slot 17 (ContainsItemOrFalse is the
                                                              // non-virtual wrapper)
     virtual CCItem *GetItemAtLocation(

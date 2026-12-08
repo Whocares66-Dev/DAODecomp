@@ -3370,7 +3370,7 @@ int CCParty::Remove(unsigned int id, int force)
         }
     }
     ids->RemoveValue(id);
-    notifications.SetLevelUp(id, 0);
+    notifications.SetLevelUp(id, false);
 
     unsigned int controlled;
     if (g_clientExoApp == 0)

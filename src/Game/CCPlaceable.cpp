@@ -507,21 +507,6 @@ namespace Lod
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-namespace std
-{
-template void list<unsigned int>::pop_front();
-
-} // namespace std
-
-
-namespace std
-{
-template void list<SubAction *>::push_front(SubAction *const &);
-
-template void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
-
 void *operator new(unsigned int size);
 
 void operator delete(void *p);

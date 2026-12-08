@@ -17,6 +17,7 @@ class ResRef;
 class CResGFF;
 class CCCreature;
 class CScriptEvent;
+class AttackRecord;
 class AttachRuneToItemMessage;
 namespace Gff4
 {
@@ -140,7 +141,7 @@ class CCItem : public CCObject, public CItem
     void RemoveCreatedEffects(CCObject *wearer,
                               unsigned int creatorId);              // 0x00757B90
     void RemovePropertyEffects(CCObject *creature, unsigned index); // 0x00757CF0
-    void BuildOnHitEvents(std::vector<CScriptEvent *> *events, unsigned int *a,
+    void BuildOnHitEvents(std::vector<CScriptEvent *> *events, AttackRecord *record,
                           unsigned int b);                 // 0x00757FC0
     void QueueOnHitEvents(unsigned int a, unsigned int b); // 0x00758180
     int CopyFrom(CCItem *src, int flag);                   // 0x007589D0

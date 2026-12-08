@@ -572,9 +572,9 @@ void Notifications::AddMoney(int amount)
 }
 
 // FUNCTION: 0x00629770
-void Notifications::SetLevelUp(unsigned int id, Alert *p)
+void Notifications::SetLevelUp(unsigned int id, bool on)
 {
-    if ((char)p != 0)
+    if (on)
     {
         ECBase::ECDynArray<unsigned int> *pids = &vec58;
         if (pids->IndexOf(id) == -1)
@@ -583,12 +583,11 @@ void Notifications::SetLevelUp(unsigned int id, Alert *p)
         }
         if (FindByType(4) == -1)
         {
-            Alert *__restrict a = pool.NewAlert();
-            p = a;
+            Alert *a = pool.NewAlert();
             a->type.Set(4);
             unsigned int v = pids->Back();
             a->objectId.Set(v);
-            alerts.GetValueAddress()->push_back(p);
+            alerts.GetValueAddress()->push_back(a);
             alerts.NotifyObservers();
         }
     }

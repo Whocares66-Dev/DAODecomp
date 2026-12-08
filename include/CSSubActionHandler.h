@@ -13,6 +13,7 @@ struct EffectBuf;
 class AnimationPlacement;
 
 class CCObject;
+class CGameObject;
 class CCCreature;
 class CCArea;
 class CDataArrays;
@@ -41,6 +42,15 @@ class CSSubActionHandler : public CSubActionController
     virtual ~CSSubActionHandler();                          // slot 0, 0x007AB8B0 (body 0x007AAB60)
     virtual void Initialize();                              // slot 1, 0x007AB8D0
     virtual int Execute(CCObject *owner, SubAction *subAction); // slot 2, 0x007A7300
+
+    // sub-action builders and the remaining time: thiscalls that never read this
+    int RemainingMs(SubAction *action); // 0x007A1AE0
+    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a,
+                                   int b); // 0x007A1B00
+    int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+                                   int front); // 0x007A1BD0
+    int AddWaitSubAction(CCObject *owner, int delayMs, int front); // 0x007A1CC0
+    int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front); // 0x007A1D70
 
     // sub-action type handlers
     int AimWait(SubAction *subAction, CCObject *owner); // 0x007A2410
@@ -102,7 +112,7 @@ class CSSubActionHandler : public CSubActionController
 
     // helpers
     static void __cdecl ApplyAnimationPlacement(CCCreature *creature, int ms,
-                                                void *placement); // 0x007A3370
+                                                AnimationPlacement *placement); // 0x007A3370
     bool ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction,
                            MovementController *controller);                                          // 0x007A50F0
     bool ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead); // 0x007A59C0
@@ -122,7 +132,7 @@ class CSSubActionHandler : public CSubActionController
     int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
     static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
-                                      void *out); // 0x007A4D50
+                                      AnimationPlacement *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               void *clipRequest); // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
@@ -140,7 +150,7 @@ class CSSubActionHandler : public CSubActionController
     void StoreProgress(SubActionProgress *progress, SubAction *subAction,
                        int result); // 0x007A3130
     static void SyncEffectPlacement(CCObject *self, CGameEffect *effect,
-                                    void *out); // 0x007A6DA0 (__cdecl)
+                                    AnimationPlacement *out); // 0x007A6DA0 (__cdecl)
     static void __cdecl ComputeClipPlacement(CCObject *actor, void *clipRequest,
                                              void *outPlacement); // 0x007A5A30
     int TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target,
