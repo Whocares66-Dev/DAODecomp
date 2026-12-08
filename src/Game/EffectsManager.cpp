@@ -695,7 +695,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                     if (list != 0)
                     {
                         EffectMatcherVector filter(
-                            reinterpret_cast<EffectMatcher::Predicate>(&EffectMatcher::AbilityIsInjury), 0, false);
+                            &EffectMatcher::AbilityIsInjury, 0, false);
                         filter.push_back(EffectMatcher(&EffectMatcher::InvalidWordIs, 0, false));
                         ECBase::ECDynArray<CGameEffect *> out(0);
                         list->CollectEffectsMatchingPattern(&out, &filter);

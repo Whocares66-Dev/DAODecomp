@@ -3635,11 +3635,9 @@ bool __stdcall EffectMatcher::IgnoreDeathIs(CGameEffect *effect, int value)
 }
 
 // FUNCTION: 0x00651850
-int __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
+bool __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
 {
-    if (effect->abilityId > 500000 && effect->abilityId < 500100)
-        return 1;
-    return 0;
+    return effect->abilityId > 500000 && effect->abilityId < 500100;
 }
 
 // From src/Scripting/0x00651880_ScriptCommand_FB_SETEFFECTRESOURCE.cpp
@@ -19180,7 +19178,7 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
             if (injury != 0)
             {
                 EffectMatcher e;
-                e.fn = reinterpret_cast<EffectMatcher::Predicate>(EffectMatcher::AbilityIsInjury);
+                e.fn = EffectMatcher::AbilityIsInjury;
                 e.arg = 0;
                 e.flag = true;
                 matchers.push_back(e);
