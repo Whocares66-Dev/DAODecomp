@@ -605,16 +605,16 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 
 // From src/Resources/0x0057F9B0_Gff4_FlatRef_GetFieldRefById.cpp
 // FUNCTION: 0x0057F9B0
-void *Gff4::FlatRef::GetFieldRefById(void *out, unsigned int key)
+Gff4::FlatRef *Gff4::FlatRef::GetFieldRefById(FlatRef *out, unsigned int key)
 {
     Gff4::TemplateView local;
     Field *field = static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(key);
     if (field != 0)
     {
-        ((FlatRef *)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
+        out->Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
         return out;
     }
-    ((FlatRef *)out)->Set(file, 0, 0);
+    out->Set(file, 0, 0);
     return out;
 }
 
@@ -623,11 +623,11 @@ void *Gff4::FlatRef::GetFieldRefById(void *out, unsigned int key)
 // FUNCTION: 0x0057FA10
 void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const float *boxMin, const float *boxMax, const float *sphere)
 {
-    int local1c[3];
+    Gff4::FlatRef local1c;
     Gff4::TemplateView local10;
-    Gff4::FlatRef *ref = (Gff4::FlatRef *)local1c;
+    Gff4::FlatRef *ref = &local1c;
 
-    flatRef.GetFieldRefById(local1c, 0x1f54);
+    flatRef.GetFieldRefById(&local1c, 0x1f54);
 
     ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
     ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
@@ -816,11 +816,11 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
 }
 
 // FUNCTION: 0x00580410
-int __cdecl ParseVertexD3DColor(void *text, void *out)
+int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -853,11 +853,11 @@ int __cdecl ParseVertexD3DColor(void *text, void *out)
 }
 
 // FUNCTION: 0x005805A0
-int __cdecl ParseVertexUDec3(void *text, void *out)
+int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -978,11 +978,11 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 }
 
 // FUNCTION: 0x005809F0
-int __cdecl ParseVertexByte4(void *text, void *out)
+int __cdecl ParseVertexByte4(const wchar_t *text, void *out)
 {
     WideStringStream ss;
     ss.stream.clear();
-    ss.stream << (const wchar_t *)text;
+    ss.stream << text;
     int count = 0;
     for (;;)
     {
@@ -1113,10 +1113,10 @@ int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char 
     case 3:
         return ParseFloatList(text, floatOut, 4);
     case 4:
-        return ParseVertexD3DColor(const_cast<wchar_t *>(text), out);
+        return ParseVertexD3DColor(text, out);
     case 5:
     case 8:
-        return ParseVertexByte4(const_cast<wchar_t *>(text), out);
+        return ParseVertexByte4(text, out);
     case 6:
     case 9:
         return ParseVertexInt16(text, out, 2);
@@ -1127,7 +1127,7 @@ int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char 
         return 0;
     case 0xd:
     case 0xe:
-        return ParseVertexUDec3(const_cast<wchar_t *>(text), out);
+        return ParseVertexUDec3(text, out);
     case 0xf:
         return ParseVertexFloat16(text, out, 2);
     case 0x10:

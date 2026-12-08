@@ -77,7 +77,7 @@ class FlatRef
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);
     }
-    void *GetFieldRefById(void *, unsigned int);
+    FlatRef *GetFieldRefById(FlatRef *, unsigned int);
     void *GetFieldRefById(FieldRef *, unsigned int);
     void SetStructRefField(void *);
     void SetStructRefFieldById(unsigned int, void *);
