@@ -52,32 +52,12 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Resources.h"
 #include "ECBase/ECDynArrayOps.h"
 
-static __forceinline void ResetDarkness(Math::SineFade &fade)
-{
-    fade.from = 1.0f;
-    fade.to = 1.0f;
-    fade.active = false;
-    fade.duration = 0.0f;
-    fade.elapsed = 0.0f;
-    fade.current = 1.0f;
-}
-
 #include <stdlib.h>
 #include <windows.h>
 #include <new>
 #include "ECMemory/ECMemory.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
-
-extern ECPrivate::MemoryManager *g_memoryManager;
-
-extern int g_ecMemoryInitialized;
-
-namespace ECMemory
-{
-extern bool s_poolFallbackEnabled;
-
-}
 
 #include "World.h"
 #include "CCArea.h"
@@ -87,38 +67,6 @@ extern bool s_poolFallbackEnabled;
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
 #include "World/HitResult.h"
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
-{
-    return ((flags >> bit) & 1) ? true : false;
-}
-
-static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
-{
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(point.v, camera.v);
-    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-}
-
-static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
-{
-    return const_cast<float *>(&position.x);
-}
-
-template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
-{
-}
 
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()

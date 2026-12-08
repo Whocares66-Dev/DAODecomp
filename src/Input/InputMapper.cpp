@@ -190,7 +190,6 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     }
 }
 
-// NONMATCHING: 9 bytes differ; declaration-count tie: two locals exchange stack slots [esp+0x1c]/[esp+0x20]
 // FUNCTION: 0x0087D690
 void InputMapper::Dispatch()
 {

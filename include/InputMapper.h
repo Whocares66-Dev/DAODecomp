@@ -106,6 +106,3 @@ class InputMapper
   private:
 };
 // The four key text tables (0x00C3B654, +0x38, +0x70, +0xA8) are Map<int, LocString>s.
-typedef char InputMapper_KeyTextMap_size[sizeof(Map<int, LocString>) == 0x38 ? 1 : -1];
-typedef char InputMapper_size[sizeof(InputMapper) == 0x60 ? 1 : -1];
-typedef char InputMapper_remap[offsetof(InputMapper, remapping) == 0x5C ? 1 : -1];

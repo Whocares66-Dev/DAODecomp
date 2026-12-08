@@ -365,8 +365,6 @@ static inline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &charac
 
 extern CClientOptions *g_ClientOptions;
 
-extern GUI::ScaleformManager *g_scaleformManager;
-
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
 {
@@ -1073,12 +1071,6 @@ void PortraitSettings::CopyFrom(PortraitSettings *source)
 // FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At
 
 // FUNCTION: 0x007B27C0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
-
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
-                             int srcWidth, int srcHeight, int srcPitch, int mode);
 
 static inline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {

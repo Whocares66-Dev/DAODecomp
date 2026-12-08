@@ -118,7 +118,16 @@ removes a line instead. Findings:
   matter. For the Scaleform constructors it is the symbols of the constructor's own header and everything before it;
   declarations after that header have no effect.
 - Weights of removals: a namespace-scope function declaration 1, a data member 1, a member function declaration 2, a
-  body-less `template <>` of a user template member 2, a body-less `template <>` of a `basic_string` member 13.
+  body-less `template <>` of a user template member 2, a body-less `template <>` of a `basic_string` member 13, a
+  `typedef char X[cond ? 1 : -1];` layout assertion 2 (measured on `InputMapper::Dispatch`: 20 of them inserted in
+  `InputMapper.h` move it like 40 function declarations; 31 at the end of the unit's includes move it like none or an
+  even number).
+- The layout assertions are the largest set of declarations the original never had: about 560 of them precede
+  `Store::Store`, 920 `ForScript_PreloadCharGen`, 1300 `CCCreature::ReapplyGoreThreshold`. Unused helpers, externs and
+  private prototypes in the units are the next set.
+- The window depends on where the declarations are added: `InputMapper::Dispatch` matches for 4-33 fewer declarations
+  in `InputMapper.h` or after `Input/DeviceStates.h`, for 1-27 fewer at the top of the unit, and only for 33 fewer after
+  the unit's last `#include`. Measure at the position of the change (`--at FILE.h:L`, `--at include:N`).
 - Shared headers move several sensitive functions at once. A change in a header common to `Store::Store`,
   `TextureManager::Load` and `BuildPrimitiveBlueprint` must keep all three inside their windows; measure each again.
 
