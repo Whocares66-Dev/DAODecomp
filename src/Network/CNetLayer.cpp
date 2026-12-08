@@ -946,7 +946,7 @@ void CNetLayer::ClearSessionPageMarks(unsigned int page)
 int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                   unsigned int *outPort)
 {
-    return internal->GetEndpointAddress(endpointId, outKind, (void **)outAddress, (void *)unused, outPort);
+    return internal->GetEndpointAddress(endpointId, outKind, outAddress, unused, outPort);
 }
 
 // FUNCTION: 0x00A33E00
