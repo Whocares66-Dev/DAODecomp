@@ -508,9 +508,8 @@ static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
     SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, unsigned int *v)
 {
-    ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
     if (s < arr->capacity())
     {
@@ -520,7 +519,7 @@ static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigne
     }
     else
     {
-        vec->insert(vec->end(), *v);
+        arr->insert(arr->end(), *v);
     }
 }
 
