@@ -560,7 +560,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1);
     mesh.Get()->name = "Primitive";
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
+    mesh.Get()->driver = g_primitiveGraphicsDriver;
 
     MeshChunk *fillChunk = new MeshChunk;
     fillChunk->name = mesh.Get()->name + L"Fill";
@@ -641,7 +641,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = lineNode;
-    result.Get()->readerWord = g_primitiveGraphicsDriver;
+    result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }
@@ -747,7 +747,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     delete[] packed;
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
+    mesh.Get()->driver = g_primitiveGraphicsDriver;
 
     MeshChunk *bottomChunk = new MeshChunk;
     bottomChunk->name = mesh.Get()->name;
@@ -876,7 +876,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     std::vector<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = root;
-    result.Get()->readerWord = g_primitiveGraphicsDriver;
+    result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }
@@ -928,7 +928,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     delete[] &vertices->x;
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
-    mesh.Get()->ownsDeviceBuffers = g_primitiveGraphicsDriver;
+    mesh.Get()->driver = g_primitiveGraphicsDriver;
     mesh.Get()->vertexByteSize = count * 16;
     MeshChunk *chunk = new MeshChunk;
     chunk->name = mesh.Get()->name;
@@ -970,7 +970,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = node;
-    result.Get()->readerWord = g_primitiveGraphicsDriver;
+    result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
     return result;
 }

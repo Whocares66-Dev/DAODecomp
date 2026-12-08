@@ -2,6 +2,7 @@
 namespace Graphics
 {
 class MemoryFootprintTally;
+class VertexRenderStream;
 }
 #include "ECBase/ECDynArray.h"
 // GraphicsStructures::ObjectNodeMesh, from the exe: ObjectNode (+0), the
@@ -115,8 +116,8 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     unsigned short word1B4;                       // +0x1B4
     unsigned short word1B6;                       // +0x1B6 (frame stamp in UpdateBonePalette
                                                   // 0x0055B180; zeroed in ctor 0x0055B860)
-    void *ptr1B8;                                 // +0x1B8 (visited in CollectResourceFootprint 0x0055A900;
-                                                  // zeroed in ctor)
+    Graphics::VertexRenderStream *ptr1B8;         // +0x1B8 (RebuildRenderMesh 0x0055B680 creates it;
+                                                  // CollectResourceFootprint 0x0055A900 calls its slot 5)
     Renderer::LightState *lightState1BC;                          // +0x1BC (released through
                                                   // GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<Mesh> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)

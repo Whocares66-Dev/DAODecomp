@@ -50,7 +50,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ECBase::ECDynArray<ECBase::ECString> meshNames;                     // +0x24
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > meshes; // +0x34
     ObjectNodeBlueprint *rootNodeBlueprint;                             // +0x44
-    Graphics::GraphicsDriver * readerWord;                                            // +0x48
+    Graphics::GraphicsDriver *driver;                                   // +0x48 (BuildTriangleMeshBlueprint 0x0055752F)
     ECBase::ECString faceFxActorName;                                   // +0x4C
     FacialAnimation::FacialAnimationBlueprint *faceFxActor;                                                  // +0x68
     int isReady;                                                        // +0x6C (1 after the constructor)

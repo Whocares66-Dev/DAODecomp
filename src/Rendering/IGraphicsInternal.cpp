@@ -1728,8 +1728,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 
         if (Multithreading::ThreadManager::Get()->IsMultithreaded())
         {
-            unk118 = new Renderer::RenderCommandProcessorTask(
-                static_cast<Renderer::ThreadedGraphicsDriver *>(threadedDriver));
+            unk118 = new Renderer::RenderCommandProcessorTask(threadedDriver);
             Multithreading::ThreadManager::Get()->QueueTask(unk118, 0);
         }
         else

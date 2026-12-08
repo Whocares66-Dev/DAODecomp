@@ -50,10 +50,10 @@ static inline SEffectsHolder *GetEffectsHolder(CCCreature *creature)
 // FUNCTION: 0x006C9E40
 inline LookAt::AimInfo::~AimInfo()
 {
-    if (buffer != 0)
+    if (position != 0)
     {
-        ::operator delete(buffer);
-        buffer = 0;
+        ::operator delete(position);
+        position = 0;
     }
 }
 
@@ -285,7 +285,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
 {
     if (aimInfo != 0)
     {
-        const Math::Vector4f *position = static_cast<const Math::Vector4f *>(aimInfo->buffer);
+        const Math::Vector4f *position = aimInfo->position;
         if (position != 0)
         {
             outPos->v = position->v;
@@ -558,7 +558,7 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
         {
             position = 0;
         }
-        aimInfo->buffer = position;
+        aimInfo->position = position;
         return targetSlots[0] = owner->CGameObject_data.Get();
     }
     // The original falls through without a return value when no projectile is

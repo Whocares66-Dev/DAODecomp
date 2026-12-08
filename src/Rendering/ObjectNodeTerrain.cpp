@@ -520,7 +520,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     unsigned chunkFormat = format;
     terrainMesh.Get()->indexFormat = format;
     terrainMesh.Get()->version = 1;
-    terrainMesh.Get()->ownsDeviceBuffers = driver;
+    terrainMesh.Get()->driver = driver;
     terrainMesh.Get()->name.Assign(L"TerrainTile");
 
     Graphics::VertexRenderStream *vb = driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);

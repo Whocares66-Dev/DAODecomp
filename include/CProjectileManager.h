@@ -31,9 +31,9 @@ class CProjectileManager
     void StartProjectile(CProjectile *projectile, CCArea *area); // 0x00679B10
     void AddProjectile(CProjectile *projectile, CCArea *area);   // 0x00679EA0
 
-    FixedArray<int> hitHooks;                 // +0x04 0x00679CAA
-    FixedArray<int> missHooks;                // +0x0C 0x00679CBA
-    FixedArray<int> result4Hooks;             // +0x14 0x00679CCC
+    FixedArray<unsigned int> hitHooks;        // +0x04 0x00679CAA
+    FixedArray<unsigned int> missHooks;       // +0x0C 0x00679CBA
+    FixedArray<unsigned int> result4Hooks;    // +0x14 0x00679CCC
     Core::ListQueue<unsigned int> active;     // +0x1C 0x00679CE3
     ECBase::ECDynArray<unsigned int> loading; // +0x2C 0x00679CF2
 };

@@ -32,10 +32,7 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
     void SetDeviceBuffer0(Graphics::RenderStream *stream); // 0x005552B0 (folded: folded set dword 0x2c)
     ECBase::ECString name;                                 // +0x08
     int version;                                           // +0x24
-    union {
-        Graphics::GraphicsDriver * ownsDeviceBuffers;
-        Graphics::GraphicsDriver *driver;
-    }; // +0x28
+    Graphics::GraphicsDriver *driver; // +0x28 (BuildTriangleMeshBlueprint 0x00556FA6 stores g_primitiveGraphicsDriver)
     Graphics::RenderStream *deviceBuffer0; // +0x2C the vertex stream
     Graphics::RenderStream *deviceBuffer1; // +0x30 the index stream
     int indexFormat;
