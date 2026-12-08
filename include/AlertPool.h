@@ -19,7 +19,7 @@ class AlertPool
     ECBase::ECDynArray<Alert *> freeList;
     unsigned int count;
     Multithreading::Mutex mutex;
-    void Release(void **);
+    void Release(Alert **);
     ~AlertPool();
     void ReleaseAll();
     bool Grow(unsigned int);

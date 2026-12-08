@@ -2030,7 +2030,7 @@ void *SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdo
 
 // FUNCTION: 0x007380D0
 template <>
-void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(void *object,
+void *SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(GUI::GUIPaperdoll *object,
                                                                                             void *function, int adjust)
 {
     typedef SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll> T;

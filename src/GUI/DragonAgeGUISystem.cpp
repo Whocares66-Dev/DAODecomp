@@ -254,17 +254,6 @@ inline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, 
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
 }
 
-struct InventoryMessage
-{
-    GUI::ShowInventoryGUIMessage message;
-    inline InventoryMessage(int container, bool show)
-    {
-        message.showContainer = true;
-        message.containerId = container;
-        message.canAddItemsToContainer = show;
-    }
-};
-
 Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
@@ -3406,8 +3395,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage
 {
     bool canAdd = message.canAddItems;
     int v4 = (int)message.container;
-    InventoryMessage msg(v4, canAdd);
-    return HandleMessage(msg.message);
+    GUI::ShowInventoryGUIMessage msg(v4, canAdd);
+    return HandleMessage(msg);
 }
 
 // From

@@ -239,7 +239,7 @@ int Notifications::FindByType(int type)
 
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650
-void AlertPool::Release(void **alert)
+void AlertPool::Release(Alert **alert)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -248,10 +248,10 @@ void AlertPool::Release(void **alert)
         return;
     if (idx >= count)
         return;
-    ((Alert *)*alert)->~Alert();
+    (*alert)->~Alert();
     count = count - 1;
     *freeList.GetOrDefault(idx) = *freeList.GetOrDefault(count);
-    *freeList.GetOrDefault(count) = (Alert *)*alert;
+    *freeList.GetOrDefault(count) = *alert;
     *alert = 0;
 }
 
@@ -264,14 +264,14 @@ void AlertPool::ReleaseAll()
     {
         do
         {
-            void **ref;
+            Alert **ref;
             if (i < freeList.Count())
             {
-                ref = (void **)(freeList.RawFirst() + i);
+                ref = freeList.RawFirst() + i;
             }
             else
             {
-                ref = (void **)&ECBase::ECDynArray<Alert *>::s_default;
+                ref = &ECBase::ECDynArray<Alert *>::s_default;
             }
             Release(ref);
             ++i;
@@ -292,7 +292,7 @@ void AlertPool::ReleaseAll()
 
 static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
 {
-    pool.Release(reinterpret_cast<void **>(slot));
+    pool.Release(slot);
 }
 
 // FUNCTION: 0x00628970
