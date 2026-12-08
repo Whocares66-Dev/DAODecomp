@@ -1933,10 +1933,10 @@ void SpeedTreeModel::SetInstanceConstants(void *instance)
     local.w = 1.0f;
     ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&local);
     treePos[3] = src->yaw;
-    *(__m128 *)m0cc0 = src->renderTransform[0];
-    *(__m128 *)m0cd0 = src->renderTransform[1];
-    *(__m128 *)m0ce0 = src->renderTransform[2];
-    *(__m128 *)m0cf0 = src->renderTransform[3];
+    renderTransform[0] = src->renderTransform[0];
+    renderTransform[1] = src->renderTransform[1];
+    renderTransform[2] = src->renderTransform[2];
+    renderTransform[3] = src->renderTransform[3];
     ((Math::VectorUA4f *)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src->yawVector);
 
     switch (selectedKind)
@@ -2054,7 +2054,7 @@ bool GraphicsStructures::SpeedTreeInstance::DetachFromPhysicsScene(Physics::IPhy
 void GraphicsStructures::SpeedTreeInstance::UpdateBoundingSphere()
 {
     float box[6];
-    ((CSpeedTreeRT *)model)->GetBoundingBox(box);
+    model->GetBoundingBox(box);
     Vector4f mn(box[0], box[1], box[2]);
     Vector4f mx(box[3], box[4], box[5]);
     Vector4f half = (mx - mn) * 0.5;
@@ -3117,8 +3117,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             __declspec(align(16)) Math::VectorUA4f vec(&p);
             simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
             Physics::PhysicsObject *object = physicsObject;
-            CSpeedTreeRT *tree = model;
-            const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);
+            SpeedTreeModel *tree = model;
+            const ECBase::ECString &name = tree->name;
             physicsActor = object->CreateActor(&proto, name, false);
             UpdateBoundingSphere();
         }
