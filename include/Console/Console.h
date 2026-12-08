@@ -97,7 +97,7 @@ class Console : public IConsole
     ECBase::ECDynArray<ConsoleString *> messages;
     ECBase::ECDynArray<MessagePosition *> messagePositions;
     Graphics::IFont *font;
-    Renderer::RenderContext * unk7C;
+    Renderer::RenderContext *renderContext;
     Online::TextTable keyBindingTable;
     ECBase::ECDynArray<ECBase::ECString> queuedLines;
     ECBase::ECDynArray<ECBase::ECString> history;

@@ -136,7 +136,7 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
 // FUNCTION: 0x00840D20
 void Console::Console::SetField_0x7C(Renderer::RenderContext * value)
 {
-    unk7C = value;
+    renderContext = value;
 }
 
 // From src/App/0x00840D30_Console_Console_SetFont.cpp
@@ -496,7 +496,7 @@ void Console::Console::DrawStrings()
             font->DrawText(str->GetText(), x, y, str->GetColor());
         }
     }
-    font->Flush(unk7C);
+    font->Flush(renderContext);
 }
 
 // FUNCTION: 0x00841FD0
