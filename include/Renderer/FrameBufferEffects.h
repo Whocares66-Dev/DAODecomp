@@ -56,11 +56,11 @@ class FrameBufferEffects
     static void ForgetBoundTarget(Graphics::RenderTarget *target);
     static void DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic);
     static void __cdecl OnResize(int width, int height, int targetWidth, int targetHeight, unsigned char force);
-    void SendEvent(void *arg);
+    void SendEvent(int event);
     FrameBufferEffect *Find(ECBase::ECString *name);
     static void ClearTargets();
     static void TriggerEvent(int event);
-    void BlendValuesFrom(void *other, float t);
+    void BlendValuesFrom(FrameBufferEffects *other, float t);
     static void RemoveAutoClearTarget(FBRenderTargetResource *target);
     void Sort();
     unsigned LoadAndAdd(ECBase::ECString *name, bool enabled);

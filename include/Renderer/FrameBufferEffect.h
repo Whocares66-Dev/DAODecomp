@@ -22,10 +22,6 @@ class FrameBufferEffect
     FrameBufferEffect(const wchar_t *name); // 0x00461400
     virtual ~FrameBufferEffect();           // 0x004614B0
     virtual void Run(int event);            // 0x004600B0
-    __forceinline void Run(void *event)
-    {
-        Run(reinterpret_cast<int>(event));
-    }
     static FrameBufferEffect *Create(const wchar_t *name); // 0x00455910
     static int __cdecl LoadEffectFile(const ECBase::ECString &name,
                                       ECBase::ECDynArray<FrameBufferEffect *> &effects); // 0x0045F1D0
@@ -55,7 +51,7 @@ class FrameBufferEffect
     unsigned char availability88;                         // +0x88
     void Refresh();                                       // 0x0045F820
     void SetEnabled(bool enabled);                        // 0x0045FA10
-    void BlendFrom(void *other, float t);
+    void BlendFrom(FrameBufferEffect *other, float t);
     static void __thiscall SetFloatParameter(CCArea *context, FrameBufferEffect *effect, const wchar_t *name,
                                              float value); // 0x0067A1D0
     // inline: LoadFBEffectFromGFF 0x00457DF0 compares it (its temporary shifts that

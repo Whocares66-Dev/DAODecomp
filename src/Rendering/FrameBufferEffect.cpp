@@ -1469,9 +1469,8 @@ static inline void BeginE(RMap &m, RMap::Iterator &it)
 
 // From src/Rendering/0x0045F8A0_Renderer_FrameBufferEffect_BlendFrom.cpp
 // FUNCTION: 0x0045F8A0
-void Renderer::FrameBufferEffect::BlendFrom(void *otherPtr, float duration)
+void Renderer::FrameBufferEffect::BlendFrom(FrameBufferEffect *other, float duration)
 {
-    FrameBufferEffect *other = (FrameBufferEffect *)otherPtr;
     if (other && other->name == name)
     {
         RMap::Iterator i, j;

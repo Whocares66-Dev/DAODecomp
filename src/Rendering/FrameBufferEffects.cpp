@@ -693,7 +693,7 @@ Math::Vector4f ValueRef::ReadVector4()
 } // namespace Gff4
 
 // FUNCTION: 0x00456C10
-void ::Renderer::FrameBufferEffects::SendEvent(void *arg)
+void ::Renderer::FrameBufferEffects::SendEvent(int event)
 {
     if (enabled == 0)
     {
@@ -729,7 +729,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(void *arg)
         FrameBufferEffect *e = begin[i];
         if (on != 0 || e->availability88 != 0)
         {
-            e->Run(arg);
+            e->Run(event);
         }
     }
 }
@@ -811,22 +811,22 @@ void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
             }
         }
     }
-    g_loadedFrameBufferEffects.SendEvent((void *)event);
+    g_loadedFrameBufferEffects.SendEvent(event);
     if (g_currentFrameBufferEffects != 0)
     {
-        g_currentFrameBufferEffects->SendEvent((void *)event);
+        g_currentFrameBufferEffects->SendEvent(event);
     }
-    g_screenFrameBufferEffects.SendEvent((void *)event);
+    g_screenFrameBufferEffects.SendEvent(event);
 }
 
 // FUNCTION: 0x00456EE0
-void ::Renderer::FrameBufferEffects::BlendValuesFrom(void *other, float t)
+void ::Renderer::FrameBufferEffects::BlendValuesFrom(FrameBufferEffects *other, float t)
 {
     if (other == 0)
     {
         return;
     }
-    FrameBufferEffects *o = (FrameBufferEffects *)other;
+    FrameBufferEffects *o = other;
     FrameBufferEffects *self = this;
     FrameBufferEffect **first = self->effects.RawFirst();
     unsigned count = (first == 0) ? 0 : (((char *)self->effects.RawLast() - (char *)first) >> 2);
@@ -857,7 +857,7 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(void *other, float t)
     for (unsigned i = 0; i < count; ++i)
     {
         FrameBufferEffect *e = f[i];
-        void *found = o->Find(&e->name);
+        FrameBufferEffect *found = o->Find(&e->name);
         if (found != 0)
         {
             f[i]->BlendFrom(found, t);
