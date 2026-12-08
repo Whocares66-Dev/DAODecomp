@@ -451,7 +451,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootp
 }
 
 // FUNCTION: 0x00563E20
-bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexElements)
+bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(VertexElement *vertexElements)
 {
     FreeVertexDeclaration();
     unsigned int count = CountVertexElements(vertexElements);
@@ -460,7 +460,7 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
     {
         return false;
     }
-    memcpy((void *)vertexDeclaration, vertexElements, count * sizeof(VertexElement));
+    memcpy(vertexDeclaration, vertexElements, count * sizeof(VertexElement));
     if (count - 1 > 0)
     {
         unsigned int nextElement = 1;
@@ -645,8 +645,8 @@ Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 }
 
 // FUNCTION: 0x00564EB0
-GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprint)
-    : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), blueprintFlag(false),
+GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), blueprintFlag(false),
       physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
       simulationWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), vertexStride(0),
       simulationResultsPending(false), hasUploadedSimulationResults(false), simulateGate(true), simulationEnabled(true),

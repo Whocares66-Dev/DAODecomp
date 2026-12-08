@@ -87,7 +87,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
             return first < other.first;
         }
     };
-    bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
+    bool BuildVertexDeclaration(VertexElement *vertexElements); // 0x00563E20
     void CollectVertexRanges(VertexElement *elements, int *outOffset,
                              ECBase::ECDynArray<VertexRange> *ranges); // 0x005651F0
     bool CopyParentVertexData();                                       // 0x005641B0
@@ -105,7 +105,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     const Math::Sphere *GetBoundingSphere() const;          // 0x00563780
     virtual Math::Sphere *GetBoundingSphere();                      // 0x00563780 (IRenderableNode slot at
                                                             // +0x70, secondary table at +384)
-    ObjectNodeCloth(void *owner, void *blueprint);          // 0x00564EB0
+    ObjectNodeCloth(Object *owner, ObjectNodeBlueprint *blueprint);          // 0x00564EB0
     void ReleaseMeshData(Physics::MeshFootprint *meshData); // 0x00563630
     void ReleaseRenderBuffers();                            // 0x005636D0
     bool SetRestMesh(int unused, MeshChunk *prototype,
