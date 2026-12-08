@@ -74,14 +74,12 @@ unsigned char CCCombatData::WeaponsDrawn()
 }
 
 // FUNCTION: 0x007C3500
-void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
+void CCCombatData::ChooseWeaponSetRecord(void *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
     WeaponSetRecord *r = static_cast<WeaponSetRecord *>(outRecord);
     r->styleId = s_weaponSetNone.styleId;
     r->nameA = s_weaponSetNone.nameA;
     r->nameB = s_weaponSetNone.nameB;
-    typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> EquipmentAttribute;
-    EquipmentAttribute *attribute = static_cast<EquipmentAttribute *>(equipment);
     Equipment *a = attribute->Get();
     CCItem *item = a->slots.ItemIn(0);
     if (item != 0)
