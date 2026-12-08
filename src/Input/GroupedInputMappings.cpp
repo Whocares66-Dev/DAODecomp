@@ -853,8 +853,7 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const EnableKeyRemappingMessag
 {
     const EnableKeyRemappingMessage *m = &msg;
     InputMapper::Get()->remapping = 1;
-    name =
-        reinterpret_cast<const ECBase::ECString &>(m->name); // the message header spells its +0x4 string std::wstring
+    name = m->name;
     if (m->bindingSlot == 0)
     {
         GetAction(name)->remappingPrimary.Set(true);
