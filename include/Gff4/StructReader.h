@@ -123,7 +123,7 @@ class StructReader
     __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
                                                              void *defaultValue); // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
-    __declspec(noalias) Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
                                                          const Math::Vector4f &fallback); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290

@@ -2579,7 +2579,8 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
             EventListener *entry = FindEventListener(listenerType);
             if (entry != 0)
             {
-                ECBase::ECDynArray<int> *vec = &entry->objects;
+                // The exe walks the list through the folded <unsigned int> instantiation.
+                ECBase::ECDynArray<unsigned int> *vec = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&entry->objects);
                 if (vec != 0)
                 {
                     unsigned int i = 0;

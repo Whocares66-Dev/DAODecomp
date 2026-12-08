@@ -5770,6 +5770,29 @@ static __forceinline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector
     sr.ReadFloatVector3(out, sr.GetTemplateView().FindFieldById(id), def);
 }
 
+// The original 0x00587F20 body is visible to this caller.
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
+                                                                                 const Gff4::Field *field,
+                                                                                 const Math::Vector4f &fallback)
+{
+    if (field != 0)
+    {
+        Gff4::ImageView imageInfo;
+        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
+        int offset = dataPtr + field->offset - dataBase;
+        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
+    }
+    else
+    {
+        out->x = fallback.x;
+        out->y = fallback.y;
+        out->z = fallback.z;
+    }
+    return out;
+}
+
+
 static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &arr)
 {
     unsigned int len = arr.size();

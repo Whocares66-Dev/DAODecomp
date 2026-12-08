@@ -57,6 +57,28 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
     }
 }
 
+
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
+                                                                                 const Gff4::Field *field,
+                                                                                 const Math::Vector4f &fallback)
+{
+    if (field != 0)
+    {
+        Gff4::ImageView imageInfo;
+        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
+        int offset = dataPtr + field->offset - dataBase;
+        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
+    }
+    else
+    {
+        out->x = fallback.x;
+        out->y = fallback.y;
+        out->z = fallback.z;
+    }
+    return out;
+}
+
 // 0x00842950 is the compiler-emitted COMDAT for entries.insert(...) instantiated in this TU.
 // FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Pathfinding::AreaGridEntry *,std::less<int>,std::allocator<std::pair<int const ,Pathfinding::AreaGridEntry *> >,0> >::insert
 
