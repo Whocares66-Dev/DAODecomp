@@ -19,12 +19,6 @@
 #include "Math/Matrix4x4f.h"
 #include "WorldMap.h"
 
-extern const int DAT_00B5940C;
-
-extern ECBase::ECString g_emptyString;
-
-extern CRules *g_rules;
-
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
@@ -57,33 +51,6 @@ enum FieldTypeCode
 
 } // namespace
 
-namespace Gff4
-{
-struct SaveprofileFileArg
-{
-    RootedFile *file;
-};
-
-int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
-
-
-int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
-
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
-
-unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
-
-
-unsigned int __cdecl DefineModuleStruct(RootedFile *file);
-
-int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
-
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
-
-int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
-
-
-} // namespace Gff4
 
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
@@ -159,10 +126,6 @@ CCPlayer::~CCPlayer()
 // FUNCTION: 0x0069D450
 void CCPlayer::WriteToSave()
 {
-    union {
-        float f;
-        int i;
-    } fieldValue;
     Gff4::BlockRef playerRecord;
     g_clientExoApp->saveGame->GetPlayerCharStruct(&playerRecord);
     if (playerRecord.block != 0)
@@ -180,13 +143,13 @@ void CCPlayer::WriteToSave()
             }
             if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
-                fieldValue.f = attrFloat64.Get();
-                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, fieldValue.f);
+                float zoom = attrFloat64.Get();
+                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, zoom);
                 unsigned char legendVisible = attrBool74.Get();
                 playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, legendVisible);
             }
-            fieldValue.i = this->ForScript_GetPlayTime();
-            playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, fieldValue.i);
+            int timePlayed = ForScript_GetPlayTime();
+            playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, timePlayed);
         }
     }
 }
@@ -307,10 +270,7 @@ void CCPlayer::RaiseEntryEvents(CCObject *creature)
     CScriptEvent *ev = 0;
     if (module != 0)
     {
-        // This call site checks the full EAX result from IsEventEnabled.
-        typedef int (CCModule::*EventEnabled)(unsigned int);
-        EventEnabled enabled = reinterpret_cast<EventEnabled>(&CCModule::IsEventEnabled);
-        if ((module->*enabled)(8) == 1)
+        if (module->IsEventEnabled(8) == 1)
         {
             ev = new CScriptEvent();
             ev->type = 8;

@@ -866,7 +866,7 @@ void CCModule::UnregisterEventListener(void *listener, int eventId)
 
 // From src/World/0x005FFE90_CCModule_IsEventEnabled.cpp
 // FUNCTION: 0x005FFE90
-bool CCModule::IsEventEnabled(unsigned int eventType)
+int CCModule::IsEventEnabled(unsigned int eventType)
 {
     return disabledEvents.count(*(int *)&eventType) == 0;
 }
