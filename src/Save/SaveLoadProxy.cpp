@@ -545,7 +545,7 @@ template <class T> struct SaveArrayView
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
-void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, unsigned int *volatile outClassId)
+void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *volatile outClassId)
 {
     Gff4::TemplateView buf;
     LocString *d;
@@ -553,7 +553,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
     destLocString = 0;
     Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
-    unsigned int *id = outClassId;
+    int *id = outClassId;
     *id = value;
     C2DASource *table = g_rules->gdaStore->FindTable(3);
     if (table != 0)
@@ -610,20 +610,19 @@ void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
 void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 {
     LocString *out = LocString().CopyTo(dest);
-    char buffer[4];
-    *(unsigned int *)buffer = 0;
+    unsigned int defaultRow = 0;
     Gff4::Field *field;
     {
         Gff4::TemplateView view;
         field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
     }
-    int id1 = reader.ReadDword(field, (unsigned int *)buffer);
-    *(unsigned int *)buffer = 0;
+    int id1 = reader.ReadDword(field, &defaultRow);
+    defaultRow = 0;
     {
         Gff4::TemplateView view;
         field = reader.GetTemplateView(&view)->FindFieldById(0x41a6);
     }
-    int rowId = reader.ReadDword(field, (unsigned int *)buffer);
+    int rowId = reader.ReadDword(field, &defaultRow);
     C2DASource *t1 = g_rules->gdaStore->FindTable(5);
     C2DASource *t2 = g_rules->gdaStore->FindTable(0xd2);
     if (t1 != 0 && t2 != 0)
@@ -881,7 +880,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
         // The HeroInfo readers (0x006CC090..0x006CC6A0) get the proxy in ECX.
         ReadMetaTimePlayed(reader, timePlayed);
         reinterpret_cast<HeroInfo *>(this)->ReadMetaName(reader, heroName);
-        ReadMetaClass(reader, className, reinterpret_cast<unsigned int *>(classId));
+        ReadMetaClass(reader, className, classId);
         reinterpret_cast<HeroInfo *>(this)->ReadMetaGender(reader, gender);
         reinterpret_cast<HeroInfo *>(this)->ReadMetaRace(reader, race);
         reinterpret_cast<HeroInfo *>(this)->ReadMetaBackground(reader, background);
@@ -1014,7 +1013,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
             ReadMetaStoryText(meta, selected->story.GetValueAddress());
 
         LocString className;
-        ReadMetaClass(meta, &className, (unsigned int *)selected->classID.GetValueAddress());
+        ReadMetaClass(meta, &className, selected->classID.GetValueAddress());
     }
     else
     {

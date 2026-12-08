@@ -92,7 +92,7 @@ class SaveLoadProxy : public SmartData::SmartObject
                             bool refreshSaves);                   // 0x006D1850
     void ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC130
     void ReadMetaClass(Gff4::StructReader reader, LocString *destLocString,
-                       unsigned int *volatile outClassId);          // 0x006CC300
+                       int *volatile outClassId);                   // 0x006CC300
     void ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest);   // 0x006CC1D0
     void ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest);  // 0x006CC270
     void ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC040
