@@ -35,7 +35,7 @@ class MaterialObjectManager : public IMemoryFootprint
     void Clear();                                      // 0x004F7680
     MaterialObjectManager();                           // 0x004F76B0
     static MaterialObjectManager *Get();               // 0x004F77C0
-    void Register(void *handle);                       // 0x004F7830 (a Handle*)
+    void Register(Handle *handle); // 0x004F7830
     Handle GetObject(const ECBase::ECString *name);                      // 0x004F78E0
     MaterialObjectInstance *CreateInstance(const ECBase::ECString *name); // 0x004F79E0
 

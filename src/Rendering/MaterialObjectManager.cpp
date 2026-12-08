@@ -184,13 +184,13 @@ Graphics::MaterialObjectManager *Graphics::MaterialObjectManager::Get()
 
 // From src/Rendering/0x004F7830_Graphics_MaterialObjectManager_Register.cpp
 // FUNCTION: 0x004F7830
-void Graphics::MaterialObjectManager::Register(void *object)
+void Graphics::MaterialObjectManager::Register(Handle *object)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    const ECBase::ECString &name = ((Handle *)object)->Get()->GetName();
+    const ECBase::ECString &name = object->Get()->GetName();
     Handle &h = materials.map[name];
-    h = *(const Handle *)object;
+    h = *object;
     materials.map[name].MakeWeak();
 }
 
