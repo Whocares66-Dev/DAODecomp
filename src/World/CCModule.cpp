@@ -823,7 +823,7 @@ bool CCModule::ReadFromSave()
             if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
                 tmp = g_timeBeforeDecay;
-                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
+                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, tmp);
             }
             else
             {
@@ -1539,7 +1539,7 @@ CCModule::CCModule(ECBase::ECString n)
         if (b.block)
         {
             unsigned int defId = CGameObject_data.Get();
-            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, &defId));
+            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, defId));
         }
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;

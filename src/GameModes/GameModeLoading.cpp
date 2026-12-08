@@ -1521,7 +1521,7 @@ void GameModeLoading::UpdateGameLoad()
                 {
                     CGameEffect::s_nextEffectId =
                         game.GetRawDword(Gff4::FieldId::SavegameEffectStartingID,
-                                         reinterpret_cast<unsigned int *>(&CGameEffect::s_nextEffectId));
+                                         reinterpret_cast<const unsigned int &>(CGameEffect::s_nextEffectId));
                 }
                 else
                 {
@@ -1561,7 +1561,7 @@ void GameModeLoading::UpdateGameLoad()
                 if (appearance.block)
                 {
                     unsigned char def = ScriptConst::GENDER_MALE;
-                    if (appearance.GetUInt8(Gff4::FieldId::SavegameAppearanceGender, &def) ==
+                    if (appearance.GetUInt8(Gff4::FieldId::SavegameAppearanceGender, def) ==
                         ScriptConst::GENDER_FEMALE)
                     {
                         female = true;
@@ -1640,7 +1640,7 @@ void GameModeLoading::UpdateGameLoad()
             __declspec(align(16)) Gff4::BlockRef party;
             g_clientExoApp->saveGame->GetPartyListStruct(&party);
             unsigned int def = 0;
-            id = party.GetRawDword(Gff4::FieldId::ObjectID, &def);
+            id = party.GetRawDword(Gff4::FieldId::ObjectID, def);
         }
         g_clientExoApp->player->CreateParty(id);
         s->SetGameLoadStep(GameLoadRestorePlayer);

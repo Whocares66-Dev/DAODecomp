@@ -344,7 +344,7 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
 // FUNCTION: 0x004D5CD0
 void WorldDatabase::IdPool::Load(Gff4::BlockRef *saveStruct)
 {
-    unsigned int v = saveStruct->GetRawDword(0x4076, &this->lastGiven);
+    unsigned int v = saveStruct->GetRawDword(0x4076, this->lastGiven);
     if (v < this->last && v >= this->first)
     {
         this->lastGiven = v;
@@ -371,7 +371,7 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
                     Gff4::BlockRef buf;
                     Gff4::BlockRef *__restrict p = list.GetStructListElement(&buf, index);
                     Gff4::BlockRef e = *p;
-                    unsigned int type = e.GetRawDword(0x4075, &tmp);
+                    unsigned int type = e.GetRawDword(0x4075, tmp);
                     if (type == 1)
                     {
                         idPoolGroup1->Load(&e);

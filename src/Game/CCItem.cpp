@@ -181,13 +181,13 @@ struct PropertyArrayReserve : PropertyArray
 __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
 {
     storage = initial;
-    return source->GetRawDword(id, &storage);
+    return source->GetRawDword(id, storage);
 }
 
 template <class U> __forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
 {
     storage.word = initial;
-    storage.byte = source->GetUInt8(id, &storage.byte) != 0;
+    storage.byte = source->GetUInt8(id, storage.byte) != 0;
     return storage.flag;
 }
 
@@ -1910,27 +1910,27 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
     {
         CCObject::LoadFromStruct(source);
         defaults.byte = droppable;
-        droppable = source->GetUInt8(Gff4::FieldId::SavegameItemDroppable, &defaults.byte) != 0;
+        droppable = source->GetUInt8(Gff4::FieldId::SavegameItemDroppable, defaults.byte) != 0;
         if (source->HasField(Gff4::FieldId::SavegameItemStealable))
         {
             defaults.byte = stealable;
-            stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, &defaults.byte) != 0;
+            stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, defaults.byte) != 0;
         }
         {
             unsigned oldSize = stackSize.Get();
-            SetStackSize(source->GetRawDword(Gff4::FieldId::ItemStackSize, &oldSize));
+            SetStackSize(source->GetRawDword(Gff4::FieldId::ItemStackSize, oldSize));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
             defaults.byte = static_cast<unsigned char>(damaged.Get());
-            SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, &defaults.byte));
+            SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, defaults.byte));
         }
 
         if (source->HasField(Gff4::FieldId::ItemAbilityID))
         {
             {
                 unsigned oldAbility = abilityId.Get();
-                SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, &oldAbility));
+                SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, oldAbility));
             }
             source->GetStructFieldRef(&lists.properties, Gff4::FieldId::ItemProperties);
             source->GetStructFieldRef(&lists.powers, Gff4::FieldId::ItemPropertyPowers);
@@ -1967,12 +1967,12 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
         {
             currentVfxPropertyId = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyID,
-                                                       (unsigned int *)&currentVfxPropertyId);
+                                                       reinterpret_cast<const unsigned int &>(currentVfxPropertyId));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
         {
-            currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, &currentVfxPower);
+            currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, currentVfxPower);
         }
         recipeId.Set(ReadDword(source, Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get(), defaults.low.word));
         if (source->HasField(Gff4::FieldId::ItemBaseCost))
@@ -2002,7 +2002,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemHeraldry))
         {
             defaults.low.word = 0;
-            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, &defaults.low.byte);
+            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaults.low.byte);
         }
 
         Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);

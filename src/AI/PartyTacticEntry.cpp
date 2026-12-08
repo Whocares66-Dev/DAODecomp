@@ -987,15 +987,15 @@ void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
     if (block->block != 0)
     {
         saveStruct = 0;
-        enabled.Set(block->GetUInt8(0x41b9, (unsigned char *)&saveStruct) != 0);
+        enabled.Set(block->GetUInt8(0x41b9, reinterpret_cast<const unsigned char &>(saveStruct)) != 0);
         saveStruct = 0;
-        target.Set(block->GetUInt8(0x41ba, (unsigned char *)&saveStruct));
+        target.Set(block->GetUInt8(0x41ba, reinterpret_cast<const unsigned char &>(saveStruct)));
         saveStruct = 0;
-        condition.Set(block->GetUInt16(0x41bb, (short *)&saveStruct));
+        condition.Set(block->GetUInt16(0x41bb, reinterpret_cast<const unsigned short &>(saveStruct)));
         saveStruct = 0;
-        command.Set(block->GetRawDword(0x41bc, (unsigned int *)&saveStruct));
+        command.Set(block->GetRawDword(0x41bc, reinterpret_cast<const unsigned int &>(saveStruct)));
         saveStruct = 0;
-        commandParam.Set(block->GetRawDword(0x41bd, (unsigned int *)&saveStruct));
+        commandParam.Set(block->GetRawDword(0x41bd, reinterpret_cast<const unsigned int &>(saveStruct)));
         if (block->HasField(0x41c5))
         {
             saveStruct = 0;
@@ -1004,9 +1004,9 @@ void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
             itemResRef = block->GetStringById(0x41c6, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
         }
         saveStruct = (void *)0xffffffff;
-        targetId.Set(block->GetRawDword(0x41b2, (unsigned int *)&saveStruct));
+        targetId.Set(block->GetRawDword(0x41b2, reinterpret_cast<const unsigned int &>(saveStruct)));
         saveStruct = (void *)0xffffffff;
-        conditionId.Set(block->GetRawDword(0x41b3, (unsigned int *)&saveStruct));
+        conditionId.Set(block->GetRawDword(0x41b3, reinterpret_cast<const unsigned int &>(saveStruct)));
     }
 }
 
@@ -1619,23 +1619,23 @@ void PartyTactics::Load(Gff4::BlockRef *root)
         {
             {
                 int zero = 0;
-                enabled.Set(a.GetUInt8(0x41b7, (unsigned char *)&zero) != 0);
+                enabled.Set(a.GetUInt8(0x41b7, reinterpret_cast<const unsigned char &>(zero)) != 0);
             }
             if (a.HasField(0x41c0))
             {
                 {
                     unsigned char def = (unsigned char)dirty.Get();
-                    dirty.Set(a.GetUInt8(0x41c0, &def) != 0);
+                    dirty.Set(a.GetUInt8(0x41c0, def) != 0);
                 }
 
                 {
                     unsigned char def = (unsigned char)presetType.Get();
-                    presetType.Set(a.GetUInt8(0x41c1, &def));
+                    presetType.Set(a.GetUInt8(0x41c1, def));
                 }
 
                 {
                     unsigned char def = (unsigned char)presetIndex.Get();
-                    presetIndex.Set(a.GetUInt8(0x41c2, &def));
+                    presetIndex.Set(a.GetUInt8(0x41c2, def));
                 }
 
                 Gff4::BlockRef L;

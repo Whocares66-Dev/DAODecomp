@@ -2811,12 +2811,12 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                     PlotGroup *group = AddPlotGroup(name, LocString());
                     if (group != 0)
                     {
-                        short priorityDefault = 0;
-                        group->priority.Set(elem.GetUInt16(0x4091, &priorityDefault));
+                        unsigned short priorityDefault = 0;
+                        group->priority.Set(elem.GetUInt16(0x4091, priorityDefault));
                         unsigned char currentExpandedDefault = 0;
-                        group->expandedInCurrentQuests.Set(elem.GetUInt8(0x408f, &currentExpandedDefault) != 0);
+                        group->expandedInCurrentQuests.Set(elem.GetUInt8(0x408f, currentExpandedDefault) != 0);
                         unsigned char completedExpandedDefault = 0;
-                        group->expandedInCompletedQuests.Set(elem.GetUInt8(0x4090, &completedExpandedDefault) != 0);
+                        group->expandedInCompletedQuests.Set(elem.GetUInt8(0x4090, completedExpandedDefault) != 0);
                         if (g_plotGroupLastId == 0xFFFF ||
                             (group->priority.Get() != 0xFFFF && group->priority.Get() > g_plotGroupLastId))
                         {
@@ -2864,7 +2864,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.HasField(0x408b))
                 {
                     completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                    completed = elem.GetUInt8(0x408b, reinterpret_cast<const unsigned char &>(completed)) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
@@ -2875,7 +2875,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.HasField(0x409c))
                 {
                     updated = false;
-                    updated = elem.GetUInt8(0x409c, reinterpret_cast<unsigned char *>(&updated)) != 0;
+                    updated = elem.GetUInt8(0x409c, reinterpret_cast<const unsigned char &>(updated)) != 0;
                 }
                 UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
             }
@@ -2918,7 +2918,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.HasField(0x408b))
                 {
                     completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                    completed = elem.GetUInt8(0x408b, reinterpret_cast<const unsigned char &>(completed)) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
@@ -3036,10 +3036,10 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                 if (lineElem.block != 0)
                                 {
                                     unsigned int lineStrRefDefault = 0;
-                                    unsigned int lineStrRef = lineElem.GetRawDword(0x4087, &lineStrRefDefault);
+                                    unsigned int lineStrRef = lineElem.GetRawDword(0x4087, lineStrRefDefault);
                                     unsigned int playerDefault = 0;
                                     bool isPlayer = lineElem.GetUInt8(
-                                                        0x4088, reinterpret_cast<unsigned char *>(&playerDefault)) != 0;
+                                                        0x4088, reinterpret_cast<const unsigned char &>(playerDefault)) != 0;
                                     if (isPlayer)
                                     {
                                         AddPlayerConversationLine(lineStrRef);
@@ -3047,7 +3047,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                     else
                                     {
                                         unsigned int speakerDefault = 0;
-                                        unsigned int speaker = lineElem.GetRawDword(0x4086, &speakerDefault);
+                                        unsigned int speaker = lineElem.GetRawDword(0x4086, speakerDefault);
                                         AddConversationLine(speaker, lineStrRef);
                                     }
                                 }

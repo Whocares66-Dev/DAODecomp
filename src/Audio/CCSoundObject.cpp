@@ -354,7 +354,7 @@ static inline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
 static inline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
 {
     zeroSlot = 0;
-    return blk->GetRawDword(id, reinterpret_cast<unsigned int *>(&zeroSlot));
+    return blk->GetRawDword(id, reinterpret_cast<const unsigned int &>(zeroSlot));
 }
 
 static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)

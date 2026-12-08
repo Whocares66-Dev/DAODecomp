@@ -811,7 +811,7 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(Gff4::BlockRef *blockRef)
             do
             {
                 list.GetStructListElement(&elem, index);
-                int objId = elem.GetRawDword(0x17, (unsigned int *)&blockRef);
+                int objId = elem.GetRawDword(0x17, reinterpret_cast<const unsigned int &>(blockRef));
                 CCSoundObject *obj = new CCSoundObjectPannable(this, objId);
                 if (obj != 0)
                 {
@@ -933,9 +933,9 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(Gff4::BlockRef *blockRef)
     {
         CCTrigger::LoadFromStruct(blockRef);
         blockRef = 0;
-        enterState = br->GetRawDword(0x3ef1, (unsigned *)&blockRef);
+        enterState = br->GetRawDword(0x3ef1, reinterpret_cast<const unsigned int &>(blockRef));
         blockRef = 0;
-        exitState = br->GetRawDword(0x3ef2, (unsigned *)&blockRef);
+        exitState = br->GetRawDword(0x3ef2, reinterpret_cast<const unsigned int &>(blockRef));
         enterStateDelaySeconds = br->GetFloat(0x3ef3, 0.0f);
         exitStateDelaySeconds = br->GetFloat(0x3ef4, 0.0f);
         return 1;

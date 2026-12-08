@@ -170,7 +170,7 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *saveStruct)
         if (block->HasField(0x17))
         {
             value = 0;
-            CGameObject_data.Set(block->GetRawDword(0x17, &value));
+            CGameObject_data.Set(block->GetRawDword(0x17, value));
         }
         if (block->HasField(0x419e))
         {
@@ -182,16 +182,16 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *saveStruct)
         if (block->HasField(0x4199))
         {
             value = 0;
-            lastState.Set(static_cast<signed char>(block->GetUInt8(0x4199, reinterpret_cast<unsigned char *>(&value))));
+            lastState.Set(static_cast<signed char>(block->GetUInt8(0x4199, reinterpret_cast<const unsigned char &>(value))));
         }
         value = 0;
-        state.Set(static_cast<signed char>(block->GetUInt8(0x4194, reinterpret_cast<unsigned char *>(&value))));
+        state.Set(static_cast<signed char>(block->GetUInt8(0x4194, reinterpret_cast<const unsigned char &>(value))));
         value = 0;
-        recentlyActivated.Set(block->GetUInt8(0x4195, reinterpret_cast<unsigned char *>(&value)) == 1);
+        recentlyActivated.Set(block->GetUInt8(0x4195, reinterpret_cast<const unsigned char &>(value)) == 1);
         if (block->HasField(0x4198))
         {
             value = 0;
-            activatedOnce = block->GetUInt8(0x4198, reinterpret_cast<unsigned char *>(&value)) != 0;
+            activatedOnce = block->GetUInt8(0x4198, reinterpret_cast<const unsigned char &>(value)) != 0;
         }
     }
 }

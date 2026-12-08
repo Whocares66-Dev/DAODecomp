@@ -2438,43 +2438,43 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
     {
         Gff4::BlockRef *g = input;
         spawnHandled = 1;
-        state = g->GetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (short *)&state);
+        state = g->GetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, reinterpret_cast<const unsigned short &>(state));
         CCObject::LoadFromStruct(g);
         gffStruct = (void *)GetMaxHealth();
-        SetMaxHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectMaxHealth, (unsigned int *)&gffStruct));
+        SetMaxHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectMaxHealth, reinterpret_cast<const unsigned int &>(gffStruct)));
         gffStruct = (void *)GetHealth();
-        SetCurrentHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectHealth, (unsigned int *)&gffStruct), 1);
+        SetCurrentHealth(g->GetRawDword(Gff4::FieldId::SavegameObjectHealth, reinterpret_cast<const unsigned int &>(gffStruct)), 1);
         *(unsigned char *)&gffStruct = interactive;
         CCObject::SetObjectInteractive(
-            g->GetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, (unsigned char *)&gffStruct) != 0);
+            g->GetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, reinterpret_cast<const unsigned char &>(gffStruct)) != 0);
         *(unsigned char *)&gffStruct = isBodyBag != 0;
-        SetIsBodyBag(g->GetUInt8(Gff4::FieldId::SavegameIsBodybag, (unsigned char *)&gffStruct));
+        SetIsBodyBag(g->GetUInt8(Gff4::FieldId::SavegameIsBodybag, reinterpret_cast<const unsigned char &>(gffStruct)));
         gffStruct = (void *)lootableObjectId;
-        lootableObjectId = g->GetRawDword(Gff4::FieldId::SavegameLootableObjectID, (unsigned int *)&gffStruct);
+        lootableObjectId = g->GetRawDword(Gff4::FieldId::SavegameLootableObjectID, reinterpret_cast<const unsigned int &>(gffStruct));
         if (g->HasField(Gff4::FieldId::SavegameObjectRank))
-            treasureRank = g->GetRawDword(Gff4::FieldId::SavegameObjectRank, (unsigned int *)&treasureRank);
+            treasureRank = g->GetRawDword(Gff4::FieldId::SavegameObjectRank, reinterpret_cast<const unsigned int &>(treasureRank));
         if (g->HasField(Gff4::FieldId::SavegameObjectPickLock))
-            pickLock = g->GetRawDword(Gff4::FieldId::SavegameObjectPickLock, (unsigned int *)&pickLock);
+            pickLock = g->GetRawDword(Gff4::FieldId::SavegameObjectPickLock, reinterpret_cast<const unsigned int &>(pickLock));
         if (g->HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
             treasureCategory =
-                g->GetRawDword(Gff4::FieldId::SavegameObjectTreasureGroup, (unsigned int *)&treasureCategory);
+                g->GetRawDword(Gff4::FieldId::SavegameObjectTreasureGroup, reinterpret_cast<const unsigned int &>(treasureCategory));
         if (g->HasField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType))
             bodyBagAppearanceType = g->GetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType,
-                                                 (short *)&bodyBagAppearanceType);
+                                                 reinterpret_cast<const unsigned short &>(bodyBagAppearanceType));
         if (g->HasField(Gff4::FieldId::SavegameIsPlotGiver))
         {
             *(unsigned char *)&gffStruct = isPlotGiver;
-            SetPlotGiver(g->GetUInt8(Gff4::FieldId::SavegameIsPlotGiver, (unsigned char *)&gffStruct) != 0);
+            SetPlotGiver(g->GetUInt8(Gff4::FieldId::SavegameIsPlotGiver, reinterpret_cast<const unsigned char &>(gffStruct)) != 0);
         }
         if (g->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
         {
             *(unsigned char *)&gffStruct = (unsigned char)trapDetected;
-            trapDetected = g->GetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, (unsigned char *)&gffStruct);
+            trapDetected = g->GetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, reinterpret_cast<const unsigned char &>(gffStruct));
         }
         if (g->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
-            trapDetection = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDetectCheck, (unsigned int *)&trapDetection);
+            trapDetection = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDetectCheck, reinterpret_cast<const unsigned int &>(trapDetection));
         if (g->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
-            trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, (unsigned int *)&trapDisarm);
+            trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, reinterpret_cast<const unsigned int &>(trapDisarm));
         unsigned char keep = interactive;
         ((*inventory.GetValueAddress()))->LoadItemList(g, Gff4::FieldId::SavegameItems);
         interactive = keep;

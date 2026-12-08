@@ -310,7 +310,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
                 if (v.sub.block != 0)
                 {
                     v.def = 0xffff;
-                    unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, (short *)&v.def);
+                    unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, reinterpret_cast<const unsigned short &>(v.def));
                     if (idx < reinterpret_cast<std::vector<unsigned int> *>(this)->size())
                     {
                         CreatureProperty **slot = &(*this)[idx];
@@ -339,7 +339,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
-                        unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, (short *)&v.def);
+                        unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, reinterpret_cast<const unsigned short &>(v.def));
                         if (idx < heroicProperties.InlineSize())
                         {
                             CreatureProperty **slot = &heroicProperties[idx];
@@ -369,7 +369,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
                     if (v.sub.block != 0)
                     {
                         v.def = 0xffff;
-                        unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, (short *)&v.def);
+                        unsigned short idx = v.sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, reinterpret_cast<const unsigned short &>(v.def));
                         if (idx < s_partyProperties.InlineSize())
                         {
                             CreatureProperty **slot = &s_partyProperties[idx];
@@ -678,7 +678,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                 if (state.target.block)
                 {
                     unsigned int defaultValue = 0xffff;
-                    if (state.target.GetUInt16(propertyIdField, reinterpret_cast<short *>(&defaultValue)) == id)
+                    if (state.target.GetUInt16(propertyIdField, reinterpret_cast<const unsigned short &>(defaultValue)) == id)
                     {
                         (*properties)[id]->WriteToSave(&state.target);
                         saved = true;

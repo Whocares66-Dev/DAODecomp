@@ -16774,7 +16774,7 @@ static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, 
 
 static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
 {
-    return b->GetRawDword(id, &def);
+    return b->GetRawDword(id, def);
 }
 
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)

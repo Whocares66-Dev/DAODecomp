@@ -8081,7 +8081,7 @@ template const int &DefaultSet<int>::Begin(Iterator &);
 template const unsigned int &DefaultSet<unsigned int>::Next(Iterator &);
 
 // FUNCTION: 0x006AD530
-unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
+unsigned short Gff4::BlockRef::GetUInt16(int fieldId, const unsigned short &defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -8091,7 +8091,7 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
         return block->ReadUInt16Checked(blockOffset + GetFieldOffset(field),
                                         Gff4::TypeWord(static_cast<int>(field->typeWord)));
     }
-    return *defaultValue;
+    return defaultValue;
 }
 
 // From src/Game/0x006AD8F0_CCCreature_UpdateMovementSoundState.cpp
@@ -13511,12 +13511,12 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
         CCObject::LoadFromStruct(block);
         importance = -1;
         if (block->HasField(0x3f87) && !block->IsFieldUnset(0x3f87))
-            importance = block->GetRawDword(0x3f87, reinterpret_cast<unsigned int *>(&importance));
+            importance = block->GetRawDword(0x3f87, reinterpret_cast<const unsigned int &>(importance));
         unsigned savedValue;
         if (block->HasField(0x3f4b))
         {
             unsigned char def = 0;
-            unsigned char state = block->GetUInt8(0x3f4b, &def);
+            unsigned char state = block->GetUInt8(0x3f4b, def);
             if (state == 1 || state == 7)
                 active = 1;
             if (state && g_clientExoApp->GetParty())
@@ -13529,7 +13529,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
         if (block->HasField(0x3f97))
         {
             unsigned char def = 0;
-            if (block->GetUInt8(0x3f97, &def) && g_clientExoApp->GetParty())
+            if (block->GetUInt8(0x3f97, def) && g_clientExoApp->GetParty())
             {
                 unsigned id = CGameObject_data.Get();
                 g_clientExoApp->GetParty()->ForScript_AddNonPartyFollower(id);
@@ -13555,18 +13555,18 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             {
                 savedValue = 0;
                 unsigned id = CGameObject_data.Get();
-                GetParty()->ForScript_SetFollowerSubState(id, block->GetRawDword(0x3f98, &savedValue));
+                GetParty()->ForScript_SetFollowerSubState(id, block->GetRawDword(0x3f98, savedValue));
                 unsigned char def8 = 0;
                 id = CGameObject_data.Get();
-                GetParty()->ForScript_SetFollowerLocked(id, block->GetUInt8(0x3f99, &def8) != 0);
+                GetParty()->ForScript_SetFollowerLocked(id, block->GetUInt8(0x3f99, def8) != 0);
                 def8 = 1;
                 id = CGameObject_data.Get();
-                GetParty()->ForScript_SetFollowPartyLeader(id, block->GetUInt8(0x3f9a, &def8) != 0);
+                GetParty()->ForScript_SetFollowPartyLeader(id, block->GetUInt8(0x3f9a, def8) != 0);
             }
             if (block->HasField(0x41b5))
             {
                 unsigned char def = 0;
-                bool enabled = block->GetUInt8(0x41b5, &def) != 0;
+                bool enabled = block->GetUInt8(0x41b5, def) != 0;
                 if (enabled)
                 {
                     EnsurePartyTactics();
@@ -13576,47 +13576,47 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             }
             {
                 unsigned char def = (unsigned char)stealthMode;
-                SetStealthEnabled(block->GetUInt8(0x4046, &def));
+                SetStealthEnabled(block->GetUInt8(0x4046, def));
             }
             {
                 unsigned def = groupId;
-                ForScript_SetGroupId(block->GetRawDword(0x4043, &def));
+                ForScript_SetGroupId(block->GetRawDword(0x4043, def));
             }
             {
                 unsigned char def = isPlotGiver;
-                SetPlotGiver(block->GetUInt8(0x4047, &def) != 0);
+                SetPlotGiver(block->GetUInt8(0x4047, def) != 0);
             }
             {
                 unsigned char def = (unsigned char)ghost;
-                ghost = block->GetUInt8(0x4053, &def);
+                ghost = block->GetUInt8(0x4053, def);
             }
             if (block->HasField(0x4056))
             {
                 unsigned char def = 0;
-                isStatue = block->GetUInt8(0x4056, &def) != 0;
+                isStatue = block->GetUInt8(0x4056, def) != 0;
             }
             if (block->HasField(0x405a))
             {
                 unsigned char def = 0;
-                equippedItemsScaled = block->GetUInt8(0x405a, &def) != 0;
+                equippedItemsScaled = block->GetUInt8(0x405a, def) != 0;
             }
             {
                 unsigned char def = (unsigned char)trackable;
-                trackable = block->GetUInt8(0x4049, &def);
+                trackable = block->GetUInt8(0x4049, def);
             }
             if (block->HasField(0x404c))
             {
                 unsigned char def = (unsigned char)GetRacialType();
-                SetRacialType(block->GetUInt8(0x404c, &def));
+                SetRacialType(block->GetUInt8(0x404c, def));
             }
             if (block->HasField(0x404b))
             {
                 unsigned char def = interactive;
-                SetObjectInteractive(block->GetUInt8(0x404b, &def) != 0);
+                SetObjectInteractive(block->GetUInt8(0x404b, def) != 0);
             }
             {
                 unsigned char def = controllable;
-                ForScript_SetControllable(block->GetUInt8(0x404a, &def) != 0);
+                ForScript_SetControllable(block->GetUInt8(0x404a, def) != 0);
             }
             if (block->HasField(0x4050))
             {
@@ -13636,8 +13636,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                             const Gff4::BlockRef *__restrict element =
                                 (list.GetStructListElement(&Gff4::BlockRef(), i));
                             Gff4::BlockRef data = *element;
-                            unsigned classId = data.GetRawDword(0x4051, &defClass);
-                            unsigned classRank = data.GetRawDword(0x4052, &defRank);
+                            unsigned classId = data.GetRawDword(0x4051, defClass);
+                            unsigned classRank = data.GetRawDword(0x4052, defRank);
                             ForScript_SetClassRank(classId, classRank);
                             ++i;
                         } while (i < count);
@@ -13646,14 +13646,14 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
             }
             equipment.Get()->Load(block);
             inventory.Get()->Load(block);
-            bodyBagId = block->GetRawDword(0x40d8, &bodyBagId);
+            bodyBagId = block->GetRawDword(0x40d8, bodyBagId);
             {
                 unsigned def = rank.Get();
-                unsigned value = block->GetRawDword(0x40e4, &def);
+                unsigned value = block->GetRawDword(0x40e4, def);
                 rank.Set(value);
             }
             if (block->HasField(0x3f7e))
-                treasureCategory = block->GetRawDword(0x3f7e, reinterpret_cast<unsigned int *>(&treasureCategory));
+                treasureCategory = block->GetRawDword(0x3f7e, reinterpret_cast<const unsigned int &>(treasureCategory));
             if (block->HasField(0x3fc0))
             {
                 Gff4::BlockRef list = block->GetStructField(0x3fc0);
@@ -13708,12 +13708,12 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
         }
         {
             unsigned char def = canChangeEquipment.Get();
-            canChangeEquipment.Set(block->GetUInt8(0x404f, &def) != 0);
+            canChangeEquipment.Set(block->GetUInt8(0x404f, def) != 0);
         }
         if (block->HasField(0x4055))
         {
             unsigned char def = showAsAllyOnMap.Get();
-            bool value = block->GetUInt8(0x4055, &def) != 0;
+            bool value = block->GetUInt8(0x4055, def) != 0;
             showAsAllyOnMap.Set(value);
         }
         if (block->HasField(0x4057))
@@ -13727,14 +13727,14 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 unsigned i = 0;
                 if (count > 0)
                 {
-                    short def = 0;
+                    unsigned short def = 0;
                     ECBase::ECDynArray<SmartData::Attribute<short> > *headers = minimizedSkillHeaders.GetValueAddress();
                     do
                     {
                         const Gff4::BlockRef *__restrict element =
                             (list.GetStructListElement(&Gff4::BlockRef(), i));
                         Gff4::BlockRef data = *element;
-                        short value = data.GetUInt16(0x4059, &def);
+                        short value = data.GetUInt16(0x4059, def);
                         {
                             SmartData::Attribute<short> header(value);
                             headers->push_back(header);
@@ -13755,7 +13755,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 unsigned i = 0;
                 if (count > 0)
                 {
-                    short def = 0;
+                    unsigned short def = 0;
                     ECBase::ECDynArray<SmartData::Attribute<short> > *headers =
                         minimizedTalentHeaders.GetValueAddress();
                     do
@@ -13763,7 +13763,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                         const Gff4::BlockRef *__restrict element =
                             (list.GetStructListElement(&Gff4::BlockRef(), i));
                         Gff4::BlockRef data = *element;
-                        short value = data.GetUInt16(0x4059, &def);
+                        short value = data.GetUInt16(0x4059, def);
                         {
                             SmartData::Attribute<short> header(value);
                             headers->push_back(header);
@@ -13799,19 +13799,19 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 if (block->HasField(0x405f))
                 {
                     unsigned def = 0;
-                    creaturePoolRef.SetAvailable(block->GetUInt8(0x405f, (unsigned char *)&def) != 0);
+                    creaturePoolRef.SetAvailable(block->GetUInt8(0x405f, reinterpret_cast<const unsigned char &>(def)) != 0);
                 }
             }
         }
         if (block->HasField(0x4060) && !block->IsFieldUnset(0x4060))
         {
             unsigned def = 0;
-            noPermanentDeath = block->GetUInt8(0x4060, (unsigned char *)&def);
+            noPermanentDeath = block->GetUInt8(0x4060, reinterpret_cast<const unsigned char &>(def));
         }
         if (block->HasField(0x4061) && !block->IsFieldUnset(0x4061))
         {
             unsigned int def = 0;
-            decayTime = block->GetRawDword(0x4061, &def);
+            decayTime = block->GetRawDword(0x4061, def);
         }
         return 1;
     }
