@@ -4,6 +4,7 @@
 // own, 0 overrides.
 #include <stddef.h>
 #include "Core/ListQueue.h"
+namespace Gff4 { class RootedFile; }
 namespace Gff4 { class BlockRef; }
 class Command;
 class SubAction;
@@ -11,7 +12,7 @@ class SubAction;
 class CurrentActionQueue
 {
   public:
-    static int __cdecl BuildSaveTemplate(void *builder); // 0x00746770
+    static int __cdecl BuildSaveTemplate(Gff4::RootedFile *builder); // 0x00746770
     CurrentActionQueue();                                // 0x00745AE0
     void RemoveSubAction(void *command);                 // 0x00745240
     void Write(Gff4::BlockRef *gffStruct);                         // 0x00745110

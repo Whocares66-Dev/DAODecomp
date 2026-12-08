@@ -230,15 +230,15 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     // save-template builders: each adds its fields to a Gff4::Template (the
     // second argument is the registry, unused by most)
     static void __cdecl SaveSchema_ScriptVarTable(Gff4::Template *builder,
-                                                  int unused); // 0x00695280
+                                                  Gff4::RootedFile *unused); // 0x00695280
     static void __cdecl SaveSchema_IdTagPosition(Gff4::Template *builder,
-                                                 int arg2); // 0x0069B660
+                                                 Gff4::RootedFile *arg2); // 0x0069B660
     static void __cdecl SaveSchema_TemplateResRef(Gff4::Template *builder,
-                                                  int unused); // 0x0069B6A0
+                                                  Gff4::RootedFile *unused); // 0x0069B6A0
     static void __cdecl SaveSchema_Orientation(Gff4::Template *builder,
-                                               int unused); // 0x0069B6C0
+                                               Gff4::RootedFile *unused); // 0x0069B6C0
     static void __cdecl SaveSchema_Active(Gff4::Template *builder,
-                                          int unused); // 0x0069B6E0
+                                          Gff4::RootedFile *unused); // 0x0069B6E0
     // methods of the matched units (the signatures their files compile with)
     int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
                                    int front);     // 0x007A1BD0
@@ -320,14 +320,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script);                                   // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
     static void __cdecl SaveSchema_EffectList(Gff4::Template *schema,
-                                              void *builder); // 0x00695290
+                                              Gff4::RootedFile *builder); // 0x00695290
     static void SaveSchema_Immortal(Gff4::Template *builder,
-                                    int unused); // 0x0069B720
+                                    Gff4::RootedFile *unused); // 0x0069B720
     static void SaveSchema_InteractionRadius(Gff4::Template *builder,
-                                             int unused); // 0x0069B700
+                                             Gff4::RootedFile *unused); // 0x0069B700
     static void SaveSchema_IsPlotGiver(Gff4::Template *builder,
-                                       int unused);         // 0x0069B760
-    static void SaveSchema_Plot(Gff4::Template *builder, int unused); // 0x0069B740
+                                       Gff4::RootedFile *unused);         // 0x0069B760
+    static void SaveSchema_Plot(Gff4::Template *builder, Gff4::RootedFile *unused); // 0x0069B740
     void SetEventEnabled(int event, int enable);            // 0x00698C00
     void SetEventScript(ECBase::ECString *name);                        // 0x00651A90
     void SetFade(float alpha, bool flag);                   // 0x00695060

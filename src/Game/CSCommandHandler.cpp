@@ -1942,7 +1942,7 @@ applyDeathblow:
 
 // From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746520
-int __cdecl Command::BuildSaveTemplate(void *builder)
+int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31444d43);
     AddSaveField(t, 0x4152, 0);
@@ -1955,7 +1955,7 @@ int __cdecl Command::BuildSaveTemplate(void *builder)
 
 // From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746620
-int __cdecl SubAction::BuildSaveTemplate(void *builder)
+int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31434153);
     AddSaveField(t, 0x415b, 4);
@@ -1975,7 +1975,7 @@ void SubAction::SetStartDelayMs(int value)
 }
 
 // FUNCTION: 0x00746770
-int __cdecl CurrentActionQueue::BuildSaveTemplate(void *builder)
+int __cdecl CurrentActionQueue::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template tmpl(0x31514143);
     AddSaveField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);

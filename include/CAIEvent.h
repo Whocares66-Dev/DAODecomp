@@ -34,8 +34,8 @@ class CAIEvent
     int ReadBaseFromSave(Gff4::BlockRef *saveStruct);
     int ReadFromSaveWithData(Gff4::BlockRef *saveStruct);
     int ReadFromSave(Gff4::BlockRef *saveStruct);
-    static void DefineSaveStruct(Gff4::Template *templ, void *registry);
-    static void __cdecl DefineScriptEventSaveStruct(Gff4::Template *templ, void *registry);
+    static void DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry);
+    static void __cdecl DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry);
     static void RegisterSaveStructs(Gff4::RootedFile *registry);
     int dueDay;          // +0x4
     int dueMilliseconds; // +0x8

@@ -1119,7 +1119,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
 
 // From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
 // FUNCTION: 0x007048D0
-void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, void *registry)
+void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
     Gff4::Template svi(0x31495653);
     AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);

@@ -27,7 +27,7 @@ class OfferManager
     void ClearSecondOffers();                 // 0x0049FAB0
     void DecodeObfuscatedString(ECBase::ECString *key,
                                 ECBase::ECString *s); // 0x004988B0
-    void GetAddInUidsForModule(ECBase::ECString *moduleName, bool stripSpaces,
+    void GetAddInUidsForModule(const ECBase::ECString *moduleName, bool stripSpaces,
                                std::vector<ECBase::ECString> *outNames); // 0x0049F830
     bool GetDecodedOfferTextById(int offerId,
                                  ECBase::ECString *out);               // 0x0049B7B0

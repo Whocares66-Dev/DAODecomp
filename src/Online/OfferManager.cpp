@@ -1305,7 +1305,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
 
 // From src/Online/0x0049F830_OfferManager_GetAddInUidsForModule.cpp
 // FUNCTION: 0x0049F830
-void OfferManager::GetAddInUidsForModule(ECBase::ECString *moduleName, bool stripSpaces,
+void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, bool stripSpaces,
                                          std::vector<ECBase::ECString> *outNames)
 {
     ECBase::ECString lowerModule = moduleName->ToLowerAscii();

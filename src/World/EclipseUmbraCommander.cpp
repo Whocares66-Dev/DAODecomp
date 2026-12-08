@@ -282,7 +282,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         if (samples > 0 || driver->GetCapabilities()->aaOverrideEnabled != 0)
             driver->SetRenderState(0x1e, 1);
 
-        Graphics::ISceneInstance *scene = static_cast<Eclipse::IGraphics *>(g_graphics)->GetCurrentScene();
+        Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera(scene->GetCamera()));
         LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
         lights->BeginUpdate(scene, view);
@@ -336,7 +336,7 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
         for (int i = 3; i != 0; name++, --i)
         {
             Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-                Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString *)name);
+                Graphics::MaterialStateManager::Get()->FindOrLoad(name);
             if (local.target != 0)
             {
                 Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(0x20);
@@ -476,7 +476,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         g_inUmbraDepthPass = true;
         if (g_rendererSceneEnabled)
         {
-            Graphics::GraphicsDriver *driver = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
             if (g_depthPassColorWrite)
             {
                 driver->SetClearColor(0.34463998675346375f, 0.99609375f, 0.9960841536521912f, 1.0f);
@@ -497,7 +497,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             g_pUmbraRenderer->EndBatch();
             flag = 0;
         }
-        Graphics::GraphicsDriver *driver = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (g_depthPassColorWrite)
         {
             FBRenderTargetResource *resource = (FBRenderTargetResource *)GetPreallocatedResource(1);
@@ -507,9 +507,9 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         if (g_rendererSceneEnabled && !g_umbraDrawDisabled)
         {
             clearFlags = 1;
-            ((Eclipse::IGraphics *)g_graphics)->GetRenderer()->SetClearFlags(&clearFlags);
-            ((Eclipse::IGraphics *)g_graphics)->GetRenderer()->Clear();
-            if (((Eclipse::IGraphics *)g_graphics)->IsGameRenderingEnabled())
+            g_graphics->GetRenderer()->SetClearFlags(&clearFlags);
+            g_graphics->GetRenderer()->Clear();
+            if (g_graphics->IsGameRenderingEnabled())
                 FrameBufferEffects::ClearTargets();
         }
         g_inUmbraDepthPass = false;

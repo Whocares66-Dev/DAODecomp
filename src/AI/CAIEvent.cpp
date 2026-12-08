@@ -169,7 +169,7 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 
 // From src/AI/0x0079C140_CAIEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0079C140
-void CAIEvent::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     Gff4::Template *t = templ;
     t->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(4));
@@ -181,7 +181,7 @@ void CAIEvent::DefineSaveStruct(Gff4::Template *templ, void *registry)
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
 // FUNCTION: 0x0079C1B0
-void __cdecl CAIEvent::DefineScriptEventSaveStruct(Gff4::Template *templ, void *registry)
+void __cdecl CAIEvent::DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     DefineSaveStruct(templ, registry);
     templ->AddField(

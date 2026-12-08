@@ -621,7 +621,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
     Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
-    ((ECBase::ECString *)&objectParams)->Assign(reader->ReadStringPtr(f2, &count));
+    objectParams.name.Assign(reader->ReadStringPtr(f2, &count));
     count = 0;
     Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
     objectParams.pool.Assign(reader->ReadStringPtr(f3, &count));

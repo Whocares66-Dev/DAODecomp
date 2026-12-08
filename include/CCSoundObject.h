@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include "CCObject.h"
 #include "ECBase/ECString.h"
+namespace Gff4 { class RootedFile; }
 
 class CCArea;
 class SoundEventInstance;
@@ -49,7 +50,7 @@ class CCSoundObject : public CCObject
     int LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct);     // 0x007C2880
     int LoadFromSaveStruct(void *saveStruct);               // 0x007C2BE0
     void AddToArea(CCArea *area);                             // 0x007C3110
-    static unsigned int __cdecl SaveTemplate(void *schema); // 0x007C3170
+    static unsigned int __cdecl SaveTemplate(Gff4::RootedFile *schema); // 0x007C3170
 
     SoundEventInstance *eventInstance; // +0x440
     ECBase::ECString sound;            // +0x444

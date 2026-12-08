@@ -183,7 +183,7 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
 }
 
 // FUNCTION: 0x0079F1E0
-void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, void *builder)
+void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, Gff4::RootedFile *builder)
 {
     AddEffectListField(unused, builder);
 }

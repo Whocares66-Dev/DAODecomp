@@ -2,6 +2,7 @@
 // CCTriggerAreaTransition : CCTrigger, 0x520 bytes (CCTrigger::Create: push
 // 0x520, then the constructor 0x0079B2C0).
 #include "CCTrigger.h"
+namespace Gff4 { class RootedFile; }
 namespace Gff4 { class Template; }
 
 class CCTriggerAreaTransition : public CCTrigger
@@ -23,8 +24,8 @@ class CCTriggerAreaTransition : public CCTrigger
         return this;
     }
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079B930
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BB60
+                                         Gff4::RootedFile *registry);   // 0x0079B930
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BB60
     static int s_saveTemplate;                              // 0x00C389A4
 
     unsigned short loadScreenId; // +0x510

@@ -705,7 +705,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        if (s.operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
             return (tagIndex.At(idx))->objectId;
         }
@@ -1055,7 +1055,7 @@ done:
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
 {
     EventListener *entry = listener;
-    listener->ReadFromGff3((CResGFF *)self, &element);
+    listener->ReadFromGff3(self, &element);
     std::vector<EventListener *> *entries = reinterpret_cast<std::vector<EventListener *> *>(&self->eventListeners);
     entries->push_back(entry);
 }
@@ -1125,7 +1125,7 @@ int CCModule::LoadModuleIFO()
         ReadListener(this, new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF *)this, &root, 1, false);
+    variableTable.ReadFromGff3(this, &root, 1, false);
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, ResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, ResRef(""));
@@ -1199,7 +1199,7 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
             ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
-            manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
+            manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i)
             {
                 Resources r;

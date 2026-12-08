@@ -494,7 +494,7 @@ void Math::SineFade::Advance(float dt)
 // FUNCTION: 0x005CC5D0
 Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 {
-    ModelPlacement *self = (ModelPlacement *)placement;
+    ModelPlacement *self = static_cast<ModelPlacement *>(placement);
     Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
@@ -607,7 +607,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         {
             do
             {
-                Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
+                Graphics::IRenderableNode *node = *NodeAt(nodes, index);
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -653,7 +653,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         {
             do
             {
-                Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
+                Graphics::IRenderableNode *node = *NodeAt(nodes, i);
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -771,7 +771,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         return;
     }
     if (old != -1 && oldModel != 0 &&
-        ((ECBase::ECString *)&records[d].objectParams)->operator==(*(ECBase::ECString *)&records[old].objectParams))
+        records[d].objectParams.name.operator==(records[old].objectParams.name))
     {
         ownerChunk->AddDetailRef(currentDetail);
         ownerChunk->ReleaseDetailRef(previousDetail);
@@ -786,7 +786,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
         if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
             (Multithreading::ThreadManager::Get())
-                ->QueueTask((Multithreading::Task *)task, 0);
+                ->QueueTask(task, 0);
         return;
     }
     else
@@ -798,14 +798,14 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             PlaceModel(m, layout, 0);
             return;
         }
-        task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
+        task = new GraphicsStructures::ConstructObjectTask(
             &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
     if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
         return;
     }
-    (Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
+    (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
 }
 
 // FUNCTION: 0x005CCE80
@@ -934,7 +934,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
     {
         if (waitEvent.Wait(0))
         {
-            PlaceModel((Graphics::IBaseObject *)((Job *)task)->child, layout, 0);
+            PlaceModel(task->constructedObject, layout, 0);
             delete task;
             task = 0;
         }
@@ -1147,13 +1147,13 @@ inline void IRoomLayout::SetFogMaxIntensity(float value)
 // FUNCTION: 0x005CE350
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
+    return collisionTreeForest;
 }
 
 // FUNCTION: 0x005CE360
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
+    return plainTreeForest;
 }
 
 // FUNCTION: 0x005CE370

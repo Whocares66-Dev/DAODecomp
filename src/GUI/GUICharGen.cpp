@@ -1158,7 +1158,7 @@ void GUI::GUICharGen::OnShow()
     paperdoll110 = new GUIPaperdoll(-1, -1);
     paperdoll110->RegisterTokens();
     paperdoll110->RegisterClass();
-    paperdoll110->lister2d0 = (IPaperdollLister *)this;
+    paperdoll110->lister2d0 = this;
     GUIScene::OnShow();
     paperdoll110->SetMode(1);
     CCCreature *c = g_clientExoApp->GetCreatureById(field0xC0);

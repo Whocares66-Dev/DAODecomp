@@ -692,8 +692,8 @@ Store::Store(const Store &source)
 unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
 {
     Gff4::Template tmpl(0x314f5453);
-    CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
-    CCObject::SaveSchema_TemplateResRef(&tmpl, (int)schema);
+    CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
+    CCObject::SaveSchema_TemplateResRef(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
     AddField(&tmpl, 0x3f16, 5);
     AddField(&tmpl, 0x3f17, 5);

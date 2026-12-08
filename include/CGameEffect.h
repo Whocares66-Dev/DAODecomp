@@ -39,7 +39,7 @@ class CGameEffect : public CDataArrays
                       Gff4::BlockRef *blockRef);                     // 0x00A656F0
     void AddElapsed(int delta);                                      // 0x0079F2A0
     void SetInvalidWord(int word);                                   // 0x00424030
-    static unsigned int __cdecl DefineSaveStruct(void *templateSet); // 0x00A659C0
+    static unsigned int __cdecl DefineSaveStruct(Gff4::RootedFile *templateSet); // 0x00A659C0
     static void __cdecl SetCreatorFromObjectId(CGameEffect *effect,
                                                int creatorId); // 0x0079F410
 

@@ -464,13 +464,12 @@ int CSAreaList::CollectPRCScripts()
         for (int i = 0; i < count; ++i)
         {
             if (parts.M2DA::GetStringByIndices(i, col1, &module) &&
-                (((ECBase::ECString *)&module)->EqualsNoCase(L"any") == true ||
-                 ((ECBase::ECString *)&module)->EqualsNoCase(*(ECBase::ECString *)&area) == true) &&
+                (module.EqualsNoCase(L"any") == true ||
+                 module.EqualsNoCase(area) == true) &&
                 parts.M2DA::GetStringByIndices(i, col2, &script) == true)
             {
-                if (((ECBase::ECString *)&script)->EqualsNoCase(L"mem000_additem") &&
-                    !((ECBase::ECString *)&g_clientExoApp->GetModule()->ForScript_GetName())
-                         ->EqualsNoCase(L"Single Player"))
+                if (script.EqualsNoCase(L"mem000_additem") &&
+                    !g_clientExoApp->GetModule()->ForScript_GetName().EqualsNoCase(L"Single Player"))
                     continue;
                 else
                     prcScripts.push_back(script);

@@ -10,9 +10,7 @@ class JPGFileAccess : public FileAccess
 {
   public:
     virtual ~JPGFileAccess();                             // slot 0, 0x00495A30 (scalar deleting)
-    JPGFileAccess(ECBase::ECString *path, void *b, void *c, void *d); // 0x004E3700
-    JPGFileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
-                  int accessHint);   // 0x004E3700
+    JPGFileAccess(ECBase::ECString *path, unsigned int access, unsigned int disposition, int accessHint); // 0x004E3700
     void PatchExifTemplate(int arg); // 0x004E29C0
     void SerializeScreenshotInfo(const ImageTextInfo *info,
                                  ECBase::ECString *out);             // 0x004E2B70
