@@ -989,8 +989,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
 // From
 // src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x005774A0
-GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, void *params, int word, int pool)
-    : ConstructTask(), unk1C(event), unk20(*(const ObjectParams *)params)
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
+    : ConstructTask(), unk1C(event), unk20(*params)
 {
     unkAC = word;
     unkB0 = pool;
@@ -999,24 +999,24 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
 // From
 // src/Rendering/0x00577520_GraphicsStructures_ConstructObjectTask_Reset.cpp
 // FUNCTION: 0x00577520
-void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, void *params, int word, int pool)
+void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int word, int pool)
 {
     unk1C = event;
     unkAC = word;
     unkB0 = pool;
-    unk20.operator=(*(const ObjectParams *)params);
+    unk20.operator=(*params);
 }
 
 // From
 // src/Rendering/0x00577550_GraphicsStructures_ConstructLightmapForExistingModelTask_ConstructLightmapForExi.cpp
 // FUNCTION: 0x00577550
-GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *existingObject,
-                                                                                                 void *event,
-                                                                                                 Graphics::IBaseObject *params, int word,
+GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(Multithreading::Event *event,
+                                                                                                 const ObjectParams *params,
+                                                                                                 Graphics::IBaseObject *existingObject, int word,
                                                                                                  int pool)
-    : GraphicsStructures::ConstructObjectTask(existingObject, event, word, pool)
+    : GraphicsStructures::ConstructObjectTask(event, params, word, pool)
 {
-    this->params = params;
+    constructedObject = existingObject;
 }
 
 namespace GraphicsStructures

@@ -15,8 +15,8 @@ class ConstructObjectTask : public ConstructTask
   public:
     virtual ~ConstructObjectTask();
     virtual int Execute(float);
-    ConstructObjectTask(Multithreading::Event *, void *, int, int);
-    void Reset(Multithreading::Event *, void *, int, int);
+    ConstructObjectTask(Multithreading::Event *, const ObjectParams *, int, int);
+    void Reset(Multithreading::Event *, const ObjectParams *, int, int);
     ConstructObjectTask();
     ConstructObjectTask(Multithreading::Event *, const ECBase::ECString *, const ECBase::ECString *, int, int, int, void *, void *, const ECBase::ECString *, const ECBase::ECString *);
     Multithreading::Event *unk1C;
