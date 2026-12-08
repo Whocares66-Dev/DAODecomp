@@ -38,6 +38,15 @@ struct __declspec(align(16)) Vector3f
     __forceinline Vector3f(__m128 a) : simd(a)
     {
     }
+    // The first three floats as the plain 3-vector (offset 0), for the 3-vector API
+    __forceinline operator const Vector3 &() const
+    {
+        return *reinterpret_cast<const Vector3 *>(this);
+    }
+    __forceinline operator Vector3 &()
+    {
+        return *reinterpret_cast<Vector3 *>(this);
+    }
     __forceinline Vector3f &operator=(const Vector3f &o)
     {
         simd = o.simd;

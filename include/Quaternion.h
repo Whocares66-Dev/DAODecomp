@@ -26,9 +26,12 @@ class Quaternion
     static Vector3 *RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v);
     // The same function, its result in a 16-aligned vector read back with movaps
     // (CutscenePlayer::~CutscenePlayer 0x007E10A0).
-    static __forceinline Math::Vector4f *RotateVector(Math::Vector4f *out, const Quaternion *q, const Vector3 *v)
+    template <class A, class B>
+    static __forceinline A *RotateVector(A *out, const Quaternion *q, const B *v)
     {
-        return reinterpret_cast<Math::Vector4f *>(RotateVector(reinterpret_cast<Vector3 *>(out), q, v));
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(
+            RotateVector(reinterpret_cast<Vector3 *>(out), q, reinterpret_cast<const Vector3 *>(v)));
     }
     // 0x004CB800: x87 member reads, the result built in a local and stored with a
     // plain (integer) copy: a trivially assigned, 4-aligned 4-float, Math::Float4
@@ -39,6 +42,22 @@ class Quaternion
     Vector3 *GetXAxis(Vector3 *out);
     Vector3 *GetYAxis(Vector3 *out);
     Vector3 *GetZAxis(Vector3 *out);
+    // The same on a 16-byte vector object whose first three floats are x, y, z (Math::Vector4f, Vector3f).
+    template <class A> __forceinline A *GetXAxis(A *out)
+    {
+        typedef char sized[(sizeof(A) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(GetXAxis(reinterpret_cast<Vector3 *>(out)));
+    }
+    template <class A> __forceinline A *GetYAxis(A *out)
+    {
+        typedef char sized[(sizeof(A) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(GetYAxis(reinterpret_cast<Vector3 *>(out)));
+    }
+    template <class A> __forceinline A *GetZAxis(A *out)
+    {
+        typedef char sized[(sizeof(A) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(GetZAxis(reinterpret_cast<Vector3 *>(out)));
+    }
     static Quaternion *__cdecl FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir);
     Quaternion()
     {

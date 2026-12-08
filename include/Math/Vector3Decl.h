@@ -109,6 +109,61 @@ struct Vector3
     bool IsZeroXYZ() const;                                      // 0x0062EA50
     bool NotEquals3(void *other);                                // 0x00764500
 
+
+    // The 3-vector API on any 12-byte-or-larger vector object whose first three floats are x, y, z (Math::Vector4f,
+    // Vector3f): the exe has one body per function, called with the object's address (Normalized 0x00451A30 is
+    // reached with a Vector3, a Vector3f and a Vector4f alike). The conversion is stated once here.
+    template <class A, class B> static __forceinline A *Normalized(A *out, const B *v)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(Normalized(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(v)));
+    }
+    template <class A, class B> static __forceinline A *NormalizedOrXAxis(A *out, const B *in)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(
+            NormalizedOrXAxis(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(in)));
+    }
+    template <class A, class B, class C> static __forceinline A *Cross(A *out, const B *a, const C *b)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12 && sizeof(C) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(Cross(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(a),
+                                           reinterpret_cast<const Vector3 *>(b)));
+    }
+    template <class A, class B, class C> static __forceinline A *ProjectOnto(A *__restrict out, const B *a, const C *b)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12 && sizeof(C) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(ProjectOnto(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(a),
+                                                 reinterpret_cast<const Vector3 *>(b)));
+    }
+    template <class A, class B> static __forceinline float AngleBetween(const A *a, const B *b)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return AngleBetween(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b));
+    }
+    template <class A, class B> static __forceinline bool Equals(const A *a, const B *b)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return Equals(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b));
+    }
+    template <class A, class B> static __forceinline bool NotEquals(const A *a, const B *b)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12) ? 1 : -1];
+        return NotEquals(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b));
+    }
+    template <class A> static __forceinline float Elevation(const A *v)
+    {
+        typedef char sized[(sizeof(A) >= 12) ? 1 : -1];
+        return Elevation(reinterpret_cast<const Vector3 *>(v));
+    }
+    template <class A, class B, class C>
+    static __forceinline A *RotateAboutAxis(A *__restrict out, const B *v, const C *axis, float angle)
+    {
+        typedef char sized[(sizeof(A) >= 12 && sizeof(B) >= 12 && sizeof(C) >= 12) ? 1 : -1];
+        return reinterpret_cast<A *>(RotateAboutAxis(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(v),
+                                                     reinterpret_cast<const Vector3 *>(axis), angle));
+    }
+
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):
     __forceinline void SetX(float value)
