@@ -7,15 +7,6 @@
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
 
-// These dependencies are private to the group's implementation. Publishing
-// them conflicts with the queue program's matched string and array
-// declarations.
-
-inline int Renderer::SubmissionGroup::SizeOf() const
-{
-    return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
-}
-
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 static inline Renderer::IAffinityDirective **Data(std::vector<Renderer::IAffinityDirective *> &v)
@@ -53,7 +44,7 @@ bool Renderer::SubmissionGroup::RemoveObject(Graphics::IRenderableNode *obj)
     void **last = end;
     while (it != last)
     {
-        SubmissionStage *s = reinterpret_cast<SubmissionStage *>(*it);
+        SubmissionStage *s = static_cast<SubmissionStage *>(*it);
         s->RemoveNode(obj);
         ++it;
     }
@@ -222,7 +213,7 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
     GetRange(&stageBegin, &stageEnd);
     for (; stageBegin != stageEnd; ++stageBegin)
     {
-        SubmissionStage *stage = reinterpret_cast<SubmissionStage *>(*stageBegin);
+        SubmissionStage *stage = static_cast<SubmissionStage *>(*stageBegin);
         if (stage->AcceptsNode(item))
         {
             item->items.push_back(stage);

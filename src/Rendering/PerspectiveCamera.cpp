@@ -89,8 +89,7 @@ float Renderer::PerspectiveCamera::GetAspectCorrection()
 void Renderer::PerspectiveCamera::BuildProjection()
 {
     float ac = GetAspectCorrection();
-    Math::Matrix4x4f::PerspectiveFovRH(reinterpret_cast<float *>(&projection), fieldOfView, aspectRatio * ac,
-                                       nearDistance, farDistance);
+    Math::Matrix4x4f::PerspectiveFovRH(projection.m, fieldOfView, aspectRatio * ac, nearDistance, farDistance);
     projectionDirty = false;
 }
 
@@ -323,7 +322,7 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     in[1] = nearPoint->y;
     in[2] = nearPoint->z;
     in[3] = 1.0f;
-    float *result = Math::Matrix4x4f::MultiplyVector4(out, reinterpret_cast<float *>(&cameraToWorld), in);
+    float *result = Math::Matrix4x4f::MultiplyVector4(out, cameraToWorld.m, in);
     tmp.x = result[0];
     tmp.y = result[1];
     tmp.z = result[2];
@@ -335,7 +334,7 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     in[1] = farPoint->y;
     in[2] = farPoint->z;
     in[3] = 1.0f;
-    result = Math::Matrix4x4f::MultiplyVector4(out, reinterpret_cast<float *>(&cameraToWorld), in);
+    result = Math::Matrix4x4f::MultiplyVector4(out, cameraToWorld.m, in);
     tmp.x = result[0];
     tmp.y = result[1];
     tmp.z = result[2];

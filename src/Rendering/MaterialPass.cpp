@@ -825,7 +825,7 @@ void Graphics::MaterialPass::ResolveParameters()
     VertexShader *vs = vertexShader.Get()->GetDeviceShader();
     const ShaderConstants *vsRecords = vs->GetConstants();
     PixelShader *ps = pixelShader.Get()->GetDeviceShader();
-    const ShaderConstants *psRecords = reinterpret_cast<const ShaderConstants *>(ps->GetConstants());
+    const ShaderConstants *psRecords = ps->GetConstants();
 
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
     {

@@ -5051,7 +5051,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
 }
 
 // FUNCTION: 0x005369C0
-void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
+void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSettings)
 {
     SS ss(std::ios::in | std::ios::out);
     std::operator<<(
@@ -5078,7 +5078,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
             "LeafRocking_LaLsHaHs 1 2 2 10\n"),
         "LeafRustling_LaLsHaHs 3 1 2 20\n");
     int len = (int)strlen(ss.str().c_str());
-    const WindSettings &settings = *static_cast<const WindSettings *>(windSettings);
+    const WindSettings &settings = *windSettings;
     int i = 0;
     do
     {

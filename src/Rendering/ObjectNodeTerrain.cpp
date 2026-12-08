@@ -397,9 +397,11 @@ void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *siz
     *totalSize = *totalSize + name0.size() * sizeof(wchar_t);
     *totalSize = *totalSize + name1.size() * sizeof(wchar_t);
     *totalSize = *totalSize + name2.size() * sizeof(wchar_t);
-    ObjectNodeBlueprint::GetMemoryFootprint(reinterpret_cast<int *>(&size), reinterpret_cast<int *>(&extra));
-    *totalSize = *totalSize + (int)size;
-    *extraSize = *extraSize + (int)extra;
+    int baseSize;
+    int baseExtra;
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseSize, &baseExtra);
+    *totalSize = *totalSize + baseSize;
+    *extraSize = *extraSize + baseExtra;
 }
 
 // FUNCTION: 0x005B2300

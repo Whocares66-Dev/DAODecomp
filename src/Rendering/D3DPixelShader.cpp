@@ -180,9 +180,9 @@ void D3DDriver::D3DPixelShader::SetBoolConstant(ShaderParameter *param, const vo
 
 // From src/Rendering/0x008714B0_D3DDriver_D3DPixelShader_GetConstants.cpp
 // FUNCTION: 0x008714B0
-int *D3DDriver::D3DPixelShader::GetConstants()
+ECBase::ECDynArray<D3DDriver::ShaderConstant> *D3DDriver::D3DPixelShader::GetConstants()
 {
-    return (int *)&constants;
+    return &constants;
 }
 
 // From src/Rendering/0x008714F0_D3DDriver_D3DPixelShader_SetParameterBool.cpp

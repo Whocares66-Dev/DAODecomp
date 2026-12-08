@@ -5,42 +5,6 @@
 
 namespace Graphics
 {
-struct ShaderTokenVtable
-{
-    void *slot0;
-    void *slot1;
-    void *slot2;
-    void *slot3;
-    void *slot4;
-};
-
-class ShaderHolder
-{
-  public:
-    ShaderTokenVtable *vftablePtr;
-};
-
-struct ShaderHolderPointer
-{
-    ShaderHolder *pointer;
-    operator ShaderHolder *() const
-    {
-        return pointer;
-    }
-    operator unsigned int() const
-    {
-        return reinterpret_cast<unsigned int>(pointer);
-    }
-    ShaderHolder *operator->() const
-    {
-        return pointer;
-    }
-    bool operator!=(int value) const
-    {
-        return pointer != reinterpret_cast<ShaderHolder *>(value);
-    }
-};
-
 class Shader : public General::Token
 {
   public:

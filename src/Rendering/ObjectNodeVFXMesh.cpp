@@ -380,16 +380,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
     if (&result.x != p)
         result = *(Math::Matrix4x4f::Row *)p;
-    struct ProjectedVec3
-    {
-        float x, y, z;
-    };
-    struct
-    {
-        ProjectedVec3 xyz;
-        float padding;
-    } projected;
-    ProjectedVec3 &center = projected.xyz;
+    Math::Matrix4x4f::Row center;
     float inv = result.w != 0 ? 1.0f / result.w : 1.0f;
     Math::Sphere *oldSphere = boundSphere;
     center.x = inv * result.x;
@@ -644,13 +635,9 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     Math::Sphere sphere;
     Math::Sphere *sph = &sphere;
     Math::AABB box;
-    struct V
-    {
-        float x, y, z, w;
-    };
-    V res;
-    V out;
-    V v;
+    Math::Matrix4x4f::Row res;
+    Math::Matrix4x4f::Row out;
+    Math::Matrix4x4f::Row v;
     res.x = 0.0f;
     res.y = 0.0f;
     res.z = 0.0f;
@@ -665,7 +652,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     float *p = Math::Matrix4x4f::MultiplyVector4(&out.x, m, &v.x);
     if (&res.x != p)
     {
-        res = *(V *)p;
+        res = *(Math::Matrix4x4f::Row *)p;
     }
     float inv;
     if (res.w != 0.0f)
