@@ -340,6 +340,9 @@ void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsign
     return ECMemory::AllocateSwapped(align, size);
 }
 
+// GuiMovie.h's GetMovieView, emitted here (this is the first object that calls it).
+// FUNCTION: 0x00510FA0 GuiMovie::GetMovieView
+
 // FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'
 
 // FUNCTION: 0x00511030
@@ -1210,30 +1213,24 @@ void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVec
     }
 }
 
+// The view reference RemoveUnshownMovies looks a movie up by (always inlined, no exe address). The exe's
+// unwind map for 0x00515320 puts the GetMovieView result (state 1) and this object (state 2) both under
+// state 0: the result is the constructor's by-value argument, destroyed before the object is complete. Of
+// the shapes tried, only a forced-inline constructor taking the view by value gives that and the result's
+// reload after AddRef with GetMovieView's body visible here (a plain inline one is called out of line, as
+// IGraphicsInternal's GuiMovieRef 0x00528100 is).
+struct MovieViewRef
+{
+    __forceinline explicit MovieViewRef(GPtr<GFxMovieView> view) : view(view)
+    {
+    }
+    GPtr<GFxMovieView> view;
+};
+
 // From src/GUI/0x00515320_GUI_ScaleformManager_RemoveUnshownMovies.cpp
 // FUNCTION: 0x00515320
 void GUI::ScaleformManager::RemoveUnshownMovies()
 {
-    struct ViewGuard
-    {
-        GFxMovieView *p;
-        __forceinline explicit ViewGuard(GuiMovie *const &movie)
-        {
-            GPtr<GFxMovieView> temp = movie->GetMovieView();
-            if (temp.GetPtr())
-            {
-                temp->AddRef();
-            }
-            p = temp.GetPtr();
-        }
-        __forceinline ~ViewGuard()
-        {
-            if (p)
-            {
-                p->Release();
-            }
-        }
-    };
     ECBase::ECDynArray<GuiMovie *> unshown(0);
     CollectUnshownMovies(&unshown);
     unsigned i = 0;
@@ -1245,9 +1242,9 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
     for (i = 0; i < unshown.InlineSize(); ++i)
     {
         (*unshown.GetOrDefault(i))->Reset();
-        std::pair<GuiMovieSet::iterator, bool> found = reinterpret_cast<GuiMovieSet *>(&movies)->Find(
-            reinterpret_cast<const GPtr<GFxMovieView> &>(ViewGuard(*unshown.GetOrDefault(i))));
-        movies.Erase(*reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&found));
+        DefaultSet<GuiMovie *, LayerLess>::Iterator found = reinterpret_cast<GuiMovieSet *>(&movies)->Find(
+            MovieViewRef((*unshown.GetOrDefault(i))->GetMovieView()).view);
+        movies.Erase(found);
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
         draggedMovies.RemoveValue(*unshown.GetOrDefault(i));
         if (pressedMovie == *unshown.GetOrDefault(i))
