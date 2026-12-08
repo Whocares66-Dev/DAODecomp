@@ -150,19 +150,6 @@ void __cdecl BuildCircleVertices(const float *centre, float radius, int count, f
     }
 }
 
-// HACK(0x00555930): the by-value struct keeps nv * 2 and * 3 apart (exe: add eax,eax; lea eax,[eax+eax*2]); the
-// plain forms give lea then add. These declarations weigh 14 in front of BuildPrimitiveBlueprint 0x00557590's tie:
-// without them it matches (dev/decl-count-flaky.txt).
-struct SphereCount
-{
-    int value;
-};
-static __forceinline SphereCount SphereDoubleCount(int count)
-{
-    SphereCount result = {count * 2};
-    return result;
-}
-
 // FUNCTION: 0x00555930
 void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int slices, float **outVertices,
                              int *outVertexCount, unsigned short **outIndices, int *outIndexCount)
@@ -173,31 +160,25 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
 
     int nv = rings * slices;
     int vertexCount = nv + 2;
-    SphereCount triangleCount = SphereDoubleCount(nv);
-    int indexCount = triangleCount.value * 3;
-    *outIndexCount = indexCount;
+    int triangleCount = nv * 2;
+    *outIndexCount = triangleCount * 3;
     *outVertexCount = vertexCount;
     *outVertices = new float[vertexCount * 3];
-    *outIndices = new unsigned short[indexCount];
+    *outIndices = new unsigned short[triangleCount * 3];
 
     float step = (float)(3.1415927410125732 / (double)rings);
-    int i = 0;
-    if (0 < rings)
+    for (int i = 0; i < rings; ++i)
     {
-        do
-        {
-            float angle = (float)i * step;
-            float cs = cos(angle);
-            Math::Vector4f offset;
-            offset.x = 0.0f;
-            offset.y = 0.0f;
-            offset.z = cs * radius;
-            Math::Vector4f c;
-            c.v = _mm_add_ps(centre->v, offset.v);
-            float sn = sin(angle);
-            BuildCircleVertices(&c.x, sn * radius, slices, *outVertices + i * slices * 3);
-            ++i;
-        } while (i < rings);
+        float angle = (float)i * step;
+        float cs = cos(angle);
+        Math::Vector4f offset;
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = cs * radius;
+        Math::Vector4f c;
+        c.v = _mm_add_ps(centre->v, offset.v);
+        float sn = sin(angle);
+        BuildCircleVertices(&c.x, sn * radius, slices, *outVertices + i * slices * 3);
     }
 
     float *p = *outVertices + nv * 3;
