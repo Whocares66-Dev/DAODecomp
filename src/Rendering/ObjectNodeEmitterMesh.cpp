@@ -293,7 +293,7 @@ unsigned ParticleRandomSeedMesh;
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(float *position,
                                                                                                 float *direction,
-                                                                                                void *updateContext,
+                                                                                                EmitterUpdateContext *updateContext,
                                                                                                 bool directionGiven)
 {
     if (particles.size < 0x100)

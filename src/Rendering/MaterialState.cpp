@@ -5,7 +5,6 @@
 #define Core FrameBufferCore
 #include "Graphics/MaterialState.h"
 #include "GraphicsStructures/Morph.h"
-#include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/MaterialStateManager.h"
@@ -799,17 +798,16 @@ void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const
 
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
-void Graphics::MaterialState::AddDeviceStatePair(void *pair)
+void Graphics::MaterialState::AddDeviceStatePair(const DeviceStatePair *pair)
 {
-    deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
+    deviceStates.push_back(*pair);
 }
 
 // FUNCTION: 0x004FA490
-void Graphics::MaterialState::CreateDeviceStates(void *material)
+void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointer<MaterialPixelShader> *material)
 {
     driver = GetCurrentDriver();
-    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef =
-        *static_cast<Multithreading::SynchSafePointer<MaterialPixelShader> *>(material);
+    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef = *material;
     PixelShader *deviceShader = shaderRef.Get()->GetDeviceShader();
     unsigned int count = samplerStates.InlineSize();
     unsigned int i = count;
@@ -860,10 +858,8 @@ template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~Sync
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0
-bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
+bool Graphics::MaterialState::SetMaterialObject(Multithreading::SynchSafePointer<MaterialPixelShader> *candidate)
 {
-    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
-    ShaderPointer *candidate = static_cast<ShaderPointer *>(safePointer);
     driver = GetCurrentDriver();
     if (driver == 0 || !candidate->IsValid())
     {
@@ -873,7 +869,7 @@ bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
     {
         shader = *candidate;
         shader.MakeWeak();
-        CreateDeviceStates(safePointer);
+        CreateDeviceStates(candidate);
     }
     static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
     s_stateManager->SetState(&self);
@@ -960,10 +956,9 @@ void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString 
 }
 
 // FUNCTION: 0x004FBA20
-void Graphics::MaterialState::Clone(void *into)
+void Graphics::MaterialState::Clone(Multithreading::SynchSafePointer<MaterialState> *into)
 {
-    Multithreading::SynchSafePointer<MaterialState> &copy =
-        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    Multithreading::SynchSafePointer<MaterialState> &copy = *into;
     GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     copy = new MaterialState(driver);
     copy.Get()->SetName(name);

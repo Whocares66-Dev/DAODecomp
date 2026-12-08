@@ -17,10 +17,10 @@ template <class T> class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitte
     virtual void GetMemoryFootprint(int *a, int *b);                              // 0x00584860
     virtual void Render(Renderer::RenderContext *context);                                           // 0x00584790
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld);                           // 0x00584D40
-    virtual void SpawnParticle(float *position, float *direction, void *updateContext,
+    virtual void SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                bool directionGiven);             // 0x00584A90
     virtual unsigned GetParticleCount();                         // 0x00584760
-    virtual void UpdateParticles(void *updateContext, float dt); // 0x00584FC0
+    virtual void UpdateParticles(EmitterUpdateContext *updateContext, float dt); // 0x00584FC0
     virtual void Clear();                                        // 0x00584DB0
     virtual bool CreateDrawBatch(VertexElement *vertexDeclaration);       // 0x005861A0
     virtual void Fill();                                         // 0x005850E0

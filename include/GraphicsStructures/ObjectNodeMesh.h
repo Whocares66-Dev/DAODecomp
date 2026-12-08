@@ -29,6 +29,7 @@ class ECString;
 namespace GraphicsStructures
 {
 class Mesh;
+class Morph;
 class VertexElement;
 
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh
@@ -37,7 +38,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint);              // 0x0055B860
     virtual ~ObjectNodeMesh();                                 // 0x0055B280
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *); // 0x0055A450
-    virtual bool ApplyMorph(void *, bool highLod, int);
+    virtual bool ApplyMorph(GraphicsStructures::Morph *, bool highLod, int);
     virtual void BakeWorldPlacement();             // 0x0055AD80
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // 0x0055A900
     virtual void GetMemoryFootprint(int *, int *); // 0x00559EB0

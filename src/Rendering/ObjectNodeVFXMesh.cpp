@@ -505,8 +505,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::Memo
     ObjectNode::CollectResourceFootprint(visitor);
     if (sp1C0.target != 0)
     {
-        void *obj = sp1C0.Get();
-        (*(void(__thiscall **)(void *, void *))(*(char **)obj + 0x10))(obj, visitor);
+        sp1C0.Get()->CollectResourceFootprint(visitor);
     }
     if (ptr1B8 != 0)
     {
@@ -974,14 +973,14 @@ GraphicsStructures::ObjectNodeVFXMesh::~ObjectNodeVFXMesh()
 }
 
 // FUNCTION: 0x0055B540
-bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *morph, bool highLod, int mode)
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
     bool result = ObjectNode::ApplyMorph(morph, highLod, mode);
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (meshBlueprint->boundingShape != 0)
     {
         const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
-        Morph::NodeInfo *info = static_cast<Morph *>(morph)->nodes.FindOrDefault(*key);
+        Morph::NodeInfo *info = morph->nodes.FindOrDefault(*key);
         switch (mode)
         {
         case 0:

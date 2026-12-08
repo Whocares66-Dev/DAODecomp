@@ -17,7 +17,12 @@ namespace TexManager
 struct DDSFileHeader
 {
     unsigned magic, size, flags, height, width, pitch, depth, mipCount;
+    unsigned reserved1[11];
+    unsigned char pixelFormat[32]; // +0x4C, the DDS_PIXELFORMAT the Is* tests read
+    unsigned caps[4];              // +0x6C
+    unsigned reserved2;
 };
+typedef char DDSFileHeader_size_0x80[sizeof(DDSFileHeader) == 0x80 ? 1 : -1];
 struct DDSFormat
 {
     unsigned id;

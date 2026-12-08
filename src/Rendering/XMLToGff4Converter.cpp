@@ -23,9 +23,9 @@
 typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
 template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
 
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
 {
-    wchar_t *s = *(wchar_t **)name;
+    const wchar_t *s = *name;
     if (s == 0 || *s == L'\0')
     {
         return -1;
@@ -37,8 +37,8 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
         unsigned int *v = &strings.GetOrDefault(key);
         return *v;
     }
-    short *data = *(short **)name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
+    const wchar_t *data = *name;
+    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
     unsigned int value = r;
     refs.insert(RefMap::value_type(r, 0xE));
     strings.Insert(key, value);

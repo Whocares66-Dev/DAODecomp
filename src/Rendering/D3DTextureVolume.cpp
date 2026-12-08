@@ -603,7 +603,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::L
 
 // From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
 // FUNCTION: 0x00876350
-void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, unsigned a3, unsigned a4, unsigned a5)
+void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, const tagRECT *a3, Graphics::LockedRect *a4, unsigned a5)
 {
     if (pool == 0)
     {
@@ -621,7 +621,7 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, unsigned a
         return;
     }
     unsigned f = CubeFaceFlags(a5);
-    deviceTexture->LockRect((D3DCUBEMAP_FACES)a1, a2, (D3DLOCKED_RECT *)a4, (const RECT *)a3, f);
+    deviceTexture->LockRect((D3DCUBEMAP_FACES)a1, a2, (D3DLOCKED_RECT *)a4, a3, f);
 }
 
 // From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp

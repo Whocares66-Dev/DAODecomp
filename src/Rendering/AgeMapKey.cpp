@@ -181,10 +181,9 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 }
 
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext, const float *v0, const float *v1,
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0, const float *v1,
                                                                const float *v2, const float *v3)
 {
-    EmitterUpdateContext *ctx = (EmitterUpdateContext *)outContext;
     *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
     *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
     *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
@@ -303,7 +302,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.initialSpeedRange = bp->initialSpeedRange;
     this->params.acceleration = bp->acceleration;
     this->params.gravityMultiplier = bp->gravityMultiplier;
-    __m128 *p3C0 = (__m128 *)&this->params.worldAxisAcceleration.v;
+    __m128 *p3C0 = &this->params.worldAxisAcceleration.v;
     *p3C0 = bp->worldAxisAcceleration.simd;
     bp = this->emitterBlueprint;
     this->params.initialRotationSpeed = bp->initialRotationSpeed;
@@ -328,7 +327,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     bp = this->emitterBlueprint;
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
-    __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
+    __m128 *p3F0 = &this->params.vC0.v;
     *p3F0 = bp->defaultTangent.simd;
     bp = this->emitterBlueprint;
     this->params.vD0.v = bp->defaultNormal.simd;
@@ -1216,8 +1215,8 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
                     }
                     else
                     {
-                        node->GetWorldTranslationXYZ((float *)&this->inheritPosition);
-                        node->GetWorldRotation((float *)&this->inheritRotation);
+                        node->GetWorldTranslationXYZ(&this->inheritPosition.x);
+                        node->GetWorldRotation(&this->inheritRotation.x);
                     }
                     return;
                 }
@@ -1227,10 +1226,10 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
     }
     inheritPosition.v = Vector3f::Zero().simd;
     const float *u = &Math::VectorUA4f::UnitW()->x;
-    ((float *)&this->inheritRotation)[0] = u[0];
-    ((float *)&this->inheritRotation)[1] = u[1];
-    ((float *)&this->inheritRotation)[2] = u[2];
-    ((float *)&this->inheritRotation)[3] = u[3];
+    (&this->inheritRotation.x)[0] = u[0];
+    (&this->inheritRotation.x)[1] = u[1];
+    (&this->inheritRotation.x)[2] = u[2];
+    (&this->inheritRotation.x)[3] = u[3];
 }
 
 // FUNCTION: 0x00542440
@@ -1266,7 +1265,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         ir->w = wr->w;
         break;
     case 2:
-        parent->GetWorldTranslationXYZ((float *)&inheritPosition);
+        parent->GetWorldTranslationXYZ(&inheritPosition.x);
         parent->GetWorldRotation((float *)ir);
         break;
     case 3: {
@@ -1275,7 +1274,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         {
             p = p->parent;
         }
-        p->GetWorldTranslationXYZ((float *)&inheritPosition);
+        p->GetWorldTranslationXYZ(&inheritPosition.x);
         p->GetWorldRotation((float *)ir);
         break;
     }

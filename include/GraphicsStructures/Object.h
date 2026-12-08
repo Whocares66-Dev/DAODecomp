@@ -376,7 +376,7 @@ class Object : public Graphics::IAnimatable,
     void AddRenderableNode(Graphics::IRenderableNode *node); // 0x0054D790 (ret 4: IndexOf, then push_back, on
                                                              // renderableNodes +0x60; CreateStandardEmitter 0x005609E0
                                                              // passes static_cast<IRenderableNode*>(node))
-    void ApplyRemoteMaterial(void *param);                   // 0x00546350
+    void ApplyRemoteMaterial(RemoteMaterial *param);                   // 0x00546350
     void ApplyTintColor(Math::VectorUA4f *tint);                   // 0x005452C0
     void ClearAnimationArrays();                             // 0x0054CC40
     void CreateTriggerSubObject(const Math::Vector4f *points, const Math::Vector4f *triangleCorners, unsigned int pointCount,
@@ -527,7 +527,7 @@ class Object : public Graphics::IAnimatable,
     double animationSpeed;          // +0x2E8
     int soundMaterial;              // +0x2F0
     RemoteMaterial *remoteMaterial; // +0x2F4
-    void *appliedRemoteMaterial;    // +0x2F8
+    RemoteMaterial *appliedRemoteMaterial;    // +0x2F8
     bool hasAppliedRemoteMaterial;  // +0x2FC
     char pad2FD[0x300 - 0x2FD];
     void *umbraProxy; // +0x300

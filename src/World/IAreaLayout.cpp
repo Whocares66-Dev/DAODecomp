@@ -96,7 +96,7 @@ static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &model
 
 extern int g_graphicsDetailLevel;
 
-extern void *g_pendingFBBind;
+extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 

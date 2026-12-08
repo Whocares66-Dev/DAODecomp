@@ -270,21 +270,6 @@ static void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
     shape->collisionMask = owner;
 }
 
-struct ShapeRange
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-};
-
-static ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    shapes->GetRange(&first, &last);
-    ShapeRange result = {first, last};
-    return result;
-}
-
 namespace GraphicsStructures
 {
 extern int s_primitiveTopologies[7];
@@ -566,17 +551,6 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 
 namespace GraphicsStructures
 {
-struct SphereCount
-{
-    int value;
-};
-
-static SphereCount SphereDoubleCount(int count)
-{
-    SphereCount result = {count * 2};
-    return result;
-}
-
 
 static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
@@ -1245,7 +1219,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005784A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
                                                                           ECBase::ECString *name3, ECBase::ECString *variant)
 {
     ECBase::ECString *v = variant;
@@ -1345,21 +1319,21 @@ void *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::E
 }
 
 // FUNCTION: 0x00578B90
-void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stream, ECBase::ECString *name, void *positions,
-                                                                      void *normals, void *tangents, void *binormals,
-                                                                      void *texCoords, ECBase::ECDynArray<unsigned int> *triangleIndices)
+void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stream, ECBase::ECString *name, Array<Math::Point4f> *positions,
+                                                                      Array<Math::Point4f> *normals, Array<Math::Point4f> *tangents, Array<Math::Point4f> *binormals,
+                                                                      Array<Array<Math::Point4f> > *texCoords, ECBase::ECDynArray<unsigned int> *triangleIndices)
 {
     std::wostream *os = static_cast<std::wostream *>(stream);
     const wchar_t *nameText = name->c_str();
     *os << L"<MeshGroup Name=\"" << nameText << L"\">\n";
-    unsigned int count = static_cast<Array<Math::Point4f> *>(positions)->size;
+    unsigned int count = positions->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)positions;
+            Array<Math::Point4f> *arr = positions;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1368,7 +1342,7 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    Array<Array<Math::Point4f> > *arrays = static_cast<Array<Array<Math::Point4f> > *>(texCoords);
+    Array<Array<Math::Point4f> > *arrays = texCoords;
     count = arrays->size;
     if (count > 0)
     {
@@ -1388,14 +1362,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
             *os << L"]]>\n" << L"</Data>\n";
         }
     }
-    count = static_cast<Array<Math::Point4f> *>(tangents)->size;
+    count = tangents->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"TANGENT\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)tangents;
+            Array<Math::Point4f> *arr = tangents;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1404,14 +1378,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = static_cast<Array<Math::Point4f> *>(binormals)->size;
+    count = binormals->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"BINORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)binormals;
+            Array<Math::Point4f> *arr = binormals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1420,14 +1394,14 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         }
         *os << L"]]>\n" << L"</Data>\n";
     }
-    count = static_cast<Array<Math::Point4f> *>(normals)->size;
+    count = normals->size;
     if (count > 0)
     {
         *os << L"<Data Semantic=\"NORMAL\" Type=\"Float4\" ElementCount=\"" << count << L"\">\n";
         *os << L"<![CDATA[";
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<Math::Point4f> *arr = (Array<Math::Point4f> *)normals;
+            Array<Math::Point4f> *arr = normals;
             float w = (*arr)[i].w;
             float z = (*arr)[i].z;
             float y = (*arr)[i].y;
@@ -1700,8 +1674,8 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 {
     if (object8 != 0)
     {
-        void *other = static_cast<Object *>(object8)->GetMorphSafePointer();
-        Multithreading::SynchSafePointer<Morph> sp(*(Multithreading::SynchSafePointer<Morph> *)other);
+        Multithreading::SynchSafePointer<Morph> *other = static_cast<Object *>(object8)->GetMorphSafePointer();
+        Multithreading::SynchSafePointer<Morph> sp(*other);
         if (sp.target == 0)
         {
         }
@@ -1900,11 +1874,11 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
 }
 
 // FUNCTION: 0x0057AD10
-void GraphicsStructures::GraphicsStructuresManager::AddMesh(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddMesh(Multithreading::SynchSafePointer<Mesh> *handle)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    meshes.push_back(*(Multithreading::SynchSafePointer<Mesh> *)handle);
+    meshes.push_back(*handle);
     meshes.Back().MakeWeak();
 }
 
@@ -2002,19 +1976,19 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 }
 
 // FUNCTION: 0x0057B2D0
-void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    if (*(int *)handle != 0)
+    if (handle->target != 0)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        objectBlueprints.push_back(*(Multithreading::SynchSafePointer<ObjectBlueprint> *)handle);
+        objectBlueprints.push_back(*handle);
         objectBlueprints.Back().MakeWeak();
     }
 }
 
 // FUNCTION: 0x0057B370
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool,
                                                                         int w1, int w2, int w3, ECBase::ECString *replaceNode,
                                                                         ECBase::ECString *variant, void *lightmaps)
 {

@@ -1343,7 +1343,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpritePar
 // FUNCTION: 0x005523E0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UpdateParticles(
-    void *updateContext, float dt)
+    EmitterUpdateContext *updateContext, float dt)
 {
     UpdateSplats(dt);
     float rate = 0.0f;
@@ -1416,7 +1416,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 // FUNCTION: 0x005525B0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle(
-    float *position, float *direction, void *updateContext, bool directionGiven)
+    float *position, float *direction, EmitterUpdateContext *updateContext, bool directionGiven)
 {
     if (GetParticleCount() < 0x100)
     {
@@ -1511,7 +1511,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>:
 // FUNCTION: 0x005528E0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateParticles(
-    void *updateContext, float dt)
+    EmitterUpdateContext *updateContext, float dt)
 {
     UpdateSplats(dt);
     float rate = 0.0f;
@@ -1610,7 +1610,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(float *position,
                                                                                                     float *direction,
-                                                                                                    void *updateContext,
+                                                                                                    EmitterUpdateContext *updateContext,
                                                                                                     bool directionGiven)
 {
     unsigned n = GetParticleCount();

@@ -98,7 +98,7 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
 }
 
 // FUNCTION: 0x00554220
-void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(void *updateContext, EmitterParameters *params,
+void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateContext *updateContext, EmitterParameters *params,
                                                                   float dt)
 {
     Math::Matrix4x4f mtx;

@@ -32,6 +32,7 @@
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/RemoteMaterial.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
@@ -594,8 +595,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     if (usageId != 0x1f)
         return false;
 
-    char *src = (char *)renderContext->drawnObject
-                    ->owner->appliedRemoteMaterial;
+    GraphicsStructures::RemoteMaterial *src = renderContext->drawnObject->owner->appliedRemoteMaterial;
 
     Math::VectorUA4f local_1c(1.0f, 1.0f, 1.0f, 1.0f);
     Math::VectorUA4f local_2c(1.0f, 1.0f, 1.0f, 1.0f);
@@ -607,12 +607,12 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     f3c = 0.0f;
     if (src != 0)
     {
-        if (*(char **)(src + 0x38) != 0)
-            local_2c.Math::VectorUA4f::VectorUA4f(*(char **)(src + 0x38) + 0x2d4);
+        if (src->owner != 0)
+            local_2c.Math::VectorUA4f::VectorUA4f(&src->owner->variationTint);
         local_1c.Math::VectorUA4f::VectorUA4f(src);
-        f40 = *(float *)(src + 0x34);
-        f08 = *(float *)(src + 0x2c);
-        if (*(src + 0x30) != 0)
+        f40 = src->alpha;
+        f08 = src->fresnelFalloff;
+        if (src->invertFresnel)
             f3c = 1.0f;
         else
             f3c = 0.0f;

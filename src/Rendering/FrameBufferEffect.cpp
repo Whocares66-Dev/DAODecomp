@@ -56,7 +56,7 @@ extern Graphics::RenderTarget *g_mainRenderTarget;
 extern void _invalid_parameter_noinfo();
 static wchar_t s_buffer[128];
 static unsigned s_anonymousCount;
-void *g_pendingFBBind;
+Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 void RemoveAutoClearTarget(void *target);
 
@@ -126,25 +126,6 @@ void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
-
-class FBITargetSub
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-};
-
-class FBITarget
-{
-  public:
-    int pad0[0x15];
-    FBITargetSub *sub;
-};
 
 static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 {
@@ -516,7 +497,7 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
-::Renderer::FBIRunSemantic::FBIRunSemantic(void *filter, Graphics::MaterialSemantic *semantic, void *target) : FrameBufferInstruction(11)
+::Renderer::FBIRunSemantic::FBIRunSemantic(void *filter, Graphics::MaterialSemantic *semantic, FBRenderTargetResource *target) : FrameBufferInstruction(11)
 {
     if (semantic != 0 && filter != 0)
     {
@@ -534,10 +515,10 @@ void ::Renderer::FBIRunSemantic::Execute()
     if (this->enabled != 0)
     {
         ::Renderer::FrameBufferEffects::DrawFilterQuad(this->filter, this->semantic);
-        ::Renderer::FBITarget *t = (::Renderer::FBITarget *)this->target;
+        ::Renderer::FBRenderTargetResource *t = this->target;
         if (t != 0)
         {
-            t->sub->Slot6();
+            t->renderTarget->vf18();
         }
     }
 }
@@ -2100,8 +2081,9 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
         }
         else
         {
-            instruction = new FBIBindTarget(static_cast<FBRenderTargetResource *>(resource), slot, viewport);
-            g_pendingFBBind = resource;
+            FBRenderTargetResource *target = static_cast<FBRenderTargetResource *>(resource);
+            instruction = new FBIBindTarget(target, slot, viewport);
+            g_pendingFBBind = target;
         }
     }
     else

@@ -28,6 +28,7 @@ namespace GraphicsStructures
 {
 class ObjectNodeEmitterBlueprint;
 class EmitterRenderData;
+struct EmitterUpdateContext;
 class SplatObject;
 class Splat;
 template <class T> class Array;
@@ -76,7 +77,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
-        float *position, float *direction, void *updateContext,
+        float *position, float *direction, EmitterUpdateContext *updateContext,
         bool directionGiven) = 0;            // 38 (bool:
                                              // ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle
                                              // 0x005525B0 hands it to Birth's bool
@@ -103,7 +104,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
 
     void Birth(float *outPositionAndVelocity, const float *position, const float *direction,
                bool directionGiven); // 0x0053F980
-    void BuildUpdateContext(void *outContext, const float *v0, const float *v1, const float *v2,
+    void BuildUpdateContext(EmitterUpdateContext *outContext, const float *v0, const float *v1, const float *v2,
                             const float *v3);               // 0x0053EBC0
     int ComputeSpawnCount(const float *movement, float dt); // 0x0053EC80
     void FadeIn();                                          // 0x0053DCD0

@@ -25,7 +25,7 @@ class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMix
     virtual int GetBytesPerPixel();               // slot 10, bytesPerPixel (folded 0x00424060)
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 19, 0x00876120
     virtual bool HasDeviceTexture();                                              // slot 20 (folded 0x008A4B30)
-    virtual void LockFace(unsigned face, unsigned level, unsigned rect, unsigned locked,
+    virtual void LockFace(unsigned face, unsigned level, const tagRECT *rect, Graphics::LockedRect *locked,
                           unsigned flags);             // slot 21, 0x00876350
     virtual void UnlockFace(int face, unsigned level); // slot 22, 0x00876530
     virtual void GetMemoryFootprint(int *size,
