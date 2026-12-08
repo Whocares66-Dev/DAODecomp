@@ -336,7 +336,7 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
 
 #pragma inline_depth(255)
 
-template <> void DefaultSet<int>::Insert(const int *value);
+template <> void DefaultSet<int>::Insert(const int &value);
 
 template <> bool DefaultSet<int>::Contains(const int *key);
 
@@ -830,9 +830,9 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
 }
 
 // FUNCTION: 0x006CE7A0
-template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)
+template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int &value)
 {
-    set.insert(*value);
+    set.insert(value);
 }
 
 // FUNCTION: 0x006CE860
@@ -1301,7 +1301,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
     unsigned int prefixLen = prefix.length();
     DefaultSet<int> usedSlots(0);
     int first = 0;
-    usedSlots.Insert(&first);
+    usedSlots.Insert(first);
 
     ECBase::ECString folder = SaveGame::CharacterSavesFolder(currentHeroDir.GetValueAddress()) + L"\\";
     ECBase::ECString subFolder;
@@ -1324,7 +1324,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
             {
                 ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
                 int slotNum = slotStr.WideToLongSigned();
-                usedSlots.Insert(&slotNum);
+                usedSlots.Insert(slotNum);
 
                 unsigned int metaSize = 0;
                 void *metaData = 0;

@@ -20,7 +20,6 @@ class MessageRegistry;
 #include "WStringMap.h"
 #include "NoWinClassMacros.h"
 #include "DefaultSet.h"
-#include "GuiMovieSet.h"
 #include "GuiCommands.h"
 #include "GUI/ScaleformAtlas.h"
 #include "SmartData/SmartObject.h"
@@ -49,6 +48,11 @@ class GFxMovieView;
 class GImageInfoBase;
 class GFxImageCreateInfo;
 template <class C> class GPtr;
+// The order of ScaleformManager's movies: by layer (GuiMovie +0x2C).
+struct LayerLess
+{
+    bool operator()(GuiMovie *a, GuiMovie *b) const; // 0x00510900
+};
 namespace GUI
 {
 class ScaleformManager : public Messages::MessageReceiver

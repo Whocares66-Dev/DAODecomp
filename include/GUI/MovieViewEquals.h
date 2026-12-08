@@ -1,9 +1,9 @@
 #pragma once
 // GUI::MovieViewEquals: the predicate std::find_if takes over the GUI's movie
-// set (GuiMovieSet::Find 0x00512100 through std::find_if 0x00511810): true for
-// the GuiMovie whose Scaleform view is the one it holds. One member, the view's
-// reference at +0 (the predicate is passed by value: find_if 0x00511810 and
-// GuiMovieSet::Find take and release a reference to it). operator() 0x00511070
+// set (DefaultSet<GuiMovie *, LayerLess>::Find 0x00512100 through std::find_if
+// 0x00511810): true for the GuiMovie whose Scaleform view is the one it holds.
+// One member, the view's reference at +0 (the predicate is passed by value:
+// find_if 0x00511810 and Find take and release a reference to it). operator() 0x00511070
 // compares the view GuiMovie::GetMovieView 0x00510FA0 returns against it and
 // releases the reference GetMovieView took.
 #include "gfx/GRefCount.h"

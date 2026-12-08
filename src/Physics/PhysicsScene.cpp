@@ -285,9 +285,9 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
-template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T *value)
+template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T &value)
 {
-    set.insert(*value);
+    set.insert(value);
 }
 
 template <>
@@ -1124,7 +1124,7 @@ template ECBase::ECDynArray<Physics::Contact> &ECBase::ECDynArray<Physics::Conta
 // FUNCTION: 0x00826CB0
 void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
 {
-    dynamicActors.Insert(&actor);
+    dynamicActors.Insert(actor);
 }
 
 // FUNCTION: 0x00826CD0
