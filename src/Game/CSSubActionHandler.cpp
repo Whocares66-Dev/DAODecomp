@@ -659,7 +659,7 @@ void MovementController::SetDesiredDirection(Math::Vector4f *vector)
 // FUNCTION: 0x007A23F0
 inline AnimationPlacement::AnimationPlacement() : hasTargetYaw(false), hasTargetPosition(false), pos(0.0f, 0.0f, 0.0f)
 {
-    unk28 = 0;
+    resetSyncRate = 0;
     targetYaw = 0.0f;
     rootMotionDurationFraction = 1.0f;
 }
@@ -1998,7 +1998,7 @@ void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *
     {
         f = 3.0f;
     }
-    creature->Play(value, 1.0f, f, out->unk28);
+    creature->Play(value, 1.0f, f, out->resetSyncRate);
     if (subAction != 0)
     {
         subAction->durationMs = subAction->elapsedMs + ms;
@@ -2514,7 +2514,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             req.zeroB = p6;
             AnimationPlacement placement;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
-            placement.unk28 = p7;
+            placement.resetSyncRate = p7;
             CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), subAction, value,
                                               &placement);
         }
