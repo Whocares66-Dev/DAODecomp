@@ -602,7 +602,7 @@ int CResGFF::GetFieldType(unsigned int *structRef, unsigned int label, int index
     {
         index = FindFieldIndex((unsigned int *)(structRef), (char *)label);
     }
-    FieldEntry *field = GetStructField((unsigned int *)structRef, index);
+    FieldEntry *field = GetStructField(structRef, index);
     if (field == 0)
     {
         return -1;
@@ -735,7 +735,7 @@ unsigned short CResGFF::ReadFieldWORD(unsigned int *structHandle, const char *la
     if (field != 0 && field->type == 2)
     {
         *success = 1;
-        return *(unsigned short *)&field->dataOrOffset;
+        return *&field->dataOrOffset;
     }
     *success = 0;
     return defaultValue;
@@ -750,8 +750,8 @@ short CResGFF::ReadFieldSHORT(unsigned int *structRef, const char *label, int *s
         *success = 0;
         return defaultValue;
     }
-    unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-    FieldEntry *piVar1 = GetStructField((unsigned int *)structRef, index);
+    unsigned int index = FindFieldIndex((structRef), label);
+    FieldEntry *piVar1 = GetStructField(structRef, index);
     if (piVar1 != 0 && piVar1->type == 3)
     {
         *success = 1;
@@ -770,8 +770,8 @@ unsigned int CResGFF::ReadFieldDWORD(unsigned int *structRef, const char *label,
         *success = 0;
         return defaultValue;
     }
-    unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-    FieldEntry *field = GetStructField((unsigned int *)structRef, index);
+    unsigned int index = FindFieldIndex((structRef), label);
+    FieldEntry *field = GetStructField(structRef, index);
     if (field != 0 && field->type == 4)
     {
         *success = 1;
@@ -825,7 +825,7 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, const char *label, int
 // FUNCTION: 0x00A37130
 ResRef CResGFF::ReadFieldCResRef(unsigned int *structRef_, const char *label, int *success, const ResRef &defaultValue)
 {
-    unsigned int *structRef = static_cast<unsigned int *>(structRef_);
+    unsigned int *structRef = (structRef_);
     if (structRef == 0 || label == 0)
     {
         *success = 0;
@@ -833,7 +833,7 @@ ResRef CResGFF::ReadFieldCResRef(unsigned int *structRef_, const char *label, in
     }
     {
         unsigned int index = FindFieldIndex(structRef, label);
-        FieldEntry *fieldEntry = static_cast<FieldEntry *>(GetStructField(structRef, index));
+        FieldEntry *fieldEntry = (GetStructField(structRef, index));
         if (fieldEntry == 0 || fieldEntry->type != 0xb)
         {
             *success = 0;
@@ -869,7 +869,7 @@ copy:
 ECBase::ECString CResGFF::ReadFieldCExoString(unsigned int *structRef, const char *label, int *success,
                                               const ECBase::ECString &defaultValue)
 {
-    void *structHandle = *(void **)&structRef;
+    void *structHandle = *&structRef;
     if (structHandle != 0 && label != 0)
     {
         unsigned int idx = FindFieldIndex((unsigned int *)structHandle, (char *)label);
@@ -953,8 +953,8 @@ void *CResGFF::ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int
         *success = 0;
         return defaultValue;
     }
-    unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-    FieldEntry *fieldEntry = GetStructField((unsigned int *)structRef, index);
+    unsigned int index = FindFieldIndex((structRef), label);
+    FieldEntry *fieldEntry = GetStructField(structRef, index);
     if (fieldEntry == 0 || fieldEntry->type != 0xd)
     {
         *success = 0;
@@ -989,7 +989,7 @@ int CResGFF::AddList(unsigned int *outListRef, unsigned int *structRef, const ch
         {
             GrowBuffers();
         }
-        FieldEntry *p = AddField((unsigned int *)(structRef), label, 0xf);
+        FieldEntry *p = AddField((structRef), label, 0xf);
         unsigned int *puVar2 = 0;
         if (p != 0)
         {
@@ -1001,7 +1001,7 @@ int CResGFF::AddList(unsigned int *outListRef, unsigned int *structRef, const ch
         }
         p->dataOrOffset = (int)puVar2 - (int)listIndices;
         *puVar2 = 0;
-        *(unsigned int *)outListRef = *(unsigned int *)structRef;
+        *outListRef = *structRef;
         strncpy((char *)outListRef + 4, label, 0x10);
         return 1;
     }
@@ -1066,7 +1066,7 @@ int CResGFF::AddStructField(int *outStructIndex, unsigned int *structRef, const 
         {
             GrowBuffers();
         }
-        FieldEntry *field = AddField((unsigned int *)structRef, label, 0xe);
+        FieldEntry *field = AddField(structRef, label, 0xe);
         if (field != 0)
         {
             unsigned int s = AddStruct(structType);
@@ -1094,12 +1094,12 @@ int CResGFF::WriteFieldBYTE(unsigned int *structRef, unsigned char value, const 
         FieldEntry *f = 0;
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-            f = GetStructField((unsigned int *)structRef, index);
+            unsigned int index = FindFieldIndex((structRef), label);
+            f = GetStructField(structRef, index);
         }
         if (f == 0)
         {
-            f = AddField((unsigned int *)(structRef), label, 0);
+            f = AddField((structRef), label, 0);
             if (f == 0)
             {
                 return 0;
@@ -1124,14 +1124,14 @@ int CResGFF::WriteFieldWORD(unsigned int *structRef, unsigned short value, const
         }
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-            p = GetStructField((unsigned int *)structRef, index);
+            unsigned int index = FindFieldIndex((structRef), label);
+            p = GetStructField(structRef, index);
             if (p != 0)
             {
                 goto store;
             }
         }
-        p = AddField((unsigned int *)(structRef), label, 2);
+        p = AddField((structRef), label, 2);
         if (p != 0)
         {
         store:
@@ -1155,12 +1155,12 @@ int CResGFF::WriteFieldDWORD(unsigned int *structRef, unsigned int value, const 
         FieldEntry *p = 0;
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex((unsigned int *)(structRef), (char *)(label));
-            p = GetStructField((unsigned int *)structRef, index);
+            unsigned int index = FindFieldIndex((structRef), (label));
+            p = GetStructField(structRef, index);
         }
         if (p == 0)
         {
-            p = AddField((unsigned int *)(structRef), (char *)(label), 4);
+            p = AddField((structRef), (label), 4);
         }
         if (p != 0)
         {
@@ -1184,14 +1184,14 @@ int CResGFF::WriteFieldINT(unsigned int *structRef, int value, const char *label
         }
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
-            p = GetStructField((unsigned int *)structRef, index);
+            unsigned int index = FindFieldIndex((structRef), label);
+            p = GetStructField(structRef, index);
             if (p != 0)
             {
                 goto store;
             }
         }
-        p = AddField((unsigned int *)(structRef), label, 5);
+        p = AddField((structRef), label, 5);
         if (p != 0)
         {
         store:
@@ -1215,12 +1215,12 @@ int CResGFF::WriteFieldFLOAT(unsigned int *structRef, float value, const char *l
         }
         if (replaceExistingFields != 0)
         {
-            unsigned int index = FindFieldIndex((unsigned int *)structRef, (char *)label);
-            p = GetStructField((unsigned int *)structRef, index);
+            unsigned int index = FindFieldIndex(structRef, label);
+            p = GetStructField(structRef, index);
         }
         if (p == 0)
         {
-            p = AddField((unsigned int *)structRef, (char *)label, 8);
+            p = AddField(structRef, label, 8);
         }
         if (p != 0)
         {
@@ -1245,9 +1245,9 @@ int CResGFF::WriteFieldCExoString(unsigned int *structRef, const ECBase::ECStrin
     }
     FieldEntry *f;
     if (replaceExistingFields == 0 ||
-        (f = GetStructField((unsigned int *)structRef, FindFieldIndex((unsigned int *)structRef, label))) == 0)
+        (f = GetStructField(structRef, FindFieldIndex(structRef, label))) == 0)
     {
-        f = AddField((unsigned int *)structRef, label, 10);
+        f = AddField(structRef, label, 10);
         if (f == 0)
         {
             return 0;
