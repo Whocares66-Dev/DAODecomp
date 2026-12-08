@@ -757,8 +757,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
         path->Clear();
         path->SetStart(area, start, *facing);
         path->SetGoal(area, &goal, &direction);
-        path->AddWaypoint(*(::Vector3 *)&start);
-        path->AddWaypoint(*(::Vector3 *)&goal);
+        path->AddWaypoint(start);
+        path->AddWaypoint(goal);
         result = 1;
     }
     else
@@ -785,8 +785,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
                 path->Clear();
                 path->SetStart(area, start, creature->orientation);
                 path->SetGoal(area, &goal, &direction);
-                path->AddWaypoint(*(::Vector3 *)&start);
-                path->AddWaypoint(*(::Vector3 *)&goal);
+                path->AddWaypoint(start);
+                path->AddWaypoint(goal);
                 result = 1;
             }
             else
