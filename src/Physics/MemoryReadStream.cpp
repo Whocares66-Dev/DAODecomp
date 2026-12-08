@@ -18,18 +18,16 @@ unsigned char MemoryReadStream::readByte() const
 // FUNCTION: 0x0083A590
 unsigned short MemoryReadStream::readWord() const
 {
-    const NxU16 *source = reinterpret_cast<const NxU16 *>(cursor);
-    const NxU16 value = *source;
-    cursor = reinterpret_cast<const NxU8 *>(source + 1);
+    const NxU16 value = *reinterpret_cast<const NxU16 *>(cursor);
+    cursor += sizeof(value);
     return value;
 }
 
 // FUNCTION: 0x0083A5A0
 unsigned int MemoryReadStream::readDword() const
 {
-    const NxU32 *source = reinterpret_cast<const NxU32 *>(cursor);
-    const NxU32 value = *source;
-    cursor = reinterpret_cast<const NxU8 *>(source + 1);
+    const NxU32 value = *reinterpret_cast<const NxU32 *>(cursor);
+    cursor += sizeof(value);
     return value;
 }
 

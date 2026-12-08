@@ -264,7 +264,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
         if (useWorldWindDirection)
         {
             Math::Vector4f wind;
-            const Vector3 &zero = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+            const Vector3f &zero = Vector3f::Zero();
             wind.x = zero.x;
             wind.y = zero.y;
             wind.z = zero.z;
@@ -272,9 +272,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
             state->GetSmoothedOscillationValues(&wind.x);
             direction.v = _mm_add_ps(gustDirectionOffset.v, wind.v);
             __declspec(align(16)) Math::Vector4f out;
-            Vector3 *n =
-                Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&direction));
-            direction.v = *reinterpret_cast<const __m128 *>(n);
+            direction.v = Vector3::Normalized(&out, &direction)->v;
             directionXChannel.target = direction.x;
             directionYChannel.target = direction.y;
             directionZChannel.target = direction.z;

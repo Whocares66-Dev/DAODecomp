@@ -54,12 +54,6 @@ static inline unsigned int ArmyListCount(ECBase::ECDynArray<ArmyInfo *> *list)
     return reinterpret_cast<std::vector<unsigned int> *>(list)->size();
 }
 
-static inline bool ArmyListContains(ECBase::ECDynArray<ArmyInfo *> *list, ArmyInfo **value)
-{
-    return reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(list)->VectorContains(
-        *reinterpret_cast<unsigned int *>(value));
-}
-
 static inline unsigned int ArmyListInlineCount(const ECBase::ECDynArray<ArmyInfo *> *list)
 {
     return list->RawFirst() ? (unsigned int)(list->RawLast() - list->RawFirst()) : 0;
@@ -359,7 +353,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     {
         SmartData::IAttribute *self = &armies;
         ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-        if (!ArmyListContains(vec, &local))
+        if (!vec->VectorContains(local))
         {
             return;
         }
@@ -391,7 +385,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     }
     SmartData::IAttribute *self = &armies;
     ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-    if (ArmyListContains(vec, &local))
+    if (vec->VectorContains(local))
     {
         return;
     }

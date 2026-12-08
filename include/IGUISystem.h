@@ -110,10 +110,10 @@ class IGUISystem : public SmartData::SmartObject
     virtual void HideScreen(const ECBase::ECString &name)
     {
     } // slot 19
-    virtual void CacheScene(unsigned int id)
+    virtual void CacheScene(int id)
     {
     } // slot 20
-    virtual void UncacheScene(unsigned int id)
+    virtual void UncacheScene(int id)
     {
     } // slot 21
     virtual void InvokeOnScene(int sceneId, ECBase::ECString *function, ECBase::ECString *argument)

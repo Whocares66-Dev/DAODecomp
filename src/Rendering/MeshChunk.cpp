@@ -36,7 +36,6 @@ GraphicsStructures::MeshChunk::MeshChunk()
     : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), indexData(0), vertexData(0), baseVertex(0),
       vertexByteOffset(0), minVertexIndex(0), vertexCount(0), startIndex(0), instanceCount(1)
 {
-    ((Math::AABB *)bounds)->Math::AABB::AABB();
     hasBounds = false;
 }
 
@@ -44,10 +43,9 @@ GraphicsStructures::MeshChunk::MeshChunk()
 // FUNCTION: 0x0057E4E0
 GraphicsStructures::MeshChunk::~MeshChunk()
 {
-    if (indexFormat == 0)
-        reinterpret_cast<MeshData16 *>(&vertexElements)->~MeshData16();
-    else
-        reinterpret_cast<MeshData32 *>(&vertexElements)->~MeshData32();
+    ::operator delete(vertexElements);
+    delete[] indexData;
+    ::operator delete(vertexData);
 }
 
 // From src/Rendering/0x0057E590_GraphicsStructures_MeshChunk_SetBounds.cpp
@@ -56,7 +54,7 @@ void GraphicsStructures::MeshChunk::SetBounds(const Math::Sphere *sphere, const 
 {
     hasBounds = true;
     boundingSphere = *sphere;
-    Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
+    Math::AABB *box = &bounds;
     const Math::AABB *source = aabb;
     box->Math::CollisionObject::operator=(*source);
     box->min.v = source->min.v;
@@ -81,7 +79,7 @@ void GraphicsStructures::MeshChunk::GetMemoryFootprint(int *size, int *extra)
 void GraphicsStructures::MeshChunk::GetBounds(Math::Sphere *outSphere, Math::AABB *outBox)
 {
     outSphere->operator=(boundingSphere);
-    Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
+    Math::AABB *box = &bounds;
     Math::AABB *destination = outBox;
     destination->Math::CollisionObject::operator=(*box);
     destination->min.v = box->min.v;

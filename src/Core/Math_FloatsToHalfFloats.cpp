@@ -16,16 +16,6 @@
 #include "Math/Math.h"
 #include "Math_FloatsToHalfFloats.h"
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
-inline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
 // FUNCTION: 0x00A28440
 unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count)
 {

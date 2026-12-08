@@ -403,7 +403,7 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 // From src/Physics/0x0081BFA0_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081BFA0
 Physics::RigidBodyPrototype::RigidBodyPrototype()
-    : position(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), bodyType(-1), collisionResponseEnabled(true),
+    : position(Vector3f::Zero()), bodyType(-1), collisionResponseEnabled(true),
       density(10.0f), volume(0.0f), collisionGroup(0)
 {
 }

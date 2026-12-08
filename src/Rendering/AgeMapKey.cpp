@@ -946,7 +946,7 @@ gridDone:
         Array<Splat> &splats = splatObject->arr;
         splats.SetSize(splats.size + 1);
         Splat &splat = splats[splats.size - 1];
-        splat.position.v = particle->position;
+        splat.position.simd = particle->position;
         splat.poolSlot = slot;
         splat.inverseLife = (float)(1.0 / blueprint->splat.lifetime);
         splat.age = 0.0f;

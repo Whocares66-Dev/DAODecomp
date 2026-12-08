@@ -1,6 +1,8 @@
 #pragma once
 #include "Math/Vector4f.h"
 
+#include "Math/Vector3f.h"
+
 namespace GraphicsStructures
 {
 class __declspec(align(16)) Splat
@@ -10,10 +12,8 @@ class __declspec(align(16)) Splat
     {
     }
     Splat();
-    // +0x0, +0x10: x, y, z written by the constructor (0x0053E310), both copied as one 16-byte
-    // load and store by Array<Splat>::SetCapacity 0x0053FD90; w is not written
-    Math::Vector4f position; // +0x0
-    Math::Vector4f normal;   // +0x10
+    Vector3f position;      // +0x0 (SetCapacity 0x0053FD90 copies it with movaps)
+    Vector3f normal;        // +0x10
     float age;               // +0x20
     float inverseLife;       // +0x24
     float scaleX;            // +0x28

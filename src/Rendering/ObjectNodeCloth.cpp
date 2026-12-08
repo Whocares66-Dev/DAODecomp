@@ -317,7 +317,6 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     NxCloth *cloth;
     Math::Vector4f cameraOffset;
     ClothWindUpdate windUpdate;
-    Math::Vector4f rotatedWind;
 
     physicsCloth->GetBoundingSphere(&clothBounds);
     if (boundSphere == 0)
@@ -409,6 +408,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     windUpdate.position.w = 1.0f;
     node->GetWorldTranslation(&windUpdate.position.x);
     ClothWind *clothWind = &wind;
+    // The camera offset's slot holds the homogeneous divide's result (a scoped Vector3 lands in a slot of its own).
     windPosition =
         static_cast<Vector3 *>(reinterpret_cast<Vector3 *>(&cameraOffset)->FromHomogeneous(&windUpdate.position.x));
     clothWind->Update(windDeltaTime, windPosition);
@@ -416,9 +416,10 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     if (windSpace == 1)
     {
         Quaternion orientation = owner->GetOrientation();
-        const Vector3 *result = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotatedWind), &orientation,
-                                                         reinterpret_cast<const Vector3 *>(&windUpdate.wind));
-        windUpdate.wind.v = *reinterpret_cast<const __m128 *>(result);
+        Math::Vector4f rotatedWind;
+        windUpdate.wind.v =
+            Quaternion::RotateVector(&rotatedWind, &orientation, reinterpret_cast<const Vector3 *>(&windUpdate.wind))
+                ->v;
     }
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.x, 0xc);
     physicsCloth->physicsObject->scene->SetClothParameter(cloth, windUpdate.wind.y, 0xd);
