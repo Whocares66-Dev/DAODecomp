@@ -570,7 +570,7 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     if (desc.density == 0.0f)
         desc.density = 0.000001f;
     Math::Matrix4x4f matrix;
-    Math::Matrix4x4f::FromTranslation((float *)&matrix, (float *)position);
+    Math::Matrix4x4f::FromTranslation(&matrix, (float *)position);
     desc.globalPose = ToNxMat34((float *)&matrix);
     desc.group = (NxActorGroup)group;
     unk10 = group;

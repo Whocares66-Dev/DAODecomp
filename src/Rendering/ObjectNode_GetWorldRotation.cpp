@@ -350,7 +350,7 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void **umbraObjectR
                 sv[1] = scale;
                 sv[2] = scale;
                 Math::Matrix4x4f local90;
-                Math::Matrix4x4f::FromScale(local90.m, sv);
+                Math::Matrix4x4f::FromScale(&local90, sv);
                 local90.m[12] = s->center.x;
                 local90.m[13] = s->center.y;
                 local90.m[14] = s->center.z;
@@ -713,7 +713,7 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
             (float *)Quaternion::Multiply(&faceProduct, *(Quaternion *)&faceRotation, *(Quaternion *)&localRotation),
             &localTranslationSum.x);
     }
-    Math::Matrix4x4f::FromScale(scaleM.m, &localScale.x);
+    Math::Matrix4x4f::FromScale(&scaleM, &localScale.x);
     pm = Math::Matrix4x4f::Multiply(&tmpA, a1, &rotM);
     CopyMatrix(&local, pm);
     pm = Math::Matrix4x4f::Multiply(&tmpA, &local, &scaleM);
