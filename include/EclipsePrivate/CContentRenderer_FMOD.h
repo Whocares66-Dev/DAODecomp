@@ -68,14 +68,14 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
 
     static unsigned long s_initThreadId; // 0x00C32514
 
-    int unk40;                           // +0x40
+    int speakerMode;                           // +0x40
     FMOD::EventProject *categoryProject; // +0x44
     ECBase::ECString names[3];           // +0x48
     bool unk9C;                          // +0x9C
 };
 } // namespace EclipsePrivate
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_unk40
-    [offsetof(EclipsePrivate::CContentRenderer_FMOD, unk40) == 0x40 ? 1 : -1];
+    [offsetof(EclipsePrivate::CContentRenderer_FMOD, speakerMode) == 0x40 ? 1 : -1];
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_categoryProject
     [offsetof(EclipsePrivate::CContentRenderer_FMOD, categoryProject) == 0x44 ? 1 : -1];
 typedef char EclipsePrivate__CContentRenderer_FMOD_off_names

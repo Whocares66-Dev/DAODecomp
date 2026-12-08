@@ -445,7 +445,7 @@ EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
     g_fmodEventSystem = (FMOD::EventSystem *)zero;
     categoryProject = (FMOD::EventProject *)zero;
     unk9C = (char)zero != 0;
-    unk40 = -1;
+    speakerMode = -1;
 }
 
 // FUNCTION: 0x005BE4B0
@@ -463,11 +463,11 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetInitFlag()
 // FUNCTION: 0x005BE540
 bool EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName(ECBase::ECString *outName)
 {
-    if (unk40 < 0)
+    if (speakerMode < 0)
     {
         return false;
     }
-    switch (unk40)
+    switch (speakerMode)
     {
     case 0:
         outName->Assign(L"RAW");
@@ -4023,7 +4023,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         if (speaker == FMOD_SPEAKERMODE_7POINT1 && settings->limitSurroundTo51)
             speaker = FMOD_SPEAKERMODE_5POINT1;
         if (g_fmodSystem->setSpeakerMode(speaker) == FMOD_OK)
-            unk40 = speaker;
+            speakerMode = speaker;
         ECBase::ECString name("Invalid");
         GetSpeakerModeName(&name);
         if (!IsLogSuppressed() && EngineServices::Get())
@@ -4068,7 +4068,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
         if (result == FMOD_ERR_OUTPUT_ALLOCATED)
         {
             g_fmodSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO);
-            unk40 = FMOD_SPEAKERMODE_STEREO;
+            speakerMode = FMOD_SPEAKERMODE_STEREO;
             result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
                                              FMOD_EVENT_INIT_NORMAL);
         }
