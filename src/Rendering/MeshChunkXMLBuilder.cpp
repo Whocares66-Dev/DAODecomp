@@ -492,20 +492,11 @@ inline __declspec(noinline) void Gff4::FlatRef::SetByteField(Gff4::Field *fieldR
 
 // From src/Resources/0x0057F720_Gff4_FlatRef_SetVector4Field.cpp
 // FUNCTION: 0x0057F720
-void Gff4::FlatRef::SetVector4Field(FieldRef *fieldRef, const float *value)
+void Gff4::FlatRef::SetVector4Field(Field *field, const Math::Vector4f &value)
 {
-    if (fieldRef != 0)
+    if (field != 0)
     {
-        float *p = (float *)GetFieldPtr(fieldRef);
-        if (p != value)
-        {
-            unsigned int *d = (unsigned int *)p;
-            const unsigned int *s = (const unsigned int *)value;
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
-            d[3] = s[3];
-        }
+        *static_cast<Math::Vector4f *>(GetFieldPtr(field)) = value;
     }
 }
 
@@ -591,33 +582,33 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 
 // From src/Resources/0x0057F9B0_Gff4_FlatRef_GetFieldRefById.cpp
 // FUNCTION: 0x0057F9B0
-Gff4::FlatRef *Gff4::FlatRef::GetFieldRefById(FlatRef *out, unsigned int key)
+Gff4::FlatRef Gff4::FlatRef::GetFieldRefById(unsigned int id)
 {
     Gff4::TemplateView local;
-    Field *field = GetTemplateView(&local)->FindFieldById(key);
+    Field *field = GetTemplateView(&local)->FindFieldById(id);
+    FlatRef ref;
     if (field != 0)
     {
-        out->Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
-        return out;
+        ref.Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
+        return ref;
     }
-    out->Set(file, 0, 0);
-    return out;
+    ref.Set(file, 0, 0);
+    return ref;
 }
 
 // From
 // src/Rendering/0x0057FA10_GraphicsStructures_MeshChunkXMLBuilder_WriteBounds.cpp
 // FUNCTION: 0x0057FA10
-void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const float *boxMin, const float *boxMax, const float *sphere)
+void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax,
+                                                          const Math::Vector4f &sphere)
 {
-    Gff4::FlatRef local1c;
+    Gff4::FlatRef local1c = flatRef.GetFieldRefById(0x1f54);
     Gff4::TemplateView local10;
     Gff4::FlatRef *ref = &local1c;
 
-    flatRef.GetFieldRefById(&local1c, 0x1f54);
-
-    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
-    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
-    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f53), sphere);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f53), sphere);
 }
 
 // From
@@ -1643,7 +1634,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
         Math::Vector4f sp(sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius);
         Math::Vector4f bmax(aabb.max.x, aabb.max.y, aabb.max.z, 1.0f);
         Math::Vector4f bmin(aabb.min.x, aabb.min.y, aabb.min.z, 1.0f);
-        WriteBounds(&bmin.x, &bmax.x, &sp.x);
+        WriteBounds(bmin, bmax, sp);
     }
 
     // Chunk records advance to the next 16-byte boundary, even for aligned lengths.

@@ -55,7 +55,7 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual void *StartChildElement(const wchar_t *, XMLParser2::XMLAttributes *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
-    void WriteBounds(const float *, const float *, const float *);
+    void WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax, const Math::Vector4f &sphere);
     void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);
     MeshChunkXMLBuilder(MeshChunk *meshChunk, Gff4::FlatRef flatRef, int index, int a, int b, int c); // 0x005800F0
     void WriteChunkHeader();

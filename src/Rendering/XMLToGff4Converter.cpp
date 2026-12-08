@@ -124,7 +124,7 @@ static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, co
 
 static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
-    out->SetVector4Field((Gff4::FieldRef *)GetField_59DE20(out, id), &v.x);
+    out->SetVector4Field(GetField_59DE20(out, id), v);
 }
 
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
@@ -223,7 +223,7 @@ static __forceinline void WriteJointDrive(Gff4::FlatRef *ref, unsigned int first
 
 static __forceinline void WriteJointLimit(Gff4::FlatRef *ref, unsigned int id, const Vec4 &limit)
 {
-    ref->SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(ref->GetTemplateView().FindFieldById(id)), &limit.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(id), limit);
 }
 
 #include <wchar.h>
@@ -293,7 +293,7 @@ static __forceinline void StoreDwordValue(Gff4::FlatRef &ref, unsigned int id, u
 static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::Vector4f &v, float w)
 {
     Math::Vector4f value(v.x, v.y, v.z, w);
-    ref.SetVector4Field((Gff4::FieldRef *)ref.GetTemplateView().FindFieldById(id), &value.x);
+    ref.SetVector4Field(ref.GetTemplateView().FindFieldById(id), value);
 }
 
 } // namespace GraphicsStructures
@@ -654,11 +654,10 @@ int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName
 
 // From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
 // FUNCTION: 0x00597A20
-void Gff4::FlatRef::SetStructRefFieldById(unsigned int fieldId, void *structRef)
+void Gff4::FlatRef::SetStructRefFieldById(unsigned int id, FlatRef *target)
 {
     TemplateView local;
-    SetStructRefField(reinterpret_cast<FieldRef *>(GetTemplateView(&local)->FindFieldById(fieldId)),
-                      static_cast<FlatRef *>(structRef));
+    SetStructRefField(GetTemplateView(&local)->FindFieldById(id), target);
 }
 
 // From src/Resources/0x00597A60_Gff4_FlatRef_SetDword4Field.cpp
@@ -677,11 +676,11 @@ void Gff4::FlatRef::SetDword4Field(Gff4::Field *field, const unsigned int *v)
 
 // From src/Resources/0x00597A90_Gff4_FlatRef_SetFloat16Field.cpp
 // FUNCTION: 0x00597A90
-void Gff4::FlatRef::SetFloat16Field(unsigned int fieldId, float *matrix)
+void Gff4::FlatRef::SetFloat16Field(Field *field, float *matrix)
 {
-    if (fieldId)
+    if (field)
     {
-        __m128 *p = (__m128 *)GetFieldPtr((void *)fieldId);
+        __m128 *p = (__m128 *)GetFieldPtr(field);
         const __m128 *m = (const __m128 *)matrix;
         p[0] = m[0];
         p[1] = m[1];
@@ -890,13 +889,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
 // FUNCTION: 0x005988F0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLTranslation(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    __declspec(align(16)) float value[4];
-    value[0] = 0.0f;
-    value[1] = 0.0f;
-    value[2] = 0.0f;
-    value[3] = 1.0f;
-    ParseVector4Text(xmlNode->GetText(), value);
-    flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x179f), value);
+    Math::Vector4f value(0.0f, 0.0f, 0.0f, 1.0f);
+    ParseVector4Text(xmlNode->GetText(), &value.x);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x179f), value);
 }
 
 // FUNCTION: 0x005989A0
@@ -1146,8 +1141,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     stream.ResetWideStringStream(xmlNode->GetText());
     ReadVector4FromStream(&stream, &hi.x);
     ReadVector4FromStream(&stream, &lo.x);
-    flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x17a6), &hi.x);
-    flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x17a7), &lo.x);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17a6), hi);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17a7), lo);
 }
 
 // FUNCTION: 0x0059A400
@@ -2146,11 +2141,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_N
     __declspec(align(16)) float mtx[16];
     out->SetStringField(0x186d, &node->GetAttribute("ResName", g_emptyString));
     ParseMatrix4Text(GetAttr_g7(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field((unsigned int)out->GetTemplateView().FindFieldById(0x18c0), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c0), mtx);
     ParseMatrix4Text(GetAttr_g7(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field((unsigned int)out->GetTemplateView().FindFieldById(0x18c1), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c1), mtx);
     ParseMatrix4Text(GetAttr_g7(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field((unsigned int)out->GetTemplateView().FindFieldById(0x18c2), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c2), mtx);
 }
 
 static __forceinline void SetByteById_g8(Gff4::FlatRef *out, unsigned int id, unsigned char value)
@@ -2747,7 +2742,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     ref->SetStringField(0x1861, &node->GetAttribute(L"Name", g_emptyString));
     ref->SetStringField(0x17ab, &node->GetAttribute(L"PMatName", g_emptyString));
     ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(0x17ac), &v.rotation.x);
-    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView().FindFieldById(0x17ad), &v.position.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17ad), v.position);
     {
         unsigned groupValue = group;
         SetDwordVal(ref, 0x1865, &groupValue);

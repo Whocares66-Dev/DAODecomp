@@ -820,10 +820,10 @@ void CharGen::ReleaseRims()
 }
 
 // FUNCTION: 0x007B1910
-void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
+Gff4::FlatRef *Gff4::FlatRef::GetFieldRefById(FlatRef *out, unsigned int id)
 {
     Gff4::TemplateView buf;
-    void *field = (GetTemplateView(&buf))->FindFieldById(key);
+    Field *field = GetTemplateView(&buf)->FindFieldById(id);
     GetFieldRef(out, field);
     return out;
 }
@@ -2406,7 +2406,7 @@ static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math:
         memset(&value, 0, sizeof(value));
     else
         memcpy(&value, source, sizeof(value));
-    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
+    ref.SetVector4Field(FindField(ref, id), value);
 }
 
 typedef Map<unsigned, unsigned> AbilityMap;
@@ -3028,8 +3028,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     FlatRef morphRef;
     {
         FlatRef fields, listStorage;
-        file.GetRootRef(&fields)->GetFieldRefById(reinterpret_cast<Gff4::FieldRef *>(&morphRef),
-                                                  Gff4::FieldId::CharMOP);
+        file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
         morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
         morphRef.SetOffsetFieldById(
             Gff4::FieldId::MorphParts,
