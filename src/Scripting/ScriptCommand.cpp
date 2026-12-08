@@ -1273,11 +1273,6 @@ extern const unsigned char DAT_00B59403;
 
 extern const int g_invalidTeamId;
 
-static __forceinline ResRef CopyResRef(const void *p)
-{
-    return *static_cast<const ResRef *>(p);
-}
-
 void __cdecl SetFacing(CCObject *object, Vector3 *facing);
 
 extern const bool DAT_00B59409;
@@ -1435,11 +1430,6 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
 } // namespace ECBase
 
 extern const double DAT_00ADE210;
@@ -1497,25 +1487,6 @@ extern CVirtualMachine *g_pVirtualMachine;
 
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
-{
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
-}
-
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
-{
-    if (ptr)
-    {
-        delete ptr;
-        ptr = 0;
-    }
-}
-
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
                                                                                 const int &_Val)
@@ -1524,11 +1495,6 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     const int saved = _Val;
     insert(_Where, (size_type)1, saved);
     return (begin() + _Off);
-}
-
-__forceinline int MaxInt(int a, int b)
-{
-    return a < b ? b : a;
 }
 
 // The exe inlines the release (PreloadCifResources 0x00602780).
@@ -1544,43 +1510,6 @@ extern const unsigned char DAT_00B593FA;
 extern const unsigned char DAT_00B59402;
 
 extern const unsigned int DAT_00AF0468;
-
-template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    if (i < arr.InlineSize())
-    {
-        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
-    }
-    return ECBase::ECDynArray<T>::s_default;
-}
-
-template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    return arr.RawFirst() != 0 && i < arr.InlineSize();
-}
-
-template <class T> static __forceinline unsigned VolatileDynSize(ECBase::ECDynArray<T> *arr)
-{
-    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-    T *p = *static_cast<T **>(&nc->RawFirstRef());
-    return p ? (unsigned)(*static_cast<T **>(&nc->RawLastRef()) - p) : 0;
-}
-
-template <class T> static __forceinline T &VolatileDynAt(ECBase::ECDynArray<T> *arr, unsigned index)
-{
-    if (index < VolatileDynSize(arr))
-        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
-    return ECBase::ECDynArray<T>::s_default;
-}
-
-struct SmallImage
-{
-    unsigned char *data;
-    unsigned size;
-    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
-    {
-    }
-};
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
@@ -1704,11 +1633,6 @@ enum FieldTypeCode
 
 } // namespace
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
     this->reserve(this->size() + other->size());
@@ -1728,161 +1652,7 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
-{
-    SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(&name));
-}
-
-static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
-{
-    unsigned int crc = Crc32Wide(name.c_str(), name.size());
-    table.AddMember(crc, attr);
-    table.SetMemberName(&name, crc);
-}
-
 static CreatureProperty *const s_nullProp = 0;
-
-static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
-                                                           unsigned int index)
-{
-    if (index < props.InlineSize())
-    {
-        return &props.CheckedAt(index);
-    }
-    return &s_nullProp;
-}
-
-static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
-{
-    if (index < props.InlineSize())
-    {
-        return &props.CheckedAt(index);
-    }
-    return &ECBase::ECDynArray<CreatureProperty *>::s_default;
-}
-
-static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
-{
-    CreatureProperty *const *e = PropPtrConst(props, index);
-    if (*e != 0)
-    {
-        return (*props.GetProperty(index))->GetBase();
-    }
-    return 0.0f;
-}
-
-static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
-{
-    CreatureProperty *const *e = PropPtrConst(props, index);
-    if (*e != 0)
-    {
-        (*props.GetProperty(index))->SetBase(value);
-    }
-    else
-    {
-        props.dirty = true;
-    }
-}
-
-static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
-{
-    if (bar.entries.empty())
-    {
-        cursor.valid = false;
-    }
-    else
-    {
-        cursor.it = const_cast<Map<int, QuickslotEntry *>::Tree &>(bar.entries).begin();
-        cursor.valid = true;
-    }
-}
-
-static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
-{
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
-    {
-        return (*props.GetProperty(id))->GetCurrent();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *props.heroicProperties.At(id - 1000))
-    {
-        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
-    }
-    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
-    {
-        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
-    }
-    return 0.0f;
-}
-
-static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
-{
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
-    {
-        return (*PropPtr(props, id))->GetCurrent();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *props.heroicProperties.At(id - 1000))
-    {
-        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
-    }
-    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
-    {
-        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
-    }
-    return 0.0f;
-}
-
-static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
-{
-    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
-    {
-        return (*props.GetProperty(id))->GetModifier();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *props.heroicProperties.At(id - 1000))
-    {
-        return (*props.heroicProperties.At(id - 1000))->GetModifier();
-    }
-    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
-             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
-    {
-        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetModifier();
-    }
-    return 0.0f;
-}
-
-static __forceinline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
-{
-    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
-}
-
-static __forceinline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
-{
-    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
-}
-
-static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
-{
-    return s->FindTable(1);
-}
-
-static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
-{
-    unsigned int last = e->entries.size() - 1;
-    if (stats->quickbarCursor >= last)
-    {
-        stats->PublishQuickslotReasons();
-        stats->quickbarCursor = 0;
-    }
-    else
-    {
-        stats->quickbarCursor = stats->quickbarCursor + 1;
-    }
-}
 
 static __forceinline ThreatEntry MakeDefaultThreatEntry()
 {
@@ -16705,267 +16475,6 @@ void CommandPool::ReleaseCommand(void *command)
     }
 }
 
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0458;
-
-// Inline helper keeping GetOrDefault inline even when std::vector<unsigned
-// int>::size is specialized out-of-line.
-template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
-{
-    if (arr.RawFirst() != 0 && n < arr.InlineSize())
-    {
-        return &arr.CheckedAt(n);
-    }
-    return &ECBase::ECDynArray<T>::s_default;
-}
-
-#pragma pack(push, 1)
-
-#pragma pack(pop)
-
-struct StoreAllocation
-{
-    void *memory;
-    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store)))
-    {
-    }
-    __forceinline ~StoreAllocation()
-    {
-        ::operator delete(memory);
-    }
-};
-
-__forceinline void *operator new(unsigned int, StoreAllocation &allocation) throw()
-{
-    return allocation.memory;
-}
-
-struct StoreConstruction
-{
-    StoreAllocation allocation;
-    __forceinline StoreConstruction(Store *&store)
-    {
-        store = new (allocation) Store();
-    }
-};
-
-static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
-                                                             const ECBase::ECString &name)
-{
-    return effects->Find(const_cast<ECBase::ECString *>(&name));
-}
-
-// pooledVfx's element, or the area's empty element past the end (inline in the
-// exe)
-static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
-{
-    return vfx.InlineSize();
-}
-
-static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
-{
-    if (i < vfx.InlineSize())
-    {
-        return vfx.RawFirst() + i;
-    }
-    return &ECBase::ECDynArray<PooledVfx>::s_default;
-}
-
-static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
-{
-    return b->GetRawDword(id, &def);
-}
-
-static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
-{
-    Gff4::BlockRef out;
-    const Gff4::BlockRef &element = *b.GetGenericListElement(&out, i);
-    return Gff4::RefOut(element.blockOffset, element.block);
-}
-
-static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
-{
-    return *img.GetRootStructReader(&buf);
-}
-
-static __forceinline CCSoundObject *NewSound(int id)
-{
-    return new CCSoundObject(id);
-}
-
-static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
-{
-    return new CCWayPoint(id);
-}
-
-static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
-{
-    return new CCAreaOfEffectObject(id);
-}
-
-static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
-{
-    to.it = from.it;
-    to.valid = from.valid;
-}
-
-namespace RaycastWalk
-{
-__declspec(align(16)) struct Vector3 : ::Vector3
-{
-    float w;
-};
-
-} // namespace RaycastWalk
-
-typedef RaycastWalk::Vector3 SegmentVector;
-
-__forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                     unsigned i)
-{
-    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
-                                               : &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
-}
-
-struct Frame
-{
-    ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
-    SegmentVector vv;
-    __forceinline Frame() : hits(0)
-    {
-    }
-};
-
-static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
-{
-    return new ECBase::ECDynArray<unsigned int>(0);
-}
-
-static __forceinline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
-                                     ECBase::ECDynArray<unsigned int> *ids)
-{
-    pools.Insert(key, ids);
-}
-
-static __forceinline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
-                                  ECBase::ECDynArray<unsigned int> *value)
-{
-    ECBase::ECDynArray<unsigned int> *pool = value;
-    for (unsigned int i = 0; i < pool->size(); ++i)
-        (*pool)[i] = 0xffffffffu;
-    pools.Insert(key, value);
-}
-
-template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
-{
-    ECBase::ECString name(text);
-    unsigned key = Crc32Wide(name.c_str(), name.size());
-    area->AddMember(key, attr);
-    area->SetMemberName(&name, key);
-}
-
-static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           void *field, const ECBase::ECString &name)
-{
-    unsigned int nameId = (unsigned int)name.c_str();
-    unsigned int a = self->CGameObject_data.Get();
-    unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
-    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
-}
-
-template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
-{
-    if (arr.RawFirst() == 0 || arr.InlineSize() == 0)
-        return 0;
-    T *p = arr.RawFirst();
-    if (p > arr.RawLast())
-        _invalid_parameter_noinfo();
-    if (p >= arr.RawLast())
-        _invalid_parameter_noinfo();
-    return p;
-}
-
-static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
-{
-    SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
-}
-
-static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
-{
-    ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
-    unsigned int s = arr->InlineSize();
-    if (s < arr->capacity())
-    {
-        unsigned int *l = arr->RawLast();
-        *l = *v;
-        arr->RawLastRef() = l + 1;
-    }
-    else
-    {
-        vec->insert(vec->end(), *v);
-    }
-}
-
-static __forceinline void CopyLocString(LocString &dst, const LocString &src)
-{
-    dst.resolved = src.resolved;
-    dst.stringId = src.stringId;
-    dst.text = src.text;
-    dst.tlkFlag = src.tlkFlag;
-    dst.hasText = src.hasText;
-    dst.isLiteral = src.isLiteral;
-}
-
-static __forceinline bool Within(float target, double hit)
-{
-    return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
-}
-
-namespace SaveSchema
-{
-unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
-
-unsigned int __cdecl MakeAOE1Template(Gff4::RootedFile *a);
-
-unsigned int __cdecl MakeWPT1Template(Gff4::RootedFile *a);
-
-unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
-
-} // namespace SaveSchema
-
-static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
-{
-    return static_cast<const KDCreatureNode *>(node)->creature->position;
-}
-
-template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
-{
-    std::_Sort(first, last, last - first, pred);
-}
-
-static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
-{
-    IKDNode **p = v.RawFirst();
-    if (p > v.RawLast())
-        _invalid_parameter_noinfo();
-    return p;
-}
-
-static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
-{
-    IKDNode **p = v.RawLast();
-    if (v.RawFirst() > p)
-        _invalid_parameter_noinfo();
-    return p;
-}
-
-template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
-{
-    SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
-}
-
 // FUNCTION: 0x0066E3D0
 void *CCArea::GetTeam(int teamId, int teamType)
 {
@@ -17922,37 +17431,7 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
 
 namespace
 {
-struct CreatureIdIterator
-{
-    const void *container;
-    unsigned int *ptr;
-    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
-    {
-    }
-    __forceinline CreatureIdIterator &operator+=(int n)
-    {
-        ptr += n;
-        return *this;
-    }
-    __forceinline CreatureIdIterator operator+(int n) const
-    {
-        CreatureIdIterator t = *this;
-        return t += n;
-    }
-};
-
 } // namespace
-
-static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
-{
-    if (i < v->InlineSize())
-    {
-        if (!(i < v->InlineSize()))
-            _invalid_parameter_noinfo();
-        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
-    }
-    return ECBase::ECDynArray<unsigned int>::s_default;
-}
 
 namespace World_Update
 {
