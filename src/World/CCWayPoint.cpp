@@ -36,11 +36,6 @@ static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBas
 #include "PartyTactics.h"
 #include "SaveGame.h"
 
-static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
-{
-    builder->AddField(id, Gff4::FieldType(value));
-}
-
 // FUNCTION: 0x007C3950
 void CCWayPoint::SetMapNoteText(ECBase::ECString arg)
 {
@@ -137,11 +132,11 @@ unsigned int __cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
     CCObject::SaveSchema_IdTagPosition(&t, writer);
     CCObject::SaveSchema_Orientation(&t, writer);
     CCObject::SaveSchema_Active(&t, writer);
-    AddField(&t, 0x4146, 0U);
-    AddField(&t, 0x4147, 0U);
-    AddField(&t, 0x4149, 4U);
-    AddField(&t, 0x4148, 0xeU);
-    AddField(&t, 0x414a, 0x11U);
+    AddField(t, 0x4146, 0U);
+    AddField(t, 0x4147, 0U);
+    AddField(t, 0x4149, 4U);
+    AddField(t, 0x4148, 0xeU);
+    AddField(t, 0x414a, 0x11U);
     return writer->AddTemplate(&t);
 }
 

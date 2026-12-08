@@ -494,11 +494,6 @@ static __forceinline bool Within(float target, double hit)
     return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
 }
 
-static __forceinline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
-{
-    local.AddField(id, Gff4::FieldType(value));
-}
-
 namespace SaveSchema
 {
 unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
@@ -4692,14 +4687,14 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
 {
     Gff4::Template local(0x31455241);
-    AddFieldInline(local, Gff4::FieldId::Tag, 0xe);
-    AddFieldInline(local, Gff4::FieldId::ObjectID, 4);
+    Gff4::AddField(local, Gff4::FieldId::Tag, 0xe);
+    Gff4::AddField(local, Gff4::FieldId::ObjectID, 4);
     ScriptVariableTable::DefineSaveStruct(&local, definition_arg);
     EffectsHolder::AddEffectListField(&local, definition_arg);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaCreatures,
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaCreatures,
                    SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, 5);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaPlaceables,
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, 5);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaPlaceables,
                    CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
     CCTrigger::RegisterSaveStruct(definition_arg);
     CCTriggerTrap::RegisterSaveStruct(definition_arg);
@@ -4707,14 +4702,14 @@ int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     CCTriggerAudioReverb::RegisterSaveStruct(definition_arg);
     CCTriggerAudioVolume::RegisterSaveStruct(definition_arg);
     CCTriggerAudioMusicVolume::RegisterSaveStruct(definition_arg);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaTriggers, 0xa000ffff);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaAOEs, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaWaypoints,
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaTriggers, 0xa000ffff);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaAOEs, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaWaypoints,
                    SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaStores, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
-    AddFieldInline(local, Gff4::FieldId::SavegameAreaRoomsViewed, 0x80000005);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaStores, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaRoomsViewed, 0x80000005);
     return SaveGame::s_areaTemplate = definition_arg->AddTemplate(&local);
 }
 

@@ -77,11 +77,6 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
-{
-    local.AddField(id, Gff4::FieldType(value));
-}
-
 static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
@@ -235,11 +230,6 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
 
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
-
-static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
 
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.

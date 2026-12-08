@@ -148,11 +148,6 @@ static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECB
 }
 
 #include "Gff4/RootedFile.h"
-static inline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
-{
-    tmpl.AddField(id, Gff4::FieldType(value));
-}
-
 // FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
 {
@@ -1248,9 +1243,9 @@ TwoDimArrayCache::~TwoDimArrayCache()
 // FUNCTION: 0x00749FA0
 void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, Gff4::RootedFile *)
 {
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation, 0x80000000);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation, 0x80000000);
 }
 
 // FUNCTION: 0x00749FF0
@@ -1265,9 +1260,9 @@ unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(Gff4::RootedFile *
 void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearanceCommonFields(tmpl, writer);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, 2);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGender, 0);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, 2);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGender, 0);
 }
 
 // FUNCTION: 0x0074A0E0
@@ -1282,7 +1277,7 @@ unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(Gff4::RootedFile *writ
 void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearancePoolFields(tmpl, writer);
-    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
 }
 
 // FUNCTION: 0x0074A1A0

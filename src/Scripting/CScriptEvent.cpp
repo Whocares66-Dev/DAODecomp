@@ -18,11 +18,6 @@
 #include <string.h>
 #include <vector>
 
-static inline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
-{
-    t->AddField(id, Gff4::FieldType(v));
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
@@ -237,12 +232,12 @@ unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
 {
     unsigned int r = CDataArrays::DefineSaveStruct(context);
     Gff4::Template local(0x31454353);
-    AddFieldInline(&local, 0x411e, 5);
-    AddFieldInline(&local, 0x411f, 4);
-    AddFieldInline(&local, 0x4120, 4);
-    AddFieldInline(&local, 0x4122, 0xe);
-    AddFieldInline(&local, 0x4123, 0x8000000e);
-    AddFieldInline(&local, 0x4121, r | 0x40000000);
+    AddField(local, 0x411e, 5);
+    AddField(local, 0x411f, 4);
+    AddField(local, 0x4120, 4);
+    AddField(local, 0x4122, 0xe);
+    AddField(local, 0x4123, 0x8000000e);
+    AddField(local, 0x4121, r | 0x40000000);
     return context->AddTemplate(&local);
 }
 

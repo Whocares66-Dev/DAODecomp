@@ -713,11 +713,6 @@ int AIMaster::SetAILevel(CCObject *object, unsigned int level)
     return r;
 }
 
-static inline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
-{
-    t.AddField(id, Gff4::FieldType(type));
-}
-
 // FUNCTION: 0x0064B480
 int AIMaster::ForScript_SetAILevel(CCObject *object, unsigned int level)
 {
@@ -738,7 +733,7 @@ int AIMaster::DefineSaveStruct(Gff4::RootedFile *gffSchema)
 {
     CAIEvent::RegisterSaveStructs(gffSchema);
     Gff4::Template local(0x534d4941);
-    AddTemplateField(local, 0x40f6, 0xa000ffff);
+    AddField(local, 0x40f6, 0xa000ffff);
     return gffSchema->AddTemplate(&local);
 }
 

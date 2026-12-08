@@ -107,12 +107,6 @@ unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
 
-
-static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 namespace
 {
 enum FieldTypeCode
@@ -1003,11 +997,11 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 {
     unsigned int w = MapObject::SaveTemplate(schemaBuilder);
     Template t(0x444c5257);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
+    AddField(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
     return schemaBuilder->AddTemplate(&t);
 }
 

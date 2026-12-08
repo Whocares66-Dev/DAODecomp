@@ -45,12 +45,6 @@ typedef EntryMap::Base::value_type EntryPair;
 
 typedef EntryMap::Base::_Mybase EntryHash;
 
-static inline void AddSaveField(Gff4::Template &saveTemplate, unsigned int id, unsigned int type)
-{
-    Gff4::FieldType typeWord(type);
-    saveTemplate.AddField(id, typeWord);
-}
-
 static inline double CurrentTime(EclipseGame *game)
 {
     return game->timerB4->GetTotalSeconds();
@@ -267,12 +261,12 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
 int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::RootedFile *file)
 {
     Gff4::Template barkTemplate(0x44424d41);
-    AddSaveField(barkTemplate, 0x4093, 4);
-    AddSaveField(barkTemplate, 0x4094, 4);
-    AddSaveField(barkTemplate, 0x4095, 0xe);
-    AddSaveField(barkTemplate, 0x4096, 4);
+    AddField(barkTemplate, 0x4093, 4);
+    AddField(barkTemplate, 0x4094, 4);
+    AddField(barkTemplate, 0x4095, 0xe);
+    AddField(barkTemplate, 0x4096, 4);
     unsigned int barkType = file->AddTemplate(&barkTemplate);
-    AddSaveField(*saveTemplate, 0x4092, barkType | 0xc0000000);
+    AddField(*saveTemplate, 0x4092, barkType | 0xc0000000);
     return 0;
 }
 

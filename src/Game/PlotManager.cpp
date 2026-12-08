@@ -80,11 +80,6 @@ static inline TutorialControl *ModuleTutorialControl(CCModule *module)
     return module->tutorialControl;
 }
 
-static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
-{
-    t.AddField(id, Gff4::FieldType(word));
-}
-
 // FUNCTION: 0x0075BC10
 ECBase::ECString Journal::GetStoryPlotResRef()
 {
@@ -213,13 +208,13 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     Gff4::Template t2(0x524d4c50);
     Gff4::Template t1(0x4e454c50);
-    AddSaveField(t1, Gff4::FieldId::SavegamePlotGuid, 0xe);
-    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags1, 4);
-    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags2, 4);
-    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags3, 4);
-    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags4, 4);
-    AddSaveField(t2, Gff4::FieldId::SavegamePlotList, registry->AddTemplate(&t1) | 0xc0000000);
-    AddSaveField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
+    AddField(t1, Gff4::FieldId::SavegamePlotGuid, 0xe);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags1, 4);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags2, 4);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags3, 4);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags4, 4);
+    AddField(t2, Gff4::FieldId::SavegamePlotList, registry->AddTemplate(&t1) | 0xc0000000);
+    AddField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
     return registry->AddTemplate(&t2);
 }
 

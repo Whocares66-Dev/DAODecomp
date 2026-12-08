@@ -665,11 +665,6 @@ static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &
     return &params;
 }
 
-static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
-{
-    builder->AddField(id, Gff4::FieldType(value));
-}
-
 // FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
 bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
 {
@@ -11258,31 +11253,31 @@ void __cdecl SaveSchema::AddCreatureCommonFields(Gff4::Template *builder, Gff4::
     CCObject::SaveSchema_EffectList(builder, file);
     SaveSchema::AddObjectLoopingAnimationField(builder, file);
     CCObject::SaveSchema_InteractionRadius(builder, file);
-    AddField(builder, 0x3f87, 5);
-    AddField(builder, 0x4043, 4);
-    AddField(builder, 0x40d8, 4);
-    AddField(builder, 0x40e4, 4);
-    AddField(builder, 0x3f7e, 5);
-    AddField(builder, 0x4045, 5);
-    AddField(builder, 0x4046, 0);
-    AddField(builder, 0x4053, 0);
-    AddField(builder, 0x4056, 0);
-    AddField(builder, 0x405a, 0);
-    AddField(builder, 0x4049, 0);
-    AddField(builder, 0x404c, 0);
-    AddField(builder, 0x404b, 0);
-    AddField(builder, 0x404a, 0);
-    AddField(builder, 0x404f, 0);
-    AddField(builder, 0x3f97, 1);
-    AddField(builder, 0x4055, 1);
+    AddField(*builder, 0x3f87, 5);
+    AddField(*builder, 0x4043, 4);
+    AddField(*builder, 0x40d8, 4);
+    AddField(*builder, 0x40e4, 4);
+    AddField(*builder, 0x3f7e, 5);
+    AddField(*builder, 0x4045, 5);
+    AddField(*builder, 0x4046, 0);
+    AddField(*builder, 0x4053, 0);
+    AddField(*builder, 0x4056, 0);
+    AddField(*builder, 0x405a, 0);
+    AddField(*builder, 0x4049, 0);
+    AddField(*builder, 0x404c, 0);
+    AddField(*builder, 0x404b, 0);
+    AddField(*builder, 0x404a, 0);
+    AddField(*builder, 0x404f, 0);
+    AddField(*builder, 0x3f97, 1);
+    AddField(*builder, 0x4055, 1);
     Equipment::SaveSchema(builder, file);
     Inventory::SaveSchema(builder, file);
     Gff4::Template t(0x31525343);
-    AddField(&t, 0x4051, 4);
-    AddField(&t, 0x4052, 4);
+    AddField(t, 0x4051, 4);
+    AddField(t, 0x4052, 4);
     int r = file->AddTemplate(&t);
-    AddField(builder, 0x4050, r | 0xc0000000);
-    AddField(builder, 0x405b, 8);
+    AddField(*builder, 0x4050, r | 0xc0000000);
+    AddField(*builder, 0x405b, 8);
 }
 
 // FUNCTION: 0x006B7CF0
@@ -11290,20 +11285,20 @@ void __cdecl SaveSchema::AddPartyCreatureFields(Gff4::Template *builder, Gff4::R
 {
     AddCreatureCommonFields(builder, file);
     AddObjectNameField(builder, file);
-    AddField(builder, 0x3f4b, 1);
-    AddField(builder, 0x3f98, 5);
-    AddField(builder, 0x3f99, 0);
-    AddField(builder, 0x3f9a, 0);
+    AddField(*builder, 0x3f4b, 1);
+    AddField(*builder, 0x3f98, 5);
+    AddField(*builder, 0x3f99, 0);
+    AddField(*builder, 0x3f9a, 0);
     unsigned int v = CCCreatureStats::BuildCPS1Template(file);
-    AddField(builder, 0x3f51, v | 0x60000000);
-    AddField(builder, 0x4048, 1);
-    AddField(builder, 0x41b5, 0);
+    AddField(*builder, 0x3f51, v | 0x60000000);
+    AddField(*builder, 0x4048, 1);
+    AddField(*builder, 0x41b5, 0);
     PartyTactics::DefineSaveStructs(builder, file);
     Gff4::Template local(0x31414d43);
-    AddField(&local, 0x4059, 3);
+    AddField(local, 0x4059, 3);
     unsigned int r = file->AddTemplate(&local);
-    AddField(builder, 0x4057, r | 0xc0000000);
-    AddField(builder, 0x4058, r | 0xc0000000);
+    AddField(*builder, 0x4057, r | 0xc0000000);
+    AddField(*builder, 0x4058, r | 0xc0000000);
 }
 
 // From src/Save/0x006B7E70_SaveSchema_AddCRE1Fields.cpp
@@ -11312,15 +11307,15 @@ void __cdecl SaveSchema::AddCRE1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     SaveSchema::AddCreatureCommonFields(builder, file);
     unsigned int v = CCCreatureStats::SaveSchema(file);
-    AddField(builder, 0x3f51, v | 0x60000000);
+    AddField(*builder, 0x3f51, v | 0x60000000);
     v = SaveGame::MakeAppearanceCreatureTemplate(file);
-    AddField(builder, 0x3fc0, v | 0x40000000);
-    AddField(builder, 0x405d, 10);
-    AddField(builder, 0x405c, 8);
-    AddField(builder, 0x405e, 0xe);
-    AddField(builder, 0x405f, 0);
-    AddField(builder, 0x4060, 0);
-    AddField(builder, 0x4061, 5);
+    AddField(*builder, 0x3fc0, v | 0x40000000);
+    AddField(*builder, 0x405d, 10);
+    AddField(*builder, 0x405c, 8);
+    AddField(*builder, 0x405e, 0xe);
+    AddField(*builder, 0x405f, 0);
+    AddField(*builder, 0x4060, 0);
+    AddField(*builder, 0x4061, 5);
 }
 
 // From src/Save/0x006B7F50_SaveSchema_MakeCRE1Template.cpp
@@ -11337,7 +11332,7 @@ void __cdecl SaveSchema::AddCRL1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     AddPartyCreatureFields(builder, file);
     unsigned int t = SaveGame::MakeAppearancePoolTemplate(file);
-    AddField(builder, 0x3fc0, t | 0x40000000);
+    AddField(*builder, 0x3fc0, t | 0x40000000);
 }
 
 // From src/Save/0x006B8020_SaveSchema_MakeCRL1Template.cpp
@@ -11356,17 +11351,17 @@ void __cdecl SaveSchema::AddCRP1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     SaveSchema::AddPartyCreatureFields(builder, file);
     unsigned int v = SaveGame::MakeAppearanceHeroTemplate(file);
-    AddField(builder, 0x3fc0, v | 0x40000000);
-    AddField(builder, 0x4236, 0x80000000);
-    AddField(builder, 0x4237, 0xe);
-    AddField(builder, 0x4238, 0xe);
-    AddField(builder, 0x3fcc, 8);
-    AddField(builder, 0x3fcd, 8);
-    AddField(builder, 0x3fd0, 8);
-    AddField(builder, 0x3fd1, 8);
-    AddField(builder, 0x3fd2, 8);
-    AddField(builder, 0x3fce, 8);
-    AddField(builder, 0x3fcf, 8);
+    AddField(*builder, 0x3fc0, v | 0x40000000);
+    AddField(*builder, 0x4236, 0x80000000);
+    AddField(*builder, 0x4237, 0xe);
+    AddField(*builder, 0x4238, 0xe);
+    AddField(*builder, 0x3fcc, 8);
+    AddField(*builder, 0x3fcd, 8);
+    AddField(*builder, 0x3fd0, 8);
+    AddField(*builder, 0x3fd1, 8);
+    AddField(*builder, 0x3fd2, 8);
+    AddField(*builder, 0x3fce, 8);
+    AddField(*builder, 0x3fcf, 8);
 }
 
 // From src/Save/0x006B81C0_SaveSchema_MakeCRP1Template.cpp

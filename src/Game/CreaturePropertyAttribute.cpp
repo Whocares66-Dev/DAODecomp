@@ -703,11 +703,6 @@ void CreatureProperty::SetMinimumCurrent(float)
 
 namespace
 {
-inline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigned int word)
-{
-    schema->AddField(id, Gff4::FieldType(word));
-}
-
 } // namespace
 
 // FUNCTION: 0x0079D2A0
@@ -731,9 +726,9 @@ void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, Gff4::R
 {
     CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
     Gff4::Template *schema = templ;
-    AddSaveField(schema, 0x3fae, 8);
-    AddSaveField(schema, 0x3faf, 5);
-    AddSaveField(schema, 0x3fb0, 5);
+    AddField(*schema, 0x3fae, 8);
+    AddField(*schema, 0x3faf, 5);
+    AddField(*schema, 0x3fb0, 5);
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

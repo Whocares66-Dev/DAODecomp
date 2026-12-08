@@ -56,11 +56,6 @@ template <class T> __forceinline T &ArrayElement(ECDynArray<T> *array, unsigned 
     return ECDynArray<T>::s_default;
 }
 
-inline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int type)
-{
-    schema.AddField(id, Gff4::FieldType(type));
-}
-
 } // namespace
 
 #include "TintBlock.h"
@@ -1040,12 +1035,12 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
 unsigned int CDataArrays::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template schema(0x31415444);
-    AddSaveField(schema, 0x4101, 0x80000005);
-    AddSaveField(schema, 0x4102, 0x80000008);
-    AddSaveField(schema, 0x4103, 0x80000000);
-    AddSaveField(schema, 0x4104, 0x80000004);
-    AddSaveField(schema, 0x4105, 0x8000000e);
-    AddSaveField(schema, 0x4106, 0x8000000a);
-    AddSaveField(schema, 0x4107, 0x8000000d);
+    AddField(schema, 0x4101, 0x80000005);
+    AddField(schema, 0x4102, 0x80000008);
+    AddField(schema, 0x4103, 0x80000000);
+    AddField(schema, 0x4104, 0x80000004);
+    AddField(schema, 0x4105, 0x8000000e);
+    AddField(schema, 0x4106, 0x8000000a);
+    AddField(schema, 0x4107, 0x8000000d);
     return static_cast<Gff4::RootedFile *>(templateSet)->AddTemplate(&schema);
 }

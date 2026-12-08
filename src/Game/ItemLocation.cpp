@@ -48,13 +48,6 @@ static __forceinline void IterNext(const ItemIteratorHandle &it)
         it.handle->Next();
 }
 
-// Sets bits of g_inventoryFlags for the scope.
-static __forceinline void AddListField(Gff4::Template *schema, Gff4::RootedFile *file, Gff4::Template *t,
-                                       unsigned int id)
-{
-    schema->AddField(id, Gff4::FieldType(file->AddTemplate(t) | 0xc0000000));
-}
-
 // FUNCTION: 0x00761170
 ItemLocation::ItemLocation(unsigned int ownerId) : ownerId(ownerId)
 {
@@ -604,7 +597,7 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
 {
     Gff4::Template t(0x314c5449);
     CCItem::SaveSchema(&t, file);
-    AddListField(schema, file, &t, id);
+    AddField(*schema, id, file->AddTemplate(&t) | 0xc0000000);
 }
 
 // From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp

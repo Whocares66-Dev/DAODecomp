@@ -218,11 +218,6 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
     return 0;
 }
 
-static inline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
-{
-    parent->AddField(id, Gff4::FieldType(value));
-}
-
 // FUNCTION: 0x0064B900
 int GroupHostility::IsCreatureHostile(CCCreature *firstObject, CCCreature *secondObject)
 {
@@ -662,7 +657,7 @@ void GroupHostility::Save(Gff4::Template *parent, Gff4::RootedFile *file)
 {
     Gff4::Template local(0x31474d47);
     HostilityRow::DefineSaveStruct(&local, file);
-    AddFieldInline(parent, 0x4042, file->AddTemplate(&local) | 0xc0000000);
+    AddField(*parent, 0x4042, file->AddTemplate(&local) | 0xc0000000);
 }
 
 // FUNCTION: 0x0064C310

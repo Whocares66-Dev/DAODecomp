@@ -1384,37 +1384,32 @@ int Gff4::FlatFile::AddSortedTemplate(const Template *def)
 
 namespace GraphicsStructures
 {
-static __forceinline void AddNodeField(Gff4::Template &node, unsigned int id, unsigned int type)
-{
-    node.AddField(id, Gff4::FieldType(type));
-}
-
 // FUNCTION: 0x0056F1B0
 Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
 {
     Gff4::Template position(0x6d727074);
-    AddNodeField(position, 2, 0xe);
-    AddNodeField(position, 0x59db, 0xe);
+    AddField(position, 2, 0xe);
+    AddField(position, 0x59db, 0xe);
     unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
 
     Gff4::Template vector(0x6d727076);
-    AddNodeField(vector, 2, 0xe);
-    AddNodeField(vector, 0x11, 0x8000000c);
+    AddField(vector, 2, 0xe);
+    AddField(vector, 0x11, 0x8000000c);
     unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
 
     Gff4::Template factor(0x6d727066);
-    AddNodeField(factor, 2, 0xe);
-    AddNodeField(factor, 0x59df, 8);
+    AddField(factor, 2, 0xe);
+    AddField(factor, 0x59df, 8);
     unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
 
     Gff4::Template node(0x65646f6e);
-    AddNodeField(node, 2, 0xe);
-    AddNodeField(node, 4, 10);
-    AddNodeField(node, 0x1f58, 0x80000008);
-    AddNodeField(node, 0x1f4d, 4);
-    AddNodeField(node, 0x59dc, positionIndex | 0xc0000000);
-    AddNodeField(node, 0x59dd, vectorIndex | 0xc0000000);
-    AddNodeField(node, 0x59de, factorIndex | 0xc0000000);
+    AddField(node, 2, 0xe);
+    AddField(node, 4, 10);
+    AddField(node, 0x1f58, 0x80000008);
+    AddField(node, 0x1f4d, 4);
+    AddField(node, 0x59dc, positionIndex | 0xc0000000);
+    AddField(node, 0x59dd, vectorIndex | 0xc0000000);
+    AddField(node, 0x59de, factorIndex | 0xc0000000);
 
     NodeTemplates result;
     result.node = flatFile->AddAlignedTemplate(&node);
@@ -1465,10 +1460,10 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     Gff4::FlatFile file(0x50524f4d, 0x312e3056);
     NodeTemplates templates = AddNodeTemplates(&file);
     Gff4::Template def(0x70726f6d);
-    AddNodeField(def, Gff4::FieldId::Name, 14);
-    AddNodeField(def, Gff4::FieldId::MorphParts, 0x8000000e);
-    AddNodeField(def, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
-    AddNodeField(def, Gff4::FieldId::MorphNodes, templates.node | 0xc0000000);
+    AddField(def, Gff4::FieldId::Name, 14);
+    AddField(def, Gff4::FieldId::MorphParts, 0x8000000e);
+    AddField(def, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
+    AddField(def, Gff4::FieldId::MorphNodes, templates.node | 0xc0000000);
     file.SetRootTemplate(&def);
     Gff4::FlatRef root;
     file.GetRootRef(&root);

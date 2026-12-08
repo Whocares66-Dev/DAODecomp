@@ -77,11 +77,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern CRules *g_rules;
 
-static inline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
 static inline PartyTacticEntry **ElementAt(ECBase::ECDynArray<PartyTacticEntry *> *list, unsigned int idx)
 {
     return &(*list)[idx];
@@ -439,11 +434,6 @@ void ValidateActionMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-inline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
-{
-    local.AddField(id, Gff4::FieldType(value));
 }
 
 // FUNCTION: 0x007AC3E0
@@ -1424,15 +1414,15 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, std::vector<unsigne
 unsigned int PartyTacticEntry::DefineSaveStruct(Gff4::RootedFile *file)
 {
     Gff4::Template local(0x31455450);
-    AddSaveField(local, 0x41b9, 0);
-    AddSaveField(local, 0x41ba, 0);
-    AddSaveField(local, 0x41bb, 2);
-    AddSaveField(local, 0x41bc, 5);
-    AddSaveField(local, 0x41bd, 5);
-    AddSaveField(local, 0x41c5, 0xe);
-    AddSaveField(local, 0x41c6, 0xe);
-    AddSaveField(local, 0x41b2, 4);
-    AddSaveField(local, 0x41b3, 4);
+    AddField(local, 0x41b9, 0);
+    AddField(local, 0x41ba, 0);
+    AddField(local, 0x41bb, 2);
+    AddField(local, 0x41bc, 5);
+    AddField(local, 0x41bd, 5);
+    AddField(local, 0x41c5, 0xe);
+    AddField(local, 0x41c6, 0xe);
+    AddField(local, 0x41b2, 4);
+    AddField(local, 0x41b3, 4);
     return file->AddTemplate(&local);
 }
 
@@ -1578,17 +1568,17 @@ void PartyTactics::DefineSaveStructs(Gff4::Template *builder, Gff4::RootedFile *
 {
     unsigned int a = PartyTacticEntry::DefineSaveStruct(file);
     Gff4::Template x(0x314c5450);
-    Add(x, 0x41b8, a | 0xc0000000);
+    AddField(x, 0x41b8, a | 0xc0000000);
     unsigned int b = file->AddTemplate(&x);
     Gff4::Template y(0x31545450);
-    Add(y, 0x41b8, a | 0xc0000000);
-    Add(y, 0x41b7, 0);
-    Add(y, 0x41c0, 0);
-    Add(y, 0x41c1, 0);
-    Add(y, 0x41c2, 0);
-    Add(y, 0x41c3, 0x80000000);
-    Add(y, 0x41c4, b | 0xc0000000);
-    Add(*builder, 0x41b6, file->AddTemplate(&y) | 0x40000000);
+    AddField(y, 0x41b8, a | 0xc0000000);
+    AddField(y, 0x41b7, 0);
+    AddField(y, 0x41c0, 0);
+    AddField(y, 0x41c1, 0);
+    AddField(y, 0x41c2, 0);
+    AddField(y, 0x41c3, 0x80000000);
+    AddField(y, 0x41c4, b | 0xc0000000);
+    AddField(*builder, 0x41b6, file->AddTemplate(&y) | 0x40000000);
 }
 
 // FUNCTION: 0x007AFB70

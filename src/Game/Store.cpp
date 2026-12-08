@@ -184,11 +184,6 @@ inline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 #include "Gff4/Template.h"
 #include "ListItemLocation.h"
 
-static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
-{
-    builder->AddField(id, Gff4::FieldType(value));
-}
-
 #undef RegisterClass
 
 // Keep the original register result for these side-effect-only overrides.
@@ -695,12 +690,12 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
     CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
     CCObject::SaveSchema_TemplateResRef(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
-    AddField(&tmpl, 0x3f16, 5);
-    AddField(&tmpl, 0x3f17, 5);
-    AddField(&tmpl, 0x3f18, 5);
-    AddField(&tmpl, 0x3f19, 5);
-    AddField(&tmpl, 0x3f1a, 0x80000004);
-    AddField(&tmpl, 0x3f1b, 0x80000004);
+    AddField(tmpl, 0x3f16, 5);
+    AddField(tmpl, 0x3f17, 5);
+    AddField(tmpl, 0x3f18, 5);
+    AddField(tmpl, 0x3f19, 5);
+    AddField(tmpl, 0x3f1a, 0x80000004);
+    AddField(tmpl, 0x3f1b, 0x80000004);
     ListItemLocation::AddSaveFieldsToSchema(&tmpl, schema, 0x3f1c);
     return schema->AddTemplate(&tmpl);
 }

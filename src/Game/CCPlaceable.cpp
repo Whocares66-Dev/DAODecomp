@@ -2979,11 +2979,6 @@ CCObject::CCObject(const CCObject &o)
 {
 }
 
-static inline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
-{
-    t.AddField(id, Gff4::FieldType(word));
-}
-
 // FUNCTION: 0x00751C30
 unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
@@ -3001,21 +2996,21 @@ unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
     CCObject::SaveSchema_EffectList(&local, registry);
     SaveSchema::AddObjectNameField(&local, registry);
     CCObject::SaveSchema_InteractionRadius(&local, registry);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectHealth, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectMaxHealth, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameAreaPlaceableState, 2);
-    AddSaveField(local, Gff4::FieldId::SavegameAreaPlaceableUseable, 0);
-    AddSaveField(local, Gff4::FieldId::SavegameIsBodybag, 0);
-    AddSaveField(local, Gff4::FieldId::SavegameLootableObjectID, 4);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectRank, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectPickLock, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectTreasureGroup, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectHealth, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectMaxHealth, 5);
+    AddField(local, Gff4::FieldId::SavegameAreaPlaceableState, 2);
+    AddField(local, Gff4::FieldId::SavegameAreaPlaceableUseable, 0);
+    AddField(local, Gff4::FieldId::SavegameIsBodybag, 0);
+    AddField(local, Gff4::FieldId::SavegameLootableObjectID, 4);
+    AddField(local, Gff4::FieldId::SavegameObjectRank, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectPickLock, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectTreasureGroup, 5);
     ListItemLocation::AddSaveFieldsToSchema(&local, registry, Gff4::FieldId::SavegameItems);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
-    AddSaveField(local, Gff4::FieldId::SavegameTeamID, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectTrapDetected, 0);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
-    AddSaveField(local, Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
+    AddField(local, Gff4::FieldId::SavegameTeamID, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectTrapDetected, 0);
+    AddField(local, Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
     Gff4::RootedFile *rf = registry;
     unsigned int r = rf->AddTemplate(&local);
     return r;

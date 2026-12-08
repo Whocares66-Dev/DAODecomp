@@ -928,11 +928,6 @@ CCAreaOfEffectObject *CCAreaOfEffectObject::AsAreaOfEffectObject()
     return this;
 }
 
-static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
-{
-    builder->AddField(id, Gff4::FieldType(value));
-}
-
 // From src/Save/0x007E6630_SaveSchema_MakeAOE1Template.cpp
 // FUNCTION: 0x007E6630
 unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
@@ -941,17 +936,17 @@ unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
     CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
     CCObject::SaveSchema_Orientation(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
-    AddField(&tmpl, 0x40db, 5);
-    AddField(&tmpl, 0x40dc, 0);
-    AddField(&tmpl, 0x40dd, 8);
-    AddField(&tmpl, 0x40de, 8);
-    AddField(&tmpl, 0x40df, 8);
-    AddField(&tmpl, 0x40e0, 5);
-    AddField(&tmpl, 0x40e1, 4);
-    AddField(&tmpl, 0x40e2, 0);
-    AddField(&tmpl, 0x40e3, 0);
-    AddField(&tmpl, 0x416e, 5);
-    AddField(&tmpl, 0x416f, 5);
-    AddField(&tmpl, 0x4170, 0);
+    AddField(tmpl, 0x40db, 5);
+    AddField(tmpl, 0x40dc, 0);
+    AddField(tmpl, 0x40dd, 8);
+    AddField(tmpl, 0x40de, 8);
+    AddField(tmpl, 0x40df, 8);
+    AddField(tmpl, 0x40e0, 5);
+    AddField(tmpl, 0x40e1, 4);
+    AddField(tmpl, 0x40e2, 0);
+    AddField(tmpl, 0x40e3, 0);
+    AddField(tmpl, 0x416e, 5);
+    AddField(tmpl, 0x416f, 5);
+    AddField(tmpl, 0x4170, 0);
     return schema->AddTemplate(&tmpl);
 }
