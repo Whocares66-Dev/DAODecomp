@@ -53,3 +53,11 @@
 # Declarations the original cannot have had in this form, by weight: the guard stand-ins
 # (`struct GetType { static unsigned int s_guard; };`, 9 each, about 290 in include/: the original's guard is the static
 # local of an inline function) and the units' own wrapper structs and __forceinline helpers (each 7+ / 2+).
+# tc16/guards (5a847da7e3: the message classes' guard stand-ins became StaticClassInfo() with a function-local static,
+# about -5 declarations per message header). --at top (PCH kept), against the windows above:
+# 0x007ED830 Store::Store       now differs (its registered 694 bytes, EQUIVALENT); matches at k = 2-5 15-17 47-63 (+2 or -1)
+# 0x00845D80 TextureManager::Load  matches; fails at k = 10-11 18 25 32 51-53 58-60 (margin -3/+9)
+# 0x007C0480 ForScript_PreloadCharGen  matches; k = 0-31 58-63 (margin -6/+31)
+# 0x0087D690 InputMapper::Dispatch  matches; k = 0-39 54-63 (margin -10/+39)
+# 0x006B19B0 ReapplyGoreThreshold  matches; fails only at k = 47-49 (margin -14/+46)
+# 0x005339E0 BuildGeometry and 0x00A289C0 TreeInstanceArray::Resize: windows unchanged (0-37 48-63, 0-24 49-63)
