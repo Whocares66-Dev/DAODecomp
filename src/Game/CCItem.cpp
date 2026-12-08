@@ -955,7 +955,7 @@ unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, in
             b = stackSize.Get();
             SetStackSize(static_cast<int>(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, (unsigned int *)&b)));
             *(unsigned char *)&b = variation;
-            ((CItem *)this)->SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, (unsigned char *)&b));
+            SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, (unsigned char *)&b));
             return 1;
         }
     }

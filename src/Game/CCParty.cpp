@@ -1034,8 +1034,8 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
     CCItem *obj = item;
     if (obj != 0)
     {
-        item = (CCItem *)obj->abilityId.Get();
-        if ((int)item != 200000)
+        int abilityId = obj->abilityId.Get();
+        if (abilityId != 200000)
         {
             ECBase::ECDynArray<unsigned int> *ids = &this->activePartyIds;
             if (ids->RawFirstRef() != 0)
@@ -1048,9 +1048,9 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                     unsigned int a3 = obj->CGameObject_data.Get();
                     CCCreatureStats *st = c0->stats.Get();
                     ECBase::ECString *tag = &obj->tagText;
-                    if (st->HasAbilitySource((int)item, tag, a3))
+                    if (st->HasAbilitySource(abilityId, tag, a3))
                     {
-                        CCItem *found = c0->FindAbilityItem((int)item, tag, true);
+                        CCItem *found = c0->FindAbilityItem(abilityId, tag, true);
                         if (found != 0)
                         {
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
@@ -1059,20 +1059,20 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
                                 CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
-                                    c->AddAbility((int)item, found);
+                                    c->AddAbility(abilityId, found);
                                 }
                             }
                         }
                         else
                         {
-                            bool other = c0->FindAbilityItem((int)item, tag, false) != 0;
+                            bool other = c0->FindAbilityItem(abilityId, tag, false) != 0;
                             for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
                             {
                                 CClientExoApp *app = g_clientExoApp;
                                 CCCreature *c = app->GetCreatureById(*ids->At(i));
                                 if (c != 0)
                                 {
-                                    c->RemoveAbility((int)item, tag, other);
+                                    c->RemoveAbility(abilityId, tag, other);
                                 }
                             }
                             Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
