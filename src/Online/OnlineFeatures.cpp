@@ -1756,7 +1756,7 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1781,7 +1781,7 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int w = field->typeWord;
@@ -1801,7 +1801,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -2187,7 +2187,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
         return block->ReadStringChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     return defaultValue;
@@ -2198,7 +2198,7 @@ inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
         unsigned int tw = field->typeWord;
@@ -3217,7 +3217,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->ReadUint32Checked(blockOffset + GetFieldOffset(field),
@@ -3408,7 +3408,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 {
     {
         FeslAchList *list;
-        (FeslAchList *&)list = 0;
+        list = 0;
         if (FUN_0041E250())
         {
             FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
@@ -3416,7 +3416,7 @@ void OnlineFeatures::MergeOnlineAchievements()
             {
                 FeslAchCategory *category = manager->v28("default");
                 if (category)
-                    (FeslAchList *&)list = category->vC();
+                    list = category->vC();
             }
         }
 
@@ -3445,7 +3445,7 @@ void OnlineFeatures::MergeOnlineAchievements()
 
     {
         FeslAchList *list;
-        (FeslAchList *&)list = 0;
+        list = 0;
         if (FUN_0041E250())
         {
             FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
@@ -3453,7 +3453,7 @@ void OnlineFeatures::MergeOnlineAchievements()
             {
                 FeslAchCategory *category = manager->v28("specialization");
                 if (category)
-                    (FeslAchList *&)list = category->vC();
+                    list = category->vC();
             }
         }
 
@@ -3565,7 +3565,7 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
             {
                 const char *code;
                 char *entry = countries->GetEntry(i);
-                code = (const char *)(entry + 0x80);
+                code = (entry + 0x80);
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
@@ -3897,7 +3897,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
                     10000);
             return true;
         }
-        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
+        GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4301,7 +4301,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
                     10000);
             return true;
         }
-        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
+        GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4820,7 +4820,7 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 // FUNCTION: 0x00486B80
 void OnlineFeatures::InitializeOfflineAchievements()
 {
-    C2DASource *table = (C2DASource *)g_rules->gdaStore->FindTable(0x10c);
+    C2DASource *table = g_rules->gdaStore->FindTable(0x10c);
     if (table)
     {
         int count = table->vf14();
@@ -5990,7 +5990,7 @@ void OnlineFeatures::ProcessHttpResponses()
                                     pop.first.SetStringId(0x71df0);
                                     pop.showInputBox = false;
                                     pop.locs28[0].SetStringId(0x4f76b);
-                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
+                                    ((&pop.slots[0]))->Assign(L"GUI.DialogBoxClosed");
                                     gui->ShowPopup(&pop);
                                 }
                             }

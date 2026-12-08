@@ -251,7 +251,7 @@ void Renderer::InitUmbra(bool toolset)
 {
     if (!g_umbraInitialized)
     {
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetDirectDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetDirectDriver();
         g_pUmbraRenderer = static_cast<IUmbraRenderer *>(driver->GetUmbraRenderer());
         if (toolset)
             g_umbraServices = new EclipseToolsetUmbraServices(g_pUmbraRenderer);
@@ -275,7 +275,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
     {
         Graphics::IRenderableNode **begin;
         Graphics::IRenderableNode **end;
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         unsigned int samples = g_multisampleLimit;
         if (samples >= g_multisampleRequest)
             samples = g_multisampleRequest;
@@ -336,7 +336,7 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
         for (int i = 3; i != 0; name++, --i)
         {
             Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-                Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString *)name);
+                Graphics::MaterialStateManager::Get()->FindOrLoad(name);
             if (local.target != 0)
             {
                 Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(0x20);
@@ -476,7 +476,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         g_inUmbraDepthPass = true;
         if (g_rendererSceneEnabled)
         {
-            Graphics::GraphicsDriver *driver = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
             if (g_depthPassColorWrite)
             {
                 driver->SetClearColor(0.34463998675346375f, 0.99609375f, 0.9960841536521912f, 1.0f);
@@ -497,7 +497,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             g_pUmbraRenderer->EndBatch();
             flag = 0;
         }
-        Graphics::GraphicsDriver *driver = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (g_depthPassColorWrite)
         {
             FBRenderTargetResource *resource = (FBRenderTargetResource *)GetPreallocatedResource(1);

@@ -306,7 +306,7 @@ static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsign
     AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
     unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
     if (i < sz)
-        return ((AddInItem *&)arr.RawFirstRef())[i];
+        return (arr.RawFirstRef())[i];
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
@@ -352,7 +352,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             MD5 md5;
             md5.HashString((WString *)key, digest);
             int k = 0;
-            for (unsigned i = 0; i < (unsigned)s->size(); i += 2)
+            for (unsigned i = 0; i < s->size(); i += 2)
             {
                 if (k == 0x10)
                 {

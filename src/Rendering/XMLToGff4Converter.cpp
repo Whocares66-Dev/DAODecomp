@@ -359,7 +359,7 @@ ECBase::ECString XML_Document_Node::GetText()
 // The literal is the caller's temporary (no /GS buffer cookie).
 static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECString &other)
 {
-    return name->EqualsNoCase(*(ECBase::ECString *)&other);
+    return name->EqualsNoCase(*(&other));
 }
 
 // FUNCTION: 0x00596980
@@ -799,8 +799,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
     flat->SetDwordField(flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
-                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((ECBase::ECString *)&xmlNode->GetAttribute(
-                                                                              L"Count", g_emptyString))
+                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((&xmlNode->GetAttribute(
+                                                                              L"Count", g_emptyString)))
                                                         ->WideToLong()));
 }
 

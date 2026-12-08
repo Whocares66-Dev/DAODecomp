@@ -536,7 +536,7 @@ static const unsigned short s_collidingGroups[3] = {4, 1, 6};
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
-    if ((unsigned int)count <= 0)
+    if (count <= 0)
         return;
     {
         int *p = (int *)pairs + 1;
@@ -1174,7 +1174,7 @@ Physics::UserDataEncoder::~UserDataEncoder()
     while (encodedProperties.size() != 0)
     {
         unsigned int index = encodedProperties.size() - 1;
-        delete[] const_cast<char *>(*encodedProperties.GetOrDefault(index));
+        delete[] (*encodedProperties.GetOrDefault(index));
         encodedProperties.RemoveAt(encodedProperties.size() - 1);
     }
     if (properties != 0)

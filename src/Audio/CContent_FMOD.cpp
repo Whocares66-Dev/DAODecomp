@@ -163,7 +163,7 @@ static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, co
         cat->duckVolume = *gain;
     if (volume)
         cat->pitch = *volume;
-    if (pitch && (float)fabs(cat->duckPitch) < (float)fabs(*pitch))
+    if (pitch && fabs(cat->duckPitch) < fabs(*pitch))
         cat->duckPitch = *pitch;
 }
 
@@ -1552,13 +1552,13 @@ void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool param_1)
 void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(bool paused)
 {
     if (mainEvent != 0)
-        ((FMOD::Event *)(mainEvent))->setPaused(paused);
+        ((mainEvent))->setPaused(paused);
     if (combatEvent != 0)
-        ((FMOD::Event *)(combatEvent))->setPaused(paused);
+        ((combatEvent))->setPaused(paused);
     if (deathEvent != 0)
-        ((FMOD::Event *)(deathEvent))->setPaused(paused);
+        ((deathEvent))->setPaused(paused);
     if (stingerEvent != 0)
-        ((FMOD::Event *)(stingerEvent))->setPaused(paused);
+        ((stingerEvent))->setPaused(paused);
 }
 
 // From src/Audio/0x005BFF70_SetMusicEventVolume.cpp
@@ -1625,7 +1625,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event
     if (ev)
     {
         FMOD::EventParameter *p;
-        if (((FMOD::Event *)ev)->getParameter("music_state", &p) == 0)
+        if ((ev)->getParameter("music_state", &p) == 0)
         {
             p->setValue(value);
         }
@@ -1924,7 +1924,7 @@ bool EclipsePrivate::CContent_FMOD::Resume()
 {
     if (!HasEvent(false))
         return false;
-    int result = ((FMOD::Event *)event)->setPaused(0);
+    int result = (event)->setPaused(0);
     return result == 0;
 }
 
@@ -2198,13 +2198,13 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
     {
         FMOD::EventParameter *p1;
         if (currentEvent->getParameter("music_state", &p1) == 0)
-            ((FMOD::EventParameter *)p1)->getValue(&musicState);
+            (p1)->getValue(&musicState);
         if (IsMusicEventPlaying(currentEvent, false))
         {
             float vol = -1.0f;
             FMOD::EventParameter *p2;
             if (currentEvent->getParameter("volume", &p2) == 0)
-                ((FMOD::EventParameter *)p2)->getValue(&vol);
+                (p2)->getValue(&vol);
             ECBase::ECString::Format(&s, L" main fdin=%2.2f ", (double)vol);
             out->append(s);
             bool paused = true;
@@ -2218,7 +2218,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out
         float vol = -1.0f;
         FMOD::EventParameter *p3;
         if (previousEvent->getParameter("volume", &p3) == 0)
-            ((FMOD::EventParameter *)p3)->getValue(&vol);
+            (p3)->getValue(&vol);
         ECBase::ECString::Format(&s, L" combat fdin=%2.2f ", (double)vol);
         out->append(s);
         bool paused = true;
@@ -2498,7 +2498,7 @@ FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(void *param)
     {
         FMOD::EventParameter *out = 0;
         ECBase::PoolCharString name = static_cast<ECBase::ECString *>(param)->ToNarrow();
-        if (event->getParameter(name.c_str(), (FMOD::EventParameter **)&out) == 0)
+        if (event->getParameter(name.c_str(), (&out)) == 0)
         {
             return out;
         }
@@ -3430,32 +3430,32 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
 
     if (group == 0)
         return false;
-    if (((FMOD::ChannelGroup *)group)->getNumChannels(&numChannels) != 0)
+    if ((group)->getNumChannels(&numChannels) != 0)
         return false;
     for (i = 0; i < numChannels; ++i)
     {
-        if (((FMOD::ChannelGroup *)group)->getChannel(i, &local.channel) == 0 && local.channel != 0)
+        if ((group)->getChannel(i, &local.channel) == 0 && local.channel != 0)
         {
-            int r = ((FMOD::Channel *)local.channel)->getCurrentSound(&sound);
+            int r = (local.channel)->getCurrentSound(&sound);
             numSyncPoints = 0;
             if (r != 0)
                 return false;
-            if (((FMOD::Sound *)sound)->getNumSyncPoints(&numSyncPoints) != 0)
+            if ((sound)->getNumSyncPoints(&numSyncPoints) != 0)
                 return false;
             for (i = 0; i < numSyncPoints; ++i)
             {
-                ((FMOD::Sound *)sound)->getSyncPoint(i, &local.point);
-                ((FMOD::Sound *)sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
+                (sound)->getSyncPoint(i, &local.point);
+                (sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
                 syncPointTimes.push_back(local.value);
             }
             return true;
         }
     }
-    if (((FMOD::ChannelGroup *)group)->getNumGroups(&local.numGroups) != 0)
+    if ((group)->getNumGroups(&local.numGroups) != 0)
         return false;
     for (i = 0; i < local.numGroups; ++i)
     {
-        if (((FMOD::ChannelGroup *)group)->getGroup(i, &local.g) == 0 && local.g != 0)
+        if ((group)->getGroup(i, &local.g) == 0 && local.g != 0)
             return CollectSyncPoints(local.g);
     }
     return false;
@@ -3815,7 +3815,7 @@ void __cdecl ReleaseAudioCategoryTable()
     while (cur.valid)
     {
         EclipsePrivate::CategoryData *category =
-            const_cast<EclipsePrivate::CategoryData *>(g_audioCategoryTable.Value(cur));
+            (g_audioCategoryTable.Value(cur));
         if (category->children != 0)
         {
             delete category->children;

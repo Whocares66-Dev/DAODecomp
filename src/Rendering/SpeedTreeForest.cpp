@@ -233,7 +233,7 @@ namespace
 __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
                                                                        const ECBase::ECString &name)
 {
-    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
+    return manager->CreateInstance((&name));
 }
 
 } // namespace
@@ -1705,16 +1705,16 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    if (((Graphics::MaterialSemantic *)frondMaterial->GetSemantic()))
+    if ((frondMaterial->GetSemantic()))
     {
-        if (((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())->GetTechnique())
+        if ((frondMaterial->GetSemantic())->GetTechnique())
         {
-            if (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())
+            if ((((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())
                      ->GetTechnique())
                     ->GetPass(0))
             {
                 field_0xD4C =
-                    ((Graphics::MaterialPass *)((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)
+                    (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)
                                                                                     frondMaterial->GetSemantic())
                                                     ->GetTechnique())
                          ->GetPass(0))
@@ -1731,15 +1731,15 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    if (((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic()))
+    if ((leafCardMaterial->GetSemantic()))
     {
-        if (((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())->GetTechnique())
+        if ((leafCardMaterial->GetSemantic())->GetTechnique())
         {
-            if (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())
+            if ((((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD50 = ((Graphics::MaterialPass *)((Graphics::MaterialTechnique
+                field_0xD50 = (((Graphics::MaterialTechnique
                                                                                *)((Graphics::MaterialSemantic *)
                                                                                       leafCardMaterial->GetSemantic())
                                                                               ->GetTechnique())
@@ -2218,7 +2218,7 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
                                               unsigned int *outSize)
 {
     GraphicsStructures::SpeedTreeLibrary *library =
-        static_cast<GraphicsStructures::SpeedTreeLibrary *>(instance->model->library);
+        instance->model->library;
     *outData = &AtOrDefault(library->leafAngles[instance->slotIndex], 0);
     *outSize = 0x140;
 }
@@ -2271,7 +2271,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
             AtOrDefault(rustleAngles[i], j) = 0.0;
             AtOrDefault(rockAngles[i], j) = 0.0;
         }
-        windSwayTime[i] += (float)pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
+        windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
         reinterpret_cast<Math::VectorUA4f &>(windSway[i])
             .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(
@@ -2875,7 +2875,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
     }
     float alpha = 0.0f;
     int level = 0;
-    ((SpeedTreeInstance *)pvVar4)->GetKindLod(kind, &level, &alpha, 0);
+    (pvVar4)->GetKindLod(kind, &level, &alpha, 0);
     SpeedTreeModel::KindGeometry *geom = currentGeometry;
     int count = geom->indices.Size();
     if (level >= count)
@@ -2931,7 +2931,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     AsVector4(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
     AsVector4(branchAmbient)->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
-    static_cast<float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
+    branchDiffuseScale[0] = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
     this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
     this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
     AsVector4(frondAmbient)->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
@@ -3038,7 +3038,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
     leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
     leafMeshDiffuseScale[2] = scale * leafMeshDiffuseScale[2];
-    static_cast<float &>(leafCardDiffuseScale[0]) =
+    leafCardDiffuseScale[0] =
         static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
     leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
     leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
@@ -3890,7 +3890,7 @@ namespace Graphics
 // FUNCTION: 0x00533060
 inline void IRenderableNode::GetUserParamName(ECBase::ECString *out)
 {
-    static_cast<ECBase::ECString *>(out)->Assign(L"");
+    out->Assign(L"");
 }
 
 } // namespace Graphics
@@ -3909,7 +3909,7 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
             this->staticBillboardsEnabled = enable;
             if (enable)
             {
-                Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+                Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, 1);
                 void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, 1);
                 this->FillStaticBillboards(vertices, indices);
@@ -3927,11 +3927,11 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 // FUNCTION: 0x00533140
 void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group, int kind)
 {
-    if (group != 0 && static_cast<SpeedTreeModel *>(group->model)->IsEnabled())
+    if (group != 0 && group->model->IsEnabled())
     {
         unsigned count = group->pendingInstances.InlineSize();
         SpeedTreeInstance **base = group->pendingInstances.DataOrNull();
-        if (static_cast<SpeedTreeModel *>(group->model)->SelectKind(kind))
+        if (group->model->SelectKind(kind))
         {
             unsigned i = 0;
             if (count > 0)
@@ -3940,7 +3940,7 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext
                 {
                     SpeedTreeInstance *inst = base[i];
                     if (inst->IsVisible())
-                        static_cast<SpeedTreeModel *>(group->model)->DrawInstance(inst, context);
+                        group->model->DrawInstance(inst, context);
                     ++i;
                 } while (i < count);
             }
@@ -3988,7 +3988,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                         do
                         {
                             unsigned short uVar5 = (unsigned short)(id + 2);
-                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)(void *&)indices;
+                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)indices;
                             inst->BuildBillboardData(out, id);
                             *puVar6++ = id;
                             *puVar6++ = (unsigned short)(id + 1);
@@ -4022,7 +4022,7 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindMo
     for (unsigned i = 0; i < count; ++i)
     {
         ECBase::ECString *modelName = &base[i]->name;
-        if (modelName->EqualsNoCase(*const_cast<ECBase::ECString *>(&name)))
+        if (modelName->EqualsNoCase(*(&name)))
             return base[i];
     }
     return 0;
@@ -4059,7 +4059,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
     unsigned int count;
     int size;
     int offset;
-    switch ((int &)kind)
+    switch (kind)
     {
     case 1:
         GetGeometry(branchGeometry.sdkGeometry, 1);

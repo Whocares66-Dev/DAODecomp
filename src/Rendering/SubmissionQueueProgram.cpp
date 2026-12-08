@@ -84,7 +84,7 @@ void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
 void Renderer::SubmissionQueueProgram::Clear()
 {
     unsigned count = groupsA.size();
-    SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+    SubmissionGroup **base = VectorData(groupsA);
     unsigned i = 0;
     while (i < count)
     {
@@ -131,7 +131,7 @@ void Renderer::SubmissionQueueProgram::Remove(void *objects)
 void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
 {
     std::vector<void *> &v = *(std::vector<void *> *)this;
-    unsigned int count = (unsigned int)v.size();
+    unsigned int count = v.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         Renderer::SubmissionGroup *g = (Renderer::SubmissionGroup *)v[i];
@@ -194,7 +194,7 @@ void Renderer::SubmissionQueueProgram::Submit(void *obj)
     Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
     if (o->stamp != version)
         Classify(obj);
-    unsigned int n = (unsigned int)o->items.size();
+    unsigned int n = o->items.size();
     unsigned int count = n;
     void **data;
     o->GetClasses(&count, &data);
@@ -326,7 +326,7 @@ Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
 void Renderer::SubmissionQueueProgram::Render(void *items)
 {
     unsigned n = groupsA.size();
-    SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+    SubmissionGroup **base = VectorData(groupsA);
     for (unsigned i = 0; i < n; ++i)
         base[i]->Render(items);
     UpdateFilteredPasses();

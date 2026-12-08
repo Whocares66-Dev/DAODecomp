@@ -661,7 +661,7 @@ void MovementAnimController::EnterIdle()
 float MovementAnimController::StopTriggerGuard()
 {
     float r = 0.0f;
-    AnimClip *node = (AnimClip *)data.animBase->GetNodeById(GetTransitionClipId(0));
+    AnimClip *node = data.animBase->GetNodeById(GetTransitionClipId(0));
     if (node != 0)
     {
         float sum = node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x +
@@ -685,7 +685,7 @@ void MovementAnimController::EnterStop()
         float rate = 1.0f;
         if (data.remainingDistance >= 0.0f)
         {
-            AnimClip *node = (AnimClip *)data.animBase->GetNodeById(clip);
+            AnimClip *node = data.animBase->GetNodeById(clip);
             if (node)
             {
                 __declspec(align(16)) Vector3 gob;
@@ -752,7 +752,7 @@ void MovementAnimController::EnterStart()
                 goto end;
             clip = SelectDirectionalStart(this, local_c, DAT_00B59A6C, DAT_00B59A70);
         }
-        AnimClip *node = (AnimClip *)data.animBase->GetNodeById(clip);
+        AnimClip *node = data.animBase->GetNodeById(clip);
         if (node)
         {
             float length = sqrtf(
@@ -792,7 +792,7 @@ void MovementAnimController::EnterTurnInPlace()
             }
             id = 0x3b;
         }
-        AnimClip *clip = (AnimClip *)data.animBase->GetNodeById(id);
+        AnimClip *clip = data.animBase->GetNodeById(id);
         if (clip)
         {
             int len = clip->GetLengthMs();
@@ -812,7 +812,7 @@ void MovementAnimController::EnterTurnInPlace()
             float scale = 0.0f;
             if (yaw > 1e-06f || yaw < -1e-06f)
             {
-                scale = (float)fabs(angle / yaw);
+                scale = fabs(angle / yaw);
             }
             ((RootMotion *)((char *)data.animBase + 0x80))->SetYawScale(scale);
             return;
@@ -942,7 +942,7 @@ static inline int StringArrayWordSize(StringArrayWords *w)
     ECBase::ECString *f = w->first;
     if (f == 0)
         return 0;
-    return (int)(w->last - f);
+    return (w->last - f);
 }
 
 // From src/Animation/0x00A6B5D0_MovementAnimController_UpdatePlayRate.cpp

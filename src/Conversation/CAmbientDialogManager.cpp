@@ -313,7 +313,7 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
     unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
     for (index = 0; index < count; ++index)
     {
-        const Gff4::BlockRef *__restrict source = (const Gff4::BlockRef *)list.GetStructListElement(&temporary, index);
+        const Gff4::BlockRef *__restrict source = list.GetStructListElement(&temporary, index);
         element = *source;
         if (element.block)
         {

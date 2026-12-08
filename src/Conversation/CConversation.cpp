@@ -2168,8 +2168,8 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *param_1)
                 {
                     anim->SetCurrentAnimation(
                         1, 1.0f, 2.5f, 0.0f,
-                        const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(L"")),
-                        const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(L"")), true);
+                        (&static_cast<const ECBase::ECString &>(L"")),
+                        (&static_cast<const ECBase::ECString &>(L"")), true);
                 }
                 anim->ReapplyCurrentAnimation();
                 AnimBase *ab = static_cast<SEffectsHolder *>(creature)->GetAnimation();

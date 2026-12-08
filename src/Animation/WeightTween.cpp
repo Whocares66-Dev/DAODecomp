@@ -3,7 +3,7 @@
 
 inline float Abs(float x)
 {
-    return (float)fabs(x);
+    return fabs(x);
 }
 
 struct Seg
@@ -94,13 +94,13 @@ float Animation::WeightTween::Update(float dt)
                 if (x >= 1.0f)
                 {
                     SetImmediate(targetWeight);
-                    return (float &)currentWeight;
+                    return currentWeight;
                 }
                 if (mode == 2)
                     x = x * x * (3.0 - 2.0 * x);
                 currentWeight = (1.0f - x) * startWeight + targetWeight * x;
             }
-            return (float &)currentWeight;
+            return currentWeight;
         }
         else if (mode == 3 && sum > 0.0f)
         {
@@ -122,7 +122,7 @@ float Animation::WeightTween::Update(float dt)
             g.loT = sum - dt;
             g.hiT = p[6];
             g.thr = s_curveSearchThreshold;
-            while (g.thr < (float)fabs(dt))
+            while (g.thr < fabs(dt))
             {
                 s = (elapsedSeconds - g.loT) / (g.hiT - g.loT);
                 s = (1.0f - s) * g.lo + g.hiS * s;
@@ -151,5 +151,5 @@ float Animation::WeightTween::Update(float dt)
             }
         }
     }
-    return (float &)currentWeight;
+    return currentWeight;
 }

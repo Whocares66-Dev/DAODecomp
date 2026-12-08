@@ -360,7 +360,7 @@ bool Graphics::MaterialPass::Validate()
             for (unsigned int j = i + 1; j < count; ++j)
             {
                 MaterialArtParameter *b = artParameters[j];
-                if (*static_cast<ECBase::ECString *>(a->GetName()) == *static_cast<ECBase::ECString *>(b->GetName()))
+                if (*a->GetName() == *b->GetName())
                     valid = false;
                 if (a->GetType() == 0 && b->GetType() == 0 &&
                     static_cast<unsigned char>(static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b))))
@@ -526,7 +526,7 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
         {
             Range *range = &ranges[i];
             device->SetShaderConstants(range->startRegister,
-                                       static_cast<char *>(MaterialPass::s_parameterPoolBlock) +
+                                       MaterialPass::s_parameterPoolBlock +
                                            range->slotOffset * 16 + parameterOffset,
                                        range->count, range->vertexStage, range->floatFlag);
             i++;
@@ -545,7 +545,7 @@ namespace Graphics
 static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConstant> &records, const char *name,
                                 const D3DDriver::ShaderConstant **out)
 {
-    unsigned int count = static_cast<unsigned int>(records.size());
+    unsigned int count = records.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         const D3DDriver::ShaderConstant &rec = records[i];
@@ -841,7 +841,7 @@ void Graphics::MaterialPass::ResolveParameters()
         for (unsigned int j = 0; j < list->size(); ++j)
         {
             MaterialParam *param = (*list)[j];
-            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(param->GetName())->ToNarrow();
+            ECBase::PoolCharString narrowName = param->GetName()->ToNarrow();
             int paramType = param->GetType();
             bool unused = false;
             if (paramType == 0)
@@ -957,7 +957,7 @@ void Graphics::MaterialPass::ResolveParameters()
                     continue;
                 }
             }
-            created = MaterialTextureParam::Create(static_cast<const ECBase::ECString *>(texParam->GetName()),
+            created = MaterialTextureParam::Create((texParam->GetName()),
                                                    samplerName, stage);
         }
         else if (artType == 8)
@@ -1004,7 +1004,7 @@ void Graphics::MaterialPass::ResolveParameters()
         }
         else
         {
-            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(artParam->GetName())->ToNarrow();
+            ECBase::PoolCharString narrowName = artParam->GetName()->ToNarrow();
             vsHandle = driver->vfunction70(vertexShader.Get()->GetDeviceShader(), narrowName);
             psHandle = driver->vfunction70(pixelShader.Get()->GetDeviceShader(), narrowName);
             if (vsHandle != 0 || psHandle != 0)
@@ -1032,7 +1032,7 @@ void Graphics::MaterialPass::ResolveParameters()
 
         if (created != 0)
         {
-            ECBase::PoolCharString narrowName = static_cast<ECBase::ECString *>(created->GetName())->ToNarrow();
+            ECBase::PoolCharString narrowName = created->GetName()->ToNarrow();
             created->vertexShaderHandle = vsHandle;
             if (vsHandle != 0)
             {

@@ -343,7 +343,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -379,7 +379,7 @@ namespace Gff4
 // FUNCTION: 0x005FE6A0
 inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
+    float *src = (float *)(static_cast<Block *>(file)->data + offset);
     float *dst = (float *)out;
     dst[0] = src[0];
     dst[1] = src[1];
@@ -706,7 +706,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        if (((&s))->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
             return (tagIndex.At(idx))->objectId;
         }
@@ -757,7 +757,7 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
         block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
@@ -1271,14 +1271,13 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resourc
         obj = *entry;
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
-        name = *static_cast<const ECBase::ECString *>(obj->slot02());
+        name = *(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = static_cast<Graphics::IBaseObject *>(
-            GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
-                                                                                       &g_emptyString, &g_emptyString));
+        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
+                                                                                       &g_emptyString, &g_emptyString);
         if (n)
         {
             n->SetPlace(&pos);
@@ -1361,7 +1360,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
         online->RefreshEntitlements();
     }
     ECBase::ECDynArray<ECBase::ECString> *changed =
-        static_cast<ECBase::ECDynArray<ECBase::ECString> *>(Manager()->RescanDirectorySources(&names));
+        Manager()->RescanDirectorySources(&names);
     if (changed)
     {
         bool reloadTextures = false;

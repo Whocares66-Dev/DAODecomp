@@ -315,7 +315,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
                    1.0;
         Birth(p->position.m128_f32, position, direction, false);
         Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
-        worldMatrix.ToQuaternion(&q.x, (float)owner->GetScale());
+        worldMatrix.ToQuaternion(&q.x, owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);

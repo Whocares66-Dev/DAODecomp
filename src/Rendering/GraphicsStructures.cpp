@@ -140,9 +140,9 @@ void __cdecl BuildCircleVertices(const float *centre, float radius, int count, f
         do
         {
             float angle = (float)i * step;
-            float s = (float)sinf(angle);
+            float s = sinf(angle);
             p[-2] = s * radius + centre[0];
-            p[-1] = (float)cosf(angle) * radius + centre[1];
+            p[-1] = cosf(angle) * radius + centre[1];
             p[0] = centre[2];
             p += 3;
         } while (++i < count);
@@ -183,14 +183,14 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
         do
         {
             float angle = (float)i * step;
-            float cs = (float)cos(angle);
+            float cs = cos(angle);
             Math::Vector4f offset;
             offset.x = 0.0f;
             offset.y = 0.0f;
             offset.z = cs * radius;
             Math::Vector4f c;
             *(__m128 *)&c = _mm_add_ps(*(__m128 *)centre, *(__m128 *)&offset);
-            float sn = (float)sin(angle);
+            float sn = sin(angle);
             BuildCircleVertices((float *)&c, sn * radius, slices, *outVertices + i * slices * 3);
             ++i;
         } while (i < rings);
@@ -348,7 +348,7 @@ void __cdecl SetNodeTreeMaterial(void *node, const ECBase::ECString *materialNam
         n->materialInstance->SetMaterialObject(&local);
     }
     unsigned int i = 0;
-    for (; i < (unsigned int)n->children.size(); ++i)
+    for (; i < n->children.size(); ++i)
     {
         ObjectNode *&child = n->children[i];
         SetNodeTreeMaterial(child, materialName);
@@ -384,7 +384,7 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     int icount = 0;
     BuildSphereMesh(centre, radius, segments, &verts, &vcount, &indices, &icount);
     VertexElement *elems = new VertexElement[2];
-    int vbCount = (int)vcount;
+    int vbCount = vcount;
     float *vbData = verts;
     elems[1].stream = -1;
     elems[0].stream = 0;
@@ -667,8 +667,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         float angle = step;
         for (int i = 0; i < rings; ++i)
         {
-            float radius = (float)sin(angle);
-            center[2] = (float)cos(angle);
+            float radius = sin(angle);
+            center[2] = cos(angle);
             BuildCircleVertices(center, radius, g_primitiveSegments, vertices + i * g_primitiveSegments * 3);
             angle += step;
         }
@@ -1039,9 +1039,9 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh()
             int next = i + 1;
             unsigned short *p = indices + i * 3;
             p[0] = (unsigned short)(next % g_primitiveSegments);
-            p[1] = (unsigned short)i;
+            p[1] = i;
             p[2] = (unsigned short)g_primitiveSegments;
-            indices[(g_primitiveSegments + i) * 3] = (unsigned short)i;
+            indices[(g_primitiveSegments + i) * 3] = i;
             indices[(g_primitiveSegments + i) * 3 + 1] = (unsigned short)((i + 1) % g_primitiveSegments);
             indices[(g_primitiveSegments + i) * 3 + 2] = (unsigned short)(g_primitiveSegments + 1);
             ++i;
@@ -1087,19 +1087,19 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
         {
             indices[i * 3] = i;
             indices[i * 3 + 1] = (unsigned short)(g_primitiveSegments * 2);
-            indices[i * 3 + 2] = (unsigned short)((int)(i + 1) % g_primitiveSegments);
+            indices[i * 3 + 2] = (unsigned short)((i + 1) % g_primitiveSegments);
             indices[(i + g_primitiveSegments) * 3] =
-                (unsigned short)((int)(i + 1) % g_primitiveSegments + g_primitiveSegments);
+                (unsigned short)((i + 1) % g_primitiveSegments + g_primitiveSegments);
             indices[(i + g_primitiveSegments) * 3 + 1] = (unsigned short)(g_primitiveSegments * 2 + 1);
             indices[(i + g_primitiveSegments) * 3 + 2] = (unsigned short)(i + g_primitiveSegments);
             indices[(i + g_primitiveSegments) * 6] =
-                (unsigned short)((int)(i + 1) % g_primitiveSegments + g_primitiveSegments);
+                (unsigned short)((i + 1) % g_primitiveSegments + g_primitiveSegments);
             indices[(i + g_primitiveSegments) * 6 + 1] = (unsigned short)(g_primitiveSegments + i);
             indices[(i + g_primitiveSegments) * 6 + 2] = i;
             indices[(i + g_primitiveSegments) * 6 + 3] =
-                (unsigned short)((int)(i + 1) % g_primitiveSegments + g_primitiveSegments);
+                (unsigned short)((i + 1) % g_primitiveSegments + g_primitiveSegments);
             indices[(i + g_primitiveSegments) * 6 + 4] = i;
-            indices[(i + g_primitiveSegments) * 6 + 5] = (unsigned short)((int)(i + 1) % g_primitiveSegments);
+            indices[(i + g_primitiveSegments) * 6 + 5] = (unsigned short)((i + 1) % g_primitiveSegments);
             ++i;
         } while ((int)i < g_primitiveSegments);
     }

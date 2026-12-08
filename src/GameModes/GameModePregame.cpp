@@ -356,7 +356,7 @@ inline GameMode::GameMode(const GameMode &other)
 // FUNCTION: 0x0064D2E0
 inline Messages::ClassInfo *GameMode::GetClassInfo()
 {
-    return (Messages::ClassInfo *)(StaticClassInfo());
+    return (StaticClassInfo());
 }
 
 // FUNCTION: 0x0064D370

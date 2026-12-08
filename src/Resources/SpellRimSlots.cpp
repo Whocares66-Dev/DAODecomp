@@ -213,7 +213,7 @@ void __cdecl ReleaseAll()
     {
         if (g_rimRefCounts.Value(it) > 0)
         {
-            ECResMan::Manager()->ReleaseRim(*(const_cast<ECBase::ECString *>(&RimKey(g_rimRefCounts, it))));
+            ECResMan::Manager()->ReleaseRim(*((&RimKey(g_rimRefCounts, it))));
         }
         g_rimRefCounts.Next(it);
     }

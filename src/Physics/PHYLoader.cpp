@@ -286,9 +286,9 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     }
 
     part->SetShapeType(type);
-    part->SetShapeName(const_cast<wchar_t *>(name.c_str()));
+    part->SetShapeName(name.c_str());
     part->SetShapePose(&position, &rotation);
-    part->SetShapePhysicsMaterialName(const_cast<wchar_t *>(materialName.c_str()));
+    part->SetShapePhysicsMaterialName(materialName.c_str());
     part->SetShapeVolume(volume);
     part->SetShapeCollisionGroup(collisionGroup);
     part->SetShapeAllowEmitterSpawn(allowEmitterSpawn);
@@ -409,7 +409,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 
     unsigned int jointType = ReadUIntInl(reader, 0x17bf, 0);
     part->SetJointType(jointType);
-    part->SetJointTarget(const_cast<wchar_t *>(targetName.c_str()));
+    part->SetJointTarget(targetName.c_str());
 
     {
         Gff4::TemplateView view;
@@ -827,7 +827,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     {
         name.resize(name.size() - extensionLength);
     }
-    part->BeginRoot(const_cast<wchar_t *>(name.c_str()));
+    part->BeginRoot(name.c_str());
 
     union {
         float volume;

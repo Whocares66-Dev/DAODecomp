@@ -149,7 +149,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -226,7 +226,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->GetBlockDataChecked(
@@ -399,7 +399,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
@@ -989,7 +989,7 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
 {
     std::vector<ECBase::ECDynArray<void *> *> &nodes =
         *reinterpret_cast<std::vector<ECBase::ECDynArray<void *> *> *>(&children);
-    unsigned int count = (unsigned int)nodes.size();
+    unsigned int count = nodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         ECBase::ECDynArray<void *> *v = nodes[i];

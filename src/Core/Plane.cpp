@@ -95,7 +95,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
         if (clamp)
         {
             float lower = (0.0 > t) ? 0.0f : t;
-            float bounded = (1.0 < (float &)lower) ? 1.0f : ((0.0 > t) ? 0.0f : t);
+            float bounded = (1.0 < lower) ? 1.0f : ((0.0 > t) ? 0.0f : t);
             if (bounded != t)
             {
                 result = false;

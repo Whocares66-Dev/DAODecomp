@@ -33,7 +33,7 @@ Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
 static inline void PlayMovieDuckCue(const ECBase::ECString &cue)
 {
-    SoundManager::Get()->PlayOneShot(const_cast<ECBase::ECString *>(&cue), 0, false, 0);
+    SoundManager::Get()->PlayOneShot((&cue), 0, false, 0);
 }
 
 extern CClientOptions *g_ClientOptions;

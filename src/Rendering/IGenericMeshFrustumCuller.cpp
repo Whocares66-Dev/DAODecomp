@@ -480,7 +480,7 @@ bool Renderer::CShadowCasterCuller::TestSphere(float *center, float radius)
         box.hi.x = center[0] + radius;
         box.hi.y = center[1] + radius;
         box.hi.z = center[2] + radius;
-        Math::AABB *volume = (Math::AABB *)&this->volume;
+        Math::AABB *volume = (&this->volume);
         volume->Merge((float *)&box.lo, (float *)&box.hi);
         return true;
     }
@@ -515,8 +515,8 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
                 a.y = 0.0f;
                 a.z = 0.0f;
                 static_cast<GraphicsStructures::Object *>(object->GetAnimatable())->GetBounds(&b.x, &a.x, true);
-                Math::AABB *volume = (Math::AABB *)&this->volume;
-                volume->Merge((float *)&b.x, (float *)&a.x);
+                Math::AABB *volume = (&this->volume);
+                volume->Merge((&b.x), (&a.x));
             }
         }
         return true;

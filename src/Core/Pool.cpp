@@ -24,7 +24,7 @@ void __cdecl LogPrintf(const wchar_t *fmt, ...);
 
 static inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
-    __int64 mask = static_cast<int>((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
     unsigned int alignmentMask = static_cast<unsigned int>(mask);
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
@@ -192,7 +192,7 @@ int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigne
 // FUNCTION: 0x004B9820
 unsigned int ECPrivate::Pool::AlignedBlockSize(unsigned int size, unsigned int shift)
 {
-    __int64 mask = (int)((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     return ((unsigned int)mask + size + 0x10) & ~(unsigned int)mask;
 }
 
@@ -870,7 +870,7 @@ ECPrivate::Block *ECPrivate::Pool::AlignBlock(Block *block, unsigned int shift)
     Block::Footer *footer = GetFooter(block);
     Block *dst;
     __int64 delta;
-    __int64 mask = (int)((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     dst = BlockAtAddress((((unsigned int)block + (unsigned int)mask + 0x10) & ~(unsigned int)mask) - 0x10);
     int lo = (int)((unsigned int)dst - (unsigned int)block);
     delta = lo;
@@ -965,7 +965,7 @@ inline unsigned int AlignedPayloadAddress(ECPrivate::Block *block)
 
 inline void *PoolAlignAddress(void *p, unsigned int shift)
 {
-    __int64 mask = static_cast<int>((1 << shift) - 1);
+    __int64 mask = ((1 << shift) - 1);
     unsigned int address = reinterpret_cast<unsigned int>(p);
     unsigned int alignmentMask = static_cast<unsigned int>(mask);
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);

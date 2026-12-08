@@ -598,7 +598,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
-    float difference = (float)fabs(zoom - target);
+    float difference = fabs(zoom - target);
     if (!(difference < Math::EPSILON) && !snapZoom)
     {
         float accel = s_zoomEaseAcceleration * difference * dt;
@@ -642,7 +642,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     if (trailing == true)
     {
         delta.v = _mm_sub_ps(oldPosition, origin);
-        targetSpherical.y = (float)atan2(delta.y, delta.x);
+        targetSpherical.y = atan2(delta.y, delta.x);
         newYaw = targetSpherical.y;
     }
     else
@@ -1084,9 +1084,9 @@ CameraRig::CameraRig()
     fieldOfViewDegrees = fov;
     (CutscenePlayer *volatile &)cutscenePlayer = 0;
     double countdown = DAT_00AE2E00;
-    (int &)collisionMode = 0;
+    collisionMode = 0;
     (float volatile &)trailCountdown = (float)countdown;
-    (unsigned char &)pullInReleaseAllowed = 1;
+    pullInReleaseAllowed = 1;
     measuredYaw = 0.0f;
     measuredPitch = g_defaultFieldOfView;
     zoom = 0.0f;
@@ -1169,7 +1169,7 @@ static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
     ChunkPool<CameraRigBehaviour> *pool = &behaviourPool;
-    CameraRigBehaviour *acquired = (CameraRigBehaviour *)pool->AcquireAndInit();
+    CameraRigBehaviour *acquired = pool->AcquireAndInit();
     acquired->kind = kind;
 
     unsigned int index = 0;
@@ -1329,7 +1329,7 @@ static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, uns
     case 5:
         completed = rig->UpdateScalarBlend(stepSeconds, behaviour);
     }
-    if (const_cast<const bool &>(completed))
+    if (completed)
     {
         rig->behaviourPool.Release(&behaviour);
         rig->behaviours.RemoveAt(index);

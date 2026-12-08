@@ -220,7 +220,7 @@ static inline C2DASource *FindAbilityTable(GdaStore *s)
 
 static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
-    unsigned int last = (unsigned int)e->entries.size() - 1;
+    unsigned int last = e->entries.size() - 1;
     _ReadWriteBarrier();
     if ((unsigned int)stats->quickbarCursor >= last)
     {
@@ -395,7 +395,7 @@ void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
     CreatureAbilities *abilities = creatureAbilities;
     if (abilities)
     {
-        AbilityInstance *inst = (AbilityInstance *)abilities->FindInstance(ability, 0);
+        AbilityInstance *inst = abilities->FindInstance(ability, 0);
         if (inst)
         {
             inst->status.Set(value);
@@ -622,7 +622,7 @@ unsigned int CCCreatureStats::IsModeOn(int ability)
 {
     if (creatureAbilities != 0)
     {
-        AbilityInstance *inst = (AbilityInstance *)creatureAbilities->FindInstance(ability, 0);
+        AbilityInstance *inst = creatureAbilities->FindInstance(ability, 0);
         if (inst != 0)
         {
             return inst->status.Get();
@@ -855,7 +855,7 @@ int CCCreatureStats::GetClass()
 void CCCreatureStats::SetClass(int classId)
 {
     float value;
-    (float &)value = (float)classId;
+    value = (float)classId;
     StorePropBase(properties, 0x1b, value);
     SetClassName(classId);
     SetClassHasMana(classId);
@@ -1160,7 +1160,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
             ref.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i)
             {
-                ref.SetListElementDword(i, (int *)&activeModalAbilities[i]);
+                ref.SetListElementDword(i, (&activeModalAbilities[i]));
             }
         }
     }

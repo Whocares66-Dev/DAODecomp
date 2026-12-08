@@ -866,7 +866,7 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
         scaleViewport = viewportMode == 1;
         if (viewportMode == 1 || viewportMode == 2)
         {
-            viewport = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->CreateViewport();
+            viewport = Graphics::GetCurrentDriver()->CreateViewport();
             Graphics::RenderTarget *s = target->renderTarget;
             Graphics::IViewport *in = s->viewport;
             unsigned w = s->GetWidth();
@@ -963,7 +963,7 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
     this->field_0x10 = 0;
     if (viewportMode == 1 || viewportMode == 2)
     {
-        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         this->field_0x10 = drv->CreateViewport();
         float fVar8 = g_mainRenderTarget->viewport->GetMax();
         float fVar9 = g_mainRenderTarget->viewport->GetY();
@@ -1146,7 +1146,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         if (e == 0)
         {
             DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
             r = d->GetDisplaySettings();
             value = (float)(unsigned)r.width;
             return;
@@ -1154,7 +1154,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         if (e == 1)
         {
             DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
             r = d->GetDisplaySettings();
             value = (float)(unsigned)r.height;
             return;
@@ -1181,7 +1181,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         if (e == 0)
         {
             DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
             r = d->GetDisplaySettings();
             value = (float)(unsigned)r.width;
             return;
@@ -1189,7 +1189,7 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         if (e == 1)
         {
             DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
             r = d->GetDisplaySettings();
             value = (float)(unsigned)r.height;
             return;
@@ -1345,7 +1345,7 @@ int Renderer::FrameBufferEffect::GetStageCount() const
     {
         return 0;
     }
-    return static_cast<int>(stages.RawLast() - first);
+    return (stages.RawLast() - first);
 }
 
 // FUNCTION: 0x0045F500
@@ -1801,7 +1801,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         if (!iswdigit(*token))
             return false;
         FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32ToResource(
-            (FBFloat32Resource *)resource, (float)_wtof(token));
+            resource, (float)_wtof(token));
         if (ins->enabled)
         {
             filter->AddInstruction(ins);
@@ -1902,8 +1902,8 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
 // FUNCTION: 0x00460A40
 bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
-    FrameBufferFilter *f = (FrameBufferFilter *)filter;
-    FrameBufferEffect *e = (FrameBufferEffect *)effect;
+    FrameBufferFilter *f = filter;
+    FrameBufferEffect *e = effect;
     ECBase::ECString source(wcstok(0, L" \t"));
     int mode = 5;
     wchar_t *token = wcstok(0, L" \t");
@@ -1942,7 +1942,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         if (dst->kind != 0 && dst->kind != 1)
             return false;
         ResolveTarget(dst);
-        static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->GetDisplaySettings();
+        Graphics::GetCurrentDriver()->GetDisplaySettings();
         FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(static_cast<FBRenderTargetResource *>(dst));
         instruction = reinterpret_cast<FrameBufferInstruction *>(created);
     }
@@ -2461,7 +2461,7 @@ bool Renderer::FBRenderTargetResource::Create()
             if ((unsigned char)::Renderer::FBEclipseResource::IsRegistered(&GetName()))
             {
                 AdoptShared(::Renderer::GetSharedTarget(&GetName()));
-                return *(bool *)&dirty;
+                return *(&dirty);
             }
         }
         if ((configurationFlags & 3) == 0)
@@ -2501,7 +2501,7 @@ bool Renderer::FBRenderTargetResource::Create()
             AddClearedResource(this);
         }
     }
-    return *(bool *)&dirty;
+    return *(&dirty);
 }
 
 // From src/Rendering/0x00461E10_Renderer_FBTextureResource_Create.cpp

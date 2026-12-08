@@ -233,7 +233,7 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSS
     CombatColumns secondColumns(0);
     int col = (int)0xe4d64bce;
     ColumnInsertion::Append(secondColumns, col);
-    col = (int)0x1de44006;
+    col = 0x1de44006;
     ColumnInsertion::Append(firstColumns, col);
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
@@ -397,8 +397,8 @@ int CCObject::AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *posit
         CDataArrays *p = new CDataArrays();
         p->SetFlag(1, *(int *)&flag);
         p->SetFloat(0, value);
-        p->SetVector(0, (Math::Vector4f *)position);
-        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
+        p->SetVector(0, position);
+        (object)->AddSubAction(0xe, p, b, 0, 0);
         return 1;
     }
     return 0;
@@ -431,7 +431,7 @@ int CCObject::AddWaitSubAction(CCObject *owner, int delayMs, int front)
     {
         CDataArrays *arr = new CDataArrays();
         arr->SetInteger(0, delayMs);
-        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
+        (owner)->AddSubAction(0x24, arr, front, 0, 0);
         return 1;
     }
     return 0;
@@ -968,7 +968,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A2AE0
 bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
 {
-    CCCreature *c = (CCCreature *)creature;
+    CCCreature *c = creature;
     unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
     if ((flags & 1) != 0)
     {
@@ -976,7 +976,7 @@ bool CSSubActionHandler::MoveBlockedByHoldPosition(CCCreature *creature)
     }
     if (c->GetCurrentCommand() != 0)
     {
-        Command *cmd = (Command *)c->GetCurrentCommand();
+        Command *cmd = c->GetCurrentCommand();
         if (cmd->playerIssued == 0)
         {
             if (c->isInParty.Get())
@@ -1526,7 +1526,7 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *__restr
         return;
     MovementPath *mp;
     // Preserve the stack spill across the virtual call and the two bounds checks.
-    (MovementPath *&)mp = creature->Movement();
+    mp = creature->Movement();
     if (mp == 0 || mp->inTheWayState == 4)
         return;
     GameModeDialog *dlg =
@@ -1851,7 +1851,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                 }
             }
             {
-                (int &)length = 2;
+                length = 2;
                 return (volatile int &)length;
             }
         case 0:
@@ -2559,7 +2559,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             placement.b28 = 0;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
             placement.b28 = p7;
-            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), static_cast<SubAction *>(subAction), value,
+            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), subAction, value,
                                               &placement);
         }
         if (sa->durationMs - sa->elapsedMs <= 0)
@@ -2692,7 +2692,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         ev->SetInteger(0, 1);
         ev->SetInteger(1, 1);
         ev->SetObject(0, (int)creature->CGameObject_data.Get());
-        ev->SetObject(1, (int)((CCObject *&)target)->CGameObject_data.Get());
+        ev->SetObject(1, (int)(target)->CGameObject_data.Get());
         creature->RunEventScript(ev);
         ready = creature->commandResult == 1;
     }
@@ -3157,7 +3157,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
         int id = subAction->type;
         if (handlers[id] != 0)
         {
-            SubActionProgress *st = ((CCObject *)owner)->GetOrCreateSubActionProgress();
+            SubActionProgress *st = (owner)->GetOrCreateSubActionProgress();
             if (st != 0 && subAction->elapsedMs == 0)
             {
                 if (st->subActionType == 0 || st->progress.Get() == 0.0f || st->progress.Get() == 1.0f ||
@@ -3171,7 +3171,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
                     st->interrupted = 1;
                 }
             }
-            result = (this->*handlers[id])(subAction, (CCObject *)owner);
+            result = (this->*handlers[id])(subAction, owner);
             if (st != 0 && progressTypes.VectorContains(static_cast<ProgressType>(id)) == true)
             {
                 StoreProgress(st, subAction, result);
@@ -3491,7 +3491,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 return -7;
             if (!c->InStrikingReach(t))
                 return -1;
-            Math::Vector4f n = NormalizeSwingVec4(*(const Math::Vector4f *)&t->position - *(const Math::Vector4f *)&c->position);
+            Math::Vector4f n = NormalizeSwingVec4(*(&t->position) - *(&c->position));
             if (fabs(Vector3::Elevation((const Vector3 *)&n)) > 60.0)
                 return -1;
             if (!Combat::LineOfSight(c, t, targetId, 0))
@@ -3535,7 +3535,7 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 sa->data->SetFlag(0, 1);
                 CCCreature *tc = t->GetCreature();
                 if (tc != 0 &&
-                    (tc->combatData == 0 || (unsigned int)c->CGameObject_data.Get() != tc->combatData->attackTargetId ||
+                    (tc->combatData == 0 || c->CGameObject_data.Get() != tc->combatData->attackTargetId ||
                      !tc->IsRootMotionLunging()))
                 {
                     Math::Vector4f spot;
@@ -3889,7 +3889,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         int waypoint = path->NextWaypoint();
         data->SetVector(2, &frame.position);
         data->SetInteger(0, waypoint);
-        Math::Vector4f *point = static_cast<Math::Vector4f *>(path->GetWaypoint(&vectors.delta, waypoint));
+        Math::Vector4f *point = path->GetWaypoint(&vectors.delta, waypoint);
         vectors.delta.v = _mm_sub_ps(point->v, creature->position.v);
         if (creature->IsInCombat())
         {

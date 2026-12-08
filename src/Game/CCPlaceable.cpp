@@ -822,7 +822,7 @@ int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString 
 
 static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 {
-    return ((ECBase::ECString *)&material.Trim(L" \t"))->ToLowerAscii().Crc32();
+    return ((&material.Trim(L" \t")))->ToLowerAscii().Crc32();
 }
 
 // FUNCTION: 0x0074C110
@@ -1233,7 +1233,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
     Physics::PhysicsObject *w = r->physicsObject;
     if (w == 0)
         return false;
-    ApplyMask(w, blocking ? *(int *)&collisionMask : 1);
+    ApplyMask(w, blocking ? *(&collisionMask) : 1);
     return false;
 }
 
@@ -1471,7 +1471,7 @@ void CCPlaceable::Update()
         CCObject::UpdateRoom();
     UpdateEffects();
     CCObject::StepCommands((int)t, (int)(t >> 32));
-    ItemRepository *repo = *(ItemRepository **)inventory.GetValueAddress();
+    ItemRepository *repo = *inventory.GetValueAddress();
     DirtyFlaggable *df = (DirtyFlaggable *)((char *)repo + 0x48);
     if (df->dirty)
         df->vf04();
@@ -1572,7 +1572,7 @@ bool CCPlaceable::Covers(float *point)
                 float &x2 = pts.At(2)->x;
                 x2 = (volatile float &)half + x2;
                 float &y = pts.At(2)->y;
-                y = (float &)y + half;
+                y = y + half;
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
@@ -1760,7 +1760,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()
 {
-    if ((unsigned int)state < (unsigned int)walkPatches.count)
+    if ((unsigned int)state < walkPatches.count)
     {
         int *&piVar1 = ((int **)walkPatches.data)[state];
         if (piVar1 != 0)
@@ -2488,7 +2488,7 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
         if (g->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
             trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, (unsigned int *)&trapDisarm);
         unsigned char keep = interactive;
-        ((ItemRepository *)*inventory.GetValueAddress())->LoadItemList(g, Gff4::FieldId::SavegameItems);
+        ((*inventory.GetValueAddress()))->LoadItemList(g, Gff4::FieldId::SavegameItems);
         interactive = keep;
         return 1;
     }
@@ -2933,7 +2933,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
             ItemIteratorHandle it((ItemLocation *)inventory.Get());
             while (IteratorValid(it))
             {
-                CCItem *item = (CCItem *)IteratorCurrent(it);
+                CCItem *item = IteratorCurrent(it);
                 if (item != 0)
                 {
                     g_rules->GetInt(6, item->GetBaseItem(), 0x15032bb, &found);
@@ -3052,7 +3052,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
     local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);
     local.AddField(Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
     local.AddField(Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
-    Gff4::RootedFile *rf = (Gff4::RootedFile *)registry;
+    Gff4::RootedFile *rf = registry;
     unsigned int r = rf->AddTemplate(&local);
     return r;
 }

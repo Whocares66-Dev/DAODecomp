@@ -160,14 +160,14 @@ void EffectList::RemoveEffect(CGameEffect **effect)
 {
     if (*effect != 0)
     {
-        EffectArray(this).RemoveValue(*(CGameEffect **)effect);
+        EffectArray(this).RemoveValue(*effect);
         if (topAnimationEffect == *effect)
         {
             topAnimationEffect = FindTopAnimationEffect();
         }
         if (*effect != 0)
         {
-            delete (CGameEffect *)*effect;
+            delete (*effect);
             *effect = 0;
         }
     }

@@ -235,7 +235,7 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
         // set to 0xD here and in Clear() though a fresh run begins at offset 0 of code.
         startAddress = 0xd;
         scriptFlags = zero;
-        ((Resources *)&resourceHandle)->operator=(*res);
+        ((&resourceHandle))->operator=(*res);
         code = (unsigned char *)(data + 0xd);
         codeSize = size + 0xd;
         return true;
@@ -1448,7 +1448,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                             CopyStructure *copy = *(CopyStructure **)impl + 8;
                             val =
                                 (int)(*copy)(impl, destType - 0x10,
-                                             *(void **)((ScriptArray::StructureArray *&)v)->At(elementIndex));
+                                             *((ScriptArray::StructureArray *&)v)->At(elementIndex));
                         }
                         int &slot = values[destinationCell].i;
                         slot = val;
@@ -1551,7 +1551,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     CVirtualMachineScript *s = new CVirtualMachineScript();
     *out = s;
     s->scriptFlags = 0;
-    CVirtualMachineScript *t = *(CVirtualMachineScript **)out;
+    CVirtualMachineScript *t = *out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();
@@ -1579,7 +1579,7 @@ void CVirtualMachineScript::Clear()
     }
     if (resourceHandle.resource != 0)
     {
-        ((Resources *)&resourceHandle)->Release();
+        ((&resourceHandle))->Release();
     }
     code = 0;
     savedSp = 0;

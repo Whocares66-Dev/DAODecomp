@@ -560,7 +560,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
         (out->*assign)(s_equipmentPartNames[part]);
         return;
     }
-    reinterpret_cast<ECBase::ECString *>(out)->Assign(L"");
+    out->Assign(L"");
 }
 
 // From src/Game/0x00748160_CAppearance_HeadPartName.cpp
@@ -620,7 +620,7 @@ TintBlock::TintBlock()
 // FUNCTION: 0x00748370
 void AppearanceCache::AppearanceEntry::Load()
 {
-    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(2));
+    C2DASource *table = g_rules->gdaStore->FindTable(2);
     if (table != 0)
     {
         unsigned k = key;
@@ -932,7 +932,7 @@ void CAppearance::SetSlotFromItem(unsigned int inv_slot, const CCItem *item_)
     const CCItem *item = item_;
     unsigned char variation = item->variation;
     unsigned char value = item->heraldry;
-    int value_01 = const_cast<CCItem *>(item)->materialType.Get();
+    int value_01 = item->materialType.Get();
     int value_00 = item->tintOverride;
     unsigned char slot = SlotOfInventorySlot(inv_slot);
     if (slot != 0xff)

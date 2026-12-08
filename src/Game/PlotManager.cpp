@@ -187,7 +187,7 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
             PlotEntry &entry = plots.GetValue(cursor);
             ECBase::ECString name(PlotKey(plots, cursor));
             Gff4::BlockRef element;
-            CopyBlockRef(element, *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&Gff4::BlockRef(), index)));
+            CopyBlockRef(element, *list.GetStructListElement(&Gff4::BlockRef(), index));
             element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, &entry.a2);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, &entry.a3);
@@ -438,7 +438,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef temp;
-            Gff4::BlockRef *__restrict element = static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
+            Gff4::BlockRef *__restrict element = list.GetStructListElement(&temp, i);
             Gff4::BlockRef item = *element;
             if (item.block)
             {
@@ -550,7 +550,7 @@ bool PlotManager::GetPlotFlag(ECBase::ECString *guid, int flag, char runScript, 
     if (entry)
     {
         Plots *plotOps = AsPlots(this);
-        unsigned int idx = static_cast<unsigned int>(entry->a0);
+        unsigned int idx = entry->a0;
         if (idx == 0xffffffff)
             return plotOps->GetStoredFlag(FlagWords(*entry), flag);
         Resources res(resources[idx]);
@@ -583,7 +583,7 @@ LocString PlotManager::GetPlotName(ECBase::ECString *plotGuid)
 {
     LocString name;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -597,11 +597,11 @@ LocString PlotManager::GetRootPlotName(ECBase::ECString *guid)
 {
     LocString name;
     PlotEntry *plot = FindPlot(guid);
-    while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    while (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources resource(resources[plot->a0]);
         Plots plots(resource.Data(), resource.Size());
-        unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
+        unsigned int plotIndex = plot->a1;
         if (ReadPlotDword(plots.GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, 0) != 0xe)
         {
             plots.GetPlotName(plot->a1).CopyTo(&name);
@@ -617,7 +617,7 @@ ECBase::ECString PlotManager::GetPlotResRef(ECBase::ECString *plotGuid)
 {
     ECBase::ECString resRef;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -631,11 +631,11 @@ ECBase::ECString PlotManager::GetRootPlotResRef(ECBase::ECString *guid)
 {
     ECBase::ECString result;
     PlotEntry *plot = FindPlot(guid);
-    while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    while (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources resource(resources[plot->a0]);
         Plots plots(resource.Data(), resource.Size());
-        unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
+        unsigned int plotIndex = plot->a1;
         if (ReadPlotDword(plots.GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, 0) != 0xe)
         {
             int index2 = plot->a1;
@@ -652,7 +652,7 @@ bool PlotManager::GetPlotAllowPausing(ECBase::ECString *plotGuid)
 {
     bool result = false;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -667,7 +667,7 @@ ECBase::ECString PlotManager::GetFlagName(ECBase::ECString *plotGuid, int flagId
     ECBase::ECString ret;
     PlotEntry *p = FindPlot(plotGuid);
     unsigned int index;
-    if (p != 0 && (index = static_cast<unsigned int>(p->a0)) != 0xffffffff)
+    if (p != 0 && (index = p->a0) != 0xffffffff)
     {
         Resources local(resources[index]);
         ret.Assign(Plots(local.Data(), local.Size()).GetFlagName(p->a1, flagId));
@@ -680,7 +680,7 @@ LocString PlotManager::GetFlagJournalText(ECBase::ECString *plotGuid, int flagId
 {
     LocString text;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -694,7 +694,7 @@ bool PlotManager::HasFlag(ECBase::ECString *plotGuid, int flag)
 {
     bool result = false;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -708,7 +708,7 @@ int PlotManager::GetFlagRewardId(ECBase::ECString *plotGuid, int flag)
 {
     int result = 0;
     PlotEntry *plot = FindPlot(plotGuid);
-    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    if (plot != 0 && plot->a0 != 0xffffffff)
     {
         Resources r(resources[plot->a0]);
         Plots plots(r.Data(), r.Size());
@@ -723,9 +723,9 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
     bool old;
     Journal *journal = g_clientExoApp->GetJournal();
     PlotEntry *entry = FindPlot(guid);
-    if (!entry || static_cast<unsigned int>(entry->a0) == 0xffffffff)
+    if (!entry || entry->a0 == 0xffffffff)
         return;
-    unsigned int index = static_cast<unsigned int>(entry->a0);
+    unsigned int index = entry->a0;
     Resources resource(resources[index]);
     Plots plots(resource.Data(), resource.Size());
     if (!PlotsHasFlagViaReader(plots, entry->a1, flag))
@@ -804,7 +804,7 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
                 ECBase::ECString parent = plots.GetParentPlot(entry->a1);
                 LocString name = plots.GetPlotName(entry->a1);
                 ECBase::ECString offer(plots.GetFlagOfferID(entry->a1, flag));
-                if (static_cast<ECBase::ECString *>(name.GetText())->empty())
+                if (name.GetText()->empty())
                     name.SetText(resref);
                 bool group = parent.empty() || journal->IsInPlotGroups(&parent);
                 bool alerted = false;
@@ -916,7 +916,7 @@ void PlotManager::ShowAllCodexEntries()
     while (cur.second)
     {
         PlotEntry &entry = plots.GetValue(cur);
-        if (static_cast<unsigned int>(entry.a0) != 0xffffffff)
+        if (entry.a0 != 0xffffffff)
         {
             Resources res(resources[entry.a0]);
             Plots p(res.Data(), res.Size());

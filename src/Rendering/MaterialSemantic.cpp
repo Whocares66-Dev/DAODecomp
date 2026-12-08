@@ -143,7 +143,7 @@ inline bool validateMaterial(Graphics::Material *m)
         m->isValid = r;
         return r;
     }
-    return *(bool *)&m->isValid;
+    return *(&m->isValid);
 }
 
 // From src/Rendering/0x004F6A60_Graphics_MaterialSemantic_GetCategories.cpp
@@ -273,7 +273,7 @@ void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
 void Graphics::MaterialSemantic::SelectTechnique()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    selectedTechnique = static_cast<MaterialTechnique *>(techniqueTree->SelectTechnique(dev));
+    selectedTechnique = techniqueTree->SelectTechnique(dev);
 }
 
 // From src/Rendering/0x004F6AD0_Graphics_MaterialSemantic_NotifyPasses.cpp

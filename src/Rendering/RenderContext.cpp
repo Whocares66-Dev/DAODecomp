@@ -74,7 +74,7 @@ Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
         {
             *pos = *p;
         }
-        Math::Vector4f *d = (Math::Vector4f *)Math::Vector4f::DivideXYZ(&neg, pos, cameraPos.w);
+        Math::Vector4f *d = Math::Vector4f::DivideXYZ(&neg, pos, cameraPos.w);
         if (pos != d)
         {
             *pos = *d;

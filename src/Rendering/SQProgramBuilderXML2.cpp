@@ -536,7 +536,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
         wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(string), L'.'));
         if (dot != 0)
         {
-            int idx = (int)(dot - string);
+            int idx = (dot - string);
             string[idx] = L'\0';
             ISubmissionOperation *op = ISubmissionOperation::Create(6, string, string + idx + 1);
             if (op != 0)

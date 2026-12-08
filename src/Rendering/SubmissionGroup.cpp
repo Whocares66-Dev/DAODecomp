@@ -138,7 +138,7 @@ template <> inline void std::vector<void *>::_Tidy() throw()
 // FUNCTION: 0x0046EC10
 void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 {
-    unsigned int count = (unsigned int)this->size();
+    unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
     {
         Renderer::SubmissionStage *s = (Renderer::SubmissionStage *)static_cast<std::vector<void *> &>(*this)[i];
@@ -208,7 +208,7 @@ bool Renderer::SubmissionGroup::Classify(void *node)
 {
     ExclusionDirective **begin;
     ExclusionDirective **end;
-    ((ECBase::ECDynArray<ExclusionDirective *> *)&unk10)->GetRange(&begin, &end);
+    ((&unk10))->GetRange(&begin, &end);
     Graphics::IRenderableNode *item = static_cast<Graphics::IRenderableNode *>(node);
     for (ExclusionDirective **it = begin; it != end; ++it)
     {

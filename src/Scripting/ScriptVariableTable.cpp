@@ -159,7 +159,7 @@ extern unsigned char g_scriptVarNamePoolInit;
 
 __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
-    return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
+    return Crc32Wide(str->c_str(), n);
 }
 
 extern NameEntryPool g_scriptVarNameEntryPool;
@@ -1185,7 +1185,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                 for (; j < count; ++j)
                                 {
                                     Gff4::BlockRef tmp;
-                                    elem = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&tmp, j));
+                                    elem = *list.GetStructListElement(&tmp, j);
                                     unsigned char def8;
                                     const wchar_t *def32;
                                     if (elem.block &&
@@ -1222,7 +1222,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     std::pair<unsigned int, unsigned int> p = DynArrayGet(missing, i);
                     key = DynArrayGet(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
-                    elem = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&tmp, base + i));
+                    elem = *list.GetStructListElement(&tmp, base + i);
                     elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, &key.type);
                     elem.SetStringById(Gff4::FieldId::ScriptVarTableName,
                                        &static_cast<const ScriptVariableKey &>(key.id).GetName());
@@ -1415,7 +1415,7 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
                 }
                 else
                 {
-                    elem = static_cast<ScriptVariable *&>(bucket->RawFirstRef()) + offset;
+                    elem = bucket->RawFirstRef() + offset;
                 }
                 ScriptVariable var;
                 ScriptVariableNames *table = elem->id.table;
@@ -1536,7 +1536,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 }
                                 const wchar_t *fallback;
                                 if (element.block &&
-                                    ReadLabel(generic) == GetSaveLabelForType((unsigned char)variable.type) &&
+                                    ReadLabel(generic) == GetSaveLabelForType(variable.type) &&
                                     variable.id.NameEquals_wstring(&element.GetStringById(
                                         Gff4::FieldId::ScriptVarTableName, AsString(fallback = 0))))
                                 {
@@ -1566,7 +1566,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 unsigned int fieldBuf[2];
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                 list.GetGenericListElement(&generic, i + base);
-                generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
+                generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
                     Gff4::BlockRef resolved;
                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);

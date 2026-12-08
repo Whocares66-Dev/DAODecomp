@@ -80,7 +80,7 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
     if (!d3dTexture && !CallRecreate())
         return;
 
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
     for (int index = 0; index < count; ++index)
     {
         GRect<int> rect = rects[index].src;
@@ -393,8 +393,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     {
         if (static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture() != 0)
         {
-            Graphics::TextureInternal *texture = static_cast<Graphics::TextureInternal *>(
-                static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture());
+            Graphics::TextureInternal *texture = static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture();
             d3dTexture = texture;
             width = targetWidth;
             height = targetHeight;

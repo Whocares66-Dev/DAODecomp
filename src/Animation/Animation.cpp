@@ -237,7 +237,7 @@ void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, f
     Quaternion buf;
     float d;
     *(volatile float *)&d = sum;
-    _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss((float *)&d)));
+    _mm_store_ss(&buf.x, _mm_rcp_ss(_mm_load_ss((&d))));
     buf.x = (float)((2.0 - d * buf.x) * buf.x);
     float y = (float)(buf.x * (2.0 - buf.x * d));
     float t = weight * y;

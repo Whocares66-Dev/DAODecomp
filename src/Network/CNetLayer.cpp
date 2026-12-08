@@ -976,7 +976,7 @@ void CNetLayer::QueueReceivedDatagram(void *data, unsigned int size)
 // FUNCTION: 0x00A33E80
 unsigned int CNetLayer::GetMaxPlayers()
 {
-    return (unsigned int)(maxPlayers);
+    return (maxPlayers);
 }
 
 // FUNCTION: 0x00A33E90

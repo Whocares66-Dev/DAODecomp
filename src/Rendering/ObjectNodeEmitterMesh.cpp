@@ -91,7 +91,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     const wchar_t *semantic = emitterBlueprint->GetSemanticName()->c_str();
     const wchar_t *material = emitterBlueprint->GetMaterialName()->c_str();
     Renderer::ISubmissionOperation *op =
-        Renderer::ISubmissionOperation::Create(4, const_cast<wchar_t *>(material), const_cast<wchar_t *>(semantic), 0);
+        Renderer::ISubmissionOperation::Create(4, material, semantic, 0);
     Renderer::SubmissionStage *stage = queue.AddGroup()->AddClass();
     stage->AddOperation(reinterpret_cast<unsigned int>(op));
     stage->AddAffinityDirective(static_cast<Renderer::AffinityDirective *>(Renderer::CreateAffinityDirective(0, 0)));
@@ -596,16 +596,15 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
                 int paramCount = static_cast<int>(artParams->size());
                 for (int k = 0; k < paramCount; ++k)
                 {
-                    ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
+                    ECBase::ECString *paramName = (*artParams)[k]->GetName();
                     if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
                             return false;
                         }
-                        ECBase::ECString *defName = static_cast<ECBase::ECString *>(
-                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName());
-                        *static_cast<ECBase::ECString *>(out) = *defName;
+                        ECBase::ECString *defName = static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
+                        *out = *defName;
                         return true;
                     }
                 }

@@ -66,17 +66,17 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         cross.y = identityDirection->z * inputDirection->x - identityDirection->x * inputDirection->z;
         cross.z = identityDirection->x * inputDirection->y - identityDirection->y * inputDirection->x;
         Vector3::Normalized(&axis, &cross);
-        float blend = (float)fabs(axis.x * s_yawAxis[0] + axis.y * s_yawAxis[1] + axis.z * s_yawAxis[2]);
+        float blend = fabs(axis.x * s_yawAxis[0] + axis.y * s_yawAxis[1] + axis.z * s_yawAxis[2]);
         float limit =
             (1.0f - blend) * PartConfigFor(this)->maxAllowedPitch + PartConfigFor(this)->maxAllowedYaw * blend;
-        if ((float)fabs(q.w) < (float)cos((float)(limit * 0.5)))
+        if (fabs(q.w) < cos((float)(limit * 0.5)))
         {
             Quaternion &tmp = *(Quaternion *)&work.identityNormal;
             q = *tmp.FromAxisAngle(&axis.x, limit);
             q = *new (&tmp) Quaternion(Quaternion::FromYawPitchRoll(Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f));
         }
     }
-    float dot = (float)fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
+    float dot = fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
     float frac =
         1.0f - (dot - PartConfigFor(this)->fastCos) / (PartConfigFor(this)->slowCos - PartConfigFor(this)->fastCos);
     if (frac > 0.0f)
@@ -99,7 +99,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         newSpeed = speed;
     speed = newSpeed;
     float angle = newSpeed * dt;
-    if (angle > 1.5707963705062866 || (float)cos((float)(angle * 0.5)) <= dot)
+    if (angle > 1.5707963705062866 || cos((float)(angle * 0.5)) <= dot)
     {
         rotation = q;
         speed = -1.0f;
@@ -145,9 +145,9 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         centre = 1.0f - down;
     }
     float time = NormalizedToClipTime((yaw - config->minAnimYaw) / (config->maxAnimYaw - config->minAnimYaw));
-    if (!forceApply && (float)fabs((float)(lastCentre - centre)) < 0.0001 &&
-        (float)fabs((float)(lastUp - up)) < 0.0001 && (float)fabs((float)(lastDown - down)) < 0.0001 &&
-        (float)fabs((float)(lastTime - time)) < 0.0001)
+    if (!forceApply && fabs((float)(lastCentre - centre)) < 0.0001 &&
+        fabs((float)(lastUp - up)) < 0.0001 && fabs((float)(lastDown - down)) < 0.0001 &&
+        fabs((float)(lastTime - time)) < 0.0001)
         return;
     lastCentre = centre;
     lastUp = up;
@@ -182,7 +182,7 @@ void PartLookAtController::StartClips()
                                 true);
         // Update takes the four rotation components as a single x86 stack argument.
         typedef void (PartLookAtController::*UpdateWithRotation)(float, Quaternion, bool);
-        const UpdateWithRotation update = reinterpret_cast<UpdateWithRotation>(&PartLookAtController::Update);
+        const UpdateWithRotation update = (&PartLookAtController::Update);
         (this->*update)(0.0f, rotation, true);
     }
 }

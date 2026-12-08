@@ -80,7 +80,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
         ImageView buf;
         FileHeader *image = GetQword_0x0(&buf)->data;
         char *data = reinterpret_cast<char *>(image) + image->dataOffset;
-        int offset = field->offset + static_cast<int>(dataPtr - data);
+        int offset = field->offset + (dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;
     }
@@ -98,7 +98,7 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    MakeListReader(static_cast<ListPointer *>(out), f);
+    MakeListReader(out, f);
     return out;
 }
 

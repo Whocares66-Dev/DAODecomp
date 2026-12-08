@@ -430,7 +430,7 @@ void Animation::ModelAnimation::Load()
         if (image.IsValid())
         {
             Gff4::StructReader root;
-            reader = *static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root));
+            reader = *image.GetRootStructReader(&root);
         }
         float duration = ReadFloatField(reader, Gff4::FieldId::AnimationAnimLength, 0);
         clipLength = duration;

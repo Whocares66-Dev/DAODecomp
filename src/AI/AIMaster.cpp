@@ -280,7 +280,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     void *p = e->data;
     delete e;
     *ev = 0;
-    CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
         if (obj->AsObject() != 0)

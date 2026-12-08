@@ -439,7 +439,7 @@ done:
         axisA = *(__m128 *)p1;
         _ReadWriteBarrier();
         float *p2 = (float *)Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal,
-                                                      (float &)roll);
+                                                      roll);
         axisB = *(__m128 *)p2;
     }
 }

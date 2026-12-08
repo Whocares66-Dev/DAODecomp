@@ -611,7 +611,7 @@ void *ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
     AddFieldInline(local, 0x41cd, 2);
     AddFieldInline(local, 0x41ce, 5);
     AddFieldInline(local, 0x41cf, 1);
-    return (void *)((Gff4::RootedFile *)a)->AddTemplate(&local);
+    return (void *)(a)->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60

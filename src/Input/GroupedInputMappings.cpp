@@ -746,7 +746,7 @@ inline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::M
 // The member names reach the table as temporaries built from their literals.
 static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void *member, ECBase::ECString name)
 {
-    const unsigned int crc = Crc32Wide(const_cast<wchar_t *>(name.c_str()), name.size());
+    const unsigned int crc = Crc32Wide(name.c_str(), name.size());
     owner->AddMember(crc, member);
     owner->SetMemberName(&name, crc);
 }

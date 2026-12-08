@@ -129,7 +129,7 @@ void LookAt::EnsureConfigsLoaded()
 {
     if (s_configsLoaded == 0)
     {
-        C2DASource *gdaTable = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0xe5));
+        C2DASource *gdaTable = g_rules->gdaStore->FindTable(0xe5);
         if (gdaTable != 0)
         {
             unsigned int rowId = 0;

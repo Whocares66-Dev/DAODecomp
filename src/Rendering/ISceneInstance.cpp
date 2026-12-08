@@ -602,7 +602,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
             if ((ReadObjectFlags(objectInterface) & 2) != 0)
             {
                 this->HandleObjectEvent(objectInterface, 2);
-                ((IBaseObject *)objectInterface)->ClearFlagBits(2);
+                (objectInterface)->ClearFlagBits(2);
                 if (physicsManager != 0)
                 {
                     IRenderable *host = (IRenderable *)((char *)objectInterface - 4);
@@ -615,7 +615,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
         case 1:
             if ((ReadObjectFlags(objectInterface) & 2) == 0)
             {
-                ((IBaseObject *)objectInterface)->SetFlagBits(2);
+                (objectInterface)->SetFlagBits(2);
                 this->HandleObjectEvent(objectInterface, 1);
             }
             break;
@@ -920,7 +920,7 @@ void Graphics::ISceneInstance::FinishDraw()
     lightManager->vf08();
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
-    ECBase::ECDynArray<ISceneSubManager *> *array = (ECBase::ECDynArray<ISceneSubManager *> *)&field54;
+    ECBase::ECDynArray<ISceneSubManager *> *array = (&field54);
     for (ISceneSubManager **it = array->Begin(); it != array->End(); ++it)
     {
         (*it)->vf08();
@@ -932,10 +932,10 @@ void Graphics::ISceneInstance::UpdateObjects()
 {
     GraphicsStructures::Object **begin, **end;
     ECBase::ECDynArray<GraphicsStructures::Object *> *arr =
-        (ECBase::ECDynArray<GraphicsStructures::Object *> *)&updateObjects;
+        (&updateObjects);
     arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = (GraphicsStructures::Object * *&)end;
+                               **e = end;
     if (it < e)
     {
         do

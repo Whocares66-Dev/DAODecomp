@@ -391,27 +391,27 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         return true;
     case 0x2c: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetSkyParameters(outData, outSize);
+        (g->GetCurrentScene())->GetSkyParameters(outData, outSize);
         return true;
     }
     case 0x2d: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetCloudParameters(outData, outSize);
+        (g->GetCurrentScene())->GetCloudParameters(outData, outSize);
         return true;
     }
     case 0x2e: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetFogParameters(outData, outSize);
+        (g->GetCurrentScene())->GetFogParameters(outData, outSize);
         return true;
     }
     case 0x2f: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
+        (g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
         return true;
     }
     case 0x11: {
         Graphics::IRenderableNode *e8 = renderContext->currentNode;
-        Renderer::LightState *pLVar2 = (Renderer::LightState *)e8->GetLightState();
+        Renderer::LightState *pLVar2 = e8->GetLightState();
         if (pLVar2 != 0)
         {
             pLVar2->ProvideLightParams(renderContext->currentNode, outData,
@@ -422,7 +422,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     }
     case 0x1b: {
         Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(renderContext->currentNode)
+            (renderContext->currentNode)
                 ->GetLightState();
         if (pLVar2 != 0)
         {
@@ -438,8 +438,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                            outData, outSize);
         return true;
     case 0x1d:
-        SpeedTree::GetInstanceLeafAngles(static_cast<GraphicsStructures::SpeedTreeInstance *>(
-                                             renderContext->speedTreeInstance),
+        SpeedTree::GetInstanceLeafAngles(renderContext->speedTreeInstance,
                                          outData, outSize);
         return true;
     case 0x16: {
@@ -463,7 +462,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     }
     case 0x15: {
         Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(renderContext->currentNode)
+            (renderContext->currentNode)
                 ->GetLightState();
         Graphics::MaterialObjectInstance *sb = renderContext->currentNode->GetMaterialInstance();
         if (pLVar2 != 0)
@@ -702,5 +701,5 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Re
 // FUNCTION: 0x004F9390
 Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<Material> *>(&handle);
+    return (&handle);
 }

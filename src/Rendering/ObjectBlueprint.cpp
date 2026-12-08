@@ -291,7 +291,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     {
         ++instanceCount;
         copy = name;
-        unsigned index = (unsigned)copy.find_first_of(L".", 0);
+        unsigned index = copy.find_first_of(L".", 0);
         if (index != ECBase::ECString::npos)
             copy = copy.CheckedSubstring(0, index);
         if (instanceCount > 1)

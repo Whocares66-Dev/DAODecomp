@@ -308,7 +308,7 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
     }
     else
     {
-        size = (int)(((int *)Storage(blocks).last) - first);
+        size = (((int *)Storage(blocks).last) - first);
     }
     return (size != blockRows * blockColumns) ? 1 : 0;
 }

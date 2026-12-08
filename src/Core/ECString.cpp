@@ -98,7 +98,7 @@ unsigned long long ECBase::ECString::ToInt64()
 bool ECBase::ECString::EqualsNoCase(const ECString &other) const
 {
     unsigned n = size();
-    if (n != (unsigned)other.size())
+    if (n != other.size())
         return false;
     const wchar_t *b = other.c_str();
     const wchar_t *a = c_str();
@@ -123,14 +123,14 @@ bool ECBase::ECString::PrefixEqualsNoCase(ECString *other, unsigned n)
     unsigned len = size();
     if (len < n)
     {
-        if (len == (unsigned)other->size())
+        if (len == other->size())
             n = len;
         else
             return false;
     }
     else
     {
-        if ((unsigned)other->size() < n)
+        if (other->size() < n)
             return false;
     }
     const wchar_t *b = other->c_str();
@@ -211,20 +211,20 @@ bool ECBase::ECString::operator!=(const wchar_t *text) const
 bool ECBase::ECString::EndsWith(void *suffix, unsigned n)
 {
     ECString *s = (ECString *)suffix;
-    unsigned len = (unsigned)_Mysize;
+    unsigned len = _Mysize;
     if (len < n)
     {
-        if (len == (unsigned)s->_Mysize)
+        if (len == s->_Mysize)
             n = len;
         else
             return false;
     }
     else
     {
-        if ((unsigned)s->_Mysize < n)
+        if (s->_Mysize < n)
             return false;
     }
-    return BaseString::compare(len - n, n, *s, (unsigned)s->_Mysize - n, n) == 0;
+    return BaseString::compare(len - n, n, *s, s->_Mysize - n, n) == 0;
 }
 
 #pragma inline_depth(8)
@@ -265,7 +265,7 @@ int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
 {
     if (!chars)
         chars = s_emptyChars;
-    if (start > (unsigned)_Mysize)
+    if (start > _Mysize)
         return -1;
     return (int)BaseString::find(chars, start, wcslen(chars));
 }
@@ -663,8 +663,8 @@ ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned co
 ECBase::ECString ECBase::ECString::Trim(const wchar_t *chars)
 {
 
-    unsigned first = (unsigned)find_first_not_of(chars, 0);
-    unsigned last = (unsigned)find_last_not_of(chars, npos);
+    unsigned first = find_first_not_of(chars, 0);
+    unsigned last = find_last_not_of(chars, npos);
     int count = 1 - (int)first;
     count += (int)last;
     return CheckedSubstring(first, count);

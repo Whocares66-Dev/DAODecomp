@@ -100,7 +100,7 @@ unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static inline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
 {
-    return static_cast<SceneObjectList *>(scene->GetObjects());
+    return scene->GetObjects();
 }
 
 static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
@@ -442,8 +442,8 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
         frustum.right = orthogonal->right;
         frustum.top = orthogonal->bottom;
         frustum.bottom = orthogonal->top;
-        frustum.farPlane = (float)fabs(orthogonal->farDistance);
-        frustum.nearPlane = (float)fabs(orthogonal->nearDistance);
+        frustum.farPlane = fabs(orthogonal->farDistance);
+        frustum.nearPlane = fabs(orthogonal->nearDistance);
     }
     else
     {

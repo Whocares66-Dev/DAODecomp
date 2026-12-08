@@ -200,7 +200,7 @@ static __forceinline __m128 Difference(const Vector4f &a, const Vector4f &b)
 static __forceinline float Length(const Vector4f &vector, Vector4f &components)
 {
     components.v = vector.v;
-    return (float)sqrt(
+    return sqrt(
         (float)(components.x * components.x + components.y * components.y + components.z * components.z));
 }
 
@@ -281,7 +281,7 @@ bool CProjectile::SetModelRotation(void *rotation)
 // FUNCTION: 0x007E68A0
 AttackRecord *CProjectile::GetAttackRecord()
 {
-    return (AttackRecord *)(records.Get(0));
+    return (records.Get(0));
 }
 
 // FUNCTION: 0x007E68B0
@@ -393,7 +393,7 @@ void CProjectile::BeginCessation()
     {
         const float minimum = DAT_00B23A50;
         volatile float fadeSeconds =
-            minimum < (float &)cessationLength ? (float &)cessationLength : minimum;
+            minimum < cessationLength ? cessationLength : minimum;
         cessationLength = fadeSeconds;
     }
     state = 4;
@@ -662,7 +662,7 @@ bool CProjectile::LoadModel()
     }
     ProjectileCache::ProjectileEntry *entry =
         static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(projectileRow));
-    ECBase::ECString modelName(*reinterpret_cast<const ECBase::ECString *>(&entry->modelName));
+    ECBase::ECString modelName(*(&entry->modelName));
     vf70(modelName.c_str());
     AnimBase *anim = GetAnimation();
     if (anim->modelLods->currentModel != 0)
@@ -878,8 +878,8 @@ float CProjectile::ComputeLaunchAngle()
         {
             float s = sqrtf(disc);
             double v2 = v * v;
-            float a = (float)fabs(atan((float)((v2 + s) / t)));
-            float b = (float)fabs(atan((float)((v2 - s) / t)));
+            float a = fabs(atan((float)((v2 + s) / t)));
+            float b = fabs(atan((float)((v2 - s) / t)));
             angle = !wideAngle ? (a < b ? a : b) : (a > b ? a : b);
         }
         else

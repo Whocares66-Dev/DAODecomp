@@ -279,7 +279,7 @@ void Renderer::SelectDepthPath()
     if (fx == 0)
     {
         {
-            QueueFBEffectRequest(static_cast<FrameBufferEffect *>(fx), L"da_depth", L"da_depth");
+            QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
         }
         ProcessFBEffectRequests();
         {
@@ -341,7 +341,7 @@ void Renderer::Renderer::PresentSurface()
 {
     if (surface0C != 0)
     {
-        static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+        Graphics::GetCurrentDriver()->PresentSurface(surface0C);
     }
 }
 
@@ -384,13 +384,13 @@ void Renderer::Renderer::ResetDisplay()
 // FUNCTION: 0x00459570
 bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, bool flag)
 {
-    Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
+    Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
     g_graphics->WaitForRenderThread();
     surface0C = 0;
     ShowWindow(hwnd, 1);
     if (flag46 == 0)
     {
-        device->SetDisplayMode(width, height, *reinterpret_cast<bool *>(&flag));
+        device->SetDisplayMode(width, height, *(&flag));
         TexManager::TextureManager::Get()->ReloadTextures(true);
     }
     if (flag46 == 1)
@@ -485,9 +485,9 @@ void Renderer::Renderer::Clear()
 {
     if (clearFlags != 0)
     {
-        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-        drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        drv = Graphics::GetCurrentDriver();
         drv->Clear(clearFlags);
     }
 }
@@ -519,7 +519,7 @@ void Renderer::Renderer::EndRender(Graphics::ICamera *camera)
 // FUNCTION: 0x00459B00
 void Renderer::Renderer::BeginRender(Graphics::ICamera *camera)
 {
-    Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
     g_rendererSceneEnabled = flag7C;
     Graphics::ICamera *cam = ResolveCamera(camera);
     if (surface0C != 0)
@@ -623,7 +623,7 @@ void Renderer::SaveQueuedScreenshots()
 {
     for (unsigned i = 0; i < vec2C.size(); ++i)
     {
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (GetRenderTarget())
         {
             SaveRenderTarget(this, driver, i, ScreenshotAt(vec2C, i).name.c_str());

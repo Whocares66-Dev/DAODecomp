@@ -130,7 +130,7 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
     {
         Advance();
     }
-    __int64 q = (__int64)TotalMicroseconds() / 1000;
+    __int64 q = TotalMicroseconds() / 1000;
     int days = (int)(q / millisecondsPerDay);
     int rem = (int)(q % millisecondsPerDay);
     dayOffset = day - days;

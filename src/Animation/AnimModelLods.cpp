@@ -238,7 +238,7 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
         if ((int)Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
         {
             Multithreading::Task *task = new ModelDeleteTask(model);
-            reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
+            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             return;
         }
         delete model;

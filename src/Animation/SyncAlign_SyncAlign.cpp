@@ -207,7 +207,7 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *r
         step = speed * dt < length ? speed * dt : length;
         float t = 1.0f < step / length ? 1.0f : step / length;
         Quaternion tmp;
-        Quaternion *q = Quaternion::Slerp(&tmp, (const Quaternion *)rot, (const Quaternion *)goalRot, t);
+        Quaternion *q = Quaternion::Slerp(&tmp, rot, goalRot, t);
         r.x = q->x;
         r.y = q->y;
         done = 0;

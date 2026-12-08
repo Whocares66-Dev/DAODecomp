@@ -235,7 +235,7 @@ inline Vector3f RayPoint(const Vector3f &p, double dz)
     float y = p.y;
     float z;
     // HACK(0x005405E0): store restores the original y/z float staging (see the comment above)
-    const_cast<float &>(z) = (float)(p.z + dz);
+    z = (float)(p.z + dz);
     return Vector3f(p.x, y, z);
 }
 

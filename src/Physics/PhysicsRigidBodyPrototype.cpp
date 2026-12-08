@@ -280,7 +280,7 @@ Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
 {
     BoxShapePrototype *dest = new BoxShapePrototype(Vec3T(0.0f, 0.0f, 0.0f).p());
     CopyCommonFieldsTo(dest);
-    *(__m128 *)&dest->vec0E0 = *(__m128 *)&this->vec0E0;
+    *(&dest->vec0E0) = *(&this->vec0E0);
     return dest;
 }
 

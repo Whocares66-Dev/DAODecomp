@@ -339,7 +339,7 @@ ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
     g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    g_tlkTable->GetString(id, (&tmp), 0);
     return tmp;
 }
 
@@ -976,7 +976,7 @@ void EclipseGame::SetCurrentScene(Graphics::ISceneInstance *scene)
 {
     if (scene == 0)
     {
-        g_graphics->SetCurrentScene((Graphics::ISceneInstance *)mainScene);
+        g_graphics->SetCurrentScene(mainScene);
         return;
     }
     g_graphics->SetCurrentScene(scene);
@@ -1082,7 +1082,7 @@ bool EclipseGame::InitializeSound()
             bool noAudio = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
             SoundManager::Get()->occlusionEnabled = noAudio;
             g_ClientOptions->ApplyAudioOptions();
-            Graphics::IMoviePlayer *moviePlayer = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+            Graphics::IMoviePlayer *moviePlayer = g_graphics->GetMoviePlayer();
             if (moviePlayer != 0)
             {
                 void *output = SoundManager::Get()->GetOutputHandle();
@@ -1245,11 +1245,11 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"width") == 1)
     {
-        screenWidth = ((ECBase::ECString *)value)->WideToLong();
+        screenWidth = (value)->WideToLong();
     }
     else if (key->EqualsNoCase(L"height") == 1)
     {
-        screenHeight = ((ECBase::ECString *)value)->WideToLong();
+        screenHeight = (value)->WideToLong();
     }
     else if (key->EqualsNoCase(L"singlecore") == 1)
     {
@@ -1280,7 +1280,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         Renderer::SetFlag_0xC1E8B7(1);
         g_graphics->SetScreenshotSequence(path);
         f250 = 1;
-        static_cast<Console::Console *>(Console::Console::Get())->SetDisabled(true);
+        Console::Console::Get()->SetDisabled(true);
         captureFrameRate = 30.0f;
         f20a = 1;
         FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
@@ -1394,7 +1394,7 @@ void EclipseGame::ProcessCommandIni()
                     nl = text.find(10, pos);
                     if (nl <= n)
                     {
-                        unsigned eq = (unsigned)text.find_first_of(L" =", pos);
+                        unsigned eq = text.find_first_of(L" =", pos);
                         if (eq < nl)
                         {
                             key = text.CheckedSubstring(pos, eq - pos).Trim(L"\n\r \t=");
@@ -1763,7 +1763,7 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
         if (arg2)
             camera->CreateGuiScene();
         else
-            camera->SetScene(static_cast<Graphics::ISceneInstance *>(guiScene));
+            camera->SetScene(guiScene);
         camera->SetFieldOfView(1.25f);
         camera->SetNearFar(0.15000000596046448f, 4000.0f);
         SetCameraViewport(camera, g_graphics);
@@ -1923,7 +1923,7 @@ void EclipseGame::CreateScenes()
     s->SetName(L"MainScene");
     Graphics::ICamera *g = mainScene->GetCamera();
     guiScene = g->GetScene();
-    static_cast<Graphics::ISceneInstance *>(guiScene)->SetName(L"GUIScene");
+    guiScene->SetName(L"GUIScene");
     g_graphics->SetCurrentScene(mainScene);
 }
 
@@ -2270,7 +2270,7 @@ int EclipseGame::Run(ECBase::ECString *commandLine)
     {
         SetGameLogFile(L"DragonAge");
     }
-    ProcessCommandLine(static_cast<ECBase::ECString *>(commandLine), false);
+    ProcessCommandLine(commandLine, false);
     ProcessCommandIni();
     Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
     unsigned char mode = singleCore;
@@ -2450,7 +2450,7 @@ void __cdecl IntToText(int *value, ECBase::ECString *out)
 // FUNCTION: 0x00413310
 int Eclipse::UpdateTask::Execute(float step)
 {
-    if (reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->IsShuttingDown())
+    if (Multithreading::ThreadManager::Get()->IsShuttingDown())
     {
         return 4;
     }

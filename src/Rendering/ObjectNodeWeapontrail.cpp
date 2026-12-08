@@ -90,7 +90,7 @@ void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
     int own, other;
     if (drawBatch != 0)
     {
-        static_cast<Graphics::Batch *&>(drawBatch)->GetMemoryFootprint(&own, &other);
+        drawBatch->GetMemoryFootprint(&own, &other);
         *ownBytes += own;
         *sharedBytes += other;
     }

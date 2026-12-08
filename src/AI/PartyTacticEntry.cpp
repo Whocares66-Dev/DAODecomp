@@ -1145,7 +1145,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             if (index < count)
             {
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
-                    (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
+                    customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
                 *presetIndex.GetValueAddress() = msg->presetIndex;
                 *presetType.GetValueAddress() = 1;
@@ -1843,7 +1843,7 @@ PartyTactics::~PartyTactics()
 // FUNCTION: 0x007B09C0
 inline Messages::ClassInfo *PartyTactics::GetClassInfo()
 {
-    return (Messages::ClassInfo *)(StaticClassInfo());
+    return (StaticClassInfo());
 }
 
 // FUNCTION: 0x007B0A00 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute

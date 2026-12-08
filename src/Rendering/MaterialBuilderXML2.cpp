@@ -269,13 +269,13 @@ void Graphics::MaterialEffectStageTemp::ReadAttributes(const wchar_t **attribute
 // FUNCTION: 0x00509340
 void Graphics::MaterialParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = (unsigned short)((ECBase::ECString *)&value)->WideToLongSigned();
+    stage = (unsigned short)((&value))->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509360
 void Graphics::MaterialParamTemp::SetSize(const ECBase::ECString &value)
 {
-    size = ((ECBase::ECString *)&value)->WideToLongSigned();
+    size = ((&value))->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509380
@@ -362,7 +362,7 @@ void Graphics::MaterialLogicTemp::AddTestFlags(unsigned int flags)
 // FUNCTION: 0x005095A0
 void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString &value)
 {
-    int r = ((ECBase::ECString *)&value)->WideToLong();
+    int r = ((&value))->WideToLong();
     if (r == 3)
     {
         testFlags = testFlags | 1;
@@ -697,7 +697,7 @@ void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString &value
 // FUNCTION: 0x00509DA0
 void Graphics::MaterialInternalParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = (unsigned short)((ECBase::ECString *)&value)->WideToLongSigned();
+    stage = (unsigned short)((&value))->WideToLongSigned();
 }
 
 // FUNCTION: 0x00509DC0
@@ -735,7 +735,7 @@ void Graphics::MaterialEffectParamTemp::SetResourceID(const ECBase::ECString &va
 // FUNCTION: 0x00509F80
 void Graphics::MaterialEffectParamTemp::SetStage(const ECBase::ECString &value)
 {
-    unsigned short r = ((ECBase::ECString *)&value)->WideToLongSigned();
+    unsigned short r = ((&value))->WideToLongSigned();
     stage = r;
 }
 
@@ -748,12 +748,12 @@ void Graphics::MaterialEffectParamTemp::SetSamplerName(const ECBase::ECString &v
 // FUNCTION: 0x00509FB0
 void Graphics::MaterialEffectParamTemp::Build()
 {
-    Renderer::FrameBufferEffect *fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+    Renderer::FrameBufferEffect *fb = Renderer::FindFrameBufferEffect(&effectID);
     if (fb == 0)
     {
         Renderer::QueueFBEffectRequest(0, effectName, effectID);
         Renderer::ProcessFBEffectRequests();
-        fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+        fb = Renderer::FindFrameBufferEffect(&effectID);
     }
     Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);
@@ -1254,7 +1254,7 @@ void Graphics::MaterialInternalParamTemp::Build()
 template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::ValueOrDefault(const Iterator &i)
 {
     if (i.valid)
-        return const_cast<void *&>(i.it->second);
+        return i.it->second;
     return defaultValue;
 }
 
@@ -1356,7 +1356,7 @@ void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parame
                     (Graphics::MaterialArtParameter *)paramsById.ValueOrDefault(found);
                 unsigned index = ((ECBase::ECDynArray<unsigned int> *)&params)->IndexOf((const unsigned int &)obj);
                 ((ECBase::ECDynArray<void *> *)&params)->RemoveAtSwap(index);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (obj != 0)
                 {
                     delete obj;
@@ -1386,7 +1386,7 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool
                 unsigned int idx =
                     ((ECBase::ECDynArray<unsigned int> *)&internalParams)->IndexOf((const unsigned int &)value);
                 ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAtSwap(idx);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (value != 0)
                 {
                     delete value;
@@ -1475,7 +1475,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     MaterialBuilderTemp **last;
     MaterialBuilderTemp **first;
     artParams.GetRange(&first, &last);
-    MaterialBuilderTemp **p = *(MaterialBuilderTemp * **)&first;
+    MaterialBuilderTemp **p = *(&first);
     MaterialBuilderTemp **end = last;
     for (; p < end; ++p)
     {
@@ -1662,7 +1662,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
             MaterialParam *p = static_cast<MaterialEffectParamTemp *>(child)->GetParam();
             MaterialArtParameter *q = ((MaterialEffectParamTemp *)child)->art;
             if (p)
-                ((MaterialPassTemp *)parent)->AddInternalParam((MaterialParam *)p, false);
+                ((MaterialPassTemp *)parent)->AddInternalParam(p, false);
             if (q)
                 ((MaterialPassTemp *)parent)->AddParam(q, false);
             delete child;

@@ -161,7 +161,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
             float rotation[4];
         };
     } locals;
-    Gff4::StructReader *sr = static_cast<Gff4::StructReader *>(GetRootStructReader(&locals.root));
+    Gff4::StructReader *sr = GetRootStructReader(&locals.root);
     Gff4::Field *field = sr->GetTemplateView(&locals.templateView)->FindFieldById(0xfa5);
     sr->ReadList(&locals.list, field);
 
@@ -208,7 +208,7 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
     {
         Gff4::StructReader rootStorage;
         Gff4::TemplateView rootView;
-        Gff4::StructReader *root = static_cast<Gff4::StructReader *>(GetRootStructReader(&rootStorage));
+        Gff4::StructReader *root = GetRootStructReader(&rootStorage);
         root->ReadList(&tracks, root->GetTemplateView(&rootView)->FindFieldById(0xfa5));
     }
 
@@ -319,7 +319,7 @@ int AnimClip::GetLengthMs()
     float local24 = 0.0f;
     Gff4::StructReader local20;
     Gff4::TemplateView local10;
-    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(GetRootStructReader(&local20));
+    Gff4::StructReader *reader = GetRootStructReader(&local20);
     Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
     return (int)(reader->ReadFloat(field, &local24) * 1000.0);
 }
@@ -330,7 +330,7 @@ bool AnimClip::HasGobAnim()
     unsigned char local_21 = 0;
     Gff4::StructReader local_20;
     Gff4::TemplateView local_10;
-    Gff4::StructReader *r = static_cast<Gff4::StructReader *>(GetRootStructReader(&local_20));
+    Gff4::StructReader *r = GetRootStructReader(&local_20);
     Gff4::Field *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
     unsigned char v = r->ReadByte(field, &local_21);
     return v != 0;
@@ -383,7 +383,7 @@ bool AnimClip::HasGobYaw()
     q.w = 1.0f;
     if (GetGobRotation(len, &q))
     {
-        float y = (float)fabs(Quaternion::Yaw(&q));
+        float y = fabs(Quaternion::Yaw(&q));
         result = y > 9.999999974752427e-07f;
     }
     return result;

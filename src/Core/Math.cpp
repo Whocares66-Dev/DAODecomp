@@ -39,8 +39,8 @@ extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3:
 // FUNCTION: 0x004EDE50
 Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
 {
-    const Vector3 *v = (const Vector3 *)in;
-    Vector3 *o = (Vector3 *)out;
+    const Vector3 *v = in;
+    Vector3 *o = out;
     float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
     if (len2 <= 1e-06f)
     {
@@ -1215,7 +1215,7 @@ float Quaternion::Roll(Quaternion q)
 // FUNCTION: 0x004EE570
 float Vector3::ToAngle(const Vector3 &v)
 {
-    float a = (float)atan2(-v.x, v.y);
+    float a = atan2(-v.x, v.y);
     return (float)(a * 57.29582595825195);
 }
 

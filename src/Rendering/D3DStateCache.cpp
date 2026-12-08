@@ -501,7 +501,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             if (p->a == stamps.tss[p->b * 0x21 + p->c])
             {
                 int stage = ((volatile D3DStateChange *)p)->b;
-                int type = ((D3DStateChange *)p)->c;
+                int type = (p)->c;
                 ApplyTextureStageState(device, stage, type);
                 SetTextureStageShadow(p->b, p->c, GetTextureStage(p->b, p->c));
                 p = p + 1;
@@ -513,7 +513,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             if (p->a == stamps.ss[p->c + p->b * 0xe])
             {
                 int stage = ((volatile D3DStateChange *)p)->b;
-                int type = ((D3DStateChange *)p)->c;
+                int type = (p)->c;
                 ApplySamplerState(device, stage, type);
                 int iVar3 = p->c + p->b * 0xe;
                 first.ss[iVar3] = second.ss[iVar3];

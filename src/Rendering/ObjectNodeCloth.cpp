@@ -694,7 +694,7 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
     }
 
     int *elem = (int *)elements;
-    RangeVec *vec = (RangeVec *)ranges;
+    RangeVec *vec = ranges;
     bool found = false;
 
     if (*elem != -1)
@@ -850,7 +850,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsOb
             return;
         }
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
-        physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
+        physicsCloth = physicsObject
                            ->CreateCloth(clothBlueprint->clothDesc,
                                          GetName(), meshData);
     }

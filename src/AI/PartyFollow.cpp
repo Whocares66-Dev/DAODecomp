@@ -40,7 +40,7 @@ void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)
         Math::Vector4f d;
         d.v = _mm_sub_ps(leader->position.v, follower->position.v);
         float sum = d.y * d.y + d.x * d.x + d.z * d.z;
-        float dist = (float)sqrt(sum);
+        float dist = sqrt(sum);
         if (dist > 2.0f)
         {
             if (IsObjectOnScreen(follower, 0, 0, 0) == 0)
@@ -70,7 +70,7 @@ float PartyFollow::GetSlotLength(int slot)
         Math::Vector4f d;
         *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&zero, *(__m128 *)&pos);
         float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
-        float len = (float)sqrt(sum);
+        float len = sqrt(sum);
         result = len;
     }
     return result;
@@ -201,7 +201,7 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
         pos.y = leader->position.y;
         pos.z = leader->position.z;
         float sum = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-        float len = (float)sqrt(sum);
+        float len = sqrt(sum);
         static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
         {
@@ -274,7 +274,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     d.v = _mm_sub_ps(d.v, _mm_load_ps(targetCoordinates));
     float zero = 0.0f;
     float sum = d.y * d.y + d.x * d.x + zero * zero;
-    positions.distance = (float)sqrt(sum);
+    positions.distance = sqrt(sum);
 
     float threshold = (follower->PersonalSpace() + this->slotLength[slot]) + s_followSlack;
     int lstate = leader->movementController.state;

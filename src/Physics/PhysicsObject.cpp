@@ -381,8 +381,8 @@ void Physics::PhysicsObject::SetPosition(float *pos)
         PhysicsActor **it = PositionBegin(actors);
         while (it != PositionEnd(actors))
         {
-            if (!((Physics::PhysicsActor *)*it)->IsKinematic())
-                ((Physics::PhysicsActor *)*it)->SetGlobalPosition(pos);
+            if (!((*it))->IsKinematic())
+                ((*it))->SetGlobalPosition(pos);
             it = it + 1;
         }
     }

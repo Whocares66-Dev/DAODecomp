@@ -188,7 +188,7 @@ void ProfileLoadTag(int);
 void IAreaLayout::UnloadRooms()
 {
     int index = 0;
-    int count = (int)GetRoomCount();
+    int count = GetRoomCount();
     if (count > 0)
     {
         do
@@ -197,7 +197,7 @@ void IAreaLayout::UnloadRooms()
             if (room != 0)
                 room->Unload(this, 1);
             index = index + 1;
-            count = (int)GetRoomCount();
+            count = GetRoomCount();
         } while (index < count);
     }
 }
@@ -303,7 +303,7 @@ int IAreaLayout::CountPendingRooms()
 {
     int count = 0;
     int index = 0;
-    int n = (int)GetRoomCount();
+    int n = GetRoomCount();
     if (n > 0)
     {
         do
@@ -315,7 +315,7 @@ int IAreaLayout::CountPendingRooms()
                     count = count + 1;
             }
             index = index + 1;
-            n = (int)GetRoomCount();
+            n = GetRoomCount();
         } while (index < n);
     }
     return count;

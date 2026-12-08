@@ -31,7 +31,7 @@ static inline ModelAnimationTree::Entry *EntryCheckedAt(ModelAnimationTree *t, u
 {
     if (n < EntryInlineSize(t))
         return EntryRawAt(t, n);
-    return (ModelAnimationTree::Entry *)&ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default;
+    return (&ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default);
 }
 
 static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
@@ -94,7 +94,7 @@ const wchar_t *ModelAnimationTree::GetTreeName()
 // FUNCTION: 0x00813720
 int ModelAnimationTree::FindNode(const wchar_t *nameKey)
 {
-    return treeDefinition.Get()->FindEntryIndex(static_cast<const wchar_t *>(nameKey));
+    return treeDefinition.Get()->FindEntryIndex(nameKey);
 }
 
 // FUNCTION: 0x00813740
@@ -105,7 +105,7 @@ bool ModelAnimationTree::SetWeight(const wchar_t *node, float target, float blen
     if (idx != -1)
     {
         Entry *e = (unsigned int)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                      : (Entry *)&ECBase::ECDynArray<Entry>::s_default;
+                                                      : (&ECBase::ECDynArray<Entry>::s_default);
         if (e)
             tw = &e->tween;
     }
@@ -129,7 +129,7 @@ bool ModelAnimationTree::SetWeightEased(const wchar_t *name, float target, float
         if ((unsigned)idx < entries.size())
             e = VC8VectorFirst(entries) + idx;
         else
-            e = (Entry *)&ECBase::ECDynArray<Entry>::s_default;
+            e = (&ECBase::ECDynArray<Entry>::s_default);
         if (e)
             tw = &e->tween;
     }
@@ -145,7 +145,7 @@ bool ModelAnimationTree::SetWeightCurve(const wchar_t *node, float *curve, bool 
     int idx = FindNode(node);
     Entry *e = idx == -1 ? 0
                          : ((unsigned)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                           : (Entry *)&ECBase::ECDynArray<Entry>::s_default);
+                                                           : (&ECBase::ECDynArray<Entry>::s_default));
     WeightTween *tw = e ? &e->tween : 0;
     if (!tw)
         return false;
@@ -243,7 +243,7 @@ bool ModelAnimationTree::SetSpeed(const wchar_t *name, float speed)
         }
         else
         {
-            e = (Entry *)&ECBase::ECDynArray<Entry>::s_default;
+            e = (&ECBase::ECDynArray<Entry>::s_default);
         }
         if (e != 0)
         {
@@ -298,7 +298,7 @@ float ModelAnimationTree::GetTime(const wchar_t *name)
         do
         {
             Entry *e = (unsigned)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                      : (Entry *)&ECBase::ECDynArray<Entry>::s_default;
+                                                      : (&ECBase::ECDynArray<Entry>::s_default);
             if (!e)
                 break;
             float t = (float)e->GetPlayhead();
@@ -327,13 +327,13 @@ bool ModelAnimationTree::IsLooping(const wchar_t *name, bool *looping)
 // FUNCTION: 0x00813CF0
 unsigned char ModelAnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int> *outVector)
 {
-    return treeDefinition.Get()->GetNodesWithClips(*static_cast<ECBase::ECDynArray<unsigned int> *>(outVector));
+    return treeDefinition.Get()->GetNodesWithClips(*outVector);
 }
 
 // FUNCTION: 0x00813D10
 bool ModelAnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *out)
 {
-    return treeDefinition.Get()->GetClipNames(static_cast<ECBase::ECDynArray<unsigned int> *>(out));
+    return treeDefinition.Get()->GetClipNames(out);
 }
 
 // FUNCTION: 0x00813D30
@@ -346,7 +346,7 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 bool ModelAnimationTree::BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes, void *out)
 {
     AsModelAnimation(static_cast<Entry *>(clipHandle)->Get())
-        ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
+        ->BindTracks(*(nodes),
                      static_cast<TrackCursor *>(out));
     return true;
 }
@@ -485,7 +485,7 @@ void *ModelAnimationTree::GetEntry(const wchar_t *name)
     int idx = FindNode(name);
     if (idx != -1)
         return (unsigned int)idx < entries.size() ? VC8VectorFirst(entries) + (unsigned int)idx
-                                                  : (Entry *)&ECBase::ECDynArray<Entry>::s_default;
+                                                  : (&ECBase::ECDynArray<Entry>::s_default);
     return 0;
 }
 

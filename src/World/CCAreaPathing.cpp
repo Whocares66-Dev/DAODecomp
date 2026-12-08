@@ -518,7 +518,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     }
     if (reachable)
     {
-        World *world = static_cast<World *>(g_clientExoApp->world);
+        World *world = g_clientExoApp->world;
         if (world)
         {
             float rr = 0.15000000596046448 < path->parameters->radius ? 0.15f : path->parameters->radius;
@@ -696,7 +696,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                 search.distance = search.distance + halfCell;
             } while (search.distance <= limit);
         }
-        return GetSafeLocation(pos, static_cast<float &>(radius), path, reachable, search.destination, true, 0,
+        return GetSafeLocation(pos, radius, path, reachable, search.destination, true, 0,
                                0.0f);
     }
 }

@@ -156,7 +156,7 @@ int MapAbstraction::ParentBlock(int block)
     }
     else
     {
-        size = (int)(((int *)Storage(blocks).last) - first);
+        size = (((int *)Storage(blocks).last) - first);
     }
     if (size == blockRows * blockColumns)
     {
@@ -179,7 +179,7 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
     }
     else
     {
-        size = (int)((int *)Storage(blocks).last - first);
+        size = ((int *)Storage(blocks).last - first);
     }
     if (size == blockColumns * blockRows)
     {
@@ -193,12 +193,12 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
 {
     int *first = ((int *)Storage(blocks).first);
-    int size = (first == 0) ? 0 : (int)(((int *)Storage(blocks).last) - first);
+    int size = (first == 0) ? 0 : (((int *)Storage(blocks).last) - first);
     if (first == 0 || index >= (unsigned int)size)
     {
         _invalid_parameter_noinfo();
     }
-    unsigned int result = (unsigned short)((unsigned short *)((int *)Storage(blocks).first))[index * 2];
+    unsigned int result = ((unsigned short *)((int *)Storage(blocks).first))[index * 2];
     if (index >= (unsigned int)wrapIndex)
     {
         result += 0x10000;
@@ -246,7 +246,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
         }
         else
         {
-            size = (int)(((int *)Storage(blocks).last) - first);
+            size = (((int *)Storage(blocks).last) - first);
         }
         if (size != blockRows * blockColumns)
         {
@@ -575,9 +575,9 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
         }
         else
         {
-            count = (int)(Storage(blocks).last - first);
+            count = (Storage(blocks).last - first);
         }
-        if ((int)index < count)
+        if (index < count)
         {
             if (!((unsigned int)index < (unsigned int)checkedCount(first, Storage(blocks).last)))
             {

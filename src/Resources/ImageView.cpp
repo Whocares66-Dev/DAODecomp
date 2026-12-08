@@ -221,7 +221,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
         const FileHeader *header = (const FileHeader *)block;
         unsigned int lo = imageSize;
         out->typeIndex = typeIndex;
-        unsigned int end = (unsigned int)(header->dataOffset + size);
+        unsigned int end = (header->dataOffset + size);
         out->imageSize = lo;
         end += (unsigned int)header;
         out->image = (FileHeader *)header;

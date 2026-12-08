@@ -584,7 +584,7 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *streamBuilder =
-            static_cast<StreamDataXMLBuilder *>(static_cast<XMLParser3000::XMLNodeBuilder *>(child));
+            static_cast<StreamDataXMLBuilder *>(child);
         if (!streamBuilder->isEmpty)
         {
             MeshChunkXMLBuilder *self = this;
@@ -608,7 +608,7 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 void *Gff4::FlatRef::GetFieldRefById(void *out, unsigned int key)
 {
     Gff4::TemplateView local;
-    Field *field = static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(key);
+    Field *field = GetTemplateView(&local)->FindFieldById(key);
     if (field != 0)
     {
         ((FlatRef *)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
@@ -1286,12 +1286,12 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
                 memcpy((char *)indices + chunk->meshChunk->startIndex * size, chunk->buf5c,
                        chunk->indexCount * size);
             }
-            MeshChunk *chunkValue = static_cast<MeshChunk *>(chunk->TakeMeshChunk());
+            MeshChunk *chunkValue = chunk->TakeMeshChunk();
             model.Get()->chunks.push_back(chunkValue);
             ++it2;
         }
         WriteVertexAndIndexData(vertices, indices, vertexBytes,
-                                static_cast<const unsigned &>(indexBytes), submitFlag);
+                                (indexBytes), submitFlag);
         if (model.Get()->driver)
         {
             void *vb = model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
@@ -1460,7 +1460,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
             elements[elemIdx].type = StreamAt(it)->GetDataType();
             elements[elemIdx].usage = StreamAt(it)->GetUsage();
             elements[elemIdx].usageIndex =
-                (int)std::count(seenUsages.begin(), seenUsages.end(), static_cast<DeclUsage>(StreamAt(it)->GetUsage()));
+                std::count(seenUsages.begin(), seenUsages.end(), static_cast<DeclUsage>(StreamAt(it)->GetUsage()));
             seenUsages.push_back(static_cast<DeclUsage>(StreamAt(it)->GetUsage()));
             ++elemIdx;
             continue;
@@ -1485,7 +1485,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
         return;
     }
 
-    unsigned int numElements = (unsigned int)streams.ids.size();
+    unsigned int numElements = streams.ids.size();
     if (hasIndices == true)
     {
         --numElements;
@@ -1630,7 +1630,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     if (meshChunk->indexData != 0)
     {
-        delete[] static_cast<char *>(meshChunk->indexData);
+        delete[] meshChunk->indexData;
     }
     meshChunk->indexData = new char[vertexCount * vertexStride];
     memset(meshChunk->indexData, 0, vertexCount * vertexStride);
@@ -1639,7 +1639,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     if (meshChunk->vertexData != 0)
     {
-        delete[] static_cast<char *>(meshChunk->vertexData);
+        delete[] meshChunk->vertexData;
         meshChunk->vertexData = 0;
     }
     if (hasIndices)
@@ -1655,7 +1655,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     if (flatRef.file != 0)
     {
         WriteChunkHeader();
-        WriteVertexDeclarators(reinterpret_cast<const VertexDeclarator *>(grouped), (unsigned int)streams.ids.size());
+        WriteVertexDeclarators(reinterpret_cast<const VertexDeclarator *>(grouped), streams.ids.size());
         Math::Vector4f sp(sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius);
         Math::Vector4f bmax(aabb.max.x, aabb.max.y, aabb.max.z, 1.0f);
         Math::Vector4f bmin(aabb.min.x, aabb.min.y, aabb.min.z, 1.0f);

@@ -119,7 +119,7 @@ void *Resources::Data()
     }
     ECBase::ECString name;
     int state = resource->UpdateLoadState();
-    ECBase::ECString *str = (ECBase::ECString *)&name;
+    ECBase::ECString *str = (&name);
     switch (state)
     {
     case 0:

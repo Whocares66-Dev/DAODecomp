@@ -22,7 +22,7 @@ inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
 
 static inline double AbsSum2(float a, float b)
 {
-    return (float)fabs(a) + (float)fabs(b);
+    return fabs(a) + fabs(b);
 }
 
 static inline float RsqrtEstimate(float x)
@@ -367,7 +367,7 @@ void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *pos
     c.z = 0.0f;
     // ObjectNodeAmbientLight::Color is ICF-folded with ObjectNodePointLight::Color (0x0053CD90).
     reinterpret_cast<GraphicsStructures::ObjectNodePointLight *>(this)->Color(&c.x);
-    this->score = (AbsSum2(c.x, c.y) + (float)fabs(c.z)) / 3.0;
+    this->score = (AbsSum2(c.x, c.y) + fabs(c.z)) / 3.0;
 }
 
 // FUNCTION: 0x0053D0E0

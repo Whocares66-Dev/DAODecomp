@@ -124,7 +124,7 @@ Math::Vector4f *SoundManager::GetListenerPosition(Math::Vector4f *out)
         out->y = 0.0f;
         out->z = 0.0f;
     }
-    return (Math::Vector4f *)(out);
+    return (out);
 }
 
 // From src/Audio/0x005B5EA0_SoundManager_GetCPUUsage.cpp
@@ -416,7 +416,7 @@ bool SoundManager::FlushListenerPosition()
         p.x = r->listenerPosition.x;
         p.y = r->listenerPosition.y;
         p.z = r->listenerPosition.z;
-        if (Vector3::NotEquals((const Vector3 *)this, (const Vector3 *)&p))
+        if (Vector3::NotEquals((const Vector3 *)this, (&p)))
         {
             renderer->SetListenerPosition((const float *)this);
             return true;
@@ -2789,9 +2789,9 @@ void SoundManager::UpdatePlaybackLimits()
                 float cutoff;
             };
             if (v->RawFirst() == 0)
-                (unsigned &)n = 0;
+                n = 0;
             else
-                (unsigned &)n = v->size();
+                n = v->size();
             {
                 unsigned i = 0;
                 __declspec(align(16)) float d[4];
@@ -3010,7 +3010,7 @@ bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, 
             {
                 inst->SetPitchOffset(p->pitch);
             }
-            cutsceneScale = (int)(p->flags & 4) > 0;
+            cutsceneScale = (p->flags & 4) > 0;
             if (p->flags & 8)
             {
                 inst->occludable = p->occludable;

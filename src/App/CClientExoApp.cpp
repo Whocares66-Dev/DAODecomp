@@ -748,7 +748,7 @@ void CClientExoApp::UpdateSound(float dt)
         CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            SoundManager *sm = (SoundManager *)SoundManager::Get();
+            SoundManager *sm = SoundManager::Get();
             EclipsePrivate::CContentRenderer *listener = sm->renderer;
             Math::Vector4f pos;
             if (listener != 0)
@@ -767,7 +767,7 @@ void CClientExoApp::UpdateSound(float dt)
         }
     }
     GameModeController *gmc = gameModeController;
-    ((SoundManager *)SoundManager::Get())->Update(gmc->GetGameMode(), dt);
+    (SoundManager::Get())->Update(gmc->GetGameMode(), dt);
 }
 
 // From src/App/0x005D5540_CClientExoApp_SetWorldClocksStopped.cpp
@@ -1274,7 +1274,7 @@ void *LoadModuleSkipUnauthorizedMessage::GetName()
 template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    ((&s_name))->IntToWide(index);
     return &s_name;
 }
 
@@ -1957,13 +1957,13 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                     if (titleId != 0)
                     {
                         Gff4::StructReader root;
-                        display = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                        display = image.GetRootStructReader(&root)
                                       ->ReadWStringById(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
                         Gff4::StructReader root;
-                        description = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                        description = image.GetRootStructReader(&root)
                                           ->ReadWStringById(descId, ECBase::ECString());
                     }
                     if (display.empty())
@@ -2536,7 +2536,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
             SaveGame *cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            (((ECBase::ECString *)&str218)->*copyString)(*savedPath);
+            (((&str218))->*copyString)(*savedPath);
             str234.Assign(L"");
             pendingLoadSlot = 0;
             pendingLoadSlotKind = 0;
@@ -3055,7 +3055,7 @@ static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wc
 
 static inline CCArea *GetAreaForControlledCreature(CClientExoApp *app)
 {
-    return (CCArea *)(app->GetAreaById(app->GetControlledCreatureAreaId()));
+    return (app->GetAreaById(app->GetControlledCreatureAreaId()));
 }
 
 static inline CCObject *LookupAppObject(unsigned int id)

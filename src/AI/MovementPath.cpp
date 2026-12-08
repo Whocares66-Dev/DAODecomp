@@ -388,7 +388,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
         ECBase::ECDynArray<Pathfinding::Waypoint> *wl = &path->waypoints;
         ::Vector3 *first = wl->RawFirst();
         int stopIdx = -1;
-        int count = first == 0 ? 0 : (int)(wl->RawLast() - first);
+        int count = first == 0 ? 0 : (wl->RawLast() - first);
         int i = count - 1;
         if (i >= index)
         {

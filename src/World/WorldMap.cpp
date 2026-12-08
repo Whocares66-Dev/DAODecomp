@@ -524,7 +524,7 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
     ev->SetInteger(1, to->terrain);
     ev->SetObject(0, from->CGameObject_data.Get());
     unsigned int mapId = to->ownerMapId;
-    MapObject *obj = (MapObject *)g_clientExoApp->GetMapObjectById(mapId);
+    MapObject *obj = g_clientExoApp->GetMapObjectById(mapId);
     if (obj != 0)
     {
         ev->SetInteger(2, obj->type.Get());
@@ -681,7 +681,7 @@ void WorldMap::BeginTravelFromAreaTransition(ECBase::ECString *param_1, unsigned
 // FUNCTION: 0x00700D80
 void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
 {
-    primaryMap.Set(static_cast<MapObject *>(g_clientExoApp->GetMapObjectById(id)));
+    primaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     RefreshPlayerPins();
 }
 
@@ -691,7 +691,7 @@ void WorldMap::ForScript_SetWorldMapSecondary(int id)
 {
     if (id != -1)
     {
-        secondaryMap.Set((MapObject *)g_clientExoApp->GetMapObjectById(id));
+        secondaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     }
     else
     {
@@ -856,7 +856,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 do
                 {
                     Gff4::BlockRef tmp;
-                    elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
+                    elem = *list.GetStructListElement(&tmp, index);
                     if (!elem.block)
                     {
                         ++index;

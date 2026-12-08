@@ -338,8 +338,7 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
-            destination.Set(static_cast<AbilityInstance *>(
-                stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
+            destination.Set(stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText)));
         }
         else
         {
