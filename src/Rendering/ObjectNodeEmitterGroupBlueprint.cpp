@@ -46,7 +46,7 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode
 }
 
 // FUNCTION: 0x005B3400
-void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(void *a1, GraphicsStructures::ObjectNode *groupNode)
+void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object *a1, GraphicsStructures::ObjectNode *groupNode)
 {
     GraphicsStructures::ObjectNode *node = groupNode;
     unsigned int count = node->GetChildCount();

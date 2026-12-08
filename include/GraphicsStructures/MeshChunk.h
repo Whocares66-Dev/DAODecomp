@@ -29,7 +29,7 @@ template <class Index> struct MeshChunk_data
 };
 typedef MeshChunk_data<unsigned short> MeshData16;
 typedef MeshChunk_data<unsigned int> MeshData32;
-unsigned int __cdecl CountVertexElements(void *);
+unsigned int __cdecl CountVertexElements(const VertexElement *);
 class MeshChunk : public Graphics::IMemoryFootprint
 {
   public:

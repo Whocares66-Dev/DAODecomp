@@ -106,8 +106,9 @@ void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, uns
     m |= flags & 2;
     m *= 8;
     IDirect3DVertexBuffer9 *vb = vertexBuffer;
-    vb->Lock(offset, size, (void **)&flags, m);
-    return (void *)flags;
+    void *data;
+    vb->Lock(offset, size, &data, m);
+    return data;
 }
 
 // From src/Rendering/0x008700A0_D3DDriver_D3DVertexStreamDriver_Unlock.cpp
@@ -134,8 +135,9 @@ void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int si
     a = (a | (flags & 0x10)) * 4;
     a = (a | (flags & 0x20)) * 8;
     unsigned int mapped = (a | (flags & 2)) * 8;
-    buffer->Lock(offset, size, (void **)&flags, mapped);
-    return (void *)flags;
+    void *data;
+    buffer->Lock(offset, size, &data, mapped);
+    return data;
 }
 
 // From src/Rendering/0x00870130_D3DDriver_D3DIndexStreamDriver_Unlock.cpp

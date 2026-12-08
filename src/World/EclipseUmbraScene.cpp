@@ -607,7 +607,7 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
             {
                 SetRenderableFlags(*begin, (*begin)->flags & ~0x100u);
                 Graphics::IRenderableNode *node = *begin;
-                UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+                UmbraBinding *binding = node->umbraBlock;
                 if (binding != 0 && binding->enabled)
                 {
                     binding->object->set(static_cast<Umbra::Object::Property>(8),
@@ -646,7 +646,7 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
                             : 0;
                     if (mesh->GetByte1CA())
                     {
-                        UmbraBinding *binding = static_cast<UmbraBinding *>((*it)->umbraBlock);
+                        UmbraBinding *binding = (*it)->umbraBlock;
                         if (binding != 0 && binding->enabled)
                         {
                             binding->object->set(0, value);
@@ -742,7 +742,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
         GraphicsStructures::ObjectNodeEmitter *node = *begin;
         if (node->flags & 0x200)
             continue;
-        UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+        UmbraBinding *binding = node->umbraBlock;
         Umbra::Object *object = binding->object;
         if (!object)
             continue;
@@ -790,7 +790,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
         emitters.RemoveValue(emitter);
         break;
     }
-    UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+    UmbraBinding *binding = node->umbraBlock;
     if (binding != 0)
     {
         Umbra::ReferenceCount *ref = AsUmbraRef(binding->object);
@@ -800,8 +800,8 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
             ref->setUserPointer(0);
             ref->release();
         }
-        ReleaseUmbraBinding(static_cast<UmbraBinding *>(node->umbraBlock));
-        Umbra::ReferenceCount *ref8 = static_cast<UmbraBinding *>(node->umbraBlock)->ref8;
+        ReleaseUmbraBinding(node->umbraBlock);
+        Umbra::ReferenceCount *ref8 = node->umbraBlock->ref8;
         if (ref8 != 0)
         {
             ref8->release();

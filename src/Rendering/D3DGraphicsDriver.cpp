@@ -1079,7 +1079,7 @@ bool D3DDriver::D3DGraphicsDriver::ToggleFullscreen()
     {
         mode[5] = 0;
     }
-    return manager->FindBestCreationParameters(&settings, (int *)&settings, mode, hwnd, this, true);
+    return manager->FindBestCreationParameters(&settings, &settings, mode, hwnd, this, true);
 }
 
 // FUNCTION: 0x00869B90
@@ -1532,7 +1532,7 @@ bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool 
     t[12] = 2;
     t[5] = 2;
     copy.pp.BackBufferHeight = *height;
-    bool result = manager->FindBestCreationParameters(&copy, reinterpret_cast<int *>(&copy), t, hwnd, this, true);
+    bool result = manager->FindBestCreationParameters(&copy, &copy, t, hwnd, this, true);
     *width = copy.pp.BackBufferWidth;
     *height = copy.pp.BackBufferHeight;
     HWND desk = GetDesktopWindow();

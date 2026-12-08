@@ -67,12 +67,8 @@ class TextureManager : public Graphics::IMemoryFootprint
     Multithreading::SynchSafePointer<Graphics::Texture> CreateRenderTarget(const ECBase::ECString &name, int width, int height,
                                                              int mipLevels, int format, unsigned char flagB,
                                                              unsigned char flagA, unsigned char flagC); // 0x00847330
-    Multithreading::SynchSafePointer<Graphics::Texture> MakeTextureHandle(const void *ddsData, int size, void *existingHandle,
-                                                            int flag); // 0x008456D0
     Multithreading::SynchSafePointer<Graphics::Texture> MakeTextureHandle(const void *ddsData, unsigned int size,
-                                                                          void *existingHandle, int flag); // 0x008456D0
-    void *MakeTextureHandle(void *outHandle, const void *ddsData, int size, void *existingHandle,
-                            int flag);                          // 0x008456D0
+                                                                          TexturePtr *existingHandle, int flag); // 0x008456D0
     void SetFlag_0xA9(unsigned char flag, const wchar_t *name); // 0x00844F40
     void FlushPendingLoads();                                   // 0x00844F60
     void PruneTextureCache();                                   // 0x00845A50 (ReleaseGraphicsCaches 0x006C5200 calls it

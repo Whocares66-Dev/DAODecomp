@@ -20,6 +20,7 @@ struct HWND__;
 namespace ECBase
 {
 class ECString;
+template <class T> class ECDynArray;
 }
 
 namespace Multithreading
@@ -82,7 +83,7 @@ class IGraphics
     virtual void *CreateDebugMesh(std::vector<float> *points) = 0;
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5) = 0;
-    virtual Graphics::IBaseObject *CreateModelNodeFromNames(void *names, const ECBase::ECString *a2, int a3, int a4, int a5) = 0;
+    virtual Graphics::IBaseObject *CreateModelNodeFromNames(ECBase::ECDynArray<ECBase::ECString> *names, const ECBase::ECString *a2, int a3, int a4, int a5) = 0;
     virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6) = 0;
     virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface) = 0;
     virtual void SaveScreenshots() = 0;

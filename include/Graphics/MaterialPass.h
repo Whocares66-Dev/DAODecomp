@@ -43,7 +43,7 @@ class MaterialPass : public IMemoryFootprint
                        unsigned int force);                  // 0x00506550
     virtual bool Validate();                                 // 0x005040F0
     virtual void Rebind();                                   // 0x00505ED0
-    virtual void ApplyParameter(void *binding, void *block); // 0x00503D40
+    virtual void ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block); // 0x00503D40
     virtual bool vf1C();
 
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
@@ -59,7 +59,7 @@ class MaterialPass : public IMemoryFootprint
                                   bool vertex); // 0x005043B0
     void BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters,
                              bool vertex);            // 0x00504F10
-    void ApplyParameters(Renderer::RenderContext *context, void *block); // 0x005049B0
+    void ApplyParameters(Renderer::RenderContext *context, MaterialParameterBlock *block); // 0x005049B0
     bool ApplyState();                                // 0x005060C0
     bool LoadVertexShader();                          // 0x00506110
     bool LoadPixelShader();                           // 0x00506200

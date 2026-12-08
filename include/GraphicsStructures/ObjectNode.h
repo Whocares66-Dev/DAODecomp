@@ -125,7 +125,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(Physics::PhysicsObject *);
     virtual void AttachPhysicsActors(Physics::PhysicsObject *);
-    virtual void DetachPhysicsActors(void *);
+    virtual void DetachPhysicsActors(Physics::PhysicsObject *);
     virtual bool IsWorldPlacementBaked();
     virtual void AttachToObject();
     virtual void ClearAttachDependency();
@@ -149,7 +149,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     void ReleaseDrawBatch();
     void SetPhysicsActor(Physics::PhysicsActor *);
     Graphics::Batch *GetDrawBatch();
-    void UpdateUmbraObjectBounds(void **);
+    void UpdateUmbraObjectBounds(Umbra::Object **);
     GraphicsStructures::ObjectNode *GetChild(unsigned);
     int GetChildCount();
     void ResetToRestPose();

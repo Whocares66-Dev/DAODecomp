@@ -107,7 +107,7 @@ template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::Get
 
 
 // FUNCTION: 0x00571570
-int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
+int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(Object *arg)
 {
     int total = GetNodeSize();
     unsigned i = 0;
@@ -278,7 +278,7 @@ unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, GraphicsStructures::ObjectNode *)
+void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(Object *, GraphicsStructures::ObjectNode *)
 {
 }
 
@@ -414,10 +414,8 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
 }
 
 // FUNCTION: 0x00572230
-void GraphicsStructures::ObjectNodeBlueprint::InitNode(void *ownerPointer, void *, void *nodePointer, void *)
+void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node, Graphics::GraphicsDriver *)
 {
-    Object *owner = static_cast<Object *>(ownerPointer);
-    ObjectNode *node = static_cast<ObjectNode *>(nodePointer);
     node->localRotation.x = rotation.x;
     node->localRotation.y = rotation.y;
     node->localRotation.z = rotation.z;

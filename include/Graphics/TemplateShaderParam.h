@@ -21,7 +21,7 @@ template <class T> class TemplateShaderParam : public MaterialParam
 
     virtual ~TemplateShaderParam();                           // slot 0
     virtual void GetMemoryFootprint(int *own, int *children); // slot 1
-    virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown,
+    virtual bool Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
                        GraphicsDriver *driver); // slot 5, 0x00510020 (one body for all T)
     virtual int GetType();            // slot 6: a type number (1 float, 2 Vector4f, 4 Color4f,
                                       // 5 Matrix4x4f)

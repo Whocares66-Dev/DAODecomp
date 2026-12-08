@@ -36,13 +36,13 @@ namespace GraphicsStructures
 
 // From src/Rendering/0x0057CB20_GraphicsStructures_ObjectNodeMesh_Construct.cpp
 // FUNCTION: 0x0057CB20
-GraphicsStructures::ObjectNodeMesh *ObjectNodeMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeMesh *ObjectNodeMesh::Construct(void *where, Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeMesh(owner, blueprint);
 }
 
 // FUNCTION: 0x0057CB80
-void *ObjectNodeVFXMesh::Construct(void *where, void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+void *ObjectNodeVFXMesh::Construct(void *where, Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
 {
     return new (where) ObjectNodeVFXMesh(owner, blueprint);
 }
@@ -61,9 +61,8 @@ static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePoint
 }
 
 // FUNCTION: 0x0057CC30
-void ObjectNodeMeshBlueprint::AttachToObject(void *owner, GraphicsStructures::ObjectNode *node)
+void ObjectNodeMeshBlueprint::AttachToObject(Object *object, GraphicsStructures::ObjectNode *node)
 {
-    Object *object = static_cast<Object *>(owner);
     ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
     if (object->lightState == 0)
     {

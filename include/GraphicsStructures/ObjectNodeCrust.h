@@ -20,8 +20,7 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
     virtual void DeleteAttachDependency();
     virtual int GetKind() const;
     virtual void GetMemoryFootprint(int *, int *);
-    static void *Create(void *, void *, void *);
-    static void *CreateObjectNodeCrust(void *, void *, void *);
+    static void *Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint);
     int GetHookID();
     void SetAttachDependency(Dependency *);
     Dependency *GetAttachDependency();

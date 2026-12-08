@@ -35,14 +35,14 @@ class VertexElement;
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh
 {
   public:
-    ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint);              // 0x0055B860
+    ObjectNodeMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint);              // 0x0055B860
     virtual ~ObjectNodeMesh();                                 // 0x0055B280
     virtual void UpdateWorldTransform(Math::Matrix4x4f *, Math::Matrix4x4f *, Math::Matrix4x4f *); // 0x0055A450
     virtual bool ApplyMorph(GraphicsStructures::Morph *, bool highLod, int);
     virtual void BakeWorldPlacement();             // 0x0055AD80
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *); // 0x0055A900
     virtual void GetMemoryFootprint(int *, int *); // 0x00559EB0
-    virtual void *LockVertexBuffer(void **, unsigned int *);
+    virtual void *LockVertexBuffer(VertexElement **, unsigned int *);
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *);
     virtual void UnlockVertexBuffer();                                                            // 0x0055A3B0
     virtual void UnlockIndexBuffer();                                                             // 0x0055A400
@@ -88,7 +88,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual void GetBounds(Math::Sphere *sphere, Math::AABB *aabb);             // slot 34, 0x0055A390
     virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
-    static GraphicsStructures::ObjectNodeMesh *Construct(void *where, void *owner,
+    static GraphicsStructures::ObjectNodeMesh *Construct(void *where, Object *owner,
                            GraphicsStructures::ObjectNodeBlueprint *blueprint); // 0x0057CB20
     VertexElement *MergeVertexDeclarations(VertexElement *declA,
                                            VertexElement *declB); // 0x0055A7C0

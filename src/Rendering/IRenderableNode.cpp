@@ -17,7 +17,7 @@ namespace Graphics
 // FUNCTION: 0x0053AD40
 void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
 {
-    Renderer::UmbraBinding *binding = static_cast<Renderer::UmbraBinding *>(umbraBlock);
+    Renderer::UmbraBinding *binding = umbraBlock;
     if (binding != 0)
     {
         Umbra::Object *object = binding->object;
@@ -53,7 +53,7 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
 // FUNCTION: 0x0053AE30
 Graphics::IRenderableNode::~IRenderableNode()
 {
-    Renderer::UmbraBinding *binding = static_cast<Renderer::UmbraBinding *>(umbraBlock);
+    Renderer::UmbraBinding *binding = umbraBlock;
     if (binding != 0)
     {
         Umbra::ReferenceCount *object = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);

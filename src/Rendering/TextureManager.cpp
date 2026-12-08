@@ -63,13 +63,13 @@ struct TextureReference
 
 void __fastcall ColorizeMipLevels(TextureManager *manager, TextureReference texture);
 
-Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                      const DDSFormat *, int);
 
-Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
+Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, unsigned,
                                                              Graphics::GraphicsDriver *, const DDSFormat *, int);
 
-Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
 } // namespace TexManager
@@ -516,7 +516,7 @@ SSP TexManager::TextureManager::FindCachedTexture(const ECBase::ECString &name)
 
 // From src/Rendering/0x008456D0_TexManager_MakeTextureHandle.cpp
 // FUNCTION: 0x008456D0
-SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned int size, void *existingHandle,
+SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned int size, TexturePtr *existingHandle,
                                                   int flag)
 {
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -524,7 +524,7 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
     {
         SSP local(existingHandle);
         Graphics::TextureInternal *r = MakeTexture(
-            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag);
+            static_cast<const DDSFileHeader *>(ddsData), size, device, flag);
         if (r != 0)
         {
             Graphics::Texture *target = new Graphics::Texture();
@@ -535,15 +535,15 @@ SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned 
     }
     else
     {
-        ((SSP *)existingHandle)->Get()->ReleaseNative();
+        existingHandle->Get()->ReleaseNative();
         Graphics::TextureInternal *r = MakeTexture(
-            static_cast<const DDSFileHeader *>(ddsData), reinterpret_cast<const void *>(size), device, flag);
-        ((SSP *)existingHandle)->Get()->SetNativeTexture(r);
+            static_cast<const DDSFileHeader *>(ddsData), size, device, flag);
+        existingHandle->Get()->SetNativeTexture(r);
         if (r == 0)
         {
-            *(SSP *)existingHandle = (Graphics::Texture *)0;
+            *existingHandle = (Graphics::Texture *)0;
         }
-        return *static_cast<SSP *>(existingHandle);
+        return *existingHandle;
     }
 }
 

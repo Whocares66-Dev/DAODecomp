@@ -41,22 +41,22 @@ void PreloadTexture(TextureManager::TexturePtr *resource, const void *data,
                     unsigned size);          // 0x00847770
 void EnableTexturePool();                    // 0x008478F0
 unsigned LargestPowerOfTwoBelow(unsigned n); // 0x0084B1B0
-Graphics::Texture2D *CreateTexture2DFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::Texture2D *CreateTexture2DFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                             const DDSFormat *,
                                             int); // 0x0084B280
-Graphics::TextureCubeMap *CreateCubeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureCubeMap *CreateCubeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                    const DDSFormat *,
                                                    int); // 0x0084B450
-Graphics::TextureVolume *CreateVolumeTextureFromDDS(const DDSFileHeader *, const void *,
+Graphics::TextureVolume *CreateVolumeTextureFromDDS(const DDSFileHeader *, unsigned,
                                                     Graphics::GraphicsDriver *volatile, const DDSFormat *,
                                                     int); // 0x0084B630
-Graphics::TextureInternal *CreateUncompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateUncompressedTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                        const DDSFormat *, int); // 0x0084B7C0
-Graphics::Texture2D *CreateCompressedTexture2DFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::Texture2D *CreateCompressedTexture2DFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                       const DDSFormat *,
                                                       int); // 0x0084B800
-Graphics::TextureInternal *CreateCompressedTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, const DDSFormat *,
+Graphics::TextureInternal *CreateCompressedTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *, const DDSFormat *,
                                      int);                                               // 0x0084BF60
-Graphics::TextureInternal *MakeTexture(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *, int); // 0x0084BFA0
+Graphics::TextureInternal *MakeTexture(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *, int); // 0x0084BFA0
 Graphics::Texture2D *CreateTextureFromTGA(void *, Graphics::GraphicsDriver *);           // 0x0084C590
 } // namespace TexManager

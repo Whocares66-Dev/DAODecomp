@@ -37,7 +37,7 @@ template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
     return sizeof(T);
 }
 
-template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
+template <class T> bool TemplateShaderParam<T>::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
 {
     return true;
 }
@@ -67,7 +67,7 @@ MaterialParam::~MaterialParam()
 namespace Graphics
 {
 // FUNCTION: 0x0050F7E0
-bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
+bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
 {
     if (texture != 0)
     {
@@ -141,7 +141,7 @@ void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, Materi
 
 // From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
 // FUNCTION: 0x0050F910
-bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver)
+bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block, GraphicsDriver *driver)
 {
     if (this->data != 0)
     {
@@ -504,7 +504,7 @@ namespace Graphics
 {
 // From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
 // FUNCTION: 0x00510020
-template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, PixelShader *ps, void *unknown,
+template <> bool Graphics::TemplateShaderParam<float>::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
                                                                     GraphicsDriver *driver)
 {
     return true;
@@ -570,7 +570,7 @@ int Graphics::MaterialParamVector4Array::GetType()
 }
 
 // folded in the exe with Graphics::TemplateShaderParam<float>::Apply (0x00510020)
-bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, void *, GraphicsDriver *)
+bool Graphics::MaterialParamVector4Array::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block, GraphicsDriver *)
 {
     return true;
 }
@@ -596,7 +596,7 @@ template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const E
 }
 
 // the exe folds this trivial body with bytes b001c21000cc (0x00510020)
-bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *, void *, GraphicsDriver *)
+bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *, MaterialParameterBlock *block, GraphicsDriver *)
 {
     return 1;
 }

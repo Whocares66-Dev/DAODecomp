@@ -81,49 +81,44 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshPa
 // From
 // src/Rendering/0x00560080_GraphicsStructures_ObjectNodeEmitterBlueprint_ConstructMeshNode.cpp
 // FUNCTION: 0x00560080
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, void *owner, void *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterMesh<MeshParticle>(static_cast<Object *>(owner),
-                                                            static_cast<ObjectNodeBlueprint *>(blueprint));
+    return new (memory) ObjectNodeEmitterMesh<MeshParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x005600E0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(void *memory, void *owner,
-                                                                                void *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(void *memory, Object *owner,
+                                                                                ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(static_cast<Object *>(owner),
-                                                                      static_cast<ObjectNodeBlueprint *>(blueprint));
+    return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x00560140
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, void *owner, void *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(static_cast<Object *>(owner),
-                                                                static_cast<ObjectNodeBlueprint *>(blueprint));
+    return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x005601A0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(void *memory, void *owner,
-                                                                                       void *blueprint)
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(void *memory, Object *owner,
+                                                                                       ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(
-        static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint));
+    return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x00560200
-void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(void *memory, void *owner,
-                                                                                         void *blueprint)
+void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(void *memory, Object *owner,
+                                                                                         ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(static_cast<Object *>(owner),
-                                                                       static_cast<ObjectNodeBlueprint *>(blueprint));
+    return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x00560370
-void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model, GraphicsStructures::ObjectNode *emitter)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(Object *model, GraphicsStructures::ObjectNode *emitter)
 {
     if ((flags131 & 0x40) != 0)
     {
-        ObjectNode *target = static_cast<Object *>(model)->FindRootNodeByName(&wsC);
+        ObjectNode *target = model->FindRootNodeByName(&wsC);
         if (target != 0 && target->GetKind() == 0x12)
         {
             static_cast<ObjectNodeEmitter *>(emitter)->targetNode = target;

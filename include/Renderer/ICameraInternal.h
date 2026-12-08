@@ -35,11 +35,11 @@ class ICameraInternal : public Graphics::ICamera
     virtual void SetFloat13C(float value);        // override slot 8, matched, 0x004656C0
     virtual void SetFloat138(float value);        // override slot 9, matched, 0x00465690
     virtual const ECBase::ECString *GetName();    // override slot 10, matched, 0x004655A0
-    virtual void *GetForward(float *out);         // override slot 11, matched, 0x00465A60
-    virtual void *GetUp(float *out);              // override slot 12, matched, 0x00465B30
-    virtual void *GetRight(float *out);           // override slot 13, matched, 0x00465B70
-    virtual void *GetPosition(float *out);        // override slot 14, matched, 0x00465A20
-    virtual void *GetOrientation(float *outQuat); // override slot 15, matched, 0x004656D0
+    virtual float *GetForward(float *out);         // override slot 11, matched, 0x00465A60
+    virtual float *GetUp(float *out);              // override slot 12, matched, 0x00465B30
+    virtual float *GetRight(float *out);           // override slot 13, matched, 0x00465B70
+    virtual float *GetPosition(float *out);        // override slot 14, matched, 0x00465A20
+    virtual float *GetOrientation(float *outQuat); // override slot 15, matched, 0x004656D0
     virtual float GetFar();                       // override slot 16, matched, 0x00465760
     virtual void ProjectToScreenInt(float *world, int *x, int *y,
                                     char *inFront); // override slot 18, matched, 0x00465700

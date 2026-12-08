@@ -54,11 +54,11 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                         // named after its override
                                         // GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetNodeSize
                                         // at 0x0055F440;
-    virtual int GetTreeSize(int arg);   // new: slot 4 (+0x10) of the table for
+    virtual int GetTreeSize(Object *crustTarget);   // new: slot 4 (+0x10) of the table for
                                         // Graphics::IMemoryFootprint at 0x00571570;
     virtual int GetFilteredTreeSize();  // new: slot 5 (+0x14) of the table for
                                         // Graphics::IMemoryFootprint at 0x005715F0;
-    virtual void AttachToObject(void *a1,
+    virtual void AttachToObject(Object *a1,
                                 GraphicsStructures::ObjectNode *a2); // new: slot 6 (+0x18); the library names its overrides
                                            // GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject
                                            // 0x00560370 and ObjectNodeEmitterGroupBlueprint::AttachToObject
@@ -189,8 +189,8 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     Graphics::Batch *drawBatch;                   // +0x120 (ObjectNode::GetDrawBatch)
     char pad124[0x130 - 0x124];
     ObjectNodeBlueprint(); // 0x00571ED0
-    void InitNode(void *owner, void *context, void *node,
-                  void *readerData); // 0x00572230
+    void InitNode(Object *owner, void *context, ObjectNode *node,
+                  Graphics::GraphicsDriver *readerData); // 0x00572230
     // the address getters the exe shares between classes (folded get address 0x40,
     // _0x80, _0xC0)
     void *GetAddress_0x40();

@@ -416,7 +416,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
         boundSphere = new Math::Sphere(&center, RadiusAddress(GetRadius(sphere)));
     }
     Umbra::Object *obj;
-    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *(Umbra::Object **)umbraBlock))
+    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = umbraBlock->object))
     {
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
@@ -627,9 +627,9 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
     bool result = false;
     unsigned stride;
     unsigned size;
-    void *declaration;
+    VertexElement *declaration;
     char *data = (char *)LockVertexBuffer(&declaration, &size);
-    stride = GetVertexStride(static_cast<VertexElement *>(declaration));
+    stride = GetVertexStride(declaration);
     unsigned quotient = (int)size / (int)stride;
     if (quotient > positions->size() / 3)
     {
@@ -637,7 +637,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
         return false;
     }
     {
-        VertexElement *decl = (VertexElement *)declaration;
+        VertexElement *decl = declaration;
         if (decl->stream != -1)
         {
             // The executable loops on this same element when its usage is nonzero.
@@ -859,11 +859,6 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
     lightState1BC = 0;
 }
 
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(void *elements);
-
-} // namespace GraphicsStructures
 // FUNCTION: 0x0055B420
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
 {
@@ -1042,7 +1037,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
                                chunk->startIndex, declaration, batchMesh->vertexCount);
     instanceCount = count;
     if (umbraBlock)
-        static_cast<Renderer::UmbraBinding *>(umbraBlock)->object->set(7, true);
+        umbraBlock->object->set(7, true);
     return true;
 }
 
@@ -1050,8 +1045,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 // From
 // src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
 // FUNCTION: 0x0055B860
-GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
-    : ObjectNode(static_cast<Object *>(owner), blueprint), ptr1B0(0), word1B4(0),
+GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), ptr1B0(0), word1B4(0),
       word1B6(0), ptr1B8(0), lightState1BC(0), sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
@@ -1060,25 +1055,25 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, GraphicsStructur
     byte1CA = meshBlueprint->GetByte_0x1A9();
     if (byte1C9 == true)
     {
-        static_cast<Object *>(owner)->SetFlagBits(8);
+        owner->SetFlagBits(8);
     }
     if (byte1CA == 1)
     {
-        static_cast<Object *>(owner)->SetFlagBits(0x10);
+        owner->SetFlagBits(0x10);
     }
 }
 
 // FUNCTION: 0x0055B9E0
-GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
     : ObjectNodeMesh(owner, blueprint), vfxColor(1.0f, 1.0f, 1.0f, 1.0f)
 {
 }
 
 // FUNCTION: 0x0055BA50
-void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void **decl, unsigned int *byte_size)
+void *GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(VertexElement **decl, unsigned int *byte_size)
 {
     ObjectNodeMeshBlueprint *bp = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
-    void **d = decl;
+    VertexElement **d = decl;
     MeshChunk *chunk = bp->boundingShape;
     if (d != 0)
     {

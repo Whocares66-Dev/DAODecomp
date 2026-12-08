@@ -5,6 +5,7 @@
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "XMLParser2/IXMLParser.h"
+#include "XMLParser2/ExpatApi.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
 #include <vector>
@@ -15,17 +16,6 @@ namespace std
 template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
-
-extern "C"
-{
-    void __cdecl XML_SetUserData(void *parser, void *userData);
-
-    void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
-
-    void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
-
-    bool __cdecl XML_ParserReset(void *parser, void *encodingName);
-}
 
 // FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
 
@@ -121,7 +111,7 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xml
 // FUNCTION: 0x0055D520
 void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    const wchar_t *wname = reinterpret_cast<const wchar_t *>(name);
+    const wchar_t *wname = name;
     if (_wcsicmp(wname, L"Meta") == 0)
     {
         insideMeta = true;
@@ -131,7 +121,7 @@ void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, cons
         ECBase::ECString tmp(wname);
         items.push_back(tmp);
         _wcsicmp(wname, L"Font");
-        ReadAttributes((const wchar_t **)attrs);
+        ReadAttributes(attrs);
     }
 }
 
@@ -140,7 +130,7 @@ void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, cons
 // FUNCTION: 0x0055D5E0
 void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
 {
-    if (_wcsicmp(reinterpret_cast<const wchar_t *>(name), L"Meta") == 0)
+    if (_wcsicmp(name, L"Meta") == 0)
     {
         insideMeta = false;
         return;

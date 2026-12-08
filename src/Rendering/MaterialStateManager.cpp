@@ -29,14 +29,12 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
 // FUNCTION: 0x004FBB30
-void Graphics::MaterialStateManager::BeginState(void *state)
+void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer<MaterialState> *statePtr)
 {
     unsigned char *t;
     unsigned char *u;
     if (sp1c.target != 0)
     {
-        Multithreading::SynchSafePointer<MaterialState> *statePtr =
-            static_cast<Multithreading::SynchSafePointer<MaterialState> *>(state);
         if (statePtr->Get()->GetSerial() == sp1c.Get()->GetSerial())
         {
             if (activeSamplerMask == statePtr->Get()->word50)
@@ -137,10 +135,8 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
 
 // From src/Rendering/0x004FBFF0_Graphics_MaterialStateManager_ApplyState.cpp
 // FUNCTION: 0x004FBFF0
-void Graphics::MaterialStateManager::ApplyState(void *state)
+void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer<MaterialState> *statePtr)
 {
-    Multithreading::SynchSafePointer<MaterialState> *statePtr =
-        (Multithreading::SynchSafePointer<MaterialState> *)state;
     MaterialSamplerState *samplerBegin;
     MaterialSamplerState *samplerEnd;
     statePtr->Get()->GetSamplerStates().GetRange(&samplerBegin, &samplerEnd);
@@ -233,7 +229,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
 
 // From src/Rendering/0x004FC2C0_Graphics_MaterialStateManager_SetState.cpp
 // FUNCTION: 0x004FC2C0
-void Graphics::MaterialStateManager::SetState(void *state)
+void Graphics::MaterialStateManager::SetState(Multithreading::SynchSafePointer<MaterialState> *state)
 {
     BeginState(state);
     ApplyState(state);
