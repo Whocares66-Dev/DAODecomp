@@ -128,7 +128,7 @@ int MovementPath::Step(float timeLimit)
             local->wide = true;
         }
         unsigned int mover = parameters->moverId;
-        result = world->Step(&startPosition.x, &goalPosition.x, mover, (void **)&local, timeLimit);
+        result = world->Step(&startPosition.x, &goalPosition.x, mover, &local, timeLimit);
     }
     return result;
 }

@@ -635,22 +635,22 @@ float World::GetCellHeight(int areaId, const float *position)
 
 // From src/AI/0x00A473F0_Pathfinding_World_Step.cpp
 // FUNCTION: 0x00A473F0
-int Pathfinding::World::Step(float *start, float *goal, unsigned int params, void **pathPtr, float timeLimit)
+int Pathfinding::World::Step(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit)
 {
     int iVar3 = 8;
-    if (*pathPtr != 0 && ((Path *)*pathPtr)->waypointExtra != 0)
+    if (*pathPtr != 0 && (*pathPtr)->waypointExtra != 0)
     {
-        PathFollower *d = ((Path *)*pathPtr)->waypointExtra;
-        if ((int)((Path *)*pathPtr)->waypoints.RawFirst() == 0 ||
-            ((int)((Path *)*pathPtr)->waypoints.RawLast() - (int)((Path *)*pathPtr)->waypoints.RawFirst()) / 12 == 0)
+        PathFollower *d = (*pathPtr)->waypointExtra;
+        if ((int)(*pathPtr)->waypoints.RawFirst() == 0 ||
+            ((int)(*pathPtr)->waypoints.RawLast() - (int)(*pathPtr)->waypoints.RawFirst()) / 12 == 0)
         {
             d->fineExpansions = 0;
-            ((Path *)*pathPtr)->waypointExtra->elapsedTime = 0.0f;
-            ((Path *)*pathPtr)->waypointExtra->list14.Clear(false);
-            ((Path *)*pathPtr)->waypointExtra->list24.Clear(false);
+            (*pathPtr)->waypointExtra->elapsedTime = 0.0f;
+            (*pathPtr)->waypointExtra->list14.Clear(false);
+            (*pathPtr)->waypointExtra->list24.Clear(false);
             d->currentNode = 0;
         }
-        iVar3 = StepPath(start, goal, params, reinterpret_cast<Path **>(pathPtr), timeLimit);
+        iVar3 = StepPath(start, goal, params, pathPtr, timeLimit);
     }
     return iVar3;
 }
