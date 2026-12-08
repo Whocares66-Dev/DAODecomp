@@ -124,7 +124,7 @@ template <> Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~Syn
 // FUNCTION: 0x00555590
 GraphicsStructures::Mesh::~Mesh()
 {
-    if (ownsDeviceBuffers != 0)
+    if (driver != 0)
     {
         if (deviceBuffer0 != 0)
         {
@@ -142,8 +142,8 @@ GraphicsStructures::Mesh::~Mesh()
 
 // From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x005556F0
-GraphicsStructures::Mesh::Mesh(Graphics::GraphicsDriver * flag)
-    : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), version(1), ownsDeviceBuffers(flag),
+GraphicsStructures::Mesh::Mesh(Graphics::GraphicsDriver *flag)
+    : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), version(1), driver(flag),
       deviceBuffer0(0), deviceBuffer1(0), chunks(0), secondChunks(0)
 {
 }

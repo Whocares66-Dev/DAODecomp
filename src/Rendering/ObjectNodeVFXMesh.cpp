@@ -475,7 +475,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::Memo
     }
     if (ptr1B8 != 0)
     {
-        static_cast<D3DDriver::D3DVertexStream *>(ptr1B8)->CollectResourceFootprint(visitor);
+        ptr1B8->CollectResourceFootprint(visitor);
     }
     tally->flags = saved;
 }
@@ -958,7 +958,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (ptr1B8)
     {
-        Graphics::GetSubmitDriver()->DestroyStream(static_cast<Graphics::RenderStream *>(ptr1B8));
+        Graphics::GetSubmitDriver()->DestroyStream(ptr1B8);
         ptr1B8 = 0;
     }
     Renderer::VertexStreamEntry stream;

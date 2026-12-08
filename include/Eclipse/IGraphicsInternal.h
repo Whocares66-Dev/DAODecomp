@@ -21,6 +21,10 @@ namespace Graphics { class MemoryFootprintTally; }
 class IExternalDeviceCaps;
 namespace Graphics { class ICamera; }
 namespace Renderer { class SubmissionQueueNULL; }
+namespace Renderer
+{
+class ThreadedGraphicsDriver;
+}
 #include <vector>
 struct HWND__;
 
@@ -159,7 +163,7 @@ class IGraphicsInternal : public IGraphics
     ECBase::ECString screenshotSequence;                            // +0x94
     int screenshotSequenceFrame;                                    // +0xB0
     Graphics::GraphicsDriver *directDriver;                         // +0xB4
-    Graphics::GraphicsDriver *threadedDriver;                       // +0xB8
+    Renderer::ThreadedGraphicsDriver *threadedDriver;               // +0xB8
     Graphics::GraphicsDriver *renderThreadDriver;                   // +0xBC
     Graphics::GraphicsDriver *submitDriver;                         // +0xC0
     bool f_c4;                                                      // +0xC4 (fullscreen)

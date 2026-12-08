@@ -95,7 +95,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
             (void)meshes[0];
     }
     ObjectNode *objectRoot = object->rootNode;
-    Graphics::GraphicsDriver *reader = readerWord;
+    Graphics::GraphicsDriver *reader = driver;
     ObjectNodeBlueprint *root = rootNodeBlueprint;
     bool result = root->UpdateNodeTree(objectRoot, placement, object, this, reader);
 
@@ -296,8 +296,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     char *cursor = static_cast<char *>(::operator new(treeSize));
     object->exportValues.resize(exportValueCount);
     unsigned count = 0;
-    object->rootNode =
-        rootNodeBlueprint->Instantiate(&cursor, &count, object, crustTarget, this, readerWord);
+    object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &count, object, crustTarget, this, driver);
     object->boundsMin.v = NormalizedW(boxMin).v;
     object->boundsMax.v = NormalizedW(boxMax).v;
     ExportCopySourceLess sourceLess;
@@ -400,8 +399,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
     char *cursor = static_cast<char *>(::operator new(bytes));
     object->exportValues.resize(exportValueCount);
     unsigned int nodeIndex = 0;
-    object->rootNode =
-        rootNodeBlueprint->Instantiate(&cursor, &nodeIndex, object, 0, this, readerWord);
+    object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &nodeIndex, object, 0, this, driver);
     for (unsigned int j = 0; j < parts.size(); ++j)
         const_cast<BlueprintParts &>(parts)[j].Get()->ExpandObjectBounds(object, &cursor);
     object->parts.Assign(parts);

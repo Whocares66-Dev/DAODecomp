@@ -3675,7 +3675,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
 bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    handle->Get()->readerWord = driver;
+    handle->Get()->driver = driver;
     for (unsigned int i = 0; i < handle->Get()->meshNames.InlineSize(); ++i)
     {
         GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
