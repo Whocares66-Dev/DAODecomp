@@ -1769,7 +1769,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x34);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1963,7 +1963,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1994,7 +1994,7 @@ inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyM
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
