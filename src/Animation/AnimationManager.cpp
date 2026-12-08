@@ -182,8 +182,7 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
             const Multithreading::SynchSafePointer<AnimationTree> &h = trees.Value(it);
             if (h.target != 0)
             {
-                const_cast<Multithreading::SynchSafePointer<AnimationTree> &>(h).Get()->GetMemoryFootprint(
-                    reinterpret_cast<unsigned int *>(a), reinterpret_cast<unsigned int *>(b));
+                const_cast<Multithreading::SynchSafePointer<AnimationTree> &>(h).Get()->GetMemoryFootprint(a, b);
             }
         }
     }
@@ -283,11 +282,12 @@ static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, 
 }
 
 // FUNCTION: 0x0080ECF0
-bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName, void *nodeNames, void *clipNames)
+bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
+                                                ECBase::ECDynArray<ECBase::ECString> *nodeNames,
+                                                ECBase::ECDynArray<ECBase::ECString> *clipNames)
 {
-    typedef ECBase::ECDynArray<ECBase::ECString> Names;
-    Names &nodes = *static_cast<Names *>(nodeNames);
-    Names &clips = *static_cast<Names *>(clipNames);
+    ECBase::ECDynArray<ECBase::ECString> &nodes = *nodeNames;
+    ECBase::ECDynArray<ECBase::ECString> &clips = *clipNames;
     bool result = false;
     void *converted = 0;
     unsigned int convertedSize = 0;
@@ -420,28 +420,27 @@ void Animation::AnimationManager::PurgeReleased()
 }
 
 // FUNCTION: 0x0080F380
-void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, void *which)
+void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out, unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
     ECBase::ECList<void *>::Cursor found;
     ECBase::ECList<void *>::Cursor key;
-    unsigned int eraseResult[3];
-    Core::ListQueue<void *> *list = ((unsigned int)which & 1) ? &listA0 : &listB0;
-    which = *list->GetFirst(&found);
+    Core::ListQueue<void *> *list = (which & 1) ? &listA0 : &listB0;
+    AnimationEvent *event = static_cast<AnimationEvent *>(*list->GetFirst(&found));
     while (found.second == true)
     {
-        if (which != 0 && ((AnimationEvent *)which)->owner == (unsigned int)owner)
+        if (event != 0 && event->owner == (unsigned int)owner)
         {
             key.second = found.second;
             key.first = found.first;
             void *next = *list->GetNext_0xC(&found);
-            out.push_back(reinterpret_cast<AnimationEvent *const &>(which));
+            out.push_back(event);
             list->erase(&key);
-            which = next;
+            event = static_cast<AnimationEvent *>(next);
         }
         else
         {
-            which = *list->GetNext_0xC(&found);
+            event = static_cast<AnimationEvent *>(*list->GetNext_0xC(&found));
         }
     }
 }

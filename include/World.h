@@ -33,10 +33,7 @@ class World
     {
       public:
         HitResult();                             // 0x00648B10
-        float positionX;                         // +0x0 (zeroed as a float)
-        float positionY;                         // +0x4
-        float positionZ;                         // +0x8
-        int unkC;                                // +0xC
+        Math::Vector4f position;                 // +0x0 (constructor: x, y, z zeroed as floats; stored with movaps)
         int type;                                // +0x10 (constructor: 0)
         int id;                                  // +0x14 (constructor: -1)
         char isWalkable;                         // +0x18 (constructor: 0)

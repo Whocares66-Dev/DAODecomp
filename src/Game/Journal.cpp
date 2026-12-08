@@ -135,16 +135,6 @@ template <class T> struct ArrayBounds
     }
 };
 
-static inline MessageRegistry *AsRegistry(Journal *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
-static inline Journal *AsJournalRegistry()
-{
-    return reinterpret_cast<Journal *>(MessageRegistry::Get());
-}
-
 static inline Journal *AsDestinationMap(PlotDestinationMap &map)
 {
     return reinterpret_cast<Journal *>(&map);
@@ -192,39 +182,6 @@ static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 static inline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
     return field->offset;
-}
-
-static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-static inline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
-static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
-}
-
-static inline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
-{
-    selected = child;
-    return Gff4::TypeWord(4);
 }
 
 #include "Messages/Observer.h"
@@ -319,16 +276,6 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 extern float g_lookDistanceLimitsSquared[4];
 
-namespace
-{
-inline float InverseRoot(float value)
-{
-    float result;
-    _mm_store_ss(&result, _mm_rsqrt_ss(_mm_load_ss(&value)));
-    return result;
-}
-
-} // namespace
 #include "ECBase/ECDynArrayOps.h"
 #include "SaveGame.h"
 #include "Resources.h"

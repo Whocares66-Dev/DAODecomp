@@ -69,8 +69,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     AnimationTree(Gff4::StructReader *gff, const Resources &resources); // 0x00813300
     AnimationTree(Gff4::StructReader *gff, void *buffer);               // 0x008133E0
     virtual ModelAnimationTree *CreateInstance();                       // 0x00813510
-    virtual void GetMemoryFootprint(unsigned int *bytes,
-                                    unsigned int *other);                   // 0x00812030
+    virtual void GetMemoryFootprint(int *bytes, int *other);                // 0x00812030
     virtual ~AnimationTree();                                               // 0x00813030
     wchar_t *GetNodeName(unsigned int index);                                  // 0x00811F70
     wchar_t *GetNodeClipName(unsigned int index);                              // 0x00811FA0

@@ -199,11 +199,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, 
 
 extern const double DAT_00ADE210;
 
-static inline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
-
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
 static inline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
@@ -231,22 +226,6 @@ static inline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, un
 static inline unsigned int AddOffset(unsigned int a, unsigned int b)
 {
     return a + b;
-}
-
-static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
 }
 
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)

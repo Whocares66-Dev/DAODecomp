@@ -232,7 +232,7 @@ wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
 
 // From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp
 // FUNCTION: 0x00812030
-void Animation::AnimationTree::GetMemoryFootprint(unsigned int *bytes, unsigned int *other)
+void Animation::AnimationTree::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes = 0;
     *other = 0;

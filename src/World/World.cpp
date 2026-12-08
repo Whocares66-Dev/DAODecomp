@@ -40,18 +40,6 @@ static inline bool HasBit(unsigned int flags, unsigned int bit)
     return ((flags >> bit) & 1) ? true : false;
 }
 
-static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
-{
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(point.v, camera.v);
-    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-}
-
-static inline float *ProjectablePosition(const Math::Vector4f &position)
-{
-    return const_cast<float *>(&position.x);
-}
-
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
 inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputParameter *)
@@ -85,10 +73,10 @@ static inline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
 World::HitResult::HitResult()
 {
     float zero = 0.0f;
-    positionX = zero;
-    positionY = zero;
+    position.x = zero;
+    position.y = zero;
     type = 0;
-    positionZ = zero;
+    position.z = zero;
     id = -1;
     isWalkable = 0;
     reserved1C = 0;
@@ -161,25 +149,16 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
     if (scene != 0)
     {
         Math::CollisionOutputParameter hit((Math::CollisionOutputParameter::ZeroInitTag()));
-        struct
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        } point;
-        float tmp[3];
+        Math::Vector4f point;
+        Vector3 xyz;
         char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
         if (hitOk != 0)
         {
-            tmp[0] = hit.pointX;
-            tmp[1] = hit.pointY;
-            tmp[2] = hit.pointZ;
-            reinterpret_cast<Vector3 *>(&point)->CopyXYZ(reinterpret_cast<Vector3 *>(tmp));
-            *(__m128 *)out = point.v;
+            xyz.x = hit.pointX;
+            xyz.y = hit.pointY;
+            xyz.z = hit.pointZ;
+            reinterpret_cast<Vector3 *>(&point)->CopyXYZ(&xyz);
+            out->position.v = point.v;
             ClassifyHit(out, &hit);
             out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
             out->ownerSimulatable = hit.ownerSimulatable;
@@ -291,7 +270,7 @@ bool World::SweepCapsuleNearest(HitResult *out, const Math::Vector4f *from, cons
             if (position.x == position.x && normal.x == normal.x)
             {
                 Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
-                *reinterpret_cast<__m128 *>(out) = _mm_add_ps(position.v, offset.v);
+                out->position.v = _mm_add_ps(position.v, offset.v);
                 ClassifyHit(out, &hit);
                 unsigned int flags = hit.collisionMask;
                 out->isWalkable = static_cast<char>(~(flags >> 24) & 1);
@@ -362,7 +341,7 @@ bool World::OverlapSphereNearest(HitResult *outPos, const Math::Vector4f *center
                 reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&xyz);
             }
             Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
-            *reinterpret_cast<__m128 *>(outPos) = _mm_add_ps(position.v, offset.v);
+            outPos->position.v = _mm_add_ps(position.v, offset.v);
             ClassifyHit(outPos, &hit);
             unsigned int flags = hit.collisionMask;
             outPos->isWalkable = static_cast<char>(~(flags >> 24) & 1);
