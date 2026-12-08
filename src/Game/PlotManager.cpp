@@ -17,7 +17,7 @@ extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
 
-typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
+typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
 static inline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
@@ -113,24 +113,13 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
     dest.offset = type;
 }
 
-// The dictionary's destructor: the string-map destructor and the hash table's inlined.
-template <> __forceinline StringMap<PlotEntry, ECBase::ECString>::~StringMap()
-{
-}
-
-template <> inline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap()
-{
-}
-
-// FUNCTION: 0x0075CD70 DefaultHashMap<ECBase::ECString,PlotEntry>::~DefaultHashMap
-// (folded with StringMap<?>::~StringMap)
-template <> DefaultHashMap<ECBase::ECString, PlotEntry>::~DefaultHashMap()
+// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
+template <> ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap()
 {
 }
 
 // The creature-pool dictionary's copy of the same destructor (CCArea).
-template <>
-inline DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
+template <> inline ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap()
 {
 }
 
@@ -203,18 +192,13 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     return registry->AddTemplate(&t2);
 }
 
-typedef PlotMap::Map PlotEntryTable;
-template <>
-__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value) : HashMap(HashMap::WithDefaultValue)
-{
-    defaultValue = value;
-}
-
+typedef PlotMap::Base PlotEntryTable;
 // FUNCTION: 0x0075DA30
 template <>
-DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)
-    : StringMap<PlotEntry, ECBase::ECString>(value)
+ECBase::ECHashMap<ECBase::ECString, PlotEntry>::ECHashMap(PlotEntry value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey()
 {
+    defaultValue = value;
 }
 
 // FUNCTION: 0x0075DAC0
@@ -413,7 +397,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
                                                           *reinterpret_cast<const ECBase::ECString *>(&empty));
                 if (!plots.empty() && plots.find(key) != plots.end())
                 {
-                    ReadPlotFlags(*plots.FindOrDefault(key), item);
+                    ReadPlotFlags(*plots.Find(key), item);
                 }
                 else
                 {
@@ -476,7 +460,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
 PlotEntry *PlotManager::FindPlot(ECBase::ECString *key)
 {
     ECBase::ECString *k = key;
-    PlotMap::Map &plotMap = plots;
+    PlotMap::Base &plotMap = plots;
     if (!plotMap.empty())
     {
         if (plotMap.find(*k) != plotMap.end())

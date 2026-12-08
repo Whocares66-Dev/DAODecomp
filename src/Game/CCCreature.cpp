@@ -540,7 +540,7 @@ static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &nam
     Morph::NodeMap &nodes = morph->nodes;
     if (!nodes.empty())
     {
-        Morph::NodeMap::Map::iterator it = nodes.find(name);
+        Morph::NodeMap::Base::iterator it = nodes.find(name);
         if (it != nodes.end())
             return it->second;
     }

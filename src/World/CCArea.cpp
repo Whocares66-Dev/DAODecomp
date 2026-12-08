@@ -8,7 +8,8 @@
 #include "ECBase/ECString.h"
 #include "ScriptVariableTable.h"
 #include "Math/MathEpsilon.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 // Out-of-line STL / ECDynArray specializations matching the exe's call
 // boundaries. Must appear before headers that instantiate ECDynArray<unsigned
@@ -38,12 +39,12 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
-// The creature-pool constructor folds with another StringMap instantiation.
+// The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
-typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
+typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
 
-typedef PoolStringMap::Map::_Mybase PoolHash;
+typedef PoolStringMap::Base::_Mybase PoolHash;
 
 typedef PoolHash::_Mylist PoolHashList;
 
@@ -53,19 +54,6 @@ template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, cons
 
 #include "CCArea.h"
 #include "AreaEntry.h"
-
-template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : HashMap(HashMap::WithDefaultValue, value)
-{
-}
-
-template <> __forceinline PoolStringMap::~StringMap()
-{
-}
-
-template <>
-__forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
-{
-}
 
 #include "ObjectTimer.h"
 #include "SoundManager.h"
@@ -215,12 +203,12 @@ static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits,
     return hits[index];
 }
 
-template __declspec(noinline) CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(
-    const ECBase::ECString &key);
+template __declspec(noinline) CCArea::CreaturePoolMap::Base::iterator CCArea::CreaturePoolMap::Base::_Mybase::
+    lower_bound(const ECBase::ECString &key);
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <>
-__declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(
+__declspec(noinline) CCArea::CreaturePoolMap::Base::size_type CCArea::CreaturePoolMap::Base::_Mybase::count(
     const ECBase::ECString &key) const
 {
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
@@ -696,12 +684,10 @@ template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const 
     std::sort(this->begin(), this->end(), pred);
 }
 
-#include "NamedHashMap.h"
+template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
 
-template __declspec(noinline) void NamedHashMap::Map::_Mylist::clear();
-
-template __declspec(noinline) void NamedHashMap::Map::_Myvec::_Assign_n(NamedHashMap::Map::_Myvec::size_type,
-                                                                        const NamedHashMap::Map::_Myvec_value_type &);
+template __declspec(noinline) void PoolStringMap::Base::_Myvec::_Assign_n(
+    PoolStringMap::Base::_Myvec::size_type, const PoolStringMap::Base::_Myvec_value_type &);
 
 #include "Elem16.h"
 #include "EngineServices.h"
@@ -3007,9 +2993,9 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
     return result;
 }
 
-// FUNCTION: 0x00680000 StringMap<ECBase::ECDynArray<unsigned int> *,ECBase::ECString>::FindOrDefault
+// FUNCTION: 0x00680000 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::Find
 template ECBase::ECDynArray<unsigned int>
-    **StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);
+    **ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::Find(const ECBase::ECString &);
 
 // FUNCTION: 0x006800F0
 int CCArea::IsEventTypeEnabled(int eventType)
@@ -3879,11 +3865,6 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
         }
     }
     return result;
-}
-
-// Folded with 0x005CB3F0 (annotated in src/Core/StringMap.cpp).
-NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
-{
 }
 
 typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
@@ -4858,7 +4839,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
         {
             creaturePools.Insert(templateName, NewPool());
         }
-        ECBase::ECDynArray<unsigned int> *ids = *creaturePools.FindOrDefault(templateName);
+        ECBase::ECDynArray<unsigned int> *ids = *creaturePools.Find(templateName);
         if (ids != 0)
             ids->FindOrAppend(id);
     }
@@ -4933,7 +4914,7 @@ CCObject *CCArea::CreateObject(int type, const ResRef *templateRef, const Math::
     ECBase::ECString name;
     CCObject *result = 0;
     templateRef->ToString(&name);
-    ECBase::ECDynArray<unsigned int> *vec = *creaturePools.FindOrDefault(name);
+    ECBase::ECDynArray<unsigned int> *vec = *creaturePools.Find(name);
     if (vec != 0)
     {
         for (i = 0; i < vec->size(); ++i)
@@ -5117,11 +5098,10 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
     return WalkRoomsForSight(visitor, visitor, roomId);
 }
 
-// From src/World/0x00687F20_NamedHashMap_ClearAndDeleteValues.cpp
 // FUNCTION: 0x00687F20
-void NamedHashMap::ClearAndDeleteValues()
+template <> void PoolStringMap::ClearAndDeleteValues()
 {
-    Map::iterator it;
+    iterator it;
     for (it = begin(); it != end(); ++it)
     {
         delete (*it).second;
@@ -5595,14 +5575,10 @@ inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
     std::vector<CCArea::StageEntry>::operator=(other);
 }
 
-typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStringMap;
+typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> PoolStringMap;
 
 // FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 // FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
-template <> __forceinline PoolStringMap::StringMap(const HashMap &source) : HashMap(source)
-{
-}
-
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool SEffectsHolder::IsNotDeathblowing()
 {
@@ -5619,10 +5595,8 @@ void SEffectsHolder::SetAnimationPaused(unsigned char)
 {
 }
 
-// FUNCTION: 0x0068A5B0
-NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(static_cast<const HashMap &>(source))
-{
-}
+// FUNCTION: 0x0068A5B0 ECBase::ECHashMap<ECBase::ECString,ECBase::ECDynArray<unsigned int> *>::ECHashMap
+template PoolStringMap::ECHashMap(const PoolStringMap &);
 
 // The underlying std::_Tree copy is out of line at 0x0068A750.
 // FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree

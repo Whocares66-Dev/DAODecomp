@@ -5,45 +5,35 @@ namespace ECBase
 template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public stdext::hash_map<K, V, P>
 {
   public:
-    ECHashMap(const K &key = K(), const V &value = V()) : defaultKey(key), defaultValue(value)
+    ECHashMap(const K &key, const V &value) : defaultKey(key), defaultValue(value)
     {
     }
 
-    explicit ECHashMap(V defaultValue);
-
-  protected:
-    enum DefaultValueTag
-    {
-        WithDefaultValue
-    };
-    __forceinline ECHashMap(DefaultValueTag, const V &value)
-        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey(), defaultValue(value)
-    {
-    }
-    // the default value constructed, for a constructor body that assigns it
-    __forceinline explicit ECHashMap(DefaultValueTag)
-        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey()
+    // The table, the default key value-initialized and the default value from the argument. In line for scalar
+    // keys and values (SmartObject's member table); out of line where a string is involved (0x00489200 for
+    // <ECString, ECString>, 0x00506BD0 for <unsigned int, ECString>, 0x005CB3F0 for <ECString, int>); some
+    // instantiations' copies are defined in the file the exe places them in.
+    explicit ECHashMap(V value = V()) : defaultKey(), defaultValue(value)
     {
     }
 
-  public:
     typedef stdext::hash_map<K, V, P> Base;
     // user-defined: copies only the hash_map and never the defaults at
     // +0x28/+0x2C. Its callers (Attribute<ECHashMap<unsigned int, IAttribute*>
     // >::Attribute 0x005C5C20 / 0x00895130, SetFromText 0x00413590) call the
     // out-of-line _Hash copy constructor (0x0040D6E0: list +4, bucket vector
-    // +0x14, then _Copy 0x0040ABF0) and write nothing after it.
-    __forceinline ECHashMap(const ECHashMap &other) : Base(other)
+    // +0x14, then _Copy 0x0040ABF0) and write nothing after it; for a string key it
+    // stays out of line (0x0056C470, 0x0068A5B0).
+    ECHashMap(const ECHashMap &other) : Base(other)
     {
     }
-    // Inside the maps' out-of-line constructors and destructors (StringMap's 0x0056EDF0 / 0x0056A2A0, IdMap's
-    // 0x00506970, NameValueMap's 0x004847A0) the table, key and default are handled in line.
-    __forceinline ~ECHashMap()
+    ~ECHashMap()
     {
     }
     using Base::erase;
     typedef typename Base::iterator Iterator;
     typedef std::pair<Iterator, bool> Cursor;
+    typedef std::pair<typename Base::const_iterator, bool> ConstCursor;
 
     void Previous(Cursor *cursor)
     {
@@ -59,12 +49,20 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     }
 
     Cursor erase(Cursor *cursor);
-    // 0x00413100 (<unsigned int, SmartData::IAttribute*>, the address library's
-    // ECHashMap<...>::Insert): __cdecl, the map pushed first
+    // 0x00413100 (<unsigned int, SmartData::IAttribute*>): __cdecl, the map pushed first
     // (SmartData::Attribute::AddMember's call at 0x00413385 pops 0xC); inserts
     // the pair unless the key is present (lower_bound 0x006FE370, then
     // hash_map<unsigned int,unsigned int>::insert 0x00827140)
-    void __cdecl Insert(K key, V value);
+    void __cdecl InsertIfAbsent(K key, V value);
+    // insert(value_type(key, value)).second (0x00412E20 <unsigned int, ECString>, 0x005CB360 <int, ECString>,
+    // 0x0084D460 <ECString, unsigned int>; ret 8)
+    bool Insert(const K &key, const V &value);
+    // !empty() && find(key) != end(), out of line (0x005CAA60 for <int, ECString>)
+    bool Contains(const K &key);
+    __forceinline bool HasKey(const K &key)
+    {
+        return !this->empty() && this->find(key) != this->end();
+    }
     // out of line (0x008170B0 for <unsigned int, unsigned int>, the address
     // library's ECHashMap<unsigned int,?>::Find): the found value's address, or
     // the default value's when the key is absent (FlatFile::GetRefAtOffset
@@ -102,6 +100,23 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     {
         return cursor.second ? cursor.first->second : defaultValue;
     }
+    // The same out of line (0x00569BA0 for <ECString, ?>), on a cursor its caller holds const
+    // (Morph::FindBlueprintNode 0x0056B400, ObjectNodeEmitter::SetUserParameters 0x005413E0).
+    const V &GetValue(const Cursor &cursor) const;
+    const V &GetValue(const ConstCursor &cursor) const;
+
+    __forceinline void Begin(Cursor &cursor)
+    {
+        if (this->size() != 0)
+        {
+            cursor.first = this->begin();
+            cursor.second = true;
+        }
+        else
+        {
+            cursor.second = false;
+        }
+    }
 
     __forceinline void Next(Cursor &cursor)
     {
@@ -113,10 +128,16 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
         }
     }
     // The position of key and whether it was found (0x005ABAF0 for <const wchar_t *, ?>, 0x00506730 for
-    // <unsigned int, ECString>; StringMap's Find 0x004C5BF0 is the same code): the result cleared, lower_bound, then
+    // <unsigned int, ECString>, 0x004C5BF0 for <ECString, ?>): the result cleared, lower_bound, then
     // the iterator and found set when it is not end(). Defined per instantiation in the file the exe places it in;
     // AnimationTree::FindEntryIndex 0x00812320 sees only this declaration.
     Cursor FindCursor(const K &key);
+
+    // The walk's first position out of line (0x004CD5E0; FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0
+    // calls it with the map in ecx and the cursor's address), else an invalid cursor.
+    __declspec(noalias) void GetFirst(Cursor *cursor);
+    // deletes every value, then clear() (0x00687F20 for CCArea's creature pools); for pointer values
+    void ClearAndDeleteValues();
 
     // 0x0084CBF0: Next out of line (SmartData::MapMemberIteratorImpl::MoveNext 0x004067F0 passes the iterator's
     // map; ResMan's resource maps)
@@ -145,6 +166,45 @@ template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashM
 template <class K, class V, class P> __declspec(noinline) void ECHashMap<K, V, P>::Advance(Cursor *cursor)
 {
     Next(*cursor);
+}
+
+template <class K, class V, class P> bool ECHashMap<K, V, P>::Insert(const K &key, const V &value)
+{
+    return this->insert(typename Base::value_type(key, value)).second;
+}
+
+template <class K, class V, class P> bool ECHashMap<K, V, P>::Contains(const K &key)
+{
+    return !this->empty() && this->find(key) != this->end();
+}
+
+template <class K, class V, class P> const V &ECHashMap<K, V, P>::GetValue(const Cursor &cursor) const
+{
+    if (cursor.second)
+    {
+        return cursor.first->second;
+    }
+    return defaultValue;
+}
+
+template <class K, class V, class P> const V &ECHashMap<K, V, P>::GetValue(const ConstCursor &cursor) const
+{
+    if (cursor.second)
+    {
+        return cursor.first->second;
+    }
+    return defaultValue;
+}
+
+template <class K, class V, class P> __declspec(noalias) void ECHashMap<K, V, P>::GetFirst(Cursor *cursor)
+{
+    if (this->empty())
+    {
+        cursor->second = false;
+        return;
+    }
+    cursor->first = this->begin();
+    cursor->second = true;
 }
 
 // Find's body is visible to its callers but stays out of line (its own copy per

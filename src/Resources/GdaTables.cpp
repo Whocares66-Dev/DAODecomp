@@ -8,17 +8,16 @@
 #include "Quaternion.h"
 #include "C2DASource.h"
 #include "ECBase/ECString.h"
-#include "IdMap.h"
+#include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECDynArray.h"
-#include "StringMap.h"
 #include "Gff4/FlatFile.h"
 
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
-typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
-typedef PoolStringMap::Map::_Mybase PoolHash;
+typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
+typedef PoolStringMap::Base::_Mybase PoolHash;
 typedef PoolHash::_Myvec PoolHashBuckets;
-typedef StringMap<int, ECBase::ECString>::Map::_Mybase AnimIdHash;
+typedef ECBase::ECHashMap<ECBase::ECString, int>::Base::_Mybase AnimIdHash;
 extern CRules *g_rules;
 
 unsigned char g_animNamesLoaded;
@@ -28,16 +27,16 @@ extern const double DAT_00c32708 = std::numeric_limits<double>::infinity();
 
 extern ECBase::ECString g_emptyString;
 
-typedef IdMap<ECBase::ECString>::Map AnimNameMap;
+typedef ECBase::ECHashMap<int, ECBase::ECString>::Base AnimNameMap;
 
 namespace GdaTables
 {
 // FUNCTION: 0x00AD0120 GdaTables::`dynamic initializer for 's_animNameById''
 // FUNCTION: 0x00AD6320 GdaTables::`dynamic atexit destructor for 's_animNameById''
-IdMap<ECBase::ECString> s_animNameById;
+ECBase::ECHashMap<int, ECBase::ECString> s_animNameById;
 
 // FUNCTION: 0x00AD0150 GdaTables::`dynamic initializer for 's_animIdByName''
-StringMap<int, ECBase::ECString> s_animIdByName;
+ECBase::ECHashMap<ECBase::ECString, int> s_animIdByName;
 
 } // namespace GdaTables
 
@@ -209,7 +208,7 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
 }
 
 // FUNCTION: 0x005CAA60
-template <> bool IdMap<ECBase::ECString, int>::Contains(const int &id)
+template <> bool ECBase::ECHashMap<int, ECBase::ECString>::Contains(const int &id)
 {
     return !empty() && find(id) != end();
 }
@@ -238,10 +237,10 @@ unsigned char GdaTables::HasAnimName(int animId)
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
 template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
 
-// FUNCTION: 0x005CB2D0 IdMap<ECBase::ECString,int>::IdMap<ECBase::ECString,int>
-// FUNCTION: 0x005CB360 IdMap<ECBase::ECString,int>::Insert
-// FUNCTION: 0x005CB3F0 StringMap<int,ECBase::ECString>::StringMap<int,ECBase::ECString>
-// FUNCTION: 0x005CB460 StringMap<int,ECBase::ECString>::Insert
+// FUNCTION: 0x005CB2D0 ECBase::ECHashMap<int, ECBase::ECString>::ECHashMap
+// FUNCTION: 0x005CB360 ECBase::ECHashMap<int, ECBase::ECString>::Insert
+// FUNCTION: 0x005CB3F0 ECBase::ECHashMap<ECBase::ECString, int>::ECHashMap
+// FUNCTION: 0x005CB460 ECBase::ECHashMap<ECBase::ECString, int>::Insert
 
 // FUNCTION: 0x005CB4F0
 unsigned char GdaTables::LoadAnimNames()
@@ -261,7 +260,7 @@ unsigned char GdaTables::LoadAnimNames()
                 {
                     if (table->GetStringByIndices(row, column, &name))
                     {
-                        s_animNameById.Insert(&id, name.Trim(L" \t"));
+                        s_animNameById.Insert(id, name.Trim(L" \t"));
                         s_animIdByName.Insert(name.Trim(L" \t").ToLowerAscii(), id);
                     }
                 }
@@ -315,7 +314,7 @@ int __cdecl GdaTables::GetAnimId(const ECBase::ECString &name)
             return 0;
         }
     }
-    int id = *s_animIdByName.FindOrDefault(name.ToLowerAscii());
+    int id = *s_animIdByName.Find(name.ToLowerAscii());
     return id;
 }
 
@@ -327,18 +326,9 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
     return GetAnimName(animId, &local);
 }
 
-template <class T, class K> IdMap<T, K>::IdMap(T value) : HashMap(HashMap::WithDefaultValue, value)
-{
-}
+template ECBase::ECHashMap<int, ECBase::ECString>::ECHashMap(ECBase::ECString);
 
-template IdMap<ECBase::ECString, int>::IdMap(ECBase::ECString);
-
-template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &name)
-{
-    return this->insert(std::pair<const K, T>(*key, name)).second;
-}
-
-template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase::ECString &);
+template bool ECBase::ECHashMap<int, ECBase::ECString>::Insert(const int &, const ECBase::ECString &);
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''

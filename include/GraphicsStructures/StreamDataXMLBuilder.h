@@ -5,10 +5,7 @@
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "GraphicsStructures/XMLBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 namespace Graphics { class GraphicsDriver; }
 namespace ECBase { class ECString; }
 

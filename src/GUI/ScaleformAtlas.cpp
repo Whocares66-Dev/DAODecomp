@@ -2,7 +2,7 @@
 #include "GUI/ScaleformAtlas.h"
 #include "ScaleformAtlasReader.h"
 
-typedef StringMap<GUI::AtlasEntry, ECBase::ECString>::Map AtlasEntryTable;
+typedef ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Base AtlasEntryTable;
 
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
@@ -24,7 +24,7 @@ ECBase::ECDynArray<ECBase::ECString> *GUI::ScaleformAtlas::GetTextureNames()
 // FUNCTION: 0x00523580
 GUI::AtlasInfo GUI::ScaleformAtlas::Find(const ECBase::ECString &name)
 {
-    AtlasEntry *e = entries.FindOrDefault(name);
+    AtlasEntry *e = entries.Find(name);
     AtlasInfo r;
     if (e->index != -1)
     {
@@ -44,9 +44,10 @@ GUI::ScaleformAtlas::~ScaleformAtlas()
 }
 
 // FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
-// FUNCTION: 0x00523710 StringMap<GUI::AtlasEntry,ECBase::ECString>::StringMap
+// FUNCTION: 0x00523710 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::ECHashMap
 template <>
-StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value) : HashMap(HashMap::WithDefaultValue)
+ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::ECHashMap(GUI::AtlasEntry value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey()
 {
     defaultValue = value;
 }

@@ -6,7 +6,8 @@
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
 #include "Map.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "ECResMan/RimMap.h"
 namespace Multithreading { class Task; }
 #undef FindResource // windows.h: the member keeps its name
@@ -80,7 +81,7 @@ class ResMan
                                                   // [esi],ebx)
     Core::ListQueue<ResourceSource *> sourceList; // +0x04: constructor 0x004C5C60 called with ecx = this+4
                                                   // (0x004C78AF)
-    StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>
+    ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>
         typeMap;                                      // +0x14: constructor 0x005CB3F0 with ecx = this+0x14
                                                       // (0x004C78BA); HasResource 0x004C5ECC finds in it
     Multithreading::Mutex lockMutex;                  // +0x5C: constructor 0x004CB280

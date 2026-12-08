@@ -58,14 +58,13 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-
-template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
-    int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
+    ECBase::ECString, int>::Base::_Mybase::lower_bound(const ECBase::ECString &key);
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <>
-__declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
-    int, ECBase::ECString>::Map::_Mybase::count(const ECBase::ECString &key) const
+__declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::size_type ECBase::ECHashMap<
+    ECBase::ECString, int>::Base::_Mybase::count(const ECBase::ECString &key) const
 {
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
@@ -1527,7 +1526,7 @@ void CooldownManager::Tick(float dt)
 // FUNCTION: 0x0071C990
 void CCCreatureStats::ReapplyAnimationTrees()
 {
-    for (StringMap<int, ECBase::ECString>::Cursor cursor = animationTrees.First(); cursor.second;
+    for (ECBase::ECHashMap<ECBase::ECString, int>::Cursor cursor = animationTrees.First(); cursor.second;
          animationTrees.Next(cursor))
     {
         const ECBase::ECString &name = animationTrees.GetKey(cursor);

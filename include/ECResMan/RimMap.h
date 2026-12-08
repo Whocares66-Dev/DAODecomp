@@ -1,7 +1,8 @@
 #pragma once
 #include <stddef.h>
 #include "ECBase/ECString.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 namespace ECResMan
 {
@@ -21,7 +22,7 @@ struct RimEntry
 
 // The resource manager's rim lookup is the string map with a RimEntry default
 // value.
-class RimMap : public StringMap<RimEntry, ECBase::ECString>
+class RimMap : public ECBase::ECHashMap<ECBase::ECString, RimEntry>
 {
   public:
     RimMap(RimEntry fallback); // 0x004C77F0

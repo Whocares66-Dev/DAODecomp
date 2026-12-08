@@ -1,16 +1,14 @@
 // The original translation unit of the object 0x00506730..0x00506E30, functions in exe order (tools/tu_restore.py).
-// tu_map starts it at 0x005067A0: 0x00506730 (IdMap::Find, hash_map<unsigned int, wstring>::find) is its first COMDAT;
+// tu_map starts it at 0x005067A0: 0x00506730 (ECHashMap<unsigned int, ECString>::FindCursor) is its first COMDAT;
 // GetName 0x00506870 only matches with that body in the same unit (moving it to MaterialPass.cpp loses GetName).
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "Multithreading/ScopedLock.h"
-#include "IdMap.h"
 #include "ECBase/ECHashMap.h"
 
-typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
-typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
-
+typedef ECBase::ECHashMap<ECBase::ECString, unsigned int>::Base ParameterIdHash;
+typedef ECBase::ECHashMap<unsigned int, ECBase::ECString>::Base ParameterNameHash;
 
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
 // FUNCTION: 0x00506730
@@ -29,12 +27,12 @@ ECBase::ECHashMap<unsigned int, ECBase::ECString>::Cursor ECBase::ECHashMap<unsi
     return result;
 }
 
-// This StringMap lookup returns the checked iterator and a separate found flag.
+// This lookup returns the checked iterator and a separate found flag.
 // Keep its body visible so VC8 can keep the iterator fields across validation
 // calls.
 template <>
-inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
-    unsigned int, ECBase::ECString>::Find(const ECBase::ECString &name)
+inline __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor ECBase::ECHashMap<
+    ECBase::ECString, unsigned int>::FindCursor(const ECBase::ECString &name)
 {
     Cursor result;
     ParameterIdHash::iterator entry;
@@ -52,7 +50,7 @@ unsigned int Graphics::MaterialParameterNames::FindId(const ECBase::ECString *na
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    Cursor result = Find(*name);
+    Cursor result = FindCursor(*name);
     if (result.second)
         return result.first->second;
     return 0xffffffff;
@@ -63,7 +61,7 @@ ECBase::ECString *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    IdMap<ECBase::ECString, unsigned int>::Cursor found = ids.FindCursor(id);
+    ECBase::ECHashMap<unsigned int, ECBase::ECString>::Cursor found = ids.FindCursor(id);
     if (found.second)
         return &found.first->second;
     static ECBase::ECString s_emptyName;
@@ -75,9 +73,10 @@ Graphics::MaterialParameterNames::~MaterialParameterNames()
 {
 }
 
-// FUNCTION: 0x00506BD0 IdMap<ECBase::ECString, unsigned int>::IdMap
+// FUNCTION: 0x00506BD0 ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap
 template <>
-IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : HashMap(HashMap::WithDefaultValue, value)
+ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 

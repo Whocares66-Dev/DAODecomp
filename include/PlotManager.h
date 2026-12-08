@@ -5,7 +5,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "LocString.h"
-#include "NamedHashMap.h"
 #include "PlotEntry.h"
 #include "Resources.h"
 namespace Gff4 { class RootedFile; }
@@ -52,6 +51,6 @@ class PlotManager
                        unsigned char oldValue); // 0x0075BEA0
     void SetStoredFlag(unsigned int *words, unsigned int flag, bool value); // 0x0075BC40
 
-    DefaultHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map, key +0x28, default entry +0x44)
+    ECBase::ECHashMap<ECBase::ECString, PlotEntry> plots; // +0x0, 0x5C bytes (hash_map, key +0x28, default entry +0x44)
     ECBase::ECDynArray<Resources> resources;           // +0x5C
 };

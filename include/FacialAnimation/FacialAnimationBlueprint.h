@@ -1,7 +1,8 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 namespace OC3Ent
 {
@@ -27,6 +28,6 @@ class FacialAnimationBlueprint : public IFacialAnimationBlueprint
     FacialAnimationBlueprint(OC3Ent::Face::FxActor *); // 0x0084D4F0
 
     OC3Ent::Face::FxActor *actor;                          // +0x04
-    StringMap<unsigned int, ECBase::ECString> boneIndices; // +0x08
+    ECBase::ECHashMap<ECBase::ECString, unsigned int> boneIndices; // +0x08
 };
 } // namespace FacialAnimation

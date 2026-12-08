@@ -4,17 +4,17 @@
 #include "PCH/GUIPCH.h"
 #include "ScaleformAtlasReader.h"
 #include "GUI/ScaleformAtlas.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "WideStringStream.h"
 #include "Online/NameValueMap.h"
 #include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
 #include <hash_map>
 namespace ECBase { template <class T> class ECDynArray; }
 
 // The atlas table is a stdext::hash_map<ECString, AtlasEntry>; its insert is out of line
 // (0x00526830).
-typedef StringMap<GUI::AtlasEntry, ECBase::ECString> AtlasRecordMap;
+typedef ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry> AtlasRecordMap;
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
@@ -32,26 +32,24 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 }
 
 // FUNCTION: 0x00526830 stdext::_Hash::insert
-template std::pair<AtlasRecordMap::Map::iterator, bool> AtlasRecordMap::Map::_Mybase::insert(
-    const AtlasRecordMap::Map::value_type &);
+template std::pair<AtlasRecordMap::Base::iterator, bool> AtlasRecordMap::Base::_Mybase::insert(
+    const AtlasRecordMap::Base::value_type &);
 
 // From src/GUI/0x00526DE0_ScaleformAtlasMap_Insert.cpp
-// FUNCTION: 0x00526DE0 StringMap<GUI::AtlasEntry,ECBase::ECString>::Insert
+// FUNCTION: 0x00526DE0 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Insert
 
 // From src/GUI/0x00526E80_ScaleformAtlasReader_StartElement.cpp
 // FUNCTION: 0x00526E80
 void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Online::NameValueMap &attributes)
 {
-    StringMap<ECBase::ECString, ECBase::ECString> *attrMap =
-        reinterpret_cast<StringMap<ECBase::ECString, ECBase::ECString> *>(&attributes);
     if (const_cast<ECBase::ECString &>(elementName) == L"AtlasTexture")
     {
-        textureNames->push_back(*attrMap->FindOrDefault(L"Name"));
+        textureNames->push_back(*attributes.Find(L"Name"));
     }
     else if (const_cast<ECBase::ECString &>(elementName) == L"SourceTexture")
     {
         WideStringStream ss;
-        ss.ResetWideStringStream(*attrMap->FindOrDefault(L"OffsetAndScale"));
+        ss.ResetWideStringStream(*attributes.Find(L"OffsetAndScale"));
         GUI::AtlasEntry rec;
         rec.u0 = 0.0f;
         rec.v0 = 0.0f;
@@ -64,6 +62,6 @@ void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Onl
         is->operator>>(rec.v0);
         is->operator>>(rec.u1);
         is->operator>>(rec.v1);
-        atlas->entries.Insert(*attrMap->FindOrDefault(L"Name"), rec);
+        atlas->entries.Insert(*attributes.Find(L"Name"), rec);
     }
 }

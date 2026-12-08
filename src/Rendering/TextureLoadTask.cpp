@@ -57,9 +57,9 @@ template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 // PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
 // FUNCTION: 0x0084A7D0
 template <>
-inline __declspec(noinline) StringMap<TexManager::TextureLoadTask *, ECBase::ECString>::StringMap(
+inline __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, TexManager::TextureLoadTask *>::ECHashMap(
     TexManager::TextureLoadTask *value)
-    : HashMap(HashMap::WithDefaultValue, value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
@@ -99,7 +99,7 @@ int TexManager::TextureLoadTask::Execute(float unused)
 }
 
 // FUNCTION: 0x0084AA60
-TexManager::PendingLoads::PendingLoads() : StringMap<TextureLoadTask *, ECBase::ECString>(0), pool(0x400)
+TexManager::PendingLoads::PendingLoads() : ECBase::ECHashMap<ECBase::ECString, TextureLoadTask *>(0), pool(0x400)
 {
 }
 

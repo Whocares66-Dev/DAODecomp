@@ -297,9 +297,9 @@ inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned i
 {
 }
 
-template <class K, class V, class P>
-inline ECBase::ECHashMap<K, V, P>::ECHashMap(V value)
-    : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey(), defaultValue(value)
+template <>
+inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(FollowerInfo value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
@@ -3945,7 +3945,8 @@ CCParty::CCParty(const CCParty &)
       leader(0), hero(0), memberRecords(0), activePartyIds(0), poolMembers(ECBase::ECDynArray<unsigned int>(0)),
       nonPartyFollowerIds(0), partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)),
       trackedCreatures(ECBase::ECDynArray<unsigned int>(0)), inCamp(false), seenLines(0),
-      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survival()
+      followerStates(0, FollowerInfo()), approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f),
+      unk324(0.0f), unk328(0.0f), survival()
 {
 }
 

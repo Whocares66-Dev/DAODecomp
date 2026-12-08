@@ -1,8 +1,8 @@
 #pragma once
 
 #include "ECBase/ECString.h"
-#include "IdMap.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 
 namespace Multithreading
 {
@@ -13,7 +13,7 @@ namespace Graphics
 {
 
 // The process-wide registry of material parameter names and IDs.
-class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString>
+class MaterialParameterNames : private ECBase::ECHashMap<ECBase::ECString, unsigned int>
 {
   public:
     unsigned int FindId(const ECBase::ECString *name); // 0x005067A0
@@ -28,9 +28,9 @@ class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString>
     }
 
   private:
-    typedef StringMap<unsigned int, ECBase::ECString> NameMap;
+    typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> NameMap;
 
-    IdMap<ECBase::ECString, unsigned int> ids; // +0x48
+    ECBase::ECHashMap<unsigned int, ECBase::ECString> ids; // +0x48
     static Multithreading::Mutex s_mutex;
     static unsigned int s_nextId;
 };

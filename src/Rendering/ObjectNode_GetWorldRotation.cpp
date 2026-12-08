@@ -763,7 +763,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
     localRotation.w = bq->rotation.w;
 
     ECBase::ECString *p = bq->GetAddress_0xC0();
-    Morph::NodeInfo *nodeInfo = morph->nodes.FindOrDefault(*p);
+    Morph::NodeInfo *nodeInfo = morph->nodes.Find(*p);
 
     int m = mode;
     if (m < 0)

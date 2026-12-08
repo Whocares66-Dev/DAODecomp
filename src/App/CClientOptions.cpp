@@ -986,14 +986,13 @@ Messages::ClassInfo *CClientOptions::GetClassInfo()
 
 // FUNCTION: 0x005E5A20 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x005E5AA0
-DebugOptions::SliderRangeMap::~SliderRangeMap()
-{
-}
+// FUNCTION: 0x005E5AA0 WStringMap<DebugOptions::Range>::~WStringMap
+template WStringMap<DebugOptions::Range>::~WStringMap();
 
 // FUNCTION: 0x005E5B30
-DebugOptions::SliderRangeMap::SliderRangeMap(const SliderRangeMap &other)
-    : ranges(other.ranges), name(other.name), range(other.range)
+template <>
+WStringMap<DebugOptions::Range>::WStringMap(const WStringMap &other)
+    : map(other.map), name(other.name), defaultValue(other.defaultValue)
 {
 }
 

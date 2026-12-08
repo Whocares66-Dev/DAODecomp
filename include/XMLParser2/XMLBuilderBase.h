@@ -3,10 +3,7 @@
 #include "XMLParser2/IXMLParser.h"
 #include "ECBase/ECString.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 
 class WideStringStream;
 

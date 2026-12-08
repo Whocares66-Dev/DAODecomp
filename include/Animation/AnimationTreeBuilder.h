@@ -5,10 +5,7 @@
 #include <vector>
 #include <stddef.h>
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 namespace Gff4
 {
 class FlatFile;

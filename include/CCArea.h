@@ -101,8 +101,8 @@ class ChunkManager;
 }
 #include "Map.h"
 #include "RoomDoorMap.h"
-#include "StringMap.h"
-#include "NamedHashMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include <vector>
 // The team map of an object type: Map<int,?> (GetTeam 0x0066E3D0 passes
 // GetTeamMapForType's result to Map<int,?>::FindValue 0x005D0AB0); each value
@@ -405,13 +405,13 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation
                                                                 // pushes at 0x0079B710
     // the creature pools by template name: AddPooledObject 0x00687360 calls
-    // hash_map<std::wstring,?>::count 0x005066E0, StringMap<?>::Insert 0x005CB460
-    // and FindOrDefault 0x00680000 on this+0x1D0 and appends to the 0x10-byte
+    // hash_map<std::wstring,?>::count 0x005066E0, ECHashMap<ECString,?>::Insert 0x005CB460
+    // and Find 0x00680000 on this+0x1D0 and appends to the 0x10-byte
     // ECDynArray<unsigned int> it finds (FindOrAppend 0x0076B540); 0x48 bytes up
     // to teamMaps keyed by ECString: CreatePool 0x00687475 builds its key with
     // the out-of-line empty-string constructor 0x004C0D90
-    typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> CreaturePoolMap;
-    NamedHashMap creaturePools; // +0x1D0, copy constructor 0x0068A5B0
+    typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> CreaturePoolMap;
+    CreaturePoolMap creaturePools; // +0x1D0, copy constructor 0x0068A5B0
     // the team maps by object type: GetTeamMapForType 0x006863C0 calls
     // Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and inserts a new 0x14-byte
     // TeamMap into its tree (std::map::insert 0x00A5F4B0)

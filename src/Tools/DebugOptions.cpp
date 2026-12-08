@@ -26,24 +26,14 @@ extern CClientOptions *g_ClientOptions;
 // FUNCTION: 0x006F87A0
 float *DebugOptions::GetSliderRange(const ECBase::ECString *name)
 {
-    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
-    return &reinterpret_cast<WStringMap<Range> &>(sliderRanges)
-                .GetOrDefault(*name)
-                .a;
+    return &sliderRanges.GetOrDefault(*name).a;
 }
 
-// FUNCTION: 0x006F8960
-bool DebugOptions::SliderRangeMap::Insert(const ECBase::ECString &name, const Range &range)
-{
-    typedef std::map<ECBase::ECString, Range> Map;
-    return ranges.insert(Map::value_type(name, range)).second;
-}
+// FUNCTION: 0x006F8960 WStringMap<DebugOptions::Range>::Insert
+template bool WStringMap<DebugOptions::Range>::Insert(const ECBase::ECString &, const DebugOptions::Range &);
 
-// FUNCTION: 0x006F89F0
-DebugOptions::SliderRangeMap::SliderRangeMap(Range defaultRange)
-{
-    range = defaultRange;
-}
+// FUNCTION: 0x006F89F0 WStringMap<DebugOptions::Range>::WStringMap
+template WStringMap<DebugOptions::Range>::WStringMap(DebugOptions::Range);
 
 // FUNCTION: 0x006F8A80
 DebugOptions::DebugOptions() : sliderRanges(Range(0.0f, 0.0f))

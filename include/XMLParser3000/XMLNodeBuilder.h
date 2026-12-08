@@ -1,9 +1,6 @@
 #pragma once
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 
 namespace XMLParser3000
 {

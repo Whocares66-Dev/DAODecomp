@@ -40,13 +40,13 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern ECBase::ECString g_emptyString;
 
-typedef ECResMan::RimMap::Map RimTable;
+typedef ECResMan::RimMap::Base RimTable;
 
-typedef StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::Map SourceQueueTable;
+typedef ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::Base SourceQueueTable;
 
 template <>
-__forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)
-    : HashMap(HashMap::WithDefaultValue, fallback)
+__forceinline ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::ECHashMap(ECResMan::RimEntry fallback)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(fallback)
 {
 }
 
@@ -252,13 +252,13 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
     return 0;
 }
 
-// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
+// FUNCTION: 0x004C5BF0 ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f>::FindCursor
 template <>
-StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f, ECBase::ECString>::Find(
-    const ECBase::ECString &key)
+ECBase::ECHashMap<ECBase::ECString, Math::VectorUA4f>::Cursor ECBase::ECHashMap<
+    ECBase::ECString, Math::VectorUA4f>::FindCursor(const ECBase::ECString &key)
 {
     Cursor result;
-    Map::iterator it = find(key);
+    iterator it = find(key);
     if (it != end())
     {
         result.second = true;
@@ -287,14 +287,14 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
     if (Lock(0))
     {
         typedef Core::ListQueue<ResourceSource *> SourceList;
-        typedef StringMap<SourceList *, ECBase::ECString> TypeMap;
-        TypeMap::Cursor found = typeMap.Find(lowered.Right(3));
+        typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> TypeMap;
+        TypeMap::Cursor found = typeMap.FindCursor(lowered.Right(3));
         if (found.second)
         {
             // Preserve VC8's load order for the checked iterator's owner.
             const std::_Container_base *container =
-                static_cast<const volatile TypeMap::Map::iterator &>(found.first)._Mycont;
-            TypeMap::Map::iterator entry = found.first;
+                static_cast<const volatile TypeMap::Base::iterator &>(found.first)._Mycont;
+            TypeMap::Base::iterator entry = found.first;
             entry._Mycont = container;
             SourceList *sources = (*entry).second;
             ResourceSource *source = *sources->GetFirst(&cursor);
@@ -342,7 +342,8 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
         name.ToLowerAscii(lower);
         if (Lock(0) == true)
         {
-            StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor f = typeMap.Find(lower.Right(3));
+            ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>::Cursor f =
+                typeMap.FindCursor(lower.Right(3));
             if (f.second)
             {
                 Core::ListQueue<ResourceSource *> *list = f.first->second;
@@ -371,7 +372,7 @@ int ECResMan::ResMan::GetRimLoadState(ECBase::ECString *name)
     name->ToLowerAscii(key);
     if (rimMutex.Lock(-1) == true)
     {
-        StringMap<RimEntry, ECBase::ECString>::Cursor r = rimMap.Find(key);
+        ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor r = rimMap.FindCursor(key);
         if (r.second == 1)
         {
             RimEntry *entry = &r.first->second;
@@ -396,7 +397,7 @@ int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.Find(lower);
+        ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
         if (pair.second == true)
             result = pair.first->second.size;
         rimMutex.Unlock();
@@ -413,7 +414,7 @@ void ECResMan::ResMan::SetRimState(ECBase::ECString *name, int state)
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.Find(lower);
+        ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
         if (pair.second == true)
         {
             RimEntry *__restrict entry = &pair.first->second;
@@ -435,7 +436,7 @@ bool ECResMan::ResMan::IsRimRegistered(ECBase::ECString *name)
     s->ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.Find(lower);
+        ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
         if (pair.second == 1)
             found = true;
         rimMutex.Unlock();
@@ -455,7 +456,8 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
             const ECBase::ECString *name = i < source->list.InlineSize()
                                                ? (source->list.RawFirst() + i)
                                                : &ECBase::ECDynArray<ResourceType>::s_default;
-            StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.Find(*name);
+            ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ResourceSource *> *>::Cursor r =
+                typeMap.FindCursor(*name);
             if (r.second)
             {
                 r.first->second->ListRemoveValue(&source);
@@ -464,10 +466,10 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
     }
 }
 
-// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
+// FUNCTION: 0x004C6410 ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::erase
 template <>
-__declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
-    ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *where)
+__declspec(noalias) ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::Cursor ECBase::ECHashMap<
+    ECBase::ECString, ECResMan::RimEntry>::erase(Cursor *where)
 {
     Cursor next;
     if (where->second)
@@ -553,7 +555,7 @@ void ECResMan::ResMan::UnregisterRimsOfSource(void *source)
                 rimMap.Next(current);
                 RimEntry *entry = &rimMap.GetValue(old);
                 if (source == entry->source && entry->state != 2 && entry->state != 1)
-                    rimMap.Erase(&old);
+                    rimMap.erase(&old);
             } while (current.second == true);
         }
         rimMutex.Unlock();
@@ -611,20 +613,21 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
 }
 
 // FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
-template StringMap<int, ECBase::ECString>::Cursor StringMap<int, ECBase::ECString>::Map::_Mybase::insert(
-    const StringMap<int, ECBase::ECString>::Map::value_type &);
+template ECBase::ECHashMap<ECBase::ECString, int>::Cursor ECBase::ECHashMap<
+    ECBase::ECString, int>::Base::_Mybase::insert(const ECBase::ECHashMap<ECBase::ECString, int>::Base::value_type &);
 
 // FUNCTION: 0x004C7000 stdext::_Hash<ECResMan::RimEntry>::_Hash
 // FUNCTION: 0x004C77F0
-ECResMan::RimMap::RimMap(RimEntry fallback) : StringMap<RimEntry, ECBase::ECString>(fallback)
+ECResMan::RimMap::RimMap(RimEntry fallback) : ECBase::ECHashMap<ECBase::ECString, RimEntry>(fallback)
 {
 }
 
-template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
+template <class K, class V, class P>
+typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCursor(const K &key)
 {
     Cursor r;
     r.second = false;
-    typename Map::iterator i = this->find(key);
+    typename Base::iterator i = this->find(key);
     if (i != this->end())
     {
         r.second = true;
@@ -694,9 +697,9 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
     Multithreading::Mutex *mutex = &rimMutex;
     if (mutex->Lock(-1))
     {
-        typedef StringMap<RimEntry, ECBase::ECString> RimMapType;
+        typedef ECBase::ECHashMap<ECBase::ECString, RimEntry> RimMapType;
         RimMapType *map = &rimMap;
-        RimMapType::Cursor cur = map->Find(lowered);
+        RimMapType::Cursor cur = map->FindCursor(lowered);
         bool replace = true;
         if (cur.second == true)
         {
@@ -726,7 +729,7 @@ typedef ECResMan::ResourceSource IndexedSource;
 
 typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
 
-typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
+typedef ECBase::ECHashMap<ECBase::ECString, IndexedSourceList *> SourceTypeMap;
 
 template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
 
@@ -756,10 +759,10 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
     unsigned int count = source->list.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        SourceTypeMap::Cursor found = typeMap.Find(source->list[i]);
+        SourceTypeMap::Cursor found = typeMap.FindCursor(source->list[i]);
         if (found.second)
         {
-            SourceTypeMap::Map::iterator entry = found.first;
+            SourceTypeMap::Base::iterator entry = found.first;
             IndexedSourceList *sources = entry->second;
             IndexedSourceList::Cursor position;
             IndexedSourceList::Cursor cursor;
@@ -952,7 +955,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, Rea
                 ECBase::ECString lower;
                 src->GetFileName().ToLowerAscii(lower);
                 rimMutex.Lock(-1);
-                RimMap::Cursor result = rimMap.Find(lower);
+                RimMap::Cursor result = rimMap.FindCursor(lower);
                 if (result.second == true)
                     (*result.first).second.loaded = true;
                 rimMutex.Unlock();
@@ -972,7 +975,7 @@ bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
     ECBase::ECString result;
     if (rimMutex.Lock(-1) == 1)
     {
-        StringMap<RimEntry, ECBase::ECString>::Cursor p = rimMap.Find(lower);
+        ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor p = rimMap.FindCursor(lower);
         if (p.second == 1)
         {
             ECBase::ECString *lhs = &p.first->second.source->name;
@@ -1023,7 +1026,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
     if (rimMutex.Lock(-1) == true)
     {
         {
-            StringMap<RimEntry, ECBase::ECString>::Cursor p = rimMap.Find(lower);
+            ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor p = rimMap.FindCursor(lower);
             if (p.second == true)
             {
                 found = true;
@@ -1120,7 +1123,7 @@ __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::
 {
 }
 
-template StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::~StringMap();
-template StringMap<unsigned int, ECBase::ECString>::~StringMap();
-template StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap();
-template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();
+template ECBase::ECHashMap<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, unsigned int>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap();
+template ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::~ECHashMap();

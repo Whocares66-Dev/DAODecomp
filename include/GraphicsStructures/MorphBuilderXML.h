@@ -1,10 +1,7 @@
 #pragma once
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 class Resources;
 namespace Graphics { class GraphicsDriver; }
 

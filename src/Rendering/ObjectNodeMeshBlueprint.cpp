@@ -339,7 +339,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     {
         key = GetAddress_0xC0();
         morph = counter->Get();
-        entry = morph->nodes.FindOrDefault(*key);
+        entry = morph->nodes.Find(*key);
         if (entry->vertexStream != 0)
         {
             unsigned int id = entry->vertexCount;
@@ -568,7 +568,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         return;
     ECBase::ECString *name = GetAddress_0xC0();
     Morph *owner = handle->Get();
-    Morph::NodeInfo *info = owner->nodes.FindOrDefault(*name);
+    Morph::NodeInfo *info = owner->nodes.Find(*name);
     bool needsStream;
     VertexElement *elements;
     int count;
