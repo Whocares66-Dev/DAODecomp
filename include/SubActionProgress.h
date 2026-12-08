@@ -1,12 +1,13 @@
 #pragma once
 
-#include "ClampedUnitFloat.h"
+#include "SmartData/Attribute.h"
 
-// Same fields as ClampedUnitFloat (+0x0 subActionType, +0x4 progress, +0x14 interrupted); the constructor
-// 0x006A9640 calls SetValue on itself.
-class SubActionProgress : public ClampedUnitFloat
+class SubActionProgress
 {
   public:
     SubActionProgress();
+    int subActionType;                    // +0x0
+    SmartData::Attribute<float> progress; // +0x4
+    unsigned char interrupted;            // +0x14
+    char pad_0015[0x3];                   // +0x15 to the end, unproven
 };
-typedef char SubActionProgress_size[sizeof(SubActionProgress) == 0x18 ? 1 : -1];
