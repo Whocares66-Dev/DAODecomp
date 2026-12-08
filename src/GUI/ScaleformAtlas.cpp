@@ -2,7 +2,7 @@
 #include "GUI/ScaleformAtlas.h"
 #include "ScaleformAtlasReader.h"
 
-typedef stdext::hash_map<ECBase::ECString, GUI::AtlasEntry> AtlasEntryTable;
+typedef StringMap<GUI::AtlasEntry, ECBase::ECString>::Map AtlasEntryTable;
 
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
@@ -46,8 +46,7 @@ GUI::ScaleformAtlas::~ScaleformAtlas()
 // FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
 // FUNCTION: 0x00523710 StringMap<GUI::AtlasEntry,ECBase::ECString>::StringMap
 template <>
-StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
-    : map(Map::key_compare(), Map::allocator_type())
+StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value) : HashMap(HashMap::WithDefaultValue)
 {
     defaultValue = value;
 }
@@ -62,6 +61,6 @@ GUI::ScaleformAtlas::ScaleformAtlas() : entries(AtlasEntry(-1, 0.0f, 0.0f, 0.0f,
 // FUNCTION: 0x00523830
 void GUI::ScaleformAtlas::Clear()
 {
-    entries.map.clear();
+    entries.clear();
     textureNames.Clear(false);
 }

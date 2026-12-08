@@ -54,7 +54,7 @@ template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, cons
 #include "CCArea.h"
 #include "AreaEntry.h"
 
-template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
+template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -4881,7 +4881,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 {
     if (!templateName.empty())
     {
-        if (!(unsigned char)creaturePools.map.count(templateName))
+        if (!(unsigned char)creaturePools.count(templateName))
         {
             creaturePools.Insert(templateName, NewPool());
         }
@@ -4899,7 +4899,7 @@ bool CCArea::CreatePool(const ResRef *name, unsigned int size)
         ECBase::ECString key;
         name->ToString(&key);
         CreaturePoolMap &pools = creaturePools;
-        if (static_cast<unsigned char>(pools.map.count(key)) == 0)
+        if (static_cast<unsigned char>(pools.count(key)) == 0)
         {
             ECBase::ECDynArray<unsigned int> *pool = new ECBase::ECDynArray<unsigned int>(size);
             for (unsigned int i = 0; i < pool->size(); ++i)
@@ -5149,11 +5149,11 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 void NamedHashMap::ClearAndDeleteValues()
 {
     Map::iterator it;
-    for (it = map.begin(); it != map.end(); ++it)
+    for (it = begin(); it != end(); ++it)
     {
         delete (*it).second;
     }
-    map.clear();
+    clear();
 }
 
 // FUNCTION: 0x006880E0
@@ -5626,7 +5626,7 @@ typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStri
 
 // FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 // FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
-template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(source)
+template <> __forceinline PoolStringMap::StringMap(const HashMap &source) : HashMap(source)
 {
 }
 
@@ -5647,7 +5647,7 @@ void SEffectsHolder::SetAnimationPaused(unsigned char)
 }
 
 // FUNCTION: 0x0068A5B0
-NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(source.map)
+NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(static_cast<const HashMap &>(source))
 {
 }
 

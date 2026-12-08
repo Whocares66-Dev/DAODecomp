@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <vector>
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "Multithreading/SynchSafePointer.h"
 
 namespace Animation
@@ -23,7 +24,9 @@ class ActorMember168Core
   public:
     typedef std::pair<const ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > Entry;
     typedef std::list<Entry> EntryList;
-    typedef stdext::hash_map<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > Table;
+    typedef stdext::hash_map<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree>,
+                             ECBase::ECHashParams<ECBase::ECString> >
+        Table;
     typedef std::vector<Table::_Myvec_value_type> BucketList;
     typedef std::less<ECBase::ECString> Compare;
 

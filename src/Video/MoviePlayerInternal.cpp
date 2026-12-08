@@ -432,7 +432,7 @@ void Renderer::MoviePlayerInternal::ClearPreloaded()
             BinkClose(bink);
         preloaded.Next(cursor);
     }
-    static_cast<PreloadedMapAccess &>(preloaded.map).ClearInline();
+    static_cast<PreloadedMapAccess &>(static_cast<PreloadedMap &>(preloaded)).ClearInline();
 }
 
 // FUNCTION: 0x00469070
@@ -444,15 +444,6 @@ Renderer::MoviePlayerInternal::~MoviePlayerInternal()
     BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
     field4 = 0;
 }
-
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
 
 static inline float PixelExtent(int pixels)
 {
@@ -466,8 +457,8 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     field4C = -1;
     if (preloaded.HasKey(path))
     {
-        binkHandle = reinterpret_cast<BINK *>(preloaded.map[path]);
-        preloaded.map.erase(path);
+        binkHandle = reinterpret_cast<BINK *>(preloaded[path]);
+        preloaded.erase(path);
     }
     else
     {

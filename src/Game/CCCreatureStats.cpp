@@ -1530,7 +1530,7 @@ void CCCreatureStats::ReapplyAnimationTrees()
     for (StringMap<int, ECBase::ECString>::Cursor cursor = animationTrees.First(); cursor.second;
          animationTrees.Next(cursor))
     {
-        const ECBase::ECString &name = cursor.second ? cursor.first->first : animationTrees.name;
+        const ECBase::ECString &name = animationTrees.GetKey(cursor);
         creature->ApplyAnimationTree(0, const_cast<ECBase::ECString *>(&name), false);
     }
 }
@@ -2293,11 +2293,11 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             g_rules->GetInt(1, ab, 0xde32796d, &local4c);
             ECBase::ECString local48;
             g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
-            if (!(unsigned char)animationTrees.map.count(local48))
+            if (!(unsigned char)animationTrees.count(local48))
             {
                 creature->ApplyAnimationTree(0, &local48, false);
             }
-            int *piVar = &animationTrees.map[local48];
+            int *piVar = &animationTrees[local48];
             *piVar = *piVar + 1;
         }
         ECBase::ECString local2c;
@@ -2455,13 +2455,13 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 g_rules->GetInt(1, ab, 0xde32796d, &local4c);
                 ECBase::ECString t;
                 g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
-                if ((unsigned char)animationTrees.map.count(t))
+                if ((unsigned char)animationTrees.count(t))
                 {
-                    animationTrees.map[t] -= 1;
-                    if (animationTrees.map[t] == 0)
+                    animationTrees[t] -= 1;
+                    if (animationTrees[t] == 0)
                     {
                         creature->ApplyAnimationTree(2, &t, false);
-                        animationTrees.map.erase(t);
+                        animationTrees.erase(t);
                     }
                 }
                 CreatureAbilities *ca = creatureAbilities;

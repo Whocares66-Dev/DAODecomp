@@ -38,9 +38,9 @@ typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>
 template <class T, class K>
 static inline void BeginIter(StringMap<T, K> &map, typename StringMap<T, K>::Iterator &out)
 {
-    if (!map.map.empty())
+    if (!map.empty())
     {
-        out.it = map.map.begin();
+        out.it = map.begin();
         out.valid = true;
     }
     else
@@ -66,12 +66,6 @@ template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
-template <class T, class K>
-static inline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K>::Cursor &c)
-{
-    return c.second ? c.first->first : m.name;
-}
-
 typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
 
 // Visible COMDAT body: lets VC8 see that result does not escape, keeping its
@@ -82,8 +76,8 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
     unsigned int, ECBase::ECString>::Find(const ECBase::ECString &key)
 {
     Cursor result;
-    BoneHashMap::iterator entry = map.find(key);
-    if (entry != map.end())
+    BoneHashMap::iterator entry = find(key);
+    if (entry != end())
     {
         result.second = true;
         result.first = entry;
@@ -290,11 +284,6 @@ bool FacialAnimation::FacialAnimationManager::Update(double dt)
     return UpdatePlayers(dt);
 }
 
-template <class T, class K> __declspec(noalias) void StringMap<T, K>::Advance(Cursor *cursor)
-{
-    Next(*cursor);
-}
-
 // FUNCTION: 0x0084CAF0
 bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 {
@@ -310,8 +299,8 @@ bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 
 // From
 // src/Animation/0x0084CB60_FacialAnimation_FacialAnimationManager_Update.cpp
-// FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
-template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
+// FUNCTION: 0x0084CBF0 ECBase::ECHashMap<ECBase::ECString,FacialAnimation::FacialAnimationBlueprint *>::Advance
+template void ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *>::Advance(Cursor *);
 
 // Unloads every blueprint name that maps to the given blueprint; false when the
 // blueprint is null, none maps to it, or one fails to unload.
@@ -340,7 +329,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(FacialAnimation
 }
 
 // ICF-folded with 0x0084CBF0 above (same machine code).
-template void StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Advance(Cursor *);
+template void ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *>::Advance(Cursor *);
 
 // FUNCTION: 0x0084CD70
 void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int *other)
@@ -358,7 +347,7 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
         FacialBlueprintMap::Cursor it = blueprints.First();
         while (it.second)
         {
-            *bytes += MapKey(blueprints, it).size() * sizeof(wchar_t);
+            *bytes += blueprints.GetKey(it).size() * sizeof(wchar_t);
             blueprints.GetValue(it)->GetMemoryFootprint(bytes, other);
             blueprints.Next(it);
         }
@@ -374,7 +363,7 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
         StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Cursor it = animSets.First();
         while (it.second)
         {
-            *bytes += MapKey(animSets, it).size() * sizeof(wchar_t) + sizeof(OC3Ent::Face::FxAnimSet *);
+            *bytes += animSets.GetKey(it).size() * sizeof(wchar_t) + sizeof(OC3Ent::Face::FxAnimSet *);
             animSets.Next(it);
         }
     }
@@ -500,7 +489,7 @@ inline void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *b
     StringMap<unsigned int, ECBase::ECString>::Cursor pos = boneIndices.First();
     while (pos.second)
     {
-        const ECBase::ECString &key = pos.second ? pos.first->first : boneIndices.name;
+        const ECBase::ECString &key = boneIndices.GetKey(pos);
         *bytes += key.size() * sizeof(wchar_t) + sizeof(int);
         boneIndices.Next(pos);
     }
@@ -525,13 +514,13 @@ inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECStr
 // FUNCTION: 0x0084D720
 FacialAnimation::FacialAnimationBlueprint::~FacialAnimationBlueprint()
 {
-    boneIndices.map.clear();
+    boneIndices.clear();
 }
 
 // the exe folds this body with Stub::GetDword_0x14 (0x0041F060)
 unsigned int FacialAnimation::FacialAnimationBlueprint::vf0C()
 {
-    return boneIndices.map.size();
+    return boneIndices.size();
 }
 
 // From
@@ -550,7 +539,7 @@ template <>
 inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECString &key,
                                                             FacialAnimation::FacialAnimationBlueprint *const &value)
 {
-    return map.insert(Map::value_type(key, value)).second;
+    return this->insert(Map::value_type(key, value)).second;
 }
 
 template <>
@@ -691,7 +680,7 @@ bool FacialAnimation::FacialAnimationManager::Shutdown()
             UnloadAnimSet(const_cast<ECBase::ECString *>(&key));
             BeginIter(animSets, it);
         }
-        DeleteAllBlueprints(blueprints.map);
+        DeleteAllBlueprints(blueprints);
         players.DeleteAll(false);
         OC3Ent::Face::FxSDKShutdown();
         hasShutDown = 1;
@@ -784,7 +773,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECSt
     OC3Ent::Face::FxAnimSet *found = *animSets.FindOrDefault(lower);
     if (!found)
         return false;
-    animSets.map.erase(lower);
+    animSets.erase(lower);
 
     FacialBlueprintMap::Cursor it = blueprints.First();
     while (it.second)

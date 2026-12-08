@@ -14,15 +14,6 @@
 namespace Multithreading { class Task; }
 class Resource;
 
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
-
 #undef Yield
 #undef FindResource
 
@@ -55,7 +46,7 @@ typedef StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECStrin
 
 template <>
 __forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)
-    : map(Map::key_compare(), Map::allocator_type()), defaultValue(fallback)
+    : HashMap(HashMap::WithDefaultValue, fallback)
 {
 }
 
@@ -267,8 +258,8 @@ StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f
     const ECBase::ECString &key)
 {
     Cursor result;
-    Map::iterator it = map.find(key);
-    if (it != map.end())
+    Map::iterator it = find(key);
+    if (it != end())
     {
         result.second = true;
         result.first = it;
@@ -482,8 +473,8 @@ __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor Stri
     if (where->second)
     {
         where->second = false;
-        next.first = map.erase(where->first);
-        if (next.first != map.end())
+        next.first = this->erase(where->first);
+        if (next.first != end())
             next.second = true;
     }
     return next;
@@ -619,7 +610,7 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
     return result;
 }
 
-// FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
+// FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
 template StringMap<int, ECBase::ECString>::Cursor StringMap<int, ECBase::ECString>::Map::_Mybase::insert(
     const StringMap<int, ECBase::ECString>::Map::value_type &);
 
@@ -633,8 +624,8 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
 {
     Cursor r;
     r.second = false;
-    typename Map::iterator i = map.find(key);
-    if (i != map.end())
+    typename Map::iterator i = this->find(key);
+    if (i != this->end())
     {
         r.second = true;
         r.first = i;
@@ -723,7 +714,7 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
             entry.state = 0;
             entry.priority = priority;
             entry.size = flag;
-            map->map[lowered] = entry;
+            (*map)[lowered] = entry;
             result = true;
         }
         mutex->Unlock();
@@ -803,7 +794,7 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
         {
             IndexedSourceList *sources = new IndexedSourceList(0);
             sources->push_back(incoming);
-            typeMap.map[source->list[i]] = sources;
+            typeMap[source->list[i]] = sources;
         }
     nextType:
         continue;

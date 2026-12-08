@@ -464,15 +464,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
 
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
-
 #undef Yield
 #undef FindResource
 

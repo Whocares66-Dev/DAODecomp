@@ -24,7 +24,8 @@ namespace Multithreading
 }
 
 template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
-    ECBase::ECString, TexManager::TextureLoadTask *>::operator[](const ECBase::ECString &);
+    ECBase::ECString, TexManager::TextureLoadTask *,
+    ECBase::ECHashParams<ECBase::ECString> >::operator[](const ECBase::ECString &);
 
 template <> void std::vector<void *>::push_back(void *const &);
 
@@ -58,7 +59,7 @@ template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 template <>
 inline __declspec(noinline) StringMap<TexManager::TextureLoadTask *, ECBase::ECString>::StringMap(
     TexManager::TextureLoadTask *value)
-    : defaultValue(value)
+    : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -112,7 +113,7 @@ TexManager::PendingLoads::~PendingLoads()
         pool.Release(&task);
         Next(cursor);
     }
-    map.clear();
+    clear();
 }
 
 // FUNCTION: 0x0084ABB0
@@ -134,7 +135,7 @@ void TexManager::PendingLoads::WaitAndClear()
         pool.Release(&p);
         Next(cursor);
     }
-    map.clear();
+    clear();
 }
 
 // FUNCTION: 0x0084AC60
@@ -164,7 +165,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
     tex->SetNativeTexture(tm->submitResource);
     tex->ownsNative = false;
     Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
-    if (map.size() >= 0x400)
+    if (size() >= 0x400)
         WaitAndClear();
     TextureLoadTask *task = static_cast<TextureLoadTaskPool *>(&pool)->AllocateTask();
     if (task != 0)
@@ -176,7 +177,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
         task->flag = flag;
         task->res = resource;
         Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-        map[lowered] = task;
+        (*this)[lowered] = task;
     }
     return texture;
 }

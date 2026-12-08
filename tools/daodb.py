@@ -989,12 +989,6 @@ def names_agree(symbol, address):
     ):
         return True  # 0x0057E7D0 (ID 9014): __thiscall member of GraphicsStructures::MeshBuilderGFF (ReadMesh passes builder in ECX without touching EDX; class qualifier omitted in read-only DAOAddressLibrary)
     if (
-        address == 0x0084CBF0
-        and got == ["StringMap", "Advance"]
-        and want == ["ECHashMap", "Advance"]
-    ):
-        return True  # 0x0084CBF0 (ID 23068): ECBase::ECHashMap<?>::Advance, annotated in FacialAnimationManager.cpp on StringMap<T, ECString>, laid out as ECHashMap<ECString, T> (hash_map, key, default value)
-    if (
         address == 0x005E06A0
         and got == ["ECDynArray", "At"]
         and want == ["ECDynArray", "GetAt"]

@@ -23,15 +23,6 @@
 #include "Math/Float4.h"
 #include <vector>
 
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
-
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
 
 typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
@@ -468,7 +459,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     if (hasNode || Vector3::NotEquals(&sum, &getZero()))
     {
         Morph *target = morph.Get();
-        Vector3 &result = target->nodes.map[*key].translation;
+        Vector3 &result = target->nodes[*key].translation;
         result.x = sum.x;
         result.y = sum.y;
         result.z = sum.z;

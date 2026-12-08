@@ -656,15 +656,6 @@ template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int 
 
 } // namespace Graphics
 
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
-
 namespace Graphics
 {
 // FUNCTION: 0x005104B0

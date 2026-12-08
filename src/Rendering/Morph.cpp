@@ -257,15 +257,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 #include "StringMap.h"
 #include <vector>
 
-namespace ECBase
-{
-inline size_t hash_value(const ECString &value)
-{
-    return stdext::hash_value(value.textref());
-}
-
-} // namespace ECBase
-
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
 
 typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
@@ -277,8 +268,8 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
 {
     Cursor r;
     r.second = false;
-    typename Map::iterator i = map.find(key);
-    if (i != map.end())
+    typename Map::iterator i = this->find(key);
+    if (i != this->end())
     {
         r.second = true;
         r.first = i;
@@ -300,9 +291,7 @@ typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
 typedef ParameterMap::Map ParameterTable;
 typedef NodeParameters::Map NodeParameterTable;
 
-template <>
-inline ParameterMap::StringMap(ParameterArray value)
-    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+template <> inline ParameterMap::StringMap(ParameterArray value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -312,16 +301,16 @@ typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 template <class M>
 static __forceinline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)
 {
-    return cursor.second ? cursor.first->first : map.name;
+    return cursor.second ? cursor.first->first : map.defaultKey;
 }
 
 template <class M>
 static __forceinline typename M::Map::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
 {
-    if (!parameters.map.empty())
+    if (!parameters.empty())
     {
-        typename M::Map::iterator it = parameters.map.find(key);
-        if (it != parameters.map.end())
+        typename M::Map::iterator it = parameters.find(key);
+        if (it != parameters.end())
             return &it->second;
     }
     return &parameters.defaultValue;
@@ -648,7 +637,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
 
 // FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
 template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
-    const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
+    const GraphicsStructures::Morph::NodeMap::Cursor &) const;
 
 // FUNCTION: 0x00569CD0
 void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
@@ -662,7 +651,7 @@ void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
     while (pos.second)
     {
         nodes.GetValue(pos).GetMemoryFootprint(&own, &shared);
-        *main += own + (pos.second ? pos.first->first : nodes.name).size() * 2;
+        *main += own + nodes.GetKey(pos).size() * 2;
         *other += shared;
         nodes.Next(pos);
     }
@@ -703,7 +692,7 @@ unsigned int Gff4::FlatFile::SetRootTemplate(Template *tmpl)
 }
 
 typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
-// FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
+// FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
 template <> MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase::ECString &_Keyval)
 {
     iterator _Where = this->find(_Keyval);
@@ -715,7 +704,7 @@ template <> MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase
 // FUNCTION: 0x0056B040
 template <>
 StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
-    : map(MorphNodeTable::key_compare(), MorphNodeTable::allocator_type()), defaultValue(value)
+    : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -801,12 +790,11 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     TargetMap::Cursor cur = targets.Find(bh.Get()->name);
     if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
-        TargetNodeMap &inner = const_cast<TargetNodeMap &>(
-            targets.GetValueOrDefault(reinterpret_cast<const TargetMap::ConstCursor &>(cur)).second);
+        TargetNodeMap &inner = const_cast<TargetNodeMap &>(targets.GetValueOrDefault(cur).second);
         TargetNodeMap::Cursor innerCur = inner.Find(name);
         if (innerCur.second)
         {
-            return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
+            return inner.GetValueOrDefault(innerCur).node;
         }
         ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
         TargetNode entry = {node};
@@ -991,7 +979,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 // FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap
 template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
 
-// FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
+// FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
 
 // FUNCTION: 0x0056C5F0
 void Gff4::FlatRef::SetStringElement(unsigned int index, const wchar_t *text)
@@ -1105,7 +1093,7 @@ bool Morph::WriteXML(WideStringStream &stream)
     NodeMap::Cursor pos;
     for (nodes.Begin(pos); pos.second; nodes.Next(pos))
     {
-        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
+        const ECBase::ECString &key = nodes.GetKey(pos);
         nodes.GetValue(pos).WriteXML(&stream, key);
     }
 
@@ -1313,12 +1301,10 @@ typedef TargetMap::Map TargetTable;
 // FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
 
 // FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
-// FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
+// FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
 
 // FUNCTION: 0x0056E940
-template <>
-__declspec(noinline) TargetMap::StringMap(TargetEntry value)
-    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -1352,7 +1338,7 @@ Morph::~Morph()
     }
     partNames.Clear(false);
     tintFileNames.Clear(false);
-    targets.map.clear();
+    targets.clear();
 }
 
 } // namespace GraphicsStructures
@@ -1476,7 +1462,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
         for (unsigned int i = 0; i < tintFileNames.size(); ++i)
             StoreListString(list, i, tintFileNames[i]);
     }
-    unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.map.size(), 0);
+    unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.size(), 0);
     SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
     Gff4::FlatListRef first;
     root.file->GetOffsetFirstRefAt(static_cast<void *>(&first), nodeOffset);
@@ -1487,7 +1473,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
         Gff4::TemplateView view;
         Gff4::FlatRef ref;
         first.GetElement(ref, i, view);
-        const ECBase::ECString &key = cursor.second ? cursor.first->first : nodes.name;
+        const ECBase::ECString &key = nodes.GetKey(cursor);
         nodes.GetValue(cursor).Write(&ref, key, templates);
         nodes.Next(cursor);
         ++i;
@@ -1512,7 +1498,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
 // FUNCTION: 0x0056FFF0
 template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value)
 {
-    return map.insert(Map::value_type(key, value)).second;
+    return insert(Map::value_type(key, value)).second;
 }
 
 // FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
@@ -1545,9 +1531,7 @@ void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)
 }
 
 // FUNCTION: 0x005703C0
-template <>
-NodeParameters::StringMap(ParameterMap value)
-    : map(NodeParameters::Map::key_compare(), NodeParameters::Map::allocator_type()), defaultValue(value)
+template <> NodeParameters::StringMap(ParameterMap value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -1568,7 +1552,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
     for (unsigned i = 0; i < preset->values.size(); ++i)
     {
         const GUI::HeadPreset::MaterialValue &param = preset->values[i];
-        NodeInfo &node = nodes.map[param.name];
+        NodeInfo &node = nodes[param.name];
         if (!node.material)
             node.material = new Graphics::MaterialObject(manager);
         if (param.component < 0)
@@ -1612,7 +1596,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
     for (unsigned i = 0; i < preset->materials.size(); ++i)
     {
         const GUI::HeadPreset::MaterialVector &param = preset->materials[i];
-        NodeInfo &node = nodes.map[param.material];
+        NodeInfo &node = nodes[param.material];
         if (!node.material)
             node.material = new Graphics::MaterialObject(manager);
         if (!values.HasKey(param.material))
@@ -1635,7 +1619,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
     NodeParameters::Cursor nodeCursor = values.First();
     while (nodeCursor.second)
     {
-        NodeInfo &node = nodes.map[ParameterName(values, nodeCursor)];
+        NodeInfo &node = nodes[ParameterName(values, nodeCursor)];
         ParameterMap &inner = values.GetValue(nodeCursor);
         ParameterMap::Cursor parameterCursor = inner.First();
         while (parameterCursor.second)
@@ -1657,7 +1641,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
     for (unsigned i = 0; i < preset->textures.size(); ++i)
     {
         const GUI::HeadPreset::Texture &param = preset->textures[i];
-        NodeInfo &node = nodes.map[param.part];
+        NodeInfo &node = nodes[param.part];
         if (!node.material)
             node.material = new Graphics::MaterialObject(manager);
         if (param.texture.empty())
