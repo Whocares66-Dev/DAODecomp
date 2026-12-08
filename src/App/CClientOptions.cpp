@@ -965,7 +965,7 @@ static inline void ClearOptionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned int hash =
-        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(const_cast<ECBase::ECString *>(&name));
+        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(&name);
     manager->ClearObject(hash);
 }
 

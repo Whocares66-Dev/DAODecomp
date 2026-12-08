@@ -45,7 +45,7 @@ AbilityInstance::AbilityInstance()
 
 static inline void RemoveNamedAttribute(SmartData::IAttribute *attributes, const ECBase::ECString &name)
 {
-    attributes->RemoveMember(attributes->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    attributes->RemoveMember(attributes->GetMemberId(&name));
 }
 
 // FUNCTION: 0x0075A8A0

@@ -85,14 +85,14 @@ static inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsign
 static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    table->RemoveMember(table->GetMemberId(&name));
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
-    table.SetMemberName((void *)&name, crc);
+    table.SetMemberName(&name, crc);
 }
 
 static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)

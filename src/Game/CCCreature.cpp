@@ -579,11 +579,11 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, Ti
 
 namespace
 {
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 } // namespace
 
@@ -598,7 +598,7 @@ template <class T, template <class> class L> static __forceinline void DeleteAtt
 
 static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const ECBase::ECString &name)
 {
-    self->RemoveMember(self->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    self->RemoveMember(self->GetMemberId(&name));
 }
 
 static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
@@ -889,7 +889,7 @@ static __forceinline void AddActionProgressMember(SmartData::IAttribute *self, c
 {
     unsigned int key = Crc32Wide(name.c_str(), static_cast<int>(name.size()));
     self->AddMember(key, &value->progress);
-    self->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    self->SetMemberName(&name, key);
 }
 
 static __forceinline unsigned int InventoryOwnerId(CCCreature *self)
@@ -2653,7 +2653,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
         app->EquipmentPartName(&name, part);
         if (name.size() != 0)
         {
-            if (((ECBase::ECString *)&name)->operator==(L"<chest>"))
+            if ((&name)->operator==(L"<chest>"))
             {
                 ECBase::ECString *p = DAT_00c354d8;
                 unsigned i = 0;
@@ -4479,7 +4479,7 @@ bool CCPlaceable::IsInventoryEmpty()
 
 // FUNCTION: 0x006A46A0
 template <>
-void *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Equipment *array, unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberName(Equipment *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -4496,7 +4496,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue
 
 // FUNCTION: 0x006A4770
 template <>
-void *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventory *array, unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<Inventory *>::GetMemberName(Inventory *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -8679,7 +8679,7 @@ void CCItem::ReleaseReservation(unsigned int creatureId)
 
 // FUNCTION: 0x006AEDD0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCreatureAttribute *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCreatureAttribute *> >::GetMemberName(
     ECBase::ECDynArray<CCreatureAttribute *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -8703,7 +8703,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 
 // FUNCTION: 0x006AEF60
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ClassRank *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ClassRank *> >::GetMemberName(
     ECBase::ECDynArray<ClassRank *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -8727,7 +8727,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 
 // FUNCTION: 0x006AF120
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<EffectGUIInfo *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<EffectGUIInfo *> >::GetMemberName(
     ECBase::ECDynArray<EffectGUIInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

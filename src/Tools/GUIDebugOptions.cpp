@@ -146,7 +146,7 @@ void GUI::GUIDebugOptions::OnShow()
             {
                 if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == temporary.tag)
                 {
-                    attrB.SetFromAttribute(it.GetValue());
+                    attrB.SetFromAttribute(static_cast<SmartData::IAttribute *>(it.GetValue()));
                     GFxValue args[2];
                     args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
                     args[1].SetBoolean(attrB.Get());
@@ -155,7 +155,7 @@ void GUI::GUIDebugOptions::OnShow()
                 else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() ==
                          attrI.IAttribute::GetTypeTag())
                 {
-                    attrI.SetFromAttribute(it.GetValue());
+                    attrI.SetFromAttribute(static_cast<SmartData::IAttribute *>(it.GetValue()));
                     GFxValue args[4];
                     args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
                     args[1].SetNumber(attrI.Get());
@@ -165,7 +165,7 @@ void GUI::GUIDebugOptions::OnShow()
                 }
                 else if (static_cast<SmartData::IAttribute *>(it.GetValue())->GetTypeTag() == attrF.GetTypeTag())
                 {
-                    attrF.SetFromAttribute(it.GetValue());
+                    attrF.SetFromAttribute(static_cast<SmartData::IAttribute *>(it.GetValue()));
                     GFxValue args[4];
                     args[0].SetStringW(static_cast<ECBase::ECString *>(it.GetName())->c_str());
                     args[1].SetNumber(attrF.Get());

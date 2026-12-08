@@ -1758,14 +1758,14 @@ int GetAbilityType(unsigned int ability, int hint);
 static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    table->RemoveMember(table->GetMemberId(&name));
 }
 
-static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
-    table.SetMemberName((void *)&name, crc);
+    table.SetMemberName(&name, crc);
 }
 
 static CreatureProperty *const s_nullProp = 0;
@@ -9463,7 +9463,7 @@ int ScriptCommand::BEGINSLIDESHOW(int, int)
     if (g_pVirtualMachine->StackPopResource(&s) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString name(s);
-    name = ((ECBase::ECString *)&name)->Left(name.find(0x2e, 0));
+    name = (&name)->Left(name.find(0x2e, 0));
     void *dlg = GameModeDialogData::Create(0xffffffff, 0xffffffff, &name, 1);
     if (dlg != 0)
         g_clientExoApp->gameModeController->SetGameMode(4, 1, (GameModeData *)dlg);

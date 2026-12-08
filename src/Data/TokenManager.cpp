@@ -52,7 +52,7 @@ extern ECBase::ECString g_emptyString;
 
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
-void SmartData::TokenManager::SetRoot(unsigned int key, void *attribute)
+void SmartData::TokenManager::SetRoot(unsigned int key, IAttribute *attribute)
 {
     tokens.AddMember(key, attribute);
 }

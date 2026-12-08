@@ -13,7 +13,7 @@ template <class T> class NamedMemberLookup
 {
   public:
     static void *__cdecl FindMember(T *members, unsigned int id);
-    void *GetMemberName(T *members, unsigned int id);
+    ECBase::ECString *GetMemberName(T *members, unsigned int id);
     static ECBase::ECHashMap<unsigned int, ECBase::ECString> s_memberNames;
 };
 } // namespace SmartData

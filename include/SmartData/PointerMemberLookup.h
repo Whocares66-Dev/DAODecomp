@@ -21,20 +21,20 @@ template <class T> class PointerMemberLookup
     {
         return false;
     }
-    static void AddMemberPolicy(T *, unsigned int, void *)
+    static void AddMemberPolicy(T *, unsigned int, SmartData::IAttribute *)
     {
     }
     static void RemoveMemberPolicy(T *, unsigned int)
     {
     }
-    static void SetMemberNamePolicy(T *, void *, unsigned int)
+    static void SetMemberNamePolicy(T *, const ECBase::ECString *, unsigned int)
     {
     }
-    static unsigned int GetMemberIdPolicy(T *, void *)
+    static unsigned int GetMemberIdPolicy(T *, const ECBase::ECString *)
     {
         return 0;
     }
-    void *GetMemberNamePolicy(T *, unsigned int)
+    ECBase::ECString *GetMemberNamePolicy(T *, unsigned int)
     {
         return &g_emptyString;
     }
@@ -71,7 +71,7 @@ template <class T> class PointerMemberLookup<T *>
         }
         return false;
     }
-    static void AddMemberPolicy(T **p, unsigned int id, void *member)
+    static void AddMemberPolicy(T **p, unsigned int id, SmartData::IAttribute *member)
     {
         if (*p != 0)
         {
@@ -85,14 +85,14 @@ template <class T> class PointerMemberLookup<T *>
             static_cast<IAttribute *>(*p)->RemoveMember(id);
         }
     }
-    static void SetMemberNamePolicy(T **p, void *name, unsigned int id)
+    static void SetMemberNamePolicy(T **p, const ECBase::ECString *name, unsigned int id)
     {
         if (*p != 0)
         {
             static_cast<IAttribute *>(*p)->SetMemberName(name, id);
         }
     }
-    static unsigned int GetMemberIdPolicy(T **p, void *name)
+    static unsigned int GetMemberIdPolicy(T **p, const ECBase::ECString *name)
     {
         if (*p != 0)
         {
@@ -100,7 +100,7 @@ template <class T> class PointerMemberLookup<T *>
         }
         return 0;
     }
-    void *GetMemberNamePolicy(T **p, unsigned int id)
+    ECBase::ECString *GetMemberNamePolicy(T **p, unsigned int id)
     {
         if (*p != 0)
         {

@@ -53,11 +53,11 @@ template <> struct AttributeArg<TlkString, true>
     virtual void *FindMember(unsigned int);                                                                            \
     virtual ~Attribute();                                                                                              \
     virtual bool HasMember(unsigned int);                                                                              \
-    virtual void AddMember(unsigned int, void *);                                                                      \
+    virtual void AddMember(unsigned int, SmartData::IAttribute *);                                                                      \
     virtual void RemoveMember(unsigned int);                                                                           \
-    virtual void SetMemberName(void *, unsigned int);                                                                  \
-    virtual unsigned int GetMemberId(void *);                                                                          \
-    virtual void *GetMemberName(unsigned int);                                                                         \
+    virtual void SetMemberName(const ECBase::ECString *, unsigned int);                                                                  \
+    virtual unsigned int GetMemberId(const ECBase::ECString *);                                                                          \
+    virtual ECBase::ECString *GetMemberName(unsigned int);                                                                         \
     virtual bool vf20();                                                                                               \
     virtual void NotifyObservers();                                                                                    \
     virtual void SetFromText(const ECBase::ECString *);                                                                                  \
@@ -65,7 +65,7 @@ template <> struct AttributeArg<TlkString, true>
     virtual ECBase::ECString GetText();                                                                                \
     virtual double GetNumber();                                                                                        \
     virtual int *GetTypeTag();                                                                                         \
-    virtual bool SetFromAttribute(void *);                                                                             \
+    virtual bool SetFromAttribute(SmartData::IAttribute *);                                                                             \
     virtual int GetMemberCount();                                                                                      \
     virtual void *CreateMemberIterator();                                                                              \
     virtual Messages::Observable *GetObservable();                                                                     \
@@ -171,11 +171,11 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
     virtual bool HasMember(unsigned int);
-    virtual void AddMember(unsigned int, void *);
+    virtual void AddMember(unsigned int, SmartData::IAttribute *);
     virtual void RemoveMember(unsigned int);
-    virtual void SetMemberName(void *, unsigned int);
-    virtual unsigned int GetMemberId(void *);
-    virtual void *GetMemberName(unsigned int);
+    virtual void SetMemberName(const ECBase::ECString *, unsigned int);
+    virtual unsigned int GetMemberId(const ECBase::ECString *);
+    virtual ECBase::ECString *GetMemberName(unsigned int);
     virtual bool vf20();
     virtual void NotifyObservers();
     virtual void SetFromText(const ECBase::ECString *);
@@ -183,7 +183,7 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual ECBase::ECString GetText();
     virtual double GetNumber();
     virtual int *GetTypeTag();
-    virtual bool SetFromAttribute(void *);
+    virtual bool SetFromAttribute(SmartData::IAttribute *);
     virtual int GetMemberCount();
     virtual void *CreateMemberIterator();
     virtual Messages::Observable *GetObservable();
@@ -230,7 +230,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
         *(char *)&result = (char)found;
         return result;
     }
-    virtual unsigned int IAttribute::GetMemberId(void *name)
+    virtual unsigned int IAttribute::GetMemberId(const ECBase::ECString *name)
     {
         const ECBase::ECString &s = *(const ECBase::ECString *)name;
         return Crc32Wide((void *)s.c_str(), s.size());
@@ -244,7 +244,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
         extern const int DAT_00AFFD3C;
         return const_cast<int *>(&DAT_00AFFD3C);
     }
-    virtual bool IAttribute::SetFromAttribute(void *other)
+    virtual bool IAttribute::SetFromAttribute(SmartData::IAttribute *other)
     {
         IAttribute *o = (IAttribute *)other;
         void *a = o->GetTypeTag();
@@ -258,10 +258,10 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     }
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
-    virtual void AddMember(unsigned int, void *);
+    virtual void AddMember(unsigned int, SmartData::IAttribute *);
     virtual void RemoveMember(unsigned int);
-    virtual void SetMemberName(void *, unsigned int);
-    virtual void *GetMemberName(unsigned int);
+    virtual void SetMemberName(const ECBase::ECString *, unsigned int);
+    virtual ECBase::ECString *GetMemberName(unsigned int);
     virtual bool vf20();
     virtual void SetFromText(const ECBase::ECString *);
     virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
@@ -295,7 +295,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     {
         unsigned int id = Crc32Wide(name.c_str(), name.size());
         AddMember(id, member);
-        SetMemberName((void *)&name, id);
+        SetMemberName(&name, id);
     }
 };
 } // namespace SmartData
@@ -488,11 +488,11 @@ template <template <class> class L, class T> struct LookupQuery
     {
         return L<T>::HasMemberPolicy(a->GetValueAddress(), id);
     }
-    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    template <class Attr> static unsigned int GetMemberId(Attr *a, const ECBase::ECString *name)
     {
         return L<T>::GetMemberIdPolicy(a->StoragePtr(), name);
     }
-    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    template <class Attr> static ECBase::ECString *GetMemberName(Attr *a, unsigned int id)
     {
         return a->GetMemberNamePolicy(a->GetValueAddress(), id);
     }
@@ -504,11 +504,11 @@ template <class T> struct LookupQuery<NoMemberLookup, T>
     {
         return false;
     }
-    template <class Attr> static unsigned int GetMemberId(Attr *, void *)
+    template <class Attr> static unsigned int GetMemberId(Attr *, const ECBase::ECString *)
     {
         return 0;
     }
-    template <class Attr> static void *GetMemberName(Attr *, unsigned int)
+    template <class Attr> static ECBase::ECString *GetMemberName(Attr *, unsigned int)
     {
         return &g_emptyString;
     }
@@ -525,7 +525,7 @@ template <class T> struct LookupQuery<PointerMemberLookup, T *>
         }
         return false;
     }
-    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    template <class Attr> static unsigned int GetMemberId(Attr *a, const ECBase::ECString *name)
     {
         T *obj = a->Get();
         if (obj != 0)
@@ -534,7 +534,7 @@ template <class T> struct LookupQuery<PointerMemberLookup, T *>
         }
         return 0;
     }
-    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    template <class Attr> static ECBase::ECString *GetMemberName(Attr *a, unsigned int id)
     {
         T *obj = a->Get();
         if (obj != 0)
@@ -557,11 +557,11 @@ template <class T> struct LookupQuery<IndexedPointerMemberLookup, T *>
         *(char *)&result = static_cast<char>(found);
         return result;
     }
-    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    template <class Attr> static unsigned int GetMemberId(Attr *a, const ECBase::ECString *name)
     {
         return IndexedPointerMemberLookup<T *>::GetMemberIdPolicy(a->StoragePtr(), name);
     }
-    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    template <class Attr> static ECBase::ECString *GetMemberName(Attr *a, unsigned int id)
     {
         return a->IndexedPointerMemberLookup<T *>::GetMemberName(a->Get(), id);
     }
@@ -617,7 +617,7 @@ bool Attribute<T, L, S, N>::HasMember(unsigned int id)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void Attribute<T, L, S, N>::AddMember(unsigned int id, void *member)
+void Attribute<T, L, S, N>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     L<T>::AddMemberPolicy(GetValueAddress(), id, member);
     NotifyObservers();
@@ -631,19 +631,19 @@ void Attribute<T, L, S, N>::RemoveMember(unsigned int id)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void Attribute<T, L, S, N>::SetMemberName(void *name, unsigned int id)
+void Attribute<T, L, S, N>::SetMemberName(const ECBase::ECString *name, unsigned int id)
 {
     L<T>::SetMemberNamePolicy(GetValueAddress(), name, id);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-unsigned int Attribute<T, L, S, N>::GetMemberId(void *name)
+unsigned int Attribute<T, L, S, N>::GetMemberId(const ECBase::ECString *name)
 {
     return Detail::LookupQuery<L, T>::GetMemberId(this, name);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::GetMemberName(unsigned int id)
+ECBase::ECString *Attribute<T, L, S, N>::GetMemberName(unsigned int id)
 {
     return Detail::LookupQuery<L, T>::GetMemberName(this, id);
 }
@@ -697,7 +697,7 @@ template <class T, template <class> class L, template <class> class S, class N> 
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-bool Attribute<T, L, S, N>::SetFromAttribute(void *other)
+bool Attribute<T, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 {
     IAttribute *o = static_cast<IAttribute *>(other);
     if (GetTypeTag() == o->GetTypeTag())
@@ -805,7 +805,7 @@ bool Attribute<ECBase::ECDynArray<E>, L, S, N>::HasMember(unsigned int id)
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECDynArray<E>, L, S, N>::AddMember(unsigned int id, void *member)
+void Attribute<ECBase::ECDynArray<E>, L, S, N>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     L<T>::AddMemberPolicy(GetValueAddress(), id, member);
     NotifyObservers();
@@ -819,19 +819,19 @@ void Attribute<ECBase::ECDynArray<E>, L, S, N>::RemoveMember(unsigned int id)
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetMemberName(void *name, unsigned int id)
+void Attribute<ECBase::ECDynArray<E>, L, S, N>::SetMemberName(const ECBase::ECString *name, unsigned int id)
 {
     L<T>::SetMemberNamePolicy(GetValueAddress(), name, id);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-unsigned int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberId(void *name)
+unsigned int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberId(const ECBase::ECString *name)
 {
     return L<T>::GetMemberIdPolicy(GetValueAddress(), name);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberName(unsigned int id)
+ECBase::ECString *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberName(unsigned int id)
 {
     return this->GetMemberNamePolicy(GetValueAddress(), id);
 }
@@ -882,7 +882,7 @@ int *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTypeTag()
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-bool Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromAttribute(void *other)
+bool Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 {
     IAttribute *o = static_cast<IAttribute *>(other);
     if (GetTypeTag() == o->GetTypeTag())
@@ -982,7 +982,7 @@ bool Attribute<ECBase::ECString, L, S, N>::HasMember(unsigned int id)
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECString, L, S, N>::AddMember(unsigned int id, void *member)
+void Attribute<ECBase::ECString, L, S, N>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     L<ECBase::ECString>::AddMemberPolicy(this->StoragePtr(), id, member);
     NotifyObservers();
@@ -996,19 +996,19 @@ void Attribute<ECBase::ECString, L, S, N>::RemoveMember(unsigned int id)
 }
 
 template <template <class> class L, template <class> class S, class N>
-void Attribute<ECBase::ECString, L, S, N>::SetMemberName(void *name, unsigned int id)
+void Attribute<ECBase::ECString, L, S, N>::SetMemberName(const ECBase::ECString *name, unsigned int id)
 {
     L<ECBase::ECString>::SetMemberNamePolicy(this->StoragePtr(), name, id);
 }
 
 template <template <class> class L, template <class> class S, class N>
-unsigned int Attribute<ECBase::ECString, L, S, N>::GetMemberId(void *name)
+unsigned int Attribute<ECBase::ECString, L, S, N>::GetMemberId(const ECBase::ECString *name)
 {
     return Detail::LookupQuery<L, ECBase::ECString>::GetMemberId(this, name);
 }
 
 template <template <class> class L, template <class> class S, class N>
-void *Attribute<ECBase::ECString, L, S, N>::GetMemberName(unsigned int id)
+ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::GetMemberName(unsigned int id)
 {
     return Detail::LookupQuery<L, ECBase::ECString>::GetMemberName(this, id);
 }
@@ -1061,7 +1061,7 @@ int *Attribute<ECBase::ECString, L, S, N>::GetTypeTag()
 }
 
 template <template <class> class L, template <class> class S, class N>
-bool Attribute<ECBase::ECString, L, S, N>::SetFromAttribute(void *other)
+bool Attribute<ECBase::ECString, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 {
     IAttribute *o = static_cast<IAttribute *>(other);
     if (GetTypeTag() == o->GetTypeTag())
@@ -1128,16 +1128,16 @@ template <>
 bool Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::HasMember(unsigned int);
 template <>
 void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::AddMember(unsigned int,
-                                                                                                     void *);
+                                                                                                     SmartData::IAttribute *);
 template <>
 void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::RemoveMember(unsigned int);
 template <>
-void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::SetMemberName(void *,
+void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::SetMemberName(const ECBase::ECString *,
                                                                                                          unsigned int);
 template <>
-unsigned int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberId(void *);
+unsigned int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberId(const ECBase::ECString *);
 template <>
-void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(unsigned int);
+ECBase::ECString *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(unsigned int);
 template <>
 ECBase::ECString Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberCount();
@@ -1152,7 +1152,7 @@ template <>
 bool Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::HasMember(
     unsigned int);
 template <>
-void *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(
+ECBase::ECString *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(
     unsigned int);
 
 template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const throw();
@@ -1167,10 +1167,10 @@ template <> void Attribute<float, NoMemberLookup, CustomStorage, ObserverNotific
 template <> ECBase::ECString *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(ECBase::ECString *);
 template <> ECBase::ECString Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetText();
 template <> double Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetNumber();
-template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromAttribute(void *);
+template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromAttribute(SmartData::IAttribute *);
 template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::HasMember(unsigned int);
-template <> unsigned int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberId(void *);
-template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberName(unsigned int);
+template <> unsigned int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberId(const ECBase::ECString *);
+template <> ECBase::ECString *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberName(unsigned int);
 template <> int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberCount();
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::CreateMemberIterator();
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetOwner();

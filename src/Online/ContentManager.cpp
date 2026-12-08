@@ -298,7 +298,7 @@ template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue(
     return ContentIteratorTraits<T>::GetValue(view, index);
 }
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     (void)array;
     static ECBase::ECString s_name;
@@ -844,7 +844,7 @@ void ContentManager::RemoveDownloadingContent(ECBase::ECString *contentId)
 
 // From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
 // FUNCTION: 0x004AB890
-void SmartData::IAttribute::AddMember(unsigned int key, void *value)
+void SmartData::IAttribute::AddMember(unsigned int key, SmartData::IAttribute *value)
 {
     this->NotifyObservers();
 }
