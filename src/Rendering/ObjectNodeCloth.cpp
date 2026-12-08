@@ -111,7 +111,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
 }
 
 // FUNCTION: 0x00563550
-bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(int unused, MeshChunk *prototype, bool tearable)
+bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(Graphics::GraphicsDriver *driver, MeshChunk *prototype, bool tearable)
 {
     restMesh = prototype;
     this->tearable = tearable;

@@ -250,9 +250,9 @@ inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 } // namespace
 
 // FUNCTION: 0x0053DCA0
-const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const
+const ECBase::ECString &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const
 {
-    return *(const std::wstring *)&text;
+    return text;
 }
 
 // FUNCTION: 0x0053DCB0

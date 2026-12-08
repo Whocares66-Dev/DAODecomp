@@ -100,7 +100,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     ObjectNodeCloth *node = CreateObjectNodeCloth(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeCloth);
     bool tearable = ((static_cast<unsigned>(clothDesc->flags) >> 12) & 1) != 0;
-    if (!node->SetRestMesh(reinterpret_cast<int>(readerWord), sim, tearable))
+    if (!node->SetRestMesh(readerWord, sim, tearable))
     {
         if (node != 0)
         {

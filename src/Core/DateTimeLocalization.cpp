@@ -98,9 +98,9 @@ static const unsigned s_monthNameStringIds[] = {0x52433, 0x52434, 0x52435, 0x524
                                                 0x52439, 0x5243a, 0x5243b, 0x5243c, 0x5243d, 0x5243e};
 
 // FUNCTION: 0x0061FFE0
-void __cdecl DateTimeLocalization::ApplyDateTimeFormat(unsigned long long time, ECString *formatInOut)
+void __cdecl DateTimeLocalization::ApplyDateTimeFormat(__time64_t time, ECString *formatInOut)
 {
-    const tm *t = _localtime64(reinterpret_cast<const __time64_t *>(&time));
+    const tm *t = _localtime64(&time);
     int year = t->tm_year + 1900;
     int hour = t->tm_hour;
     int day = t->tm_mday;
@@ -206,7 +206,7 @@ bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out,
 
 // From src/Core/0x006208A0_DateTimeLocalization_FormatDate.cpp
 // FUNCTION: 0x006208A0
-void __cdecl DateTimeLocalization::FormatDate(unsigned long long time, ECBase::ECString *outString)
+void __cdecl DateTimeLocalization::FormatDate(__time64_t time, ECBase::ECString *outString)
 {
     if (DateTimeLocalization::ReadColumn(0x10d9d04a, outString))
     {
@@ -215,7 +215,7 @@ void __cdecl DateTimeLocalization::FormatDate(unsigned long long time, ECBase::E
 }
 
 // FUNCTION: 0x006208D0
-void __cdecl DateTimeLocalization::FormatDateAndTime(unsigned long long time, ECBase::ECString *outString)
+void __cdecl DateTimeLocalization::FormatDateAndTime(__time64_t time, ECBase::ECString *outString)
 {
     if (ReadColumn(0x658dcbbf, outString))
     {

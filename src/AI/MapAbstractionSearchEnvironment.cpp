@@ -555,7 +555,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
 
 // From src/AI/0x00A471E0_Pathfinding_World_TriangleClear.cpp
 // FUNCTION: 0x00A471E0
-bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1, Math::Vector4f *p2)
+bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2)
 {
     AreaGridEntry *slot = areaGrids->Find(areaId);
     if (slot == 0)
@@ -572,14 +572,14 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1
         return false;
     }
     Math::Vector4f mnv;
-    mnv.x = p0[0];
-    mnv.y = p0[1];
-    mnv.z = p0[2];
+    mnv.x = p0->x;
+    mnv.y = p0->y;
+    mnv.z = p0->z;
     _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, p1->v), p2->v));
     Math::Vector4f mxv;
-    mxv.x = p0[0];
-    mxv.y = p0[1];
-    mxv.z = p0[2];
+    mxv.x = p0->x;
+    mxv.y = p0->y;
+    mxv.z = p0->z;
     _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(*(__m128 *)&mxv, p1->v), p2->v));
 
     if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear)
@@ -602,8 +602,7 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, Math::Vector4f *p1
                     Math::Vector4f buf;
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
                     _mm_store_ps(&pt.x, *(__m128 *)r);
-                    if (Geometry::PointInTriangle(&pt, reinterpret_cast<Math::Vector4f *>(p0),
-                                                  p1, p2))
+                    if (Geometry::PointInTriangle(&pt, p0, p1, p2))
                         return false;
                 }
             }
