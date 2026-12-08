@@ -15,14 +15,13 @@ inline int CBWCXor::XorInPlace(unsigned char *buffer, unsigned int length, unsig
 {
     unsigned int k = 0;
     unsigned int i = 0;
-    unsigned char *key = (unsigned char *)body;
     if (length > 0)
     {
         do
         {
             buffer[i] ^= key[k];
             k++;
-            if (k > unk104)
+            if (k > keyLimit)
             {
                 k = 0;
             }
@@ -39,9 +38,9 @@ inline int CBWCXor::XorBuffer(unsigned char *source, unsigned int length, unsign
     unsigned int idx = 0;
     for (unsigned int i = 0; i < length; i++)
     {
-        destination[i] = (unsigned char)(source[i] ^ ((unsigned char *)body)[idx]);
+        destination[i] = (unsigned char)(source[i] ^ key[idx]);
         idx++;
-        if (idx > unk104)
+        if (idx > keyLimit)
         {
             idx = 0;
         }
@@ -69,8 +68,8 @@ int CBWCXor::SetState(void *data, unsigned int length)
     {
         length = kXorMaxKeyLength;
     }
-    memcpy(&body, data, length);
-    unk104 = length;
+    memcpy(key, data, length);
+    keyLimit = length;
     return 1;
 }
 
@@ -78,7 +77,7 @@ int CBWCXor::SetState(void *data, unsigned int length)
 // FUNCTION: 0x004EEF40
 int CBWCXor::GetStateSize(unsigned int *out)
 {
-    *out = unk104;
+    *out = keyLimit;
     return 1;
 }
 
@@ -86,7 +85,7 @@ int CBWCXor::GetStateSize(unsigned int *out)
 // FUNCTION: 0x004EEF60
 int CBWCXor::GetState(void *dest)
 {
-    memcpy(dest, &body, unk104);
+    memcpy(dest, key, keyLimit);
     return 1;
 }
 
@@ -115,8 +114,8 @@ int CBWCXor::GetEncryptedSize(unsigned int size, unsigned int *out)
 // FUNCTION: 0x004EF060
 CBWCXor::CBWCXor()
 {
-    unk104 = kXorMaxKeyLength;
-    memset(&body, 0, kXorMaxKeyLength);
+    keyLimit = kXorMaxKeyLength;
+    memset(key, 0, kXorMaxKeyLength);
 }
 
 int CBWCXor::Decrypt(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written, unsigned char *error)
