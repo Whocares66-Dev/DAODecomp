@@ -1,0 +1,21 @@
+file	type	kind	evidence
+src/ThirdParty_DirtySDK/DirtyNetWin.cpp	SocketState	local overlay type	the socket module's private state: SocketCreate 0x00448A10 allocates 0x1090 bytes tagged 'dsoc' (allocator returns void *)
+src/ThirdParty_DirtySDK/DirtyNetWin.cpp	SocketRec	local overlay type	the module's socket record: SocketOpenFromHandle 0x00448480 and SocketOpen 0x00448B40 allocate it tagged 'dsoc'; SocketControl 0x004493B0 takes a record list through its void * argument
+src/ThirdParty_DirtySDK/LockerApi.cpp	LockerApiRef	local overlay type	the locker module's private state: 0x00A1D750 allocates 0x836E4 bytes tagged 'lckr'; the sort comparator 0x00A1C780 receives it as its void * context
+src/ThirdParty_DirtySDK/NetConn.cpp	NetConnRef	local overlay type	the module's private state: NetConnStartup 0x00444D80 allocates 0xC bytes tagged 'ncon'
+src/ThirdParty_DirtySDK/ProtoAries.cpp	ProtoAriesRef	local overlay type	the module's private state: ProtoAriesCreate 0x00446090 allocates size * 2 + 0x2FC bytes tagged 'pari'
+src/ThirdParty_DirtySDK/ProtoSSL.cpp	ProtoSSLRef	local overlay type	the module's private state: ProtoSSLCreate 0x0044DB90 allocates 0x128 bytes tagged 'pssl'; ProtoSSLParseCertificate 0x0044CD90 receives it as void *
+src/ThirdParty_DirtySDK/ProtoSSL.cpp	ProtoSSLSession	local overlay type	the module's secure session: ProtoSSLReset 0x0044C2F0 allocates 0x8958 bytes tagged 'pssl'
+src/ThirdParty_DirtySDK/ProtoUdp.cpp	ProtoUdpRef	local overlay type	the module's private state: ProtoUdpCreate 0x0044F530 allocates size + 0x50 bytes tagged 'pudp'
+src/ThirdParty_DirtySDK/ProtoUpnp.cpp	ProtoUpnpRef	local overlay type	the module's private state: ProtoUpnpCreate 0x0044B690 allocates 0x4F4C bytes tagged 'pupp'
+src/ThirdParty_DirtySDK/ProtoUpnp.cpp	ProtoUpnpCmd	local overlay type	the module's 16-byte command record: ProtoUpnpControl 0x0044ADB0 runs a built-in table or the caller's list passed as its void * argument, reading +0/+4/+8/+0xC
+src/ThirdParty_DirtySDK/TelemApi.cpp	TelemApiRef	local overlay type	the module's private state: TelemApiCreate 0x00445170 allocates ringSize * 0x1C + 0xE88 bytes tagged 'telm'
+src/ThirdParty_DirtySDK/TelemApi.cpp	TelemRecord	local overlay type	the module's 0x1C-byte event record: TelemApiCreate 0x00445170 places the record ring at +0xE88 of the same allocation
+src/ThirdParty_Scaleform/GThreads.cpp	GWaitable_SingleWaitData	local overlay type	the single-wait handler's data: 0x00417BA0 receives it as its void * handler argument (+0 waitable, +4 event)
+src/ThirdParty_Scaleform/GThreads.cpp	GAcquireInterface_AcquireDesc	local overlay type	the multiple-wait handlers' data: 0x00417CE0 and 0x00417ED0 receive it as their void * handler argument
+src/ThirdParty_Scaleform/GASLoadVarsObject.cpp	MemberVisitor	duplicate local type	a struct local to one function, named by the exe's RTTI: .?AUMemberVisitor@?6??ToString@GASLoadVarsProto@@SAXABVGASFnCall@@@Z@
+src/ThirdParty_Scaleform/GFxAction.cpp	MemberVisitor	duplicate local type	structs local to two functions, named by the exe's RTTI: .?AUMemberVisitor@?BL@??GAS_GlobalASSetPropFlags@@YAXABVGASFnCall@@@Z@ and .?AUMemberVisitor@?1???0GASGlobalContext@@QAE@PAVGFxMovieRoot@@@Z@
+src/ThirdParty_Scaleform/GFxSprite.cpp	MemberVisitor	duplicate local type	a struct local to one function, named by the exe's RTTI: .?AUMemberVisitor@?4??Set__proto__@GASMovieClipObject@@UAEXPAVGASStringContext@@PAVGASObject@@@Z@
+src/ThirdParty_Scaleform/GImage.cpp	Entry	duplicate local type	GImageColorMap::Entry, the 4-byte entry of the file's own colour map (GImage::ReadTga 0x00419F80 bounds it by the 0x400-byte table); the short name matches unrelated nested Entry types only
+src/Rendering/ModelHierarchyReader.cpp	ChildListEntry	local overlay type	the GFF V4.0 generic list element after the count dword (16-bit type id, 32-bit data offset, 8-byte stride): 0x0058FAC0 reads word [list + 4 + 8i] and dword [list + 8 + 8i]
+src/Video/BinkVideo.cpp	BinkVertex	local overlay type	the vertex format of the Bink quad buffer: 0x004D6C50 writes four 0x18-byte vertices (x, y, z, w, u, v) into the locked buffer
