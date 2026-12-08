@@ -6,6 +6,7 @@
 #include <string.h>
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DBatch.h"
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
@@ -445,7 +446,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
         batch->SetVertexCount(drawNumVertices);
         batch->SetStartIndex(drawStartIndex);
         batch->SetElementCount(drawTriangleCount * 3);
-        ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
+        cachedVertexData->stride = layoutStrides[layoutIndex];
     }
 
     if (g_scaleformVertexCacheEnabled == 0 || cachedVertexData == 0 || cachedIndexStream == 0)

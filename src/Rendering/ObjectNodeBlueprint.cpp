@@ -194,17 +194,14 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     __m128 rot = *(__m128 *)pfVar4;
     __m128 pos = *reinterpret_cast<const __m128 *>(&parentPosition);
     local_70.v = _mm_add_ps(pos, rot);
-    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix, (float *)&local_80, (float *)&local_70);
-    struct
-    {
-        Math::Vector4f row0, row1, row2, row3;
-    } local_50;
-    float *inv = ((Math::Matrix4x4f *)bindMatrix)->InverseRigid((float *)&local_50);
+    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &local_80.x, &local_70.x);
+    Math::Matrix4x4f local_50;
+    const Math::Matrix4x4f *inv = reinterpret_cast<const Math::Matrix4x4f *>(bindMatrix.InverseRigid(local_50.m));
 
-    *(__m128 *)&bindInverseMatrix[0] = *(__m128 *)&inv[0];
-    *(__m128 *)&bindInverseMatrix[4] = *(__m128 *)&inv[4];
-    *(__m128 *)&bindInverseMatrix[8] = *(__m128 *)&inv[8];
-    *(__m128 *)&bindInverseMatrix[12] = *(__m128 *)&inv[12];
+    bindInverseMatrix.row[0] = inv->row[0];
+    bindInverseMatrix.row[1] = inv->row[1];
+    bindInverseMatrix.row[2] = inv->row[2];
+    bindInverseMatrix.row[3] = inv->row[3];
 
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++)
@@ -288,13 +285,13 @@ void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, GraphicsStr
 // folded in the exe with Stub::GetAddress_0x40 (0x00571500)
 void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
 {
-    return bindMatrix;
+    return &bindMatrix;
 }
 
 // folded in the exe with Stub::GetAddress_0x80 (0x00533030)
 void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
 {
-    return bindInverseMatrix;
+    return &bindInverseMatrix;
 }
 
 // folded in the exe with Stub::GetAddress_0xC0 (0x00571510)

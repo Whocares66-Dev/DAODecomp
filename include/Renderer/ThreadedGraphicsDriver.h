@@ -63,10 +63,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                                       GraphicsStructures::VertexElement *elements,
                                                       int a7); // 0x00A21F80
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
-    virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
+    virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            Graphics::IndexRenderStream * p5);                                                                      // 0x00A22BF0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, Graphics::IndexRenderStream *p7); // 0x00A220C0
-    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6, Graphics::IndexRenderStream *p7); // 0x00A220C0
+    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, const D3DDriver::VertexStreamBinding *p9,
                                        Graphics::IndexRenderStream *p10); // 0x00A220D0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size)
     {

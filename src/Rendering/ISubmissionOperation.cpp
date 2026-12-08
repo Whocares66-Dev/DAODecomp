@@ -106,13 +106,13 @@ static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *p
     data = CheckedData(*passes);
 }
 
-static inline void CopyMatrix(__m128 (&dst)[4], const float *src)
+static inline void CopyMatrix(Math::Matrix4x4f &dst, const float *src)
 {
-    const __m128 *rows = reinterpret_cast<const __m128 *>(src);
-    dst[0] = rows[0];
-    dst[1] = rows[1];
-    dst[2] = rows[2];
-    dst[3] = rows[3];
+    const Math::Matrix4x4f *rows = reinterpret_cast<const Math::Matrix4x4f *>(src);
+    dst.row[0] = rows->row[0];
+    dst.row[1] = rows->row[1];
+    dst.row[2] = rows->row[2];
+    dst.row[3] = rows->row[3];
 }
 
 #include "Renderer/SSFBEffectsEnabled.h"

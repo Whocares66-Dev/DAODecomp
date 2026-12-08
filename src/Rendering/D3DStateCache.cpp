@@ -215,10 +215,10 @@ void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shade
         ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
         int n = vec->size();
         vec->resize(n + 1);
-        int *p = (int *)&vec->Back();
-        p[1] = v;
-        p[0] = 4;
-        p[2] = (int)pixel_shader;
+        D3DStateChange *p = &vec->Back();
+        p->a = v;
+        p->type = 4;
+        p->pixelShader = static_cast<IDirect3DPixelShader9 *>(pixel_shader);
     }
 }
 
@@ -292,11 +292,11 @@ void D3DDriver::D3DStateCache::SetTextureStageState(int stage, int type, int val
         stamps.tss[idx] = n;
         int count = stateChanges.size();
         stateChanges.resize(count + 1);
-        int *p = (int *)&stateChanges.Back();
-        p[1] = n;
-        p[0] = 10;
-        p[2] = stage;
-        p[3] = type;
+        D3DStateChange *p = &stateChanges.Back();
+        p->a = n;
+        p->type = 10;
+        p->b = stage;
+        p->c = type;
     }
 }
 
@@ -317,11 +317,11 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, int type, int value,
         ECBase::ECDynArray<D3DStateChange> &changes = stateChanges;
         int n = changes.size();
         changes.resize(n + 1);
-        int *e = (int *)&changes.Back();
-        e[1] = stamp;
-        e[0] = 0xb;
-        e[2] = sampler;
-        e[3] = type;
+        D3DStateChange *e = &changes.Back();
+        e->a = stamp;
+        e->type = 0xb;
+        e->b = sampler;
+        e->c = type;
     }
 }
 
@@ -384,10 +384,10 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void *vertex
         ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
         int n = vec->size();
         vec->resize(n + 1);
-        int *p = (int *)&vec->Back();
-        p[0] = 0xd;
-        p[1] = stamp;
-        p[2] = (int)stream;
+        D3DStateChange *p = &vec->Back();
+        p->type = 0xd;
+        p->a = stamp;
+        p->b = stream;
     }
 }
 
@@ -409,10 +409,10 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
         ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
         int n = vec->size();
         vec->resize(n + 1);
-        int *p = (int *)&vec->Back();
-        p[1] = v;
-        p[0] = 0xe;
-        p[2] = stream;
+        D3DStateChange *p = &vec->Back();
+        p->a = v;
+        p->type = 0xe;
+        p->b = stream;
     }
 }
 
@@ -435,8 +435,8 @@ void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, b
         int count = v.size();
         v.resize(count + 1);
         D3DStateChange *p = &v.Back();
-        ((unsigned int *)p)[1] = n;
-        ((unsigned int *)p)[0] = 0xf;
+        p->a = n;
+        p->type = 0xf;
     }
 }
 

@@ -57,7 +57,7 @@ void D3DGraphicsDriverManager::Shutdown()
 {
     if (capabilitiesManager != 0)
     {
-        delete reinterpret_cast<D3DGraphicsCapabilitiesDriverManager *>(capabilitiesManager);
+        delete capabilitiesManager;
         capabilitiesManager = 0;
     }
     DestroyDriver();
@@ -96,7 +96,7 @@ bool D3DGraphicsDriverManager::Initialize()
     {
         p = 0;
     }
-    capabilitiesManager = reinterpret_cast<int>(p);
+    capabilitiesManager = p;
     initialized = true;
     return true;
 }
@@ -1397,7 +1397,7 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriverManager::vf04()
 }
 
 // folded in the exe with 0x004431A0
-int D3DDriver::D3DGraphicsDriverManager::vf14()
+Graphics::GraphicsCapabilitiesDriverManager *D3DDriver::D3DGraphicsDriverManager::vf14()
 {
     return capabilitiesManager;
 }

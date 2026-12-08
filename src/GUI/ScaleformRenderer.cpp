@@ -13,6 +13,8 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "Graphics/TextureInternal.h"
 #include "D3DDriver/D3DViewport.h"
+#include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 
 #include "Graphics/Texture.h"
 #include "ECMemory/ECMemory.h"
@@ -598,10 +600,11 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
                     driver->CreateVertexStream((void *)vertices, size * count, 2, 1, 0, 0);
                 if (r)
                 {
-                    int *h = (int *)::operator new(0x10);
-                    h[2] = 0;
-                    h[0] = (int)r;
-                    h[1] = 0;
+                    D3DDriver::VertexStreamBinding *h =
+                        static_cast<D3DDriver::VertexStreamBinding *>(::operator new(0x10));
+                    h->offset = 0;
+                    h->stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(r);
+                    h->number = 0;
                     cd->SetRendererData(h);
                 }
             }
@@ -609,7 +612,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
         {
-            stream.cachedVertexData = (int)q->GetRendererData();
+            stream.cachedVertexData = static_cast<D3DDriver::VertexStreamBinding *>(q->GetRendererData());
         }
     }
     stream.SetVertexData((void *)vertices, count, format);

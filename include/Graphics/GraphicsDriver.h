@@ -39,6 +39,11 @@ namespace ECMemory
 template <class T> class StringAllocator;
 }
 
+namespace D3DDriver
+{
+struct VertexStreamBinding;
+}
+
 namespace Graphics
 {
 class RenderTarget;
@@ -109,10 +114,10 @@ class GraphicsDriver
                                             int primitive, int a4, int firstVertex,
                                             GraphicsStructures::VertexElement *elements, int a7) = 0; // 0x68
     virtual void DestroyBatch(Batch *batch) = 0;                                                             // 0x6C
-    virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
+    virtual void DrawBatch(Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            IndexRenderStream * p5) = 0;                                                            // 0x70
-    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, IndexRenderStream *p7) = 0; // 0x74
-    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6, IndexRenderStream *p7) = 0; // 0x74
+    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, const D3DDriver::VertexStreamBinding *p9,
                                        IndexRenderStream *p10) = 0; // 0x78
     virtual RenderFX *CreateEffectFromMemory(const void *data,
                                              unsigned int size) = 0; // 0x7C

@@ -455,7 +455,7 @@ void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 
     RenderContext *context = static_cast<RenderContext *>(viewState);
     {
-        *reinterpret_cast<Math::Matrix4x4f *>(context->projection) = cam->GetProjectionMatrix();
+        context->projection = cam->GetProjectionMatrix();
     }
     {
         Math::Matrix4x4f buffer;

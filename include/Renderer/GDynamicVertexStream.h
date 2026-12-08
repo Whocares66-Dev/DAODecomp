@@ -8,6 +8,11 @@ class IndexRenderStream;
 class VertexRenderStream;
 } // namespace Graphics
 
+namespace D3DDriver
+{
+struct VertexStreamBinding;
+}
+
 namespace Renderer
 {
 class GDynamicVertexStream
@@ -41,7 +46,7 @@ class GDynamicVertexStream
     int layoutIndex; // +0x20
     Graphics::VertexRenderStream *vertexStream;
     Graphics::IndexRenderStream *indexStream;
-    int cachedVertexData;                           // +0x2C: DrawLineStrip 0x00A20E80 clears the dword at
+    D3DDriver::VertexStreamBinding *cachedVertexData;                     // +0x2C: DrawLineStrip 0x00A20E80 clears the dword at
                                                     // renderer+0x268 (stream +0x2C) after drawing
     Graphics::IndexRenderStream *cachedIndexStream; // +0x30: ScaleformRenderer::SetIndexData 0x00A208E0 (stream at
                                                     // renderer+0x23C) clears it and stores the
