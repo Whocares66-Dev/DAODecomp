@@ -424,7 +424,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetDeathblowAttackAnimationId();                          // 0x006A9140
     int GetDecayBehaviour();                                      // 0x006A3A80
     unsigned char GetGender();                                    // 0x006A3650
-    void GetHandItems(void **mainHand, void **offHand);           // 0x006A2B40
+    void GetHandItems(unsigned int *mainHand, unsigned int *offHand);           // 0x006A2B40
     float GetHandWeaponArmourPenetration(CCCreature *target, int hand); // 0x006A87E0
     unsigned int GetHandWeaponSoundMaterial(AnimEvent *event,
                                             unsigned char *hand); // 0x0069E7B0

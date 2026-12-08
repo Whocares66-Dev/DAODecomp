@@ -578,12 +578,12 @@ unsigned int CCCreatureStats::GetWeaponStyleCondition()
 
     if (creature != 0)
     {
-        void *mainHandId = (void *)0xffffffff;
-        void *offHandId = (void *)0xffffffff;
+        unsigned int mainHandId = 0xffffffff;
+        unsigned int offHandId = 0xffffffff;
         creature->GetHandItems(&mainHandId, &offHandId);
 
-        CCItem *mainHand = g_clientExoApp->GetItemById((unsigned int)mainHandId);
-        CCItem *offHand = g_clientExoApp->GetItemById((unsigned int)offHandId);
+        CCItem *mainHand = g_clientExoApp->GetItemById(mainHandId);
+        CCItem *offHand = g_clientExoApp->GetItemById(offHandId);
         if (mainHand != 0)
         {
             mainType = mainHand->GetBaseItemType();

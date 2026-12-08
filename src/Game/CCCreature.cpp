@@ -3252,7 +3252,7 @@ void CCCreature::EventHandler(int event, int a, void *data, int b, int c)
         float y = arr->GetFloat(1);
         float z = arr->GetFloat(2);
         unsigned int id = arr->GetObject(0);
-        CCObject *creature = (CCObject *)g_clientExoApp->GetCreatureById(id);
+        CCObject *creature = g_clientExoApp->GetCreatureById(id);
         CCArea *area = Area();
         if (creature != 0 && area != 0)
         {
@@ -3440,12 +3440,12 @@ int CCCreature::HasRangedWeapon()
 
 // From src/Game/0x006A2B40_CCCreature_GetHandItems.cpp
 // FUNCTION: 0x006A2B40
-void CCCreature::GetHandItems(void **mainHand, void **offHand)
+void CCCreature::GetHandItems(unsigned int *mainHand, unsigned int *offHand)
 {
     Equipment *e = equipment.Get();
-    *mainHand = (void *)e->slots.GetItemIdAt(0);
+    *mainHand = e->slots.GetItemIdAt(0);
     e = equipment.Get();
-    *offHand = (void *)e->slots.GetItemIdAt(1);
+    *offHand = e->slots.GetItemIdAt(1);
 }
 
 // From src/Game/0x006A2B80_CCCreature_IsHostileTo.cpp
@@ -6076,14 +6076,14 @@ bool CCCreature::RecheckWeaponsDrawn(bool a, bool b)
 float CCCreature::GetWeaponCombatRating(int hand)
 {
     float rating = 0.0f;
-    void *mainHand;
-    void *offHand;
+    unsigned int mainHand;
+    unsigned int offHand;
     GetHandItems(&mainHand, &offHand);
     CCItem *pItem;
     if (hand == 1)
-        pItem = g_clientExoApp->GetItemById((unsigned int)mainHand);
+        pItem = g_clientExoApp->GetItemById(mainHand);
     else
-        pItem = g_clientExoApp->GetItemById((unsigned int)offHand);
+        pItem = g_clientExoApp->GetItemById(offHand);
     if (pItem != 0)
     {
         g_rules->GetFloat(6, (unsigned int)pItem->baseItemRow, 0xa2ce7725, &rating);
@@ -6096,17 +6096,17 @@ float CCCreature::GetWeaponCombatRating(int hand)
 int CCCreature::GetWeaponBaseDamage(int hand)
 {
     int result = 0;
-    void *mainHand;
-    void *offHand;
+    unsigned int mainHand;
+    unsigned int offHand;
     GetHandItems(&mainHand, &offHand);
     CCItem *pvVar2;
     if (hand == 1)
     {
-        pvVar2 = g_clientExoApp->GetItemById((unsigned int)mainHand);
+        pvVar2 = g_clientExoApp->GetItemById(mainHand);
     }
     else
     {
-        pvVar2 = g_clientExoApp->GetItemById((unsigned int)offHand);
+        pvVar2 = g_clientExoApp->GetItemById(offHand);
     }
     if (pvVar2 != 0)
     {
@@ -6124,17 +6124,17 @@ int CCCreature::GetWeaponBaseDamage(int hand)
 float CCCreature::GetHandWeaponStrengthModifier(int hand)
 {
     float value = 0.0f;
-    void *mainHand;
-    void *offHand;
+    unsigned int mainHand;
+    unsigned int offHand;
     GetHandItems(&mainHand, &offHand);
     CCItem *item;
     if (hand == 1)
     {
-        item = g_clientExoApp->GetItemById((unsigned int)mainHand);
+        item = g_clientExoApp->GetItemById(mainHand);
     }
     else
     {
-        item = g_clientExoApp->GetItemById((unsigned int)offHand);
+        item = g_clientExoApp->GetItemById(offHand);
     }
     if (item != 0)
     {
@@ -6152,17 +6152,17 @@ float CCCreature::GetHandWeaponStrengthModifier(int hand)
 float CCCreature::GetHandWeaponArmourPenetration(CCCreature *target, int hand)
 {
     float result = 0.0f;
-    void *offHand;
-    void *mainHand;
+    unsigned int offHand;
+    unsigned int mainHand;
     GetHandItems(&mainHand, &offHand);
     CCItem *item;
     if (hand == 1)
     {
-        item = g_clientExoApp->GetItemById((unsigned int)mainHand);
+        item = g_clientExoApp->GetItemById(mainHand);
     }
     else
     {
-        item = g_clientExoApp->GetItemById((unsigned int)offHand);
+        item = g_clientExoApp->GetItemById(offHand);
     }
     if (item != 0)
     {
