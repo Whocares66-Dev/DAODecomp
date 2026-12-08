@@ -5,6 +5,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Animation/WeightTween.h"
 #include "ECBase/ECDynArray.h"
+#include "Animation/BlendNode.h"
 namespace ECBase { class ECString; }
 namespace GraphicsStructures { class ExportValue; }
 
@@ -21,7 +22,6 @@ namespace Animation
 {
 
 class AnimationTree;
-struct BlendNode;
 // the node vector Object::BuildClipLists 0x0054D4B0 passes to both
 // CollectActiveClips and AppendCachedRoot is Object::blendNodes
 typedef BlendNode BlendTreeNode;
@@ -65,6 +65,7 @@ class ModelAnimationTree : public IModelAnimationTree
       public:
         EntryVector(unsigned int n); // 0x00814FF0
         Entry *Back();               // 0x008143F0
+        void EntryRange(Entry **first, Entry **last); // 0x008141B0 (Advance/UpdateWeights call it on entries)
     };
 
     ModelAnimationTree();                                    // 0x00815070
@@ -108,7 +109,6 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual void DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines);    // slot 31, 0x00814710
 
     void ResizeEntries(unsigned int count);                         // 0x008134B0
-    void EntryRange(Entry **begin, Entry **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
     void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes,
                             ECBase::ECDynArray<ClipContribution> *overrideClips,
@@ -118,9 +118,7 @@ class ModelAnimationTree : public IModelAnimationTree
     GraphicsStructures::Object * model;                                                      // +0x04 (GraphicsStructures::Object*)
     Multithreading::SynchSafePointer<AnimationTree> treeDefinition; // +0x08
     EntryVector entries;                                            // +0x10
-    int cachedRootPrefix[9];                                        // +0x20
-    float weight;                                                   // +0x44
-    int unk48[2];                                                   // +0x48
+    BlendTreeNode cachedRoot;                                       // +0x20: CollectActiveClips' root node (its weight at +0x44)
     ECBase::ECDynArray<unsigned int> activeNodeIndices;             // +0x50
 };
 

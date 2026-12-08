@@ -166,8 +166,7 @@ void CCWayPoint::UpdateMapNoteList()
                 CCWayPoint *local = this;
                 ECBase::ECDynArray<CCWayPoint *> *v =
                     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress();
-                if (reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(v)->IndexOf(
-                        reinterpret_cast<const unsigned int &>(local)) == -1)
+                if (v->IndexOf(local) == -1)
                     v->push_back(local);
             }
             static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
@@ -176,9 +175,7 @@ void CCWayPoint::UpdateMapNoteList()
     }
     {
         CCWayPoint *local = this;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(
-            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
-            ->RemoveValue(reinterpret_cast<const unsigned int &>(local));
+        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress()->RemoveValue(local);
     }
     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
@@ -197,9 +194,7 @@ CCWayPoint::~CCWayPoint()
     }
     {
         CCWayPoint *local = this;
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(
-            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
-            ->RemoveValue(reinterpret_cast<const unsigned int &>(local));
+        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress()->RemoveValue(local);
     }
     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }

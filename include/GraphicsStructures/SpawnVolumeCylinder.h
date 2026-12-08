@@ -10,6 +10,7 @@
 // [esi], [esi+4], [esi+8]) and used to place the sample. The words at +0x0C and
 // +0x1C are never read or written in the loader or in Sample: pad.
 #include "SpawnVolume.h"
+#include "Math/Vector3.h"
 
 namespace GraphicsStructures
 {
@@ -17,7 +18,7 @@ class SpawnVolumeCylinder : public SpawnVolume
 {
   public:
     SpawnVolumeCylinder(float radius_, float height_, float x, float y, float z)
-        : radius(radius_), height(height_), axisX(x), axisY(y), axisZ(z)
+        : radius(radius_), height(height_), axis(x, y, z)
     {
     }
     virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
@@ -26,9 +27,7 @@ class SpawnVolumeCylinder : public SpawnVolume
     float radius;  // +0x04
     float height;  // +0x08
     char pad0C[4]; // +0x0C
-    float axisX;   // +0x10
-    float axisY;   // +0x14
-    float axisZ;   // +0x18
+    Vector3 axis;  // +0x10
     char pad1C[4]; // +0x1C
 };
 typedef char SpawnVolumeCylinder_size[sizeof(SpawnVolumeCylinder) == 0x20 ? 1 : -1];

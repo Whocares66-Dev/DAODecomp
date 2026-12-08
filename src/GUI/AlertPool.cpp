@@ -137,11 +137,6 @@ static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString * addr
     return *address;
 }
 
-static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
-{
-    reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
-}
-
 #include "SmartData/IndexedPointerArrayTraits.h"
 
 template <class A>
@@ -741,7 +736,7 @@ Alert *Notifications::GetOrCreateByType(int type)
 }
 
 // FUNCTION: 0x00629C20
-void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b, unsigned int c)
+void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
@@ -750,14 +745,14 @@ void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * 
         {
             s->customText.Set(AsStringRef(a));
             s->customIcon.Set(AsStringRef(b));
-            SetWasUberRaw(s, c);
+            s->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
     }
 }
 
 // FUNCTION: 0x00629CA0
-void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag, unsigned int count)
+void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
@@ -765,14 +760,14 @@ void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * 
         if (a != 0)
         {
             a->SetQuest(AsStringRef(plot), AsStringRef(text), flag);
-            SetWasUberRaw(a, count);
+            a->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
     }
 }
 
 // FUNCTION: 0x00629D00
-void Notifications::AddCodexAlert(ECBase::ECString * entry, unsigned int flag)
+void Notifications::AddCodexAlert(ECBase::ECString * entry, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
@@ -780,7 +775,7 @@ void Notifications::AddCodexAlert(ECBase::ECString * entry, unsigned int flag)
         if (a != 0)
         {
             a->SetQuest(AsStringRef(entry), "", false);
-            SetWasUberRaw(a, flag);
+            a->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
     }

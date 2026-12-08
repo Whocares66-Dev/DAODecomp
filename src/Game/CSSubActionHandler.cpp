@@ -2495,7 +2495,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
 
 // FUNCTION: 0x007A5FC0
 int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5, int value,
-                                        int *clipRequest)
+                                        DeathblowParams *clipRequest)
 {
     if (animationId != 0)
     {
@@ -2509,7 +2509,7 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
             arr->SetFloat(2, blk.targetYaw);
             arr->SetFlag(1, blk.hasTargetPosition);
             arr->SetVector(1, &blk.pos);
-            arr->SetObject(0, *clipRequest);
+            arr->SetObject(0, clipRequest->partnerId);
         }
         arr->SetFlag(3, flag3);
         arr->SetFlag(5, flag5);

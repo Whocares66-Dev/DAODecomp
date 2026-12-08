@@ -1044,7 +1044,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
         if (!item)
             return 0;
         stats = creature->stats.Get();
-        canUse = stats->CanUseAbility(ability, 0, reinterpret_cast<std::wstring *>(&item->tagText));
+        canUse = stats->CanUseAbility(ability, 0, &item->tagText);
     }
     else
     {
@@ -1914,7 +1914,7 @@ applyDeathblow:
         creature->manualPlacement = 1;
     }
 
-    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, reinterpret_cast<int *>(params));
+    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, params);
     if (params)
         delete params;
     if (result)

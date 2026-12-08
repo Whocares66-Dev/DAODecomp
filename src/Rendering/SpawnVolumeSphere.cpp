@@ -9,7 +9,6 @@
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/SpawnVolumeCylinder.h"
-#include <new>
 #include "GraphicsStructures/SpawnVolumeBox.h"
 
 extern unsigned g_randomState;
@@ -100,29 +99,30 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     float angleFraction = (float)(int)(g_randomState >> 16 & 0x7fff) * 3.0518509447574615e-05;
     float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
     const Vector3f &unitZ = Vector3f::UnitZ();
-    const Vector3 &cylinderAxis = *reinterpret_cast<const Vector3 *>(&this->axisX);
-    VectorStorage cross;
-    Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
+    const Vector3 &cylinderAxis = this->axis;
     VectorStorage tangent;
-    Vector3::Normalized(&tangent, &cross);
-    Quaternion &rotation = *new (&cross) Quaternion;
-    rotation.FromAxisAngle(&cylinderAxis.x, angle);
-
+    {
+        VectorStorage cross;
+        Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
+        Vector3::Normalized(&tangent, &cross);
+    }
     VectorStorage rotatedTangent;
-    Vector3 *direction = Quaternion::RotateVector(&rotatedTangent, &rotation, &tangent);
+    Vector3 *direction;
+    {
+        Quaternion rotation;
+        rotation.FromAxisAngle(&cylinderAxis.x, angle);
+        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, &tangent);
+    }
 
     VectorStorage unitDirection;
     *(__m128 *)outNormal = *(__m128 *)Vector3::Normalized(&unitDirection, direction);
 
     VectorStorage radial, axial;
-    const Vector3 *normal = outNormal;
-    radial.x = radialDistance * normal->x;
-    const float normalY = normal->y;
-    const float scale = radialDistance;
-    radial.y = normalY * scale;
-    radial.z = scale * normal->z;
+    radial.x = radialDistance * outNormal->x;
+    radial.y = radialDistance * outNormal->y;
+    radial.z = radialDistance * outNormal->z;
 
-    const float *axisData = &this->axisX;
+    const float *axisData = &this->axis.x;
     axial.x = axialDistance * axisData[0];
     axial.y = axialDistance * axisData[1];
     axial.z = axialDistance * axisData[2];

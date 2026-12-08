@@ -472,10 +472,7 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
 
         if (found != 0)
         {
-            // The original passes the manager as the receiver of this call.
-            typedef void(__thiscall * ApplyRemoteMaterial)(VfxManager *, unsigned int);
-            ApplyRemoteMaterial apply = reinterpret_cast<ApplyRemoteMaterial>(&VfxManager::ApplyRemoteMaterial);
-            apply(VfxManager::Get(), found->vfxHandle);
+            VfxManager::Get()->ApplyRemoteMaterial(found->vfxHandle);
         }
     }
 }

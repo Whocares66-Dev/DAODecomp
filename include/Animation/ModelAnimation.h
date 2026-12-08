@@ -27,6 +27,7 @@ class ExportValue;
 
 namespace Animation
 {
+class KeyTrack;
 class ModelAnimationNode;
 class KeyTrack;
 

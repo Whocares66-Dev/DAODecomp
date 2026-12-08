@@ -314,6 +314,6 @@ Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math:
         d = Dot3(offset, s_segmentDir, offset.z) / d;
     }
     float t = Range(d, 1.0, 0.0);
-    *reinterpret_cast<Vector3f *>(out) = Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z));
+    out->v = Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z)).simd;
     return out;
 }
