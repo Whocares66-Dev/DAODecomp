@@ -285,9 +285,9 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
-template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T &value)
+template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
 {
-    set.insert(value);
+    delete defaultValue;
 }
 
 template <>
@@ -1280,6 +1280,8 @@ static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector
     out.point.y = v.y;
     out.point.z = v.z;
 }
+
+// FUNCTION: 0x00827A30 DefaultSet<Physics::PhysicsActor *>::~DefaultSet
 
 // FUNCTION: 0x00827B70
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)

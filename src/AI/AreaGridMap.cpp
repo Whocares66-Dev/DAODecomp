@@ -79,9 +79,6 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
     return out;
 }
 
-// 0x00842950 is the compiler-emitted COMDAT for entries.insert(...) instantiated in this TU.
-// FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Pathfinding::AreaGridEntry *,std::less<int>,std::allocator<std::pair<int const ,Pathfinding::AreaGridEntry *> >,0> >::insert
-
 // FUNCTION: 0x00A48570
 Pathfinding::AreaGridEntry::~AreaGridEntry()
 {
