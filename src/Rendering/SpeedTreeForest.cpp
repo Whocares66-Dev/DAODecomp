@@ -119,7 +119,6 @@ extern "C"
 #include "Resources.h"
 #include <windows.h>
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
-#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
 #include "Renderer/RenderContext.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/Batch.h"
@@ -1205,19 +1204,16 @@ void SpeedTreeWorld::WindProxy::UpdateWind()
 }
 
 } // namespace GraphicsStructures
-// From
-// src/Rendering/0x0052D100_GraphicsStructures_SpeedTreeModel_LodMeshArray_GetAt.cpp
+// The batch array's element access, out of line here (DrawLeafCardInstance calls it).
 // FUNCTION: 0x0052D100
-void *GraphicsStructures::SpeedTreeModel::LodMeshArray::GetAt(unsigned int index)
+template <> inline __declspec(noinline) Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index) const
 {
     if (index >= count)
     {
         return &s_default;
     }
-    return (void *)((char *)data + index * 4);
+    return &Data()[index];
 }
-
-void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;
 
 // From src/Physics/0x0052D120_Physics_ISimulatable_ISimulatable.cpp
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
@@ -1738,7 +1734,7 @@ bool SpeedTreeModel::SelectKind(int kind)
     currentGeometry = geo;
     selectedMaterial = (mat);
 check:
-    if (!currentGeometry->indices.count)
+    if (!currentGeometry->batches.count)
     {
         currentGeometry = 0;
         return false;
@@ -1747,20 +1743,6 @@ check:
 }
 
 typedef SpeedTreeModel::KindGeometry KindGeometry;
-
-typedef SpeedTreeModel::LodMeshArray LodMeshArray;
-
-static __forceinline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
-{
-    if (index >= meshes.count)
-        return &LodMeshArray::s_default;
-    return meshes.data + index;
-}
-
-static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
-{
-    return *reinterpret_cast<LodMeshArray *>(&geometry->indices);
-}
 
 // From src/Rendering/0x0052DE10_GraphicsStructures_SpeedTreeModel_DrawLeafInstance.cpp
 // FUNCTION: 0x0052DE10
@@ -1774,14 +1756,14 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
     int level = 0;
     instance->GetKindLod(selectedKind, &level, &alpha, 0);
     KindGeometry *geom = currentGeometry;
-    unsigned int count = geom->indices.count;
+    unsigned int count = geom->batches.count;
     if (level >= (int)count)
     {
         level = count - 1;
     }
     if (level > -1)
     {
-        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = geom->batches[level];
         if (value != 0)
         {
             if (leafCardStateEntry != 0)
@@ -1798,14 +1780,14 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
 
     instance->GetKindLod(selectedKind, &level, &alpha, 1);
     geom = currentGeometry;
-    count = geom->indices.count;
+    count = geom->batches.count;
     if (level >= (int)count)
     {
         level = count - 1;
     }
     if (level > -1)
     {
-        Graphics::Batch *value = *static_cast<Graphics::Batch **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        Graphics::Batch *value = geom->batches[level];
         if (value != 0)
         {
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
@@ -2573,27 +2555,27 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(ECBase::ECDynArray<Renderer::Vertex
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     int running = 0;
-    leafCardGeometry.indices.Resize(count);
+    leafCardGeometry.batches.Resize(count);
     unsigned int i = 0;
     if (count > 0)
     {
         do
         {
             int n = lodCounts[i];
-            void *r = 0;
+            Graphics::Batch *r = 0;
             if (n != 0)
             {
                 r = driver->CreateBatch(buffer, n * 3, 0, baseOffset + running, leafCardGeometry.vertexElements, 0);
             }
             running += lodCounts[i] * 3;
-            void **p;
-            if (i >= leafCardGeometry.indices.Size())
+            Graphics::Batch **p;
+            if (i >= leafCardGeometry.batches.Size())
             {
-                p = &LodMeshArray::s_default;
+                p = &FixedArray<Graphics::Batch *>::s_default;
             }
             else
             {
-                p = static_cast<void **>(leafCardGeometry.indices.data) + i;
+                p = leafCardGeometry.batches.Data() + i;
             }
             i = i + 1;
             *p = r;
@@ -2734,14 +2716,14 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
     int level = 0;
     (pvVar4)->GetKindLod(kind, &level, &alpha, 0);
     SpeedTreeModel::KindGeometry *geom = currentGeometry;
-    int count = geom->indices.Size();
+    int count = geom->batches.Size();
     if (level >= count)
     {
         level = count - 1;
     }
     if ((float)level >= 0.0f)
     {
-        Graphics::Batch **mesh = static_cast<Graphics::Batch **>(GetLodMeshes(geom).GetAt(level));
+        Graphics::Batch **mesh = geom->batches.At(level);
         Graphics::Batch *meshVal = *mesh;
         if (meshVal != 0)
         {
@@ -4545,7 +4527,7 @@ inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructur
 // From
 // src/Rendering/0x00535440_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
 // FUNCTION: 0x00535440
-GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : indices(0)
+GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : batches(0)
 {
     vertexElements = 0;
     vertexSize = 0;
@@ -4561,14 +4543,14 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::~KindGeometry()
     {
         ::operator delete(vertexElements);
     }
-    unsigned int n = indices.count;
-    int *arr = (int *)indices.GetData();
+    unsigned int n = batches.count;
+    Graphics::Batch **arr = batches.GetData();
     Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
     for (unsigned int i = 0; i < n; i++)
     {
         if (arr[i] != 0)
         {
-            drv->DestroyBatch((Graphics::Batch *)arr[i]);
+            drv->DestroyBatch(arr[i]);
         }
     }
 }
@@ -4669,13 +4651,13 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::Vertex
 {
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    leafMeshGeometry.indices.Resize(count);
+    leafMeshGeometry.batches.Resize(count);
     unsigned int i = 0;
     if (count > 0)
     {
         do
         {
-            void *mesh = 0;
+            Graphics::Batch *mesh = 0;
             if (leafLodIndexOffsets != 0)
             {
                 int n;
@@ -4697,14 +4679,14 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::Vertex
                                                    leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
                 }
             }
-            void **dest;
-            if (i >= leafMeshGeometry.indices.count)
+            Graphics::Batch **dest;
+            if (i >= leafMeshGeometry.batches.count)
             {
-                dest = &LodMeshArray::s_default;
+                dest = &FixedArray<Graphics::Batch *>::s_default;
             }
             else
             {
-                dest = reinterpret_cast<void **>(leafMeshGeometry.indices.data) + i;
+                dest = leafMeshGeometry.batches.Data() + i;
             }
             *dest = mesh;
             i = i + 1;
@@ -5130,13 +5112,13 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
         return;
     }
     {
-        FixedArray<unsigned int> *indices = &geom->indices;
-        indices->Resize(count);
+        FixedArray<Graphics::Batch *> *batches = &geom->batches;
+        batches->Resize(count);
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
         for (unsigned int i = 0; i < count; ++i)
         {
-            void *value = 0;
+            Graphics::Batch *value = 0;
             if (lists->stripCounts[i] != 0)
             {
                 int n = lists->stripLengths[i][0];
@@ -5146,9 +5128,7 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);
             }
-            Core::PointerArray *array = &geom->indices;
-            void **dest = i >= array->count ? &LodMeshArray::s_default : &static_cast<void **>(array->data)[i];
-            *dest = value;
+            geom->batches[i] = value;
         }
     }
 }
