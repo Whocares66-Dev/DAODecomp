@@ -254,7 +254,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
     unsigned int count;
     Gff4::BlockRef list;
     saveStruct->GetGenericListField(&list, Gff4::FieldId::SavegameStatList);
-    Gff4::RefOut element;
+    Gff4::GenericBlockRef element;
     Gff4::BlockRef sub;
     sub.block = 0;
     sub.blockOffset = 0;
@@ -269,7 +269,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
             if (element.block != 0)
             {
                 Gff4::BlockRef resolved;
-                sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                sub = *element.ResolveStruct(&resolved);
                 if (sub.block != 0)
                 {
                     unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
@@ -299,7 +299,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
                 if (element.block != 0)
                 {
                     Gff4::BlockRef resolved;
-                    sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                    sub = *element.ResolveStruct(&resolved);
                     if (sub.block != 0)
                     {
                         unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
@@ -330,7 +330,7 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
                 if (element.block != 0)
                 {
                     Gff4::BlockRef resolved;
-                    sub = *((Gff4::BlockRef *)&element)->ResolveStruct(&resolved);
+                    sub = *element.ResolveStruct(&resolved);
                     if (sub.block != 0)
                     {
                         unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
@@ -553,7 +553,8 @@ void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::Rooted
     AddField(*saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList, 0xa000ffff);
 }
 
-static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::BlockRef &element, Gff4::BlockRef &resolved)
+static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::GenericBlockRef &element,
+                                            Gff4::BlockRef &resolved)
 {
     const Gff4::BlockRef &handle = *element.ResolveStruct(&resolved);
     target.block = handle.block;
@@ -579,8 +580,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
     const unsigned int propertyIdField = Gff4::FieldId::SavegameStatPropertyIndex;
     // The save field is 16 bits. The writer widens IDs in its stack locals.
     unsigned int listCount;
-    Gff4::RefOut cursor;
-    Gff4::BlockRef &element = reinterpret_cast<Gff4::BlockRef &>(cursor);
+    Gff4::GenericBlockRef element;
 
     if (!list->block)
         return;
@@ -602,7 +602,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                 {
                     const unsigned int pendingId = state.pending[i];
                     unsigned int savedId = pendingId;
-                    cursor = list->GetGenericListElement(first + i);
+                    element = list->GetGenericListElement(first + i);
                     element.NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
                     ResolveSaveStruct(state.target, element, state.resolved);
                     state.target.SetUInt16(propertyIdField, *reinterpret_cast<unsigned short *>(&savedId));
@@ -616,8 +616,8 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
         bool saved = false;
         for (unsigned int index = 0; index < listCount; ++index)
         {
-            cursor = list->GetGenericListElement(index);
-            if (cursor.block)
+            element = list->GetGenericListElement(index);
+            if (element.block)
             {
                 ResolveSaveStruct(state.target, element, state.resolved);
                 if (state.target.block)

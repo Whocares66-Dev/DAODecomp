@@ -284,11 +284,11 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
 
 // From src/Resources/0x00642D10_Gff4_BlockRef_ResolveStruct.cpp
 // FUNCTION: 0x00642D10
-Gff4::BlockRef *Gff4::BlockRef::ResolveStruct(Gff4::BlockRef *out)
+Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
 {
     unsigned int tmp;
     Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset + 4, &child))
+    if (block->FindChild(offset + 4, &child))
     {
         unsigned int *p = ReadDword(&tmp);
         unsigned char w = (unsigned char)(*p >> 30);
@@ -850,10 +850,10 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             Gff4::BlockRef *handle;
             if (refs.genericList.block)
             {
-                Gff4::RefOut element = refs.genericList.GetGenericListElement(i);
+                Gff4::GenericBlockRef element = refs.genericList.GetGenericListElement(i);
                 if (!element.block)
                     continue;
-                handle = reinterpret_cast<Gff4::BlockRef &>(element).ResolveStruct(&refs.resolved);
+                handle = element.ResolveStruct(&refs.resolved);
                 refs.area.offset = handle->offset;
             }
             else if (refs.structList.block)
@@ -898,12 +898,11 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             {
                 unsigned int index = refs.genericList.GetListCount();
                 refs.genericList.ResizeList(index + 1);
-                Gff4::RefOut created = refs.genericList.GetGenericListElement(index);
+                Gff4::GenericBlockRef created = refs.genericList.GetGenericListElement(index);
                 if (!created.block)
                     goto missing;
-                Gff4::BlockRef &createdRef = reinterpret_cast<Gff4::BlockRef &>(created);
-                createdRef.NewStructBlock(s_areaTemplate);
-                handle = createdRef.ResolveStruct(&refs.result);
+                created.NewStructBlock(s_areaTemplate);
+                handle = created.ResolveStruct(&refs.result);
                 typeWord = handle->offset;
             }
             else if (refs.structList.block)
