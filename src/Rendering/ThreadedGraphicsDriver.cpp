@@ -244,7 +244,7 @@ bool ::Renderer::ThreadedGraphicsDriver::IsInScene()
 // From
 // src/Rendering/0x00A220C0_Renderer_ThreadedGraphicsDriver_DrawBatchRange.cpp
 // FUNCTION: 0x00A220C0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, int a5,
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, const D3DDriver::VertexStreamBinding *a5,
                                                         Graphics::IndexRenderStream *a6)
 {
 }
@@ -253,7 +253,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int
 // src/Rendering/0x00A220D0_Renderer_ThreadedGraphicsDriver_DrawBatchIndexedRange.cpp
 // FUNCTION: 0x00A220D0
 void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(int a0, int a1, int a2, int a3, int a4, int a5, int a6,
-                                                               int a7, int a8, Graphics::IndexRenderStream *a9)
+                                                               int a7, const D3DDriver::VertexStreamBinding *a8, Graphics::IndexRenderStream *a9)
 {
 }
 
@@ -786,7 +786,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 
 // From src/Rendering/0x00A22BF0_Renderer_ThreadedGraphicsDriver_DrawBatch.cpp
 // FUNCTION: 0x00A22BF0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, int p4,
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                                                  Graphics::IndexRenderStream *p5)
 {
     Graphics::Batch *batch = batchp;
@@ -807,7 +807,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
             r = commandRing;
             r->PushPtr(batch);
             r = commandRing;
-            r->PushInt(p4);
+            r->PushPtr(p4);
             r = commandRing;
             r->PushPtr(p5);
             int uVar4 = batch->GetParam();
@@ -843,7 +843,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
         r = commandRing;
         r->PushPtr(batch);
         r = commandRing;
-        r->PushInt(p4);
+        r->PushPtr(p4);
         r = commandRing;
         r->PushPtr(p5);
         int v = batch->GetParam();
@@ -870,7 +870,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
     r = commandRing;
     r->PushPtr(batch);
     r = commandRing;
-    r->PushInt(p4);
+    r->PushPtr(p4);
     r = commandRing;
     r->PushPtr(p5);
     r = commandRing;

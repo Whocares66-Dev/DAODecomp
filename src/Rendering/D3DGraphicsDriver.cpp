@@ -456,7 +456,7 @@ void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_
 }
 
 // FUNCTION: 0x008688E0
-void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, Graphics::IndexRenderStream * p5)
+void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, const D3DDriver::VertexStreamBinding *p4, Graphics::IndexRenderStream * p5)
 {
     D3DBatch *batch = (D3DBatch *)batch_;
     if (batch->GetFlags() & 0x10)
@@ -474,7 +474,7 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, in
 }
 
 // FUNCTION: 0x008689A0
-void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6,
+void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6,
                                                   Graphics::IndexRenderStream *p7)
 {
     static_cast<D3DBatch *>(batch)->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7);
@@ -482,7 +482,7 @@ void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2
 
 // FUNCTION: 0x008689E0
 void D3DDriver::D3DGraphicsDriver::DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8,
-                                                         int p9, Graphics::IndexRenderStream * p10)
+                                                         const D3DDriver::VertexStreamBinding *p9, Graphics::IndexRenderStream * p10)
 {
     D3DBatchIndex *batch = reinterpret_cast<D3DBatchIndex *>(p1);
     batch->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7, p8, p9, p10);
