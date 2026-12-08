@@ -1956,7 +1956,7 @@ void CCCreatureStats::SetCooldown(int ability, float duration, ECBase::ECString 
 }
 
 // FUNCTION: 0x0071DD10
-void CCCreatureStats::ForScript_GetConditionedAbilities(std::vector<unsigned int> *out, int conditions)
+void CCCreatureStats::ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> *out, int conditions)
 {
     for (unsigned int i = 0; i < activeModalAbilities.InlineSize(); ++i)
     {
@@ -1965,7 +1965,7 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(std::vector<unsigned int
         if (r != 1)
         {
             int *p = &activeModalAbilities[i];
-            out->push_back(*(const unsigned int *)p);
+            out->push_back(*p);
         }
     }
 }

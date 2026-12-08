@@ -892,6 +892,7 @@ static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *nod
     proxy->setUserPointer(user);
 }
 
+// NONMATCHING: 6 bytes differ; declaration-count tie: the independent load mov esi,[ebp+8] after Umbra::Object::set is scheduled one instruction earlier
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {

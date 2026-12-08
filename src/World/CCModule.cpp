@@ -37,7 +37,6 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 #include "WorldMap.h"
 #include "Journal.h"
 #include "TutorialControl.h"
-#include "Core/Vector.h"
 #include "CClientExoApp.h"
 #include "CCPlayer.h"
 #include "CCCreature.h"

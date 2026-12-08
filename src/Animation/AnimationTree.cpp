@@ -407,20 +407,16 @@ Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, void *buffer)
     Load(gff);
 }
 
-// FUNCTION: 0x008134B0
-void ModelAnimationTree::ResizeEntries(unsigned int count)
-{
-    static_cast<std::vector<Entry> *>(static_cast<void *>(this))->resize(count, Entry(false, 1.0f));
-}
+// FUNCTION: 0x008134B0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize
+template void ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize(unsigned int);
 
 // From src/Animation/0x00813510_Animation_AnimationTree_CreateInstance.cpp
 // FUNCTION: 0x00813510
 Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
 {
     Animation::ModelAnimationTree *tree = new Animation::ModelAnimationTree();
-    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries =
-        static_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *>(static_cast<void *>(&tree->entries));
-    ((Animation::ModelAnimationTree *)entries)->ResizeEntries(nodeCount);
+    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries = &tree->entries;
+    entries->Resize(nodeCount);
     for (unsigned int i = 0; i < nodeCount; i++)
     {
         Animation::ModelAnimationTree::Entry &e = (*entries)[i];

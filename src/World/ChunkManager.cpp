@@ -56,7 +56,6 @@
 #include "WStringMap.h"
 #include <string>
 #include "WorldDatabase.h"
-#include "Core/Vector.h"
 #include "CCArea.h"
 #include "EclipsePrivate/CContent.h"
 #include "Renderer/LightManagerDefault.h"

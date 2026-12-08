@@ -10,7 +10,6 @@ class StructReader;
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 class RIMTreeManager;
-#include "Core/Vector.h"
 class RIMTree
 {
   public:

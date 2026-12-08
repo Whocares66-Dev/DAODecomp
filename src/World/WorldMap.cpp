@@ -38,7 +38,6 @@
 #include "ArrivalPoint.h"
 #include "VC8VectorAccess.h"
 #include "Gff4/BlockRef.h"
-#include "Core/Vector.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/NameList.h"
 #include "Resources.h"

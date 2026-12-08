@@ -236,7 +236,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "SharedCharacterStage.h"
 #include "Resources.h"
 #include "ScriptCache.h"
-#include "Core/Vector.h"
 #include "Gff4/ImageView.h"
 #include "GameModeLoading.h"
 #include "GameModeLoadingData.h"
@@ -18670,7 +18669,7 @@ int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
     if (creature != 0)
     {
         CCCreatureStats *stats = creature->stats.Get();
-        stats->ForScript_GetConditionedAbilities(reinterpret_cast<std::vector<unsigned int> *>(&abilities), conditions);
+        stats->ForScript_GetConditionedAbilities(&abilities, conditions);
     }
     p = new ScriptArray(&abilities);
     if (g_pVirtualMachine->StackPushArray(p) == 0)

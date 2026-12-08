@@ -159,6 +159,11 @@ template <class T> class ECDynArray : public std::vector<T>
     // value; __thiscall on the array, the value passed by address
     // (Object::RemoveDependency 0x0054A280).
     void RemoveValue(const T &value);
+    // 0x0046DCB0 (one folded body for pointer elements; EmitterManager::RemoveObject
+    // 0x0046DF50 on splatEmitters and taskGroup.tasks, AnimSceneManagerDefault::RemoveObject
+    // 0x00810E00 on taskGroup.tasks): __thiscall, ret 4, the value by address; the first
+    // equal element is overwritten by the last and the size drops by one
+    void RemoveValueUnordered(const T &value);
     // 0x006EEB10 (<ECBase::ECString>): out-of-line Vector_RemoveValue in
     // Journal::RemovePlotDestination.
     void Vector_RemoveValue(const T &value);
@@ -533,6 +538,16 @@ template <class T> void ECDynArray<T>::InsertAt(const T &value, unsigned int ind
 template <class T> void ECDynArray<T>::RemoveValue(const T &value)
 {
     this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template <class T> void ECDynArray<T>::RemoveValueUnordered(const T &value)
+{
+    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
+    if (it != this->end())
+    {
+        *it = this->back();
+        this->resize(this->size() - 1, T());
+    }
 }
 
 template <class T> void ECDynArray<T>::Vector_RemoveValue(const T &value)

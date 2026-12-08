@@ -6,7 +6,6 @@
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "Core/Vector.h"
 #include "Renderer/EmitterManager.h"
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -61,7 +60,7 @@ Renderer::EmitterManager::~EmitterManager()
 // FUNCTION: 0x0046DBD0 ECBase::ECDynArray<Physics::Contact>::Clear
 template void ECBase::ECDynArray<Physics::Contact>::Clear(bool);
 
-// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<GraphicsStructures::ObjectNodeEmitter *>
+// FUNCTION: 0x0046DCB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::RemoveValueUnordered
 
 // FUNCTION: 0x0046DD80
 Renderer::EmitterManager::EmitterManager(void *owner)
@@ -94,9 +93,9 @@ void Renderer::EmitterManager::RemoveObject(void *object)
     {
         (*it)->manager = 0;
         if ((*it)->emitterBlueprint->splat.spawnOnContact)
-            reinterpret_cast<Core::Vector *>(&splatEmitters)->VectorRemoveValueUnordered(*it);
+            splatEmitters.RemoveValueUnordered(*it);
         Multithreading::Task *task = (*it)->updateTask;
-        reinterpret_cast<Core::Vector *>(&taskGroup.tasks)->VectorRemoveValueUnordered(task);
+        taskGroup.tasks.RemoveValueUnordered(task);
     }
 }
 

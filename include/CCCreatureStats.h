@@ -66,8 +66,9 @@ class CCCreatureStats : public SmartData::SmartObject
     {
         return stats->ForScript_GetBackgroundDefaultsIndex();
     }
-    void ForScript_GetConditionedAbilities(std::vector<unsigned int> *out,
-                                           int conditions); // 0x0071DD10
+    // 0x0071DD10; GETCONDITIONEDABILITIES 0x006743A0 passes the ECDynArray<int> it then
+    // hands to ScriptArray(const IntArray *) 0x00A2E3E0
+    void ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> *out, int conditions);
     int ForScript_GetQuickslot(int key);                    // 0x0071C620
     float ForScript_GetRemainingCooldown(unsigned int a,
                                          ECBase::ECString * b); // 0x0071CE60
