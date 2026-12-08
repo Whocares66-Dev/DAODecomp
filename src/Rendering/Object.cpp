@@ -2664,7 +2664,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
 // From
 // src/Rendering/0x00546350_GraphicsStructures_Object_ApplyRemoteMaterial.cpp
 // FUNCTION: 0x00546350
-void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
+void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
 {
     unsigned int i;
     if (param != 0)
@@ -2684,7 +2684,7 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
                     if (has)
                     {
                         mi->SetTextureParameter(L"mml_tRMPDecal",
-                                                static_cast<const RemoteMaterial *>(param)->decalName);
+                                                param->decalName);
                         hasAppliedRemoteMaterial = true;
                         appliedRemoteMaterial = param;
                     }
