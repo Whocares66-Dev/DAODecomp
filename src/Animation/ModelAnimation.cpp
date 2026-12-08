@@ -23,7 +23,7 @@ void __cdecl DecodeRotation48(unsigned short *packed, float *out);
 
 void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
 
-typedef Animation::KeyTrack KeyTrack;
+typedef ::Animation::KeyTrack KeyTrack;
 
 } // namespace Animation
 
@@ -464,7 +464,7 @@ void Animation::ModelAnimation::Load()
                 unsigned int *keys =
                     ResolveList(track, track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData)).first;
                 unsigned int keyCount = keys ? *keys : 0;
-                Animation::KeyTrack &keyTrack = node->keyTrack;
+                ::Animation::KeyTrack &keyTrack = node->keyTrack;
                 node->name = trackName;
                 node->ownsKeyData = 1;
                 node->keyType = target;

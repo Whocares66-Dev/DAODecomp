@@ -18,7 +18,7 @@ void __cdecl DecodeRotation48(unsigned short *packed, float *out);
 
 void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
 
-typedef Animation::KeyTrack KeyTrack;
+typedef ::Animation::KeyTrack KeyTrack;
 
 } // namespace Animation
 

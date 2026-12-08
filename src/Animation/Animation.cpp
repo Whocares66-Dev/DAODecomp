@@ -97,7 +97,7 @@ void __cdecl DecodeRotation48(unsigned short *packed, float *out);
 
 void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
 
-typedef Animation::KeyTrack KeyTrack;
+typedef ::Animation::KeyTrack KeyTrack;
 
 } // namespace Animation
 
@@ -299,7 +299,7 @@ float *AnimationController::GetNeutralRotation()
 float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
 {
     float local;
-    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
+    reinterpret_cast<::Animation::KeyTrack *>(this)->FindKeyPair(
         (&time), (&local), (float *)&cache, (unsigned short)time, cache);
     float x = *(float *)&cache;
     float t = *(float *)&time;
@@ -506,7 +506,7 @@ void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsi
     Math::Vector4f key0;
     Math::Vector4f key1;
     float blend;
-    AnimationController::KeyTrack *track = (AnimationController::KeyTrack *)this;
+    ::Animation::KeyTrack *track = (::Animation::KeyTrack *)this;
     track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
     float *o = (float *)out;
     const float *e = (const float *)entry;
@@ -538,7 +538,7 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     Math::Float4 key0;
     Math::Float4 key1;
     SampleWork w;
-    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
+    reinterpret_cast<::Animation::KeyTrack *>(this)->FindKeyPair(
         (&key0), (&key1), (float *)&cache, (unsigned short)time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
