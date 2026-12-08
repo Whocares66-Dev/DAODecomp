@@ -37,7 +37,7 @@ class ObjectNodeEmitterGroupBlueprint : public ObjectNodeBlueprint
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord);       // 0x005B34B0
     virtual unsigned GetNodeSize();                         // 0x005B3330
-    virtual void AttachToObject(void *a1, GraphicsStructures::ObjectNode *groupNode); // slot 6, 0x005B3400
+    virtual void AttachToObject(Object *a1, GraphicsStructures::ObjectNode *groupNode); // slot 6, 0x005B3400
     static void *__cdecl ConstructNode(void *memory, GraphicsStructures::Object *a,
                                        GraphicsStructures::ObjectNodeBlueprint *b); // 0x005B3380
 

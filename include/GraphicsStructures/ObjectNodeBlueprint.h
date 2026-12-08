@@ -58,7 +58,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                         // Graphics::IMemoryFootprint at 0x00571570;
     virtual int GetFilteredTreeSize();  // new: slot 5 (+0x14) of the table for
                                         // Graphics::IMemoryFootprint at 0x005715F0;
-    virtual void AttachToObject(void *a1,
+    virtual void AttachToObject(Object *a1,
                                 GraphicsStructures::ObjectNode *a2); // new: slot 6 (+0x18); the library names its overrides
                                            // GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject
                                            // 0x00560370 and ObjectNodeEmitterGroupBlueprint::AttachToObject

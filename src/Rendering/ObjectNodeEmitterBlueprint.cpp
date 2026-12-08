@@ -114,11 +114,11 @@ void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSp
 }
 
 // FUNCTION: 0x00560370
-void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model, GraphicsStructures::ObjectNode *emitter)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(Object *model, GraphicsStructures::ObjectNode *emitter)
 {
     if ((flags131 & 0x40) != 0)
     {
-        ObjectNode *target = static_cast<Object *>(model)->FindRootNodeByName(&wsC);
+        ObjectNode *target = model->FindRootNodeByName(&wsC);
         if (target != 0 && target->GetKind() == 0x12)
         {
             static_cast<ObjectNodeEmitter *>(emitter)->targetNode = target;

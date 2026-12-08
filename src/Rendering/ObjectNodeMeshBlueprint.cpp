@@ -61,9 +61,8 @@ static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePoint
 }
 
 // FUNCTION: 0x0057CC30
-void ObjectNodeMeshBlueprint::AttachToObject(void *owner, GraphicsStructures::ObjectNode *node)
+void ObjectNodeMeshBlueprint::AttachToObject(Object *object, GraphicsStructures::ObjectNode *node)
 {
-    Object *object = static_cast<Object *>(owner);
     ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
     if (object->lightState == 0)
     {
