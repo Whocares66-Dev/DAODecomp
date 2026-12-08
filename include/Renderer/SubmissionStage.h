@@ -26,7 +26,7 @@ class SubmissionStage
     ~SubmissionStage();                                         // 0x00472410
     bool AcceptsNode(Graphics::IRenderableNode *item);                               // 0x00470920
     void AddAffinityDirective(AffinityDirective *directive);    // 0x004723D0
-    void AddOperation(unsigned int op);                         // 0x00472370
+    void AddOperation(ISubmissionOperation *op);                         // 0x00472370
     void ClearQueue();                                          // 0x004720B0
     void DestroyContents();                                     // 0x00472320
     void MergeAffinityDirective(IAffinityDirective *directive); // 0x004720C0

@@ -3,6 +3,7 @@ namespace Graphics { class IRenderableNode; }
 
 namespace Renderer
 {
+class SubmissionStage;
 class ISubmissionOperation
 {
   public:
@@ -11,11 +12,11 @@ class ISubmissionOperation
     virtual void ExecuteOnObject(Graphics::IRenderableNode *object);
     virtual int Get();
 
-    ISubmissionOperation(void *arg);
+    ISubmissionOperation(int phase);
     static ISubmissionOperation *__cdecl Create(int type, ...);
 
-    int ownerStage;
-    void *stagePhase;
+    SubmissionStage *ownerStage;
+    int stagePhase; // which of the stage's lists the operation joins (AddOperation: 0, 1 or 2)
 };
 } // namespace Renderer
 

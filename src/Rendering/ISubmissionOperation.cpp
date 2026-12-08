@@ -175,10 +175,10 @@ bool Renderer::SubmissionClass::HasIncludes()
 // From
 // src/Rendering/0x0046F0E0_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
 // FUNCTION: 0x0046F0E0
-Renderer::ISubmissionOperation::ISubmissionOperation(void *arg)
+Renderer::ISubmissionOperation::ISubmissionOperation(int phase)
 {
     ownerStage = 0;
-    stagePhase = arg;
+    stagePhase = phase;
 }
 
 // From
@@ -200,7 +200,7 @@ void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
 // From
 // src/Rendering/0x0046F130_Renderer_SOSemanticOverride_SOSemanticOverride.cpp
 // FUNCTION: 0x0046F130
-Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissionOperation((void *)1)
+Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissionOperation(1)
 {
     overrideMaterial = 0;
     semanticSlot = -1;
@@ -236,7 +236,7 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(Graphics::IRenderableNode *ob
 Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(const wchar_t *materialObject,
                                                                              const wchar_t *unused,
                                                                              const wchar_t *semantic)
-    : ISubmissionOperation((void *)1)
+    : ISubmissionOperation(1)
 {
     int zero = 0;
     this->instanceOverride = (Graphics::MaterialObjectInstance *)zero;
@@ -284,7 +284,7 @@ Renderer::SOMaterialObjectInstanceOverride::~SOMaterialObjectInstanceOverride()
 // From
 // src/Rendering/0x0046F420_Renderer_SOFBEffectEventTrigger_SOFBEffectEventTrigger.cpp
 // FUNCTION: 0x0046F420
-Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event) : ISubmissionOperation((void *)kind)
+Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event) : ISubmissionOperation(kind)
 {
     this->eventId = event;
 }
@@ -345,7 +345,7 @@ void Renderer::SOSMStartPartition::Execute(void *objects)
 // From
 // src/Rendering/0x0046F540_Renderer_SOSMStopPartition_SOSMStopPartition.cpp
 // FUNCTION: 0x0046F540
-Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation((void *)2)
+Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation(2)
 {
 }
 
@@ -359,7 +359,7 @@ void Renderer::SOSMStopPartition::Execute(void *objects)
 // From
 // src/Rendering/0x0046F570_Renderer_SOSMRenderFadedSpeedTrees_SOSMRenderFadedSpeedTrees.cpp
 // FUNCTION: 0x0046F570
-Renderer::SOSMRenderFadedSpeedTrees::SOSMRenderFadedSpeedTrees() : ISubmissionOperation((void *)2)
+Renderer::SOSMRenderFadedSpeedTrees::SOSMRenderFadedSpeedTrees() : ISubmissionOperation(2)
 {
 }
 
@@ -373,7 +373,7 @@ void Renderer::SOSMRenderFadedSpeedTrees::Execute(void *objects)
 // From
 // src/Rendering/0x0046F5A0_Renderer_SOSMBlurPartition_SOSMBlurPartition.cpp
 // FUNCTION: 0x0046F5A0
-Renderer::SOSMBlurPartition::SOSMBlurPartition(int partition) : ISubmissionOperation((void *)0)
+Renderer::SOSMBlurPartition::SOSMBlurPartition(int partition) : ISubmissionOperation(0)
 {
     this->partition = partition;
 }
@@ -394,7 +394,7 @@ int Renderer::SOSMBlurPartition::Get()
 // From
 // src/Rendering/0x0046F5E0_Renderer_SOSMBindBackbuffer_SOSMBindBackbuffer.cpp
 // FUNCTION: 0x0046F5E0
-Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation((void *)2)
+Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation(2)
 {
 }
 
@@ -408,7 +408,7 @@ void Renderer::SOSMBindBackbuffer::Execute(void *objects)
 // From
 // src/Rendering/0x0046F610_Renderer_SOSMResetInvisibles_SOSMResetInvisibles.cpp
 // FUNCTION: 0x0046F610
-Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation((void *)1)
+Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation(1)
 {
 }
 
@@ -1180,24 +1180,21 @@ void Renderer::SubmissionStage::DestroyContents()
 }
 
 // FUNCTION: 0x00472370
-void Renderer::SubmissionStage::AddOperation(unsigned int op)
+void Renderer::SubmissionStage::AddOperation(ISubmissionOperation *op)
 {
-    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>((op));
-    ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
-    int owner = reinterpret_cast<int>(this);
-    switch (reinterpret_cast<int>(p->stagePhase))
+    switch (op->stagePhase)
     {
     case 0:
-        items20.push_back(operation);
-        p->ownerStage = owner;
+        items20.push_back(op);
+        op->ownerStage = this;
         return;
     case 1:
-        items40.push_back(operation);
-        p->ownerStage = owner;
+        items40.push_back(op);
+        op->ownerStage = this;
         return;
     case 2:
-        items30.push_back(operation);
-        p->ownerStage = owner;
+        items30.push_back(op);
+        op->ownerStage = this;
         return;
     }
 }
