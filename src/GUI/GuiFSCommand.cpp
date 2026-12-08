@@ -1555,7 +1555,7 @@ Input::InputNameTable *Input::InputNameTable::Get()
     return &s_instance;
 }
 
-// FUNCTION: 0x008822F0 Input::InputNameTable::~InputNameTable
+// Folded at 0x008822F0 with the body annotated in InputWord.cpp (address library folds row): Input::InputNameTable::~InputNameTable
 // (the exe folds this body with InputNames::~InputNames)
 Input::InputNameTable::~InputNameTable()
 {
