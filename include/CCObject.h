@@ -569,7 +569,7 @@ inline ObjectTimer *CCObject::GetObjectTimer()
 inline unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                              int flag)
 {
-    __m128 v = *(__m128 *)&position;
+    __m128 v = position.v;
     out->v = v;
     return 1;
 }
