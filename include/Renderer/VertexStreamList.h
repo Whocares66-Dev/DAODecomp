@@ -19,12 +19,4 @@ struct VertexStreamEntry
     unsigned int byteOffset;
     unsigned int stride;
 };
-
-class VertexStreamList
-{
-  public:
-    // 0x0053BBE0, thiscall with 3 stack arguments (ret 0xC); its own this is
-    // unused: the list is the third argument.
-    void AddStream(void *stream, unsigned int stride, ECBase::ECDynArray<VertexStreamEntry> *streams);
-};
 } // namespace Renderer

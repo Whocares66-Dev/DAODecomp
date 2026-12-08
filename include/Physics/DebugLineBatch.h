@@ -8,6 +8,11 @@ struct Vector3f;
 namespace Renderer
 {
 class RenderContext;
+struct VertexStreamEntry;
+}
+namespace ECBase
+{
+template <class T> class ECDynArray;
 }
 namespace Graphics
 {
@@ -34,6 +39,9 @@ class DebugLineBatch
     static DebugLineBatch *s_instance;                               // 0x00C318E4 (address library ID 100566;
                                                                      // Get reads it at 0x0053BD52)
     void GrowBuffer(unsigned int count);                             // 0x0053BB40
+    // 0x0053BBE0: appends {stream, 0, 0, stride} to streams; this is unused (both
+    // callers, the constructor and AddLines, pass the batch in ecx)
+    void AddStream(void *stream, unsigned int stride, ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams);
     void AddLines(unsigned int lineCount, Vector3f *vertices,
                   unsigned int *colours); // 0x0053BDB0
 

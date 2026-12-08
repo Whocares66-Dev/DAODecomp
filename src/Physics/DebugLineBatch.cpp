@@ -89,9 +89,10 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
 }
 
 // FUNCTION: 0x0053BBE0
-void Renderer::VertexStreamList::AddStream(void *stream, unsigned int stride, ECBase::ECDynArray<VertexStreamEntry> *streams)
+void Physics::DebugLineBatch::AddStream(void *stream, unsigned int stride,
+                                        ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams)
 {
-    VertexStreamEntry entry;
+    Renderer::VertexStreamEntry entry;
     entry.stream = stream;
     entry.stride = stride;
     entry.offset = 0;
@@ -112,7 +113,7 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     cpuBuffer = ::operator new(bufferBytes);
     vertexBuffer = driver->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
-    ((Renderer::VertexStreamList *)this)->AddStream(vertexBuffer, vertexStride, &vec);
+    AddStream(vertexBuffer, vertexStride, &vec);
     vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, elems, 1);
 }
 
@@ -146,7 +147,7 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertice
             GraphicsStructures::VertexElement elems[3];
             FillVertexElements(elems);
             ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-            reinterpret_cast<Renderer::VertexStreamList *>(this)->AddStream(vertexBuffer, vertexStride, &streams);
+            AddStream(vertexBuffer, vertexStride, &streams);
             int count = DAO_FloatToInt((float)((float)((usedLines + lineCount) * 2) * 1.4140000343322754));
             vertexDeclaration = device->CreateBatchWithPrimitive(&streams, count, 3, 0, 0, elems, 1);
         }
