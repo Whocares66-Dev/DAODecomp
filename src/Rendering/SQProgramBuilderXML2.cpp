@@ -560,7 +560,7 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
     if (text == 0)
         tok = wcstok(0, L" \t");
     this->text = "requires";
-    SubmissionCondition *cond = 0;
+    ISubmissionSwitch *cond = 0;
     if (tok != 0)
     {
         if (_wcsicmp(tok, L"shadows") == 0)
@@ -568,11 +568,11 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
             tok = wcstok(0, L" \t");
             if (!tok || _wcsicmp(tok, L"enabled") != 0)
                 goto fallback;
-            cond = (SubmissionCondition *)ISubmissionSwitch::Create(0);
+            cond = ISubmissionSwitch::Create(0);
         }
         else if (_wcsicmp(tok, L"fbeffects") == 0)
         {
-            cond = (SubmissionCondition *)ISubmissionSwitch::Create(1);
+            cond = ISubmissionSwitch::Create(1);
         }
         else
         {

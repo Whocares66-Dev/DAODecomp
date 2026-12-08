@@ -187,11 +187,11 @@ Renderer::ISubmissionOperation::ISubmissionOperation(int phase)
 
 // From src/Rendering/0x0046F110_Renderer_SubmissionClass_SetCondition.cpp
 // FUNCTION: 0x0046F110
-void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
+void Renderer::SubmissionClass::SetCondition(ISubmissionSwitch *cond)
 {
     if (condition != 0)
     {
-        condition->Release(1);
+        delete condition;
     }
     condition = cond;
     cond->owner = this;
@@ -443,7 +443,7 @@ bool Renderer::SSFBEffectsEnabled::IsEnabled()
 
 // From src/Rendering/0x0046F680_Renderer_ISubmissionSwitch_Create.cpp
 // FUNCTION: 0x0046F680
-void *Renderer::ISubmissionSwitch::Create(int type)
+Renderer::ISubmissionSwitch *Renderer::ISubmissionSwitch::Create(int type)
 {
     ISubmissionSwitch *result = 0;
     switch (type)

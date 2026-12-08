@@ -7,14 +7,14 @@ namespace Renderer
 class SSFBEffectsEnabled : public ISubmissionSwitch
 {
   public:
-    SSFBEffectsEnabled() : unk04(0)
+    SSFBEffectsEnabled()
     {
+        owner = 0;
     }
     virtual ~SSFBEffectsEnabled()
     {
     }
     virtual bool IsEnabled();
     virtual int vf08();
-    int unk04;
 };
 } // namespace Renderer
