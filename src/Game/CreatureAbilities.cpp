@@ -60,14 +60,15 @@ DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
 typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
 
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key)
+// 0x0062BC20: the same find, delete and erase as the team maps' instance (0x00680DE0)
+template <> void QuickbarMap::MapEraseDeleteVector(const int &key)
 {
-    QuickbarMap::Tree::iterator it;
-    it = bar->entries.find(key);
-    if (it != bar->entries.end())
+    Tree::iterator it;
+    it = entries.find(key);
+    if (it != entries.end())
     {
         delete it->second;
-        bar->entries.erase(it);
+        entries.erase(it);
     }
 }
 
@@ -229,8 +230,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->GetBlockDataChecked(
-            blockOffset + GetGff4FieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord));
+        return block->GetBlockDataChecked(blockOffset + GetGff4FieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }
@@ -402,8 +402,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
-                                      reinterpret_cast<const TypeWord &>(field->typeWord));
+        return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field), field->typeWord);
     }
     return *defaultValue;
 }
@@ -537,8 +536,6 @@ void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std:
     }
     entries.clear();
 }
-
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key);
 
 // FUNCTION: 0x0062B0C0 ECBase::ECDynArray<QueuedAbility>::Contains
 
@@ -723,7 +720,7 @@ void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
 }
 
 // FUNCTION: 0x0062C0F0
-void CreatureAbilities::ClearQuickslot(unsigned int slot)
+void CreatureAbilities::ClearQuickslot(int slot)
 {
     unsigned int index = slot;
     if (index > 0x31)
@@ -732,10 +729,7 @@ void CreatureAbilities::ClearQuickslot(unsigned int slot)
     QuickslotArray *slots = quickSlots.GetValueAddress();
     _ReadWriteBarrier();
     (*slots)[index].Set(0);
-    // The executable supplies the map in ECX and the key reference on the stack.
-    typedef void(__thiscall * EraseSlot)(QuickbarMap *, const int &);
-    EraseSlot eraseSlot = reinterpret_cast<EraseSlot>(&EraseQuickslot);
-    eraseSlot(bar, reinterpret_cast<const int &>(slot));
+    bar->MapEraseDeleteVector(slot);
 }
 
 // From src/Game/0x0062BFA0_CreatureAbilities_RemoveQuickslotsFor.cpp
@@ -987,18 +981,17 @@ unsigned int GuiAbilityRecords::FindPrereqRoot(unsigned int abilityId, int maxSt
 // FUNCTION: 0x0062CDF0
 void AbilityTreeNode::FreeChildren(char keepBuffer)
 {
-    std::vector<ECBase::ECDynArray<void *> *> &nodes =
-        *reinterpret_cast<std::vector<ECBase::ECDynArray<void *> *> *>(&children);
+    std::vector<AbilityTreeNode *> &nodes = children;
     unsigned int count = nodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ECBase::ECDynArray<void *> *v = nodes[i];
+        AbilityTreeNode *v = nodes[i];
         delete v;
     }
     if (keepBuffer != 0)
     {
         nodes.clear();
-        std::vector<ECBase::ECDynArray<void *> *>().swap(nodes);
+        std::vector<AbilityTreeNode *>().swap(nodes);
     }
     else
     {
@@ -1021,13 +1014,10 @@ void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, vo
 } // namespace Destroyer
 
 // FUNCTION: 0x0062CF60
-void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
+void CreatureAbilities::RemoveAbility(int abilityId, int type, ECString *itemTag)
 {
     SmartData::Attribute<AbilityInstanceList, SmartData::IndexedPointerMemberLookup> *list = GetInstanceList(type);
-    ECString *itemTag = static_cast<ECString *>(tag);
-    AbilityInstance *instance =
-        FindInList(abilityId, list->GetValueAddress(), itemTag);
-    tag = instance;
+    AbilityInstance *instance = FindInList(abilityId, list->GetValueAddress(), itemTag);
     if (instance != 0)
     {
         if (type == 4 && HasQuickslotFor(abilityId, itemTag))
@@ -1036,7 +1026,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
             return;
         }
         RemoveQuickslotsFor(abilityId, itemTag);
-        list->GetValueAddressForChange()->RemoveValue(*reinterpret_cast<AbilityInstance **>(&tag));
+        list->GetValueAddressForChange()->RemoveValue(instance);
         list->NotifyObservers();
         EclipseGame *game = EclipseGame::Get();
         // The helper takes the queue in ECX and the ability on the stack.
