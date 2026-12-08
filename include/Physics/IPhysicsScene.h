@@ -1,6 +1,7 @@
 #pragma once
 namespace ECBase { class ECString; }
 namespace ECBase { template <class T> class ECDynArray; }
+namespace Physics { class Contact; class PhysicsActor; class IPhysicsActor; class RigidBodyPrototype; }
 class NxMaterial;
 #include <vector>
 // Physics::IPhysicsScene: the abstract scene interface. Its own vftable
@@ -49,7 +50,7 @@ class IPhysicsScene
         const float *position,
         ISimulatable *owner) = 0;                                    // slot 1, ret 8 (SpeedTreeInstance::AttachToPhysicsScene
                                                              // passes its position)
-    virtual PhysicsTrigger *CreateTrigger(int a, int b) = 0; // slot 2, ret 8
+    virtual PhysicsTrigger *CreateTrigger(RigidBodyPrototype *prototype, int b) = 0; // slot 2, ret 8
     virtual IPhysicsController *CreateController(SCtrlDesc *desc) = 0; // slot 3, ret 4
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag) = 0; // slot 4, ret 0x14
@@ -66,7 +67,7 @@ class IPhysicsScene
                                    bool flag) = 0; // slot 9, ret 0x10
     virtual bool RaycastAnyRay(const float *origin, const float *dir, unsigned int hitMask,
                                bool flag) = 0; // slot 10, ret 0x10
-    virtual bool RaycastActor(RaycastResult *out, void *object, const float *origin, const float *dir,
+    virtual bool RaycastActor(RaycastResult *out, PhysicsActor *object, const float *origin, const float *dir,
                               unsigned mask) = 0; // slot 11, ret 0x14
     virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
                                std::vector<unsigned int> *filter) = 0; // slot 12, ret 0x14
@@ -93,8 +94,8 @@ class IPhysicsScene
     virtual void SetMuteActorPoseErrors(bool value) = 0;               // slot 29: +0x188
     virtual bool GetPromoteStaticToKinematic() = 0;                    // slot 30: +0x18A
     virtual void SetPromoteStaticToKinematic(bool value) = 0;          // slot 31: +0x18A
-    virtual void GetContacts(void *filter, void *out) = 0;             // slot 32, ret 8
-    virtual void GetFilteredContacts(void *out) = 0;                   // slot 33, ret 4
+    virtual void GetContacts(IPhysicsActor *filter, ECBase::ECDynArray<Contact> *out) = 0;             // slot 32, ret 8
+    virtual void GetFilteredContacts(ECBase::ECDynArray<Contact> *out) = 0;                   // slot 33, ret 4
     virtual void LoadEnvStatPhys(Gff4::StructReader *in) = 0;          // slot 34, ret 4
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove) = 0;           // slot 35, ret 0x10

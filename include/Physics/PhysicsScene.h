@@ -72,7 +72,7 @@ class PhysicsScene : public IPhysicsScene
     virtual ~PhysicsScene(); // slot 0, 0x0082D410 (deleting 0x0082DE90)
     virtual PhysicsObject *CreatePhysicsObject(const float *position,
                                                ISimulatable *owner); // slot 1, 0x0082C400
-    virtual PhysicsTrigger *CreateTrigger(int a, int b);           // slot 2, 0x00821AD0
+    virtual PhysicsTrigger *CreateTrigger(RigidBodyPrototype *prototype, int b);           // slot 2, 0x00821AD0
     virtual IPhysicsController *CreateController(SCtrlDesc *desc); // slot 3, 0x00821B40
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag); // slot 4, 0x0082DEB0
@@ -89,7 +89,7 @@ class PhysicsScene : public IPhysicsScene
                                    bool flag); // slot 9, 0x00821120
     virtual bool RaycastAnyRay(const float *origin, const float *dir, unsigned int hitMask,
                                bool flag); // slot 10, 0x008212F0
-    virtual bool RaycastActor(RaycastResult *out, void *object, const float *origin, const float *dir,
+    virtual bool RaycastActor(RaycastResult *out, PhysicsActor *object, const float *origin, const float *dir,
                               unsigned mask); // slot 11, 0x00822210
     virtual bool OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned mask,
                                std::vector<unsigned int> *filter); // slot 12, 0x0082E980
@@ -116,8 +116,8 @@ class PhysicsScene : public IPhysicsScene
     virtual void SetMuteActorPoseErrors(bool value);               // slot 29, 0x00821020
     virtual bool GetPromoteStaticToKinematic();                    // slot 30, 0x00821050
     virtual void SetPromoteStaticToKinematic(bool value);          // slot 31, 0x00821060
-    virtual void GetContacts(void *filter, void *out);             // slot 32, 0x00826CD0
-    virtual void GetFilteredContacts(void *out);                   // slot 33, 0x00826E60
+    virtual void GetContacts(IPhysicsActor *filter, ECBase::ECDynArray<Contact> *out);             // slot 32, 0x00826CD0
+    virtual void GetFilteredContacts(ECBase::ECDynArray<Contact> *out);                   // slot 33, 0x00826E60
     virtual void LoadEnvStatPhys(Gff4::StructReader *in);          // slot 34, 0x00822B10
     virtual bool SaveStaticPhysics(Pathfinding::Grid *grid, void **out, int *size,
                                    bool remove);           // slot 35, 0x0082A830 (ret 0x10)

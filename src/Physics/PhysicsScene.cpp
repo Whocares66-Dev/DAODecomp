@@ -548,9 +548,9 @@ void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 cou
 } // namespace Physics
 
 // FUNCTION: 0x00821AD0
-Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
+Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(RigidBodyPrototype *prototype, int b)
 {
-    return new PhysicsTrigger(CreateActor((RigidBodyPrototype *)a));
+    return new PhysicsTrigger(CreateActor(prototype));
 }
 
 // FUNCTION: 0x00821B40
@@ -683,7 +683,7 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
 
 // FUNCTION: 0x00822210
-bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const float *originPtr, const float *dirPtr,
+bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, PhysicsActor *object, const float *originPtr, const float *dirPtr,
                                          unsigned mask)
 {
     const AlignedVec3 &origin = *(const AlignedVec3 *)originPtr;
@@ -692,7 +692,7 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
     lock.Lock(-1);
     if (object)
     {
-        PhysicsActor *actorObject = (PhysicsActor *)object;
+        PhysicsActor *actorObject = object;
         unsigned index = 0;
         while (actorObject->GetNxActor(index))
         {
@@ -1177,17 +1177,17 @@ void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
 }
 
 // FUNCTION: 0x00826CD0
-void Physics::PhysicsScene::GetContacts(void *filter, void *out)
+void Physics::PhysicsScene::GetContacts(IPhysicsActor *filter, ECBase::ECDynArray<Contact> *out)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
+    out->ReserveContactVector(v.InlineSize());
     if (filter == 0)
     {
-        *static_cast<ECBase::ECDynArray<Contact> *>(out) = v;
+        *out = v;
     }
     else
     {
@@ -1195,7 +1195,7 @@ void Physics::PhysicsScene::GetContacts(void *filter, void *out)
         {
             if (v[i].ownerA == filter || v[i].ownerB == filter)
             {
-                static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
+                out->push_back(v[i]);
             }
         }
     }
@@ -1204,7 +1204,7 @@ void Physics::PhysicsScene::GetContacts(void *filter, void *out)
 }
 
 // FUNCTION: 0x00826E60
-void Physics::PhysicsScene::GetFilteredContacts(void *out)
+void Physics::PhysicsScene::GetFilteredContacts(ECBase::ECDynArray<Contact> *out)
 {
     Multithreading::Mutex *m = &mutex;
     Multithreading::ScopedLock lock(m, false);
@@ -1212,13 +1212,13 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
     m->Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
+    out->ReserveContactVector(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
         if ((v[i].ownerA && v[i].ownerA->Slot17()) ||
             (v[i].ownerB && v[i].ownerB->Slot17()))
         {
-            static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
+            out->push_back(v[i]);
         }
     }
     PhysicsManager::Get()->Unlock();
