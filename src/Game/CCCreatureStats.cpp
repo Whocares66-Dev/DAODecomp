@@ -2366,19 +2366,19 @@ void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *struct
         label_00 = "SkillID";
     }
     CCCreatureStats *self = this;
-    char local_18[20];
+    CResGFF::ListRef local_18;
     unsigned int local_20;
     int local_1c;
-    int iVar1 = g->GetList(local_18, structure, label);
+    int iVar1 = g->GetList(&local_18, structure, label);
     if (iVar1 != 0)
     {
         unsigned int index = 0;
-        unsigned int uVar2 = g->GetListCount(local_18);
+        unsigned int uVar2 = g->GetListCount(&local_18);
         if (uVar2 > 0)
         {
             do
             {
-                iVar1 = g->GetListElement(&local_20, local_18, index);
+                iVar1 = g->GetListElement(&local_20, &local_18, index);
                 if (iVar1 != 0)
                 {
                     uVar2 = g->ReadFieldINT(&local_20, label_00, &local_1c, -1);
@@ -2388,7 +2388,7 @@ void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *struct
                     }
                 }
                 index = index + 1;
-                uVar2 = g->GetListCount(local_18);
+                uVar2 = g->GetListCount(&local_18);
             } while (index < uVar2);
         }
     }

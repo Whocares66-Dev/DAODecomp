@@ -513,11 +513,7 @@ int CSAreaList::ReadAreas(void *)
     int ok;
     unsigned root;
     Entry entry;
-    struct
-    {
-        unsigned root;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
 
     CollectPRCScripts();
     std::vector<Entry> &e = entries;

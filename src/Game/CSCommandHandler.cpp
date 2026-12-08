@@ -865,11 +865,11 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
     }
     else
     {
-        int structIndex;
+        unsigned int structIndex;
         gff->AddStructField(&structIndex, a2, "CommandNode", 0x7594);
-        gff->WriteFieldBYTE((void *)&structIndex, type, "CommandId");
-        gff->WriteFieldWORD((void *)&structIndex, sequence, "Id");
-        gff->WriteFieldBYTE((void *)&structIndex, (unsigned char)isStatic, "Static");
+        gff->WriteFieldBYTE(&structIndex, type, "CommandId");
+        gff->WriteFieldWORD(&structIndex, sequence, "Id");
+        gff->WriteFieldBYTE(&structIndex, (unsigned char)isStatic, "Static");
         if (data != 0)
         {
             Gff4::BlockRef local;
@@ -1324,10 +1324,10 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
         data->ReadFromSave(0, 0, &child);
         return true;
     }
-    int handle;
+    unsigned int handle;
     int success;
     dataNode->GetStruct(&handle, key, "CommandNode");
-    def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &success, 0);
+    def = dataNode->ReadFieldBYTE(&handle, "CommandId", &success, 0);
     if (success == 1)
     {
         SetType(def);
@@ -1337,7 +1337,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     {
         SetSequence(seq);
     }
-    unsigned int st = dataNode->ReadFieldBYTE((unsigned int *)&handle, "Static", &success, 0);
+    unsigned int st = dataNode->ReadFieldBYTE(&handle, "Static", &success, 0);
     if (success == 1)
     {
         isStatic = st;

@@ -874,7 +874,7 @@ int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned in
     unsigned int handle;
     unsigned int tmp;
     unsigned int elem;
-    a->GetStruct((int *)&handle, b, "Appearance Data");
+    a->GetStruct(&handle, b, "Appearance Data");
     ((unsigned char *)&tmp)[0] = self->gender;
     self->SetGender(a->ReadFieldBYTE(&handle, "Gender", &success, tmp));
     unsigned short at = self->appearanceType;
@@ -900,10 +900,10 @@ int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned in
     {
         self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", &success, self->headMorphName));
     }
-    char list[20];
-    a->GetList(list, &handle, "PartList");
-    if (a->GetListCount(list) < 6)
-        tmp = a->GetListCount(list);
+    CResGFF::ListRef list;
+    a->GetList(&list, &handle, "PartList");
+    if (a->GetListCount(&list) < 6)
+        tmp = a->GetListCount(&list);
     else
         tmp = 6;
     unsigned int n = tmp;
@@ -912,7 +912,7 @@ int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned in
     {
         do
         {
-            if (a->GetListElement(&elem, list, index) == 1)
+            if (a->GetListElement(&elem, &list, index) == 1)
             {
                 unsigned int part = a->GetStructType(&elem);
                 self->SetHeadPartVariation((unsigned char)part,

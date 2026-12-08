@@ -247,7 +247,7 @@ void EffectList::CollectEffectsMatchingPattern(void *out, EffectMatcherVector *p
 // FUNCTION: 0x00A64B10
 void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
 {
-    char list[20];
+    CResGFF::ListRef list;
     unsigned elem;
     Gff4::BlockRef emptyBlock;
     CGameEffect *effect;
@@ -285,14 +285,14 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
     }
     else
     {
-        if (resGff->GetList(list, parentStruct, "EffectList") != 0)
+        if (resGff->GetList(&list, parentStruct, "EffectList") != 0)
         {
             unsigned int index = 0;
-            if (index < resGff->GetListCount(list))
+            if (index < resGff->GetListCount(&list))
             {
                 do
                 {
-                    resGff->GetListElement(&elem, list, index);
+                    resGff->GetListElement(&elem, &list, index);
                     effect = new CGameEffect(0);
                     emptyBlock.block = 0;
                     emptyBlock.blockOffset = 0;
@@ -300,7 +300,7 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
                     effect->ReadFromSave(resGff, &elem, &emptyBlock);
                     AddEffect(effect);
                     index = index + 1;
-                } while (index < resGff->GetListCount(list));
+                } while (index < resGff->GetListCount(&list));
             }
         }
     }

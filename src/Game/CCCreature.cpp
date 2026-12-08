@@ -4577,10 +4577,7 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vect
 // FUNCTION: 0x006A4F00
 bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBase::ECString *resref)
 {
-    struct
-    {
-        char bytes[20];
-    } list;
+    CResGFF::ListRef list;
     unsigned int root;
     unsigned int elem;
     int success;
@@ -12922,17 +12919,17 @@ void CCCreature::LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct, bool r
     CCCreature *self = this;
     if (self->loading == 0)
     {
-        char list[20];
-        if (gff->GetList(list, gffStruct, "Equip_ItemList") == 1)
+        CResGFF::ListRef list;
+        if (gff->GetList(&list, gffStruct, "Equip_ItemList") == 1)
         {
-            unsigned int count = gff->GetListCount(list);
+            unsigned int count = gff->GetListCount(&list);
             unsigned int i = 0;
             if (i < count)
             {
                 do
                 {
                     unsigned int structHandle;
-                    gff->GetListElement(&structHandle, list, i);
+                    gff->GetListElement(&structHandle, &list, i);
                     CCItem *item = new CCItem(-1, 0);
                     if (item != 0)
                     {
@@ -14223,7 +14220,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     treasureCategory = gff->ReadFieldINT(structHandle, "TreasureCategory", &success, oldTreasureCategory);
     int oldCombatant = combatantType;
     combatantType = gff->ReadFieldINT(structHandle, "Combatant", &success, oldCombatant);
-    if (gff->GetFieldType(structHandle, (unsigned int)"SoundSet", -1) == 0xb)
+    if (gff->GetFieldType(structHandle, "SoundSet", -1) == 0xb)
     {
         ResRef ref = gff->ReadFieldCResRef(structHandle, "SoundSet", &success, ResRef(""));
         if (success != 0)

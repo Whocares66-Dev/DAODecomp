@@ -4022,32 +4022,29 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
 {
     int kind = type;
     Gff4::BlockRef buf;
-    union {
-        int i;
-        unsigned int u;
-    } index;
-    gff->AddStructField(&index.i, gffStruct, "GameDefinedStrct", kind);
+    unsigned int index;
+    gff->AddStructField(&index, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, &index.u);
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, &index);
     }
     if (kind == 1)
     {
-        return ((CScriptLocation *)structure)->WriteToGff(gff, &index.u);
+        return ((CScriptLocation *)structure)->WriteToGff(gff, &index);
     }
     if (kind == 2)
     {
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        return ((Command *)structure)->Write(gff, &index.u, buf);
+        return ((Command *)structure)->Write(gff, &index, buf);
     }
     if (kind == 3)
     {
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, &index, &buf);
         return kind - 2;
     }
     if (kind == 4)
@@ -4055,7 +4052,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
+        ((CGameEffect *)structure)->WriteToSave(gff, &index, &buf);
         return kind - 3;
     }
     if (kind == 5)
@@ -4072,22 +4069,19 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
     Gff4::BlockRef b;
     int parent = (volatile int &)fieldId;
     CResGFF *gff = (CResGFF *)(void *volatile &)reader;
-    union {
-        int i;
-        unsigned int u;
-    } index;
-    gff->GetStruct(&index.i, (unsigned int *)parent, "GameDefinedStrct");
+    unsigned int index;
+    gff->GetStruct(&index, (unsigned int *)parent, "GameDefinedStrct");
     if (type == 0)
     {
         CScriptEvent *p = new CScriptEvent();
         *out = p;
-        return p->ReadFromResGFF(gff, &index.u);
+        return p->ReadFromResGFF(gff, &index);
     }
     if (type == 1)
     {
         CScriptLocation *p = new CScriptLocation();
         *out = p;
-        return p->ReadFromGff(gff, &index.u);
+        return p->ReadFromGff(gff, &index);
     }
     if (type == 2)
     {
@@ -4100,7 +4094,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
             b.block = 0;
             b.blockOffset = 0;
             b.offset = 0;
-            reader = (void *)c->Read(gff, &index.u, b);
+            reader = (void *)c->Read(gff, &index, b);
         }
         return (int)reader;
     }
@@ -4111,7 +4105,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, &index.u, &b);
+        p->ReadFromSave(gff, &index, &b);
         return 1;
     }
     else if (type == 4)
@@ -4122,12 +4116,12 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         b.block = 0;
         b.blockOffset = 0;
         b.offset = 0;
-        p->ReadFromSave(gff, &index.u, &b);
+        p->ReadFromSave(gff, &index, &b);
         return 1;
     }
     else if (type == 5)
     {
-        *out = (void *)gff->ReadFieldDWORD((void *)parent, "PlayerID", (int *)&reader, 0);
+        *out = (void *)gff->ReadFieldDWORD((unsigned int *)parent, "PlayerID", (int *)&reader, 0);
         return 1;
     }
     return 0;

@@ -270,13 +270,13 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int * parentStruct, Gff
         v2.block = 0;
         v2.blockOffset = 0;
         v2.offset = 0;
-        this->id = resGff->ReadFieldDWORD((void *)parentStruct, "Id", (int *)&scratch, 0);
+        this->id = resGff->ReadFieldDWORD(parentStruct, "Id", (int *)&scratch, 0);
         this->effectType = resGff->ReadFieldWORD(parentStruct, "Type", (int *)&scratch, 0);
         this->durationType = resGff->ReadFieldBYTE(parentStruct, "DurationType", (int *)&scratch, 0);
-        this->duration = resGff->ReadFieldDWORD((void *)parentStruct, "Duration", (int *)&scratch, 0);
-        this->elapsed = resGff->ReadFieldDWORD((void *)parentStruct, "Time", (int *)&scratch, 0);
-        this->SetCreator(resGff->ReadFieldDWORD((void *)parentStruct, "CreatorId", (int *)&scratch, 0));
-        this->abilityId = resGff->ReadFieldDWORD((void *)parentStruct, "AbilityId", (int *)&scratch, 0);
+        this->duration = resGff->ReadFieldDWORD(parentStruct, "Duration", (int *)&scratch, 0);
+        this->elapsed = resGff->ReadFieldDWORD(parentStruct, "Time", (int *)&scratch, 0);
+        this->SetCreator(resGff->ReadFieldDWORD(parentStruct, "CreatorId", (int *)&scratch, 0));
+        this->abilityId = resGff->ReadFieldDWORD(parentStruct, "AbilityId", (int *)&scratch, 0);
     }
     CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
 }
