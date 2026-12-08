@@ -187,23 +187,22 @@ void CameraControllerExplore::SendCameraTelemetry()
 
 // From src/Camera/0x0076EE00_Camera_VectorEase_Start.cpp
 // FUNCTION: 0x0076EE00
-void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float seconds)
+void Camera::VectorEase::Start(const Math::Vector4f &from, const Math::Vector4f &to, float seconds)
 {
-    this->from = *from;
-    // HACK(0x0076EE00): the pointer locals keep the to/current movaps stores ahead of the float stores and the active store last
-    Math::Vector4f *target = &this->to;
-    target->v = *to;
+    this->from = from;
+    this->to = to;
     this->length = seconds;
     this->elapsed = 0.0f;
     if (seconds > 0.0f)
     {
-        Math::Vector4f *cur = &this->current;
-        cur->v = *from;
+        this->current = from;
         this->active = 1;
-        return;
     }
-    this->current.v = *to;
-    this->active = 0;
+    else
+    {
+        this->current = to;
+        this->active = 0;
+    }
 }
 
 // From src/Core/0x0076EE60_Math_SineEaseVector.cpp
@@ -438,14 +437,14 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
 // FUNCTION: 0x0076F470
 void CameraControllerExplore::EaseFocusBackToTarget(CCObject *target)
 {
-    const __m128 *to = &target->position.v;
-    const __m128 *from = &focus.v;
-    float dist = Distance(to, from);
+    const Math::Vector4f *to = &target->position;
+    const Math::Vector4f *from = &focus;
+    float dist = Distance(&to->v, &from->v);
     if (dist <= 60.0)
     {
         double v = (1.0 - dist / 60.0) * s_focusEaseSeconds;
         float seconds = (s_focusEaseMinSeconds < v) ? v : s_focusEaseMinSeconds;
-        focusEase.Start(from, to, seconds);
+        focusEase.Start(*from, *to, seconds);
         ClearPan();
         return;
     }
@@ -594,7 +593,7 @@ void Camera::VectorEase::Update(float dt)
             this->active = 0;
         }
         Math::Vector4f buf;
-        Math::Vector4f *r = this->curve.EaseVector(&buf, &this->from, &this->to, this->fraction);
+        Math::Vector4f *r = this->curve.EaseVector(&buf, &this->from.v, &this->to, this->fraction);
         this->current.v = r->v;
     }
 }
@@ -1123,7 +1122,7 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
 
         double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
         *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        focusEase.Start(*startPosition, *endPosition, *(float *)&param1);
         *(float *)&from = target->GetHeight(temp.followed);
         heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
         return;
@@ -1135,7 +1134,7 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
     {
         double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
         *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        focusEase.Start(*startPosition, *endPosition, *(float *)&param1);
         *(float *)&from = target->GetHeight(temp.followed);
         temp.start = targetHeight;
         heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);

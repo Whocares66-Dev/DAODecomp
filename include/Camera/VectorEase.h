@@ -3,18 +3,21 @@
 
 #include "Math/SineEase.h"
 #include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 namespace Camera
 {
 class VectorEase
 {
   public:
-    __m128 from;
-    Math::Vector4f to;
+    // The three eased vectors are assigned with a bare movaps (Start 0x0076EE00), like MovementPath's: the vector
+    // type whose inline operator= is `v = o.v`.
+    Pathfinding::Vector4f from; // +0x00
+    Pathfinding::Vector4f to;   // +0x10
     float length;
     int pad0[(0x30 - 0x24) / 4];
-    Math::Vector4f current;
-    Math::Vector4f unk40; // +0x40, initialized by the explore camera
+    Pathfinding::Vector4f current; // +0x30
+    Math::Vector4f unk40;          // +0x40, initialized by the explore camera
     float elapsed;
     float fraction;
     unsigned char active;
@@ -22,9 +25,9 @@ class VectorEase
 
     __forceinline VectorEase()
     {
-        from.m128_f32[0] = 0.0f;
-        from.m128_f32[1] = 0.0f;
-        from.m128_f32[2] = 0.0f;
+        from.x = 0.0f;
+        from.y = 0.0f;
+        from.z = 0.0f;
         to.x = 0;
         to.y = 0;
         to.z = 0;
@@ -41,7 +44,7 @@ class VectorEase
         Math::Vector4f zero(0, 0, 0);
         unk40.v = zero.v;
     }
-    void Start(const __m128 *from, const __m128 *to, float seconds);
+    void Start(const Math::Vector4f &from, const Math::Vector4f &to, float seconds); // 0x0076EE00
     void Update(float dt);
 };
 } // namespace Camera
