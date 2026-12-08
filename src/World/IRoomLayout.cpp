@@ -113,10 +113,10 @@ inline TreeInstance::TreeInstance()
     positionX = 0.0f;
     positionY = 0.0f;
     positionZ = 0.0f;
-    rotationX = 0.0f;
-    rotationY = 0.0f;
-    rotationZ = 0.0f;
-    rotationW = 1.0f;
+    orientation.x = 0.0f;
+    orientation.y = 0.0f;
+    orientation.z = 0.0f;
+    orientation.w = 1.0f;
     tintRed = 0.0f;
     tintGreen = 0.0f;
     tintBlue = 0.0f;

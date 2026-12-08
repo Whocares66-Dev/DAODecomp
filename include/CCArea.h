@@ -248,7 +248,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // first)
     ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject *source, int typeMask, int count, ECBase::ECString *tag,
                                                        int type, int filter, int a, int b, int c);
-    ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(Vector3 *position, int typeMask, int count);
+    ECBase::ECDynArray<unsigned int> GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask,
+                                                                 int count);
     // fld [msg+4] / fstp [this+0x574]; registered as
     // MemberFunctionMessageHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>
     // (vftable 0x00B0DA94, RTTI)

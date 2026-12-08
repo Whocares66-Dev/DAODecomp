@@ -1,13 +1,7 @@
 #pragma once
 #include "Floaty.h"
+#include "Math/Vector4f.h"
 class CCObject;
-struct DebugWorldSpaceTextFloatyData
-{
-    float x, y, z;
-    DebugWorldSpaceTextFloatyData() : x(0), y(0), z(0)
-    {
-    }
-};
 class DebugWorldSpaceTextFloaty : public Floaty
 {
   public:
@@ -19,7 +13,6 @@ class DebugWorldSpaceTextFloaty : public Floaty
 
   private:
     int pad4C;
-    DebugWorldSpaceTextFloatyData worldPosition;
-    int pad1;
+    Math::Vector4f worldPosition; // +0x50 (16-aligned: FloatyPool::Grow 0x0063DB60 allocates 0x80 per floaty)
     ECBase::ECString text;
 };

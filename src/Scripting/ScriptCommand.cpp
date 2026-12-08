@@ -17674,7 +17674,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         position.v = temp.v;
         CCArea *area = (CCArea *)app->GetGameObjectById(GetLocationArea(location));
         if (area)
-            found = area->GetNearestObjectsToLocation((Vector3 *)&position, flags, count);
+            found = area->GetNearestObjectsToLocation(&position, flags, count);
     }
 
     int size = found.InlineSize();

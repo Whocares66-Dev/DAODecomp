@@ -4177,7 +4177,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
         int areaId = location->area;
         CCArea *area = (CCArea *)(app->GetGameObjectById(areaId));
         if (area)
-            objects = area->GetNearestObjectsToLocation((Vector3 *)&position, mask, count);
+            objects = area->GetNearestObjectsToLocation((const Math::Vector4f *)&position, mask, count);
     }
     int size = objects.size();
     int n;

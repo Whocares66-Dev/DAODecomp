@@ -2,6 +2,7 @@
 // sizeof 0x50 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 #include <xmmintrin.h>
+#include "Quaternion.h"
 
 class __declspec(align(16)) TreeInstance
 {
@@ -21,20 +22,8 @@ class __declspec(align(16)) TreeInstance
             float unk1C;     // +0x1C
         };
     };
-    union {
-        struct
-        {
-            float x, y, z, w;
-        } orientation;
-        struct
-        {
-            float rotationX; // +0x20
-            float rotationY; // +0x24
-            float rotationZ; // +0x28
-            float rotationW; // +0x2C
-        };
-    };
-    float scale; // +0x30 (copied by TreeInstanceArray::Resize 0x00A289C0)
+    Quaternion orientation; // +0x20 (multiplied with the room rotation by CExteriorChunk::BuildTreeForests)
+    float scale;            // +0x30 (copied by TreeInstanceArray::Resize 0x00A289C0)
     union {
         struct
         {

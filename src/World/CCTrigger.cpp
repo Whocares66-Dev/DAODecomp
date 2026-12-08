@@ -126,10 +126,10 @@ static inline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f 
     return a.y * b.y + b.x * a.x + a.z * b.z;
 }
 
-static inline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline Math::Vector4f TriggerSubtract(__m128 a, __m128 b)
 {
     Math::Vector4f d;
-    d.v = _mm_sub_ps(a.v, b.v);
+    d.v = _mm_sub_ps(a, b);
     return d;
 }
 
@@ -164,26 +164,25 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
             const unsigned index = indices[i];
             const int next = i != count - 1 ? i + 1 : 0;
             // Unused, as in the original: without it VC8 allocates this in edi, not esi.
-            Math::Vector4f *vertices = reinterpret_cast<Math::Vector4f *>(points);
+            Vector3f *vertices = points;
             Math::Vector4f delta;
-            delta = TriggerSubtract(*query, reinterpret_cast<Math::Vector4f *>(points)[index]);
+            delta = TriggerSubtract(query->v, points[index].simd);
             Math::Vector4f edge;
-            edge = TriggerSubtract(reinterpret_cast<Math::Vector4f *>(points)[indices[next]],
-                                   reinterpret_cast<Math::Vector4f *>(points)[index]);
+            edge = TriggerSubtract(points[indices[next]].simd, points[index].simd);
             const float t = TriggerDotXYZ(edge, delta) / TriggerDotXYZ(edge, edge);
             Math::Vector4f nearest;
             if (t > 1.0f)
             {
-                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, edge.v);
+                nearest.v = _mm_add_ps(points[index].simd, edge.v);
             }
             else if (t < 0.0f)
             {
-                nearest.v = reinterpret_cast<Math::Vector4f *>(points)[index].v;
+                nearest.v = points[index].simd;
             }
             else
             {
                 Math::Vector4f offset = TriggerScale(edge, t);
-                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, offset.v);
+                nearest.v = _mm_add_ps(points[index].simd, offset.v);
             }
             Math::Vector4f error;
             error.v = _mm_sub_ps(query->v, nearest.v);

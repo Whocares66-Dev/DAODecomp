@@ -3,7 +3,10 @@
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class ThreatEntry;
-struct Vec4;
+namespace Math
+{
+class Vector4f;
+}
 
 class ThreatTable
 {
@@ -34,9 +37,9 @@ class ThreatTable
     void Sort(const EntryLess &comparer);          // 0x00741A60
     typedef ECBase::ECDynArray<ThreatEntry> EntryArray;
 
-    ThreatTable();                                          // 0x00741D70
-    void UpdateAndSort(float amount, const Vec4 *position); // 0x00741AC0
-    ~ThreatTable();                                         // 0x00741EC0
+    ThreatTable();                                                    // 0x00741D70
+    void UpdateAndSort(float amount, const Math::Vector4f *position); // 0x00741AC0
+    ~ThreatTable();                                                   // 0x00741EC0
 
     EntryArray entries;                   // +0x0
     static ThreatEntry s_outOfRangeEntry; // 0x00C0CA74

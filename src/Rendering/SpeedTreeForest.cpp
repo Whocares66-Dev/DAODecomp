@@ -1260,8 +1260,8 @@ Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char f
 
 // From src/Physics/0x0052D160_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0052D160
-Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f &position, const Vec4f &rotation)
-    : kind(kind), v30(position), v40(rotation), b70(true), b71(false)
+Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f &position, const Quaternion &rotation)
+    : kind(kind), v30(position), v40(rotation), v60(0.0f, 0.0f, 0.0f, 1.0f), b70(true), b71(false)
 {
     volume = 0.0f;
     collisionMask = ~0u;
@@ -1278,7 +1278,7 @@ Physics::ShapePrototype::~ShapePrototype()
 // From src/Physics/0x0052D2E0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x0052D2E0
 Physics::BoxShapePrototype::BoxShapePrototype(float *src)
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
 {
     unkE0 = src[0];
     unkE4 = src[1];
@@ -1290,8 +1290,7 @@ Physics::BoxShapePrototype::BoxShapePrototype(float *src)
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-                     *reinterpret_cast<const Vec4f *>(
-                         Quaternion().FromAxisAngle(Physics::PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+                     *Quaternion().FromAxisAngle(Physics::PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
 {
     this->radius = radius;
     this->height = height;
@@ -1301,7 +1300,7 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height
 // src/Physics/0x0052D430_Physics_SphereShapePrototype_SphereShapePrototype.cpp
 // FUNCTION: 0x0052D430
 Physics::SphereShapePrototype::SphereShapePrototype(float r)
-    : Physics::ShapePrototype(1, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+    : Physics::ShapePrototype(1, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
 {
     this->radius = r;
 }
@@ -2980,10 +2979,10 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                 {
                     p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
                     p.w = 1.0f;
-                    shape->SetPose(*(const IntVec4 *)&p,
-                                   *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
-                                       &q, (float)(rot[0] * 0.017453279346227646),
-                                       (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
+                    shape->SetPose(*(const Vec4f *)&p,
+                                   *SpeedTree::QuaternionFromAngles(&q, (float)(rot[0] * 0.017453279346227646),
+                                                                    (float)(rot[1] * 0.017453279346227646),
+                                                                    (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
                     proto.AddShape(shape);
                     shape = 0;

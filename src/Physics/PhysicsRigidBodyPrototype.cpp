@@ -102,22 +102,16 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 
 // From src/Physics/0x0081B330_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0081B330
-Physics::ShapePrototype::ShapePrototype()
+Physics::ShapePrototype::ShapePrototype() : v40(0.0f, 0.0f, 0.0f, 1.0f), v60(0.0f, 0.0f, 0.0f, 1.0f)
 {
 }
 
 // From src/Physics/0x0081B3D0_Physics_ShapePrototype_SetPose.cpp
 // FUNCTION: 0x0081B3D0
-void Physics::ShapePrototype::SetPose(const IntVec4 &a, const Math::Vec4a &b)
+void Physics::ShapePrototype::SetPose(const Vec4f &position, const Quaternion &rotation)
 {
-    if ((IntVec4 *)&v50 != &a)
-    {
-        *(IntVec4 *)&v50 = a;
-    }
-    v60.x = b.x;
-    v60.y = b.y;
-    v60.z = b.z;
-    v60.w = b.w;
+    v50 = position;
+    v60 = rotation;
     flag = 1;
 }
 
@@ -165,7 +159,7 @@ Math::Matrix4x4f *Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__rest
 // From src/Physics/0x0081B560_Physics_MeshShapePrototype_MeshShapePrototype.cpp
 // FUNCTION: 0x0081B560
 Physics::MeshShapePrototype::MeshShapePrototype()
-    : ShapePrototype(5, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+    : ShapePrototype(5, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
 {
     vertexCount = 0;
     heightFieldVerticalExtent = 0.0f;
@@ -183,7 +177,7 @@ Physics::MeshShapePrototype::MeshShapePrototype()
 
 // FUNCTION: 0x0081B600
 Physics::ConvexShapePrototype::ConvexShapePrototype()
-    : Physics::ShapePrototype(4, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+    : Physics::ShapePrototype(4, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
 {
     numVertices = 0;
     numTriangles = 0;
@@ -441,7 +435,7 @@ Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3
     pose.y = position->y;
     pose.z = position->z;
     pose.w = 1.0f;
-    shape->SetPose(*(const IntVec4 *)&pose, *(const Math::Vec4a *)rotation);
+    shape->SetPose(*(const Vec4f *)&pose, *(const Quaternion *)rotation);
     body = new RigidBodyPrototype();
     body->AddShape(shape);
     return body;
@@ -457,7 +451,7 @@ Physics::RigidBodyPrototype *Physics::MakeCapsuleBody(float radius, float height
     pose.y = pos[1];
     pose.z = pos[2];
     pose.w = 1.0f;
-    shape->SetPose(reinterpret_cast<const IntVec4 &>(pose), *reinterpret_cast<const Math::Vec4a *>(&orientation));
+    shape->SetPose(reinterpret_cast<const Vec4f &>(pose), reinterpret_cast<const Quaternion &>(orientation));
     RigidBodyPrototype *body = new RigidBodyPrototype();
     body->AddShape(shape);
     return body;

@@ -141,11 +141,11 @@ static inline float PlanarDistance(__m128 difference, double z)
 }
 
 // FUNCTION: 0x00741AC0
-void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
+void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
 {
     static float s_proximityMax = 100.0f;
     static float s_proximityRange = 60.0f;
-    const Vec4 *volatile pos = position;
+    const Math::Vector4f *volatile pos = position;
     // VC8 emits calls for these loop checks while inlining size() in the entry
     // lookups.
     std::vector<ThreatEntry>::size_type (std::vector<ThreatEntry>::*const entryCount)() const =
@@ -167,7 +167,7 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
             CCCreature *creature = g_clientExoApp->GetCreatureById(id);
             if (creature)
             {
-                __m128 delta = _mm_sub_ps(*reinterpret_cast<const __m128 *>(pos), creature->position.v);
+                __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
                 double z = 0.0;
                 clamped = static_cast<float>(PlanarDistance(delta, z) < DAT_00ADE210 ? 0.0 : PlanarDistance(delta, z));
                 if (clamped < s_proximityRange)
