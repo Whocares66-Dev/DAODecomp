@@ -353,8 +353,6 @@ template <> Physics::PhysicsNxActorVariableSet<NxMat34> **ECBase::ECDynArray<Phy
 template <> Physics::PhysicsNxActorVariableSet<NxQuat> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At(unsigned int);
 template <> Physics::PhysicsNxActorVariableSet<NxVec3> **ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At(unsigned int);
 template <> Physics::PhysicsNxClothVariableSet<float> **ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At(unsigned int);
-template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &);
-template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &);
 template <> void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
 typedef stdext::hash_map<unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >
     MaterialPrototypeHashMap;
@@ -929,24 +927,6 @@ namespace Physics
 
 // FUNCTION: 0x00823CD0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::ReleaseAll
 } // namespace Physics
-
-template <> void ECBase::ECDynArray<NxActor *>::RemoveValue(NxActor *const &value)
-{
-    int index = this->IndexOf(value);
-    if (index != -1)
-    {
-        this->erase(this->begin() + index);
-    }
-}
-
-template <> void ECBase::ECDynArray<NxTriangleMesh *>::RemoveValue(NxTriangleMesh *const &value)
-{
-    int index = this->IndexOf(value);
-    if (index != -1)
-    {
-        this->erase(this->begin() + index);
-    }
-}
 
 // FUNCTION: 0x00823D20
 void Physics::PhysicsScene::ReleaseNxActor(NxActor *nxActor)
