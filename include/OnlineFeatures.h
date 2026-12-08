@@ -15,6 +15,7 @@
 #include "PRCGUIShared.h"
 #include <stddef.h>
 namespace Fesl { class TxnPacket; }
+namespace Fesl { class SessionSettings; }
 namespace Fesl { class TextListInterface; }
 
 class OfferManager;
@@ -174,7 +175,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     // Non-virtual methods
     void BeginConnect();                                    // 0x004746C0
     void BeginAccountCreationFlow();                        // 0x00474700
-    unsigned char SendOnlineRecords(void *data, int count); // 0x00474770
+    unsigned char SendOnlineRecords(const char **names, int count); // 0x00474770
     void SetPrcRebootFlag(unsigned char connecting);        // 0x00474870
     void AcceptTermsOfService(bool termsAccepted);          // 0x00474940
     ECBase::ECDynArray<unsigned int> *GetAchievementList(); // 0x00474C10
@@ -336,7 +337,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     PRCGUIShared *prcGuiShared;                        // +0x6D24
     HttpManager *httpManager;                          // +0x6D28
     DADM dadm;                                         // +0x6D2C..+0x6EE8
-    void *p6EE8;                                       // +0x6EE8
+    Fesl::SessionSettings *p6EE8;                                      // +0x6EE8
     unsigned char offlineAchievementsInitialized;      // +0x6EEC
     ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
     ECBase::ECDynArray<int> vec6F00;                   // +0x6F00

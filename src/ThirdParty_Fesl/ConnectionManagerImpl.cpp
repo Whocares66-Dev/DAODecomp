@@ -3276,7 +3276,7 @@ void ConnectionState10::FUN_00435560(const char *code)
     if (code && !*code)
         code = 0;
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf1C(&request, const_cast<char *>(code));
+        ->vf1C(&request, code);
     void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
     TransactorImpl *transactor =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00();

@@ -749,7 +749,7 @@ void CClientExoApp::UpdateSound(float dt)
         CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            SoundManager *sm = (SoundManager *)SoundManager::Get();
+            SoundManager *sm = SoundManager::Get();
             EclipsePrivate::CContentRenderer *listener = sm->renderer;
             Math::Vector4f pos;
             if (listener != 0)
@@ -768,7 +768,7 @@ void CClientExoApp::UpdateSound(float dt)
         }
     }
     GameModeController *gmc = gameModeController;
-    ((SoundManager *)SoundManager::Get())->Update(gmc->GetGameMode(), dt);
+    SoundManager::Get()->Update(gmc->GetGameMode(), dt);
 }
 
 // From src/App/0x005D5540_CClientExoApp_SetWorldClocksStopped.cpp

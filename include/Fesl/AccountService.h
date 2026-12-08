@@ -33,7 +33,7 @@ class AccountService : public TxnService, public HubService
     virtual void vf18(TxnPacket *fields,
                       char *param2); // slot 6, 0x0042AAB0
     virtual void vf1C(TxnPacket *fields,
-                      char *countryCode); // slot 7, 0x0042A7C0
+                      const char *countryCode); // slot 7, 0x0042A7C0
     virtual void vf20(TxnPacket *fields, int expires, char **attributes,
                       unsigned count); // slot 8, 0x0042A810
     virtual void vf24(TxnPacket *fields, unsigned *ids, unsigned count, const char **names,

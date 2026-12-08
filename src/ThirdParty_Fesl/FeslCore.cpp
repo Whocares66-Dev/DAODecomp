@@ -10684,7 +10684,7 @@ void Fesl::AccountService::vf5C(TxnPacket *fields)
 }
 
 // FUNCTION: 0x0042A7C0
-void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
+void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
 {
     char *value = const_cast<char *>(g_acctCmdNuGetTos.name);
     fields->Clear();

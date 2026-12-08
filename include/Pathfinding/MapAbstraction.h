@@ -109,7 +109,7 @@ class MapAbstraction
     int wrapIndex;
     std::vector<Block> blocks;
     std::vector<unsigned char> memory;
-    const Grid *grid;
+    Grid *grid;
     std::vector<bool> floodVisited;
     std::vector<Pathfinding::SavedPlace> savedPlaces;
     std::vector<Pathfinding::SavedPlace> savedSuperPlaces;

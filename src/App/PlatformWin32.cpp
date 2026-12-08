@@ -265,7 +265,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     bool busy = true;
     while (busy)
     {
-        busy = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->IsInScene();
+        busy = Graphics::GetCurrentDriver()->IsInScene();
         if (busy)
         {
             sleepFn(10);

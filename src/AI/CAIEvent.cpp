@@ -54,13 +54,13 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 {
     int v = dueDay;
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, &v);
-    void *p = (void *)dueMilliseconds;
+    unsigned int p = dueMilliseconds;
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, &p);
-    p = (void *)callerId;
+    p = callerId;
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, &p);
-    p = (void *)targetId;
+    p = targetId;
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, &p);
-    p = (void *)kind;
+    p = kind;
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, &p);
 }
 
