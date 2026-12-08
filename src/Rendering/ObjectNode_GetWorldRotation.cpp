@@ -683,7 +683,7 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
 
     if (physicsActor != 0)
     {
-        status = physicsActor->GetUnk40();
+        status = physicsActor->GetMode();
         if (status == 0)
         {
             if (dirty != 0)
