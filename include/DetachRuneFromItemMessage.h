@@ -10,13 +10,13 @@ class DetachRuneFromItemMessage : public Messages::GameMessage
         slotIndex = 0;
     }
     static void *Create();
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;

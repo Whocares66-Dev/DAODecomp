@@ -20,7 +20,7 @@ class GoToCodexMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GoToCodexMessage(*this);
     }
@@ -33,7 +33,7 @@ class GoToCodexMessage : public Messages::Message
         }
     }
     virtual void Read(Messages::DataStream *ar);
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToCodexMessage");
         return &s_name;

@@ -8,9 +8,9 @@ class PlayMovieMessage : public Messages::Message
   public:
     PlayMovieMessage(const ECBase::ECString &text);
     PlayMovieMessage(const PlayMovieMessage &other);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static Messages::ClassInfo s_classInfo;

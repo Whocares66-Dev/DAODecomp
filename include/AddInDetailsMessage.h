@@ -8,9 +8,9 @@ class AddInDetailsMessage : public Messages::Message
   public:
     AddInDetailsMessage();
     AddInDetailsMessage(const AddInDetailsMessage &other);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
 

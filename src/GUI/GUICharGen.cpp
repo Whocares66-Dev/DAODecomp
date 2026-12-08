@@ -339,7 +339,7 @@ void CharGenResetCreatureMessage::InitType()
 
 // From src/Messaging/0x00734780_CharGenResetCreatureMessage_GetName.cpp
 // FUNCTION: 0x00734780
-void *CharGenResetCreatureMessage::GetName()
+ECBase::ECString *CharGenResetCreatureMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenResetCreatureMessage");
     return &s_name;
@@ -396,7 +396,7 @@ void CharGenSelectGenderMessage::InitType()
 
 // From src/Messaging/0x007348B0_CharGenSelectGenderMessage_GetName.cpp
 // FUNCTION: 0x007348B0
-void *CharGenSelectGenderMessage::GetName()
+ECBase::ECString *CharGenSelectGenderMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectGenderMessage");
     return &s_name;
@@ -482,7 +482,7 @@ void CharGenSelectRaceMessage::InitType()
 
 // From src/Messaging/0x007349E0_CharGenSelectRaceMessage_GetName.cpp
 // FUNCTION: 0x007349E0
-void *CharGenSelectRaceMessage::GetName()
+ECBase::ECString *CharGenSelectRaceMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectRaceMessage");
     return &s_name;
@@ -565,7 +565,7 @@ void CharGenSelectClassMessage::InitType()
 
 // From src/Messaging/0x00734B10_CharGenSelectClassMessage_GetName.cpp
 // FUNCTION: 0x00734B10
-void *CharGenSelectClassMessage::GetName()
+ECBase::ECString *CharGenSelectClassMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectClassMessage");
     return &s_name;
@@ -640,7 +640,7 @@ void CharGenSelectSpecializationMessage::InitType()
 
 // From src/Messaging/0x00734C20_CharGenSelectSpecializationMessage_GetName.cpp
 // FUNCTION: 0x00734C20
-void *CharGenSelectSpecializationMessage::GetName()
+ECBase::ECString *CharGenSelectSpecializationMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectSpecializationMessage");
     return &s_name;
@@ -739,7 +739,7 @@ void CharGenSelectBackgroundMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp
 // FUNCTION: 0x00734DA0
-void *CharGenSelectBackgroundMessage::GetName()
+ECBase::ECString *CharGenSelectBackgroundMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
     return &s_name;
@@ -813,7 +813,7 @@ void CharGenStartAppearanceSceneMessage::InitType()
 
 // From src/Messaging/0x00734EB0_CharGenStartAppearanceSceneMessage_GetName.cpp
 // FUNCTION: 0x00734EB0
-void *CharGenStartAppearanceSceneMessage::GetName()
+ECBase::ECString *CharGenStartAppearanceSceneMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenStartAppearanceSceneMessage");
     return &s_name;
@@ -908,7 +908,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::Read(Messages::DataStream *strea
 // From
 // src/Messaging/0x00735060_CharGenSelectAppearanceAndSoundSetMessage_GetName.cpp
 // FUNCTION: 0x00735060
-void *CharGenSelectAppearanceAndSoundSetMessage::GetName()
+ECBase::ECString *CharGenSelectAppearanceAndSoundSetMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectAppearanceAndSoundSetMessage");
     return &s_name;
@@ -982,7 +982,7 @@ void CharGenSelectNameMessage::InitType()
 
 // From src/Messaging/0x00735240_CharGenSelectNameMessage_GetName.cpp
 // FUNCTION: 0x00735240
-void *CharGenSelectNameMessage::GetName()
+ECBase::ECString *CharGenSelectNameMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectNameMessage");
     return &s_name;
@@ -1054,7 +1054,7 @@ void CharGenUploadInfoMessage::InitType()
 
 // From src/Messaging/0x00735350_CharGenUploadInfoMessage_GetName.cpp
 // FUNCTION: 0x00735350
-void *CharGenUploadInfoMessage::GetName()
+ECBase::ECString *CharGenUploadInfoMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenUploadInfoMessage");
     return &s_name;
@@ -1120,7 +1120,7 @@ void CharGenSaveInfoMessage::InitType()
 
 // From src/Messaging/0x00735460_CharGenSaveInfoMessage_GetName.cpp
 // FUNCTION: 0x00735460
-void *CharGenSaveInfoMessage::GetName()
+ECBase::ECString *CharGenSaveInfoMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSaveInfoMessage");
     return &s_name;
@@ -1220,14 +1220,14 @@ void GUI::GUICharGen::RebuildPaperCreature(int arg)
 
 // From src/Messaging/0x00735740_CharGenUpdateBeardMessage_Clone.cpp
 // FUNCTION: 0x00735740
-void *CharGenUpdateBeardMessage::Clone()
+Messages::Message *CharGenUpdateBeardMessage::Clone()
 {
     return new CharGenUpdateBeardMessage(*this);
 }
 
 // From src/Messaging/0x007357B0_CharGenUpdateBeardMessage_GetName.cpp
 // FUNCTION: 0x007357B0
-void *CharGenUpdateBeardMessage::GetName()
+ECBase::ECString *CharGenUpdateBeardMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenUpdateBeardMessage");
     return &s_name;
@@ -1497,49 +1497,49 @@ template <> void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI:
 
 // From src/Messaging/0x00736140_CharGenResetCreatureMessage_Clone.cpp
 // FUNCTION: 0x00736140
-void *CharGenResetCreatureMessage::Clone()
+Messages::Message *CharGenResetCreatureMessage::Clone()
 {
     return new CharGenResetCreatureMessage(*this);
 }
 
 // From src/Messaging/0x007361B0_CharGenSelectGenderMessage_Clone.cpp
 // FUNCTION: 0x007361B0
-void *CharGenSelectGenderMessage::Clone()
+Messages::Message *CharGenSelectGenderMessage::Clone()
 {
     return new CharGenSelectGenderMessage(*this);
 }
 
 // From src/Messaging/0x00736230_CharGenSelectRaceMessage_Clone.cpp
 // FUNCTION: 0x00736230
-void *CharGenSelectRaceMessage::Clone()
+Messages::Message *CharGenSelectRaceMessage::Clone()
 {
     return new CharGenSelectRaceMessage(*this);
 }
 
 // From src/Messaging/0x007362B0_CharGenSelectClassMessage_Clone.cpp
 // FUNCTION: 0x007362B0
-void *CharGenSelectClassMessage::Clone()
+Messages::Message *CharGenSelectClassMessage::Clone()
 {
     return new CharGenSelectClassMessage(*this);
 }
 
 // From src/Messaging/0x00736330_CharGenSelectSpecializationMessage_Clone.cpp
 // FUNCTION: 0x00736330
-void *CharGenSelectSpecializationMessage::Clone()
+Messages::Message *CharGenSelectSpecializationMessage::Clone()
 {
     return new CharGenSelectSpecializationMessage(*this);
 }
 
 // From src/Messaging/0x007363B0_CharGenSelectBackgroundMessage_Clone.cpp
 // FUNCTION: 0x007363B0
-void *CharGenSelectBackgroundMessage::Clone()
+Messages::Message *CharGenSelectBackgroundMessage::Clone()
 {
     return new CharGenSelectBackgroundMessage(*this);
 }
 
 // From src/Messaging/0x00736430_CharGenStartAppearanceSceneMessage_Clone.cpp
 // FUNCTION: 0x00736430
-void *CharGenStartAppearanceSceneMessage::Clone()
+Messages::Message *CharGenStartAppearanceSceneMessage::Clone()
 {
     return new CharGenStartAppearanceSceneMessage(*this);
 }
@@ -1547,28 +1547,28 @@ void *CharGenStartAppearanceSceneMessage::Clone()
 // From
 // src/Messaging/0x007364A0_CharGenSelectAppearanceAndSoundSetMessage_Clone.cpp
 // FUNCTION: 0x007364A0
-void *CharGenSelectAppearanceAndSoundSetMessage::Clone()
+Messages::Message *CharGenSelectAppearanceAndSoundSetMessage::Clone()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage(*this);
 }
 
 // From src/Messaging/0x00736530_CharGenSelectNameMessage_Clone.cpp
 // FUNCTION: 0x00736530
-void *CharGenSelectNameMessage::Clone()
+Messages::Message *CharGenSelectNameMessage::Clone()
 {
     return new CharGenSelectNameMessage(*this);
 }
 
 // From src/Messaging/0x007365A0_CharGenUploadInfoMessage_Clone.cpp
 // FUNCTION: 0x007365A0
-void *CharGenUploadInfoMessage::Clone()
+Messages::Message *CharGenUploadInfoMessage::Clone()
 {
     return new CharGenUploadInfoMessage(*this);
 }
 
 // From src/Messaging/0x00736610_CharGenSaveInfoMessage_Clone.cpp
 // FUNCTION: 0x00736610
-void *CharGenSaveInfoMessage::Clone()
+Messages::Message *CharGenSaveInfoMessage::Clone()
 {
     return new CharGenSaveInfoMessage(*this);
 }

@@ -1779,7 +1779,7 @@ void GUI::InvokeCallbackMessage::Read(Messages::DataStream *ar)
 
 // From src/GUI/0x006081A0_GUI_InvokeCallbackMessage_GetName.cpp
 // FUNCTION: 0x006081A0
-void *GUI::InvokeCallbackMessage::GetName()
+ECBase::ECString *GUI::InvokeCallbackMessage::GetName()
 {
     static ECBase::ECString s_name(L"InvokeCallbackMessage");
     return &s_name;
@@ -1966,7 +1966,7 @@ Messages::ClassInfo *GUI::ShowContainerGUIMessage::GetType() const
 
 // From src/GUI/0x00608D20_GUI_ShowContainerGUIMessage_Clone.cpp
 // FUNCTION: 0x00608D20
-void *GUI::ShowContainerGUIMessage::Clone()
+Messages::Message *GUI::ShowContainerGUIMessage::Clone()
 {
     return new ShowContainerGUIMessage(*this);
 }
@@ -1984,7 +1984,7 @@ void GUI::ShowContainerGUIMessage::InitType()
 
 // From src/GUI/0x00608DB0_GUI_ShowContainerGUIMessage_GetName.cpp
 // FUNCTION: 0x00608DB0
-void *GUI::ShowContainerGUIMessage::GetName()
+ECBase::ECString *GUI::ShowContainerGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowContainerGUIMessage");
     return &s_name;
@@ -2083,7 +2083,7 @@ Messages::ClassInfo *GUI::GoToJournalPRCTabMessage::GetType() const
 
 // From src/GUI/0x00609390_GUI_GoToJournalPRCTabMessage_Clone.cpp
 // FUNCTION: 0x00609390
-void *GUI::GoToJournalPRCTabMessage::Clone()
+Messages::Message *GUI::GoToJournalPRCTabMessage::Clone()
 {
     return new GoToJournalPRCTabMessage(*this);
 }
@@ -2101,7 +2101,7 @@ void GUI::GoToJournalPRCTabMessage::InitType()
 
 // From src/GUI/0x00609420_GUI_GoToJournalPRCTabMessage_GetName.cpp
 // FUNCTION: 0x00609420
-void *GUI::GoToJournalPRCTabMessage::GetName()
+ECBase::ECString *GUI::GoToJournalPRCTabMessage::GetName()
 {
     static ECBase::ECString s_name(L"GoToJournalPRCTabMessage");
     return &s_name;
@@ -2287,14 +2287,14 @@ void GUI::StopDraggingMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060A300_RotatePaperdollLeftMessage_Clone.cpp
 // FUNCTION: 0x0060A300
-void *RotatePaperdollLeftMessage::Clone()
+Messages::Message *RotatePaperdollLeftMessage::Clone()
 {
     return new RotatePaperdollLeftMessage(*this);
 }
 
 // From src/Messaging/0x0060A370_RotatePaperdollLeftMessage_GetName.cpp
 // FUNCTION: 0x0060A370
-void *RotatePaperdollLeftMessage::GetName()
+ECBase::ECString *RotatePaperdollLeftMessage::GetName()
 {
     static ECBase::ECString s_name(L"RotatePaperdollLeftMessage");
     return &s_name;
@@ -2308,14 +2308,14 @@ void RotatePaperdollLeftMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060A3E0_RotatePaperdollRightMessage_Clone.cpp
 // FUNCTION: 0x0060A3E0
-void *RotatePaperdollRightMessage::Clone()
+Messages::Message *RotatePaperdollRightMessage::Clone()
 {
     return new RotatePaperdollRightMessage(*this);
 }
 
 // From src/Messaging/0x0060A450_RotatePaperdollRightMessage_GetName.cpp
 // FUNCTION: 0x0060A450
-void *RotatePaperdollRightMessage::GetName()
+ECBase::ECString *RotatePaperdollRightMessage::GetName()
 {
     static ECBase::ECString s_name(L"RotatePaperdollRightMessage");
     return &s_name;
@@ -2329,14 +2329,14 @@ void RotatePaperdollRightMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060A4C0_RotatePaperdollCameraMessage_Clone.cpp
 // FUNCTION: 0x0060A4C0
-void *RotatePaperdollCameraMessage::Clone()
+Messages::Message *RotatePaperdollCameraMessage::Clone()
 {
     return new RotatePaperdollCameraMessage(*this);
 }
 
 // From src/Messaging/0x0060A530_RotatePaperdollCameraMessage_GetName.cpp
 // FUNCTION: 0x0060A530
-void *RotatePaperdollCameraMessage::GetName()
+ECBase::ECString *RotatePaperdollCameraMessage::GetName()
 {
     static ECBase::ECString s_name(L"RotatePaperdollCameraMessage");
     return &s_name;
@@ -2344,14 +2344,14 @@ void *RotatePaperdollCameraMessage::GetName()
 
 // From src/Messaging/0x0060A5A0_UpdatePortraitMessage_Clone.cpp
 // FUNCTION: 0x0060A5A0
-void *UpdatePortraitMessage::Clone()
+Messages::Message *UpdatePortraitMessage::Clone()
 {
     return new UpdatePortraitMessage(*this);
 }
 
 // From src/Messaging/0x0060A610_UpdatePortraitMessage_GetName.cpp
 // FUNCTION: 0x0060A610
-void *UpdatePortraitMessage::GetName()
+ECBase::ECString *UpdatePortraitMessage::GetName()
 {
     static ECBase::ECString s_name(L"UpdatePortraitMessage");
     return &s_name;
@@ -2359,14 +2359,14 @@ void *UpdatePortraitMessage::GetName()
 
 // From src/Messaging/0x0060A680_SetFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A680
-void *SetFullScreenGUIMessage::Clone()
+Messages::Message *SetFullScreenGUIMessage::Clone()
 {
     return new SetFullScreenGUIMessage(*this);
 }
 
 // From src/Messaging/0x0060A6F0_SetFullScreenGUIMessage_GetName.cpp
 // FUNCTION: 0x0060A6F0
-void *SetFullScreenGUIMessage::GetName()
+ECBase::ECString *SetFullScreenGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetFullScreenGUIMessage");
     return &s_name;
@@ -2400,14 +2400,14 @@ void SetFullScreenGUIMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060A760_HideFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A760
-void *HideFullScreenGUIMessage::Clone()
+Messages::Message *HideFullScreenGUIMessage::Clone()
 {
     return new HideFullScreenGUIMessage(*this);
 }
 
 // From src/Messaging/0x0060A7D0_HideFullScreenGUIMessage_GetName.cpp
 // FUNCTION: 0x0060A7D0
-void *HideFullScreenGUIMessage::GetName()
+ECBase::ECString *HideFullScreenGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideFullScreenGUIMessage");
     return &s_name;
@@ -2435,7 +2435,7 @@ void HideFullScreenGUIMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x0060A840_ShowCraftingGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A840
-void *ShowCraftingGUIMessage::Clone()
+Messages::Message *ShowCraftingGUIMessage::Clone()
 {
     ShowCraftingGUIMessage *p = new ShowCraftingGUIMessage(*this);
     return p;
@@ -2443,7 +2443,7 @@ void *ShowCraftingGUIMessage::Clone()
 
 // From src/Messaging/0x0060A8B0_ShowCraftingGUIMessage_GetName.cpp
 // FUNCTION: 0x0060A8B0
-void *ShowCraftingGUIMessage::GetName()
+ECBase::ECString *ShowCraftingGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowCraftingGUIMessage");
     return &s_name;
@@ -2482,14 +2482,14 @@ void ShowCraftingGUIMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060A920_HideCraftingGUIMessage_Clone.cpp
 // FUNCTION: 0x0060A920
-void *HideCraftingGUIMessage::Clone()
+Messages::Message *HideCraftingGUIMessage::Clone()
 {
     return new HideCraftingGUIMessage(*this);
 }
 
 // From src/Messaging/0x0060A990_HideCraftingGUIMessage_GetName.cpp
 // FUNCTION: 0x0060A990
-void *HideCraftingGUIMessage::GetName()
+ECBase::ECString *HideCraftingGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideCraftingGUIMessage");
     return &s_name;
@@ -2517,14 +2517,14 @@ void HideCraftingGUIMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x0060AA00_RepairItemMessage_Clone.cpp
 // FUNCTION: 0x0060AA00
-void *RepairItemMessage::Clone()
+Messages::Message *RepairItemMessage::Clone()
 {
     return new RepairItemMessage(*this);
 }
 
 // From src/Messaging/0x0060AA70_RepairItemMessage_GetName.cpp
 // FUNCTION: 0x0060AA70
-void *RepairItemMessage::GetName()
+ECBase::ECString *RepairItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"RepairItemMessage");
     return &s_name;
@@ -2552,14 +2552,14 @@ void RepairItemMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x0060AAE0_AttachRuneToItemMessage_Clone.cpp
 // FUNCTION: 0x0060AAE0
-void *AttachRuneToItemMessage::Clone()
+Messages::Message *AttachRuneToItemMessage::Clone()
 {
     return new AttachRuneToItemMessage(*this);
 }
 
 // From src/Messaging/0x0060AB50_AttachRuneToItemMessage_GetName.cpp
 // FUNCTION: 0x0060AB50
-void *AttachRuneToItemMessage::GetName()
+ECBase::ECString *AttachRuneToItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"AttachRuneToItemMessage");
     return &s_name;
@@ -2594,14 +2594,14 @@ void AttachRuneToItemMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x0060ABC0_DetachRuneFromItemMessage_Clone.cpp
 // FUNCTION: 0x0060ABC0
-void *DetachRuneFromItemMessage::Clone()
+Messages::Message *DetachRuneFromItemMessage::Clone()
 {
     return new DetachRuneFromItemMessage(*this);
 }
 
 // From src/Messaging/0x0060AC30_DetachRuneFromItemMessage_GetName.cpp
 // FUNCTION: 0x0060AC30
-void *DetachRuneFromItemMessage::GetName()
+ECBase::ECString *DetachRuneFromItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"DetachRuneFromItemMessage");
     return &s_name;
@@ -2635,14 +2635,14 @@ void DetachRuneFromItemMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
 // FUNCTION: 0x0060ACA0
-void *SetSoundSetMessage::Clone()
+Messages::Message *SetSoundSetMessage::Clone()
 {
     return new SetSoundSetMessage(*this);
 }
 
 // From src/Messaging/0x0060AD10_SetSoundSetMessage_GetName.cpp
 // FUNCTION: 0x0060AD10
-void *SetSoundSetMessage::GetName()
+ECBase::ECString *SetSoundSetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetSoundSetMessage");
     return &s_name;
@@ -2676,7 +2676,7 @@ void SetSoundSetMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0060AD80_PlaySoundSetEntryMessage_Clone.cpp
 // FUNCTION: 0x0060AD80
-void *PlaySoundSetEntryMessage::Clone()
+Messages::Message *PlaySoundSetEntryMessage::Clone()
 {
     PlaySoundSetEntryMessage *p = new PlaySoundSetEntryMessage(*this);
     return p;
@@ -2684,7 +2684,7 @@ void *PlaySoundSetEntryMessage::Clone()
 
 // From src/Messaging/0x0060ADF0_PlaySoundSetEntryMessage_GetName.cpp
 // FUNCTION: 0x0060ADF0
-void *PlaySoundSetEntryMessage::GetName()
+ECBase::ECString *PlaySoundSetEntryMessage::GetName()
 {
     static unsigned int s_guard;
     static ECBase::ECString s_name(L"PlaySoundSetEntryMessage");
@@ -3220,14 +3220,14 @@ inline __declspec(noinline) float *GUI::DragonAgeGUISystem::ClampToMapRadius(flo
 
 // From src/GUI/0x0060BF40_GUI_ForceInventoryRefreshMessage_Clone.cpp
 // FUNCTION: 0x0060BF40
-void *GUI::ForceInventoryRefreshMessage::Clone()
+Messages::Message *GUI::ForceInventoryRefreshMessage::Clone()
 {
     return new GUI::ForceInventoryRefreshMessage(*this);
 }
 
 // From src/GUI/0x0060BFB0_GUI_ForceInventoryRefreshMessage_GetName.cpp
 // FUNCTION: 0x0060BFB0
-void *GUI::ForceInventoryRefreshMessage::GetName()
+ECBase::ECString *GUI::ForceInventoryRefreshMessage::GetName()
 {
     static ECBase::ECString s_name(L"ForceInventoryRefreshMessage");
     return &s_name;
@@ -3367,7 +3367,7 @@ void *GUI::InvokeCallbackMessage::Create()
 // FUNCTION: 0x0060C480 Messages::Private::MemberFunctionMessageHandler<GUI::DragonAgeGUISystem,GUI::ShowJournalGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>::Handle
 // From src/GUI/0x0060C4A0_GUI_InvokeCallbackMessage_Clone.cpp
 // FUNCTION: 0x0060C4A0
-void *GUI::InvokeCallbackMessage::Clone()
+Messages::Message *GUI::InvokeCallbackMessage::Clone()
 {
     return new InvokeCallbackMessage(*this);
 }

@@ -545,7 +545,7 @@ Messages::ClassInfo *PlayMovieMessage::GetType() const
 
 // From src/Messaging/0x0051C8C0_PlayMovieMessage_Clone.cpp
 // FUNCTION: 0x0051C8C0
-void *PlayMovieMessage::Clone()
+Messages::Message *PlayMovieMessage::Clone()
 {
     return new PlayMovieMessage(*this);
 }
@@ -563,7 +563,7 @@ void PlayMovieMessage::InitType()
 
 // From src/Messaging/0x0051C950_PlayMovieMessage_GetName.cpp
 // FUNCTION: 0x0051C950
-void *PlayMovieMessage::GetName()
+ECBase::ECString *PlayMovieMessage::GetName()
 {
     static ECBase::ECString s_name(L"PlayMovieMessage");
     return &s_name;
@@ -589,7 +589,7 @@ Messages::ClassInfo *StopMovieMessage::GetType() const
 
 // From src/Messaging/0x0051CA10_StopMovieMessage_Clone.cpp
 // FUNCTION: 0x0051CA10
-void *StopMovieMessage::Clone()
+Messages::Message *StopMovieMessage::Clone()
 {
     return new StopMovieMessage(*this);
 }
@@ -607,7 +607,7 @@ void StopMovieMessage::InitType()
 
 // From src/Messaging/0x0051CAA0_StopMovieMessage_GetName.cpp
 // FUNCTION: 0x0051CAA0
-void *StopMovieMessage::GetName()
+ECBase::ECString *StopMovieMessage::GetName()
 {
     static ECBase::ECString s_name(L"StopMovieMessage");
     return &s_name;
@@ -621,14 +621,14 @@ void StopMovieMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x0051CB10_PushGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x0051CB10
-void *PushGUIScreenMessage::Clone()
+Messages::Message *PushGUIScreenMessage::Clone()
 {
     return new PushGUIScreenMessage(*this);
 }
 
 // From src/Messaging/0x0051CB80_PushGUIScreenMessage_GetName.cpp
 // FUNCTION: 0x0051CB80
-void *PushGUIScreenMessage::GetName()
+ECBase::ECString *PushGUIScreenMessage::GetName()
 {
     static ECBase::ECString s_name(L"PushGUIScreenMessage");
     return &s_name;

@@ -1952,14 +1952,14 @@ void CreaturePoolRef::Ensure(const ECBase::ECString &name)
 
 // From src/Messaging/0x0069FD40_SwitchWeaponSetMessage_Clone.cpp
 // FUNCTION: 0x0069FD40
-void *SwitchWeaponSetMessage::Clone()
+Messages::Message *SwitchWeaponSetMessage::Clone()
 {
     return new SwitchWeaponSetMessage(*this);
 }
 
 // From src/Messaging/0x0069FDB0_SwitchWeaponSetMessage_GetName.cpp
 // FUNCTION: 0x0069FDB0
-void *SwitchWeaponSetMessage::GetName()
+ECBase::ECString *SwitchWeaponSetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SwitchWeaponSetMessage");
     return &s_name;

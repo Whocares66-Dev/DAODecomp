@@ -63,7 +63,7 @@ Messages::ClassInfo *ConfirmPurchaseMessage::GetType() const
 
 // From src/Messaging/0x00724750_ConfirmPurchaseMessage_Clone.cpp
 // FUNCTION: 0x00724750
-void *ConfirmPurchaseMessage::Clone()
+Messages::Message *ConfirmPurchaseMessage::Clone()
 {
     return new ConfirmPurchaseMessage(*this);
 }
@@ -81,7 +81,7 @@ void ConfirmPurchaseMessage::InitType()
 
 // From src/Messaging/0x007247E0_ConfirmPurchaseMessage_GetName.cpp
 // FUNCTION: 0x007247E0
-void *ConfirmPurchaseMessage::GetName()
+ECBase::ECString *ConfirmPurchaseMessage::GetName()
 {
     static unsigned int s_guard;
     static ECBase::ECString s_name(L"ConfirmPurchaseMessage");
@@ -101,7 +101,7 @@ Messages::ClassInfo *CancelPurchaseMessage::GetType() const
 
 // From src/Messaging/0x00724880_CancelPurchaseMessage_Clone.cpp
 // FUNCTION: 0x00724880
-void *CancelPurchaseMessage::Clone()
+Messages::Message *CancelPurchaseMessage::Clone()
 {
     return new CancelPurchaseMessage(*this);
 }
@@ -119,7 +119,7 @@ void CancelPurchaseMessage::InitType()
 
 // From src/Messaging/0x00724910_CancelPurchaseMessage_GetName.cpp
 // FUNCTION: 0x00724910
-void *CancelPurchaseMessage::GetName()
+ECBase::ECString *CancelPurchaseMessage::GetName()
 {
     static ECBase::ECString s_name(L"CancelPurchaseMessage");
     return &s_name;

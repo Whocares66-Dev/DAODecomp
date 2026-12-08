@@ -11,7 +11,7 @@ class RunConsoleCommandMessage : public GUIMessage
     RunConsoleCommandMessage();
     RunConsoleCommandMessage(const RunConsoleCommandMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual ~RunConsoleCommandMessage();
     virtual void Read(Messages::DataStream *ar);

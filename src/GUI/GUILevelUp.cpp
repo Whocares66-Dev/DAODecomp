@@ -90,7 +90,7 @@ void CharGenSelectLevelupClassMessage::InitType()
 
 // From src/Messaging/0x00733A30_CharGenSelectLevelupClassMessage_GetName.cpp
 // FUNCTION: 0x00733A30
-void *CharGenSelectLevelupClassMessage::GetName()
+ECBase::ECString *CharGenSelectLevelupClassMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectLevelupClassMessage");
     return &s_name;
@@ -116,7 +116,7 @@ void *CharGenSelectLevelupClassMessage::Create()
 
 // From src/Messaging/0x00733B80_CharGenSelectLevelupClassMessage_Clone.cpp
 // FUNCTION: 0x00733B80
-void *CharGenSelectLevelupClassMessage::Clone()
+Messages::Message *CharGenSelectLevelupClassMessage::Clone()
 {
     return new CharGenSelectLevelupClassMessage(*this);
 }

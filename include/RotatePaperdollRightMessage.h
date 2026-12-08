@@ -10,10 +10,10 @@ class RotatePaperdollRightMessage : public Messages::Message
         angle = 0.0f;
     }
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

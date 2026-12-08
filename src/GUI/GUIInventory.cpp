@@ -189,7 +189,7 @@ Messages::ClassInfo *PartyPlotItemsChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x00730A00
-void *PartyPlotItemsChangedMessage::Clone()
+Messages::Message *PartyPlotItemsChangedMessage::Clone()
 {
     return new PartyPlotItemsChangedMessage(*this);
 }
@@ -205,7 +205,7 @@ void PartyPlotItemsChangedMessage::InitType()
 }
 
 // FUNCTION: 0x00730A90
-void *PartyPlotItemsChangedMessage::GetName()
+ECBase::ECString *PartyPlotItemsChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"PartyPlotItemsChangedMessage");
     return &s_name;
@@ -223,7 +223,7 @@ Messages::ClassInfo *ContainerChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x00730B30
-void *ContainerChangedMessage::Clone()
+Messages::Message *ContainerChangedMessage::Clone()
 {
     return new ContainerChangedMessage(*this);
 }
@@ -239,7 +239,7 @@ void ContainerChangedMessage::InitType()
 }
 
 // FUNCTION: 0x00730BC0
-void *ContainerChangedMessage::GetName()
+ECBase::ECString *ContainerChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"ContainerChangedMessage");
     return &s_name;
@@ -257,7 +257,7 @@ Messages::ClassInfo *SetItemListFilterMessage::GetType() const
 }
 
 // FUNCTION: 0x00730C60
-void *SetItemListFilterMessage::Clone()
+Messages::Message *SetItemListFilterMessage::Clone()
 {
     return new SetItemListFilterMessage(*this);
 }
@@ -273,7 +273,7 @@ void SetItemListFilterMessage::InitType()
 }
 
 // FUNCTION: 0x00730CF0
-void *SetItemListFilterMessage::GetName()
+ECBase::ECString *SetItemListFilterMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetItemListFilterMessage");
     return &s_name;
@@ -297,7 +297,7 @@ Messages::ClassInfo *SetBackpackSortMessage::GetType() const
 }
 
 // FUNCTION: 0x00730D90
-void *SetBackpackSortMessage::Clone()
+Messages::Message *SetBackpackSortMessage::Clone()
 {
     return new SetBackpackSortMessage(*this);
 }
@@ -313,7 +313,7 @@ void SetBackpackSortMessage::InitType()
 }
 
 // FUNCTION: 0x00730E20
-void *SetBackpackSortMessage::GetName()
+ECBase::ECString *SetBackpackSortMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetBackpackSortMessage");
     return &s_name;
@@ -337,7 +337,7 @@ Messages::ClassInfo *SelectedGUICharacterChangedMessage::GetType() const
 }
 
 // FUNCTION: 0x00730EC0
-void *SelectedGUICharacterChangedMessage::Clone()
+Messages::Message *SelectedGUICharacterChangedMessage::Clone()
 {
     return new SelectedGUICharacterChangedMessage(*this);
 }
@@ -353,7 +353,7 @@ void SelectedGUICharacterChangedMessage::InitType()
 }
 
 // FUNCTION: 0x00730F50
-void *SelectedGUICharacterChangedMessage::GetName()
+ECBase::ECString *SelectedGUICharacterChangedMessage::GetName()
 {
     static ECBase::ECString s_name(L"SelectedGUICharacterChangedMessage");
     return &s_name;
@@ -371,7 +371,7 @@ Messages::ClassInfo *ClearNewlyAcquiredFlagMessage::GetType() const
 }
 
 // FUNCTION: 0x00730FF0
-void *ClearNewlyAcquiredFlagMessage::Clone()
+Messages::Message *ClearNewlyAcquiredFlagMessage::Clone()
 {
     return new ClearNewlyAcquiredFlagMessage(*this);
 }
@@ -387,7 +387,7 @@ void ClearNewlyAcquiredFlagMessage::InitType()
 }
 
 // FUNCTION: 0x00731080
-void *ClearNewlyAcquiredFlagMessage::GetName()
+ECBase::ECString *ClearNewlyAcquiredFlagMessage::GetName()
 {
     static ECBase::ECString s_name(L"ClearNewlyAcquiredFlagMessage");
     return &s_name;

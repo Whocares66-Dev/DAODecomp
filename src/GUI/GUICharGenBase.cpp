@@ -111,7 +111,7 @@ Messages::ClassInfo *LoadSeededCharactersMessage::GetType() const
 
 // From src/Messaging/0x007FBD20_LoadSeededCharactersMessage_Clone.cpp
 // FUNCTION: 0x007FBD20
-void *LoadSeededCharactersMessage::Clone()
+Messages::Message *LoadSeededCharactersMessage::Clone()
 {
     return new LoadSeededCharactersMessage(*this);
 }
@@ -129,7 +129,7 @@ void LoadSeededCharactersMessage::InitType()
 
 // From src/Messaging/0x007FBDB0_LoadSeededCharactersMessage_GetName.cpp
 // FUNCTION: 0x007FBDB0
-void *LoadSeededCharactersMessage::GetName()
+ECBase::ECString *LoadSeededCharactersMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadSeededCharactersMessage");
     return &s_name;
@@ -154,7 +154,7 @@ Messages::ClassInfo *UpdatePaperDollFromSeededCharacterMessage::GetType() const
 // From
 // src/Messaging/0x007FBE70_UpdatePaperDollFromSeededCharacterMessage_Clone.cpp
 // FUNCTION: 0x007FBE70
-void *UpdatePaperDollFromSeededCharacterMessage::Clone()
+Messages::Message *UpdatePaperDollFromSeededCharacterMessage::Clone()
 {
     return new UpdatePaperDollFromSeededCharacterMessage(*this);
 }
@@ -174,7 +174,7 @@ void UpdatePaperDollFromSeededCharacterMessage::InitType()
 // From
 // src/Messaging/0x007FBF00_UpdatePaperDollFromSeededCharacterMessage_GetName.cpp
 // FUNCTION: 0x007FBF00
-void *UpdatePaperDollFromSeededCharacterMessage::GetName()
+ECBase::ECString *UpdatePaperDollFromSeededCharacterMessage::GetName()
 {
     static ECBase::ECString s_name(L"UpdatePaperDollFromSeededCharacterMessage");
     return &s_name;
@@ -237,7 +237,7 @@ void CharGenStartMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x007FC010_CharGenStartMessage_GetName.cpp
 // FUNCTION: 0x007FC010
-void *CharGenStartMessage::GetName()
+ECBase::ECString *CharGenStartMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenStartMessage");
     return &s_name;
@@ -323,7 +323,7 @@ void CharGenEndMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x007FC160_CharGenEndMessage_GetName.cpp
 // FUNCTION: 0x007FC160
-void *CharGenEndMessage::GetName()
+ECBase::ECString *CharGenEndMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenEndMessage");
     return &s_name;
@@ -406,7 +406,7 @@ void CharGenAssignAttributeMessage::Read(Messages::DataStream *input)
 
 // From src/Messaging/0x007FC270_CharGenAssignAttributeMessage_GetName.cpp
 // FUNCTION: 0x007FC270
-void *CharGenAssignAttributeMessage::GetName()
+ECBase::ECString *CharGenAssignAttributeMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenAssignAttributeMessage");
     return &s_name;
@@ -485,7 +485,7 @@ void CharGenAssignAbilityMessage::Read(Messages::DataStream *stream)
 
 // From src/Messaging/0x007FC3C0_CharGenAssignAbilityMessage_GetName.cpp
 // FUNCTION: 0x007FC3C0
-void *CharGenAssignAbilityMessage::GetName()
+ECBase::ECString *CharGenAssignAbilityMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenAssignAbilityMessage");
     return &s_name;
@@ -555,7 +555,7 @@ void ResetMessage::InitType()
 
 // From src/Messaging/0x007FC4D0_ResetMessage_GetName.cpp
 // FUNCTION: 0x007FC4D0
-void *ResetMessage::GetName()
+ECBase::ECString *ResetMessage::GetName()
 {
     static ECBase::ECString s_name(L"ResetMessage");
     return &s_name;
@@ -636,35 +636,35 @@ void *AutoLevelUpMessage::Create()
 
 // From src/Messaging/0x007FC830_CharGenStartMessage_Clone.cpp
 // FUNCTION: 0x007FC830
-void *CharGenStartMessage::Clone()
+Messages::Message *CharGenStartMessage::Clone()
 {
     return new CharGenStartMessage(*this);
 }
 
 // From src/Messaging/0x007FC8A0_CharGenEndMessage_Clone.cpp
 // FUNCTION: 0x007FC8A0
-void *CharGenEndMessage::Clone()
+Messages::Message *CharGenEndMessage::Clone()
 {
     return new CharGenEndMessage(*this);
 }
 
 // From src/Messaging/0x007FC920_CharGenAssignAttributeMessage_Clone.cpp
 // FUNCTION: 0x007FC920
-void *CharGenAssignAttributeMessage::Clone()
+Messages::Message *CharGenAssignAttributeMessage::Clone()
 {
     return new CharGenAssignAttributeMessage(*this);
 }
 
 // From src/Messaging/0x007FC9A0_CharGenAssignAbilityMessage_Clone.cpp
 // FUNCTION: 0x007FC9A0
-void *CharGenAssignAbilityMessage::Clone()
+Messages::Message *CharGenAssignAbilityMessage::Clone()
 {
     return new CharGenAssignAbilityMessage(*this);
 }
 
 // From src/Messaging/0x007FCA20_ResetMessage_Clone.cpp
 // FUNCTION: 0x007FCA20
-void *ResetMessage::Clone()
+Messages::Message *ResetMessage::Clone()
 {
     return new ResetMessage(*this);
 }

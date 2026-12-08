@@ -12,10 +12,10 @@ class PerformUseObjectMessage : public Messages::GameMessage
     }
     static void *Create();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);           // slot 7, Stub::NoOp_8 0x00738C90
     virtual void vf20(int, int, int, int); // slot 8, Graphics::GraphicsDriver::GetClearColor 0x0041D430 (folded)
     virtual void vf24(int, int);           // slot 9, Stub::NoOp_8

@@ -11,10 +11,10 @@ class PushGUIScreenMessage : public Messages::GameMessage
     PushGUIScreenMessage(const ECBase::ECString &name); // 0x0051B200: copy-constructs name (+0x04) from it
     PushGUIScreenMessage(const PushGUIScreenMessage &);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);

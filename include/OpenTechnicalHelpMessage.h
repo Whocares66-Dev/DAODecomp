@@ -13,8 +13,8 @@ class OpenTechnicalHelpMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
 };

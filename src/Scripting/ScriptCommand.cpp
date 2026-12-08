@@ -1949,7 +1949,7 @@ void AutoLevelUpMessage::InitType()
 
 // From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
 // FUNCTION: 0x00652650
-void *AutoLevelUpMessage::Clone()
+Messages::Message *AutoLevelUpMessage::Clone()
 {
     return new AutoLevelUpMessage(*this);
 }
@@ -3936,7 +3936,7 @@ void MapLocation::SetLocName(LocString *update)
 
 // From src/Messaging/0x006526C0_AutoLevelUpMessage_GetName.cpp
 // FUNCTION: 0x006526C0
-void *AutoLevelUpMessage::GetName()
+ECBase::ECString *AutoLevelUpMessage::GetName()
 {
     static ECBase::ECString s_name(L"AutoLevelUpMessage");
     return &s_name;
@@ -3977,14 +3977,14 @@ void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
 
 // From src/Messaging/0x00652780_OpenStoreMessage_Clone.cpp
 // FUNCTION: 0x00652780
-void *OpenStoreMessage::Clone()
+Messages::Message *OpenStoreMessage::Clone()
 {
     return new OpenStoreMessage(*this);
 }
 
 // From src/Messaging/0x006527F0_OpenStoreMessage_GetName.cpp
 // FUNCTION: 0x006527F0
-void *OpenStoreMessage::GetName()
+ECBase::ECString *OpenStoreMessage::GetName()
 {
     static ECBase::ECString s_name(L"OpenStoreMessage");
     return &s_name;
@@ -4304,7 +4304,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
 
 // From src/Messaging/0x006533D0_ShowPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x006533D0
-void *ShowPartyPickerMessage::Clone()
+Messages::Message *ShowPartyPickerMessage::Clone()
 {
     return new ShowPartyPickerMessage(*this);
 }
@@ -4330,7 +4330,7 @@ int CVirtualMachineCommands::ConnectDebugger()
 
 // From src/Messaging/0x00653520_ShowPartyPickerMessage_GetName.cpp
 // FUNCTION: 0x00653520
-void *ShowPartyPickerMessage::GetName()
+ECBase::ECString *ShowPartyPickerMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowPartyPickerMessage");
     return &s_name;
@@ -5409,14 +5409,14 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
 
 // From src/Messaging/0x00655D90_DisplayFloatyMessage_Clone.cpp
 // FUNCTION: 0x00655D90
-void *DisplayFloatyMessage::Clone()
+Messages::Message *DisplayFloatyMessage::Clone()
 {
     return new DisplayFloatyMessage(*this);
 }
 
 // From src/Messaging/0x00655E00_DisplayFloatyMessage_GetName.cpp
 // FUNCTION: 0x00655E00
-void *DisplayFloatyMessage::GetName()
+ECBase::ECString *DisplayFloatyMessage::GetName()
 {
     static ECBase::ECString s_name(L"DisplayFloatyMessage");
     return &s_name;
@@ -6743,7 +6743,7 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
 
 // From src/Messaging/0x00658C50_TakeScreenshotMessage_Clone.cpp
 // FUNCTION: 0x00658C50
-void *TakeScreenshotMessage::Clone()
+Messages::Message *TakeScreenshotMessage::Clone()
 {
     return new TakeScreenshotMessage(*this);
 }
@@ -6827,7 +6827,7 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
 
 // From src/Messaging/0x00658EB0_TakeScreenshotMessage_GetName.cpp
 // FUNCTION: 0x00658EB0
-void *TakeScreenshotMessage::GetName()
+ECBase::ECString *TakeScreenshotMessage::GetName()
 {
     static ECBase::ECString s_name(L"TakeScreenshotMessage");
     return &s_name;

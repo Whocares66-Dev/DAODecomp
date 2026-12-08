@@ -13,10 +13,10 @@ class UpdateLanguageSelectionMessage : public Messages::Message
         languageIndex = other.languageIndex;
     }
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     void *GetType2();
     static void *Create();
     static Messages::ClassInfo s_classInfo;

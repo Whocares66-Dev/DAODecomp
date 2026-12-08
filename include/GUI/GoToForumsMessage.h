@@ -21,7 +21,7 @@ class GoToForumsMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         GoToForumsMessage *p = new GoToForumsMessage(*this);
         return p;
@@ -34,7 +34,7 @@ class GoToForumsMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToForumsMessage");
         return &s_name;

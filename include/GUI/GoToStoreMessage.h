@@ -17,7 +17,7 @@ class GoToStoreMessage : public Messages::Message
         }
         return &s_classInfo;
     } // override slot 0, matched, 0x00609850
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GoToStoreMessage(*this);
     } // override slot 1, matched, 0x00609880
@@ -29,7 +29,7 @@ class GoToStoreMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     } // override slot 2, matched, 0x006098F0
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"GoToStoreMessage");
         return &s_name;

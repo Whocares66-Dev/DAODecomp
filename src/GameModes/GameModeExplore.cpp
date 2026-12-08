@@ -1201,14 +1201,14 @@ bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
 
 // From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
 // FUNCTION: 0x0070BC90
-void *SelectPartyMemberIndexMessage::Clone()
+Messages::Message *SelectPartyMemberIndexMessage::Clone()
 {
     return new SelectPartyMemberIndexMessage(*this);
 }
 
 // From src/Messaging/0x0070BD00_SelectPartyMemberIndexMessage_GetName.cpp
 // FUNCTION: 0x0070BD00
-void *SelectPartyMemberIndexMessage::GetName()
+ECBase::ECString *SelectPartyMemberIndexMessage::GetName()
 {
     static ECBase::ECString s_name(L"SelectPartyMemberIndexMessage");
     return &s_name;
@@ -1393,7 +1393,7 @@ bool GameModeExplore::HandleMessage(const ::CenterOnObjectMessage &messageRef)
 // From
 // src/Messaging/0x0070C180_PerformPrimaryActionOnTargetUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0070C180
-void *PerformPrimaryActionOnTargetUnderCursorMessage::Clone()
+Messages::Message *PerformPrimaryActionOnTargetUnderCursorMessage::Clone()
 {
     return new PerformPrimaryActionOnTargetUnderCursorMessage(*this);
 }
@@ -1401,7 +1401,7 @@ void *PerformPrimaryActionOnTargetUnderCursorMessage::Clone()
 // From
 // src/Messaging/0x0070C1F0_PerformPrimaryActionOnTargetUnderCursorMessage_GetName.cpp
 // FUNCTION: 0x0070C1F0
-void *PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
+ECBase::ECString *PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
 {
     static ECBase::ECString s_name(L"PerformPrimaryActionOnTargetUnderCursorMessage");
     return &s_name;
@@ -1409,14 +1409,14 @@ void *PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
 
 // From src/Messaging/0x0070C260_SetQuickslotMessage_Clone.cpp
 // FUNCTION: 0x0070C260
-void *SetQuickslotMessage::Clone()
+Messages::Message *SetQuickslotMessage::Clone()
 {
     return new SetQuickslotMessage(*this);
 }
 
 // From src/Messaging/0x0070C2D0_SetQuickslotMessage_GetName.cpp
 // FUNCTION: 0x0070C2D0
-void *SetQuickslotMessage::GetName()
+ECBase::ECString *SetQuickslotMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetQuickslotMessage");
     return &s_name;
@@ -1449,14 +1449,14 @@ void SetQuickslotMessage::vf20(int, int, int, int)
 
 // From src/Messaging/0x0070C360_EnableObjectGlowMessage_Clone.cpp
 // FUNCTION: 0x0070C360
-void *EnableObjectGlowMessage::Clone()
+Messages::Message *EnableObjectGlowMessage::Clone()
 {
     return new EnableObjectGlowMessage(*this);
 }
 
 // From src/Messaging/0x0070C3D0_EnableObjectGlowMessage_GetName.cpp
 // FUNCTION: 0x0070C3D0
-void *EnableObjectGlowMessage::GetName()
+ECBase::ECString *EnableObjectGlowMessage::GetName()
 {
     static ECBase::ECString s_name(L"EnableObjectGlowMessage");
     return &s_name;
@@ -1464,14 +1464,14 @@ void *EnableObjectGlowMessage::GetName()
 
 // From src/Messaging/0x0070C440_DisableObjectGlowMessage_Clone.cpp
 // FUNCTION: 0x0070C440
-void *DisableObjectGlowMessage::Clone()
+Messages::Message *DisableObjectGlowMessage::Clone()
 {
     return new DisableObjectGlowMessage(*this);
 }
 
 // From src/Messaging/0x0070C4B0_DisableObjectGlowMessage_GetName.cpp
 // FUNCTION: 0x0070C4B0
-void *DisableObjectGlowMessage::GetName()
+ECBase::ECString *DisableObjectGlowMessage::GetName()
 {
     static ECBase::ECString s_name(L"DisableObjectGlowMessage");
     return &s_name;

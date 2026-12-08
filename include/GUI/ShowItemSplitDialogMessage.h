@@ -23,7 +23,7 @@ class ShowItemSplitDialogMessage : public Messages::Message
         }
         return &s_classInfo;
     }
-    virtual void *Clone()
+    virtual Messages::Message *Clone()
     {
         return new GUI::ShowItemSplitDialogMessage(*this);
     }
@@ -35,7 +35,7 @@ class ShowItemSplitDialogMessage : public Messages::Message
             Messages::ClassInfoLink link(&s_classInfo, &Messages::Message::s_classInfo);
         }
     }
-    virtual void *GetName()
+    virtual ECBase::ECString *GetName()
     {
         static ECBase::ECString s_name(L"ShowItemSplitDialogMessage");
         return &s_name;

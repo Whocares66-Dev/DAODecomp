@@ -8,12 +8,12 @@ class SetQuickslotMessage : public Messages::GameMessage
     SetQuickslotMessage();
     SetQuickslotMessage(const SetQuickslotMessage &);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual ~SetQuickslotMessage();
     virtual void Read(Messages::DataStream *);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);

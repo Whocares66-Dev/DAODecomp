@@ -9,11 +9,11 @@ class UnequipItemMessage : public Messages::GameMessage
     }
     static void *Create();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void vf0C();
     virtual void Read(Messages::DataStream *stream);
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual void vf20(int, int);
     virtual void vf24(int, int, int, int);
     virtual void vf28(int, int);

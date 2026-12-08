@@ -84,14 +84,14 @@ const wchar_t *__cdecl Command_RefreshModuleResources(const wchar_t *)
 
 // From src/Messaging/0x00616B10_LoadGameMessage_Clone.cpp
 // FUNCTION: 0x00616B10
-void *LoadGameMessage::Clone()
+Messages::Message *LoadGameMessage::Clone()
 {
     return new LoadGameMessage(*this);
 }
 
 // From src/Messaging/0x00616B80_LoadGameMessage_GetName.cpp
 // FUNCTION: 0x00616B80
-void *LoadGameMessage::GetName()
+ECBase::ECString *LoadGameMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadGameMessage");
     return &s_name;

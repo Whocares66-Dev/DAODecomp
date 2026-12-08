@@ -8,9 +8,9 @@ class PartyBackpackChangedMessage : public Messages::Message
     virtual void Read(Messages::DataStream *stream)
     {
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
     struct GetType

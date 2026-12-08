@@ -142,7 +142,7 @@ void FadeCompleteMessage::InitType()
 
 // From src/Messaging/0x00728350_FadeCompleteMessage_GetName.cpp
 // FUNCTION: 0x00728350
-void *FadeCompleteMessage::GetName()
+ECBase::ECString *FadeCompleteMessage::GetName()
 {
     static ECBase::ECString s_name(L"FadeCompleteMessage");
     return &s_name;
@@ -170,7 +170,7 @@ void *FadeCompleteMessage::Create()
 
 // From src/Messaging/0x007284C0_FadeCompleteMessage_Clone.cpp
 // FUNCTION: 0x007284C0
-void *FadeCompleteMessage::Clone()
+Messages::Message *FadeCompleteMessage::Clone()
 {
     return new FadeCompleteMessage(*this);
 }

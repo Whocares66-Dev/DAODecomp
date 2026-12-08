@@ -70,7 +70,7 @@ Messages::ClassInfo *ShowItemExamineMessage::GetType() const
 }
 
 // FUNCTION: 0x0071FED0
-void *ShowItemExamineMessage::Clone()
+Messages::Message *ShowItemExamineMessage::Clone()
 {
     return new ShowItemExamineMessage(*this);
 }
@@ -94,7 +94,7 @@ void ShowItemExamineMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x0071FFA0
-void *ShowItemExamineMessage::GetName()
+ECBase::ECString *ShowItemExamineMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowItemExamineMessage");
     return &s_name;

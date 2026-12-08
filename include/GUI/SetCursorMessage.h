@@ -13,7 +13,7 @@ class SetCursorMessage : public Messages::Message
     SetCursorMessage();
     SetCursorMessage(const SetCursorMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     ECBase::ECString text; // +0x04

@@ -144,7 +144,7 @@ Messages::ClassInfo *CountIngredientsMessage::GetType() const
 
 // From src/Messaging/0x00725C40_CountIngredientsMessage_Clone.cpp
 // FUNCTION: 0x00725C40
-void *CountIngredientsMessage::Clone()
+Messages::Message *CountIngredientsMessage::Clone()
 {
     return new CountIngredientsMessage(*this);
 }
@@ -162,7 +162,7 @@ void CountIngredientsMessage::InitType()
 
 // From src/Messaging/0x00725CD0_CountIngredientsMessage_GetName.cpp
 // FUNCTION: 0x00725CD0
-void *CountIngredientsMessage::GetName()
+ECBase::ECString *CountIngredientsMessage::GetName()
 {
     static ECBase::ECString s_name(L"CountIngredientsMessage");
     return &s_name;
@@ -182,7 +182,7 @@ Messages::ClassInfo *CraftItemMessage::GetType() const
 
 // From src/Messaging/0x00725D70_CraftItemMessage_Clone.cpp
 // FUNCTION: 0x00725D70
-void *CraftItemMessage::Clone()
+Messages::Message *CraftItemMessage::Clone()
 {
     return new CraftItemMessage(*this);
 }
@@ -200,7 +200,7 @@ void CraftItemMessage::InitType()
 
 // From src/Messaging/0x00725E00_CraftItemMessage_GetName.cpp
 // FUNCTION: 0x00725E00
-void *CraftItemMessage::GetName()
+ECBase::ECString *CraftItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"CraftItemMessage");
     return &s_name;

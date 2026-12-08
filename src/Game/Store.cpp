@@ -228,7 +228,7 @@ Messages::ClassInfo *BuyItemMessage::GetType() const
 
 // From src/Messaging/0x007EB0F0_BuyItemMessage_Clone.cpp
 // FUNCTION: 0x007EB0F0
-void *BuyItemMessage::Clone()
+Messages::Message *BuyItemMessage::Clone()
 {
     return new BuyItemMessage(*this);
 }
@@ -246,7 +246,7 @@ void BuyItemMessage::InitType()
 
 // From src/Messaging/0x007EB190_BuyItemMessage_GetName.cpp
 // FUNCTION: 0x007EB190
-void *BuyItemMessage::GetName()
+ECBase::ECString *BuyItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"BuyItemMessage");
     return &s_name;
@@ -266,7 +266,7 @@ Messages::ClassInfo *SellItemMessage::GetType() const
 
 // From src/Messaging/0x007EB230_SellItemMessage_Clone.cpp
 // FUNCTION: 0x007EB230
-void *SellItemMessage::Clone()
+Messages::Message *SellItemMessage::Clone()
 {
     return new SellItemMessage(*this);
 }
@@ -284,7 +284,7 @@ void SellItemMessage::InitType()
 
 // From src/Messaging/0x007EB2D0_SellItemMessage_GetName.cpp
 // FUNCTION: 0x007EB2D0
-void *SellItemMessage::GetName()
+ECBase::ECString *SellItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"SellItemMessage");
     return &s_name;

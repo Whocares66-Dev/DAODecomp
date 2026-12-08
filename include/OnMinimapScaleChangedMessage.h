@@ -8,9 +8,9 @@ class OnMinimapScaleChangedMessage : public Messages::Message
     {
         scale = 0.0f;
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();

@@ -578,7 +578,7 @@ void *UpdateGameMessage::Create()
 
 // From src/GUI/0x004B3330_GUI_DialogBoxClosedMessage_Clone.cpp
 // FUNCTION: 0x004B3330
-void *GUI::DialogBoxClosedMessage::Clone()
+Messages::Message *GUI::DialogBoxClosedMessage::Clone()
 {
     DialogBoxClosedMessage *p = new DialogBoxClosedMessage(*this);
     return p;
@@ -586,7 +586,7 @@ void *GUI::DialogBoxClosedMessage::Clone()
 
 // From src/GUI/0x004B33A0_GUI_DialogBoxClosedMessage_GetName.cpp
 // FUNCTION: 0x004B33A0
-void *GUI::DialogBoxClosedMessage::GetName()
+ECBase::ECString *GUI::DialogBoxClosedMessage::GetName()
 {
     static ECBase::ECString s_name(L"DialogBoxClosedMessage");
     return &s_name;
@@ -594,7 +594,7 @@ void *GUI::DialogBoxClosedMessage::GetName()
 
 // From src/Messaging/0x004B3410_RefreshBalanceAndEntitlementsMessage_Clone.cpp
 // FUNCTION: 0x004B3410
-void *RefreshBalanceAndEntitlementsMessage::Clone()
+Messages::Message *RefreshBalanceAndEntitlementsMessage::Clone()
 {
     RefreshBalanceAndEntitlementsMessage *p = new RefreshBalanceAndEntitlementsMessage(*this);
     return p;
@@ -603,7 +603,7 @@ void *RefreshBalanceAndEntitlementsMessage::Clone()
 // From
 // src/Messaging/0x004B3480_RefreshBalanceAndEntitlementsMessage_GetName.cpp
 // FUNCTION: 0x004B3480
-void *RefreshBalanceAndEntitlementsMessage::GetName()
+ECBase::ECString *RefreshBalanceAndEntitlementsMessage::GetName()
 {
     static ECBase::ECString s_name(L"RefreshBalanceAndEntitlementsMessage");
     return &s_name;
@@ -611,14 +611,14 @@ void *RefreshBalanceAndEntitlementsMessage::GetName()
 
 // From src/Messaging/0x004B34F0_OpenTechnicalHelpMessage_Clone.cpp
 // FUNCTION: 0x004B34F0
-void *OpenTechnicalHelpMessage::Clone()
+Messages::Message *OpenTechnicalHelpMessage::Clone()
 {
     return new OpenTechnicalHelpMessage(*this);
 }
 
 // From src/Messaging/0x004B3560_OpenTechnicalHelpMessage_GetName.cpp
 // FUNCTION: 0x004B3560
-void *OpenTechnicalHelpMessage::GetName()
+ECBase::ECString *OpenTechnicalHelpMessage::GetName()
 {
     static ECBase::ECString s_name(L"OpenTechnicalHelpMessage");
     return &s_name;
@@ -626,14 +626,14 @@ void *OpenTechnicalHelpMessage::GetName()
 
 // From src/Messaging/0x004B35D0_BuyDownloadMessage_Clone.cpp
 // FUNCTION: 0x004B35D0
-void *BuyDownloadMessage::Clone()
+Messages::Message *BuyDownloadMessage::Clone()
 {
     return new BuyDownloadMessage(*this);
 }
 
 // From src/Messaging/0x004B3640_BuyDownloadMessage_GetName.cpp
 // FUNCTION: 0x004B3640
-void *BuyDownloadMessage::GetName()
+ECBase::ECString *BuyDownloadMessage::GetName()
 {
     static ECBase::ECString s_name(L"BuyDownloadMessage");
     return &s_name;
@@ -641,29 +641,29 @@ void *BuyDownloadMessage::GetName()
 
 // From src/Messaging/0x004B36B0_InstallContentMessage_Clone.cpp
 // FUNCTION: 0x004B36B0
-void *InstallContentMessage::Clone()
+Messages::Message *InstallContentMessage::Clone()
 {
     return new InstallContentMessage(*this);
 }
 
 // From src/Messaging/0x004B3720_InstallContentMessage_GetName.cpp
 // FUNCTION: 0x004B3720
-void *InstallContentMessage::GetName()
+ECBase::ECString *InstallContentMessage::GetName()
 {
     static ECBase::ECString s_name(L"InstallContentMessage");
-    return (void *)&s_name;
+    return &s_name;
 }
 
 // From src/Messaging/0x004B3790_DisplayInformationDialogMessage_Clone.cpp
 // FUNCTION: 0x004B3790
-void *DisplayInformationDialogMessage::Clone()
+Messages::Message *DisplayInformationDialogMessage::Clone()
 {
     return new DisplayInformationDialogMessage(*this);
 }
 
 // From src/Messaging/0x004B3800_DisplayInformationDialogMessage_GetName.cpp
 // FUNCTION: 0x004B3800
-void *DisplayInformationDialogMessage::GetName()
+ECBase::ECString *DisplayInformationDialogMessage::GetName()
 {
     static ECBase::ECString s_name(L"DisplayInformationDialogMessage");
     return &s_name;
@@ -671,14 +671,14 @@ void *DisplayInformationDialogMessage::GetName()
 
 // From src/Messaging/0x004B3870_RetryDownloadOrInstallMessage_Clone.cpp
 // FUNCTION: 0x004B3870
-void *RetryDownloadOrInstallMessage::Clone()
+Messages::Message *RetryDownloadOrInstallMessage::Clone()
 {
     return new RetryDownloadOrInstallMessage(*this);
 }
 
 // From src/Messaging/0x004B38E0_RetryDownloadOrInstallMessage_GetName.cpp
 // FUNCTION: 0x004B38E0
-void *RetryDownloadOrInstallMessage::GetName()
+ECBase::ECString *RetryDownloadOrInstallMessage::GetName()
 {
     static ECBase::ECString s_name(L"RetryDownloadOrInstallMessage");
     return &s_name;
@@ -686,14 +686,14 @@ void *RetryDownloadOrInstallMessage::GetName()
 
 // From src/Messaging/0x004B3950_SetOfferSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3950
-void *SetOfferSeenMessage::Clone()
+Messages::Message *SetOfferSeenMessage::Clone()
 {
     return new SetOfferSeenMessage(*this);
 }
 
 // From src/Messaging/0x004B39C0_SetOfferSeenMessage_GetName.cpp
 // FUNCTION: 0x004B39C0
-void *SetOfferSeenMessage::GetName()
+ECBase::ECString *SetOfferSeenMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetOfferSeenMessage");
     return &s_name;
@@ -701,14 +701,14 @@ void *SetOfferSeenMessage::GetName()
 
 // From src/Messaging/0x004B3A30_SetAddInSeenMessage_Clone.cpp
 // FUNCTION: 0x004B3A30
-void *SetAddInSeenMessage::Clone()
+Messages::Message *SetAddInSeenMessage::Clone()
 {
     return new SetAddInSeenMessage(*this);
 }
 
 // From src/Messaging/0x004B3AA0_SetAddInSeenMessage_GetName.cpp
 // FUNCTION: 0x004B3AA0
-void *SetAddInSeenMessage::GetName()
+ECBase::ECString *SetAddInSeenMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetAddInSeenMessage");
     return &s_name;
@@ -716,14 +716,14 @@ void *SetAddInSeenMessage::GetName()
 
 // From src/Messaging/0x004B3B10_UpdateGameMessage_Clone.cpp
 // FUNCTION: 0x004B3B10
-void *UpdateGameMessage::Clone()
+Messages::Message *UpdateGameMessage::Clone()
 {
     return new UpdateGameMessage(*this);
 }
 
 // From src/Messaging/0x004B3B80_UpdateGameMessage_GetName.cpp
 // FUNCTION: 0x004B3B80
-void *UpdateGameMessage::GetName()
+ECBase::ECString *UpdateGameMessage::GetName()
 {
     static ECBase::ECString s_name(L"UpdateGameMessage");
     return &s_name;

@@ -721,14 +721,14 @@ LocString __cdecl Data::StructAccessor::ReadFieldNameSet(Gff4::Block *accessor, 
 
 // From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
 // FUNCTION: 0x0062F110
-void *FocusCameraOnObject::Clone()
+Messages::Message *FocusCameraOnObject::Clone()
 {
     return new FocusCameraOnObject(*this);
 }
 
 // From src/Messaging/0x0062F180_FocusCameraOnObject_GetName.cpp
 // FUNCTION: 0x0062F180
-void *FocusCameraOnObject::GetName()
+ECBase::ECString *FocusCameraOnObject::GetName()
 {
     static ECBase::ECString s_name(L"FocusCameraOnObject");
     return &s_name;
@@ -812,7 +812,7 @@ unsigned int CCParty::GetHero()
 
 // From src/Messaging/0x0062F3A0_HideAlertMessage_Clone.cpp
 // FUNCTION: 0x0062F3A0
-void *HideAlertMessage::Clone()
+Messages::Message *HideAlertMessage::Clone()
 {
     HideAlertMessage *p = new HideAlertMessage(*this);
     return p;
@@ -820,7 +820,7 @@ void *HideAlertMessage::Clone()
 
 // From src/Messaging/0x0062F410_HideAlertMessage_GetName.cpp
 // FUNCTION: 0x0062F410
-void *HideAlertMessage::GetName()
+ECBase::ECString *HideAlertMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideAlertMessage");
     return &s_name;
@@ -828,17 +828,17 @@ void *HideAlertMessage::GetName()
 
 // From src/Messaging/0x0062F480_HideUberAlertMessage_Clone.cpp
 // FUNCTION: 0x0062F480
-void *HideUberAlertMessage::Clone()
+Messages::Message *HideUberAlertMessage::Clone()
 {
     return new HideUberAlertMessage(*this);
 }
 
 // From src/Messaging/0x0062F4F0_HideUberAlertMessage_GetName.cpp
 // FUNCTION: 0x0062F4F0
-void *HideUberAlertMessage::GetName()
+ECBase::ECString *HideUberAlertMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideUberAlertMessage");
-    return (void *)&s_name;
+    return &s_name;
 }
 
 // FUNCTION: 0x0062F560

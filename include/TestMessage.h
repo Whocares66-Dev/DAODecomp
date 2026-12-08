@@ -13,9 +13,9 @@ class TestMessage : public Messages::Message
         value = other.value;
     }
     static void *Create();
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     int value;

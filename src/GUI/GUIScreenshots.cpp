@@ -211,7 +211,7 @@ Messages::ClassInfo *DeleteScreenshotsMessage::GetType() const
 
 // From src/Messaging/0x00720970_DeleteScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720970
-void *DeleteScreenshotsMessage::Clone()
+Messages::Message *DeleteScreenshotsMessage::Clone()
 {
     return new DeleteScreenshotsMessage(*this);
 }
@@ -229,7 +229,7 @@ void DeleteScreenshotsMessage::InitType()
 
 // From src/Messaging/0x00720A00_DeleteScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720A00
-void *DeleteScreenshotsMessage::GetName()
+ECBase::ECString *DeleteScreenshotsMessage::GetName()
 {
     static ECBase::ECString s_name(L"DeleteScreenshotsMessage");
     return &s_name;
@@ -249,7 +249,7 @@ Messages::ClassInfo *UploadScreenshotsMessage::GetType() const
 
 // From src/Messaging/0x00720AA0_UploadScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720AA0
-void *UploadScreenshotsMessage::Clone()
+Messages::Message *UploadScreenshotsMessage::Clone()
 {
     return new UploadScreenshotsMessage(*this);
 }
@@ -267,7 +267,7 @@ void UploadScreenshotsMessage::InitType()
 
 // From src/Messaging/0x00720B30_UploadScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720B30
-void *UploadScreenshotsMessage::GetName()
+ECBase::ECString *UploadScreenshotsMessage::GetName()
 {
     static ECBase::ECString s_name(L"UploadScreenshotsMessage");
     return &s_name;
@@ -287,7 +287,7 @@ Messages::ClassInfo *SelectNoneAllScreenshotsMessage::GetType() const
 
 // From src/Messaging/0x00720BD0_SelectNoneAllScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00720BD0
-void *SelectNoneAllScreenshotsMessage::Clone()
+Messages::Message *SelectNoneAllScreenshotsMessage::Clone()
 {
     return new SelectNoneAllScreenshotsMessage(*this);
 }
@@ -305,7 +305,7 @@ void SelectNoneAllScreenshotsMessage::InitType()
 
 // From src/Messaging/0x00720C60_SelectNoneAllScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00720C60
-void *SelectNoneAllScreenshotsMessage::GetName()
+ECBase::ECString *SelectNoneAllScreenshotsMessage::GetName()
 {
     static ECBase::ECString s_name(L"SelectNoneAllScreenshotsMessage");
     return &s_name;

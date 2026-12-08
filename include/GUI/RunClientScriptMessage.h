@@ -15,7 +15,7 @@ class RunClientScriptMessage : public GUIMessage
     {
         static unsigned int s_guard;
     };
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();

@@ -78,7 +78,7 @@ Messages::ClassInfo *ScriptDialogResultMessage::GetType() const
 }
 
 // FUNCTION: 0x00709130
-void *ScriptDialogResultMessage::Clone()
+Messages::Message *ScriptDialogResultMessage::Clone()
 {
     return new ScriptDialogResultMessage(*this);
 }
@@ -102,7 +102,7 @@ void ScriptDialogResultMessage::Read(Messages::DataStream *stream)
 }
 
 // FUNCTION: 0x00709210
-void *ScriptDialogResultMessage::GetName()
+ECBase::ECString *ScriptDialogResultMessage::GetName()
 {
     static ECBase::ECString s_name(L"ScriptDialogResultMessage");
     return &s_name;

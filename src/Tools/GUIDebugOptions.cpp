@@ -63,7 +63,7 @@ Messages::ClassInfo *TestMessage::GetType() const
 }
 
 // FUNCTION: 0x0072A370
-void *TestMessage::Clone()
+Messages::Message *TestMessage::Clone()
 {
     TestMessage *p = new TestMessage(*this);
     return p;
@@ -80,7 +80,7 @@ void TestMessage::InitType()
 }
 
 // FUNCTION: 0x0072A400
-void *TestMessage::GetName()
+ECBase::ECString *TestMessage::GetName()
 {
     static ECBase::ECString s_name(L"TestMessage");
     return &s_name;

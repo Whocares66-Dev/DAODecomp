@@ -11,9 +11,9 @@ class CloseStoreMessage : public Messages::Message
     CloseStoreMessage(const CloseStoreMessage &other) : Messages::Message(other)
     {
     }
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     static void *Create();
     static Messages::ClassInfo s_classInfo;

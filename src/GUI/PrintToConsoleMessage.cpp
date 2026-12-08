@@ -208,7 +208,7 @@ Messages::ClassInfo *GUI::PrintToConsoleMessage::GetType() const
 
 // From src/GUI/0x00525870_GUI_PrintToConsoleMessage_Clone.cpp
 // FUNCTION: 0x00525870
-void *GUI::PrintToConsoleMessage::Clone()
+Messages::Message *GUI::PrintToConsoleMessage::Clone()
 {
     return new GUI::PrintToConsoleMessage(*this);
 }
@@ -262,7 +262,7 @@ Messages::ClassInfo *GUI::PrintToLogMessage::GetType() const
 
 // From src/GUI/0x005259C0_GUI_PrintToLogMessage_Clone.cpp
 // FUNCTION: 0x005259C0
-void *GUI::PrintToLogMessage::Clone()
+Messages::Message *GUI::PrintToLogMessage::Clone()
 {
     return new PrintToLogMessage(*this);
 }
@@ -315,7 +315,7 @@ Messages::ClassInfo *GUI::RunConsoleCommandMessage::GetType() const
 
 // From src/GUI/0x00525B00_GUI_RunConsoleCommandMessage_Clone.cpp
 // FUNCTION: 0x00525B00
-void *GUI::RunConsoleCommandMessage::Clone()
+Messages::Message *GUI::RunConsoleCommandMessage::Clone()
 {
     return new RunConsoleCommandMessage(*this);
 }
@@ -367,7 +367,7 @@ Messages::ClassInfo *GUI::RunClientScriptMessage::GetType() const
 
 // From src/GUI/0x00525C50_GUI_RunClientScriptMessage_Clone.cpp
 // FUNCTION: 0x00525C50
-void *GUI::RunClientScriptMessage::Clone()
+Messages::Message *GUI::RunClientScriptMessage::Clone()
 {
     return new RunClientScriptMessage(*this);
 }
@@ -415,7 +415,7 @@ Messages::ClassInfo *GUI::RunScriptMessage::GetType() const
 
 // From src/GUI/0x00525D60_GUI_RunScriptMessage_Clone.cpp
 // FUNCTION: 0x00525D60
-void *GUI::RunScriptMessage::Clone()
+Messages::Message *GUI::RunScriptMessage::Clone()
 {
     return new RunScriptMessage(*this);
 }
@@ -461,7 +461,7 @@ Messages::ClassInfo *GUI::SetCursorMessage::GetType() const
 
 // From src/GUI/0x00525E60_GUI_SetCursorMessage_Clone.cpp
 // FUNCTION: 0x00525E60
-void *GUI::SetCursorMessage::Clone()
+Messages::Message *GUI::SetCursorMessage::Clone()
 {
     return new SetCursorMessage(*this);
 }

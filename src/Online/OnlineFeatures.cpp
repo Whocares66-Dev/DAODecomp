@@ -1186,14 +1186,14 @@ struct FeslErrorEntry
 } // namespace
 // From src/Messaging/0x00475980_ReConnectMessage_Clone.cpp
 // FUNCTION: 0x00475980
-void *ReConnectMessage::Clone()
+Messages::Message *ReConnectMessage::Clone()
 {
     return new ReConnectMessage(*this);
 }
 
 // From src/Messaging/0x004759F0_ReConnectMessage_GetName.cpp
 // FUNCTION: 0x004759F0
-void *ReConnectMessage::GetName()
+ECBase::ECString *ReConnectMessage::GetName()
 {
     static ECBase::ECString s_name(L"ReConnectMessage");
     return &s_name;

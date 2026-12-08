@@ -461,14 +461,14 @@ bool GameModePartyPicker::HandleMessage(const PanCameraRightMessage &msg)
 
 // From src/Messaging/0x00765A30_ExitPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x00765A30
-void *ExitPartyPickerMessage::Clone()
+Messages::Message *ExitPartyPickerMessage::Clone()
 {
     return new ExitPartyPickerMessage(*this);
 }
 
 // From src/Messaging/0x00765AA0_ExitPartyPickerMessage_GetName.cpp
 // FUNCTION: 0x00765AA0
-void *ExitPartyPickerMessage::GetName()
+ECBase::ECString *ExitPartyPickerMessage::GetName()
 {
     static ECBase::ECString s_name(L"ExitPartyPickerMessage");
     return &s_name;
@@ -476,14 +476,14 @@ void *ExitPartyPickerMessage::GetName()
 
 // From src/Messaging/0x00765B10_UnselectPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x00765B10
-void *UnselectPartyMemberMessage::Clone()
+Messages::Message *UnselectPartyMemberMessage::Clone()
 {
     return new UnselectPartyMemberMessage(*this);
 }
 
 // From src/Messaging/0x00765B80_UnselectPartyMemberMessage_GetName.cpp
 // FUNCTION: 0x00765B80
-void *UnselectPartyMemberMessage::GetName()
+ECBase::ECString *UnselectPartyMemberMessage::GetName()
 {
     static ECBase::ECString s_name(L"UnselectPartyMemberMessage");
     return &s_name;

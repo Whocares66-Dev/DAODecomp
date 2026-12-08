@@ -10,10 +10,10 @@ class SetAddInSeenMessage : public Messages::Message
         static unsigned int s_guard;
     };
     virtual Messages::ClassInfo *GetType() const;         // override slot 0, matched, 0x004B27F0
-    virtual void *Clone();           // override slot 1, matched, 0x004B3A30
+    virtual Messages::Message *Clone();           // override slot 1, matched, 0x004B3A30
     virtual void InitType();         // override slot 2, matched, 0x004B2820
     virtual void Read(Messages::DataStream *stream); // override slot 5, matched, 0x007749C0
-    virtual void *GetName();         // new slot 6, matched, 0x004B3AA0
+    virtual ECBase::ECString *GetName();         // new slot 6, matched, 0x004B3AA0
     static ClassInfo s_classInfo;
     SetAddInSeenMessage() : Messages::Message()
     {

@@ -10,9 +10,9 @@ class AddInEnableMessage : public Messages::Message
         contentIndex = 0;
     }
     static void *Create();
-    virtual void *GetName();
+    virtual ECBase::ECString *GetName();
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     AddInEnableMessage(const AddInEnableMessage &other) : Messages::Message(other)

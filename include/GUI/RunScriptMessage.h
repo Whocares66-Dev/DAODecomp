@@ -11,7 +11,7 @@ class RunScriptMessage : public GUIMessage
     RunScriptMessage();
     RunScriptMessage(const RunScriptMessage &other);
     virtual Messages::ClassInfo *GetType() const;
-    virtual void *Clone();
+    virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     static void *Create();

@@ -430,7 +430,7 @@ void SetActiveQuestMessage::InitType()
 
 // From src/Messaging/0x006EAE00_SetActiveQuestMessage_GetName.cpp
 // FUNCTION: 0x006EAE00
-void *SetActiveQuestMessage::GetName()
+ECBase::ECString *SetActiveQuestMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetActiveQuestMessage");
     return &s_name;
@@ -509,7 +509,7 @@ inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(con
 
 // From src/Messaging/0x006EB450_SetActiveQuestMessage_Clone.cpp
 // FUNCTION: 0x006EB450
-void *SetActiveQuestMessage::Clone()
+Messages::Message *SetActiveQuestMessage::Clone()
 {
     return new SetActiveQuestMessage(*this);
 }
