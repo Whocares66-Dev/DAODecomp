@@ -12,6 +12,7 @@
 #include "GraphicsStructures/SpawnVolumeBox.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Gff4/ListPtr.h"
+#include "Gff4/GenericListEntry.h"
 #include "Gff4/ListReader.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
@@ -48,14 +49,6 @@ class ObjectNodeBlueprint;
 
 namespace GraphicsStructures
 {
-// One element of the list's data: a type word and the offset of the struct.
-struct ChildListEntry
-{
-    unsigned short type;
-    unsigned short pad;
-    int offset;
-};
-
 struct ChildRef : Gff4::GenericRef
 {
     __forceinline ChildRef(Block *b, unsigned size, int offset, unsigned type)
@@ -1267,7 +1260,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
@@ -1368,7 +1361,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
@@ -1536,7 +1529,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
             _ReadBarrier();
             if (count > 0)
             {
-                const ChildListEntry *e = (const ChildListEntry *)(list.list + 1);
+                const Gff4::GenericListEntry *e = (const Gff4::GenericListEntry *)(list.list + 1);
                 scratch.remaining = count;
                 do
                 {
@@ -1705,7 +1698,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
@@ -1807,7 +1800,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
@@ -2936,7 +2929,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 // The list element as ReadPointLightBlueprint builds it: the offset read first.
 struct PointLightChildRef_5946F0 : Gff4::GenericRef
 {
-    __forceinline PointLightChildRef_5946F0(Block *const &b, const unsigned int &size, const ChildListEntry *entry)
+    __forceinline PointLightChildRef_5946F0(Block *const &b, const unsigned int &size,
+                                            const Gff4::GenericListEntry *entry)
     {
         a = entry->offset;
         block = b;
@@ -3041,7 +3035,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         Gff4::StructReader sub;
         PointLightChildRef_5946F0(list.block, list.imageSize, entry).GetStructReader(&sub);
         unsigned label = sub.GetTemplateView().GetLabel();
@@ -3319,7 +3313,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;
@@ -3420,7 +3414,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
     unsigned count = list.list ? *list.list : 0;
     for (unsigned i = 0; i < count; ++i)
     {
-        ChildListEntry *entry = (ChildListEntry *)(list.list + 1) + i;
+        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1) + i;
         int dataOffset = entry->offset;
         _ReadBarrier();
         Gff4::StructReader sub;

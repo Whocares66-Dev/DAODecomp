@@ -1444,9 +1444,7 @@ void CCPlaceable::Update()
     UpdateEffects();
     CCObject::StepCommands((int)t, (int)(t >> 32));
     ItemRepository *repo = *inventory.GetValueAddress();
-    DirtyFlaggable *df = (DirtyFlaggable *)((char *)repo + 0x48);
-    if (df->dirty)
-        df->vf04();
+    repo->UpdateIfDirty();
 }
 
 // FUNCTION: 0x0074DAA0

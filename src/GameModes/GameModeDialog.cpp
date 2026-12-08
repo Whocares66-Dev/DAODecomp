@@ -115,6 +115,7 @@
 #include "RandomGenerator.h"
 #include "Gff4/Block.h"
 #include "Gff4/ListPtr.h"
+#include "Gff4/GenericListEntry.h"
 #include "VC8StringOperations.h"
 #include "ConversationFile.h"
 #include "Gff4/ListReader.h"
@@ -636,10 +637,10 @@ Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned 
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
     Gff4::GenericRef ref2 = {list->block, list->imageSize, 0, 0};
-    const char *item = (const char *)list->list + index * 8;
-    int v = *(const int *)(item + 8);
+    const unsigned int *item = list->list + index * 2;
+    int v = ((const Gff4::GenericListEntry *)(item + 1))->offset;
     ref.block = ref2.block;
-    ref.typeIndex = *(const unsigned short *)(item + 4);
+    ref.typeIndex = ((const Gff4::GenericListEntry *)(item + 1))->type;
     ref.a = v;
     ref.imageSize = ref2.imageSize;
     ref.GetStructReader(out);
