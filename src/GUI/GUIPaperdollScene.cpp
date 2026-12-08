@@ -1531,18 +1531,8 @@ inline Resources::~Resources()
     Release();
 }
 
-static inline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
-{
-    return ref.GetTemplateView().FindFieldById(id);
-}
-
 namespace
 {
-inline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return reader.GetTemplateView(&view)->FindFieldById(id);
-}
 
 inline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
 {

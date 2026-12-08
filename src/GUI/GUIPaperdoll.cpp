@@ -1098,11 +1098,6 @@ __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase:
     return GUI::GUIPaperdoll::TattooEntry(name, component);
 }
 
-static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
-{
-    return ref.GetTemplateView().FindFieldById(id);
-}
-
 // FUNCTION: 0x007FECF0
 void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
 {

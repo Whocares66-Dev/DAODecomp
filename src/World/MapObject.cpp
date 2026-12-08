@@ -844,12 +844,6 @@ static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Fie
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static inline Gff4::Field *FindField(Gff4::StructReader &root, unsigned id)
-{
-    Gff4::TemplateView view;
-    return root.GetTemplateView(&view)->FindFieldById(id);
-}
-
 // FUNCTION: 0x007C8E40
 void MapObject::LoadFromResource(Resources *resource)
 {

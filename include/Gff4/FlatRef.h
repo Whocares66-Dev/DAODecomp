@@ -74,4 +74,10 @@ class FlatRef
     void SetStructRefField(Field *field, FlatRef *target);
 };
 } // namespace Gff4
+
+// The field with an id in the reference's template.
+__forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
+{
+    return ref.GetTemplateView().FindFieldById(id);
+}
 #pragma pop_macro("TypeWord")

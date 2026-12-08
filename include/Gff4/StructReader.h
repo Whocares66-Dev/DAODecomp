@@ -136,3 +136,10 @@ class StructReader
     double ReadDouble(Field *field, double *defaultValue);
 };
 } // namespace Gff4
+
+// The field with an id in the reader's template.
+__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}

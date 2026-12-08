@@ -1017,7 +1017,7 @@ void Gff4::FlatRef::SetStringElement(unsigned int index, const wchar_t *text)
 
 namespace Gff4
 {
-static __forceinline Field *FindField(FlatRef &ref, unsigned id)
+static __forceinline Field *FindFieldInView(FlatRef &ref, unsigned id)
 {
     TemplateView view;
     return ref.GetTemplateView(&view)->FindFieldById(id);
@@ -1235,7 +1235,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     unsigned offset = AllocateList(*ref, templates.factor, floatValues.size());
-    ref->SetOffsetField(FindField(*ref, 0x59de), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, 0x59de), offset);
     Gff4::FlatListRef list;
     GetList(*ref, list, offset);
     for (unsigned i = 0; i < floatValues.size(); ++i)
@@ -1245,10 +1245,10 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         list.GetElement(item, i, view);
         StringField(item, 2, floatNames[i]);
         const float *factor = floatValues[i];
-        item.SetFloatField(FindField(item, 0x59df), const_cast<float *>(factor));
+        item.SetFloatField(FindFieldInView(item, 0x59df), const_cast<float *>(factor));
     }
     offset = AllocateList(*ref, templates.position, textureValues.size());
-    ref->SetOffsetField(FindField(*ref, 0x59dc), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, 0x59dc), offset);
     {
         Gff4::FlatListRef temp;
         list = *GetList(*ref, temp, offset);
@@ -1262,7 +1262,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         StringField(item, 0x59db, textureValues[i]);
     }
     offset = AllocateList(*ref, templates.vector, vectorValues.size());
-    ref->SetOffsetField(FindField(*ref, 0x59dd), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, 0x59dd), offset);
     {
         Gff4::FlatListRef temp;
         list = *GetList(*ref, temp, offset);
@@ -1283,7 +1283,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
             buffer[j].w = value.w;
         }
         unsigned blob = item.file->AddBlob16(vectorValues[i]->InlineSize(), buffer);
-        item.SetOffsetField(FindField(item, 0x11), blob);
+        item.SetOffsetField(FindFieldInView(item, 0x11), blob);
         delete[] buffer;
     }
     for (unsigned i = 0; i < ownsVectorArray.size(); ++i)
