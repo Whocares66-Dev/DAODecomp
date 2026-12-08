@@ -249,14 +249,12 @@ inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_
 
 extern CClientExoApp *g_clientExoApp;
 
-
-
-
-
-// CCCreature tuning constants in .rdata (0x00B0F270..0x00B0F2AC; 0x00B0F268/6C/80/84 are in
-// GameConstants.cpp; 0x00B0F2A4 is Math::EPSILON). External linkage keeps
+// CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
+// CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
 // the non-COMDAT .rdata block intact.
 extern const float g_lineOfSightEyeHeight = 1.8f; // 0x00B0F264
+extern const float DAT_00B0F268 = 1.0f;           // 0x00B0F268
+const float CCCreature::s_wieldBodyOverlayWeight = 0.05f; // 0x00B0F26C
 extern const float kCreatureExtentStep = 0.1f; // 0x00B0F270
 extern const float DAT_00B0F274 = -9.81f;      // 0x00B0F274 (CCCreature::UpdateController::s_gravity)
 extern const float DAT_00B0F278 = 0.001f;      // 0x00B0F278 (CCCreature::UpdateController::s_minMoveDistance)
@@ -298,7 +296,6 @@ extern const float DAT_00B58750;
 
 EffectGUIInfo *FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list);
 
-int g_timeBeforeDecay = 60000;
 
 CRules *g_rules;
 
@@ -2565,12 +2562,11 @@ void CCCreature::SetShownInRoom(unsigned char on)
     }
 }
 
-static const unsigned int s_handSlots[3] = {0, 1, 2};
-
 // From src/Game/0x006A0ED0_CCCreature_ForEachHandSlotItem.cpp
 // FUNCTION: 0x006A0ED0
 void CCCreature::ForEachHandSlotItem(void(__cdecl *callback)(CCItem *))
 {
+    static const unsigned int s_handSlots[3] = {0, 1, 2};
     for (unsigned int i = 0; i < 3; ++i)
     {
         unsigned int slot = s_handSlots[i];
@@ -4643,8 +4639,6 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
     return result;
 }
 
-unsigned char CCCreature::s_throttleUpdates = 1;
-
 // From src/Game/0x006A5200_CCCreature_ThrottleUpdate.cpp
 // FUNCTION: 0x006A5200
 bool CCCreature::ThrottleUpdate(float *param_1)
@@ -6200,15 +6194,13 @@ bool CCCreature::CanPerformPlaceableAction(CCPlaceable *placeable)
     return enabled;
 }
 
-static const unsigned int s_materialColumnHashes[8] = {0xEE7D8E65u, 0xC550DDA6u, 0xDC4BECE7u, 0x930A7A20u,
-                                                       0x8A114B61u, 0xA13C18A2u, 0xB82729E3u, 0x3FBF352Cu};
-
-static const int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
-
 // From src/Game/0x006A88F0_CCCreature_ForScript_ScaleEquippedItems.cpp
 // FUNCTION: 0x006A88F0
 void CCCreature::ForScript_ScaleEquippedItems(int param_1)
 {
+    static const unsigned int s_materialColumnHashes[8] = {0xEE7D8E65u, 0xC550DDA6u, 0xDC4BECE7u, 0x930A7A20u,
+                                                           0x8A114B61u, 0xA13C18A2u, 0xB82729E3u, 0x3FBF352Cu};
+    static const int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
     if ((equippedItemsScaled == 0 || param_1 != 0) && combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         if (!g_clientExoApp->GetParty()->IsInParty(CGameObject_data.Get()))
@@ -6517,8 +6509,6 @@ int Pathfinding::Path::GetPointCount()
         return 0;
     return (waypoints.RawLast() - f);
 }
-
-const char *CCCreature::s_bodyBagTemplateResRef = "gen_ip_bodybag";
 
 // FUNCTION: 0x006A91E0
 void CCCreature::ForScript_SpawnBodyBag(bool flag)
@@ -12678,8 +12668,6 @@ void CCCreature::ClearHandItemStealth(CCItem *item)
     item->ApplyLastOnHitPropertyVfx(item);
 }
 
-volatile int CCCreature::s_stealthCrustVfxId = 90284;
-
 // FUNCTION: 0x006BC360
 void CCCreature::ApplyHandItemStealth(CCItem *item)
 {
@@ -14893,8 +14881,12 @@ unsigned int CCCreature::GetOwnerId()
     return CGameObject_data.Get();
 }
 
+// CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
+const char *CCCreature::s_bodyBagTemplateResRef = "gen_ip_bodybag";
+volatile int CCCreature::s_stealthCrustVfxId = 90284;
+unsigned char CCCreature::s_throttleUpdates = 1;
+int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
-
 int CCCreature::s_corpseDecayStepMs = 1500;
 
 // FUNCTION: 0x00AD1390 `dynamic initializer for 'DAT_00c353bc''
@@ -14922,7 +14914,5 @@ ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor")
 // FUNCTION: 0x00AD7170 `dynamic atexit destructor for 'CCCreature::s_pendingCorpseIds''
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
-extern const float DAT_00B0F268 = 1.0f;
-const float CCCreature::s_wieldBodyOverlayWeight = 0.05f;
 extern const float g_defaultCreatureHeight = 1.75f;
 const float CCCreature::s_partyRangeSquared = 2500.0f;
