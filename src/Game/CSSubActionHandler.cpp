@@ -76,30 +76,6 @@ struct __declspec(align(16)) JumpLocals
     Math::Vector4f a0, a1, d;
 };
 
-struct EffectBuf
-{
-    int pad[9];
-    float f24;
-    unsigned char b28;
-};
-
-__declspec(align(16)) struct ClipPlacement
-{
-    unsigned char b00;
-    unsigned char b01;
-    unsigned short pad02;
-    int i04;
-    int i08;
-    int i0c;
-    float f10;
-    float f14;
-    float f18;
-    int i1c;
-    float f20;
-    float f24;
-    unsigned char b28;
-};
-
 struct ClipArgs
 {
     int partner;          // 0x00
@@ -683,7 +659,7 @@ void MovementController::SetDesiredDirection(Math::Vector4f *vector)
 // FUNCTION: 0x007A23F0
 inline AnimationPlacement::AnimationPlacement() : hasTargetYaw(false), hasTargetPosition(false), pos(0.0f, 0.0f, 0.0f)
 {
-    unk28 = false;
+    unk28 = 0;
     targetYaw = 0.0f;
     rootMotionDurationFraction = 1.0f;
 }
@@ -1231,12 +1207,11 @@ Vector3 *CSSubActionHandler::PlainApproachGoal(Vector3 *out, CCArea *area, CCCre
 }
 
 // FUNCTION: 0x007A3370
-void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, void *placement)
+void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, AnimationPlacement *pl)
 {
-    AnimationPlacement *pl = static_cast<AnimationPlacement *>(placement);
     if (pl->hasTargetPosition)
     {
-        creature->SetRootMotionTargetPosition((__m128 *)&pl->pos);
+        creature->SetRootMotionTargetPosition(&pl->pos.v);
     }
     if (pl->hasTargetYaw)
     {
@@ -1784,11 +1759,11 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
             else if (mode == 2)
                 rate = -1.0f;
             owner->Play(anim, speed, rate, true);
-            __declspec(align(16)) AnimationPlacement placement;
+            AnimationPlacement placement;
             placement.rootMotionDurationFraction = data->GetFloat(1);
             placement.hasTargetPosition = data->GetFlag(1) == 1;
             placement.hasTargetYaw = data->GetFlag(2) == 1;
-            *(__m128 *)&placement.pos = data->GetVector(1)->v;
+            placement.pos.v = data->GetVector(1)->v;
             placement.targetYaw = data->GetFloat(2);
             ApplyAnimationPlacement((CCCreature *)owner, length, &placement);
         }
@@ -2010,13 +1985,12 @@ int __cdecl CSSubActionHandler::GetInteractionAnimation(unsigned int param1, cha
 
 // FUNCTION: 0x007A4D50
 void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
-                                               void *out)
+                                               AnimationPlacement *out)
 {
     int ms = creature->AnimationStepLength(value);
     ApplyAnimationPlacement(creature, ms, out);
-    EffectBuf *e = (EffectBuf *)out;
     float f;
-    if (e->f24 < 0.01)
+    if (out->rootMotionDurationFraction < 0.01)
     {
         f = -1.0f;
     }
@@ -2024,7 +1998,7 @@ void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *
     {
         f = 3.0f;
     }
-    creature->Play(value, 1.0f, f, e->b28);
+    creature->Play(value, 1.0f, f, out->unk28);
     if (subAction != 0)
     {
         subAction->durationMs = subAction->elapsedMs + ms;
@@ -2523,7 +2497,6 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
         if (arrays->GetFlag(0) == 0)
         {
             arrays->SetFlag(0, 1);
-            ClipPlacement placement;
             ClipArgs req;
             req.f2 = 0.0f;
             req.f0 = 0.0f;
@@ -2532,23 +2505,16 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             req.vec.z = 0.0f;
             req.zf = 0.0f;
             req.holder = p5;
-            placement.f10 = 0.0f;
             req.partner = p4;
-            placement.f14 = 0.0f;
-            placement.f18 = 0.0f;
-            placement.f20 = 0.0f;
-            placement.f24 = 1.0f;
             req.tableId = 0;
             req.rowId = 0;
             req.b1 = 0;
             req.b2 = 0;
             req.reserved34 = 0;
             req.zeroB = p6;
-            placement.b00 = 0;
-            placement.b01 = 0;
-            placement.b28 = 0;
+            AnimationPlacement placement;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
-            placement.b28 = p7;
+            placement.unk28 = p7;
             CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), subAction, value,
                                               &placement);
         }
@@ -2573,13 +2539,13 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
         CDataArrays *arr = new CDataArrays();
         if (clipRequest != 0)
         {
-            __declspec(align(16)) AnimationPlacement blk;
+            AnimationPlacement blk;
             CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
             arr->SetFloat(1, blk.rootMotionDurationFraction);
             arr->SetFlag(2, blk.hasTargetYaw);
             arr->SetFloat(2, blk.targetYaw);
             arr->SetFlag(1, blk.hasTargetPosition);
-            arr->SetVector(1, reinterpret_cast<Math::Vector4f *>(&blk.pos));
+            arr->SetVector(1, &blk.pos);
             arr->SetObject(0, *clipRequest);
         }
         arr->SetFlag(3, flag3);
@@ -2904,15 +2870,7 @@ void CSSubActionHandler::PlayClipWithPlacement(CCObject *self, int value, bool f
 {
     if (flag)
     {
-        ClipPlacement cp;
-        cp.f10 = 0.0f;
-        cp.f14 = 0.0f;
-        cp.f18 = 0.0f;
-        cp.f20 = 0.0f;
-        cp.f24 = 1.0f;
-        cp.b00 = 0;
-        cp.b01 = 0;
-        cp.b28 = 0;
+        AnimationPlacement cp;
         ComputeClipPlacement(self, clipRequest, &cp);
         PlayClipTimed((CCCreature *)(self), 0, value, &cp);
         return;
@@ -2961,7 +2919,7 @@ bool CSSubActionHandler::SetApproachGoal(CCCreature *creature, CDataArrays *arra
 }
 
 // FUNCTION: 0x007A6DA0
-void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect *effect, void *out)
+void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect *effect, AnimationPlacement *out)
 {
     ClipArgs a;
     a.zf = 0.0f;
@@ -3124,15 +3082,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
 // FUNCTION: 0x007A7290
 void __cdecl CSSubActionHandler::PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction, CGameEffect *effect)
 {
-    ClipPlacement buf;
-    buf.f10 = 0.0f;
-    buf.f14 = 0.0f;
-    buf.f18 = 0.0f;
-    buf.f20 = 0.0f;
-    buf.f24 = 1.0f;
-    buf.b00 = 0;
-    buf.b01 = 0;
-    buf.b28 = 0;
+    AnimationPlacement buf;
     SyncEffectPlacement(self, effect, &buf);
     PlayClipTimed((CCCreature *)self, subAction, effect->GetAnimation(), &buf);
 }

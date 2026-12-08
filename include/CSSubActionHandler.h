@@ -102,7 +102,7 @@ class CSSubActionHandler : public CSubActionController
 
     // helpers
     static void __cdecl ApplyAnimationPlacement(CCCreature *creature, int ms,
-                                                void *placement); // 0x007A3370
+                                                AnimationPlacement *placement); // 0x007A3370
     bool ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction,
                            MovementController *controller);                                          // 0x007A50F0
     bool ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead); // 0x007A59C0
@@ -122,7 +122,7 @@ class CSSubActionHandler : public CSubActionController
     int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
     static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
-                                      void *out); // 0x007A4D50
+                                      AnimationPlacement *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               void *clipRequest); // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
@@ -140,7 +140,7 @@ class CSSubActionHandler : public CSubActionController
     void StoreProgress(SubActionProgress *progress, SubAction *subAction,
                        int result); // 0x007A3130
     static void SyncEffectPlacement(CCObject *self, CGameEffect *effect,
-                                    void *out); // 0x007A6DA0 (__cdecl)
+                                    AnimationPlacement *out); // 0x007A6DA0 (__cdecl)
     static void __cdecl ComputeClipPlacement(CCObject *actor, void *clipRequest,
                                              void *outPlacement); // 0x007A5A30
     int TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target,
