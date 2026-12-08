@@ -333,11 +333,11 @@ void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, 
 }
 
 // FUNCTION: 0x0055E040
-void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(void **umbraObjectRef)
+void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(Umbra::Object **umbraObjectRef)
 {
     if (umbraObjectRef != 0 && boundSphere != 0)
     {
-        Umbra::Object *obj = (Umbra::Object *)*umbraObjectRef;
+        Umbra::Object *obj = *umbraObjectRef;
         if (obj != 0)
         {
             obj->set(7, false);

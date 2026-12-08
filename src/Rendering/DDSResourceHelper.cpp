@@ -70,13 +70,13 @@ extern const unsigned int kFourCCA16B16G16R16FExpandXenon = 0x1A20007Cu;
 extern const unsigned int kFourCCA16B16G16R16F = 0x00000071u;
 } // namespace DDS
 
-Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                      const DDSFormat *, int);
 
-Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
+Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, unsigned,
                                                              Graphics::GraphicsDriver *, const DDSFormat *, int);
 
-Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
 static inline unsigned MaxU(unsigned a, unsigned b)
@@ -321,7 +321,7 @@ unsigned int TexManager::LargestPowerOfTwoBelow(unsigned int n)
 }
 
 // FUNCTION: 0x0084B1D0
-Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHeader *h, const void *data,
+Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHeader *h, unsigned size,
                                                                  Graphics::GraphicsDriver *device,
                                                                  const DDSFormat *formatInfo, int)
 {
@@ -367,11 +367,11 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHe
         }
     }
     return device->CreateVolumeTextureFromMemory(uVar5, uVar4, uVar6, levels, 0, formatInfo->format, h,
-                                                 reinterpret_cast<unsigned>(data));
+                                                 size);
 }
 
 // FUNCTION: 0x0084B280
-Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, const void *data,
+Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, unsigned size,
                                                         Graphics::GraphicsDriver *device, const DDSFormat *fi, int arg5)
 {
     int maxSkip = TextureManager::Get()->GetMipSkip();
@@ -440,7 +440,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
 
 
 // FUNCTION: 0x0084B450
-Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHeader *header, const void *data,
+Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHeader *header, unsigned size,
                                                                Graphics::GraphicsDriver *device,
                                                                const DDSFormat *format, int pool)
 {
@@ -510,7 +510,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
 }
 
 // FUNCTION: 0x0084B630
-Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHeader *header, const void *data,
+Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHeader *header, unsigned size,
                                                                 Graphics::GraphicsDriver *device,
                                                                 const DDSFormat *format, int arg5)
 {
@@ -525,7 +525,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
     unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
     if (width > maxExtent || height > maxExtent || depth > maxExtent)
     {
-        return CreateVolumeTextureFallback(header, data, device, format, arg5);
+        return CreateVolumeTextureFallback(header, size, device, format, arg5);
     }
 
     unsigned byteCount = depth * height * width * format->dstBpp;
@@ -583,24 +583,24 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
 }
 
 // FUNCTION: 0x0084B7C0
-Graphics::TextureInternal *__cdecl TexManager::CreateUncompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
+Graphics::TextureInternal *__cdecl TexManager::CreateUncompressedTextureFromDDS(const DDSFileHeader *dds, unsigned size,
                                                            Graphics::GraphicsDriver *device,
                                                            const DDSFormat *formatInfo, int pool)
 {
     bool isVolume = TexManager::DDS::IsVolume((const unsigned char *)dds);
     if (TexManager::DDS::IsCubeMap(dds->caps))
     {
-        return TexManager::CreateCubeTextureFromDDS(dds, data, device, formatInfo, pool);
+        return TexManager::CreateCubeTextureFromDDS(dds, size, device, formatInfo, pool);
     }
     if (isVolume)
     {
-        return TexManager::CreateVolumeTextureFromDDS(dds, data, device, formatInfo, pool);
+        return TexManager::CreateVolumeTextureFromDDS(dds, size, device, formatInfo, pool);
     }
-    return TexManager::CreateTexture2DFromDDS(dds, data, device, formatInfo, pool);
+    return TexManager::CreateTexture2DFromDDS(dds, size, device, formatInfo, pool);
 }
 
 // FUNCTION: 0x0084B800
-Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileHeader *h, const void *data,
+Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileHeader *h, unsigned,
                                                                   Graphics::GraphicsDriver *device, const DDSFormat *fi,
                                                                   int keepSmallMips)
 {
@@ -725,7 +725,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
 }
 
 // FUNCTION: 0x0084BB30
-Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *header, const void *data,
+Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *header, unsigned size,
                                                        Graphics::GraphicsDriver *device, const DDSFormat *format,
                                                        int pool)
 {
@@ -742,8 +742,7 @@ Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(cons
     {
         int fallbackPool = static_cast<int volatile &>(pool);
         const DDSFormat *fallbackFormat = format;
-        const void *fallbackData = data;
-        return CreateVolumeTextureFallback(header, fallbackData, device, fallbackFormat, fallbackPool);
+        return CreateVolumeTextureFallback(header, size, device, fallbackFormat, fallbackPool);
     }
 
     unsigned byteCount = CompressedVolumeSize(width, height, checkedDepth, format);
@@ -825,7 +824,7 @@ static inline unsigned int CompressedSize(unsigned int width, const volatile uns
 
 // From src/Rendering/0x0084BD50_TexManager_CreateCompressedCubeTextureFromDDS.cpp
 // FUNCTION: 0x0084BD50
-Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *header, const void *data,
+Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *header, unsigned size,
                                                              Graphics::GraphicsDriver *device, const DDSFormat *fmt,
                                                              int keepSmallMips)
 {
@@ -891,24 +890,24 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
 } // namespace TexManager
 
 // FUNCTION: 0x0084BF60
-Graphics::TextureInternal *__cdecl TexManager::CreateCompressedTextureFromDDS(const DDSFileHeader *dds, const void *data,
+Graphics::TextureInternal *__cdecl TexManager::CreateCompressedTextureFromDDS(const DDSFileHeader *dds, unsigned size,
                                                          Graphics::GraphicsDriver *device, const DDSFormat *formatInfo,
                                                          int pool)
 {
     bool isVolume = TexManager::DDS::IsVolume((const unsigned char *)dds);
     if (TexManager::DDS::IsCubeMap(dds->caps))
     {
-        return TexManager::CreateCompressedCubeTextureFromDDS(dds, data, device, formatInfo, pool);
+        return TexManager::CreateCompressedCubeTextureFromDDS(dds, size, device, formatInfo, pool);
     }
     if (isVolume)
     {
-        return TexManager::CreateCompressedVolumeTextureFromDDS(dds, data, device, formatInfo, pool);
+        return TexManager::CreateCompressedVolumeTextureFromDDS(dds, size, device, formatInfo, pool);
     }
-    return TexManager::CreateCompressedTexture2DFromDDS(dds, data, device, formatInfo, pool);
+    return TexManager::CreateCompressedTexture2DFromDDS(dds, size, device, formatInfo, pool);
 }
 
 // FUNCTION: 0x0084BFA0
-Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *device, int pool)
+Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, unsigned size, Graphics::GraphicsDriver *device, int pool)
 {
     if (header->magic == 0x20534444 && header->size == 0x7c && (header->flags & 0x1000) != 0 &&
         (header->flags & 1) != 0)
@@ -919,9 +918,9 @@ Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, 
         {
             if (DDS::IsCompressedFormatId(formatInfo->id) == true)
             {
-                return CreateCompressedTextureFromDDS(header, data, device, formatInfo, pool);
+                return CreateCompressedTextureFromDDS(header, size, device, formatInfo, pool);
             }
-            return CreateUncompressedTextureFromDDS(header, data, device, formatInfo, pool);
+            return CreateUncompressedTextureFromDDS(header, size, device, formatInfo, pool);
         }
     }
     return 0;

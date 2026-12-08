@@ -416,7 +416,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
         boundSphere = new Math::Sphere(&center, RadiusAddress(GetRadius(sphere)));
     }
     Umbra::Object *obj;
-    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *(Umbra::Object **)umbraBlock))
+    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = umbraBlock->object))
     {
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
@@ -1037,7 +1037,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
                                chunk->startIndex, declaration, batchMesh->vertexCount);
     instanceCount = count;
     if (umbraBlock)
-        static_cast<Renderer::UmbraBinding *>(umbraBlock)->object->set(7, true);
+        umbraBlock->object->set(7, true);
     return true;
 }
 

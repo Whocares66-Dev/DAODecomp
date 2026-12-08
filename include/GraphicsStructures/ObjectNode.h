@@ -149,7 +149,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     void ReleaseDrawBatch();
     void SetPhysicsActor(Physics::PhysicsActor *);
     Graphics::Batch *GetDrawBatch();
-    void UpdateUmbraObjectBounds(void **);
+    void UpdateUmbraObjectBounds(Umbra::Object **);
     GraphicsStructures::ObjectNode *GetChild(unsigned);
     int GetChildCount();
     void ResetToRestPose();
