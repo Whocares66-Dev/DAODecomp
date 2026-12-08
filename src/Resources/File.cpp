@@ -84,14 +84,6 @@ static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned
     field.offset = offset;
 }
 
-template <class T> struct VectorLayout
-{
-    void *unk0;
-    T *first;
-    T *last;
-    T *end;
-};
-
 static inline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
     return field->offset;

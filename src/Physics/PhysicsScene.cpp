@@ -1420,19 +1420,15 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     NxVec3 rel = corners[i] - projCenter;
                     float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
                     rel = corners[i] - rayStart;
-                    struct __declspec(align(16)) AlignedNxVec3
-                    {
-                        NxVec3 v;
-                    };
-                    AlignedNxVec3 v1 = {Physics::ToNxVec3(&rel.x)};
+                    Vector3f v1 = Physics::ToNxVec3(rel);
                     struct Dot34
                     {
-                        static __forceinline float call(const Vector3f &a, const NxVec3 &b)
+                        static __forceinline float call(const Vector3f &a, const Vector3f &b)
                         {
                             return a.x * b.x + a.y * b.y + a.z * b.z;
                         }
                     };
-                    dots[i] = Dot34::call(ToNxVec3(rayEnd - rayStart), v1.v) * sign;
+                    dots[i] = Dot34::call(ToNxVec3(rayEnd - rayStart), v1) * sign;
                 }
 
                 float maxVal = 0.0f;
@@ -1501,12 +1497,12 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     {
                         return Vector3f(_mm_add_ps(a.simd, b.v));
                     }
-                    static __forceinline Vector3f Seg(const Math::Vector4f &c, const NxVec3 &a)
+                    static __forceinline Vector3f Seg(const Math::Vector4f &c, const Vector3f &a)
                     {
                         Vector3f av(a.x, a.y, a.z);
                         return Vector3f(_mm_sub_ps(_mm_add_ps(c.v, av.simd), c.v));
                     }
-                    static __forceinline Vector3f Scaled(const NxVec3 &a, const float &dist)
+                    static __forceinline Vector3f Scaled(const Vector3f &a, const float &dist)
                     {
                         float dx = a.x;
                         float sc = dist;
@@ -1524,11 +1520,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 FromNxVec3Into(&center, capsule->getGlobalPosition());
 
                 NxVec3 worldAxis = capsule->getGlobalOrientation() * NxVec3(0.0f, 1.0f, 0.0f);
-                struct __declspec(align(16)) AlignedNxVec3
-                {
-                    NxVec3 v;
-                };
-                AlignedNxVec3 axis = {Physics::ToNxVec3(&worldAxis.x)};
+                Vector3f axis = Physics::ToNxVec3(worldAxis);
                 float height = capsule->getHeight();
                 float radius = capsule->getRadius();
 
@@ -1538,7 +1530,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                           (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
                 Vector3f closestOnRay = Vec4Ops::Add(Vector3f(rayDir) * t, rayStart);
 
-                Vector3f axisSeg = Vec4Ops::Seg(center, axis.v);
+                Vector3f axisSeg = Vec4Ops::Seg(center, axis);
                 const Math::Vector4f &endPt = rayEnd;
                 Vector3f base(center.x, center.y, center.z);
                 t = ((closestOnRay.y - base.y) * axisSeg.y + (closestOnRay.x - base.x) * axisSeg.x +
@@ -1550,7 +1542,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 if (!(lo < t))
                     t = lo;
 
-                Vec4Ops::Assign(center, Vec4Ops::Add(Vec4Ops::Scaled(axis.v, t), center));
+                Vec4Ops::Assign(center, Vec4Ops::Add(Vec4Ops::Scaled(axis, t), center));
                 record->f30 = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;

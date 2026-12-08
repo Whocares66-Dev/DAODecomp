@@ -341,14 +341,6 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 } // namespace DateTimeLocalization
 #include "ECFileAccess/ImageTextInfo.h"
 
-template <class T> struct VectorLayout
-{
-    void *unk0;
-    T *first;
-    T *last;
-    T *end;
-};
-
 #include <sstream>
 
 extern const unsigned int DAT_00AF0458;

@@ -6,6 +6,7 @@
 #include "MeleeRings.h"
 #include "CClientExoApp.h"
 #include "LodManager.h"
+#include "LodLess.h"
 // World.h also carries legacy math helper declarations; keep those distinct
 // from MeleeRing.h math types.
 #include "Pathfinding/World.h"
@@ -794,14 +795,6 @@ inline void std::swap<unsigned int, float>(std::pair<unsigned int, float> &left,
     left = right;
     right = tmp;
 }
-
-struct LodLess
-{
-    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
-    {
-        return a.second < b.second;
-    }
-};
 
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0

@@ -500,19 +500,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAxes(const Vector3f *a, c
 {
     static const wchar_t *s_LocalAxis1 = L"LocalAxis1";
     static const wchar_t *s_LocalAxis2 = L"LocalAxis2";
-    struct Holder
-    {
-        void *dummy;
-        void **volatile p;
-    };
-    Holder h;
-    std::vector<void *>::iterator it = nodes8.end();
-    h.p = it._Myptr;
-    --it;
-    SetAttribute(*it, s_LocalAxis1, FormatVec3(&a->x));
-    it = nodes8.end();
-    --it;
-    SetAttribute(*it, s_LocalAxis2, FormatVec3(&b->x));
+    SetAttribute(*nodes8.rbegin(), s_LocalAxis1, FormatVec3(&a->x));
+    SetAttribute(*nodes8.rbegin(), s_LocalAxis2, FormatVec3(&b->x));
 }
 
 // From
