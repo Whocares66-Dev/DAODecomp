@@ -95,15 +95,15 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned in
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
-template void std::vector<TagIndexEntry>::resize(size_type);
-
-namespace ECBase
+// 0x00601AB0: the vector's resize(count) out of line (0x00601640), not the header's inline resize(count, T()); the
+// 0x88-byte zeroed element is built in resize.
+template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
 {
-template <> void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
-{
-    v.resize(n);
+    if (count > 0)
+    {
+        this->resize(count);
+    }
 }
-} // namespace ECBase
 
 // The exe inlines the release (PreloadCifResources 0x00602780).
 inline Resources::~Resources()
@@ -1016,7 +1016,7 @@ namespace ECBase
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
 
-template <> void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
 {
     v.resize(n, WStringMap<int>(0));
 }
