@@ -728,9 +728,9 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
             break;
         if (!objects)
             objects = g_clientExoApp->objectArray;
-        int obj;
+        CGameObject *obj;
         if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).objectId, &obj) == DAT_00B59409 &&
-            objectType == ((CGameObject *)obj)->objectType)
+            objectType == obj->objectType)
         {
             if (!(unsigned &)skipLeft)
                 return (tagIndex.At(index))->objectId;

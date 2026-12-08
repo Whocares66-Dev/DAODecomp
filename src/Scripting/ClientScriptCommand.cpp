@@ -3109,7 +3109,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
     if ((unsigned)v.type > ScriptConst::INVENTORY_SLOT_DOG_COLLAR)
         goto end;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    bool ok = objects->GetGameObject(v.objId, (int *)&v.gameObj);
+    bool ok = objects->GetGameObject(v.objId, &v.gameObj);
     if (ok != DAT_00B59409)
         goto end;
     {

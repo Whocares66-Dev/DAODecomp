@@ -1554,10 +1554,11 @@ void CCArea::DeleteObjectById(unsigned int id)
 // FUNCTION: 0x0067AE90
 CCObject *CCArea::GetCCObjectById(unsigned int objectId)
 {
-    g_clientExoApp->objectArray->GetGameObject(objectId, reinterpret_cast<int *>(&objectId));
-    if (objectId != 0)
+    CGameObject *obj;
+    g_clientExoApp->objectArray->GetGameObject(objectId, &obj);
+    if (obj != 0)
     {
-        return reinterpret_cast<CGameObject *>(objectId)->AsObject();
+        return obj->AsObject();
     }
     return 0;
 }
@@ -4246,7 +4247,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                 const unsigned int key = id;
                 if (!result.VectorContains(key))
                 {
-                    if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 &&
+                    if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 &&
                         ObjectPassesSearchFilter(object, typeMask, tag, group, source, hostility, living, perceived))
                     {
                         Math::Vector4f delta;
@@ -4336,7 +4337,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
             if (!result.VectorContains(id))
             {
                 CCObject *object;
-                if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 && object &&
+                if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 && object &&
                     (typeMask & (1u << (object->objectType - 1))))
                 {
                     Math::Vector4f delta;
@@ -6219,7 +6220,7 @@ int CCArea::RemoveObject(unsigned int param)
     CGameObject *obj;
     RemoveFromObjectLists(param);
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    if (arr->GetGameObject(param, (int *)&obj) != DAT_00B59409 || obj == 0)
+    if (arr->GetGameObject(param, &obj) != DAT_00B59409 || obj == 0)
         return 1;
     CCCreature *p = obj->GetCreature();
     if (obj->AsObject() != 0)
@@ -6484,7 +6485,7 @@ int CCArea::AddObject(unsigned int id, int flag)
     CGameObject *obj;
     CGameObjectArray *array = g_clientExoApp->objectArray;
     unsigned int objectId = id;
-    if (array->GetGameObject(objectId, (int *)&obj) != DAT_00B59409)
+    if (array->GetGameObject(objectId, &obj) != DAT_00B59409)
     {
         return 0;
     }
