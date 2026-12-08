@@ -50,12 +50,6 @@ static inline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightRef
     return light.target != 0;
 }
 
-// a light's colour as ObjectNodeLight::Color (0x0053CD90) writes it
-struct LightColour
-{
-    float r, g, b, w;
-};
-
 static inline void CopyMatrixRows(void *dst, const void *src)
 {
     __m128 *d = (__m128 *)dst;
@@ -409,10 +403,10 @@ void Renderer::LightState::Fill(float *ambient)
                 // ObjectNodeAmbientLight::Color is ICF-folded with ObjectNodePointLight::Color (0x0053CD90).
                 GraphicsStructures::ObjectNodePointLight *light =
                     static_cast<GraphicsStructures::ObjectNodePointLight *>(slot->light.Get()->node);
-                __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-                light->Color(&color.r);
-                AddVector(lightParams[4], color.r, color.g);
-                lightParams[4].z += color.b;
+                Math::Vector4f color(0, 0, 0, 0);
+                light->Color(&color.x);
+                AddVector(lightParams[4], color.x, color.y);
+                lightParams[4].z += color.z;
             }
         }
     }
@@ -447,11 +441,11 @@ void Renderer::LightState::Fill(float *ambient)
             float slotWeight = slot->Weight();
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
-            __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-            light->Color(&color.r);
-            colourParam->x = color.r * weight;
-            colourParam->y = color.g * weight;
-            colourParam->z = weight * color.b;
+            Math::Vector4f color(0, 0, 0, 0);
+            light->Color(&color.x);
+            colourParam->x = color.x * weight;
+            colourParam->y = color.y * weight;
+            colourParam->z = weight * color.z;
             colourParam->w = color.w;
         }
     }
@@ -488,11 +482,11 @@ void Renderer::LightState::Fill(float *ambient)
             float slotWeight = slot->Weight();
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
-            __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-            light->Color(&color.r);
-            colourParam->x = color.r * weight;
-            colourParam->y = color.g * weight;
-            colourParam->z = weight * color.b;
+            Math::Vector4f color(0, 0, 0, 0);
+            light->Color(&color.x);
+            colourParam->x = color.x * weight;
+            colourParam->y = color.y * weight;
+            colourParam->z = weight * color.z;
             colourParam->w = color.w;
         }
     }
