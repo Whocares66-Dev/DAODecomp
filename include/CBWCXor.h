@@ -34,8 +34,8 @@ class CBWCXor : public CBWCBase
                         unsigned char *status);                         // 0x004EEF80
     virtual int GetEncryptedSize(unsigned int size, unsigned int *out); // 0x004EF040
     virtual int GetDecryptedSize(unsigned int size, unsigned int *out); // 0x004EF040
-    int body[64];
-    unsigned int unk104;
+    unsigned char key[0x100]; // +0x04: the XOR key bytes
+    unsigned int keyLimit;    // +0x104: key length; the keystream index wraps once it passes it
     CBWCXor();
 
   private:

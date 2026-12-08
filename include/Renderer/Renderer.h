@@ -26,6 +26,7 @@ class GraphicsDriver;
 class MaterialObjectInstance;
 class RenderTarget;
 class SwapChain;
+class Texture;
 } // namespace Graphics
 namespace GraphicsStructures
 {
@@ -44,7 +45,7 @@ class Renderer
     Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3, int a4, unsigned char a5, unsigned char a6,
              unsigned char a7, unsigned char a8, bool a9); // 0x0045A7E0
     Renderer(Graphics::GraphicsDriver *dev,
-             Multithreading::SynchSafePointer<void> target); // 0x0045A9F0 (Renderer_Texture)
+             Multithreading::SynchSafePointer<Graphics::Texture> target); // 0x0045A9F0 (Renderer_Texture)
     Renderer(Graphics::GraphicsDriver *dev);                                     // 0x0045AB20 (Renderer_Device)
 
     virtual void ApplyCamera(Graphics::ICamera *camera, void *viewState); // slot 0, 0x004597D0
@@ -61,7 +62,7 @@ class Renderer
     virtual Graphics::GraphicsDriver *GetGraphicsDriver(); // slot 9 (GetDword_0x8)
     virtual Graphics::RenderTarget *GetRenderTarget();     // slot 10 (GetDword_0x10)
     virtual Graphics::SwapChain *GetSwapChain();           // slot 11, 0x0053CC40 (folded getter of +0xC)
-    virtual Multithreading::SynchSafePointer<void> *GetTargetTexture(Multithreading::SynchSafePointer<void> *out);             // slot 12, 0x0045AD90
+    virtual Multithreading::SynchSafePointer<Graphics::Texture> *GetTargetTexture(Multithreading::SynchSafePointer<Graphics::Texture> *out);             // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
     virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *arg);        // slot 15, 0x00459860
@@ -80,7 +81,7 @@ class Renderer
     void SetClearColor(const ClearColor &rgba);                    // 0x004597B0
     void SetClearFlags(unsigned int *flags);                       // 0x004593F0
     static Renderer *__cdecl CreateForTexture(Graphics::GraphicsDriver *device,
-                                              const Multithreading::SynchSafePointer<void> &target); // 0x0045AE70
+                                              const Multithreading::SynchSafePointer<Graphics::Texture> &target); // 0x0045AE70
 
     static ECBase::ECString s_physicsMaterialName;
     static ECBase::ECString s_physicsSemanticName;
@@ -89,9 +90,9 @@ class Renderer
     Graphics::GraphicsDriver *device;                       // +0x8
     Graphics::SwapChain *surface0C;                         // +0xC
     Graphics::RenderTarget *r10;                            // +0x10
-    Multithreading::SynchSafePointer<void> synch14;         // +0x14
+    Multithreading::SynchSafePointer<Graphics::Texture> synch14;         // +0x14
     Graphics::RenderTarget *unk1C;                          // +0x1C
-    Multithreading::SynchSafePointer<void> synch20;         // +0x20
+    Multithreading::SynchSafePointer<Graphics::Texture> synch20;         // +0x20
     Graphics::MaterialObjectInstance *physicsDebugMaterial; // +0x28
     ShaderParameterList vec2C;                              // +0x2C
     GraphicsStructures::Font *consoleFont;                  // +0x3C

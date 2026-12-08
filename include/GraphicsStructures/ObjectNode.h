@@ -36,6 +36,7 @@ class PhysicsActor;
 } // namespace Physics
 
 #include "Graphics/GraphicsDriver.h"
+namespace Renderer { struct UmbraBinding; }
 namespace Umbra
 {
 class Model;

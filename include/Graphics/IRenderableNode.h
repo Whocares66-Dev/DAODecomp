@@ -25,6 +25,7 @@ class Matrix4x4f;
 }
 namespace Renderer
 {
+struct UmbraBinding;
 class LightState;
 class RenderContext;
 }

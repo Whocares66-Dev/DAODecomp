@@ -31,5 +31,5 @@ class C2DASource
     virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out) = 0;
     virtual bool GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out) = 0;
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int *out) = 0;
-    bool FindRowAndColumn(unsigned int rowId, unsigned int columnHash, int *rowIndex, int *columnIndex);
+    bool FindRowAndColumn(unsigned int rowId, unsigned int columnHash, int *rowIndex, unsigned int *columnIndex);
 };

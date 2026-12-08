@@ -663,11 +663,6 @@ Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
     return semantic;
 }
 
-// folded in the exe with Stub::NoOp (0x005BDCF0)
-Graphics::TechniquePassState::~TechniquePassState()
-{
-}
-
 // FUNCTION: 0x005027B0
 Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const TextureParameterMap &other)
 {

@@ -9,8 +9,7 @@ void *__cdecl memset(void *dst, int value, unsigned int count);
 // From src/Rendering/0x0053E310_GraphicsStructures_Splat_Splat.cpp
 
 #include "GraphicsStructures/EmitterUpdateTask.h"
-
-typedef void(__thiscall *EmitterSlotFn)(void *self, int flag, float value);
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // From
 // src/Rendering/0x0053E280_GraphicsStructures_EmitterParameters_EmitterParameters.cpp
@@ -60,8 +59,6 @@ Splat::Splat()
 // FUNCTION: 0x0053E340
 int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
 {
-    void *e = this->emitter;
-    void **vtable = *(void ***)e;
-    ((EmitterSlotFn)vtable[0x88 / 4])(e, 0, -1.0f);
+    emitter->Update(false, -1.0f);
     return 3;
 }

@@ -17,7 +17,7 @@ class MaterialLogicBlock : public IMemoryFootprint
   public:
     virtual ~MaterialLogicBlock();                 // 0x00507570
     virtual void GetMemoryFootprint(int *, int *); // 0x00507450
-    void SetTechnique(void *);                     // 0x00507260
+    void SetTechnique(MaterialTechnique *);                     // 0x00507260
     unsigned char TestsPass(Graphics::GraphicsDriver *);               // 0x00507280
     bool IsValid();                                // folded with 0x00507270
     bool Validate();                               // 0x00507330

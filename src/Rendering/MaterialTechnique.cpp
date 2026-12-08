@@ -110,7 +110,7 @@ void Graphics::MaterialTechnique::GetMemoryFootprint(int *systemBytes, int *othe
     int count = passes.size();
     for (int i = 0; i < count; ++i)
     {
-        reinterpret_cast<IMemoryFootprint *>(passes[i])->GetMemoryFootprint(&tmpA, &tmpB);
+        passes[i]->GetMemoryFootprint(&tmpA, &tmpB);
         *piVar2 = *piVar2 + tmpA;
         *otherBytes = tmpB + *otherBytes;
     }
@@ -157,17 +157,17 @@ void Graphics::MaterialTechnique::AddPass(MaterialPass *pass)
         {
             canBatch = 0;
         }
-        reinterpret_cast<VertexStreamMask &>(pr).Merge(*pass->GetVertexStreamMask());
+        pr.Merge(*pass->GetVertexStreamMask());
         passes.push_back(pass);
     }
 }
 
 // From src/Rendering/0x00507260_Graphics_MaterialLogicBlock_SetTechnique.cpp
 // FUNCTION: 0x00507260
-void Graphics::MaterialLogicBlock::SetTechnique(void *technique)
+void Graphics::MaterialLogicBlock::SetTechnique(MaterialTechnique *technique)
 {
     if (technique14 == 0)
     {
-        technique14 = (MaterialTechnique *)technique;
+        technique14 = technique;
     }
 }

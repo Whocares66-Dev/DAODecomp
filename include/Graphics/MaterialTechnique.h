@@ -1,15 +1,8 @@
 #pragma once
 #include "Graphics/MaterialPass.h"
+#include "Graphics/VertexStreamMask.h"
 namespace Graphics
 {
-struct TechniquePassState
-{
-    int data[3];
-    TechniquePassState();
-    // out of line: the exe calls an empty body here, folded with every other
-    // empty member (0x005BDCF0)
-    ~TechniquePassState();
-};
 class MaterialTechnique : public IMemoryFootprint
 {
   public:
@@ -27,7 +20,7 @@ class MaterialTechnique : public IMemoryFootprint
     std::wstring name;
     bool isValid;
     unsigned char passesLoaded, canBatch, unk23;
-    TechniquePassState pr;
+    VertexStreamMask pr;
     ECBase::ECDynArray<MaterialPass *> passes;
 };
 } // namespace Graphics

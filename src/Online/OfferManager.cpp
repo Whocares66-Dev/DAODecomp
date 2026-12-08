@@ -350,7 +350,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             unsigned char digest[16];
             memset(digest, 0, sizeof(digest));
             MD5 md5;
-            md5.HashString((WString *)key, digest);
+            md5.HashString(key, digest);
             int k = 0;
             for (unsigned i = 0; i < s->size(); i += 2)
             {

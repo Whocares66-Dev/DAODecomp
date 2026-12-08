@@ -33,7 +33,7 @@ class ErfSource : public ResourceSource
     bool OpenFile();                               // 0x004D0800
     bool ReadHeader(unsigned int *outCount, unsigned int *outUnused,
                     unsigned short *outFlags); // 0x004D03D0
-    bool SetKeyFromPassword(void *password);   // 0x004D09D0
+    bool SetKeyFromPassword(ECBase::ECString *password);   // 0x004D09D0
 
     int unk8C;
     int unk90;

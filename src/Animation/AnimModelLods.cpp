@@ -209,9 +209,9 @@ int AnimModelLods::GetOwnerLodLevel()
 // FUNCTION: 0x00A67AD0
 int ECResMan::DeleteSourceTask::Execute(float unused)
 {
-    if (unk18 != 0)
+    if (source != 0)
     {
-        delete unk18;
+        delete source;
     }
     delete this;
     return 3;

@@ -496,7 +496,7 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
 
 // FUNCTION: 0x005B2860
 inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned vertexCount, void *indices,
-                                                              unsigned indexCount, void *declaration, int indexSize,
+                                                              unsigned indexCount, VertexElement *declaration, int indexSize,
                                                               int)
 {
     Graphics::GraphicsDriver *__restrict driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -506,7 +506,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
     if (terrainMesh.IsValid())
         terrainMesh.MakeWeak();
-    VertexElement *elements = static_cast<VertexElement *>(declaration);
+    VertexElement *elements = declaration;
     unsigned stride = GetVertexStride(elements);
     bool wide = vertexCount >= 0x10000;
     if (!wide && indexSize == 4)

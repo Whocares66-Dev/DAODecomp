@@ -122,9 +122,9 @@ ECResMan::RIMLoadTask::RIMLoadTask(void *source, Multithreading::Task * a, ReadR
 
 // From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
 // FUNCTION: 0x004C5430
-ECResMan::DeleteSourceTask::DeleteSourceTask(Multithreading::Task *source) : Multithreading::Task(7)
+ECResMan::DeleteSourceTask::DeleteSourceTask(ResourceSource *source) : Multithreading::Task(7)
 {
-    unk18 = source;
+    this->source = source;
 }
 
 // From src/Resources/0x004C5450_ECResMan_ResMan_ReleaseResource.cpp
@@ -173,7 +173,7 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool st
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
+bool ECResMan::ResMan::ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *type, void *loaded,
                                  ECBase::ECString *filter)
 {
     // The virtual call forwards the stack slot, and the override reads its low
@@ -198,7 +198,7 @@ bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, ECBase::EC
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
                         result =
-                            source->ListNames(static_cast<NameList *>(names), type,
+                            source->ListNames(names, type,
                                               (unsigned char)(size_t)loaded, matchName.argument);
                     }
                     if (matchName.match == true)
@@ -717,7 +717,7 @@ bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource *source)
             {
                 sourceList.ListRemoveValue(&source);
                 UnindexSourceByType(source);
-                Multithreading::Task *task = new DeleteSourceTask(reinterpret_cast<Multithreading::Task *>(source));
+                Multithreading::Task *task = new DeleteSourceTask(source);
                 if (task != 0)
                 {
                     Multithreading::ThreadManager::Get()->QueueTask(task, 0);

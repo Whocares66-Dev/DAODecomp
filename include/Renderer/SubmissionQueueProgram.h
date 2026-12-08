@@ -83,6 +83,7 @@ class SubmissionQueueGroup
 
 namespace Renderer
 {
+class IAffinityDirective;
 IAffinityDirective *CreateAffinityDirective(int a, void *b);
 }
 

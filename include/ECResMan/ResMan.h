@@ -21,6 +21,7 @@ namespace ECResMan
 {
 class Source;
 class ResourceSource;
+class NameList;
 class ReadRequest;
 
 void GpuRimName(ECBase::ECString *name);         // 0x004CC230
@@ -40,7 +41,7 @@ class ResMan
     bool Lock(char tryOnly);              // 0x004C5390
     bool Unlock();                        // 0x004C53B0
     void ReleaseResource(Resource *resource); // 0x004C5450
-    bool ListNames(void *a0, ECBase::ECString *name, ECBase::ECString *a2, void *a3,
+    bool ListNames(NameList *names, ECBase::ECString *name, ECBase::ECString *a2, void *a3,
                    ECBase::ECString *filter);                                                          // 0x004C56B0
     bool ResolveFilePath(ECBase::ECString *inOutName);                                                 // 0x004C5950
     void NotifySourceListeners(int event, void *source);                                               // 0x004C57A0

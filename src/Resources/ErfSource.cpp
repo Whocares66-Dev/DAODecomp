@@ -203,14 +203,14 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
 }
 
 // FUNCTION: 0x004D09D0
-bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
+bool ECResMan::ErfSource::SetKeyFromPassword(ECBase::ECString *password)
 {
     MD5 md5;
     char local[16];
     memset(local, 0, 16);
-    if (((int *)password)[5] != 0)
+    if (password->size() != 0)
     {
-        md5.HashString((WString *)password, (unsigned char *)local);
+        md5.HashString(password, (unsigned char *)local);
     }
     bool result = true;
     int i = 0;
@@ -223,7 +223,7 @@ bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
     } while (i < 16);
     if (cipher != 0)
     {
-        unsigned long long v = ((ECBase::ECString *)password)->ToInt64();
+        unsigned long long v = password->ToInt64();
         key0 = (int)v;
         key1 = (int)(v >> 32);
         if (v != 0)

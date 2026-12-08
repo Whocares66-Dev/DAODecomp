@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string.h>
+#include "ECBase/ECString.h"
 #define ROTL(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
 #define F(x, y, z) (((x) & (y)) | ((~(x)) & (z)))
 #define G(x, y, z) (((x) & (z)) | ((y) & (~(z))))
@@ -13,13 +14,6 @@
         (a) += (b);                                                                                                    \
     }
 
-class WString
-{
-  public:
-    int pad0[5];
-    unsigned int length;
-};
-
 class MD5
 {
   public:
@@ -27,7 +21,7 @@ class MD5
     void Transform(unsigned int *state, unsigned int *x);
     void Update(unsigned char *input, unsigned int inputLen);
     void Final();
-    void HashString(WString *s, unsigned char *out);
+    void HashString(const ECBase::ECString *s, unsigned char *out);
     unsigned int count[2];  // +0x0
     unsigned int state[4];  // +0x8
     unsigned char buffer[0x80]; // +0x18
