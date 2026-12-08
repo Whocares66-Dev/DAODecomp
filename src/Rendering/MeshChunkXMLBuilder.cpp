@@ -24,16 +24,6 @@ static inline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigne
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
-namespace GraphicsStructures
-{
-class StreamSubObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf4(void *attrs);
-};
-
-} // namespace GraphicsStructures
 
 extern "C" int __cdecl wprintf(const wchar_t *format, ...);
 
@@ -320,12 +310,8 @@ void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attrs);
-        StreamSubObject *sub = 0;
-        if (b != 0)
-        {
-            sub = (StreamSubObject *)((char *)b + 8);
-        }
-        sub->vf4(attrs);
+        XMLParser3000::XMLNodeBuilder *sub = b;
+        sub->ReadAttributes(attrs);
         return sub;
     }
     return 0;
