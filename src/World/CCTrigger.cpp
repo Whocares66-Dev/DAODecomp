@@ -851,7 +851,7 @@ Math::Vector4f *Gff4::BlockRef::GetListElementVector3(Math::Vector4f *out, unsig
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->ReadVector3Checked(&out->x, size * index + 4, TypeWord(offset));
+        child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
         return out;
     }
     out->x = 0.0f;
