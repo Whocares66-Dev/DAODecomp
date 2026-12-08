@@ -5,19 +5,10 @@
 #include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
 #include "Graphics/ICamera.h"
-namespace Renderer
+namespace Graphics
 {
-struct Viewport
-{
-    virtual int slot0();
-    virtual void slot1(int, int, int, int, float, float);
-    virtual int slot2();
-    virtual int Width();
-    virtual int Height();
-    virtual int GetWidth();
-    virtual int GetHeight();
-};
-} // namespace Renderer
+class IViewport;
+}
 namespace Math
 {
 struct __declspec(align(16)) Matrix4x4fBuf
@@ -72,7 +63,7 @@ class ICameraInternal : public Graphics::ICamera
     void ApplyViewport();
     void LoadSubmissionProgram();
     ICameraInternal(const ECBase::ECString &nm, int queueType);
-    Viewport *viewport;
+    Graphics::IViewport *viewport;
     SubmissionQueue *queue; // +0x8: SubmissionQueue::Create(queueType); GetSubmissionQueue, SetSubmissionQueue
     int pad0c;
     union {

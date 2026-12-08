@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/OrthogonalCamera.h"
+#include "D3DDriver/D3DViewport.h"
 namespace Math { class Plane; }
 
 // From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
