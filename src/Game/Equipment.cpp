@@ -76,27 +76,6 @@ struct TargetIteratorWorkspace
 
 } // namespace
 
-typedef Map<unsigned int, CCItem *> SlotMap;
-
-typedef SlotMap::Tree SlotEntries;
-
-typedef SlotEntries::_Mybase SlotTree;
-
-struct SlotSearch
-{
-    SlotEntries::const_iterator it;
-    bool valid;
-};
-
-static __forceinline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
-{
-    return current.valid ? current.it->second : owner->slots.defaultValue;
-}
-
-static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
-{
-    return current.valid ? current.it->first : owner->slots.key;
-}
 
 
 

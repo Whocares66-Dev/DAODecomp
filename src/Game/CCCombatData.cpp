@@ -7,12 +7,6 @@
 #include "CCItem.h"
 #include "StringPairEntry.h"
 // Script backend entry points on their owning classes.
-extern const int DAT_00B5940C;
-
-extern ECBase::ECString g_emptyString;
-
-extern CRules *g_rules;
-
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
 {

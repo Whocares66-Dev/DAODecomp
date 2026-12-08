@@ -365,8 +365,6 @@ extern CClientOptions *g_ClientOptions;
 #include "SmartData/Attribute.h"
 #include "SmartData/MapMemberIteratorImpl.h"
 
-unsigned int __cdecl Crc32Wide(const void *data, int length);
-
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
@@ -401,20 +399,8 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
 
 bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
 
-bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-
 } // namespace ECFileAccess
 
-static const wchar_t &LastPathCharacter(const ECBase::ECString &path)
-{
-    unsigned int length = path.size();
-    unsigned int index = length - 1;
-    if (index <= length)
-    {
-        return path.c_str()[index];
-    }
-    return path.c_str()[length];
-}
 
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
@@ -426,13 +412,6 @@ class Rect;
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 
-static void CopyOrientation(Quaternion &out, const Quaternion &orientation)
-{
-    out.x = orientation.x;
-    out.y = orientation.y;
-    out.z = orientation.z;
-    out.w = orientation.w;
-}
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {

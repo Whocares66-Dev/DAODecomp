@@ -49,16 +49,6 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
 
 template std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
-// VC8 passes the result string in the first, hidden stack argument.
-typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-
-namespace ECBase
-{
-template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
-{
-    v.resize(n, Gff4::StructReader(0, 0, 0));
-}
-} // namespace ECBase
 
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 

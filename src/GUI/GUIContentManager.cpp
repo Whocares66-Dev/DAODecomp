@@ -30,8 +30,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
-
 extern CClientExoApp *g_clientExoApp;
 
 class PRCInstalledContent;

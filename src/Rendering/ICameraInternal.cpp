@@ -23,15 +23,7 @@ int g_lastProjectedScreenX;
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
-static inline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
 
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
 
 // FUNCTION: 0x004655A0
 const ECBase::ECString *Renderer::ICameraInternal::GetName()
