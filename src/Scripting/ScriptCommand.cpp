@@ -4729,7 +4729,7 @@ void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2)
 {
     if (!param_1->IsActive())
     {
-        param_1->SetOrientation((const __m128 *)param_2);
+        param_1->SetOrientation((const Math::Vector4f *)param_2);
         return;
     }
     CCCreature *pvVar3 = param_1->GetCreature();
@@ -4820,7 +4820,7 @@ int ScriptCommand::SETORIENTATION(int, int)
                 {
                     Math::Vector4f *normalized = Vector3::Normalized(&tmp, &v);
                     v.v = normalized->v;
-                    p->SetOrientation(&v.v);
+                    p->SetOrientation(&v);
                 }
             }
         }
@@ -7845,7 +7845,7 @@ int ScriptCommand::SETLOCATION(int, int)
         v.x = p->orientation.x;
         v.y = p->orientation.y;
         v.z = p->orientation.z;
-        obj->SetOrientation(&v.v);
+        obj->SetOrientation(&v);
     }
     if (p != 0)
     {
@@ -14080,7 +14080,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
             ori.x = p->orientation.x;
             ori.y = p->orientation.y;
             ori.z = p->orientation.z;
-            obj->SetOrientation((const __m128 *)&ori);
+            obj->SetOrientation(&ori);
             obj->SetActive(active != 0);
             if (name.size() != 0)
                 obj->SetEventScript(&name);

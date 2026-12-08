@@ -990,11 +990,11 @@ void GameModeLoading::Worker(float dt)
                         table->GetFloatByRowId(1, 0x256d749b, &o.x);
                         table->GetFloatByRowId(1, 0x3c7645da, &o.y);
                         table->GetFloatByRowId(1, 0x175b1619, &o.z);
-                        hero->SetOrientation(&o.v);
+                        hero->SetOrientation(&o);
                     }
                     g_clientExoApp->player->WriteToSave();
                     hero->SetPosition(&pos, false);
-                    hero->SetOrientation(&ori.v);
+                    hero->SetOrientation(&ori);
                 }
             }
             else
@@ -1378,7 +1378,7 @@ void GameModeLoading::PlaceParty()
                 !area->GetSafeLocation(&position, 20.0f, creature->Movement(), 1, &safe, true, 0, 0.0f))
                 safe = position;
             creature->SetLocation(area, &safe, 0);
-            creature->SetOrientation(&facing.v);
+            creature->SetOrientation(&facing);
         }
     }
     CCModule *module = g_clientExoApp->GetModule();

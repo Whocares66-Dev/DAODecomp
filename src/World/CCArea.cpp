@@ -4603,7 +4603,7 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *po
             if (effect)
             {
                 effect->CCObject::SetPosition(pos, false);
-                effect->SetOrientation(&orientation->v);
+                effect->SetOrientation(orientation);
                 effect->SetShownInRoom(true);
             }
             return handle;
@@ -5357,7 +5357,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
             if (obj != 0)
             {
                 obj->SetPosition(&pos, false);
-                obj->SetOrientation(&orient.v);
+                obj->SetOrientation(&orient);
             }
         }
         CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;

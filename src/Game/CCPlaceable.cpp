@@ -1094,7 +1094,7 @@ void CCPlaceable::UpdateTurn(float dt)
             direction.y = cosine;
             direction.z = 0.0f;
         }
-        SetOrientation(&direction.v);
+        SetOrientation(&direction);
     }
 }
 

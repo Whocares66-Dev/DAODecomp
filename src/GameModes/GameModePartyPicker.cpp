@@ -1313,7 +1313,7 @@ void GameModePartyPicker::SortAndPlaceEntries()
         CCCreature *positionClone = entries.GetOrDefault(i)->clone;
         positionClone->SetPosition(&position, false);
         CCCreature *orientationClone = entries.GetOrDefault(i)->clone;
-        orientationClone->SetOrientation(&orientation.v);
+        orientationClone->SetOrientation(&orientation);
     }
 }
 

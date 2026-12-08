@@ -235,9 +235,9 @@ void CCObject::SetId(int id)
 
 // From src/Game/0x00694CE0_CCObject_SetOrientation.cpp
 // FUNCTION: 0x00694CE0
-void CCObject::SetOrientation(const __m128 *v)
+void CCObject::SetOrientation(const Math::Vector4f *v)
 {
-    _mm_store_ps((float *)&orientation, *v);
+    _mm_store_ps((float *)&orientation, v->v);
     OnOrientationChanged();
 }
 
@@ -1006,7 +1006,7 @@ void CCObject::ApplyRootMotion(float dt)
     Math::Vector4f out;
     Math::Vector4f *r = Vector3::Normalized(&out, &orient);
     orient.v = r->v;
-    SetOrientation(&orient.v);
+    SetOrientation(&orient);
 }
 
 // From src/Game/0x00695A60_CCObject_GetFadeTargetAlpha.cpp
@@ -2174,7 +2174,7 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
     rot->y = pfVar1->y;
     rot->z = pfVar1->z;
     rot->w = pfVar1->w;
-    SetOrientation((const __m128 *)rot->GetYAxis((Vector3 *)l.scratch.local20));
+    SetOrientation((const Math::Vector4f *)rot->GetYAxis((Vector3 *)l.scratch.local20));
     return 1;
 }
 
@@ -2910,7 +2910,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
         if (s->HasField(Gff4::FieldId::Orientation))
         {
             placementRotation = s->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
-            SetOrientation(reinterpret_cast<const __m128 *>(
+            SetOrientation(reinterpret_cast<const Math::Vector4f *>(
                 placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()))));
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
@@ -3493,7 +3493,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     {
         __declspec(align(16)) Math::Vector4f axis;
         SetOrientation(
-            reinterpret_cast<const __m128 *>(placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&axis))));
+            reinterpret_cast<const Math::Vector4f *>(placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&axis))));
     }
     ForScript_SetLocName(gff->ReadFieldCExoLocString(handle, "LocName", &success, *nameAttribute.GetValueAddress()));
     result &= success;

@@ -141,14 +141,14 @@ void CCVisualEffect::SetPosition(const Math::Vector4f *pos)
 }
 
 // FUNCTION: 0x007E9A70
-void CCVisualEffect::SetOrientation(const __m128 *value)
+void CCVisualEffect::SetOrientation(const Math::Vector4f *value)
 {
     if (phase != 0)
     {
         CCObject::SetOrientation(value);
         return;
     }
-    orientation.v = *value;
+    orientation.v = value->v;
 }
 
 // FUNCTION: 0x007E9AB0

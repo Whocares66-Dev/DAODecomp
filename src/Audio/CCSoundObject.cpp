@@ -211,7 +211,7 @@ int CCSoundObject::CreateEventInstance()
     orient.y = orientation.y;
     orient.z = orientation.z;
     SetPosition(&pos, true);
-    SetOrientation((const __m128 *)&orient);
+    SetOrientation(&orient);
     if (maxDistanceMult > 0.0f)
     {
         EventProperties props;

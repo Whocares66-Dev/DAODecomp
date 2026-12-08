@@ -1564,7 +1564,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         if (area == creature->GetArea())
         {
             creature->SetPosition(&v.outPos, false);
-            creature->SetOrientation(&v.facing.v);
+            creature->SetOrientation(&v.facing);
             creature->ReattachAreasOfEffect(&v.outPos,
                                             area->CGameObject_data.Get());
             return 1;
@@ -1663,7 +1663,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                 if (player == 0)
                     c->ReattachAreasOfEffect(&v.out, area->CGameObject_data.Get());
             }
-            c->SetOrientation(&v.a1.v);
+            c->SetOrientation(&v.a1);
             return 1;
         }
         c->Movement()->Clear();
@@ -2158,7 +2158,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
                 unsigned id = mc->moveTargetId;
                 snap.target = app->GetObjectById(id);
                 mc->Update((MovementUpdate *)&snap);
-                obj->SetOrientation(&snap.orientation.v);
+                obj->SetOrientation(&snap.orientation);
             }
             if (deg <= DAT_00B596AC)
             {
@@ -3652,7 +3652,7 @@ static inline void UpdateIfHidden(MovementController &controller, MoveUpdateFram
     {
         controller.Update(reinterpret_cast<MovementUpdate *>(&frame));
         creature->SetPosition(&frame.position, false);
-        creature->SetOrientation(&frame.facing.v);
+        creature->SetOrientation(&frame.facing);
     }
 }
 

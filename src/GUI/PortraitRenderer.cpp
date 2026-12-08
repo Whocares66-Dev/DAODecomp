@@ -199,8 +199,8 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
         float angle = static_cast<float>(-facing * 0.017453279346227646);
         DAO_SinCos(angle, &sine, &cosine);
-        Vector3f orientation(sine, cosine, 0.0f);
-        creature.SetOrientation(&orientation.simd);
+        Math::Vector4f orientation(sine, cosine, 0.0f);
+        creature.SetOrientation(&orientation);
         creature.HeadTransform(&head.x);
         position = Cartesian(head) + position;
 

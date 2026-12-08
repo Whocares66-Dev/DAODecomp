@@ -7386,7 +7386,7 @@ CutscenePlayer::~CutscenePlayer()
                                 vectors.facing.z = 0.0f;
                                 vectors.facing.v = Vector3::Normalized(&results.normalized, &vectors.facing)->v;
                                 object->SetPosition(&vectors.position, true);
-                                object->SetOrientation(&vectors.facing.v);
+                                object->SetOrientation(&vectors.facing);
                                 if (creature && creature->Area())
                                 {
                                     CCArea *creatureArea = creature->Area();
@@ -7403,7 +7403,7 @@ CutscenePlayer::~CutscenePlayer()
                         reinterpret_cast<Vector3 &>(vectors.restorePosition).CopyXYZ(&record.position);
                         object->SetPosition(&vectors.restorePosition, true);
                         reinterpret_cast<Vector3 &>(vectors.restoreFacing).CopyXYZ(&record.facing);
-                        object->SetOrientation(&vectors.restoreFacing.v);
+                        object->SetOrientation(&vectors.restoreFacing);
                     }
                 restored:
                     object->SetModelRoom();
