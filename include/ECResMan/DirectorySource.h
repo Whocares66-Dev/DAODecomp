@@ -43,7 +43,7 @@ class DirectorySource : public ResourceSource
     void Rescan();                                             // 0x004CFB80
     bool Scan(ECBase::ECDynArray<ECBase::ECString> *skip);     // 0x004CF690
 
-    int unk8C;                                     // +0x8C
+    void *pendingChanges;                          // +0x8C: the change buffer FileAccess::PollDirectoryChanges returned
     ECFileAccess::FileAccess *child90;             // +0x90
     ECBase::ECDynArray<ECBase::ECString> children; // +0x94
     ECBase::ECString folder;                       // +0xA4
