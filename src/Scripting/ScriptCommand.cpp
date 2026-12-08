@@ -1591,19 +1591,6 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
     return d;
 }
 
-struct __declspec(align(16)) VectorStorage
-{
-    Vector3f value;
-    VectorStorage()
-    {
-    }
-    __forceinline VectorStorage &operator=(const VectorStorage &other)
-    {
-        *(__m128 *)this = *(__m128 *)&other;
-        return *this;
-    }
-};
-
 CVirtualMachine *g_pVirtualMachine;
 
 inline unsigned int &RuneSlot(ECBase::ECDynArray<unsigned int> &a, unsigned int n)
@@ -6300,14 +6287,14 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
     int idx;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
-    VectorStorage pos;
+    Vector3f pos;
 
     GraphicsStructures::Array<Vector3f> *vecs = arr->vectors;
     if (vecs != 0)
     {
         int count = vecs->size;
         if (count > idx)
-            *(__m128 *)&pos = *(__m128 *)arr->GetVector(idx);
+            pos.simd = arr->GetVector(idx)->v;
     }
     unsigned int id = arr->creator;
     unsigned int objVal = 0;
@@ -6315,9 +6302,9 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
     if (obj != 0)
         objVal = obj->areaId;
     CScriptLocation *loc = new CScriptLocation();
-    *reinterpret_cast<VectorStorage *>(&loc->position) = pos;
+    loc->position = pos;
     loc->area = objVal;
-    *reinterpret_cast<VectorStorage *>(&loc->orientation) = VectorStorage();
+    loc->orientation = Vector3f();
     if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure, loc) == 0)
         return VMError::StackOverflow;
     if (arr != 0)
