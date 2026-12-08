@@ -119,6 +119,8 @@ void EmptyNativeConstructor(const GASFnCall &)
 
 // FUNCTION: 0x0092FD00 GFxActionLogger::IsVerboseActionErrors
 
+// FUNCTION: 0x0092FD10 GASEnvironment::CreateString(const wchar_t *)
+
 // FUNCTION: 0x0092FD40 GASStringContext::CreateString
 
 // FUNCTION: 0x0092FD70 GASNumberUtil::IsPOSITIVE_INFINITY

@@ -5,7 +5,6 @@ Promoted from the 2026-11-23 scratch scripts (link_try2, coff_rename, object_bin
 import_libs); used by tools/link/measure_link.py.
 """
 
-import ctypes
 import functools
 import hashlib
 import json
@@ -467,33 +466,12 @@ def member_strong_defs(body):
 
 
 def undecorate(sym, flags=0x1000):
-    buf = ctypes.create_string_buffer(8192)
-    f = ctypes.windll.dbghelp.UnDecorateSymbolName
-    f.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint, ctypes.c_uint]
-    return (
-        buf.value.decode("latin-1")
-        if f(sym.encode("latin-1", "replace"), buf, len(buf), flags)
-        else ""
-    )
+    return daodb.undecorate(sym, flags)
 
 
 def _params(symbol):
-    """A symbol's parameter list, normalized (spaces, const, class/struct/enum keys, conventions dropped)."""
-    full = undecorate(symbol, 0)
-    full = re.sub(r"(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$", "", full)
-    if "(" not in full:
-        return None
-    depth, start = 0, None
-    for i in range(len(full) - 1, -1, -1):
-        if full[i] == ")":
-            depth += 1
-        elif full[i] == "(":
-            depth -= 1
-            if depth == 0:
-                start = i
-                break
-    p = full[start:] if start is not None else full[full.rfind("(") :]
-    return re.sub(r"\s+|\bconst\b|\bclass\b|\bstruct\b|\benum\b|__\w+", "", p)
+    """A symbol's parameter list, normalized (daodb.symbol_params: the rule daocheck binds annotations by)."""
+    return daodb.symbol_params(symbol)
 
 
 def alias_table(unresolved, at_addr, allow_template_strip=False):

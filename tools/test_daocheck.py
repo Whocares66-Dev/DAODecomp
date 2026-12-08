@@ -32,6 +32,28 @@ NEAR_MISSES = """
 """.split()
 
 
+OVERLOAD_UNIT = """// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+
+// FUNCTION: 0x0092FD10 GASEnvironment::CreateString
+GASString (GASEnvironment::*WideMaker())(const wchar_t *) const
+{
+    return &GASEnvironment::CreateString;
+}
+
+GASString (GASEnvironment::*NarrowMaker())(const char *) const
+{
+    return &GASEnvironment::CreateString;
+}
+
+// FUNCTION: 0x0092FD40 GASStringContext::CreateString(const char *)
+GASString (GASStringContext::*ContextMaker())(const char *) const
+{
+    return &GASStringContext::CreateString;
+}
+"""
+
+
 class CheckerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -139,6 +161,24 @@ class CheckerTests(unittest.TestCase):
                     ):
                         rc, (result,) = self.check(src, work)
                     self.assertEqual((rc, result["match"]), (1, False), result)
+
+    def test_overload_by_references(self):
+        # Two overloads that compile to the same bytes differ only in what they call: the wide
+        # GASEnvironment::CreateString (0x0092FD10) calls the wide CreateStringNode (0x009804E0), the narrow one the
+        # narrow (0x009804B0, which the unit's other function, bound by its parameters, reaches there)
+        source = self.work / "overloads.cpp"
+        source.write_text(OVERLOAD_UNIT)
+        rc, results = self.check(source)
+        self.assertEqual(rc, 0, results)
+        got = {int(r["address"], 16): r["symbol"] for r in results}
+        self.assertEqual(
+            got,
+            {
+                0x0092FD10: "?CreateString@GASEnvironment@@QBE?AVGASString@@PB_W@Z",
+                0x0092FD40: "?CreateString@GASStringContext@@QBE?AVGASString@@PBD@Z",
+            },
+        )
+        self.assertTrue(all(r["match"] for r in results), results)
 
     def test_thunk_identity(self):
         # Feed actual COFF call relocations to compare(), varying only the site
@@ -338,6 +378,84 @@ class TemplateArgsTests(unittest.TestCase):
             out, errors = dc.map_annotations("unit.cpp", procs[:1])
             self.assertEqual(out, [])
             self.assertIn("compiled only with other template arguments", errors[0])
+
+
+class OverloadTests(unittest.TestCase):
+    def test_annotation_params(self):
+        for named, want in [
+            (
+                "GASEnvironment::CreateString(const wchar_t *) const",
+                ("GASEnvironment::CreateString", "(wchar_t*)"),
+            ),
+            ("GASEnvironment::CreateString", ("GASEnvironment::CreateString", None)),
+            ("Foo::Get(void)", ("Foo::Get", "()")),
+            ("X::operator()", ("X::operator()", None)),
+            ("X::operator()(int, class Y &)", ("X::operator()", "(int,Y&)")),
+            (
+                "GASString::operator<(const GASString &)",
+                ("GASString::operator<", "(GASString&)"),
+            ),
+            ("A::operator->()", ("A::operator->", "()")),
+            (
+                "Map<unsigned int,void (__cdecl*)(void *,int)>::FindValue",
+                ("Map<unsigned int,void (__cdecl*)(void *,int)>::FindValue", None),
+            ),
+            (
+                "GAlg::QuickSort<V,bool (__cdecl*)(T const &,T const &)>",
+                ("GAlg::QuickSort<V,bool (__cdecl*)(T const &,T const &)>", None),
+            ),
+        ]:
+            with self.subTest(named=named):
+                self.assertEqual(dc.daodb.annotation_params(named), want)
+
+    def test_symbol_params(self):
+        for symbol, want in [
+            ("?CreateString@GASEnvironment@@QBE?AVGASString@@PB_W@Z", "(wchar_t*)"),
+            (
+                "?CreateString@GASEnvironment@@QBE?AVGASString@@PBDI@Z",
+                "(char*,unsignedint)",
+            ),
+            ("?Get@EclipseGame@@SAPAV1@XZ", "()"),
+            ("??MGASString@@QBE_NABV0@@Z", "(GASString&)"),
+            ("_strchr", None),
+        ]:
+            with self.subTest(symbol=symbol):
+                self.assertEqual(dc.daodb.symbol_params(symbol), want)
+
+    def test_binding_by_params(self):
+        procs = [
+            [
+                "?CreateString@GASEnvironment@@QBE?AVGASString@@PBD@Z",
+                "GASEnvironment::CreateString",
+                None,
+            ],
+            [
+                "?CreateString@GASEnvironment@@QBE?AVGASString@@PB_W@Z",
+                "GASEnvironment::CreateString",
+                None,
+            ],
+        ]
+        for named, want in [
+            (
+                "GASEnvironment::CreateString(const wchar_t *) const",
+                (0x0092FD10, procs[1]),
+            ),
+            ("GASEnvironment::CreateString(const char *)", (0x0092FD10, procs[0])),
+            ("GASEnvironment::CreateString", (0x0092FD10, ("overloads", procs))),
+        ]:
+            lines = ["// FUNCTION: 0x0092FD10 " + named]
+            with (
+                self.subTest(named=named),
+                patch.object(
+                    dc.daodb, "unity_expand", return_value=(lines, None, None)
+                ),
+            ):
+                self.assertEqual(dc.map_annotations("unit.cpp", procs), ([want], []))
+        lines = ["// FUNCTION: 0x0092FD10 GASEnvironment::CreateString(size_t)"]
+        with patch.object(dc.daodb, "unity_expand", return_value=(lines, None, None)):
+            out, errors = dc.map_annotations("unit.cpp", procs)
+        self.assertEqual(out, [])
+        self.assertIn("takes (size_t); compiled with: (char*); (wchar_t*)", errors[0])
 
 
 if __name__ == "__main__":
