@@ -84,11 +84,6 @@ struct __declspec(align(16)) V3
     }
 };
 
-struct __declspec(align(16)) A16
-{
-    float v[4];
-};
-
 struct V4
 {
     float x, y, z, w;
@@ -3000,8 +2995,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             V3 dims;
             float pos[3];
             float rot[3];
-            A16 q2;
-            A16 q;
+            Quaternion q2;
+            Quaternion q;
             dims.x = 0.0f;
             dims.y = 0.0f;
             dims.z = 0.0f;
@@ -3031,20 +3026,20 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     p.w = 1.0f;
                     shape->SetPose(*(const IntVec4 *)&p,
                                    *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
-                                       (Quaternion *)&q, (float)(rot[0] * 0.017453279346227646),
+                                       &q, (float)(rot[0] * 0.017453279346227646),
                                        (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
                     proto.AddShape(shape);
                     shape = 0;
                 }
             }
-            SpeedTree::QuaternionFromAngles((Quaternion *)&q2, 0.0f, 0.0f, yaw);
+            SpeedTree::QuaternionFromAngles(&q2, 0.0f, 0.0f, yaw);
             p.x = position.x;
             p.y = position.y;
             p.z = position.z;
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
+            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2.x);
             Physics::PhysicsObject *object = physicsObject;
             SpeedTreeModel *tree = model;
             const ECBase::ECString &name = tree->name;
