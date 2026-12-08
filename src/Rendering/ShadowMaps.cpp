@@ -920,7 +920,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
 
     *(__m128 *)&center = sliceCenter.v;
     Math::Matrix4x4f::Row &diff = temp;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&sliceCorners[4], *(__m128 *)&center);
+    *(__m128 *)&diff = _mm_sub_ps(sliceCorners[4].simd, *(__m128 *)&center);
     float len = sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
     locals.reach = len > 80.0f ? len : 80.0f;
     Math::Matrix4x4f::Row &scale = temp;

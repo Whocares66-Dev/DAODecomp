@@ -176,10 +176,10 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0,
                                                                const float *v1, const float *v2, const float *v3)
 {
-    *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
-    *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
-    *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
-    *(__m128 *)&ctx->vectors[0] = *(const __m128 *)v0;
+    ctx->vectors[1].v = *(const __m128 *)v1;
+    ctx->vectors[3].v = *(const __m128 *)v3;
+    ctx->vectors[2].v = *(const __m128 *)v2;
+    ctx->vectors[0].v = *(const __m128 *)v0;
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;

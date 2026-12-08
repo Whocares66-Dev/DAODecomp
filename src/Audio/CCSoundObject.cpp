@@ -333,7 +333,7 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     unk4B4 = 1.0f;
     unk4B0 = 1.0f;
     Vector3f zero;
-    _mm_store_ps((float *)&lastListenerPosition, _mm_load_ps((float *)&zero));
+    _mm_store_ps(&lastListenerPosition.x, _mm_load_ps(&zero.x));
     positionUpdateTimer = 0.0f;
 }
 
@@ -404,7 +404,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
     Math::Vector4f listener;
     SoundManager::Get()->GetListenerPosition(&listener);
     CCTriggerAudioVolume *owner = ownerVolume;
-    _mm_store_ps((float *)&d, _mm_sub_ps(_mm_load_ps((float *)&owner->position), _mm_load_ps((float *)&listener)));
+    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&owner->position.x), _mm_load_ps(&listener.x)));
     float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     if (!(dist - eventInstance->maxDistance > owner->boundingRadius))
     {
@@ -432,13 +432,13 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                     d.x = 0.0f;
                     d.y = 0.0f;
                     d.z = 0.0f;
-                    _mm_store_ps((float *)&lastListenerPosition, *(__m128 *)&listener);
+                    _mm_store_ps(&lastListenerPosition.x, listener.v);
                     ownerVolume->GetNearestPointOnOutline(&listener, &d);
                     d.z = listener.z;
                     eventInstance->Set3DPosition(&d);
                     Math::Vector4f n;
                     Math::Vector4f diff;
-                    _mm_store_ps((float *)&diff, _mm_sub_ps(*(__m128 *)&listener, _mm_load_ps((float *)&d)));
+                    _mm_store_ps(&diff.x, _mm_sub_ps(listener.v, _mm_load_ps(&d.x)));
                     eventInstance->Set3DOrientation(
                         (const Math::Vector4f *)Vector3::Normalized(&n, &diff));
                     positionUpdateTimer = s_placedRearmSeconds;

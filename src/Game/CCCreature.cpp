@@ -5848,8 +5848,8 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                             if (checkFacing)
                             {
                                 __declspec(align(16)) Math::Vector4f a;
-                                *(__m128 *)&diff =
-                                    _mm_sub_ps(*(__m128 *)(tpos),
+                                diff.v =
+                                    _mm_sub_ps(tpos->v,
                                                this->position.v);
                                 Vector3::Normalized(&a, &diff);
                                 __m128 origin = _mm_load_ps(&this->position.x);

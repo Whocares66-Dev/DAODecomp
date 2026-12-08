@@ -787,7 +787,7 @@ Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
     Math::Vector4f *v = OrbitFarOffset((Math::Vector4f *)&local30);
     float *p = &Vector3::FromSphericalVector((Math::Vector4f *)&local40, v)->x;
     float *q = &GetOrbitCentre((Math::Vector4f *)&local20)->x;
-    *(__m128 *)out = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
+    out->v = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
     return out;
 }
 
@@ -1181,18 +1181,18 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
 void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind)
 {
     Math::Vector4f diff;
-    *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)p, finalPosition.v);
+    diff.v = _mm_sub_ps(p->v, finalPosition.v);
     Math::Vector4f pos;
     pos.v = p->v;
     if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < Math::EPSILON)
     {
-        finalPosition.v = *(__m128 *)&pos;
+        finalPosition.v = pos.v;
         return;
     }
     unsigned i = AddBehaviour(0, 0);
     behaviours[i]->progress = 0.0f;
     behaviours[i]->duration = seconds;
-    behaviours[i]->targetOrOffset.v = *(const __m128 *)p;
+    behaviours[i]->targetOrOffset.v = p->v;
     behaviours[i]->startOrFocus.v = finalPosition.v;
     behaviours[i]->easeOrObject = easeKind;
 }
@@ -1213,13 +1213,13 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     a.x = farRadius;
     a.y = measuredYaw;
     a.z = measuredPitch;
-    behaviours[idx]->targetOrOffset.v = *(__m128 *)p;
+    behaviours[idx]->targetOrOffset.v = p->v;
     Math::Vector4f z;
     z.x = 0.0f;
     z.y = 0.0f;
     z.z = 0.0f;
-    behaviours[idx]->startOrFocus.v = *(__m128 *)&z;
-    *(__m128 *)&behaviours[idx]->farRadius = *(__m128 *)&a;
+    behaviours[idx]->startOrFocus.v = z.v;
+    *(__m128 *)&behaviours[idx]->farRadius = a.v;
     behaviours[idx]->progress = 0.0f;
     behaviours[idx]->duration = 0.0f;
     behaviours[idx]->fromValue = zoom;
@@ -1231,7 +1231,7 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     *(__m128 *)&behaviours[idx]->closeRadius = c.v;
     if (focus != 0)
     {
-        behaviours[idx]->focus.v = *(__m128 *)focus;
+        behaviours[idx]->focus.v = focus->v;
     }
     orbitFarRadius = farRadius;
     pitchKept = measuredPitch;

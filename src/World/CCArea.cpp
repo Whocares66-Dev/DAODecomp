@@ -4066,7 +4066,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
         v->CopyXYZ(&tmp);
-        *outA = *(__m128 *)&vv;
+        *outA = vv.v;
 
         p = hits.RawFirst();
         if (p)
@@ -4083,7 +4083,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
         v->CopyXYZ(&tmp);
-        *outB = *(__m128 *)&vv;
+        *outB = vv.v;
 
         if (info != 0)
         {
@@ -4274,7 +4274,7 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
         {
             target.z = clearance + pos.z;
         }
-        if (!RaycastAllSegmentWalk((__m128 *)&pos, &target.v, (__m128 *)&firstHit, (__m128 *)&hit,
+        if (!RaycastAllSegmentWalk(&pos.v, &target.v, &firstHit.v, &hit.v,
                                    collision))
         {
             result = -1;
@@ -4331,7 +4331,7 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
 
     Work work(&width, collision);
     _mm_store_ps(&work.direction.x,
-                 _mm_sub_ps(*reinterpret_cast<const __m128 *>(&end), *reinterpret_cast<const __m128 *>(&start)));
+                 _mm_sub_ps(end.v, start.v));
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);

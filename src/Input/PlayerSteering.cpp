@@ -315,7 +315,7 @@ void PlayerSteering::UpdateDirection(float dt)
 bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
     Math::Vector4f v;
-    _mm_store_ps((float *)&v, _mm_sub_ps(lastMovePoint.v, position->v));
+    _mm_store_ps(&v.x, _mm_sub_ps(lastMovePoint.v, position->v));
     DWORD now = GetTickCount();
     float zero = 0.0f;
     float d2 = v.x * v.x + v.y * v.y + zero * zero;
@@ -332,7 +332,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
         v.x = mp->x;
         v.y = mp->y;
         v.z = mp->z;
-        _mm_store_ps((float *)&v, _mm_sub_ps(position->v, v.v));
+        _mm_store_ps(&v.x, _mm_sub_ps(position->v, v.v));
         float len = v.x * v.x + v.y * v.y + v.z * v.z;
         len = (float)sqrt((double)len);
         if (0.10000000149011612 <= len)

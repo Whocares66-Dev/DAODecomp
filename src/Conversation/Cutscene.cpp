@@ -949,7 +949,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gad.v = *(__m128 *)&zero;
+    gad.v = zero.v;
     const Math::VectorUA4f *u = Math::VectorUA4f::UnitW();
     appliedGadRotation.x = u->x;
     appliedGadRotation.y = u->y;
@@ -988,7 +988,7 @@ void SoundEmitter::SetFromRotation(const Quaternion *quat)
     Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), quat, reinterpret_cast<const Vector3 *>(&up));
     if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&r)))
     {
-        direction.v = *(__m128 *)&r;
+        direction.v = r.v;
         dirty = 1;
     }
 }
@@ -3513,15 +3513,15 @@ void CutscenePlayer::UpdateLodPositions(float t)
         if (cm != 0)
         {
             Math::Vector4f p;
-            SampleLodPosition((float *)&p, t);
-            cm->streamPoint.v = *(__m128 *)&p;
+            SampleLodPosition(&p.x, t);
+            cm->streamPoint.v = p.v;
             double time = t + 1.0;
             if (!(runTime > time))
             {
                 time = runTime;
             }
-            SampleLodPosition((float *)&p, (float)time);
-            *(__m128 *)&cm->lodPosition = *(__m128 *)&p;
+            SampleLodPosition(&p.x, (float)time);
+            cm->lodPosition.v = p.v;
         }
     }
 }
@@ -3540,9 +3540,9 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
     Sample(pos, lodCurves[0], lodCurves[1], lodCurves[2], time);
     __declspec(align(16)) Math::Vector4f buf;
     Vector3 *r = Quaternion::RotateVector((Vector3 *)&buf, &lodOriginOri, (Vector3 *)&pos);
-    *(__m128 *)&pos = _mm_add_ps(*(__m128 *)&lodOriginPos, *(__m128 *)r);
+    pos.v = _mm_add_ps(lodOriginPos.v, *(__m128 *)r);
     r = Quaternion::RotateVector((Vector3 *)&buf, &stageOrientation, (Vector3 *)&pos);
-    *(__m128 *)out = _mm_add_ps(*(__m128 *)&stagePosition, *(__m128 *)r);
+    *(__m128 *)out = _mm_add_ps(stagePosition.v, *(__m128 *)r);
     return out;
 }
 
@@ -4603,7 +4603,7 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
             Math::Vector4f pos;
             Math::Vector4f sum;
             Math::Vector4f *p = GetStageLocalPosition(&pos);
-            _mm_store_ps((float *)&sum, _mm_add_ps(_mm_load_ps(&p->x), _mm_load_ps((float *)&offset)));
+            _mm_store_ps(&sum.x, _mm_add_ps(_mm_load_ps(&p->x), _mm_load_ps(&offset.x)));
             SetStagePlace(&sum, 0);
             Quaternion product;
             SetStageLocalOrientation(*Quaternion::Multiply(&product, cur->orientation, GetStageLocalOrientation()),
@@ -4615,7 +4615,7 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
             pos.x = cur->position[0];
             pos.y = cur->position[1];
             pos.z = cur->position[2];
-            AddBlendGad(cur->weight, (float *)&pos, (float *)&cur->orientation);
+            AddBlendGad(cur->weight, &pos.x, (float *)&cur->orientation);
         }
     }
 }
@@ -4706,7 +4706,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     *(volatile float *)&zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    *(__m128 *)&clipTravelPosition = *(__m128 *)&zero;
+    clipTravelPosition.v = zero.v;
     float *pf = (float *)Math::VectorUA4f::UnitW();
     clipTravelOrientation.x = pf[0];
     int curCat = -1;
@@ -4987,7 +4987,7 @@ EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(Gff4::Struct
                 tmp.x = 0.0f;
                 tmp.y = 0.0f;
                 tmp.z = (float)(h - 1.75);
-                *(__m128 *)&data.field_0x30 = *(__m128 *)&tmp;
+                *(__m128 *)&data.field_0x30 = tmp.v;
             }
         }
     }
@@ -5064,7 +5064,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                          ? 0
                          : *Gff4::StructReader::ListPointer::HeaderAt(gadPosition.data, gadPosition.offset);
     _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys((float *)&vec, 
+    AnimClip::SampleVectorKeys(&vec.x, 
                                  Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset), v >> 2,
                                  tLocal);
 
@@ -5082,19 +5082,19 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
         Quaternion tmp;
         Math::Vector4f *p = actor->GetStageLocalPosition((Math::Vector4f *)&tmp);
         Math::Vector4f pos;
-        *(__m128 *)&pos = _mm_add_ps(p->v, *(__m128 *)&vec);
+        pos.v = _mm_add_ps(p->v, vec.v);
         actor->SetStagePlace((const Math::Vector4f *)&pos, 0);
         actor->SetStageLocalOrientation(
             *Quaternion::Multiply((Quaternion *)&pos, *new (&tmp) Quaternion(actor->GetStageLocalOrientation()), rot),
             false);
-        _mm_store_ps((float *)&gad, _mm_load_ps((float *)&vec));
+        _mm_store_ps(&gad.x, _mm_load_ps(&vec.x));
         appliedGadRotation.x = rot.x;
         appliedGadRotation.y = rot.y;
         appliedGadRotation.z = rot.z;
         appliedGadRotation.w = rot.w;
         return;
     }
-    actor->AddBlendGad(weight, (float *)&vec, &rot.x);
+    actor->AddBlendGad(weight, &vec.x, &rot.x);
 }
 
 // FUNCTION: 0x007DB400
@@ -6398,12 +6398,12 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     {
         avg = total / (float)count;
     }
-    __m128 current = *(__m128 *)&position;
+    __m128 current = position.v;
     __declspec(align(16)) Math::Vector4f delta;
     delta.x = 0.0f;
     delta.y = 0.0f;
     delta.z = avg;
-    *(__m128 *)&position = _mm_add_ps(current, *(__m128 *)&delta);
+    position.v = _mm_add_ps(current, delta.v);
 }
 
 namespace
@@ -6733,7 +6733,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         locals.def[1] = 0.0f;
         locals.def[2] = 0.0f;
         r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x145e), locals.def);
-        *(__m128 *)&originPos = out->v;
+        originPos.v = out->v;
         locals.qdef[0] = 0.0f;
         locals.qdef[1] = 0.0f;
         locals.qdef[2] = 0.0f;
@@ -6747,7 +6747,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         locals.def[1] = 0.0f;
         locals.def[2] = 0.0f;
         r->ReadFloatVector3(out, r->GetTemplateView(&locals.view2)->FindFieldById(0x1465), locals.def);
-        *(__m128 *)&finalPos = out->v;
+        finalPos.v = out->v;
         locals.qdef[0] = 0.0f;
         locals.qdef[1] = 0.0f;
         locals.qdef[2] = 0.0f;

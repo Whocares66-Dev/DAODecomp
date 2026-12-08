@@ -2331,7 +2331,7 @@ int ScriptCommand::GETVECTORNORMALIZE(int, int)
     if (in.x != 0.0f && in.y != 0.0f && in.z != 0.0f)
     {
         Vector3 *r = Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&in);
-        *(__m128 *)&out = *(__m128 *)r;
+        out.v = *(__m128 *)r;
     }
     return g_pVirtualMachine->StackPushVector(&out.x) != 0 ? 0 : VMError::StackOverflow;
 }
@@ -4757,7 +4757,7 @@ int ScriptCommand::GETORIENTATION(int, int)
             }
         }
     }
-    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : VMError::StackOverflow;
+    return g_pVirtualMachine->StackPushVector(&v.x) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00655340_ScriptCommand_SETORIENTATION.cpp
@@ -4867,9 +4867,9 @@ int ScriptCommand::SETPOSITION(int, int)
                 if (controlled != 0)
                 {
                     Math::Vector4f diff;
-                    _mm_store_ps((float *)&diff,
-                                 _mm_sub_ps(_mm_load_ps((float *)&pos), _mm_load_ps((float *)&controlled->position)));
-                    if (Vector3::LengthSquared2D((float *)&diff) < 0.01f)
+                    _mm_store_ps(&diff.x,
+                                 _mm_sub_ps(_mm_load_ps(&pos.x), _mm_load_ps(&controlled->position.x)));
+                    if (Vector3::LengthSquared2D(&diff.x) < 0.01f)
                         c->PlaceInPartyFormation(controlled, &pos.x);
                 }
             }
@@ -7746,7 +7746,7 @@ int ScriptCommand::GETSAFELOCATION(int, int)
         locals.pos.z = obj->position.z;
         if (area->GetSafeLocation((const Math::Vector4f *)&locals.pos, 20.0f, path.get(), 1, &locals.out, true, 0,
                                   0.0f) == 0)
-            _mm_store_ps((float *)obj, _mm_load_ps((float *)&locals.out));
+            _mm_store_ps((float *)obj, _mm_load_ps(&locals.out.x));
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
         return Scripting::VMError::StackOverflow;
@@ -7836,7 +7836,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     tmp.y = raw->position.y;
     tmp.z = raw->position.z;
     out.v = tmp.v;
-    if (g_pVirtualMachine->StackPushVector((float *)&out) == 0)
+    if (g_pVirtualMachine->StackPushVector(&out.x) == 0)
         return Scripting::VMError::StackOverflow;
     if (raw != 0)
     {
@@ -7856,7 +7856,7 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&raw) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return Scripting::VMError::StackUnderflow;
     raw->position.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, raw) == 0)
@@ -7933,7 +7933,7 @@ int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
     t.y = p->orientation.y;
     t.z = p->orientation.z;
     v.v = t.v;
-    if (g_pVirtualMachine->StackPushVector((float *)&v) == 0)
+    if (g_pVirtualMachine->StackPushVector(&v.x) == 0)
         return Scripting::VMError::StackOverflow;
     if (p)
         delete p;
@@ -10335,7 +10335,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
             return Scripting::VMError::StackUnderflow;
         break;
     case 0x2d7:
-        if (g_pVirtualMachine->StackPopVector((float *)&vec) == 0)
+        if (g_pVirtualMachine->StackPopVector(&vec.x) == 0)
             return Scripting::VMError::StackUnderflow;
         break;
     }
@@ -11945,8 +11945,8 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
         __m128 dir;
         if (g_clientExoApp->GetAreaById(id) != 0)
         {
-            pos = *(__m128 *)arr->GetVector(0);
-            dir = *(__m128 *)arr->GetVector(1);
+            pos = arr->GetVector(0)->v;
+            dir = arr->GetVector(1)->v;
         }
         else
         {
@@ -11956,8 +11956,8 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
             CCObject *d = o->AsObject();
             if (d == 0)
                 goto push;
-            pos = *(__m128 *)&d->position;
-            dir = *(__m128 *)&d->orientation;
+            pos = d->position.v;
+            dir = d->orientation.v;
             id = d->areaId;
         }
         if (id != 0)
@@ -13084,11 +13084,11 @@ int ScriptCommand::GETROAMLOCATION(int, int)
         v.x = c->roamCenter.x;
         v.y = c->roamCenter.y;
         v.z = c->roamCenter.z;
-        *(__m128 *)&loc->position = *(__m128 *)&v;
+        loc->position.simd = v.v;
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        *(__m128 *)&loc->orientation = *(__m128 *)&v;
+        loc->orientation.simd = v.v;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, loc) == 0)
         return Scripting::VMError::StackOverflow;
@@ -13812,11 +13812,11 @@ int ScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)
     if (a != 0 && a->AsObject() != 0 && b != 0 && b->AsObject() != 0)
     {
         CCArea *area = a->AsObject()->Area();
-        *(__m128 *)&vA = *(__m128 *)&a->AsObject()->position;
+        vA.v = a->AsObject()->position.v;
         if (area != 0 && area->CGameObject_data.Get() != b->AsObject()->areaId)
             return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : Scripting::VMError::StackOverflow;
         {
-            *(__m128 *)&vB = *(__m128 *)&b->AsObject()->position;
+            vB.v = b->AsObject()->position.v;
             if (area != 0)
             {
                 vA.z = vA.z + g_lineOfSightEyeHeight;
@@ -15635,7 +15635,7 @@ int ScriptCommand::GETMELEERINGPOSITION(int, int)
             pos.v = tmp.v;
         }
     }
-    return g_pVirtualMachine->StackPushVector((float *)&pos) != 0 ? 0 : Scripting::VMError::StackOverflow;
+    return g_pVirtualMachine->StackPushVector(&pos.x) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0066CBA0_ScriptCommand_GETTHREATTABLESIZE.cpp

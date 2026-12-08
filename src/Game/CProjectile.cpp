@@ -136,7 +136,7 @@ struct ProjectileRayHits
 __forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
-    result.v = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
+    result.v = _mm_sub_ps(a.v, b.v);
     return result;
 }
 
@@ -1422,7 +1422,7 @@ void CProjectile::UpdateFlying(float step)
         }
         SetPosition(&newPos, false);
         __m128 previous = Packed(from);
-        Store(toDest, _mm_sub_ps(*(const __m128 *)pos, previous));
+        Store(toDest, _mm_sub_ps(pos->v, previous));
         Vector &moved = toDest;
         float travelledSq = moved.x * moved.x + moved.y * moved.y + moved.z * moved.z;
         travelled = sqrtf(travelledSq);
