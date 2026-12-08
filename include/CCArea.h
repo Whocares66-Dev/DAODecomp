@@ -149,7 +149,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void AddPooledObject(const ECBase::ECString &templateName,
                          unsigned int id);                 // 0x00687360 (the creature pools' key, an ECString)
     void AddToMobileObjectList(unsigned int objectId);     // 0x00682420
-    void AddToObjectLists(volatile unsigned int objectId); // 0x00682450
+    void AddToObjectLists(unsigned int objectId);          // 0x00682450
     void AddToStaticObjectList(unsigned int id);           // 0x006823F0
     bool AddWaitingObjects();                              // 0x0067F420
     IKDNode *AllocCreatureTreeNode(int type);              // 0x00685A60
