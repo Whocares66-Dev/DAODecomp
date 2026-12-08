@@ -253,10 +253,10 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
             params.spawnAccumulator = 0.0f;
         }
     }
-    else if (emitType == 1 && b410)
+    else if (emitType == 1 && burstArmed)
     {
         count = DAO_FloatToInt(RandomSignedUnitFloat() * params.birthrateRange + params.birthrate);
-        b410 = false;
+        burstArmed = false;
     }
     return count;
 }
@@ -947,7 +947,7 @@ gridDone:
         Math::AABB &box = collision;
         box.max.v = boundsMin.v;
         box.min.v = boundsMax.v;
-        b4ec = true;
+        boundsComputed = true;
         Array<Splat> &splats = splatObject->arr;
         splats.SetSize(splats.size + 1);
         Splat &splat = splats[splats.size - 1];
@@ -1115,11 +1115,12 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
 // FUNCTION: 0x00541E00
 GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint), boundsMin(0.0f, 0.0f, 0.0f), boundsMax(0.0f, 0.0f, 0.0f), emitterBlueprint(0),
-      b410(false), emitType(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
-      inheritPosition(0.0f, 0.0f, 0.0f), previousInheritPosition(0.0f, 0.0f, 0.0f),
+      burstArmed(false), emitType(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f),
+      worldPosition(0.0f, 0.0f, 0.0f), inheritPosition(0.0f, 0.0f, 0.0f), previousInheritPosition(0.0f, 0.0f, 0.0f),
       worldRotation(0.0f, 0.0f, 0.0f, 1.0f), inheritRotation(0.0f, 0.0f, 0.0f, 1.0f),
-      previousInheritRotationConjugate(0.0f, 0.0f, 0.0f, 1.0f), b4c0(false), shapes(0), f4d4(0), splatObject(0),
-      b4dc(false), opacity(1), manager(0), index(0), distanceFade(1), distanceFadeDirection(0)
+      previousInheritRotationConjugate(0.0f, 0.0f, 0.0f, 1.0f), attachmentBound(false), shapes(0),
+      attachmentTotalVolume(0), splatObject(0), clearRequested(false), opacity(1), emitterManager(0), index(0),
+      distanceFade(1), distanceFadeDirection(0)
 {
     Math::Vector4f *__restrict lower = &boundsMin;
     Math::Vector4f *upper = &boundsMax;
@@ -1131,7 +1132,7 @@ GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNo
         Vector3f t(Vector3(s_infinity, s_infinity, s_infinity));
         upper->v = t.simd;
     }
-    b4ec = false;
+    boundsComputed = false;
     updateTask = new EmitterUpdateTask(this);
 }
 
@@ -1155,9 +1156,9 @@ bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(Physics::Physics
                 shapes[bindingIndex].spawnAccumulator = 0.0f;
                 shapes[bindingIndex].spawnOnSurface = spawnOnSurface;
                 shapes[bindingIndex].useNormalForVelocity = useNormalForVelocity;
-                f4d4 += Physics::GetShapeVolume(shape);
+                attachmentTotalVolume += Physics::GetShapeVolume(shape);
                 bound = true;
-                b4c0 = true;
+                attachmentBound = true;
             }
         }
     }

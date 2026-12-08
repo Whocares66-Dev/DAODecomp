@@ -790,7 +790,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         Math::AABB *box = &collision;
         box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        b4ec = true;
+        boundsComputed = true;
     }
 }
 
@@ -896,7 +896,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         Math::AABB *box = &collision;
         box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        b4ec = true;
+        boundsComputed = true;
     }
 }
 
@@ -990,7 +990,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         Math::AABB *box = &collision;
         box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        b4ec = true;
+        boundsComputed = true;
     }
 }
 
@@ -1096,7 +1096,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         Math::AABB *box = &collision;
         box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
-        b4ec = true;
+        boundsComputed = true;
     }
 }
 
@@ -1681,10 +1681,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     float zero = 0.0f;
     if (((owner->GetFlags() & 0x20) || allowed) && opacity > zero)
     {
-        if (b4dc)
+        if (clearRequested)
         {
             Clear();
-            b4dc = false;
+            clearRequested = false;
         }
         UpdateMotionFrames(false);
         unsigned int steps;
@@ -1748,7 +1748,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                 particles.SetCapacity(0x100);
             Vector3f spawnPosition;
             Vector3f spawnDirection;
-            if (b4c0)
+            if (attachmentBound)
             {
                 if (count > 0)
                 {
@@ -1765,7 +1765,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             continue;
                         NxShape *nx = shape->ptr;
                         float volume = Physics::GetShapeVolume(nx);
-                        float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
+                        float accumulated = (float)count * (volume / attachmentTotalVolume) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
                         if (accumulated > 1.0f)
                         {
@@ -1845,10 +1845,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     float zero = 0.0f;
     if (((owner->GetFlags() & 0x20) || allowed) && opacity > zero)
     {
-        if (b4dc)
+        if (clearRequested)
         {
             Clear();
-            b4dc = false;
+            clearRequested = false;
         }
         UpdateMotionFrames(false);
         unsigned int steps;
@@ -1912,7 +1912,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                 particles.SetCapacity(0x100);
             Vector3f spawnPosition;
             Vector3f spawnDirection;
-            if (b4c0)
+            if (attachmentBound)
             {
                 if (count > 0)
                 {
@@ -1929,7 +1929,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             continue;
                         NxShape *nx = shape->ptr;
                         float volume = Physics::GetShapeVolume(nx);
-                        float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
+                        float accumulated = (float)count * (volume / attachmentTotalVolume) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
                         if (accumulated > 1.0f)
                         {

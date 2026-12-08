@@ -3468,7 +3468,7 @@ void GraphicsStructures::Object::ClearEmittersOnNextUpdate()
     {
         do
         {
-            emitters[i]->b4dc = true;
+            emitters[i]->clearRequested = true;
             ++i;
         } while (i < count);
     }
@@ -4053,13 +4053,13 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
             if ((*i)->emitType == 1)
-                (*i)->b410 = true;
+                (*i)->burstArmed = true;
     }
     else
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
             if ((*i)->emitType == 1 && ((*i)->GetName())->EqualsNoCase(name) == 1)
-                (*i)->b410 = true;
+                (*i)->burstArmed = true;
     }
 }
 
@@ -5036,9 +5036,9 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject
             ObjectNodeEmitter *em = obj->emitters[i];
             if (em != 0)
             {
-                em->b4c0 = 0;
+                em->attachmentBound = 0;
                 em->shapes.Clear(false);
-                em->f4d4 = 0.0f;
+                em->attachmentTotalVolume = 0.0f;
             }
         }
     }

@@ -500,7 +500,7 @@ void GameModePartyPicker::StageEntry::PlaceEffect()
         if (vfx != 0)
         {
             StagePlaceArgs a;
-            a.f0 = vfx;
+            a.row = vfx;
             a.owner = clone->CGameObject_data.Get();
             vfxHandle = VfxManager::Get()->Place(&a, -1, 1, 0, 0, 0);
         }

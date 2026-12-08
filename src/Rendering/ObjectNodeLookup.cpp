@@ -98,7 +98,7 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
     {
         ObjectNodeEmitter *emitter = *it;
         ObjectNodeEmitterBlueprint *blueprint = static_cast<ObjectNodeEmitterBlueprint *>(emitter->blueprint);
-        if (!(blueprint->flags130 & 2) || emitter->b4c0)
+        if (!(blueprint->flags130 & 2) || emitter->attachmentBound)
             continue;
         ECBase::ECDynArray<EmitterPhysicsBindRule> &rules = blueprint->physicsBindRules;
         for (EmitterPhysicsBindRule *rule = rules.Begin(); rule != rules.End(); ++rule)

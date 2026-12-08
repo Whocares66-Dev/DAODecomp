@@ -225,10 +225,7 @@ class PhysicsScene : public IPhysicsScene
     static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
 
     Multithreading::Mutex mutex; // +0x4
-    union {
-        void *sceneObject;
-        NxScene *nxScene;
-    }; // +0x24
+    NxScene *nxScene;            // +0x24
     NxControllerManager *controllerManager;                                 // +0x28
     PhysicsWorld *world;                                                    // +0x2C
     WStringMap<unsigned int> materialNames;                                 // +0x30: name -> material index

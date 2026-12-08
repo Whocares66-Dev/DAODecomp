@@ -561,7 +561,7 @@ LAB_skip:
     if (attachedVfxRow != 0)
     {
         ProjectileVisualParams s;
-        s.f0 = attachedVfxRow;
+        s.row = attachedVfxRow;
         s.owner = CGameObject_data.Get();
         attachedVfxHandle = VfxManager::Get()->Place(&s, -1, 0, 0, 0, 0);
     }

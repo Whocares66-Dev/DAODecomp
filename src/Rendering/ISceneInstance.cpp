@@ -399,7 +399,7 @@ void Graphics::ISceneInstance::CreatePhysicsScene()
 {
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     Physics::PhysicsWorld *world = mgr->CreateWorld();
-    this->physicsManager = world;
+    this->physicsWorld = world;
     this->physicsScene = world->CreateScene(0);
 }
 
@@ -408,7 +408,7 @@ void Graphics::ISceneInstance::SetPhysicsSimulationEnabled(bool enable)
 {
     if (enable)
     {
-        if (physicsManager == 0 && physicsScene == 0)
+        if (physicsWorld == 0 && physicsScene == 0)
         {
             CreatePhysicsScene();
         }
@@ -551,11 +551,11 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
             {
                 this->HandleObjectEvent(objectInterface, 2);
                 objectInterface->ClearFlagBits(2);
-                if (physicsManager != 0)
+                if (physicsWorld != 0)
                 {
                     GraphicsStructures::Object &object = static_cast<GraphicsStructures::Object &>(*objectInterface);
                     object.UpdateTransforms(0);
-                    physicsManager->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(object));
+                    physicsWorld->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(object));
                 }
             }
             break;
@@ -757,10 +757,10 @@ void Graphics::ISceneInstance::GetPlayerPosition(Math::Vector4f *outPosition)
 // FUNCTION: 0x005387F0
 void Graphics::ISceneInstance::UpdatePhysics()
 {
-    if (physicsManager != 0)
+    if (physicsWorld != 0)
     {
-        physicsManager->BeginUpdate();
-        physicsManager->UpdateScene(physicsScene);
+        physicsWorld->BeginUpdate();
+        physicsWorld->UpdateScene(physicsScene);
     }
 }
 
@@ -1070,11 +1070,10 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
         }
         objects.ListRemoveValue(&local);
         this->OnObjectRemoved(iface);
-        if (physicsManager != 0 && physicsScene != 0 &&
-            (physicsScene->IsStaticPhysicsLoaded() == 0 ||
-             (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
+        if (physicsWorld != 0 && physicsScene != 0 &&
+            (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsManager->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
+            physicsWorld->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
         }
         obj->SetScene(0);
         if (flag)
@@ -1149,11 +1148,10 @@ Graphics::ISceneInstance::~ISceneInstance()
     delete emitterManager;
     emitterManager = 0;
     delete speedTreeWorld;
-    if (physicsManager != 0)
+    if (physicsWorld != 0)
     {
-        physicsManager
-            ->ReleaseScene(physicsScene);
-        delete physicsManager;
+        physicsWorld->ReleaseScene(physicsScene);
+        delete physicsWorld;
     }
     if (ownsCamera == 1)
     {
@@ -1239,7 +1237,7 @@ void __cdecl Graphics::ISceneInstance::Destroy(Graphics::ISceneInstance *scene)
 Graphics::ISceneInstance::ISceneInstance(bool deferring)
     : drawEnabled(1), drawOnce(0), fogParameters(0), skyParameters(0), cloudParameters(0), field54(0), layout(0),
       focusObject(0), playerPosition(), speedTreeWorld(0), offscreenTarget(0), forceSeparateAlphaBlend(0), objects(0),
-      field_0xA0(0), updateObjects(0), camera(0), physicsManager(0), physicsScene(0), simple(0), umbraScene(0),
+      field_0xA0(0), updateObjects(0), camera(0), physicsWorld(0), physicsScene(0), simple(0), umbraScene(0),
       animManager(0), lightManager(0), emitterManager(0), pendingObjects(0)
 {
     fogParameters.resize(2);
@@ -1273,14 +1271,13 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
             IBaseObject *orig = &static_cast<IBaseObject &>(*p);
             OnObjectAdded(orig);
             p->SetScene(this);
-            if (flag && physicsManager != 0)
+            if (flag && physicsWorld != 0)
             {
                 if (!physicsScene->IsStaticPhysicsLoaded() ||
                     (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
                 {
                     static_cast<IRenderable &>(*p).UpdateTransforms(0);
-                    physicsManager
-                        ->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
+                    physicsWorld->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
                 }
             }
             if ((orig->GetFlags() & 0x40) == 0)

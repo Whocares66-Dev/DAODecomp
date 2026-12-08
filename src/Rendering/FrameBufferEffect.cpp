@@ -1275,13 +1275,13 @@ Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Re
     if (filter != 0 && resource != 0 && param != 0)
     {
         ECBase::ECString name(param);
-        field10 = resource;
-        field0C = filter->GetFloatParameter(&name);
-        if (field0C == 0)
+        source = resource;
+        target = filter->GetFloatParameter(&name);
+        if (target == 0)
         {
-            field0C = filter->SetFloatParameter(&name, field10->GetValue());
+            target = filter->SetFloatParameter(&name, source->GetValue());
         }
-        if (field0C != 0)
+        if (target != 0)
         {
             field4 = 1;
         }
@@ -1295,7 +1295,7 @@ void Renderer::FBIAssignFloat32FromResource::Execute()
 {
     if (field4 != 0)
     {
-        *field0C = field10->GetValue();
+        *target = source->GetValue();
     }
 }
 
