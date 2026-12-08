@@ -109,7 +109,7 @@ Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *outMatrix, cons
 {
     const Math::Matrix4x4f *id = Math::Matrix4x4f::GetIdentity();
     Math::Matrix4x4f *__restrict out = outMatrix;
-    const float *__restrict src = reinterpret_cast<const float *>(nxMat34);
+    const float *__restrict src = (const float *)nxMat34;
     float *dst = outMatrix->m;
     out->row[0] = id->row[0];
     out->row[1] = id->row[1];
