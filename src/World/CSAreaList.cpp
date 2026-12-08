@@ -111,14 +111,12 @@ int CSAreaList::WriteNextAreaToSave()
 // FUNCTION: 0x006FA660
 void CSAreaList::RestoreStateOnAreas()
 {
-    unsigned i = 0;
-    unsigned off = 0;
-    for (; i < entries.size(); ++i, off += 0x48)
+    for (unsigned i = 0; i < entries.size(); ++i)
     {
         CSAreaList::Entry *e;
         if (i < entries.size())
         {
-            e = (CSAreaList::Entry *)((char *)entries.RawFirst() + off);
+            e = &entries.RawFirst()[i];
         }
         else
         {
@@ -208,14 +206,13 @@ CCArea * CSAreaList::FindArea(ECBase::ECString *param)
     ECBase::ECString name;
     unsigned i = 0;
     ECBase::ECString key = ((ECBase::ECString &)param->ToIdentifier()).ToUpperAscii();
-    int off = 0;
     for (; i < entries.size();)
     {
         Entry *e;
-        // the array's first word as a plain load (+4 of the vector; a member or
-        // accessor read allocates registers differently)
+        // the array's first word read through the reference accessor (the value
+        // accessor RawFirst allocates the registers differently)
         if (i < entries.size())
-            e = (Entry *)((char *)((Entry **)&entries)[1] + off);
+            e = &entries.RawFirstRef()[i];
         else
             e = &ECBase::ECDynArray<Entry>::s_default;
         CCArea *area = app->GetAreaById(e->id);
@@ -228,7 +225,6 @@ CCArea * CSAreaList::FindArea(ECBase::ECString *param)
                 return area;
         }
         ++i;
-        off += 0x48;
     }
     return 0;
 }
@@ -257,12 +253,12 @@ int CSAreaList::LoadAreas()
     }
     ECBase::ECDynArray<Entry> &arr = entries;
     unsigned idx = cursor;
-    Entry *e = idx < entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
+    Entry *e = idx < entries.size() ? &arr.RawFirstRef()[idx] : &ECBase::ECDynArray<Entry>::s_default;
     unsigned id = e->id;
     unsigned defaultId;
     (volatile unsigned &)defaultId = id;
     idx = buildCursor;
-    e = idx < entries.size() ? &((Entry **)&arr)[1][idx] : &ECBase::ECDynArray<Entry>::s_default;
+    e = idx < entries.size() ? &arr.RawFirstRef()[idx] : &ECBase::ECDynArray<Entry>::s_default;
     ECBase::ECString name(e->ref.ToCString());
     SaveGame *save = g_clientExoApp->saveGame;
     Gff4::BlockRef block = save->GetAreaStruct(name, false);
@@ -340,11 +336,9 @@ void CSAreaList::PrepareSaveStructs()
     root.GetStructListField(&structList, 0x3e81);
     ECBase::ECDynArray<ECString> saved(0);
     ECBase::ECDynArray<ECString> added(0);
-    for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry))
+    for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = i < entries.size()
-                           ? reinterpret_cast<Entry *>(reinterpret_cast<char *>(((Entry **)&entries)[1]) + offset)
-                           : &ECBase::ECDynArray<Entry>::s_default;
+        Entry *entry = i < entries.size() ? &entries.RawFirstRef()[i] : &ECBase::ECDynArray<Entry>::s_default;
         CCArea *area = g_clientExoApp->GetAreaById(entry->id);
         if (area)
         {
@@ -409,11 +403,9 @@ void CSAreaList::PrepareSaveStructs()
         start = structList.GetListCount();
         structList.ResizeList(structList.GetListCount() + addedCount + savedCount);
     }
-    for (unsigned i = 0, offset = 0; i < entries.size(); ++i, offset += sizeof(Entry))
+    for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = i < entries.size()
-                           ? reinterpret_cast<Entry *>(reinterpret_cast<char *>(((Entry **)&entries)[1]) + offset)
-                           : &ECBase::ECDynArray<Entry>::s_default;
+        Entry *entry = i < entries.size() ? &entries.RawFirstRef()[i] : &ECBase::ECDynArray<Entry>::s_default;
         CCArea *area = g_clientExoApp->GetAreaById(entry->id);
         if (area)
         {

@@ -17,21 +17,6 @@
 
 extern int DAT_00c140fc;
 
-// Layout of the query map's list nodes and list subobject.
-struct QNode
-{
-    QNode *next;
-    QNode *prev;
-    unsigned int key;
-    IDirect3DQuery9 *value;
-};
-struct QueryHead
-{
-    void *unk0;
-    QNode *listHead;
-    unsigned int count;
-};
-
 namespace D3DDriver
 {
 

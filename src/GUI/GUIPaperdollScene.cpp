@@ -31,17 +31,6 @@ using GUI::GUIPaperdoll;
 
 typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
 
-__forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
-{
-    void *p = c->CCObject::GetCurrentModel();
-    return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
-}
-
-inline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
-{
-    m->SetPlaceXYZ(&pos.x);
-}
-
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "AnimBaseWield.h"
 #include "CameraRig.h"
@@ -90,6 +79,16 @@ inline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Messages/DataStream.h"
 #include <windows.h>
+
+__forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
+{
+    return static_cast<GraphicsStructures::Object *>(c->CCObject::GetCurrentModel());
+}
+
+inline void SetPlaceXYZVal(GraphicsStructures::Object *m, const Math::Vector4f &pos)
+{
+    m->SetPlaceXYZ(&pos.x);
+}
 
 extern "C" void _ReadWriteBarrier();
 
@@ -1544,9 +1543,8 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
                 LoadHeadPresetFile(&head, false);
                 ECBase::ECString text = root.ReadWStringById(Gff4::FieldId::CharHeadName, ECBase::ECString());
                 int idx = GetHeroRaceGenderIndex();
-                void *cfg = CharGenMorphConfig::Get();
-                ECBase::ECDynArray<ECBase::ECString> *vec =
-                    (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (idx + 1) * 16);
+                CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
+                ECBase::ECDynArray<ECBase::ECString> *vec = &cfg->headPresets[idx];
                 for (unsigned i = 0; i < vec->size(); ++i)
                 {
                     if ((*vec)[i] == text)
@@ -1963,9 +1961,8 @@ void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSy
             ResetMorphEditor();
             headPreset = 0.0f;
             int race = GetHeroRaceGenderIndex();
-            void *cfg = CharGenMorphConfig::Get();
-            ECBase::ECDynArray<ECBase::ECString> *presets =
-                (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (race + 1) * 16);
+            CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
+            ECBase::ECDynArray<ECBase::ECString> *presets = &cfg->headPresets[race];
             ECBase::ECString *name = presets->At((unsigned int)headPreset);
             LoadHeadPresetByName(name);
             ReadSlidersFromRecipe();
@@ -2609,7 +2606,7 @@ void GUI::GUIPaperdoll::Setup()
             CCWayPoint *waypoint = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList()[index];
             if (waypoint && waypoint->tagText == L"char_chargen")
             {
-                float *angles = (float *)((char *)&waypoint->position + 0x10);
+                float *angles = &waypoint->orientation.x;
                 creatureOrientation = Quaternion::FromYawPitchRoll(angles[0], angles[1], angles[2]);
                 creaturePosition.v = waypoint->position.v;
                 UpdateCamera(0);
@@ -3385,7 +3382,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
     {
         if (pendingCreature->GetAnimation()->HasAnyLodSlot())
             return;
-        Graphics::IBaseObject *m = PaperdollModel(pendingCreature);
+        GraphicsStructures::Object *m = PaperdollModel(pendingCreature);
         m->SetFlagBits(0x2000);
         SetPlaceXYZVal(m, Math::Vector4f(0.0f, 0.0f, 0.0f));
         m->SetOrientation(&paperdoll->creatureOrientation);
@@ -3422,7 +3419,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         paperdoll->paperCreature.Get()->SetShownInRoom(1);
         if (paperdoll->paperdollMode == 1)
         {
-            Graphics::IBaseObject *m2 = PaperdollModel(paperdoll->paperCreature.Get());
+            GraphicsStructures::Object *m2 = PaperdollModel(paperdoll->paperCreature.Get());
             m2->SetPlaceXYZ(&paperdoll->creaturePosition.x);
             m2->SetOrientation(&paperdoll->creatureOrientation);
         }

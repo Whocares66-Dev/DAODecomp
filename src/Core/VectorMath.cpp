@@ -15,6 +15,7 @@
 #include <math.h>
 #include <ostream>
 #include <xmmintrin.h>
+#include "WideStringStream.h"
 
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
@@ -338,19 +339,14 @@ float Vector3::SignedAngleBetween(void *a, void *b)
     return r * 57.29582595825195;
 }
 
-class WideStringStream;
-
 // FUNCTION: 0x004D4D40
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &vec)
 {
-    void *p = &stream ? (char *)&stream + 8 : 0;
-    std::operator<<(*(std::wostream *)p, L"[");
-    const float *v = &vec.x;
-    void *esi = (char *)&stream + 8;
-    std::operator<<(((std::wostream *)esi)->operator<<(v[0]), L" ");
-    std::operator<<(((std::wostream *)esi)->operator<<(v[1]), L" ");
-    ((std::wostream *)esi)->operator<<(v[2]);
-    std::operator<<(*(std::wostream *)(&stream ? esi : 0), L"]");
+    stream.stream << L"[";
+    stream.stream << vec.x << L" ";
+    stream.stream << vec.y << L" ";
+    stream.stream << vec.z;
+    stream.stream << L"]";
     return stream;
 }
 

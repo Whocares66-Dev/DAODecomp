@@ -1557,29 +1557,7 @@ inline void *SmartData::Attribute<
 {
     typedef ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > Map;
     typedef MapMemberIteratorImpl<Map> Iter;
-    Iter *it = (Iter *)::operator new(0x14);
-    if (it != 0)
-    {
-        it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();
-        _ReadWriteBarrier();
-        it->map = &this->value;
-        it->it.owner = 0;
-        it->it.node = 0;
-        it->valid = false;
-        _ReadWriteBarrier();
-        char *m = *(char **)&it->map;
-        if (it->map->size() == 0)
-        {
-            it->valid = false;
-            return it;
-        }
-        MapMemberNode *first = **(MapMemberNode ***)(m + 8);
-        it->it.owner = (MapMemberTable *)(m + 4);
-        it->it.node = first;
-        it->valid = true;
-        return it;
-    }
-    return 0;
+    return new Iter(&this->value);
 }
 
 // FUNCTION: 0x004072F0
