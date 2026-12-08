@@ -525,15 +525,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 
 #include "CCModule.h"
 
-template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
-{
-    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
-    if (size > items.size())
-    {
-        items.reserve(size);
-    }
-}
-
 namespace EC
 {
 namespace Cutscene
@@ -4296,7 +4287,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 }
 
 // From src/Conversation/0x007D7080_CutscenePlayer_BindRecord_BindRecord.cpp
-// FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>
+// FUNCTION: 0x007D67E0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ReserveIfAboveSize
 
 // FUNCTION: 0x007D6E40
 template <> ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int count)
@@ -7893,7 +7884,7 @@ bool EC::Cutscene::Actor::Bind()
             (*components)[i]->MarkPriority();
         }
     }
-    reinterpret_cast<Core::Vector *>(&clipRecords)->VectorReserveIfLarger<ClipRecord>(playAnimationCount);
+    clipRecords.ReserveIfAboveSize(playAnimationCount);
     if (mappedCreatureId != ~0u && g_clientExoApp)
     {
         CCCreature *creature = GetMappedCreature();
