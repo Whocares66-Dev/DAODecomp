@@ -688,8 +688,8 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-                        static_cast<void *>(static_cast<MaterialArtVector4f *>(param)->GetValuePointer()));
+                    ECBase::ECDynArray<Math::VectorUA4f> *values =
+                        static_cast<MaterialArtVector4f *>(param)->GetValuePointer();
                     if (values->Count() == 1)
                         SetVector4Parameter(name, *values->At(0));
                     else
@@ -708,8 +708,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                 if (param->IsDefault())
                 {
                     MaterialArtVector4f *vectorParam = static_cast<MaterialArtVector4f *>(param);
-                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
-                        static_cast<void *>(vectorParam->GetValuePointer()));
+                    ECBase::ECDynArray<Math::VectorUA4f> *values = vectorParam->GetValuePointer();
                     if (values->size() >= vectorParam->count)
                     {
                         values->resize(vectorParam->count);
