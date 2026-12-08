@@ -810,7 +810,7 @@ static inline int ModeNumberOf(const GameMode *mode)
 // stored in that order.
 static inline void SetSwitchFields(GameModeController *self, int mode, int filed, int force)
 {
-    *(volatile int *)&self->currentMode = mode;
+    self->currentMode = mode;
     *(volatile int *)&self->requestedFromMode = filed;
     *(volatile int *)&self->requestForce = force;
     self->clearedAtSwitch = 0;

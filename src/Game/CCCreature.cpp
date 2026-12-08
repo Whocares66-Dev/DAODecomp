@@ -7480,7 +7480,7 @@ void CCCreature::CreateMeleeRings()
 {
     static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
-    CCCreature *volatile self = this;
+    CCCreature *self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
     rings->DestroyRings();
@@ -14571,7 +14571,7 @@ void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
             _ReadBarrier();
             (*p)->ForScript_DestroyObject(0);
         }
-        int inv = *(volatile int *)&param_2;
+        int inv = *(int *)&param_2;
         if ((unsigned char)inv)
         {
             ECBase::ECDynArray<CCItem *> w(0);

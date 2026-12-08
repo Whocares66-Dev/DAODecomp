@@ -40,14 +40,6 @@ static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAn
         static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
 }
 
-static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
-{
-    int b = *(int *)&TreeEntries(t).RawFirstRef();
-    if (!b)
-        return 0;
-    return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
-}
-
 static inline ModelAnimation *AsModelAnimation(int *p)
 {
     return reinterpret_cast<ModelAnimation *>(p);
@@ -626,70 +618,41 @@ void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLine
     ECBase::ECString nodes(L"     Nodes: | ");
     ECBase::ECString fmt;
     bool hasNodes = false;
-    struct
+    for (unsigned int i = 0; i < TreeEntries(this).size(); ++i)
     {
-        float w;
-        volatile int off;
-    } state;
-    state.off = 0;
-    unsigned int i = 0;
-head:
-    if (i >= DumpEntriesSize(this))
-    {
-        goto done;
-    }
-    {
-        Entry *e;
-        if (i < DumpEntriesSize(this))
+        Entry &e = TreeEntries(this)[i];
+        float w = e.tween.currentWeight;
+        if (e.GetClipLength() < 0.0f)
         {
-            e = (Entry *)(*(int volatile *)&TreeEntries(this).RawFirstRef() + state.off);
-        }
-        else
-        {
-            e = &ECBase::ECDynArray<Entry>::s_default;
-        }
-        state.w = e->tween.currentWeight;
-        if (e->GetClipLength() < 0.0f)
-        {
-            if (state.w > 0.0f)
+            if (w > 0.0f)
             {
                 hasNodes = true;
                 const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
                 nodes.append(name);
-                ECBase::ECString::Format(&fmt, L" %.4f | ", (double)state.w);
+                ECBase::ECString::Format(&fmt, L" %.4f | ", (double)w);
                 nodes.append(fmt);
-                i++;
-                state.off += 0x34;
-                goto head;
             }
         }
-        else
+        else if (e.alive)
         {
-            if (e->alive)
+            line.Assign(L"     ");
+            if (w > 0.0f)
             {
-                line.Assign(L"     ");
-                if (state.w > 0.0f)
-                {
-                    line.append(L"..........");
-                }
-                if (e->GetClipLength() > -1.0f)
-                {
-                    const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
-                    line.append(name);
-                    line.append(L"");
-                    unsigned short ph = e->GetPlayhead();
-                    float pos = (float)ph / 65535.0;
-                    ECBase::ECString::Format(&fmt, L"   \tPos: %.2f   \tWt: %.4f", (double)pos, (double)state.w);
-                    line.append(fmt);
-                }
-                dc->push_back(line);
+                line.append(L"..........");
             }
+            if (e.GetClipLength() > -1.0f)
+            {
+                const wchar_t *name = treeDefinition.Get()->GetNodeName(i);
+                line.append(name);
+                line.append(L"");
+                unsigned short ph = e.GetPlayhead();
+                float pos = (float)ph / 65535.0;
+                ECBase::ECString::Format(&fmt, L"   	Pos: %.2f   	Wt: %.4f", (double)pos, (double)w);
+                line.append(fmt);
+            }
+            dc->push_back(line);
         }
-        i = i + 1;
-        state.off = state.off + 0x34;
-        goto head;
     }
-done:
     if (hasNodes)
     {
         dc->InsertAt(nodes, 0);

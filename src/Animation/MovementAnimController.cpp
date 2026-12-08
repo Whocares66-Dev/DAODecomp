@@ -941,7 +941,7 @@ void MovementAnimController::UpdatePlayRate()
         {
             const ECBase::ECString *name = &(*arr)[i];
             AnimBase *__restrict ab = data.animBase;
-            ab->SetSpeed(name, ((volatile float &)rate), 0);
+            ab->SetSpeed(name, rate, 0);
         }
     }
 }

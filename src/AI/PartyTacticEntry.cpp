@@ -1025,7 +1025,7 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                     {
                         do
                         {
-                            *(volatile unsigned char *)&gffStruct = (unsigned char)(*pv)[j].Get();
+                            *(unsigned char *)&gffStruct = (unsigned char)(*pv)[j].Get();
                             local_24.SetListUInt8(j, *(unsigned char *)&gffStruct);
                             ++j;
                         } while (j < count);
