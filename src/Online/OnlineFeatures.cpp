@@ -2973,35 +2973,6 @@ class FeslAwardCategoryHolder
     virtual void *vf0C();
 };
 
-class FeslPersonaManager
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40(const char *);
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C(const char *);
-    virtual void vf50(const char *, const char *, bool);
-    virtual void vf54(Fesl::NameRequest *);
-    virtual void vf58(void *);
-    virtual void vf5C();
-    virtual void vf60(int, const char *);
-};
 
 class FeslCountryList
 {
@@ -3045,35 +3016,6 @@ class FeslAchievementSink
     virtual void vf00(void *list, int count);
 };
 
-class FeslShutdownEngine
-{
-  public:
-    virtual void v00();
-    virtual void Release(void *who);
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void Log(int level, const char *text);
-};
 
 struct GameRecordHalf
 {
@@ -3454,7 +3396,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         if (dragon.size() > 0x3f)
             dragon = dragon.Left(0x3f);
         Fesl::NameRequest text(dragon.ToNarrow().c_str(), true, 0, 0);
-        ((FeslPersonaManager *)FUN_0041E260())->vf54(&text);
+        FUN_0041E260()->vf21(&text);
     }
     else if (g_clientExoApp != 0)
     {
@@ -3506,8 +3448,8 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
         gui->FillLanguageList();
         gui->flag308 = true;
     }
-    FeslPersonaManager *target = (FeslPersonaManager *)FUN_0041E260();
-    target->vf40(str6C20.ToNarrow().c_str());
+    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    target->vf16(str6C20.ToNarrow().c_str());
     accountCreationAvailable = 1;
     canCreateAccount.Set(true);
 }
@@ -3521,7 +3463,7 @@ void OnlineFeatures::OnPersonaListReceived(void *personaList)
     loggingIn.Set(false);
     if (plist->vf00() > 0)
     {
-        ((FeslPersonaManager *)FUN_0041E260())->vf58(plist->vf04(0));
+        FUN_0041E260()->vf22(static_cast<const char *>(plist->vf04(0)));
     }
     else
     {
@@ -3530,7 +3472,7 @@ void OnlineFeatures::OnPersonaListReceived(void *personaList)
         if (name.size() > 0x3f)
             name = name.Left(0x3f);
         Fesl::NameRequest buffer(name.ToNarrow().c_str(), true, 0, 0);
-        ((FeslPersonaManager *)FUN_0041E260())->vf54(&buffer);
+        FUN_0041E260()->vf21(&buffer);
     }
 }
 
@@ -4503,16 +4445,16 @@ void OnlineFeatures::Shutdown()
             {
                 offerMgr->ReleaseAllOfferSources();
             }
-            FeslShutdownEngine *eng = (FeslShutdownEngine *)FUN_0041E260();
+            Fesl::ConnectionManagerImpl *eng = FUN_0041E260();
             if (eng != 0)
             {
-                eng->Log(5, "Shutdown");
+                eng->vf24(5, "Shutdown");
                 while (isConnected != 0)
                 {
                     FUN_0042EBD0();
                     Sleep(100);
                 }
-                eng->Release(this);
+                eng->RemoveConnectionListener(this);
             }
             LockerManager *lm = lockerManager;
             if (lm != 0)
