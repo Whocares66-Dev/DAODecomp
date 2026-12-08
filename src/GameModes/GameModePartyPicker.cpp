@@ -888,9 +888,7 @@ void GameModePartyPicker::SetStageCamera()
     {
         if (GetStageEntry(entries, i).isLeader)
         {
-            __m128 facing = GetStageEntry(entries, i).clone->orientation.v;
-            _ReadBarrier();
-            forward.v = facing;
+            forward.v = GetStageEntry(entries, i).clone->orientation.v;
             center.v = GetStageEntry(entries, i).clone->position.v;
             break;
         }
