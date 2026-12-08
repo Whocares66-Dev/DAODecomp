@@ -55,7 +55,7 @@ extern const float g_reverbDefaultFadeSeconds = 0.33f;
 
 extern ECBase::ECString g_emptyString;
 
-void *__cdecl GetReverbChannelGroup(unsigned int index);
+EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int index);
 
 void __cdecl ReleaseAudioCategoryTable();
 
@@ -2312,7 +2312,7 @@ void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
 }
 
 // FUNCTION: 0x005C1A40
-void *__cdecl GetReverbChannelGroup(unsigned int index)
+EclipsePrivate::ReverbChannelGroup *__cdecl GetReverbChannelGroup(unsigned int index)
 {
     using namespace EclipsePrivate;
     if (index < g_reverbChannelGroups.InlineSize())
@@ -2366,10 +2366,10 @@ void EclipsePrivate::CContentRenderer_FMOD::Pause()
 {
     if (g_fmodUp != 0)
     {
-        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
-        if (group != 0 && *group != 0)
+        EclipsePrivate::ReverbChannelGroup *reverb = GetReverbChannelGroup(0);
+        if (reverb != 0 && reverb->group != 0)
         {
-            (*group)->setPaused(true);
+            reverb->group->setPaused(true);
         }
     }
 }
@@ -2379,10 +2379,10 @@ void EclipsePrivate::CContentRenderer_FMOD::Resume()
 {
     if (g_fmodUp != 0)
     {
-        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
-        if (group != 0 && *group != 0)
+        EclipsePrivate::ReverbChannelGroup *reverb = GetReverbChannelGroup(0);
+        if (reverb != 0 && reverb->group != 0)
         {
-            (*group)->setPaused(false);
+            reverb->group->setPaused(false);
         }
     }
 }
