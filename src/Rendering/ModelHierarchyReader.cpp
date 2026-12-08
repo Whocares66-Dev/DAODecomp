@@ -362,11 +362,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFi
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 
 } // namespace Gff4
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 namespace Gff4
 {
 ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
@@ -723,17 +718,6 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
 
 namespace GraphicsStructures
 {
-static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
-                                     const Math::Vector4f &edgeAB)
-{
-    const float &qy = edgeCB.y, &pz = edgeAB.z;
-    const float &qz = edgeCB.z, &py = edgeAB.y;
-    const float &px = edgeAB.x, &qx = edgeCB.x;
-    faceOrVertexNormal.x = qy * pz - qz * py;
-    faceOrVertexNormal.y = qz * px - qx * pz;
-    faceOrVertexNormal.z = qx * py - qy * px;
-}
-
 } // namespace GraphicsStructures
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
 template <>

@@ -40,18 +40,6 @@ static inline bool HasBit(unsigned int flags, unsigned int bit)
     return ((flags >> bit) & 1) ? true : false;
 }
 
-static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
-{
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(point.v, camera.v);
-    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-}
-
-static inline float *ProjectablePosition(const Math::Vector4f &position)
-{
-    return const_cast<float *>(&position.x);
-}
-
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
 inline Math::CollisionOutputParameter::CollisionOutputParameter(CollisionOutputParameter *)
