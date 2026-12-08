@@ -1,5 +1,6 @@
 #pragma once
 #include "Renderer/FrameBufferResource.h"
+#include "Math/VectorUA4f.h"
 namespace Renderer
 {
 class FBVector4fResource : public FrameBufferResource
@@ -11,6 +12,6 @@ class FBVector4fResource : public FrameBufferResource
     {
         return dirty;
     }
-    int vecRaw[4];
+    Math::VectorUA4f value;
 };
 } // namespace Renderer

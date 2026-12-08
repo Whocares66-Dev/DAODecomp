@@ -5,6 +5,7 @@
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/ShaderArrayOperations.h"
+#include "D3DDriver/ShaderConstantTable.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "General/Token.h"
@@ -72,7 +73,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     bool unk1C;
     IDirect3DDevice9 *device;
     D3DStateCache *stateCache;
-    ECBase::ECDynArray<ShaderParameter> params;
+    ShaderConstantTable params;
     ECBase::PoolCharString entryPoint;
     ECBase::PoolCharString shaderProfile;
     bool usesShaderSource;

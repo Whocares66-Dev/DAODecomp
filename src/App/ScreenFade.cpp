@@ -203,16 +203,14 @@ void ScreenFade::CreateEffects()
         {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                reinterpret_cast<Math::VectorUA4f *>(static_cast<Renderer::FBVector4fResource *>(p)->vecRaw)
-                    ->Math::VectorUA4f::VectorUA4f(&startColour);
+                static_cast<Renderer::FBVector4fResource *>(p)->value.Math::VectorUA4f::VectorUA4f(&startColour);
         }
         p = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"EndColour"));
         if (p != 0)
         {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                reinterpret_cast<Math::VectorUA4f *>(static_cast<Renderer::FBVector4fResource *>(p)->vecRaw)
-                    ->Math::VectorUA4f::VectorUA4f(&endColour);
+                static_cast<Renderer::FBVector4fResource *>(p)->value.Math::VectorUA4f::VectorUA4f(&endColour);
         }
         Renderer::FrameBufferResource *f;
         f = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"TimeToFade"));

@@ -397,7 +397,7 @@ Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(FBVector4
         this->dest = filter->GetVector4Parameter(&name);
         if (this->dest == 0)
         {
-            const Math::VectorUA4f *init = reinterpret_cast<const Math::VectorUA4f *>(this->source->vecRaw);
+            const Math::VectorUA4f *init = &this->source->value;
             this->dest = filter->SetVector4Parameter(&name, init);
         }
         if (this->dest != 0)
@@ -414,7 +414,7 @@ void Renderer::FBIAssignVector4fFromResource::Execute()
 {
     if (this->enabled != 0)
     {
-        this->dest->VectorUA4f::VectorUA4f(this->source->vecRaw);
+        this->dest->VectorUA4f::VectorUA4f(&this->source->value);
     }
 }
 
@@ -826,7 +826,7 @@ void FloatRamp::Begin(float *from, float *to, float duration)
 Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) : FrameBufferResource(name, 4)
 {
     int tmp[4];
-    ((Math::VectorUA4f *)vecRaw)->Math::VectorUA4f::VectorUA4f(*new (tmp) Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    value.Math::VectorUA4f::VectorUA4f(*new (tmp) Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
@@ -1086,7 +1086,7 @@ void Renderer::FBVector4fResource::SetAttribute(const wchar_t *name, const wchar
 {
     if (_wcsicmp(name, L"value") == 0)
     {
-        int r = swscanf(value, L"%f %f %f %f", &vecRaw[0], &vecRaw[1], &vecRaw[2], &vecRaw[3]);
+        int r = swscanf(value, L"%f %f %f %f", &this->value.x, &this->value.y, &this->value.z, &this->value.w);
         dirty = r == 4;
         return;
     }
