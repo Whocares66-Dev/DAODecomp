@@ -8,10 +8,7 @@
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "Gff4/FlatRef.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 namespace GraphicsStructures
 {
 class MeshChunk;

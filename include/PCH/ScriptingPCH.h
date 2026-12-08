@@ -21,6 +21,7 @@
 #include "ECBase/ECList.h"
 #include "Core/ListQueue.h"
 #include "Map.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "ECFileAccess/Aliases.h"
 #include "SmartData/IAttribute.h"

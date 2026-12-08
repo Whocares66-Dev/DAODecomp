@@ -2,11 +2,10 @@
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "StringMap.h"
-#include "NamedHashMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 
-// DefaultHashMap<std::wstring, GUI::AtlasEntry>::DefaultHashMap is at
-// 0x00523710; ~DefaultHashMap is at 0x00519760.
+// ECBase::ECHashMap<ECString, GUI::AtlasEntry>'s constructor is at 0x00523710, its destructor at 0x00519760.
 
 namespace GUI
 {
@@ -39,7 +38,7 @@ class ScaleformAtlas
     AtlasInfo Find(const ECBase::ECString &name);            // 0x00523580
     void Clear();                                            // 0x00523830
 
-    StringMap<AtlasEntry, ECBase::ECString> entries;   // +0x00
+    ECBase::ECHashMap<ECBase::ECString, AtlasEntry> entries; // +0x00
     ECBase::ECDynArray<ECBase::ECString> textureNames; // +0x58
 };
 

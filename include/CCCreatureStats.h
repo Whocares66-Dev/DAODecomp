@@ -10,7 +10,6 @@
 #include "TlkString.h"
 #include "CResRef.h"
 #include "CreatureProperties.h"
-#include "StringMap.h"
 class AbilityInstance;
 
 #ifdef GetClassName
@@ -151,7 +150,7 @@ class CCCreatureStats : public SmartData::SmartObject
     // ECBase::ECDynArray<int>::s_default (0x00C2A8D4) is read in
     // HasActiveBlendTreeAbility, SaveToStruct, ForScript_GetConditionedAbilities
     ECBase::ECDynArray<int> activeModalAbilities;    // +0xF8
-    StringMap<int, ECBase::ECString> animationTrees; // +0x108
+    ECBase::ECHashMap<ECBase::ECString, int> animationTrees; // +0x108
     ECBase::ECDynArray<unsigned int> talents[4];     // +0x150 (talents, spells, skills, itemAbilities)
     CreatureProperties properties;                   // +0x190
     CreatureAbilities *creatureAbilities;            // +0x1B4

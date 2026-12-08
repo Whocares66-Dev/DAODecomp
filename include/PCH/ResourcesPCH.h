@@ -23,7 +23,6 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECList.h"
 #include "Map.h"
-#include "StringMap.h"
 #include "ECFileAccess/Aliases.h"
 #include "Resource.h"
 #include "ResourceHandle.h"

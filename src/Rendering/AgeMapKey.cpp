@@ -21,7 +21,8 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ParticleVertexPool.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
@@ -1018,13 +1019,13 @@ void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(UserParamMap *m)
     key = *src;
     if (key.length() > 0)
     {
-        UserParamMap::ConstCursor copy = m->Find(key);
+        UserParamMap::ConstCursor copy = m->FindCursor(key);
         if (copy.second)
         {
             Graphics::MaterialObjectInstance *instance = materialInstance;
             if (!instance)
                 return;
-            materialInstance->SetParameter(L"mml_vUserColorMultiplier", m->GetValueOrDefault(copy), false);
+            materialInstance->SetParameter(L"mml_vUserColorMultiplier", m->GetValue(copy), false);
         }
     }
 }

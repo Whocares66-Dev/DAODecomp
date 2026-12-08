@@ -8,7 +8,7 @@
 #include "ResRef.h"
 #include "dao_vc8_intrin.h"
 #include "CResGFF.h"
-#include "IdMap.h"
+#include "ECBase/ECHashMap.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/PostedMessage.h"
 #include "EngineServices.h"
@@ -1380,15 +1380,15 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, const
 
 // FUNCTION: 0x00AD4810 `dynamic initializer for 'g_messageNamesById''
 // FUNCTION: 0x00AD9350 `dynamic atexit destructor for 'g_messageNamesById''
-IdMap<ECBase::ECString> g_messageNamesById;
+ECBase::ECHashMap<int, ECBase::ECString> g_messageNamesById;
 
 // FUNCTION: 0x00AD4840 `dynamic initializer for 'g_messageIdsByName''
-StringMap<int, ECBase::ECString> g_messageIdsByName(0);
+ECBase::ECHashMap<ECBase::ECString, int> g_messageIdsByName(0);
 
 // FUNCTION: 0x00A37E10
 void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
 {
-    g_messageNamesById.Insert(&typeId, name);
+    g_messageNamesById.Insert(typeId, name);
     g_messageIdsByName.Insert(name, typeId);
 }
 

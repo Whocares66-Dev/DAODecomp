@@ -10,7 +10,6 @@
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kHttpRequestZero = 0.0f;         // 0x00AEE3D4
 
-#define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
 #include "AddInsManager.h"

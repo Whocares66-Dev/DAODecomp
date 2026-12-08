@@ -12,11 +12,11 @@
 #include "ECBase/ECString.h"
 #include "MessageRegistry.h"
 #include <istream>
-#include "IdMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "Messages/InputStringDataStream.h"
 #include "Messages/Message.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "StringMap.h"
 #include "Messages/PostedMessage.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/IAttribute.h"

@@ -6473,13 +6473,14 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
     }
 }
 
-// FUNCTION: 0x007DF4A0
-EC::Cutscene::ActorMember168::ActorMember168(Multithreading::SynchSafePointer<Animation::AnimationTree> value)
-    : ActorMember168Core(Compare(), EntryList::allocator_type()), ptr(value)
-{
-}
+typedef ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> > ActorTreeMap;
 
-// FUNCTION: 0x007DE460 EC::Cutscene::ActorMember168Core::ActorMember168Core
+// FUNCTION: 0x007DF4A0 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::ECHashMap
+template ActorTreeMap::ECHashMap(Multithreading::SynchSafePointer<Animation::AnimationTree>);
+
+// FUNCTION: 0x007DE460 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Hash
+typedef ActorTreeMap::Base::_Mybase ActorTreeHash;
+template __declspec(noinline) ActorTreeHash::_Hash(const key_compare &, const allocator_type &);
 
 // From src/Conversation/0x007DE970_EC_Cutscene_Actor_SetModel.cpp
 // FUNCTION: 0x007DE970
@@ -6846,12 +6847,10 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
     }
 }
 
-// FUNCTION: 0x007DF530
-EC::Cutscene::ActorMember168::~ActorMember168()
-{
-}
+// FUNCTION: 0x007DF530 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::~ECHashMap
+template ActorTreeMap::~ECHashMap();
 
-// FUNCTION: 0x007DECB0 EC::Cutscene::ActorMember168Core::~ActorMember168Core
+// FUNCTION: 0x007DECB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::~_Hash
 
 static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
 {

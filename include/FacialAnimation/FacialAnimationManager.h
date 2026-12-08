@@ -7,7 +7,8 @@
 // no table of it, so the slots are declared here).
 #include "FacialAnimation/IFacialAnimationManager.h"
 #include "Multithreading/Mutex.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
@@ -53,7 +54,7 @@ class FacialAnimationManager : public IFacialAnimationManager
     static void *__cdecl AllocateDebug(unsigned int size, const char *system); // 0x0084C620
     static void __cdecl Free(void *p, unsigned int size);  // 0x0084C630
     static void __fastcall DeleteAllBlueprints(
-        StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Map &blueprints); // 0x0084DD20
+        ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>::Base &blueprints); // 0x0084DD20
     bool UpdatePlayers(double dt);                                                 // 0x0084CAF0
     void EraseBlueprint(const ECBase::ECString &name);                             // 0x0084D120
     bool LoadAnimSetFromResource(ECBase::ECString *name, Resources *res);                      // 0x0084DBA0
@@ -66,11 +67,12 @@ class FacialAnimationManager : public IFacialAnimationManager
 
     unsigned char hasShutDown;                                       // +0x4
     unsigned char sdkInitialized;                                    // +0x5
-    StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> animSets; // +0x8: loaded animation sets (0x48 bytes)
+    ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *> animSets; // +0x8: loaded animation sets (0x48 bytes)
     ECBase::ECDynArray<FacialAnimationPlayer *> players; // +0x50 (0x10 bytes, constructor 0x0040D610; element type
                                                          // INFERRED, as the library notes for
                                                          // ECDynArray<FacialAnimationPlayer*>::s_default 0x00C39F28)
-    StringMap<FacialAnimationBlueprint *, ECBase::ECString> blueprints; // +0x60: blueprints by name (0x48 bytes)
+    ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>
+        blueprints;                                                     // +0x60: blueprints by name (0x48 bytes)
     Multithreading::Mutex mutexA8;                                      // +0xA8 (0x20 bytes, constructor 0x004CB280)
     unsigned char ignoreVoicePosition;                                  // +0xC8
     char pad_00C9[0x3];                                                 // +0xC9 to the end, nothing proves a field

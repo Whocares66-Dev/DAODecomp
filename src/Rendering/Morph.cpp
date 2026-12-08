@@ -41,7 +41,7 @@ template __forceinline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
 #include "Graphics/MaterialParameterNames.h"
 #include "TexManager/TextureManager.h"
 
-typedef GraphicsStructures::Morph::TargetMap::Map MorphTargetTable;
+typedef GraphicsStructures::Morph::TargetMap::Base MorphTargetTable;
 
 // The hash reset expands the VC8 bucket assignment into erase and insert.
 template <>
@@ -254,7 +254,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUI/HeadPreset.h"
-#include "StringMap.h"
 #include <vector>
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
@@ -263,12 +262,13 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
-typedef StringMap<GraphicsStructures::Morph::TargetNode, ECBase::ECString>::Map TargetNodeTable;
-template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
+typedef ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::TargetNode>::Base TargetNodeTable;
+template <class K, class V, class P>
+typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCursor(const K &key)
 {
     Cursor r;
     r.second = false;
-    typename Map::iterator i = this->find(key);
+    typename Base::iterator i = this->find(key);
     if (i != this->end())
     {
         r.second = true;
@@ -284,19 +284,20 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
 // Vector components accumulate by node name and then by material parameter name.
 typedef ECBase::ECDynArray<Math::VectorUA4f> ParameterArray;
 
-typedef StringMap<ParameterArray, ECBase::ECString> ParameterMap;
+typedef ECBase::ECHashMap<ECBase::ECString, ParameterArray> ParameterMap;
 
-typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
+typedef ECBase::ECHashMap<ECBase::ECString, ParameterMap> NodeParameters;
 
-typedef ParameterMap::Map ParameterTable;
-typedef NodeParameters::Map NodeParameterTable;
+typedef ParameterMap::Base ParameterTable;
+typedef NodeParameters::Base NodeParameterTable;
 
-template <> inline ParameterMap::StringMap(ParameterArray value) : HashMap(HashMap::WithDefaultValue, value)
+template <>
+inline ParameterMap::ECHashMap(ParameterArray value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
-typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
-
+typedef GraphicsStructures::Morph::NodeMap::Base MorphNodes;
 
 template <class M>
 static __forceinline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)
@@ -305,11 +306,11 @@ static __forceinline const ECBase::ECString &ParameterName(const M &map, const t
 }
 
 template <class M>
-static __forceinline typename M::Map::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
+static __forceinline typename M::Base::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
 {
     if (!parameters.empty())
     {
-        typename M::Map::iterator it = parameters.find(key);
+        typename M::Base::iterator it = parameters.find(key);
         if (it != parameters.end())
             return &it->second;
     }
@@ -635,8 +636,8 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
 
 } // namespace GraphicsStructures
 
-// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
-template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
+// FUNCTION: 0x00569BA0 ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::GetValue
+template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValue(
     const GraphicsStructures::Morph::NodeMap::Cursor &) const;
 
 // FUNCTION: 0x00569CD0
@@ -669,8 +670,8 @@ template <> bool WStringMap<unsigned int>::Contains(const ECBase::ECString &key)
     return map.find(key) != map.end();
 }
 
-// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
-template GraphicsStructures::Morph::NodeMap::~StringMap();
+// FUNCTION: 0x0056A2A0 ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::~ECHashMap
+template GraphicsStructures::Morph::NodeMap::~ECHashMap();
 
 // FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
 
@@ -691,7 +692,7 @@ unsigned int Gff4::FlatFile::SetRootTemplate(Template *tmpl)
     return Reset(MakeAlignedStruct(*tmpl));
 }
 
-typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
+typedef ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::Base MorphNodeTable;
 // FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
 template <> MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase::ECString &_Keyval)
 {
@@ -703,8 +704,9 @@ template <> MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase
 
 // FUNCTION: 0x0056B040
 template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
-    : HashMap(HashMap::WithDefaultValue, value)
+ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::ECHashMap(
+    GraphicsStructures::Morph::NodeInfo value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
@@ -787,14 +789,15 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> &bh =
         const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(blueprintHandle);
-    TargetMap::Cursor cur = targets.Find(bh.Get()->name);
+    TargetMap::Cursor cur = targets.FindCursor(bh.Get()->name);
+    const TargetMap::Cursor &found = cur;
     if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
-        TargetNodeMap &inner = const_cast<TargetNodeMap &>(targets.GetValueOrDefault(cur).second);
-        TargetNodeMap::Cursor innerCur = inner.Find(name);
+        TargetNodeMap &inner = const_cast<TargetNodeMap &>(targets.GetValue(found).second);
+        const TargetNodeMap::Cursor innerCur = inner.FindCursor(name);
         if (innerCur.second)
         {
-            return inner.GetValueOrDefault(innerCur).node;
+            return inner.GetValue(innerCur).node;
         }
         ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
         TargetNode entry = {node};
@@ -1295,26 +1298,28 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
 
 } // namespace GraphicsStructures
 
-typedef TargetMap::Map TargetTable;
-// FUNCTION: 0x0056DE00 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+typedef TargetMap::Base TargetTable;
+// FUNCTION: 0x0056DE00 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::ECHashMap
 
-// FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+// FUNCTION: 0x0056DE80 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::~ECHashMap
 
 // FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
 // FUNCTION: 0x0056E2F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::insert
 
 // FUNCTION: 0x0056E940
-template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value) : HashMap(HashMap::WithDefaultValue, value)
+template <>
+__declspec(noinline) TargetMap::ECHashMap(TargetEntry value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
 // FUNCTION: 0x0056E9D0
-template <> inline __declspec(noinline) TargetMap::~StringMap()
+template <> inline __declspec(noinline) TargetMap::~ECHashMap()
 {
 }
 
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
-// FUNCTION: 0x0056EA70 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::Insert
+// FUNCTION: 0x0056EA70 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::Insert
 
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(Graphics::GraphicsDriver *manager)
@@ -1344,7 +1349,7 @@ Morph::~Morph()
 } // namespace GraphicsStructures
 
 // From src/Resources/0x0056F010_Gff4_FlatFile_AddSortedTemplate.cpp
-// FUNCTION: 0x0056EDF0 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
+// FUNCTION: 0x0056EDF0 ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> >::ECHashMap
 
 // FUNCTION: 0x0056F010
 int Gff4::FlatFile::AddSortedTemplate(const Template *def)
@@ -1498,10 +1503,10 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
 // FUNCTION: 0x0056FFF0
 template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value)
 {
-    return insert(Map::value_type(key, value)).second;
+    return insert(value_type(key, value)).second;
 }
 
-// FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
+// FUNCTION: 0x00570080 stdext::_Hash<ECHashMap,ECDynArray<VectorUA4f>>::_Hash
 
 // FUNCTION: 0x005701A0
 void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)
@@ -1518,7 +1523,7 @@ void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)
             if (exists)
             {
                 const ECBase::ECString &key2 = handle.Get()->name;
-                if (targets.FindOrDefault(key2)->first == handle)
+                if (targets.Find(key2)->first == handle)
                 {
                     continue;
                 }
@@ -1531,17 +1536,18 @@ void GraphicsStructures::Morph::AddTargets(const GUI::HeadPreset *preset)
 }
 
 // FUNCTION: 0x005703C0
-template <> NodeParameters::StringMap(ParameterMap value) : HashMap(HashMap::WithDefaultValue, value)
+template <>
+NodeParameters::ECHashMap(ParameterMap value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
 {
 }
 
-// From src/Rendering/0x00570450_StringMap_StringMap.cpp
 // FUNCTION: 0x00570450
-template <> NodeParameters::~StringMap()
+template <> NodeParameters::~ECHashMap()
 {
 }
 
-// FUNCTION: 0x00570AA0 StringMap<StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>,ECBase::ECString>::Insert
+// FUNCTION: 0x00570AA0 ECBase::ECHashMap<ECBase::ECString, ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> > >::Insert
 
 // FUNCTION: 0x00570B30
 void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *source)
@@ -1566,12 +1572,12 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *s
                 ParameterMap initial(ParameterArray(0u));
                 values.Insert(param.name, initial);
             }
-            if (!values.FindOrDefault(param.name)->HasKey(param.value))
+            if (!values.Find(param.name)->HasKey(param.value))
             {
                 ParameterArray initial(0u);
-                values.FindOrDefault(param.name)->Insert(param.value, initial);
+                values.Find(param.name)->Insert(param.value, initial);
             }
-            ParameterArray *array = values.FindOrDefault(param.name)->FindOrDefault(param.value);
+            ParameterArray *array = values.Find(param.name)->Find(param.value);
             if (array->InlineSize() <= static_cast<unsigned>(param.component) / 4)
                 array->Resize(param.component / 4 + 1, Math::Float4::Zero());
             Math::VectorUA4f &vector = (*array)[param.component / 4];

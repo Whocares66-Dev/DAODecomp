@@ -4,10 +4,7 @@
 #include "ECBase/ECStringHashParams.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 
 namespace GraphicsStructures
 {

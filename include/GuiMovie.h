@@ -23,7 +23,8 @@ namespace Graphics { class Texture; }
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "gfx/GRefCount.h"
 #include "GFxMovieView.h" // GetMovieView's body copies a GPtr<GFxMovieView>
@@ -107,7 +108,7 @@ class GuiMovie
     void ProcessAddTokenObserverBatch();               // 0x0051A8B0
     void ProcessRemoveTokenObserverBatch();            // 0x0051AC10
     void RemoveTokenObserver(ECBase::ECString *label); // 0x0051AB70, ret 4 (the key of
-                                                       // StringMap::FindOrDefault 0x00680000)
+                                                       // ECHashMap::Find 0x00680000)
     void RemoveTokenObserverByID(unsigned int id);     // 0x0051ABC0, ret 4
     Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage(const ECBase::ECString &imageName, int width,
                                                                 int height); // 0x0051A5D0
@@ -134,14 +135,14 @@ class GuiMovie
                                   // bits, MouseDown 0x00518A39
     int state;                    // +0x38: 0 in the constructor; 1 in FinishSceneFromGame, 2 in
                                   // Rewind
-    // +0x3C, 0x48 bytes: the constructor 0x0084A7D0 (StringMap<?>::StringMap, one
+    // +0x3C, 0x48 bytes: the constructor 0x0084A7D0 (ECHashMap<ECString,?>::ECHashMap, one
     // argument pushed 0 at 0x0051A0A6) on +0x3C, 0x28 (hash_map) + a string at
     // +0x28 (ECString, 0x0084A814) + the default at +0x44 (4 bytes); destroyed by
     // 0x00519760 (the hash_map's tidy, the string at +0x28 with 0x004C0DB0).
-    // Lookups through StringMap<?>:: FindOrDefault 0x00680000 and
+    // Lookups through ECHashMap<?>::Find 0x00680000 and
     // hash_map<ECString,void*>::operator[] 0x0084A670 (AddTokenObserver
     // 0x0051A459).
-    StringMap<void *, ECBase::ECString> observersByLabel; // +0x3C
+    ECBase::ECHashMap<ECBase::ECString, void *> observersByLabel; // +0x3C
     // +0x84, 0x14 bytes: a std::map head built by _Buynode 0x0051F0D0 (0x0051A0D8
     // into +0x88, size at +0x8C), the key at +0x90 and the default 0 at +0x94
     // (0x0051A0F8: mov [edi+0x10],ebx): Map<unsigned int,?>, whose FindValue

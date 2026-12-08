@@ -13,9 +13,9 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECStringHashParams.h"
 
-typedef StringMap<void *, ECBase::ECString>::Map::_Mybase VoidPtrStringHash;
-template StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
-    void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
+typedef ECBase::ECHashMap<ECBase::ECString, void *>::Base::_Mybase VoidPtrStringHash;
+template ECBase::ECHashMap<ECBase::ECString, void *>::Base::iterator ECBase::ECHashMap<
+    ECBase::ECString, void *>::Base::_Mybase::lower_bound(const ECBase::ECString &);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -443,7 +443,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECStrin
     unsigned int result;
     if (HasTokenObserver(lbl))
     {
-        void **p = observersByLabel.FindOrDefault(*label);
+        void **p = observersByLabel.Find(*label);
         GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
         result = o->id;
         o->Rebind(*extra);
@@ -551,7 +551,7 @@ void GuiMovie::ProcessAddTokenObserverBatch()
 // FUNCTION: 0x0051AB70
 void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
 {
-    GUI::ScaleformTokenObserver *observer = (GUI::ScaleformTokenObserver *)*observersByLabel.FindOrDefault(*label);
+    GUI::ScaleformTokenObserver *observer = (GUI::ScaleformTokenObserver *)*observersByLabel.Find(*label);
     if (observer != 0)
     {
         unsigned int id = observer->id;
@@ -656,6 +656,6 @@ class FxAnimSet;
 } // namespace Face
 } // namespace OC3Ent
 
-typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map AnimSetKeyMap;
+typedef ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *>::Base AnimSetKeyMap;
 
 template AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);

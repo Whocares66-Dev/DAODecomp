@@ -18,7 +18,13 @@
 #include "CutscenePlayer.h"
 #include "CAppearance.h"
 #include "SoundEmitter.h"
-#include "EC/Cutscene/ActorMember168.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "Multithreading/SynchSafePointer.h"
+namespace Animation
+{
+class AnimationTree;
+}
 struct Vector3;
 
 class AnimBase;
@@ -255,7 +261,8 @@ class __declspec(align(16)) Actor
     bool movedThisStep;                // +0x162
     char pad_0163[0x1];
     float nextRealignTime;           // +0x164
-    ActorMember168 member168;        // +0x168 (StringMap<SynchSafePointer>, 0x4C)
+    ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >
+        member168;                   // +0x168 (0x4C: constructor 0x007DF4A0, destructor 0x007DF530)
     unsigned int playAnimationCount; // +0x1B4
     bool bound;                      // +0x1B8
     bool modelNotOwned;              // +0x1B9

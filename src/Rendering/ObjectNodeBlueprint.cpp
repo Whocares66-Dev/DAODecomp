@@ -18,7 +18,8 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include <vector>
@@ -29,12 +30,13 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
-template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
+template <class K, class V, class P>
+typename ECBase::ECHashMap<K, V, P>::Cursor ECBase::ECHashMap<K, V, P>::FindCursor(const K &key)
 {
     Cursor r;
     r.second = false;
-    typename Map::iterator i = map.find(key);
-    if (i != map.end())
+    typename Base::iterator i = this->find(key);
+    if (i != this->end())
     {
         r.second = true;
         r.first = i;

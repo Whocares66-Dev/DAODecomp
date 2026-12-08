@@ -3982,7 +3982,7 @@ AddInItem::~AddInItem()
 
 // FUNCTION: 0x00484600 AddInRecord::~AddInRecord
 
-// FUNCTION: 0x004847A0 Online::NameValueMap::~NameValueMap
+// FUNCTION: 0x004847A0 ECBase::ECHashMap<ECBase::ECString,ECBase::ECString>::~ECHashMap
 // (emitted as COMDAT via Online::HttpRequest::~HttpRequest)
 
 // FUNCTION: 0x00484970 std::vector<OnlineRec84>::resize
@@ -4587,10 +4587,8 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg ar
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 } // namespace Gff4
 
-// FUNCTION: 0x00489200
-Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaultValue, name)
-{
-}
+// FUNCTION: 0x00489200 ECBase::ECHashMap<ECBase::ECString,ECBase::ECString>::ECHashMap
+template ECBase::ECHashMap<ECBase::ECString, ECBase::ECString>::ECHashMap(ECBase::ECString);
 
 namespace
 {

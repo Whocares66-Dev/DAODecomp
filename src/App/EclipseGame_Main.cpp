@@ -91,7 +91,7 @@ bool IsLogSuppressed();
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "MapWithDescriptor.h"
-#include "IdMap.h"
+#include "ECBase/ECHashMap.h"
 #include "Gff4/FlatFile.h"
 #include <math.h>
 #include "ECResMan.h"
@@ -2244,11 +2244,8 @@ MapWithDescriptor::~MapWithDescriptor()
 {
 }
 
-// FUNCTION: 0x00412E20
-template <> unsigned char IdMap<ECBase::ECString, unsigned int>::Insert(unsigned int *key, const ECBase::ECString &text)
-{
-    return insert(value_type(*key, text)).second;
-}
+// FUNCTION: 0x00412E20 ECBase::ECHashMap<unsigned int,ECBase::ECString>::Insert
+template bool ECBase::ECHashMap<unsigned int, ECBase::ECString>::Insert(const unsigned int &, const ECBase::ECString &);
 
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()
@@ -2344,8 +2341,8 @@ quit:
 }
 
 // The member table's insert: its one caller is AddMember 0x00413370 below.
-// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
-template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
+// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::InsertIfAbsent
+template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::InsertIfAbsent(K key, V value)
 {
     if (!this->empty())
     {
@@ -2400,7 +2397,7 @@ int Eclipse::UpdateTask::Execute(float step)
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
                           SmartData::NamedMemberLookup>::AddMember(unsigned int key, SmartData::IAttribute *member)
 {
-    GetValueAddress()->Insert(key, static_cast<IAttribute *>(member));
+    GetValueAddress()->InsertIfAbsent(key, static_cast<IAttribute *>(member));
     NotifyObservers();
 }
 
@@ -2409,7 +2406,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
                           SmartData::NamedMemberLookup>::SetMemberName(const ECBase::ECString *name, unsigned int key)
 {
     unsigned int k = key;
-    NamedMemberLookup::s_memberNames.Insert(&k, *name);
+    NamedMemberLookup::s_memberNames.Insert(k, *name);
 }
 
 // String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after

@@ -344,7 +344,7 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
 
 namespace
 {
-typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
+typedef ECBase::ECHashMap<ECBase::ECString, unsigned int>::Base PreloadedMap;
 } // namespace
 
 // FUNCTION: 0x00468D00
@@ -424,7 +424,7 @@ struct PreloadedMapAccess : PreloadedMap
 void Renderer::MoviePlayerInternal::ClearPreloaded()
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    StringMap<unsigned int, ECBase::ECString>::Cursor cursor = preloaded.First();
+    ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor cursor = preloaded.First();
     while (cursor.second)
     {
         BINK *bink = (BINK *)preloaded.GetValue(cursor);

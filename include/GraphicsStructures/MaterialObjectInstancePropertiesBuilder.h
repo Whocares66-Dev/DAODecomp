@@ -5,10 +5,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 namespace Graphics { class MaterialObject; }
 namespace Graphics { class GraphicsDriver; }
 

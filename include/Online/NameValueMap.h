@@ -6,24 +6,7 @@
 namespace Online
 {
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StringMap;
-typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > NameValueMapBase;
-
-} // namespace Online
-
-namespace Online
-{
-class NameValueMap : public NameValueMapBase
-{
-  public:
-#ifdef DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
-    __forceinline ~NameValueMap()
-    {
-    }
-#else
-    inline ~NameValueMap()
-    {
-    }
-#endif
-    NameValueMap(ECBase::ECString name); // 0x00489200; the string is passed by value
-};
+// The XML attribute and HTTP parameter map: ECHashMap<ECString, ECString> (constructor 0x00489200, destructor
+// 0x004847A0).
+typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString> NameValueMap;
 } // namespace Online

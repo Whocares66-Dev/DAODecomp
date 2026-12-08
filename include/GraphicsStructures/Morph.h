@@ -17,7 +17,8 @@ class MemoryFootprintTally;
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "StringMap.h"
+#include "ECBase/ECStringHashParams.h"
+#include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
 #include "Math/Vector3Decl.h"
 namespace GUI { class HeadPreset; }
@@ -114,8 +115,8 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
 
     ECBase::ECString name; // +0x08 (AddMorphTargets assigns it with
                            // ECString::operator= 0x004C2AB0)
-    typedef StringMap<NodeInfo, ECBase::ECString> NodeMap;
-    NodeMap nodes;                                      // +0x24 (ApplyMorph's FindOrDefault on +0x24)
+    typedef ECBase::ECHashMap<ECBase::ECString, NodeInfo> NodeMap;
+    NodeMap nodes;                                                          // +0x24 (ApplyMorph's Find on +0x24)
     Graphics::GraphicsDriver *manager;                                      // +0x8C (the constructor's argument)
     ECBase::ECDynArray<ECBase::ECString> partNames;     // +0x90 (count constructor 0x0040D670)
     ECBase::ECDynArray<ECBase::ECString> tintFileNames; // +0xA0
@@ -123,9 +124,9 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     {
         ObjectNodeBlueprint *node;
     };
-    typedef StringMap<TargetNode, ECBase::ECString> TargetNodeMap;
+    typedef ECBase::ECHashMap<ECBase::ECString, TargetNode> TargetNodeMap;
     typedef std::pair<Multithreading::SynchSafePointer<ObjectBlueprint>, TargetNodeMap> TargetEntry;
-    typedef StringMap<TargetEntry, ECBase::ECString> TargetMap;
+    typedef ECBase::ECHashMap<ECBase::ECString, TargetEntry> TargetMap;
     TargetMap targets; // +0xB0
 };
 } // namespace GraphicsStructures

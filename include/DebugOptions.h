@@ -7,6 +7,7 @@
 #include <map>
 #include "ECBase/ECString.h"
 #include "SmartData/SmartObject.h"
+#include "WStringMap.h"
 
 class DebugOptions : public SmartData::SmartObject
 {
@@ -21,19 +22,6 @@ class DebugOptions : public SmartData::SmartObject
         Range(float minVal, float maxVal) : a(minVal), b(maxVal)
         {
         }
-    };
-
-    class SliderRangeMap
-    {
-      public:
-        SliderRangeMap(Range defaultRange);                            // 0x006F89F0
-        SliderRangeMap(const SliderRangeMap &other);                   // 0x005E5B30
-        ~SliderRangeMap();                                             // 0x005E5AA0
-        bool Insert(const ECBase::ECString &name, const Range &range); // 0x006F8960
-
-        std::map<ECBase::ECString, Range> ranges; // +0x00
-        ECBase::ECString name;                    // +0x0C
-        Range range;                              // +0x28
     };
 
     DebugOptions();                           // 0x006F8A80
@@ -76,6 +64,8 @@ class DebugOptions : public SmartData::SmartObject
     SmartData::Attribute<bool> useOptimizedPhysics;                  // +0x240
     SmartData::Attribute<bool> enablePlasmaLogging;                  // +0x250
     SmartData::Attribute<bool> forceTrainingTutorials;               // +0x260
-    SliderRangeMap sliderRanges;                                     // +0x270
+    // the slider ranges by option name: constructor 0x006F89F0, copy 0x005E5B30, destructor 0x005E5AA0, Insert
+    // 0x006F8960
+    WStringMap<Range> sliderRanges;                                  // +0x270
     SmartData::SmartObject obj2A0;                                   // +0x2A0
 };

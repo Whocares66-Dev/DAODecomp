@@ -80,7 +80,7 @@ template <class Node> static inline AttrList::const_iterator First(Node *head, c
     return AttrList::const_iterator(first, list);
 }
 
-typedef GraphicsStructures::Morph::NodeMap::Map MorphNodeMap;
+typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeMap;
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const

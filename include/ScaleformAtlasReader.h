@@ -2,10 +2,7 @@
 #include <stddef.h>
 #include "XMLParser2/SimpleXMLBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 namespace ECBase { template <class T> class ECDynArray; }
 
 namespace GUI

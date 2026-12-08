@@ -924,7 +924,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, 
     if (meshBlueprint->boundingShape != 0)
     {
         const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
-        Morph::NodeInfo *info = morph->nodes.FindOrDefault(*key);
+        Morph::NodeInfo *info = morph->nodes.Find(*key);
         switch (mode)
         {
         case 0:

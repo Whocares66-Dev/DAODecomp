@@ -5,10 +5,7 @@
 #include <string.h>
 #include "XMLParser3000/XMLNodeBuilder.h"
 
-namespace Online
-{
-class NameValueMap;
-}
+#include "Online/NameValueMap.h"
 class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
 {
   public:
