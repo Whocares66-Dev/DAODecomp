@@ -969,7 +969,7 @@ GraphicsStructures::DependencyList::~DependencyList()
 }
 
 // FUNCTION: 0x005771B0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c,
                                                                        int d, int e)
 {
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
@@ -977,7 +977,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, GetMaxInt(),
+        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(),
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
@@ -2022,12 +2022,11 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x0057B5A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(void *partNames, const ECBase::ECString *objectName, int a3,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3,
                                                                              int pool, int w1, int w2, int w3)
 {
     ECMemory::PoolScope guard(pool);
-    const ECBase::ECDynArray<ECBase::ECString> *names =
-        static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(partNames);
+    const ECBase::ECDynArray<ECBase::ECString> *names = partNames;
     if (names->size() == 0)
     {
         return 0;

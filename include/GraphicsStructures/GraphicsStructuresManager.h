@@ -82,13 +82,13 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                  // mutex, RemoveValue on +0x78
     virtual Graphics::IBaseObject *FindByName(ECBase::ECString *name);        // slot 10, 0x005738F0: walks +0x78
                                                  // comparing names with EqualsNoCase
-    virtual Graphics::IBaseObject *CreateMergeObject(void *a, const ECBase::ECString &name, int c, int d,
+    virtual Graphics::IBaseObject *CreateMergeObject(ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c, int d,
                                     int e); // slot 11, 0x005771B0 (ret 0x14): the second argument is read as
                                             // a string (ConstructMergeObjectTask::Reset);
                                             // GUI::ComposeMorphTask::ReloadPartModel 0x00800749 passes an
                                             // ECString built from L"" (0x004C2480) and destroyed after the
                                             // call (0x004C0DB0)
-    virtual Graphics::IBaseObject *CreateMergeObjectDirect(void *partNames, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2,
+    virtual Graphics::IBaseObject *CreateMergeObjectDirect(ECBase::ECDynArray<ECBase::ECString> *partNames, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2,
                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c,
                                              int d); // slot 13, 0x00575170 (ret 0x14)
