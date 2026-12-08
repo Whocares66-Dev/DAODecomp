@@ -2284,33 +2284,22 @@ struct ProjectileQueue : Core::ListQueue<unsigned int>
 void CCObject::SaveToStruct(Gff4::BlockRef *p)
 {
     Gff4::BlockRef *out = p;
-    // Optional fields share scratch storage once their previous values are saved.
-    struct Scratch16
-    {
-        int a, b, c, d;
-    } orientationScratch, valueScratch;
     CGameObject::SaveToStruct(p);
     out->SetVector3(Gff4::FieldId::Position, &position);
     if (out->HasField(Gff4::FieldId::Orientation))
     {
-        Quaternion &temp = *reinterpret_cast<Quaternion *>(&orientationScratch);
-        Quaternion *q;
+        Quaternion value;
         AnimBase *anim = GetAnimation();
         if (anim)
         {
-            q = static_cast<Quaternion *>(anim->GetOrientation(&temp));
+            Quaternion temp;
+            value = *static_cast<Quaternion *>(anim->GetOrientation(&temp));
         }
         else
         {
             const Vector3 *orient = reinterpret_cast<const Vector3 *>(&orientation);
-            q = new (&temp)
-                Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f));
+            value = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f);
         }
-        Quaternion &value = *reinterpret_cast<Quaternion *>(&valueScratch);
-        value.x = q->x;
-        value.y = q->y;
-        value.z = q->z;
-        value.w = q->w;
         out->SetQuaternion(Gff4::FieldId::Orientation, &value.x);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
@@ -2378,7 +2367,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     if (*reinterpret_cast<int *>((char *)g_clientExoApp->GetLoadingData() + 0x70))
     {
         {
-            Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
+            Gff4::BlockRef list;
             if (out->HasField(Gff4::FieldId::SavegameCommandList) &&
                 (out->GetStructListField(&list, Gff4::FieldId::SavegameCommandList), list.block))
             {
@@ -2391,7 +2380,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
                     while (it.second)
                     {
                         Command *cmd = ReadCurrentCommand(commandQueue, &it);
-                        Gff4::BlockRef &element = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
+                        Gff4::BlockRef element;
                         list.GetStructListElement(&element, index);
                         if (cmd && element.block)
                         {
@@ -2405,8 +2394,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         }
         if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
-            Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
-            new (&list) Gff4::BlockRef(out->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue));
+            Gff4::BlockRef list(out->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue));
             if (list.block)
             {
                 CurrentActionQueue *queue = currentActionQueue;
@@ -2424,7 +2412,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     else
     {
         {
-            Gff4::BlockRef &block = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
+            Gff4::BlockRef block;
             if (out->HasField(Gff4::FieldId::SavegameCommandList) &&
                 (out->GetStructListField(&block, Gff4::FieldId::SavegameCommandList), block.block))
             {
@@ -2433,8 +2421,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         }
         if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
-            Gff4::BlockRef &block = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
-            new (&block) Gff4::BlockRef(out->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue));
+            Gff4::BlockRef block(out->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue));
             if (block.block)
             {
                 CurrentActionQueue::WriteBlank(&block);
