@@ -896,7 +896,7 @@ float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset)
 } // namespace Data
 
 // FUNCTION: 0x0062F820
-void CCParty::SendInventoryFullTelemetry(bool *added)
+void CCParty::SendInventoryFullTelemetry(const ItemMove *move)
 {
     bool sent = this->inventoryFullTelemetrySent;
     if (sent)
@@ -917,7 +917,7 @@ void CCParty::SendInventoryFullTelemetry(bool *added)
         return;
     }
     Backpack *loc = inv->backpack.Get();
-    if (*added)
+    if (move->success)
     {
         return;
     }
