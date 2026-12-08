@@ -9,7 +9,7 @@
 // - The constructor 0x005C9C10 builds the members in the order below; the
 // destructor 0x005C9EC0 calls Clear, then
 //   destroys them in reverse (RoomBoundsMap 0x005C9B80, the map's tree, the
-//   layout name, Core::PointerArray::Free 0x005C8CA0 on the rooms,
+//   layout name, ~FixedArray 0x005C8CA0 on the rooms,
 //   Resources::Release 0x004D5890 on +0x420, the two strings).
 // - Size 0x4B0: EC::ChunkManager's own members start at +0x4B0 (its mutex,
 // 0x005C92B4 lea edi,[esi+0x4b0]); the last

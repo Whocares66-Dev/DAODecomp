@@ -257,7 +257,6 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "GameModeCutsceneData.h"
 #include "Math/VectorUA4f.h"
 #include "Rect.h"
-#include "ByteArray.h"
 #include "FilteredGroupedItemView.h"
 #include "ECBase/ECStringHashParams.h"
 #include "CItem.h"
@@ -13253,7 +13252,7 @@ int ScriptCommand::LOGSTORYEVENT(int, int)
 }
 
 // FUNCTION: 0x00666E70
-void ByteArray::Resize(unsigned int size)
+template <> void FixedArray<unsigned char>::Resize(unsigned int size)
 {
     unsigned char *dst;
     if (size > 0)
@@ -14300,12 +14299,10 @@ ClusterEntry::ClusterEntry()
     memberCount = 0;
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x00669E60
 ClusterEntry::~ClusterEntry()
 {
 }
-#pragma inline_depth()
 
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
@@ -17840,7 +17837,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
         {
             ClusterEntry &cluster = clusters[i];
             FixedArray<unsigned int> &members = cluster.arr8;
-            GraphicsStructures::ByteBuffer &flags = cluster.buf10;
+            FixedArray<unsigned char> &flags = cluster.buf10;
             FixedArray<float> &distances = cluster.arr18;
             members.Resize(count);
             flags.Resize(count);
