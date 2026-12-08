@@ -1771,23 +1771,7 @@ int ItemLocation::CountItemsIf(unsigned char (*predicate)(CCItem *))
 
 // FUNCTION: 0x0069FB40 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0069FC20
-template <>
-bool SmartData::operator==
-    <short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
-        const SmartData::Attribute<short, SmartData::NoMemberLookup> &a,
-        const SmartData::Attribute<short, SmartData::NoMemberLookup> &b)
-{
-    return a.Get() == b.Get();
-}
-
-namespace SmartData
-{
-bool operator==(const Attribute<short, NoMemberLookup> &a, const Attribute<short, NoMemberLookup> &b)
-{
-    return a.value == b.value;
-}
-} // namespace SmartData
+// FUNCTION: 0x0069FC20 SmartData::operator==<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 // FUNCTION: 0x0069FC90 PartLookAtController::~PartLookAtController
 
