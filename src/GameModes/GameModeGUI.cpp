@@ -49,24 +49,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 extern LodManager g_lodManager;
 
-static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
-static inline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
-}
-
 template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
 {
     MessageFactoryRegistry::Get()->RegisterText<T>(name);

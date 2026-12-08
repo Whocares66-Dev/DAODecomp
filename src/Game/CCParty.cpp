@@ -4263,12 +4263,6 @@ static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
     tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
-static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
 // FUNCTION: 0x0063B8B0
 int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
 {
@@ -4347,7 +4341,7 @@ void CCParty::RegisterClass()
 CCParty::~CCParty()
 {
     RemoveSelectedRoot(L"SelectedChar");
-    ClearPartyRoot(L"Party");
+    ClearTokenObject(L"Party");
     while (activePartyIds.InlineSize() != 0)
     {
         Remove(activePartyIds[0], true);

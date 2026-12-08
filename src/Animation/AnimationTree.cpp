@@ -17,11 +17,6 @@ using namespace Animation;
 #pragma intrinsic(_ReadWriteBarrier)
 
 
-static inline ModelAnimation *AsModelAnimation(int *p)
-{
-    return static_cast<ModelAnimation *>(static_cast<void *>(p));
-}
-
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"

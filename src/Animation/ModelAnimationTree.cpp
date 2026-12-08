@@ -13,11 +13,6 @@
 #pragma intrinsic(_ReadBarrier)
 using namespace Animation;
 
-static inline ModelAnimation *AsModelAnimation(int *p)
-{
-    return reinterpret_cast<ModelAnimation *>(p);
-}
-
 template <>
 Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
 

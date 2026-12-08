@@ -16,14 +16,6 @@ Messages::ClassInfo GUIWorldMap::s_classInfo = {-1, 0};
 
 namespace GUI
 {
-static inline Messages::ClassInfo *SceneClassInfo()
-{
-    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-}
-} // namespace GUI
-
-namespace GUI
-{
 // FUNCTION: 0x0072ECE0
 GUIWorldMap::GUIWorldMap() : GUIScene(L"WorldMap", L"WorldMap", 3, 8, 0x10)
 {
@@ -81,7 +73,7 @@ void GUIWorldMap::Close()
 // FUNCTION: 0x0072EF70
 void GUIWorldMap::RegisterClass()
 {
-    if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1)
+    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }

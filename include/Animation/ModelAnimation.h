@@ -81,4 +81,11 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
         unsigned count;
     } tracks; // +0x48
 };
+
+// The clip a ModelAnimationTree::Entry holds: the entry's pointer is a
+// SynchSafePointer<int>, its target type erased.
+inline ModelAnimation *AsModelAnimation(int *clip)
+{
+    return reinterpret_cast<ModelAnimation *>(clip);
+}
 } // namespace Animation

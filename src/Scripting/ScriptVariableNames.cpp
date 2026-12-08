@@ -40,11 +40,6 @@ NameEntryPool g_scriptVarNameEntryPool(0x400);
 // FUNCTION: 0x00AD5890 `dynamic atexit destructor for 'ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default''
 template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
 
-inline unsigned StringCRC(ECBase::ECString *str, int n)
-{
-    return Crc32Wide(str->c_str(), n);
-}
-
 // FUNCTION: 0x004E7740
 bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
 {
@@ -285,7 +280,7 @@ void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int m
             {
                 ::ECBase::ECString *str = &e->name;
                 str->Assign(name);
-                e->nameCRC = StringCRC(str, str->size());
+                e->nameCRC = Crc32Wide(str->c_str(), str->size());
             }
             return;
         }

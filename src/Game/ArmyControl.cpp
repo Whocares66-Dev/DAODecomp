@@ -38,7 +38,7 @@ static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::E
     static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
-static inline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
@@ -588,7 +588,7 @@ SmartData::SmartObject *ArmyControl::Clone()
 // FUNCTION: 0x006FDFD0
 ArmyControl::~ArmyControl()
 {
-    ClearTokenObject(L"ArmyControl");
+    ClearToken(L"ArmyControl");
     ForScript_SetPlotActionSet(0);
     armyInfos.DestroyAll(0);
     if (defaultArmyInfo != 0)

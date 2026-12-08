@@ -2574,7 +2574,7 @@ inline Messages::ClassInfo *Journal::GetClassInfo()
     return StaticClassInfo();
 }
 
-static inline void ClearTokenObject(const ECBase::ECString &name)
+static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
@@ -2600,7 +2600,7 @@ Journal::~Journal()
     plotList.GetValueAddress()->DestroyAll(0);
     plotGroups.GetValueAddress()->DestroyAll(0);
     plotGivers.GetValueAddress()->Clear(false);
-    ClearTokenObject(L"Journal");
+    ClearToken(L"Journal");
     conversations.GetValueAddress()->DestroyAll(0);
 }
 

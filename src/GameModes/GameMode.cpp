@@ -40,18 +40,6 @@ Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -90,14 +78,6 @@ static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
 {
     GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
-}
-
-// The token manager's object is cleared by name: the name is the caller's
-// temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x00694210

@@ -103,25 +103,6 @@ ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    
 Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
 Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
 
-static inline Graphics::RenderTarget **BoundSlot(unsigned i)
-{
-    if (!(i < Renderer::s_boundTargets.count))
-    {
-        return &FixedArray<Graphics::RenderTarget *>::s_default;
-    }
-    return Renderer::s_boundTargets.Data() + i;
-}
-
-static inline Graphics::RenderTarget **SlotRef(unsigned int slot)
-{
-    Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
-    if (slot < Renderer::s_boundTargets.count)
-    {
-        p = Renderer::s_boundTargets.Data() + slot;
-    }
-    return p;
-}
-
 // The reader's four words as the original's inline setter wrote them.
 inline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
 {
@@ -325,11 +306,11 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
     {
         Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
         lock.Lock(-1);
-        if (*SlotRef(slot) != view && (view == 0 || (view->flags & 0x100) == 0))
+        if (*s_boundTargets.At(slot) != view && (view == 0 || (view->flags & 0x100) == 0))
         {
-            if (*SlotRef(slot) != 0)
+            if (*s_boundTargets.At(slot) != 0)
             {
-                (*SlotRef(slot))->MarkUnbound();
+                (*s_boundTargets.At(slot))->MarkUnbound();
             }
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::RenderTarget **w;
@@ -362,11 +343,11 @@ void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
     unsigned i = 0;
     do
     {
-        if (*BoundSlot(i) != 0 && release != 0)
+        if (*s_boundTargets.At(i) != 0 && release != 0)
         {
-            (*BoundSlot(i))->MarkUnbound();
+            (*s_boundTargets.At(i))->MarkUnbound();
         }
-        Graphics::RenderTarget **p = BoundSlot(i);
+        Graphics::RenderTarget **p = s_boundTargets.At(i);
         i = i + 1;
         *p = 0;
     } while (i < 5);
