@@ -30,7 +30,7 @@ static inline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
 static inline GraphicsStructures::Object *GraphicsObjectOf(CCCreature *creature)
 {
     Graphics::IBaseObject *c = creature->GetAnimation()->modelLods->currentModel;
-    return c != 0 ? (GraphicsStructures::Object *)((char *)c - 8) : 0;
+    return static_cast<GraphicsStructures::Object *>(c);
 }
 
 static inline RootMotion *GetRootMotion(AnimBase *anim)

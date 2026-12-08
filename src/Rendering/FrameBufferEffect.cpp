@@ -1918,7 +1918,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         ResolveTarget(dst);
         Graphics::GetCurrentDriver()->GetDisplaySettings();
         FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(static_cast<FBRenderTargetResource *>(dst));
-        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+        instruction = created;
     }
     else
     {
@@ -1935,7 +1935,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         FBICopyTargetToTarget *created =
             new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
                                       static_cast<FBRenderTargetResource *>(dst), mode);
-        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+        instruction = created;
     }
     if (instruction)
     {
@@ -2421,8 +2421,7 @@ static __forceinline void AssignTargetCanon(Renderer::FBRenderTargetResource *se
     int mode = self->surfaceFormat;
     int targetHeight = self->height;
     int targetWidth = self->width;
-    *reinterpret_cast<TexManager::TextureManager::TexturePtr *>(&self->textureHandle) =
-        tm->CreateRenderTarget(&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
+    self->textureHandle = tm->CreateRenderTarget(&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
 }
 
 // From src/Rendering/0x00461C00_Renderer_FBRenderTargetResource_Create.cpp
@@ -2453,8 +2452,7 @@ bool Renderer::FBRenderTargetResource::Create()
         AssignTargetCanon(this, tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
         if (textureHandle.target != 0)
         {
-            Graphics::TextureInternal *o =
-                reinterpret_cast<Graphics::Texture *>(textureHandle.Get())->GetNativeTexture();
+            Graphics::TextureInternal *o = textureHandle.Get()->GetNativeTexture();
             if (o != 0)
             {
                 renderTarget = o->GetNativeTexture();
