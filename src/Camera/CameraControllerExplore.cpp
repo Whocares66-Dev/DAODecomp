@@ -46,6 +46,7 @@ float CameraControllerExplore::s_roofFadeSeconds = 0.2f;
 float CameraControllerExplore::s_focusEaseSeconds = 0.6f;
 float CameraControllerExplore::s_focusEaseMinSeconds = 0.3f;
 float CameraControllerExplore::s_focusEaseMaxDistance = 15.0f;
+float CameraControllerExplore::s_closeViewMinPitchDegrees = 30.0f;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -340,7 +341,6 @@ void CameraControllerExplore::UpdateFieldOfView()
 void CameraControllerExplore::UpdatePitch(float dt)
 {
     static float s_closePitchEaseSeconds = 0.1f;
-    static volatile float s_closeViewMinPitchDegrees = 30.0f; // HACK(0x0076F1B0)
     static float s_closeViewMaxPitchDegrees = 150.0f;
     float zoom = Zoom();
     if (zoom >= s_closeViewZoom)

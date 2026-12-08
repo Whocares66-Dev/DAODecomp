@@ -12521,13 +12521,12 @@ void CCCreature::ClearHandItemStealth(CCItem *item)
 // FUNCTION: 0x006BC360
 void CCCreature::ApplyHandItemStealth(CCItem *item)
 {
-    static volatile int s_stealthCrustVfxId = 90284;
     RemoveItemStealthEffect(item);
     item->RemovePropertyVfx(item);
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
-        static_cast<volatile int &>(effect->durationType) = 4;
+        (effect->durationType) = 4;
         effect->SetInteger(0, s_stealthCrustVfxId);
         effect->abilityId = 0x186eb;
         CGameEffect::SetCreatorFromObjectId(effect, item->CGameObject_data.Get());
@@ -14709,6 +14708,7 @@ unsigned int CCCreature::GetOwnerId()
 }
 
 // CCCreature's plain .data, in the exe's order (0x00C021B8..0x00C021CC).
+volatile int CCCreature::s_stealthCrustVfxId = 90284;
 int g_timeBeforeDecay = 60000;
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;

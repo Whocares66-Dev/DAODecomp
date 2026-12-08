@@ -340,6 +340,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool CanBleed();                                              // 0x006A3A30
     bool CanCorpseDecay();                                        // 0x006A3AD0
     static int s_corpseFadeMs;
+    static volatile int s_stealthCrustVfxId;
     static int s_corpseDecayStepMs;
     static ECBase::ECDynArray<unsigned int> s_pendingCorpseIds;
     bool CanEquipItemInSlot(CCItem *item, int slot,
