@@ -1373,7 +1373,7 @@ int ClientScriptCommand::PERFORMUSEOBJECT(int id, int nArgs)
         CCObject *obj = g_clientExoApp->GetObjectById((unsigned int)b);
         if (obj != 0)
         {
-            Orders *orders = static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC);
+            Orders *orders = g_clientExoApp->gameModeController->orders;
             orders->UseObject(a, b, obj->GetAction(0));
         }
     }
@@ -1431,7 +1431,7 @@ int ClientScriptCommand::PERFORMATTACK(int commandId, int argumentCount)
             id = -1;
         else
             id = g_clientExoApp->GetControlledCreatureId();
-        static_cast<Orders *>(gmc->field_0xAC)->Attack(id, target);
+        gmc->orders->Attack(id, target);
     }
     return 0;
 }
@@ -1459,7 +1459,7 @@ int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)
     {
         if (gmc->GetGameMode() != 0)
         {
-            static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
+            g_clientExoApp->gameModeController->orders
                 ->UseAbility(id, creatureId, -1, targetId, &vec);
         }
     }
@@ -3203,7 +3203,7 @@ int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
         if (creature != 0)
         {
             int v = (int)creature->CGameObject_data.Get();
-            Orders *o = static_cast<Orders *>(gmc->field_0xAC);
+            Orders *o = gmc->orders;
             o->Talk(v, (int)obj, &text);
         }
     }

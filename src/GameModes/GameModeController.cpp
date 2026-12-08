@@ -11,6 +11,7 @@
 #include <time.h>
 #include <new>
 #include "GameModeController.h"
+#include "Orders.h"
 #include "GameMode.h"
 #include "ECMemory/ECMemory.h"
 #include "Console/Console.h"
@@ -504,10 +505,10 @@ void GameModeController::ShowRoofsForScene(bool restore)
 // FUNCTION: 0x00640B50
 GameModeController::~GameModeController()
 {
-    if (field_0xAC != 0)
+    if (orders != 0)
     {
-        ::operator delete(field_0xAC);
-        field_0xAC = 0;
+        delete orders;
+        orders = 0;
     }
     CameraRig *rig = cameraRig;
     if (rig != 0)
@@ -633,7 +634,7 @@ GameModeController::GameModeController(const GameModeController &other)
       currentModeObject(other.currentModeObject), currentMode(other.currentMode),
       requestedFromMode(other.requestedFromMode), requestForce(other.requestForce),
       clearedAtSwitch(other.clearedAtSwitch), previousMode(other.previousMode), baseRequest(other.baseRequest),
-      requestQueue(other.requestQueue), field_0xAC(other.field_0xAC), roofFade(other.roofFade)
+      requestQueue(other.requestQueue), orders(other.orders), roofFade(other.roofFade)
 {
     // the last two words copied whole (the flag with its padding)
     memcpy(&roofFadeValueCopy, &other.roofFadeValueCopy, 8);
@@ -658,7 +659,7 @@ static inline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
 GameModeController::GameModeController()
     : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),
       currentModeObject(0), currentMode(-1), requestedFromMode(-1), requestForce(0), clearedAtSwitch(0),
-      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), field_0xAC(::operator new(1))
+      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), orders(new Orders)
 {
     roofFadeValueCopy = 0.0f;
     roofFadeFlag = false;
