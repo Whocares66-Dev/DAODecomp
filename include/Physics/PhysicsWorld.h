@@ -18,7 +18,7 @@ class PhysicsWorld : public IPhysicsWorld
     virtual ~PhysicsWorld();
     virtual void BeginUpdate();
     virtual void UpdateScene(IPhysicsScene *);
-    virtual PhysicsScene *CreateScene(int);
+    virtual PhysicsScene *CreateScene(bool);
     virtual void vfunction5(IPhysicsScene *, ISimulatable *);
     virtual void vfunction6(IPhysicsScene *, ISimulatable *);
     virtual void ReleaseScene(IPhysicsScene *);

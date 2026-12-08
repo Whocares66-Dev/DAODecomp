@@ -148,7 +148,7 @@ Physics::PhysicsWorld::~PhysicsWorld()
 }
 
 // FUNCTION: 0x00837410
-Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
+Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(bool flag)
 {
     static const float s_maxTimestepSeconds = 1.0f / 30.0f;
     NxScene *sdkScene;
@@ -172,7 +172,7 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
     h->setStaticFriction(0.5f);
     h->setDynamicFriction(0.5f);
 
-    PhysicsScene *scene = new PhysicsScene(sdkScene, this, (bool &)flag);
+    PhysicsScene *scene = new PhysicsScene(sdkScene, this, flag);
     AddScene((std::vector<unsigned int> &)scenes, (unsigned int)scene, sdkScene, scene);
     return scene;
 }

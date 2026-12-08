@@ -15,7 +15,7 @@ class IPhysicsWorld
     }
     virtual void BeginUpdate() = 0;
     virtual void UpdateScene(IPhysicsScene *scene) = 0;
-    virtual PhysicsScene *CreateScene(int flag) = 0;
+    virtual PhysicsScene *CreateScene(bool flag) = 0;
     virtual void vfunction5(IPhysicsScene *scene, ISimulatable *obj) = 0;
     virtual void vfunction6(IPhysicsScene *scene, ISimulatable *obj) = 0;
     virtual void ReleaseScene(IPhysicsScene *scene) = 0;
