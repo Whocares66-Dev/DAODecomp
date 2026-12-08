@@ -184,7 +184,7 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 {
     unsigned int base = reinterpret_cast<unsigned int>(data);
     unsigned int len = size;
-    unsigned int end = *(unsigned int *)(base + 0x18) + base;
+    unsigned int end = data->dataOffset + base;
     StructReader *o = out;
     o->imageSize = len;
     o->image = (FileHeader *)base;
@@ -212,7 +212,7 @@ Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned
     unsigned int e = 0;
     if (p != 0)
     {
-        e = ((unsigned int *)p)[2] + base;
+        e = ((TemplateRecord *)p)->fieldOffset + base;
     }
     out->Init(base, size, p, e);
     return out;
