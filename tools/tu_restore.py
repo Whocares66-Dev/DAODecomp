@@ -127,7 +127,6 @@ SEPARATE_FILES = {
     "src/Rendering/SpeedTreeModel_CreateInstance.cpp": "compiled apart (EH nothrow inference)",
     "src/Rendering/SpeedTreeFadedInstances.cpp": "compiled apart (EH nothrow inference)",
     "src/Rendering/KindGeometry.cpp": "compiled apart (EH nothrow inference)",
-    "src/Rendering/SpeedTreeForest_Ctor.cpp": "compiled apart (EH nothrow inference)",
     "src/Rendering/SpawnVolumeMesh.cpp": "compiled apart (same-unit aliasing knowledge)",
     "src/Rendering/ObjectNodeMesh_WorldTransform.cpp": "compiled apart (EH frame / nothrow inference)",
     "src/Resources/Gff4_Funcs_Apart.cpp": "compiled apart (neighbours in the unit change codegen)",

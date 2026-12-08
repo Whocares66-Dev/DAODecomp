@@ -11,7 +11,9 @@ __declspec(align(16)) class Sphere
     virtual ~Sphere()
     {
     }
-    Sphere();
+    // noalias: callers may assume the constructor keeps no copy of `this` (GrowBoundsByInstance 0x00532120)
+    // while the call still counts as one that can throw (SpeedTreeForest::SpeedTreeForest 0x00535BB0)
+    __declspec(noalias) Sphere();
     void SetCenterRadius(const void *centerRadius);
     void Set(const __m128 *c, const float *r);
     Sphere &operator=(const Sphere &other);

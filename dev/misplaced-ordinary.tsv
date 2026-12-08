@@ -65,7 +65,6 @@ object	main_file	address	current_file
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x00532E60	src/Rendering/SpeedTreeLibrary.cpp
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x00534CF0	src/Rendering/SpeedTreeFadedInstances.cpp
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x005352A0	src/Rendering/SpeedTreeLibrary.cpp
-0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x00535BB0	src/Rendering/SpeedTreeForest_Ctor.cpp
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x005365C0	src/Rendering/SpeedTreeLibrary.cpp
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x005369C0	src/Rendering/SpeedTreeLibrary.cpp
 0x0052D6D0	src/Rendering/SpeedTreeForest.cpp	0x00536D30	src/Rendering/SpeedTreeLibrary.cpp
