@@ -463,7 +463,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECStrin
         GUI::ScaleformTokenObserver *obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
         observersByLabel.map[*lbl] = obs;
         observersById.entries[key] = obs;
-        ((SmartData::TokenStringObserver *)obs)->Refresh();
+        (obs)->Refresh();
     }
     return result;
 }
@@ -480,7 +480,7 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
         GUI::ScaleformTokenObserver *obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
         observersByLabel.map[label] = obj;
         observersById.entries[id] = obj;
-        ((SmartData::TokenStringObserver *)obj)->Refresh();
+        (obj)->Refresh();
     }
     else
     {

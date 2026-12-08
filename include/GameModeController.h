@@ -15,6 +15,7 @@
 class CameraControllerExplore;
 class CameraRig;
 class GameMode;
+class Orders;
 class GameModeData;
 class GameModeRequest;
 namespace Gff4
@@ -96,7 +97,7 @@ class GameModeController : public SmartData::SmartObject
     int previousMode;                                 // +0x88 structs.csv
     GameModeRequest baseRequest;                      // +0x8C
     ECBase::ECDynArray<GameModeRequest> requestQueue; // +0x9C
-    void *field_0xAC;                                 // +0xAC: one byte the constructor allocates and the
+    Orders *orders;                                   // +0xAC: one byte the constructor allocates and the
                                                       // destructor frees
     Math::SineFade roofFade;                          // +0xB0
     float roofFadeValueCopy;                          // +0xD0
@@ -136,7 +137,7 @@ typedef char GameModeController_off_clearedAtSwitch[offsetof(GameModeController,
 typedef char GameModeController_off_previousMode[offsetof(GameModeController, previousMode) == 0x88 ? 1 : -1];
 typedef char GameModeController_off_baseRequest[offsetof(GameModeController, baseRequest) == 0x8C ? 1 : -1];
 typedef char GameModeController_off_requestQueue[offsetof(GameModeController, requestQueue) == 0x9C ? 1 : -1];
-typedef char GameModeController_off_field_0xAC[offsetof(GameModeController, field_0xAC) == 0xAC ? 1 : -1];
+typedef char GameModeController_off_field_0xAC[offsetof(GameModeController, orders) == 0xAC ? 1 : -1];
 typedef char GameModeController_off_roofFade[offsetof(GameModeController, roofFade) == 0xB0 ? 1 : -1];
 typedef char GameModeController_off_roofFadeValueCopy[offsetof(GameModeController, roofFadeValueCopy) == 0xD0 ? 1 : -1];
 typedef char GameModeController_off_roofFadeFlag[offsetof(GameModeController, roofFadeFlag) == 0xD4 ? 1 : -1];

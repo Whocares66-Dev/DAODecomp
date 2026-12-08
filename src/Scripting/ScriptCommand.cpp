@@ -3608,11 +3608,9 @@ bool __stdcall EffectMatcher::IgnoreDeathIs(CGameEffect *effect, int value)
 }
 
 // FUNCTION: 0x00651850
-int __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
+bool __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
 {
-    if (effect->abilityId > 500000 && effect->abilityId < 500100)
-        return 1;
-    return 0;
+    return effect->abilityId > 500000 && effect->abilityId < 500100;
 }
 
 // From src/Scripting/0x00651880_ScriptCommand_FB_SETEFFECTRESOURCE.cpp
@@ -4023,7 +4021,7 @@ void CVirtualMachineCommands::ReportError(void *scriptName, int error)
 int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct)
 {
     int kind = type;
-    int buf[3];
+    Gff4::BlockRef buf;
     union {
         int i;
         unsigned int u;
@@ -4039,25 +4037,25 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 2)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        return ((Command *)structure)->Write(gff, &index.u, *(Gff4::BlockRef *)buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        return ((Command *)structure)->Write(gff, &index.u, buf);
     }
     if (kind == 3)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
         return kind - 2;
     }
     if (kind == 4)
     {
-        buf[0] = 0;
-        buf[1] = 0;
-        buf[2] = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, buf);
+        buf.block = 0;
+        buf.blockOffset = 0;
+        buf.offset = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, &index.u, &buf);
         return kind - 3;
     }
     if (kind == 5)
@@ -4203,7 +4201,7 @@ void *CVirtualMachineCommands::CreateGameDefinedStructure(int type)
 }
 
 // FUNCTION: 0x00652EA0
-void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue)
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue)
 {
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     ECBase::ECString *fourth;
@@ -9587,7 +9585,7 @@ int ScriptCommand::RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int)
     if (c != 0)
     {
         CCCombatData *cd = c->combatData;
-        b = static_cast<CGameEffect *>(cd->ForScript_GetAttackImpactDamageEffect((void *)id));
+        b = static_cast<CGameEffect *>(cd->ForScript_GetAttackImpactDamageEffect(id));
     }
     if (g_pVirtualMachine->StackPushEngineStructure(3, b) == 0)
         return Scripting::VMError::StackOverflow;
@@ -13707,7 +13705,7 @@ static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned>
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13722,7 +13720,7 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields,
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13736,8 +13734,8 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *field
     }
 }
 
-static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, void **labels,
-                                               void **values)
+static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, ECString **labels,
+                                               ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13752,8 +13750,8 @@ static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fie
 }
 
 // FUNCTION: 0x00666F10
-void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, void **outLabel,
-                                                           void **outValue)
+void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, ECBase::ECString **outLabel,
+                                                           ECBase::ECString **outValue)
 {
     ECString *label;
     ECString *value;
@@ -16954,7 +16952,7 @@ unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
-    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
+    return static_cast<const KDCreatureNode *>(node)->creature->position;
 }
 
 template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
@@ -18803,7 +18801,7 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
 }
 
 // FUNCTION: 0x00672E70
-void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool flag)
+void EffectMatcherVector::PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag)
 {
     EffectMatcher rule;
     rule.fn = testFunction;
@@ -19054,7 +19052,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (typeValue != 0)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::TypeIs;
+        e.fn = &EffectMatcher::TypeIs;
         e.arg = typeValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19062,7 +19060,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (abilityValue > 0)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::AbilityIs;
+        e.fn = &EffectMatcher::AbilityIs;
         e.arg = abilityValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19070,7 +19068,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (creatorValue != -1)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::CreatorIs;
+        e.fn = &EffectMatcher::CreatorIs;
         e.arg = creatorValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19102,11 +19100,11 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
         {
             EffectMatcherVector matchers(0);
             if (ignoreDeath != 0)
-                matchers.PushBackMatcher((void *)EffectMatcher::IgnoreDeathIs, 0, false);
+                matchers.PushBackMatcher(EffectMatcher::IgnoreDeathIs, 0, false);
             if (injury != 0)
             {
                 EffectMatcher e;
-                e.fn = (void *)EffectMatcher::AbilityIsInjury;
+                e.fn = EffectMatcher::AbilityIsInjury;
                 e.arg = 0;
                 e.flag = true;
                 matchers.push_back(e);
@@ -19260,7 +19258,7 @@ EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, 
     : ECBase::ECDynArray<EffectMatcher>(0)
 {
     EffectMatcher rec;
-    rec.fn = (void *)testFunction;
+    rec.fn = testFunction;
     rec.arg = value;
     rec.flag = flag;
     push_back(rec);
@@ -19394,7 +19392,7 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                     if (ability != 0)
                     {
                         EffectMatcher arg;
-                        arg.fn = (void *)EffectMatcher::AbilityIs;
+                        arg.fn = EffectMatcher::AbilityIs;
                         arg.arg = ability;
                         arg.flag = false;
                         matchers.push_back(arg);
@@ -19424,7 +19422,7 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     {
         EffectMatcher entry;
         EffectMatcherVector filter(EffectMatcher::TypeIs, 4, false);
-        entry.fn = (void *)EffectMatcher::IdIs;
+        entry.fn = EffectMatcher::IdIs;
         entry.arg = id;
         entry.flag = false;
         filter.push_back(entry);

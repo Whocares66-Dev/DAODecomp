@@ -248,7 +248,7 @@ void SlotItemLocation::RemoveItem(CCItem *item)
 }
 
 // FUNCTION: 0x007F5290
-SlotItemLocation::SlotItemLocation(void *owner, unsigned int invalidSlot) : ItemLocation((unsigned int)owner)
+SlotItemLocation::SlotItemLocation(unsigned int ownerId, unsigned int invalidSlot) : ItemLocation(ownerId)
 {
     noSlot = invalidSlot;
 }

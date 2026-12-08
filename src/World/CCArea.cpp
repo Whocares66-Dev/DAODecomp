@@ -508,9 +508,8 @@ static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
     SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, unsigned int *v)
 {
-    ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
     if (s < arr->capacity())
     {
@@ -520,7 +519,7 @@ static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigne
     }
     else
     {
-        vec->insert(vec->end(), *v);
+        arr->insert(arr->end(), *v);
     }
 }
 
@@ -563,7 +562,7 @@ unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 } // namespace SaveSchema
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
-    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
+    return static_cast<const KDCreatureNode *>(node)->creature->position;
 }
 
 struct CompareByX
@@ -1223,7 +1222,7 @@ void KDCreatureNode::SetCreature(CCCreature *creature, int unused)
     nextByX = 0;
     nextByY = 0;
     this->creature = creature;
-    CCCreature *c = (CCCreature *)creature;
+    CCCreature *c = creature;
     if (c->IsDead() == 1)
         flags |= 1;
     if ((unsigned char)c->IsActive())
@@ -1236,8 +1235,8 @@ void KDCreatureNode::SetCreature(CCCreature *creature, int unused)
 // FUNCTION: 0x0067A350
 void KDCreatureNode::GetEntry(CreatureTreeEntry *out)
 {
-    out->creature = static_cast<CCCreature *>(creature);
-    out->flags = unk8;
+    out->creature = creature;
+    out->flags = flags;
 }
 
 // FUNCTION: 0x0067A370
@@ -1399,7 +1398,7 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 int CCArea::ApplyEffectsAfterLoad()
 {
     ECBase::ECString name(ResRef(ref68).ToCString());
-    ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
+    static_cast<SEffectsHolder *>(this)->ApplyAllEffects(0);
     vf64();
     return 1;
 }
@@ -1793,7 +1792,7 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int flag, float split, un
     {
         while (n != 0 && lo->count < count)
         {
-            if (static_cast<KDCreature *>(n->creature)->coordA <= split)
+            if (n->creature->position.x <= split)
             {
                 if (lo->head != 0)
                 {
@@ -1841,7 +1840,7 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int flag, float split, un
     {
         while (n != 0 && lo->count < count)
         {
-            if (static_cast<KDCreature *>(n->creature)->coordB <= split)
+            if (n->creature->position.y <= split)
             {
                 if (lo->head != 0)
                 {
@@ -1896,10 +1895,10 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
     {
         KDCreatureNode *head = list->head;
         KDCreatureNode *tail = list->node;
-        float *pa = &static_cast<KDCreature *>(head->creature)->coordA;
+        float *pa = &head->creature->position.x;
         if (flag == 0)
         {
-            float mid = (float)((static_cast<KDCreature *>(tail->creature)->coordA - *pa) * 0.5 + *pa);
+            float mid = (float)((tail->creature->position.x - *pa) * 0.5 + *pa);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -1907,7 +1906,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode *n = head->next;
-            while (n != 0 && static_cast<KDCreature *>(n->creature)->coordA < mid)
+            while (n != 0 && n->creature->position.x < mid)
             {
                 left->count++;
                 left->node = n;
@@ -1919,7 +1918,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
         }
         else
         {
-            float mid = (float)((static_cast<KDCreature *>(tail->creature)->coordB - pa[1]) * 0.5 + pa[1]);
+            float mid = (float)((tail->creature->position.y - pa[1]) * 0.5 + pa[1]);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -1927,7 +1926,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode *n = head->next2;
-            while (n != 0 && static_cast<KDCreature *>(n->creature)->coordB < mid)
+            while (n != 0 && n->creature->position.y < mid)
             {
                 left->count++;
                 left->node = n;
@@ -3478,8 +3477,8 @@ void CCArea::UpdateTriggersAtListener(float *position)
         if (t && t->ContainsPoint(position))
             soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
     }
-    static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->Clear(false);
-    std::vector<unsigned int> *tmp = reverbTriggersBefore;
+    reverbTriggersBefore->Clear(false);
+    ECBase::ECDynArray<unsigned int> *tmp = reverbTriggersBefore;
     reverbTriggersBefore = reverbTriggersNow;
     reverbTriggersNow = tmp;
     n = reverbTriggerIds.InlineSize();
@@ -3500,29 +3499,29 @@ void CCArea::UpdateTriggersAtListener(float *position)
             }
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)->InlineSize();
+    n = reverbTriggersNow->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *nowArr = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)
+        ECBase::ECDynArray<unsigned int> *nowArr = reverbTriggersNow;
+        if (!reverbTriggersBefore
                  ->VectorContains(*InlineGetOrDefault(*nowArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow), i));
+                *InlineGetOrDefault(*reverbTriggersNow, i));
             if (o)
                 o->AsTrigger()->OnEnter(true);
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->InlineSize();
+    n = reverbTriggersBefore->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
         ECBase::ECDynArray<unsigned int> *beforeArr =
-            static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)
+            reverbTriggersBefore;
+        if (!reverbTriggersNow
                  ->VectorContains(*InlineGetOrDefault(*beforeArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore), i));
+                *InlineGetOrDefault(*reverbTriggersBefore, i));
             if (o)
                 o->AsTrigger()->OnExit(true);
         }

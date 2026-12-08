@@ -10,7 +10,7 @@
 class SlotItemLocation : public ItemLocation
 {
   public:
-    SlotItemLocation(void *owner, unsigned int invalidSlot); // 0x007F5290
+    SlotItemLocation(unsigned int ownerId, unsigned int invalidSlot); // 0x007F5290
     SlotItemLocation(const SlotItemLocation &source);        // 0x00798410
     virtual ~SlotItemLocation();                             // slot 0, 0x007984A0 (body 0x007F5320)
     virtual bool vf1C();                                     // slot 7

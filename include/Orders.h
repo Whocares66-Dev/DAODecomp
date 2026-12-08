@@ -1,8 +1,8 @@
 #pragma once
 // Orders (sizeof 1, empty class, no vftable, no RTTI): owned at
-// GameModeController::field_0xAC (allocated via operator new(1) in 0x00641370).
+// GameModeController::orders (allocated via operator new(1) in 0x00641370).
 // OrderReceived is a static __cdecl helper; Attack, Talk, UseObject, and
-// UseAbility are __thiscall member functions (all callers load field_0xAC into
+// UseAbility are __thiscall member functions (all callers load orders into
 // ECX, though the bodies do not read `this`).
 #include "Math/Vector4f.h"
 

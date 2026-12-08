@@ -74,14 +74,12 @@ unsigned char CCCombatData::WeaponsDrawn()
 }
 
 // FUNCTION: 0x007C3500
-void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
+void CCCombatData::ChooseWeaponSetRecord(void *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
     WeaponSetRecord *r = static_cast<WeaponSetRecord *>(outRecord);
     r->styleId = s_weaponSetNone.styleId;
     r->nameA = s_weaponSetNone.nameA;
     r->nameB = s_weaponSetNone.nameB;
-    typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> EquipmentAttribute;
-    EquipmentAttribute *attribute = static_cast<EquipmentAttribute *>(equipment);
     Equipment *a = attribute->Get();
     CCItem *item = a->slots.ItemIn(0);
     if (item != 0)
@@ -179,12 +177,11 @@ CGameEffect *CCCombatData::FindImpactEffect(unsigned int id)
 }
 
 // FUNCTION: 0x007C3770
-CGameEffect *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
+CGameEffect *CCCombatData::ForScript_GetAttackImpactDamageEffect(unsigned int id)
 {
-    CGameEffect *effect = FindImpactEffect(reinterpret_cast<unsigned int>(id));
-    id = effect;
+    CGameEffect *effect = FindImpactEffect(id);
     if (effect != 0)
-        impactEffects.RemoveValue(*reinterpret_cast<CGameEffect **>(&id));
+        impactEffects.RemoveValue(effect);
     return effect;
 }
 

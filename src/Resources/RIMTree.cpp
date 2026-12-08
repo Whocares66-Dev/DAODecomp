@@ -211,17 +211,17 @@ bool RIMTree::HasNoChildren() const
 
 // From src/Resources/0x00A58D50_RIMTreeManager_IsLoaded.cpp
 // FUNCTION: 0x00A58D50
-bool RIMTreeManager::IsLoaded(unsigned int treeId)
+bool RIMTreeManager::IsLoaded(RIMTree *tree)
 {
-    bool found = loadedTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
+    bool found = loadedTrees.VectorContains(tree);
     return found ? true : false;
 }
 
 // From src/Resources/0x00A58D70_RIMTreeManager_IsLoading.cpp
 // FUNCTION: 0x00A58D70
-bool RIMTreeManager::IsLoading(unsigned int treeId)
+bool RIMTreeManager::IsLoading(RIMTree *tree)
 {
-    bool found = loadingTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
+    bool found = loadingTrees.VectorContains(tree);
     return found ? true : false;
 }
 
@@ -420,7 +420,7 @@ bool RIMTreeManager::Unload(RIMTree *tree)
     if (tree != 0)
     {
         ECBase::ECDynArray<RIMTree *> descendants(0);
-        if (IsLoaded((unsigned int)tree) || IsLoading((unsigned int)tree))
+        if (IsLoaded(tree) || IsLoading(tree))
         {
             tree->CollectDescendants(&descendants);
             unsigned int count = descendants.size();
@@ -453,7 +453,7 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
         unsigned int count = found.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (!IsLoading((unsigned int)tree) && !IsLoaded((unsigned int)tree))
+            if (!IsLoading(tree) && !IsLoaded(tree))
             {
                 RIMTree **value = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(found)[i];
                 if (((Core::Vector *)&queuedTrees)->VectorIndexOf<unsigned int>((unsigned int *)value) == -1)

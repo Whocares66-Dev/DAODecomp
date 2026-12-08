@@ -1212,7 +1212,7 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 // FUNCTION: 0x0070BC60
 bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
 {
-    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
+    g_clientExoApp->gameModeController->orders
         ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
 }
@@ -3290,7 +3290,7 @@ void GameModeExplore::Leave(int arg)
 // FUNCTION: 0x00711680
 void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f * e)
 {
-    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)->UseAbility(a, b, c, d, e);
+    g_clientExoApp->gameModeController->orders->UseAbility(a, b, c, d, e);
     EndTargeting();
 }
 
@@ -3818,7 +3818,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
     if (!party)
         return false;
     GameModeController *controller = g_clientExoApp->gameModeController;
-    Orders *orders = static_cast<Orders *>(controller->field_0xAC);
+    Orders *orders = controller->orders;
     ECBase::ECDynArray<CCCreature *> selected(0);
     switch (action)
     {

@@ -55,7 +55,7 @@ class AbilityMatchers : public EffectMatcherVector
   public:
     __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
-        r.fn = (void *)&EffectMatcher::AbilityIs;
+        r.fn = &EffectMatcher::AbilityIs;
         r.arg = 0;
         r.flag = true;
         push_back(r);
@@ -341,15 +341,15 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
         if (!includeAll)
         {
             EffectMatcher r;
-            r.fn = (void *)&EffectMatcher::DurationTypeIs;
+            r.fn = &EffectMatcher::DurationTypeIs;
             r.arg = 6;
             r.flag = true;
             matchers->push_back(r);
-            r.fn = (void *)&EffectMatcher::DurationTypeIs;
+            r.fn = &EffectMatcher::DurationTypeIs;
             r.arg = 5;
             r.flag = true;
             matchers->push_back(r);
-            r.fn = (void *)&EffectMatcher::InvalidWordIs;
+            r.fn = &EffectMatcher::InvalidWordIs;
             r.arg = 0;
             r.flag = false;
             matchers->push_back(r);
@@ -365,7 +365,7 @@ struct InvalidEffectPattern
     EffectMatcherVector matchers;
     __forceinline InvalidEffectPattern(EffectMatcher &rule) : matchers(0)
     {
-        rule.fn = reinterpret_cast<void *>(&EffectMatcher::InvalidWordIs);
+        rule.fn = &EffectMatcher::InvalidWordIs;
         rule.arg = 1;
         rule.flag = false;
         matchers.push_back(rule);
@@ -416,19 +416,19 @@ void EffectsHolder::GetAbilityEffects(void *pattern)
 {
     EffectMatcher r;
     AbilityMatchers matchers(r);
-    r.fn = (void *)&EffectMatcher::DurationTypeIs;
+    r.fn = &EffectMatcher::DurationTypeIs;
     r.arg = 1;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.fn = &EffectMatcher::TypeIs;
     r.arg = 4;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.fn = &EffectMatcher::TypeIs;
     r.arg = 6;
     r.flag = true;
     matchers.push_back(r);
-    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.fn = &EffectMatcher::TypeIs;
     r.arg = 10;
     r.flag = true;
     matchers.push_back(r);

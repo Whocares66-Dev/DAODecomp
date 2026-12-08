@@ -113,8 +113,9 @@ __forceinline bool HasRunes(ScriptVariableTable *table)
 {
     if (!table)
         return false;
-    int key[2] = {0, 13};
-    return table->ForScript_GetLocalInt((const ScriptVariableKey *)key) != 0;
+    ScriptVariableKey key;
+    key.mode = 13;
+    return table->ForScript_GetLocalInt(&key) != 0;
 }
 
 inline bool ItemMatchesWearer(CCItem *item, CCItem *self)
@@ -133,7 +134,7 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
                                    bool flag)
 {
     EffectMatcher m;
-    m.fn = (void *)fn;
+    m.fn = fn;
     m.arg = id;
     m.flag = flag;
     matchers.push_back(m);
@@ -232,14 +233,14 @@ void CCItem::Update()
 {
     unsigned __int64 t = Clock::Microseconds();
     objectTimer->Update();
-    static_cast<SEffectsHolder *>(this)->UpdateEffects();
+    UpdateEffects();
     StepCommands((int)t, (int)(t >> 32));
 }
 
 // FUNCTION: 0x00752B80
 void CCItem::ReleaseAnimation()
 {
-    AnimBase *anim = (AnimBase *)GetAnimation();
+    AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
         anim->Unload();
@@ -407,7 +408,7 @@ unsigned int CCItem::GetStatColumnHash(int statId)
     {
         ECBase::ECString s;
         table->GetStringByRowId(statId, 0xb49ca166, &s);
-        result = ((ECBase::ECString *)&s)->ToLowerAscii().Crc32();
+        result = s.ToLowerAscii().Crc32();
     }
     return result;
 }
@@ -778,7 +779,7 @@ Graphics::IBaseObject *CCItem::GetModelObject()
     {
         slot = 4;
     }
-    AnimBaseWield *anim = (AnimBaseWield *)creature->GetAnimation();
+    AnimBaseWield *anim = static_cast<AnimBaseWield *>(creature->GetAnimation());
     if (anim == 0)
     {
         return 0;
@@ -1692,28 +1693,28 @@ void CCItem::RemovePropertyVfx(CCItem *item)
         C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
         int dummy = 0;
         table->GetIntByRowId(item->currentVfxPropertyId, 0x4fe5e973, &dummy);
-        void *found = 0;
-        table->GetIntByRowId(item->currentVfxPropertyId, 0x9512145e, (int *)&found);
+        int found = 0;
+        table->GetIntByRowId(item->currentVfxPropertyId, 0x9512145e, &found);
         if (found)
         {
             EffectMatcherVector matchers(0);
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::CreatorIs;
+                m.fn = EffectMatcher::CreatorIs;
                 m.arg = item->CGameObject_data.Get();
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::DurationTypeIs;
+                m.fn = EffectMatcher::DurationTypeIs;
                 m.arg = 4;
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::AbilityIs;
+                m.fn = EffectMatcher::AbilityIs;
                 m.arg = item->currentVfxPropertyId;
                 m.flag = false;
                 matchers.push_back(m);
@@ -1746,11 +1747,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
         creatorId = CGameObject_data.Get();
     EffectMatcher m;
     EffectMatcherVector matchers(0);
-    m.fn = (void *)&EffectMatcher::CreatorIs;
+    m.fn = &EffectMatcher::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
     matchers.push_back(m);
-    m.fn = (void *)&EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
     matchers.push_back(m);
@@ -1847,8 +1848,8 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
     do
     {
         int rowId = (*arr)[i].Get();
-        unsigned int hit = 0;
-        table->GetIntByRowId(rowId, 0x4fe5e973, (int *)&hit);
+        int hit = 0;
+        table->GetIntByRowId(rowId, 0x4fe5e973, &hit);
         if (hit == 2)
         {
             CScriptEvent *ev = new CScriptEvent();

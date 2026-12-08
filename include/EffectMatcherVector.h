@@ -15,23 +15,20 @@ class EffectMatcher
     static bool __stdcall IsSync(CGameEffect *, int);         // 0x0079F2C0
     static bool __stdcall EngineFlagIs(CGameEffect *, int);   // 0x0079F2E0
     static bool __stdcall IgnoreDeathIs(CGameEffect *, int);  // 0x00651830
-    static int __stdcall AbilityIsInjury(CGameEffect *, int); // 0x00651850
+    static bool __stdcall AbilityIsInjury(CGameEffect *, int); // 0x00651850
     static bool __stdcall TypeIs(CGameEffect *, int);         // 0x00651810
     static bool __stdcall AbilityIs(CGameEffect *, int);      // 0x006517F0
     static bool __stdcall VfxIs(CGameEffect *, int);          // 0x00742D10
-    void *fn;
+    Predicate fn;
     int arg;
     bool flag;
     EffectMatcher()
     {
     }
-    EffectMatcher(void *f, int t, unsigned char b) : fn(f), arg(t), flag(b)
+    EffectMatcher(int id) : fn(&IdIs), arg(id), flag(false)
     {
     }
-    EffectMatcher(int id) : fn((void *)&IdIs), arg(id), flag(false)
-    {
-    }
-    EffectMatcher(Predicate test, int type, bool inverted) : fn((void *)test), arg(type), flag(inverted)
+    EffectMatcher(Predicate test, int type, bool inverted) : fn(test), arg(type), flag(inverted)
     {
     }
 };
@@ -42,14 +39,14 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
     using std::vector<EffectMatcher>::_Tidy;
     EffectMatcherVector(unsigned int);
     EffectMatcherVector(EffectMatcher::Predicate, int, bool);       // 0x006741E0
-    void PushBackMatcher(void *testFunction, int value, bool flag); // 0x00672E70
+    void PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };
 
 class MatcherPattern : public EffectMatcherVector
 {
   public:
-    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
+    __forceinline MatcherPattern(EffectMatcher &m, EffectMatcher::Predicate f, int a, bool b) : EffectMatcherVector(0)
     {
         m.fn = f;
         m.arg = a;
@@ -72,7 +69,7 @@ struct DeathEffectMatchers
     __forceinline DeathEffectMatchers() : matchers(0)
     {
         EffectMatcher desc;
-        desc.fn = (void *)EffectMatcher::DurationTypeIs;
+        desc.fn = EffectMatcher::DurationTypeIs;
         desc.arg = 6;
         desc.flag = 0;
         matchers.push_back(desc);
@@ -88,7 +85,7 @@ struct VisualEffectMatchers
     __forceinline VisualEffectMatchers() : matchers(0)
     {
         EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
+        matcher.fn = EffectMatcher::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
         matchers.push_back(matcher);

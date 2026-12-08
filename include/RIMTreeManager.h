@@ -44,8 +44,8 @@ class RIMTreeManager : public Messages::Observable
     void Clear();
     void SendRimLoaded(const ECBase::ECString *);
     void SendRimUnloaded(const ECBase::ECString &);
-    bool IsLoaded(unsigned);
-    bool IsLoading(unsigned);
+    bool IsLoaded(RIMTree *);
+    bool IsLoading(RIMTree *);
     RIMTree *FindNode(ECBase::ECString *);
     bool Update(float);
     bool Unload(RIMTree *);

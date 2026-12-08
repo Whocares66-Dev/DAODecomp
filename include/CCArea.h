@@ -429,8 +429,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;        // +0x348
     ECBase::ECDynArray<unsigned int> volumeTriggerIds;        // +0x358
     ECBase::ECDynArray<unsigned int> soundsRegionsAtListener; // +0x368
-    std::vector<unsigned int> *reverbTriggersNow;             // +0x378
-    std::vector<unsigned int> *reverbTriggersBefore;          // +0x37C
+    ECBase::ECDynArray<unsigned int> *reverbTriggersNow;      // +0x378
+    ECBase::ECDynArray<unsigned int> *reverbTriggersBefore;   // +0x37C
     int unk380;                                               // +0x380
     int unk384;                                               // +0x384
     int unk388;                                               // +0x388

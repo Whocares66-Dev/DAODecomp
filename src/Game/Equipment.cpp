@@ -116,10 +116,10 @@ static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
         {
             if (!((unsigned)cnt > 0))
                 _invalid_parameter_noinfo();
-            return (ItemLocation *)eq->weaponSets.RawFirstRef();
+            return eq->weaponSets.RawFirstRef();
         }
     }
-    return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
+    return &ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
 static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
@@ -130,9 +130,9 @@ static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
         unsigned n = eq->weaponSets.RawLastRef() - b;
         if (!(1 < n))
             _invalid_parameter_noinfo();
-        return (ItemLocation *)(eq->weaponSets.RawFirstRef() + 1);
+        return eq->weaponSets.RawFirstRef() + 1;
     }
-    return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
+    return &ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
 // FUNCTION: 0x007970D0
@@ -338,7 +338,7 @@ template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::op
 // src/Game/0x00797510_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
 // FUNCTION: 0x00797510
 EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
-    : liveSlots((ItemLocation *)(&eq->slots)), set0(EqSet0Arg(eq)), set1(EqSet1Arg(eq))
+    : liveSlots(&eq->slots), set0(EqSet0Arg(eq)), set1(EqSet1Arg(eq))
 {
 }
 
@@ -438,7 +438,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             switching = true;
             InventoryFlagsGuard guard(0x202);
             {
-                IteratorWorkspace workspace(reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
+                IteratorWorkspace workspace(weaponSets.GetOrDefault(setIndex));
                 IteratorAccess &it = workspace.first;
                 while (it.IsValid())
                 {
@@ -454,7 +454,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             }
             {
                 TargetIteratorWorkspace destination(
-                    reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
+                    weaponSets.GetOrDefault(setIndex));
                 IteratorAccess &target = destination.first;
                 while (target.IsValid())
                 {
@@ -678,7 +678,7 @@ Equipment::~Equipment()
 // FUNCTION: 0x00798150
 inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 {
-    return (CCItem *)(slots.GetItemByIndex(index));
+    return slots.GetItemByIndex(index);
 }
 
 // From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
@@ -746,9 +746,9 @@ int SlotItemLocation::GetItemCount()
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
-static __forceinline void *OwnerIdOf(CCCreature *o)
+static __forceinline unsigned int OwnerIdOf(CCCreature *o)
 {
-    void *id = (void *)o->CGameObject_data.Get();
+    unsigned int id = o->CGameObject_data.Get();
     return id;
 }
 

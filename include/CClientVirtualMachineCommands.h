@@ -35,8 +35,8 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     virtual int vf40();
     virtual ECBase::ECString GetGameDefinedStructureName(int type);
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type);
-    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, void **a4, void **a5);
-    virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue);
+    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4, ECBase::ECString **a5);
+    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
     virtual void SendToDebugger(void *buffer, int length);

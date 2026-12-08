@@ -12528,7 +12528,7 @@ void CCCreature::RefreshPoolMemberState()
 
             EffectMatcherVector matchers(0);
             EffectMatcher m;
-            m.fn = (void *)&EffectMatcher::TypeIs;
+            m.fn = &EffectMatcher::TypeIs;
             m.arg = 0x3f1;
             m.flag = 0;
             matchers.push_back(m);
@@ -12568,11 +12568,11 @@ void CCCreature::RemoveItemGhostEffect(CCItem *item)
     CCItem *self = item;
     EffectMatcherVector matchers(0);
     EffectMatcher m;
-    m.fn = (void *)&EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = 0;
     matchers.push_back(m);
-    m.fn = (void *)&EffectMatcher::AbilityIs;
+    m.fn = &EffectMatcher::AbilityIs;
     m.arg = 0x249f4;
     m.flag = 0;
     matchers.push_back(m);
@@ -12666,11 +12666,11 @@ void CCCreature::RemoveItemStealthEffect(void *item)
 {
     EffectMatcherVector matchers(0);
     EffectMatcher matcher;
-    matcher.fn = (void *)&EffectMatcher::DurationTypeIs;
+    matcher.fn = &EffectMatcher::DurationTypeIs;
     matcher.arg = 4;
     matcher.flag = 0;
     matchers.push_back(matcher);
-    matcher.fn = (void *)&EffectMatcher::AbilityIs;
+    matcher.fn = &EffectMatcher::AbilityIs;
     matcher.arg = 0x186eb;
     matcher.flag = 0;
     matchers.push_back(matcher);
@@ -12983,7 +12983,7 @@ int CCCreature::GetSummonEffectObject()
     {
         EffectMatcherVector matchers(0);
         EffectMatcher m;
-        m.fn = (void *)EffectMatcher::TypeIs;
+        m.fn = EffectMatcher::TypeIs;
         m.arg = 0x3f1;
         m.flag = 0;
         matchers.push_back(m);
@@ -13933,7 +13933,7 @@ struct KillerDeathMatchers
     {
         get()->EffectMatcherVector::EffectMatcherVector(n);
     }
-    __forceinline KillerDeathMatchers(void *fn, int type, bool flag)
+    __forceinline KillerDeathMatchers(EffectMatcher::Predicate fn, int type, bool flag)
     {
         this->KillerDeathMatchers::KillerDeathMatchers(0);
         KillerDeathMatcher m;
@@ -13954,7 +13954,7 @@ int CCCreature::GetKillerDeathAnimation()
     int result = 0;
     ECBase::ECDynArray<CGameEffect *> list(0);
     {
-        KillerDeathMatchers matchers((void *)&EffectMatcher::TypeIs, 7, false);
+        KillerDeathMatchers matchers(&EffectMatcher::TypeIs, 7, false);
         CollectEffects(&list, matchers.get(), true);
     }
     if (list.RawFirst() != 0)
