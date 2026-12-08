@@ -721,3 +721,13 @@ and then on the sites.
   ahead of the place included; the file's declaration count (see dev/linking.md) is a different counter. A function
   whose only difference is such an order, in a unit built on rewritten library headers, is waiting for the inline
   bodies ahead of it, not for a source form of its own.
+- **The other side of the linkage rule: a global that only one translation unit touches may be a file-level
+  `static`, and then a store to it cannot alias a load through a pointer.** The engine's random state 0x00C31994 is
+  referenced 28 times in the exe, all between 0x0053DEF1 and 0x00541157 (the emitter unit). SpawnSplat 0x005405E0
+  steps it (`mov eax,[state]; imul eax,eax,0x343fd; mov edi,[ecx+0x310]; add eax,0x269ec3; mov [state],eax`): with
+  an extern `g_randomState` the `this->emitterBlueprint` load is scheduled before the `imul` (it must stay ahead of a
+  store it might alias), with `static unsigned int` at file level it comes after it as in the exe and the
+  `__restrict` copy of `this` is not needed. A local static of an inline generator behaves like the extern (its
+  COMDAT has external linkage). Check the exe's cross-references of a global before choosing its linkage: one
+  contiguous code range means one unit. The fix waits for that unit to be one file again (the state is used from
+  AgeMapKey.cpp, ObjectNodeEmitter.cpp and SpawnVolumeSphere.cpp; five other files only carry an unused `extern`).
