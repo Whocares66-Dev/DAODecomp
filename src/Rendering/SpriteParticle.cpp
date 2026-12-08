@@ -303,7 +303,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 }
 
 // FUNCTION: 0x0057C340
-void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, void *, float dt)
+void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *, float dt)
 {
     unsigned int seed = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
     int r = (int)((seed >> 16) & 0x7fff);
