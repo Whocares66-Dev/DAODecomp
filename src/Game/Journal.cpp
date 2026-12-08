@@ -2810,8 +2810,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(0x408b))
                 {
-                    completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                    unsigned char completedDefault = 0;
+                    completed = elem.GetUInt8(0x408b, &completedDefault) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
@@ -2821,8 +2821,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool updated = false;
                 if (elem.HasField(0x409c))
                 {
-                    updated = false;
-                    updated = elem.GetUInt8(0x409c, reinterpret_cast<unsigned char *>(&updated)) != 0;
+                    unsigned char updatedDefault = 0;
+                    updated = elem.GetUInt8(0x409c, &updatedDefault) != 0;
                 }
                 UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
             }
@@ -2864,8 +2864,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(0x408b))
                 {
-                    completed = false;
-                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                    unsigned char completedDefault = 0;
+                    completed = elem.GetUInt8(0x408b, &completedDefault) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(0x408c))
