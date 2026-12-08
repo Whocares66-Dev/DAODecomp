@@ -12733,7 +12733,7 @@ int ScriptCommand::GETITEMEQUIPSLOT(int, int)
         CCCreature *creature = g_clientExoApp->GetCreatureById(item->wearerId);
         if (creature != 0)
         {
-            slot = ((ItemLocation *)creature->equipment.Get())->FindItemLocationOrInvalid(item).slot;
+            slot = (creature->equipment.Get())->FindItemLocationOrInvalid(item).slot;
         }
     }
     return g_pVirtualMachine->StackPushInteger(slot) != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -18632,7 +18632,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             {
                 if (mode > 0)
                 {
-                    ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
+                    ItemIteratorHandle it(creature->equipment.Get());
                     for (;;)
                     {
                         if (!(it.handle ? it.handle->IsValidBool() : false))
@@ -18715,7 +18715,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())
             {
-                ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
+                ItemIteratorHandle it(placeable->inventory.Get());
                 for (;;)
                 {
                     if (!(it.handle ? it.handle->IsValidBool() : false))
@@ -18737,7 +18737,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             Store *placeable = obj->AsStore();
             if (placeable && placeable->inventory.Get())
             {
-                ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
+                ItemIteratorHandle it(placeable->inventory.Get());
                 for (;;)
                 {
                     if (!(it.handle ? it.handle->IsValidBool() : false))
