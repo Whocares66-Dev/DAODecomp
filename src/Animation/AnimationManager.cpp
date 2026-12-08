@@ -228,14 +228,6 @@ void *Animation::AnimationManager::PopEvent(unsigned char which)
     return result;
 }
 
-// Same-unit visible COMDAT body (0x00A38EA0): VC8's register allocator relies
-// on seeing that HasGff4Header preserves ecx/edx and does not write through
-// image when coalescing converted into esi across the call.
-inline __declspec(noinline) int Gff4::ImageView::HasGff4Header() const
-{
-    return data != 0 && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
-}
-
 static __forceinline const char *ImageData(const Gff4::FileHeader *header)
 {
     const char *bytes = reinterpret_cast<const char *>(header);
@@ -280,6 +272,7 @@ static __forceinline bool SetConvertedImage(Gff4::ImageView &image, void *data, 
     return false;
 }
 
+// NONMATCHING: 206 bytes differ; converted is loaded into ecx and copied to esi (exe: loaded into esi), 2 bytes longer
 // FUNCTION: 0x0080ECF0
 bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName,
                                                 ECBase::ECDynArray<ECBase::ECString> *nodeNames,
