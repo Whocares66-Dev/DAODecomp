@@ -1,7 +1,5 @@
 #pragma once
 
-struct FeslHandler;
-
 namespace Fesl
 {
 
@@ -21,7 +19,7 @@ class Transactor
     virtual void SendWithCallback(TxnPacket *request, const MemberCallback &callback, void *context,
                                   unsigned timeout) = 0;
     virtual int Send(TxnPacket *request) = 0;
-    virtual void SendRaw(TxnPacket *request, void(__cdecl *callback)(void *, ::FeslHandler *), void *context,
+    virtual void SendRaw(TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
                          unsigned timeout) = 0;
     virtual int SendResponse(TxnPacket *request) = 0;
     virtual void RegisterHandler(HandlerKey *key, const int *data, int value) = 0;

@@ -120,9 +120,9 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf18(int error);
     virtual void OnConnectionLost(int code);                  // 0x004866D0
     virtual void OnTermsOfServiceError(int code);             // 0x00478D00
-    virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
+    virtual void OnLoginFailed(int code, int count, const Fesl::FieldError *errors); // 0x00480FB0
     virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
-    virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
+    virtual void OnAuthFailed(int code, int count, const Fesl::FieldError *errors); // 0x004869D0
     virtual void OnLoginError(int code);                      // 0x00478DF0
     virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
@@ -186,15 +186,14 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECString GetOnlineToken();                      // 0x00474CE0
     void ApplyAddInChanges(int unused);                     // 0x00474DD0
     void SaveTermsOfService(char *text);                    // 0x00475A60
-    ECBase::ECString GetFeslErrorText(int code, int count,
-                                      void *entries);                 // 0x00475BF0
+    ECBase::ECString GetFeslErrorText(int code, int count, const Fesl::FieldError *errors); // 0x00475BF0
     void FormatFeslResultError(Fesl::TxnPacket *result, int unused);             // 0x00477EB0
     void SetCurrentAccountName(const ECBase::ECString &name);         // 0x00477F10
     void Disconnect();                                                // 0x00478AA0
     void OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a);           // 0x00478AE0
     void SaveLogin();                                                 // 0x00478BB0
     void LoadSavedLogin();                                            // 0x00478C70
-    void LogError(int code, int arg1, int arg2);                      // 0x00479010
+    void LogError(int code, int count, const Fesl::FieldError *errors);           // 0x00479010
     void HandleContentInstallerComplete(ECBase::ECString *uid, int error);        // 0x004790D0
     static const char *GetLocaleLanguageCode();                       // 0x004791B0
     void BeginReconnect();                                            // 0x004794B0
@@ -207,7 +206,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char HasAchievementByIndex(unsigned int index);          // 0x0047A5C0
     unsigned char HasAchievementByName(const ECBase::ECString &name); // 0x0047A610
     Achievement GetAchievement(int index);                            // 0x0047A700
-    ECBase::ECString GetErrorMessage(int code, int a3, int a4);       // 0x0047A7F0
+    ECBase::ECString GetErrorMessage(int code, int count, const Fesl::FieldError *errors); // 0x0047A7F0
     unsigned char AddProfileAccount(Gff4::BlockRef *root,
                                     ECBase::ECString *name);  // 0x0047BD60
     bool RemoveCurrentAccountProfile();                       // 0x0047BDF0

@@ -934,75 +934,6 @@ typedef eastl::VectorBase<
 
 void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
 
-struct FeslWrapper
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void *f3();
-};
-
-struct FeslConnection
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5(char *, int);
-    virtual void f6(char *, int);
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10(char *);
-};
-
-struct FeslTimer
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6(int);
-};
-
-struct FeslState
-{
-    char pad0[4];
-    FeslConnection *connection;
-    char pad8[0xd4];
-    FeslTimer *timer;
-};
-
-struct FeslManager
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2(int, int);
-};
-
-inline void Notify(FeslManager *m)
-{
-    m->f2(4, 0);
-}
-
-struct FeslRoot
-{
-    char pad[0x33c0];
-    FeslManager *manager;
-};
-
-struct FeslHandler
-{
-    virtual FeslRoot *f0();
-    FeslWrapper wrapper;
-    char pad[8];
-    bool initialized, enabled;
-    void HandleHelloResponse(Fesl::TxnPacket *);
-};
-
 namespace Fesl
 {
 extern LegacyCommand *g_rankCommandTable[];
@@ -6764,7 +6695,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
 }
 
 // FUNCTION: 0x00424EC0
-void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, FeslHandler *), void *context,
+void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
                              unsigned timeout)
 {
     Fesl::MemberCallback cb(0, 0, &callback, sizeof(callback));
@@ -8952,8 +8883,8 @@ inline Fesl::SystemService::~SystemService()
 
 inline Fesl::SystemService::SystemService(::ServiceHubImpl *owner) : HubService(owner)
 {
-    unk11 = false;
-    unk10 = false;
+    memCheckDone = false;
+    helloDone = false;
     FUN_00422740();
 }
 
@@ -8990,11 +8921,11 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
         fields.SetMessageType(0x66737973);
         fields.SetString("TXN", "MemCheck");
         fields.SetString("result", check.text);
-        fields.SetUnk28((unk11 != 0) + 3);
+        fields.SetUnk28((memCheckDone != 0) + 3);
         vf00()->SendResponse(&fields);
-        if (unk10 && !unk11)
+        if (helloDone && !memCheckDone)
             NotifyConnected(vf00());
-        unk11 = 1;
+        memCheckDone = true;
     }
 }
 
@@ -11475,30 +11406,26 @@ void Fesl::AllocatorImpl::vf06(int)
 
 // From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
 // FUNCTION: 0x0042C050
-void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
+void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
 {
-    FeslState *state = (FeslState *)wrapper.f3();
+    ::ServiceHubImpl *hub = GetHub();
     if (fields->GetStatusValue() == 0)
     {
-        Fesl::HelloResponse context(fields);
+        HelloResponse context(fields);
         DAT_00C1DA20->SetServerTime(&context.currentTime);
-        FeslConnection *connection = state->connection;
-        connection->f5(context.theaterIp, context.theaterPort);
-        connection->f6(context.messengerIp, context.messengerPort);
-        Fesl::DomainPartition remap;
+        HostResolverImpl *resolver = hub->hostResolver;
+        resolver->SetDefaultHost(context.theaterIp, context.theaterPort);
+        resolver->SetOverrideHost(context.messengerIp, context.messengerPort);
+        DomainPartition remap;
         remap.components[0][0] = 0;
         remap.components[1][0] = 0;
         remap.components[2][0] = 0;
         remap.Parse("");
         FUN_00422CF0(&remap, fields);
-        state->connection->f10(remap.components[0]);
-        state->timer->f6(context.timeout * 1000);
-        if (enabled && !initialized)
-        {
-            FeslRoot *root = f0();
-            FeslManager *m = root->manager;
-            m->f2(4, 0);
-        }
+        hub->hostResolver->SetDomainPartition(remap);
+        hub->feslConnection->SetTimeout(context.timeout * 1000);
+        if (memCheckDone && !helloDone)
+            NotifyConnected(vf00());
         char local[32] = {0};
         char utc[32] = {0};
         char diff[65] = {0};
@@ -11508,7 +11435,7 @@ void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
         DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Local Timezone): %s\n", local);
         DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", utc);
         DAT_00C1D9E8->Printf(128, "Time Difference (Seconds): %s\n", diff);
-        initialized = true;
+        helloDone = true;
     }
     else
         DAT_00C1DA20->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
@@ -11516,9 +11443,9 @@ void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
-void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
+void __cdecl FUN_0042C2B0(void *value, void *userData)
 {
-    object->HandleHelloResponse(static_cast<Fesl::TxnPacket *>(arg));
+    static_cast<Fesl::SystemService *>(userData)->HandleHelloResponse(static_cast<Fesl::TxnPacket *>(value));
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
@@ -12672,9 +12599,7 @@ TransactorImpl *Fesl::SystemService::vf00()
     return GetHub()->feslTransactor;
 }
 
-struct FeslHandler;
-
-void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
+void __cdecl FUN_0042C2B0(void *value, void *userData);
 
 void __cdecl FUN_0042C2C0(void *value, void *userData);
 
@@ -12709,8 +12634,8 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         char buffer[256];
         TxnPacket request(buffer, 256);
         ::ServiceHubImpl *hub = GetHub();
-        unk10 = false;
-        unk11 = false;
+        helloDone = false;
+        memCheckDone = false;
         TitleInfoImpl *title = static_cast<TitleInfoImpl *>(DAT_00C1DA08->GetTitleInfo());
         const char *clientString = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetClientString();
         const char *clientType = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetUnk30();
