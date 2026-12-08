@@ -479,7 +479,7 @@ CCCreature *GameModeDialog::GetHeroCreature()
 // FUNCTION: 0x0068CFD0
 const wchar_t *Conversation::GetVOBank()
 {
-    void *defaultValue = L"";
+    const wchar_t *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);

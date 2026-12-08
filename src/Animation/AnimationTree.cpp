@@ -47,7 +47,7 @@ namespace Gff4
 
 }
 
-__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **defaultValue)
 {
     if (field != 0)
     {
@@ -57,7 +57,7 @@ __declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(const wchar_t **)defaultValue;
+    return *defaultValue;
 }
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)

@@ -153,6 +153,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         union {
             Gff4::TemplateView templateView;
             ListPointer listPointer;
+            const wchar_t *defaultName;
         };
         Gff4::StructReader root;
         Gff4::ListReader list;
@@ -171,9 +172,9 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
         if (i >= (locals.list.first ? *locals.list.first : 0))
             return false;
         locals.root.Gff4::StructReader::StructReader(locals.list.GetStructElement(i));
-        locals.listPointer.data = 0;
+        locals.defaultName = 0;
         field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(4000);
-        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.listPointer), L"gob_gobrotation");
+        int r = wcscmp(locals.root.ReadStringPtr(field, &locals.defaultName), L"gob_gobrotation");
         if (r == 0)
         {
             field = locals.root.GetTemplateView(&locals.trackTemplateView)->FindFieldById(0xfa4);

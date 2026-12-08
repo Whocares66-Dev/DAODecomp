@@ -608,7 +608,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     unsigned int count;
     struct
     {
-        unsigned int name, path;
+        const wchar_t *name, *path;
     } defaults;
     __declspec(align(16)) union {
         Gff4::TemplateView view;
@@ -621,10 +621,10 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
     Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
-    ((ECBase::ECString *)&objectParams)->Assign(reader->ReadStringPtr(f2, &count));
+    ((ECBase::ECString *)&objectParams)->Assign(reader->ReadStringPtr(f2, (const wchar_t **)&count));
     count = 0;
     Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
-    objectParams.pool.Assign(reader->ReadStringPtr(f3, &count));
+    objectParams.pool.Assign(reader->ReadStringPtr(f3, (const wchar_t **)&count));
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");

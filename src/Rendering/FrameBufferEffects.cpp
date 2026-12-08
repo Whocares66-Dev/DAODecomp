@@ -558,7 +558,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, const wchar_t **defaultValue)
 {
     if (field != 0)
     {
@@ -567,7 +567,7 @@ inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Fie
         char *base = (char *)header + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
     }
-    return *(const wchar_t **)defaultValue;
+    return *defaultValue;
 }
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
@@ -621,7 +621,7 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
 }
 
 // FUNCTION: 0x00456740
-const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
+const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, const wchar_t **defaultString)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -1174,13 +1174,13 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
 {
     FrameBufferEffect *effect = 0;
     unsigned int index = 0;
-    unsigned int noString;
+    const wchar_t *noString;
     unsigned int typeWord;
     unsigned int type;
     Gff4::TemplateView fileNameView;
 
     Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
-    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, &index);
+    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, (const wchar_t **)&index);
     ECBase::ECString fileName(fileNameText);
     index = 0;
     Gff4::Field *effectNameField;
@@ -1188,7 +1188,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
         Gff4::TemplateView view;
         effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
     }
-    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, &index);
+    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, (const wchar_t **)&index);
     ECBase::ECString effectName(effectNameText);
 
     if (fileName.size() != 0 && effectName.size() != 0)

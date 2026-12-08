@@ -781,7 +781,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (count > 0)
         {
             unsigned int idDefault = 0;
-            void *labelDefault = 0;
+            const wchar_t *labelDefault = 0;
             for (; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
@@ -831,7 +831,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (count > 0)
         {
             unsigned int idDefault = 0;
-            void *labelDefault = 0;
+            const wchar_t *labelDefault = 0;
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);

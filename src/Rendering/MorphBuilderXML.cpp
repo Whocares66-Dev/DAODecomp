@@ -522,7 +522,7 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 }
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *fallback)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, const wchar_t **fallback)
 {
     if (field)
     {
@@ -531,7 +531,7 @@ inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Fie
         char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
-    return *static_cast<const wchar_t **>(fallback);
+    return *fallback;
 }
 
 namespace GraphicsStructures
@@ -886,7 +886,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         image->GetRootStructReader(&root);
         names.data = 0;
         Gff4::Field *field = root.GetTemplateView().FindFieldById(2);
-        const wchar_t *name = root.ReadStringPtr(field, &names.data);
+        const wchar_t *name = root.ReadStringPtr(field, (const wchar_t **)&names.data);
         morph->name.Assign(name);
         unsigned int pos = morph->name.find(g_morphBuilderMorExtension, 0);
         if (pos != ~0u)

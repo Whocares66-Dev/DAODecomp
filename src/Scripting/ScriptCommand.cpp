@@ -16327,7 +16327,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                 Gff4::ImageView *view = (Gff4::ImageView *)buf;
                 Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
                 view->GetRootStructReader(root);
-                void *dflt = 0;
+                const wchar_t *dflt = 0;
                 const wchar_t *s = root->ReadStringById(0x1389, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
