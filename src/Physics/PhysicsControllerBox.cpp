@@ -47,21 +47,6 @@ class IActorHandle;
 #include <NxBoxController.h>
 namespace Graphics { class IMemoryFootprint; }
 
-class NxControllerShapeHitAction
-{
-  public:
-    virtual void vf0();
-    virtual int onShapeHit(void *hit);
-};
-
-class NxControllerHitTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual int vf08(void *hit);
-};
-
 namespace Physics
 {
 int __cdecl ToNxControllerAction(int *action);
@@ -76,24 +61,24 @@ NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxContr
 {
     int action;
     __declspec(align(16)) int out[20];
-    if (unk4 == 0)
+    if (handler == 0)
     {
         return NX_ACTION_NONE;
     }
     FromNxControllerShapeHit(out, &hit);
-    action = unk4->onShapeHit(out);
+    action = handler->onShapeHit(out);
     return (NxControllerAction)ToNxControllerAction(&action);
 }
 
 // FUNCTION: 0x00837C60
 NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const NxControllersHit &param_1)
 {
-    if (unk4 == 0)
+    if (handler == 0)
     {
         return NX_ACTION_NONE;
     }
     unsigned long long hit = FromNxControllersHit(&param_1);
-    int action = ((NxControllerHitTarget *)unk4)->vf08(&hit);
+    int action = handler->onControllerHit(&hit);
     return (NxControllerAction)ToNxControllerAction(&action);
 }
 
@@ -130,7 +115,7 @@ bool Physics::PhysicsControllerCapsule::GetCollision(int a0)
 // FUNCTION: 0x00837D30
 Physics::PhysicsControllerHitReport::PhysicsControllerHitReport()
 {
-    unk4 = 0;
+    handler = 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)

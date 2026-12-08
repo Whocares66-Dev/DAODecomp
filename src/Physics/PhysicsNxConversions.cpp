@@ -167,13 +167,6 @@ Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34
 #include <math.h>
 #include "Physics/PhysicsControllerHitReport.h"
 
-class NxControllerShapeHitAction
-{
-  public:
-    virtual void vf0();
-    virtual int onShapeHit(void *hit);
-};
-
 struct __declspec(align(16)) MyNxVec3
 {
     float x, y, z, w;
@@ -218,42 +211,6 @@ static inline const MyNxVec3 &AsMyVec(const NxVec3 &v)
 #include "EC/WDObject.h"
 #include "ECBase/ECString.h"
 #include "EC/GameObjectProxy.h"
-
-namespace EC
-{
-void Reg(WDObject *);
-
-class TypedObject
-{
-  public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void GetTypeName(void *outString);
-};
-
-} // namespace EC
 
 // FUNCTION: 0x00837640
 int __cdecl Physics::ToNxJointProjectionMode(int *mode)
