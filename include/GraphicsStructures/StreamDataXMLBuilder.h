@@ -40,7 +40,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetPrimitiveType(int primitiveType); // new slot 19, matched, 0x00587260
     virtual int GetPrimitiveType();                   /* new slot 20, not yet matched */
     virtual char *TakeVertexData();                   // new slot 21, matched, 0x00587360
-    virtual unsigned int GetColumnCount();            // new slot 22, matched, 0x004ECF70
+    virtual char *GetVertexData();                    // new slot 22, matched, 0x004ECF70 (folded with G2DA::GetColumnCount)
     virtual int GetDataSize();                        /* new slot 23, not yet matched */
     virtual void AddDataSize(int bytes);              // new slot 24, matched, 0x00587370
     virtual int GetUsage();                           /* new slot 25, not yet matched */
