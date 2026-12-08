@@ -427,8 +427,8 @@ void Physics::PhysicsObject::CreateLinkedObjects()
 // FUNCTION: 0x00839600
 void Physics::PhysicsObject::AttachCloths()
 {
-    PhysicsCloth **it = FirstPtr(cloths);
-    while (it != EndPtr(cloths))
+    PhysicsCloth **it = cloths.Begin();
+    while (it != cloths.End())
     {
         (*it)->AttachToShapes();
         ++it;
@@ -667,7 +667,7 @@ Physics::PhysicsObject::~PhysicsObject()
 {
     while (actors.size())
         scene->QueueObjectRelease(actors.front());
-    for (PhysicsCloth **it = VecBegin(cloths); it != VecEnd(cloths); ++it)
+    for (PhysicsCloth **it = cloths.Begin(); it != cloths.End(); ++it)
         scene->QueueClothRelease(*it);
     cloths.Clear(false);
 }
