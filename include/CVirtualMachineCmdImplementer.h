@@ -45,8 +45,8 @@ class CVirtualMachineCmdImplementer
     }
     virtual ECBase::ECString GetGameDefinedStructureName(int type) = 0;
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type) = 0;
-    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, void **a4, void **a5) = 0;
-    virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue) = 0;
+    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4, ECBase::ECString **a5) = 0;
+    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue) = 0;
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
     virtual void SendToDebugger(void *buffer, int length) = 0;

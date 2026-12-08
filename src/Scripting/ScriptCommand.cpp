@@ -4228,7 +4228,7 @@ void *CVirtualMachineCommands::CreateGameDefinedStructure(int type)
 }
 
 // FUNCTION: 0x00652EA0
-void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue)
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue)
 {
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     ECBase::ECString *fourth;
@@ -13740,7 +13740,7 @@ static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned>
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13755,7 +13755,7 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields,
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13769,8 +13769,8 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *field
     }
 }
 
-static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, void **labels,
-                                               void **values)
+static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, ECString **labels,
+                                               ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13785,8 +13785,8 @@ static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fie
 }
 
 // FUNCTION: 0x00666F10
-void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, void **outLabel,
-                                                           void **outValue)
+void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, ECBase::ECString **outLabel,
+                                                           ECBase::ECString **outValue)
 {
     ECString *label;
     ECString *value;

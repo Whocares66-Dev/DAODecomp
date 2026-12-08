@@ -600,7 +600,7 @@ ECBase::ECString CClientVirtualMachineCommands::GetGameDefinedStructureName(int 
 // From
 // src/Scripting/0x006D2820_CClientVirtualMachineCommands_DescribeGameDefinedStructure.cpp
 // FUNCTION: 0x006D2820
-void CClientVirtualMachineCommands::DescribeGameDefinedStructure(int a1, void *a2, int *out, void **a4, void **a5)
+void CClientVirtualMachineCommands::DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4, ECBase::ECString **a5)
 {
     *out = 0;
 }
@@ -1112,7 +1112,7 @@ void CClientVirtualMachineCommands::SendToDebugger(void *, int)
 }
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CClientVirtualMachineCommands::DescribeObject(unsigned int, int *, void **, void **)
+void CClientVirtualMachineCommands::DescribeObject(unsigned int, int *, ECBase::ECString **, ECBase::ECString **)
 {
 }
 
