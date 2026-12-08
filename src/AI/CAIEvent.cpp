@@ -52,16 +52,16 @@ unsigned int CAIEvent::GetSaveStructType()
 // FUNCTION: 0x0079BE40
 void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 {
-    int v = dueDay;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, &v);
+    unsigned int v = dueDay;
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, v);
     unsigned int p = dueMilliseconds;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, p);
     p = callerId;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, p);
     p = targetId;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, p);
     p = kind;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, p);
 }
 
 // From src/AI/0x0079BED0_CAIEvent_WriteToSaveWithData.cpp

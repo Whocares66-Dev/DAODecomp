@@ -9,7 +9,7 @@ class QuickslotEntry
 {
   public:
     QuickslotEntry();
-    int abilityId;         // +0x0
+    unsigned int abilityId; // +0x0
     ECBase::ECString name; // +0x4
     ResRef resRef;        // +0x20
     int errorReason;       // +0x64

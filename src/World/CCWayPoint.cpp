@@ -69,14 +69,10 @@ CCWayPoint::CCWayPoint(unsigned int objectId) : CCObject(0xd, objectId), mapNote
 void CCWayPoint::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
     Gff4::BlockRef *block = saveStruct;
-    void *scratch;
     CCObject::SaveToStruct(saveStruct);
-    *reinterpret_cast<unsigned char *>(&scratch) = static_cast<unsigned char>(hasMapNote);
-    block->SetUInt8(0x4146, &scratch);
-    *reinterpret_cast<unsigned char *>(&scratch) = static_cast<unsigned char>(mapNoteEnabled);
-    block->SetUInt8(0x4147, &scratch);
-    scratch = reinterpret_cast<void *>(mapNoteType);
-    block->SetUInt32(0x4149, &scratch);
+    block->SetUInt8(0x4146, hasMapNote);
+    block->SetUInt8(0x4147, mapNoteEnabled);
+    block->SetUInt32(0x4149, mapNoteType);
     if (block->HasField(0x414a))
     {
         block->SetTlkString(0x414a, mapNote.GetValueAddress());

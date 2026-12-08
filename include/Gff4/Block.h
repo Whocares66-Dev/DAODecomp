@@ -53,12 +53,12 @@ class Block
     void WriteUint32(unsigned int offset,
                      const unsigned int *value);                       // 0x00474E10
     void WriteVector4AlignedAt(unsigned int offset, __m128 *source);   // 0x005FE3E0
-    void WriteByte(unsigned int offset, unsigned char *value);         // 0x0062A040
+    void WriteByte(unsigned int offset, const unsigned char *value);   // 0x0062A040
     LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700
     void WriteUInt64(unsigned int offset,
-                     unsigned long long *value);                  // 0x00642DF0
+                     const unsigned long long *value);                  // 0x00642DF0
     void WriteVector4At(unsigned int offset, const float *q);           // 0x00695470
-    void WriteUInt16(unsigned int offset, unsigned short *value); // 0x006EACE0
+    void WriteUInt16(unsigned int offset, const unsigned short *value); // 0x006EACE0
     bool IsUnset(unsigned int offset, TypeWord typeWord);         // 0x004DACD0
     // readers and writers. The second argument of the *Checked readers is the
     // field's type word (callers pass it from Field::typeWord); the string

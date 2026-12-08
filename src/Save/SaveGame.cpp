@@ -57,21 +57,16 @@ static inline void SetText(BlockRef &item, unsigned field, const ECString &value
     item.SetStringById(field, const_cast<ECString *>(&value));
 }
 
-static inline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
-{
-    ref.SetInt32(id, const_cast<int *>(&value));
-}
-
 static inline void SetInt(BlockRef &item, unsigned field, int value)
 {
     int v = value;
-    item.SetInt32(field, &v);
+    item.SetInt32(field, v);
 }
 
 static inline void SetUInt(BlockRef &item, unsigned field, unsigned value)
 {
     unsigned v = value;
-    item.SetUInt32(field, &v);
+    item.SetUInt32(field, v);
 }
 
 static inline BlockRef AppendEntry(BlockRef &list)
@@ -91,11 +86,6 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
     else
         value = 0.0f;
     return value;
-}
-
-static inline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
-{
-    item.SetUInt64(field, const_cast<unsigned __int64 *>(&value));
 }
 
 static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
@@ -372,7 +362,7 @@ bool Gff4::BlockRef::IsReferenceNull()
 }
 
 // FUNCTION: 0x00642DF0
-void Gff4::Block::WriteUInt64(unsigned int offset, unsigned long long *value)
+void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *value)
 {
     *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
 }
@@ -657,7 +647,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
 
 // From src/Resources/0x00643390_Gff4_BlockRef_SetUInt64.cpp
 // FUNCTION: 0x00643390
-void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
+void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -676,7 +666,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
             return;
         if ((t & 0xffff) != 6)
             return;
-        block->WriteUInt64(GetFieldOffset(field) + blockOffset, value);
+        block->WriteUInt64(GetFieldOffset(field) + blockOffset, &value);
     }
 }
 
@@ -737,14 +727,14 @@ void SaveGame::StampVersion()
     if (local_c.block != 0)
     {
         local_10 = EngineServices::GetBuildVersion()->GetBuildNumber();
-        local_c.SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
+        local_c.SetInt32(Gff4::FieldId::SavegameBuildNumber, local_10);
         local_10 = 1;
-        local_c.SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
+        local_c.SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, local_10);
         bool bVar1 = local_c.HasField(Gff4::FieldId::SavegameCheatUsed);
         if (bVar1)
         {
             local_11 = 0;
-            local_c.SetUInt8(Gff4::FieldId::SavegameCheatUsed, &local_11);
+            local_c.SetUInt8(Gff4::FieldId::SavegameCheatUsed, local_11);
         }
     }
 }
@@ -761,7 +751,7 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
         if (ref.HasField(Gff4::FieldId::SavegameCheatUsed))
         {
             flag = 1;
-            ref.SetUInt8(Gff4::FieldId::SavegameCheatUsed, &flag);
+            ref.SetUInt8(Gff4::FieldId::SavegameCheatUsed, flag);
         }
     }
 }
@@ -1006,7 +996,7 @@ inline void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *va
 }
 
 // SAMEUNIT: 0x00478420
-inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1025,7 +1015,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+            block->WriteUint32(field->offset + blockOffset, &value);
         }
     }
 }
@@ -1034,7 +1024,6 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b)
 {
-    unsigned long long t;
     Gff4::BlockRef handle;
     GetStorySoFarStruct(&handle);
     if (handle.block != 0)
@@ -1043,25 +1032,25 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b
         handle.GetStructListField(&list, Gff4::FieldId::SavegameStorySoFarEventList);
         if (list.block != 0)
         {
-            Gff4::BlockRef stamp;
-            list.AppendStructListElement(&stamp);
             Gff4::BlockRef entry;
+            {
+                Gff4::BlockRef added;
+                list.AppendStructListElement(&added);
+            }
             list.GetStructListElement(&entry, list.GetListCount() - 1);
             if (entry.block != 0)
             {
-                stamp.block = 0;
-                stamp.blockOffset = 0;
-                ((unsigned int *)&t)[0] = 0;
-                _time64((__int64 *)&stamp);
+                __time64_t now = 0;
+                unsigned int playTime = 0;
+                _time64(&now);
                 CClientExoApp *app = g_clientExoApp;
                 if (app != 0 && app->player != 0)
                 {
-                    *(unsigned int *)&t = app->player->ForScript_GetPlayTime();
+                    playTime = app->player->ForScript_GetPlayTime();
                 }
-                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarEventID, &a);
-                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &t);
-                t = *(unsigned long long *)&stamp;
-                entry.SetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, &t);
+                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarEventID, a);
+                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, playTime);
+                entry.SetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, now);
                 entry.SetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot, b);
             }
         }
@@ -1745,9 +1734,9 @@ void SaveGame::RecordStorySoFarLevelUp()
     {
         unsigned playTime = g_clientExoApp->player->ForScript_GetPlayTime();
         SetUInt(entry, Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
-        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &playTime);
+        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, playTime);
     }
-    SetUInt64(entry, Gff4::FieldId::SavegameStorySoFarUTC, now);
+    entry.SetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, now);
     CCModule *module = g_clientExoApp->GetModule();
     ECString name;
     if (module)
@@ -1854,7 +1843,8 @@ void SaveGame::RecordStorySoFarLevelUp()
                     int power = 0;
                     item->SumPropertyPower(ids[i], &power, 1);
                     SetUInt(property, Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
-                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower, &power);
+                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower,
+                                       reinterpret_cast<const unsigned int &>(power));
                 }
             }
         }
@@ -2158,22 +2148,22 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
             {
                 playTime = player->ForScript_GetPlayTime();
             }
-            SetInt32(root, Gff4::FieldId::SavegameMetaTimePlayed, playTime);
+            root.SetInt32(Gff4::FieldId::SavegameMetaTimePlayed, playTime);
         }
         if (creature != 0)
         {
-            SetInt32(root, Gff4::FieldId::SavegameMetaLevel, creature->GetLevel());
+            root.SetInt32(Gff4::FieldId::SavegameMetaLevel, creature->GetLevel());
             CCCreatureStats *s2 = creature->stats.Get();
             if (s2 != 0)
             {
-                SetInt32(root, Gff4::FieldId::SavegameMetaClass, s2->GetClass());
-                SetInt32(root, Gff4::FieldId::SavegameMetaBackground, s2->GetBackground());
+                root.SetInt32(Gff4::FieldId::SavegameMetaClass, s2->GetClass());
+                root.SetInt32(Gff4::FieldId::SavegameMetaBackground, s2->GetBackground());
             }
-            SetInt32(root, Gff4::FieldId::SavegameMetaRace, creature->GetRacialType());
+            root.SetInt32(Gff4::FieldId::SavegameMetaRace, creature->GetRacialType());
             CAppearance *ap = creature->appearance;
             if (ap != 0)
             {
-                SetInt32(root, Gff4::FieldId::SavegameMetaGender, ap->gender);
+                root.SetInt32(Gff4::FieldId::SavegameMetaGender, ap->gender);
             }
         }
     }

@@ -272,8 +272,8 @@ void WorldDatabase::CreateIdPools()
 // FUNCTION: 0x004D5A20
 void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
 {
-    writer->SetUInt32(0x4075, &group);
-    writer->SetUInt32(0x4076, &this->lastGiven);
+    writer->SetUInt32(0x4075, group);
+    writer->SetUInt32(0x4076, this->lastGiven);
 }
 
 // From src/Resources/0x004D5A50_Resources_FindNoWait.cpp

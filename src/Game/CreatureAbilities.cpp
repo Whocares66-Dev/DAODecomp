@@ -127,7 +127,7 @@ static inline unsigned int GetGff4FieldOffset(const Gff4::Field *field)
 }
 
 // FUNCTION: 0x0062A040
-void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
+void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
 {
     ((unsigned char *)data)[offset] = *value;
 }
@@ -145,7 +145,7 @@ wchar_t *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062A090
-void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
+void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -164,7 +164,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
             return;
         if ((t & 0xffff) == 1)
         {
-            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (unsigned char *)value);
+            block->WriteByte(GetGff4FieldOffset(field) + blockOffset, (const unsigned char *)&value);
         }
     }
 }
@@ -574,7 +574,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                 {
                     Gff4::BlockRef item;
                     list.GetStructListElement(&item, index);
-                    item.SetUInt32(0x3fb7, &entry->abilityId);
+                    item.SetUInt32(0x3fb7, entry->abilityId);
                     SaveQuickbarString(item, 0x3fb8, entry->name);
                     if (item.HasField(0x3fbf))
                     {
@@ -583,7 +583,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     if (item.HasField(0x3fcb))
                     {
                         setting = static_cast<char>(bar.Key(cursor));
-                        item.SetInt8(0x3fcb, &setting);
+                        item.SetInt8(0x3fcb, setting);
                     }
                 }
                 bar.Next(cursor);
@@ -593,18 +593,18 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
     }
     if (saveStruct->HasField(0x3fbd))
     {
-        int active = activeQuickbar;
-        saveStruct->SetUInt32(0x3fbd, &active);
+        unsigned int active = activeQuickbar;
+        saveStruct->SetUInt32(0x3fbd, active);
     }
     if (saveStruct->HasField(0x3fbe))
     {
         setting = quickbarLocked.Get();
-        saveStruct->SetInt8(0x3fbe, &setting);
+        saveStruct->SetInt8(0x3fbe, setting);
     }
     if (saveStruct->HasField(0x3fc9))
     {
         setting = static_cast<char>(autoLevelUp.Get());
-        saveStruct->SetInt8(0x3fc9, &setting);
+        saveStruct->SetInt8(0x3fc9, setting);
     }
     if (saveStruct->HasField(0x3fd3))
         SaveQuickbarString(*saveStruct, 0x3fd3, GetModuleListWithCurrent());

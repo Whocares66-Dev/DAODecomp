@@ -801,9 +801,9 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
             }
         }
         unsigned int value = guiStatus.Get();
-        save->SetUInt32(0x4196, &value);
+        save->SetUInt32(0x4196, value);
         value = lastClickedPinIndex.Get();
-        save->SetUInt32(0x4197, &value);
+        save->SetUInt32(0x4197, value);
     }
 }
 

@@ -1193,37 +1193,37 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, &q->f58);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, q->f58);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, &q->f5c);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, q->f5c);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, &q->f60);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, q->f60);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, &q->f64);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, q->f64);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, &q->f68);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, q->f68);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
         v = paperCreature.Get()->portraitProperties.Get()->portraitTint.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, &v);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, v);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitExpression))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, &q->expressionTime);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, q->expressionTime);
     }
 }
 
@@ -2246,7 +2246,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
                     {
                         do
                         {
-                            morphBytes.SetListUInt8(k, data.outData + k);
+                            morphBytes.SetListUInt8(k, data.outData[k]);
                             k++;
                         } while (k < outSize);
                     }

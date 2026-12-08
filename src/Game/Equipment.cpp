@@ -411,7 +411,7 @@ void Equipment::Save(Gff4::BlockRef *saveStruct)
     if (saveStruct->block != 0)
     {
         unsigned int value = activeWeaponSet.Get();
-        saveStruct->SetUInt32(0x3f5a, &value);
+        saveStruct->SetUInt32(0x3f5a, value);
         ItemLocation::SaveItemList(saveStruct, 0x3f5b);
     }
 }

@@ -157,7 +157,7 @@ bool CGameEffect::IsSync()
 void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, Gff4::BlockRef *blockRef)
 {
     Gff4::BlockRef *this_00 = blockRef;
-    unsigned int scratch;
+    int scratch;
     Gff4::BlockRef a;
     Gff4::BlockRef b;
 
@@ -168,32 +168,31 @@ void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, Gff4
             : (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, false))
     {
         scratch = id;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectID, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectID, scratch);
         scratch = effectType;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectType, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectType, scratch);
         scratch = durationType;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectDurationType, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectDurationType, scratch);
         scratch = duration;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectDuration, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectDuration, scratch);
         scratch = elapsed;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectTimeIndex, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectTimeIndex, scratch);
         scratch = GetAnimation();
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectAnimation, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectAnimation, scratch);
         scratch = GetAnimationPriority();
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectPriority, &scratch);
-        scratch = creatorId;
-        this_00->SetUInt32(Gff4::FieldId::SavegameEffectCreator, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectPriority, scratch);
+        this_00->SetUInt32(Gff4::FieldId::SavegameEffectCreator, creatorId);
         scratch = abilityId;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectAbilityID, &scratch);
+        this_00->SetInt32(Gff4::FieldId::SavegameEffectAbilityID, scratch);
         if (this_00->HasField(Gff4::FieldId::SavegameEffectResource2))
         {
             scratch = aoeObjectId;
-            this_00->SetInt32(Gff4::FieldId::SavegameEffectResource2, &scratch);
+            this_00->SetInt32(Gff4::FieldId::SavegameEffectResource2, scratch);
         }
         if (this_00->HasField(Gff4::FieldId::SavegameEffectFlags))
         {
             scratch = GetFlags();
-            this_00->SetInt32(Gff4::FieldId::SavegameEffectFlags, &scratch);
+            this_00->SetInt32(Gff4::FieldId::SavegameEffectFlags, scratch);
         }
         a = this_00->GetStructField(Gff4::FieldId::SavegameDataarray);
         b = this_00->GetStructField(Gff4::FieldId::SavegameEffectEngineData);

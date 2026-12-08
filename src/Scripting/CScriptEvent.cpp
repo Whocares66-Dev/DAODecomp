@@ -152,9 +152,9 @@ void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
 {
     Gff4::BlockRef *block = handle;
     Gff4::BlockRef names;
-    block->SetInt32(0x411e, (unsigned int *)&type);
-    block->SetUInt32(0x411f, &creator);
-    block->SetUInt32(0x4120, &target);
+    block->SetInt32(0x411e, type);
+    block->SetUInt32(0x411f, creator);
+    block->SetUInt32(0x4120, target);
     block->SetStringById(0x4122, &ownScript);
     block->GetStructFieldRef(&names, 0x4123);
     if (names.block != 0 && resourceNames != 0)

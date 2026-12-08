@@ -3903,7 +3903,7 @@ void CCArea::WriteToSave()
         SEffectsHolder::WriteToSave(&area);
         {
             unsigned objectId = CGameObject_data.Get();
-            area.SetUInt32(Gff4::FieldId::ObjectID, &objectId);
+            area.SetUInt32(Gff4::FieldId::ObjectID, objectId);
         }
         variableTable.WriteToSave(&area);
         Gff4::BlockRef placesField;
@@ -3964,7 +3964,7 @@ void CCArea::WriteToSave()
         }
         Gff4::RefOut generic;
         if (area.HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance))
-            area.SetInt32(Gff4::FieldId::SavegameAreaMinCreatureImportance, &importanceFilter);
+            area.SetInt32(Gff4::FieldId::SavegameAreaMinCreatureImportance, importanceFilter);
         WriteObjectList(creaturesField, creatureObjects, current);
         if (triggersField.block)
         {
@@ -3998,7 +3998,7 @@ void CCArea::WriteToSave()
                 unsigned char *bits = exploredMap->GetBits(&byteCount);
                 item.ResizeList(byteCount);
                 for (int i = 0; i < static_cast<int>(byteCount); ++i)
-                    item.SetListUInt8(i, &bits[i]);
+                    item.SetListUInt8(i, bits[i]);
             }
         }
         if (area.HasField(Gff4::FieldId::SavegameAreaRoomsViewed))

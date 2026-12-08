@@ -19,7 +19,7 @@ class ArmyInfo : public SmartData::SmartObject
     ArmyInfo(int armyId_, int actionSet_);  // 0x006FCBD0
     static unsigned int DefineSaveStruct(Gff4::RootedFile *a); // 0x006FDE00
     void ReadFromSave(Gff4::BlockRef *saveStruct);    // 0x006FD0B0
-    void WriteToSave(void *saveStruct);     // 0x006FC680
+    void WriteToSave(Gff4::BlockRef *saveStruct);     // 0x006FC680
 
     unsigned int actionSet;                      // +0x58
     SmartData::Attribute<int> armyId;            // +0x5C structs.csv

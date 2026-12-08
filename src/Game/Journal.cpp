@@ -376,7 +376,7 @@ template <class T> static inline const T &NullDefault(void *const &slot)
 }
 
 // FUNCTION: 0x006EACE0
-void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
+void Gff4::Block::WriteUInt16(unsigned int offset, const unsigned short *value)
 {
     *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }
@@ -467,7 +467,7 @@ void Journal::SetStoryText(LocString *tlkString)
 
 // From src/Resources/0x006EB250_Gff4_BlockRef_SetUInt16.cpp
 // FUNCTION: 0x006EB250
-void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
+void Gff4::BlockRef::SetUInt16(unsigned int label, const unsigned short &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -486,7 +486,7 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
             return;
         if ((t & 0xffff) != 2)
             return;
-        block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
+        block->WriteUInt16(GetFieldOffset(field) + blockOffset, &value);
     }
 }
 
@@ -1069,11 +1069,11 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
             elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
             elem.SetStringById(0x409d, entry->offerId.GetValueAddress());
-            bool value;
+            unsigned char value;
             if (elem.HasField(0x408b))
             {
                 value = entry->completed.Get();
-                elem.SetUInt8(0x408b, &value);
+                elem.SetUInt8(0x408b, value);
             }
             if (elem.HasField(0x408c))
             {
@@ -1082,7 +1082,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             if (elem.HasField(0x409c))
             {
                 value = entry->updated.Get();
-                elem.SetUInt8(0x409c, &value);
+                elem.SetUInt8(0x409c, value);
             }
         }
         attr->NotifyObservers();
@@ -1102,8 +1102,8 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
             if (elem.HasField(0x408b))
             {
-                bool value = entry->completed.Get();
-                elem.SetUInt8(0x408b, &value);
+                unsigned char value = entry->completed.Get();
+                elem.SetUInt8(0x408b, value);
             }
             if (elem.HasField(0x408c))
             {
@@ -1137,8 +1137,8 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                 elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
                 if (elem.HasField(0x408b))
                 {
-                    bool value = entry->completed.Get();
-                    elem.SetUInt8(0x408b, &value);
+                    unsigned char value = entry->completed.Get();
+                    elem.SetUInt8(0x408b, value);
                 }
                 if (elem.HasField(0x408c))
                 {
@@ -1230,10 +1230,10 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                             {
                                 unsigned int speaker = (*lines)[j]->attr58.Get();
                                 unsigned int lineStrRef = (*lines)[j]->attr68.Get();
-                                bool isPlayer = (*lines)[j]->attr78.Get();
-                                line.SetUInt32(0x4086, &speaker);
-                                line.SetUInt32(0x4087, &lineStrRef);
-                                line.SetUInt8(0x4088, &isPlayer);
+                                unsigned char isPlayer = (*lines)[j]->attr78.Get();
+                                line.SetUInt32(0x4086, speaker);
+                                line.SetUInt32(0x4087, lineStrRef);
+                                line.SetUInt8(0x4088, isPlayer);
                             }
                         }
                     }
@@ -1257,12 +1257,12 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                 groupList.GetStructListElement(&group, i);
                 PlotGroup *g = (*groups)[i];
                 group.SetStringById(0x408e, g->resRef.GetValueAddress());
-                bool expanded = g->expandedInCurrentQuests.Get();
-                group.SetUInt8(0x408f, &expanded);
+                unsigned char expanded = g->expandedInCurrentQuests.Get();
+                group.SetUInt8(0x408f, expanded);
                 expanded = g->expandedInCompletedQuests.Get();
-                group.SetUInt8(0x4090, &expanded);
+                group.SetUInt8(0x4090, expanded);
                 unsigned short priority = g->priority.Get();
-                group.SetUInt16(0x4091, &priority);
+                group.SetUInt16(0x4091, priority);
             }
         }
     }

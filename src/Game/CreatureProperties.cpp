@@ -660,7 +660,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                     cursor.current
                         .NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
                     ResolveSaveStruct(state.target, cursor.current, state.resolved);
-                    state.target.SetUInt16(propertyIdField, reinterpret_cast<unsigned short *>(&savedId));
+                    state.target.SetUInt16(propertyIdField, *reinterpret_cast<unsigned short *>(&savedId));
                     (*properties)[static_cast<unsigned short>(pendingId)]->WriteToSave(&state.target);
                 }
             }

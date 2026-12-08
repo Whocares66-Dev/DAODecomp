@@ -1027,7 +1027,7 @@ void GameModeLoading::Worker(float dt)
             }
             if (game.HasField(Gff4::FieldId::SavegameEffectStartingID))
             {
-                game.SetInt32(Gff4::FieldId::SavegameEffectStartingID, &CGameEffect::s_nextEffectId);
+                game.SetInt32(Gff4::FieldId::SavegameEffectStartingID, CGameEffect::s_nextEffectId);
             }
         }
         reinterpret_cast<AddInList *>(EclipseGame::Get()->GetAddInManager())->WriteToSave();

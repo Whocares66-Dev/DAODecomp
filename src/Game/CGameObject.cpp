@@ -172,7 +172,7 @@ CGameObject::CGameObject(unsigned char objectType, unsigned int objectId) : CGam
 void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
     int value = CGameObject_data.Get();
-    saveBlock->SetInt32(0x17, &value);
+    saveBlock->SetInt32(0x17, value);
 }
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp

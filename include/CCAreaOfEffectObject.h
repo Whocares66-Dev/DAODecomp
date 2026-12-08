@@ -56,7 +56,7 @@ class CCAreaOfEffectObject : public CCObject
     int unk478;
     int unk47C;
     unsigned char unk480[3];
-    unsigned char shape;          // +0x483
+    char shape;                   // +0x483
     void *stateBuffer2;           // +0x484
     void *scene;                  // +0x488
     unsigned short *stateAnimIds; // +0x48C
@@ -70,7 +70,7 @@ class CCAreaOfEffectObject : public CCObject
     unsigned int creatorId;     // +0x4AC
     unsigned int lastEntered;   // +0x4B0
     unsigned int lastLeft;      // +0x4B4
-    unsigned int durationMs;    // +0x4B8
+    int durationMs;             // +0x4B8
     unsigned char durationType; // +0x4BC
     unsigned char unk4BD[0x3];
     int spellLevel;          // +0x4C0
@@ -81,7 +81,7 @@ class CCAreaOfEffectObject : public CCObject
     int abilityId;         // +0x4D4
     bool heartbeatPending; // +0x4D8
     unsigned char unk4D9[0x3];
-    unsigned int flags;                                // +0x4DC
+    int flags;                                         // +0x4DC
     ECBase::ECDynArray<unsigned int> stampedGridCells; // +0x4E0
     // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);  // structs.csv
 };
