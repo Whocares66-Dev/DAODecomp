@@ -42,6 +42,12 @@ bool Gff4::operator==(const TemplateHeader &a, const TemplateHeader &b)
            (a.templateId == b.templateId);
 }
 
+// FUNCTION: 0x004D5190
+bool Gff4::operator==(const Field &a, const Field &b)
+{
+    return (a.offset == b.offset) & (a.typeWord == b.typeWord) & (a.label == b.label);
+}
+
 // From src/Resources/0x004D51D0_Gff4_TemplateView_GetLabel.cpp
 // FUNCTION: 0x004D51D0
 int Gff4::TemplateView::GetLabel()
