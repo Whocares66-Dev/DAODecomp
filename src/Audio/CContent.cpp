@@ -345,7 +345,7 @@ bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
     return 0;
 }
 
-bool EclipsePrivate::CContentRenderer::Init(Settings *, bool, void *)
+bool EclipsePrivate::CContentRenderer::Init(SoundSettings *, bool, void *)
 {
     return false;
 }

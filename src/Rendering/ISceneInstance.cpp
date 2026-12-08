@@ -510,6 +510,12 @@ void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
 }
 
 // FUNCTION: 0x00537F80
+void Graphics::ISceneInstance::SetLayout(EC::ChunkManager *chunkManager)
+{
+    layout = chunkManager;
+}
+
+// ICF-folded with 0x00537F80 above (same machine code).
 void GameModeLoadingState::SetGameLoadStep(int step)
 {
     gameLoadStep = step;

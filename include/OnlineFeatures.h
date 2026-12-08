@@ -234,7 +234,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned int ImportLocalAchievementData(char *buf, int len); // 0x0047EE30
     void LoadProfileAddinList();                                 // 0x0047F160
     void LoadProfileOfferList();                                 // 0x0047F3B0
-    void OnStatisticReceived(Fesl::TxnPacket *result, void *userData);      // 0x0047FA60
+    void OnStatisticReceived(Fesl::TxnPacket *result, int);      // 0x0047FA60
     void SendHardwareTelemetry();                                // 0x0047FF00
     unsigned char LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name,
                               unsigned char useDefault); // 0x00480440

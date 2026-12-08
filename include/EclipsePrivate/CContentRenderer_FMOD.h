@@ -7,7 +7,7 @@
 namespace EclipsePrivate { class CContent; }
 namespace FMOD { class Event; }
 namespace ECBase { template <class T> class ECDynArray; }
-class Settings;
+struct SoundSettings;
 namespace EclipsePrivate
 {
 class CContentBank;
@@ -29,7 +29,7 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
   public:
     virtual ~CContentRenderer_FMOD(); // override slot 0, 0x005C5430 (scalar
                                       // deleting destructor at 0x005C5A40)
-    virtual bool Init(Settings *settings, bool flag,
+    virtual bool Init(SoundSettings *settings, bool flag,
                       void *extra);                          // override slot 1, 0x005C54B0
     virtual bool GetInitFlag();                              // override slot 2, 0x005BE530
     virtual void Update(float dt);                           // override slot 3, 0x005C19A0

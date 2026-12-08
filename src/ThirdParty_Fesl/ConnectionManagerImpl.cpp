@@ -204,24 +204,6 @@ template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
 }
 
-#define DEFINE_EXACT_SEND_REQUEST(ReceiverType)                                                                        \
-    template <>                                                                                                        \
-    inline __declspec(noinline) void TransactorImpl::SendRequest<ReceiverType>(                                        \
-        Fesl::TxnPacket * request, ReceiverType * receiver, void(ReceiverType::*method)(Fesl::TxnPacket *, int),       \
-        int flags, int timeout)                                                                                        \
-    {                                                                                                                  \
-        Fesl::MemberCallback callback;                                                                                 \
-        callback.receiver = receiver;                                                                                  \
-        memset(callback.storage.words, 0, sizeof(callback.storage.words));                                             \
-        unsigned words[4];                                                                                             \
-        memcpy(words, &method, sizeof(method));                                                                        \
-        words[2] = callback.storage.words[2];                                                                          \
-        words[3] = callback.storage.words[3];                                                                          \
-        callback.dispatch = Fesl::FUN_00431FA0;                                                                        \
-        memcpy(callback.storage.words, words, sizeof(words));                                                          \
-        SendWithCallback(request, callback, (void *)flags, timeout);                                                   \
-    }
-
 // From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp
 // FUNCTION: 0x00431160 Fesl::CountryTableInterface::`scalar deleting destructor'
 void EmitCountryListInterfaceDestructor(CountryTableInterface *list)
@@ -3055,11 +3037,6 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState7)
-DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState11)
-DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState12)
-DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState13)
-#undef DEFINE_EXACT_SEND_REQUEST
 
 namespace Fesl
 {

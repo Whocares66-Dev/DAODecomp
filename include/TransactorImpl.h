@@ -60,7 +60,16 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
                                           void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
                                           int timeout) // 0x00433700
     {
-        SendWithCallback(request, Fesl::MemberCallback(receiver, method), reinterpret_cast<void *>(flags), timeout);
+        Fesl::MemberCallback callback;
+        callback.receiver = receiver;
+        memset(callback.storage.words, 0, sizeof(callback.storage.words));
+        unsigned words[4];
+        memcpy(words, &method, sizeof(method));
+        words[2] = callback.storage.words[2];
+        words[3] = callback.storage.words[3];
+        callback.dispatch = Fesl::FUN_00431FA0;
+        memcpy(callback.storage.words, words, sizeof(words));
+        SendWithCallback(request, callback, (void *)flags, timeout);
     }
     // ErrorQueue::FUN_00420FF0 receives the six-word callback by value; ErrorQueue.h spells those words as six
     // parameters, which share the by-value layout.

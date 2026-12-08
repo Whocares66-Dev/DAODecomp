@@ -1421,8 +1421,7 @@ bool AnimBase::SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, 
                 if (!treeName)
                     goto done;
             }
-            result = node->SetAnimationNodeWeightCurve(treeName, name, curve,
-                                                       reinterpret_cast<const unsigned int &>(fadeIn));
+            result = node->SetAnimationNodeWeightCurve(treeName, name, curve, fadeIn);
         }
     }
 done:
@@ -1501,7 +1500,7 @@ bool AnimBase::SetSpeed(const ECBase::ECString *name, float rate, const ECBase::
 
 // From src/Animation/0x00A5F100_AnimBase_SetAnimationTime.cpp
 // FUNCTION: 0x00A5F100
-bool AnimBase::SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, int flag)
+bool AnimBase::SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, bool flag)
 {
     bool result = false;
     Graphics::IBaseObject *src = modelLods->currentModel;

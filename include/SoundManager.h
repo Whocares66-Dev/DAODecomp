@@ -4,6 +4,7 @@
 #include "SoundProjectMap.h"
 #include "SoundOcclusionCache.h"
 #include "Math/Vector4f.h"
+#include "SoundSettings.h"
 
 #include <utility>
 namespace FMOD { class Event; }
@@ -140,49 +141,8 @@ class SoundManager
         {
         }
     } ducking; // +0x10
-    struct ListenerBalanceSettings
-    {
-        int maxAmbientVoices;
-        float listenerBalance;
-    };
-    struct OutputSettings
-    {
-        unsigned char limitSurroundTo51;
-        unsigned char forceStereo;
-        int softwareChannels;
-        int maxEventChannels;
-        int streamBufferBytes;
-        int maxAdpcmCodecs;
-        int maxMpegCodecs;
-    };
     // Start snapshots this block at +0x28 before updating playback state.
-    struct SoundSettings
-    {
-        float stealthVolumeDb;                // +0x28
-        float conversationDistanceScale;      // +0x2C
-        unsigned char enableAltAudioMode;     // +0x30
-        unsigned char usePcm16SoftwareOutput; // +0x31
-        char pad32[2];
-        ListenerBalanceSettings listener; // +0x34
-        OutputSettings output;            // +0x3C
-
-        __forceinline SoundSettings(const float &decibels)
-        {
-            stealthVolumeDb = decibels;
-            enableAltAudioMode = 0;
-            conversationDistanceScale = 1.8f;
-            usePcm16SoftwareOutput = 0;
-            listener.maxAmbientVoices = 6;
-            listener.listenerBalance = s_listenerBalance;
-            output.limitSurroundTo51 = 1;
-            output.forceStereo = 0;
-            output.softwareChannels = 0x40;
-            output.maxEventChannels = 0x180;
-            output.streamBufferBytes = -1;
-            output.maxAdpcmCodecs = 0x3c;
-            output.maxMpegCodecs = 0xc;
-        }
-    } settings;                          // +0x28
+    SoundSettings settings;              // +0x28
     bool initialised;                    // +0x54
     unsigned char occlusionEnabled;      // +0x55
     unsigned char allowMusicProjectLoad; // +0x56
@@ -214,3 +174,20 @@ class SoundManager
     char unk124[0x130 - 0x124];                               // +0x124
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
+
+__forceinline SoundSettings::SoundSettings(const float &decibels)
+{
+    stealthVolumeDb = decibels;
+    enableAltAudioMode = 0;
+    conversationDistanceScale = 1.8f;
+    usePcm16SoftwareOutput = 0;
+    listener.maxAmbientVoices = 6;
+    listener.listenerBalance = SoundManager::s_listenerBalance;
+    output.limitSurroundTo51 = 1;
+    output.forceStereo = 0;
+    output.softwareChannels = 0x40;
+    output.maxEventChannels = 0x180;
+    output.streamBufferBytes = -1;
+    output.maxAdpcmCodecs = 0x3c;
+    output.maxMpegCodecs = 0xc;
+}
