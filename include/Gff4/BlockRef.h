@@ -44,9 +44,14 @@ struct RefOut
     }
 };
 
-// A resolved reference (ResolveStruct 0x00642D10, ResolveReference 0x00643220,
-// GetReferenceField 0x00643310): the same three words as a BlockRef, the third
-// being the target's type word.
+// A reference field (GetReferenceField 0x00643310): the same three words as a
+// BlockRef (block, the field's offset in it, the field's type word with bit 29
+// cleared), and the callers use it as one (IsReferenceNull, AllocateReferenced,
+// ResolveReference, SetReferenceNull take it as `this`). Its third word is a
+// TypeWord: GetReferenceField compiles to the exe's bytes only when the word it
+// stores is class-typed, while BlockRef's own members (GetStructField 0x004D9FC0,
+// GetStructLabel 0x004D9F30 and the other BlockRef accessors) only with a plain
+// unsigned int.
 struct Handle
 {
     Block *block;
@@ -131,7 +136,7 @@ class BlockRef
 
     // references
     BlockRef *ResolveStruct(BlockRef *out); // 0x00642D10
-    Handle ResolveReference();          // 0x00643220
+    BlockRef ResolveReference();            // 0x00643220
     void AllocateReferenced();          // 0x00642D90
     bool IsReferenceNull();             // 0x00642DC0
     void SetReferenceNull();            // 0x0069F9F0

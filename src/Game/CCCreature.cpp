@@ -9528,7 +9528,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             {
                 if (reference.IsReferenceNull())
                     reference.AllocateReferenced();
-                *reinterpret_cast<Gff4::Handle *>(&child) = reference.ResolveReference();
+                child = reference.ResolveReference();
             }
             else
             {
@@ -13541,8 +13541,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
                 Gff4::Handle ref = block->GetReferenceField(0x3f51);
                 Gff4::BlockRef data(0, 0, 0);
                 if (ref.block)
-                    data = *reinterpret_cast<const Gff4::BlockRef *>(
-                        &reinterpret_cast<Gff4::BlockRef &>(ref).ResolveReference());
+                    data = reinterpret_cast<Gff4::BlockRef &>(ref).ResolveReference();
                 else
                     data = block->GetStructField(0x3f51);
                 if (data.block && stats.Get())
