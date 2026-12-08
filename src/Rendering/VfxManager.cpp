@@ -697,7 +697,7 @@ void VfxManager::DispatchAnimationEvents()
             if (effect->active == 1)
             {
                 Animation::AnimationManager *manager = Animation::AnimationManager::Get();
-                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<AnimationEvent *>(1));
+                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, 1);
                 unsigned int count = events.InlineSize();
                 unsigned int j = 0;
                 if (count > 0)

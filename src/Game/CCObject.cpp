@@ -3290,7 +3290,7 @@ static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListener *> 
 void CCObject::DispatchAnimationEvents(bool soundOnly)
 {
     static ECBase::ECDynArray<AnimationEvent *> s_events(0);
-    Animation::AnimationManager::Get()->TakeEventsFor(CGameObject_data.Get(), s_events, (void *)1);
+    Animation::AnimationManager::Get()->TakeEventsFor(CGameObject_data.Get(), s_events, 1);
     for (unsigned int i = 0; i < s_events.InlineSize(); ++i)
     {
         OnAnimationEvent(s_events[i], soundOnly);

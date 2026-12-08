@@ -91,13 +91,12 @@ class AnimationManager : public IAnimationManager
     virtual Multithreading::SynchSafePointer<AnimationTree> FindTree(const ECBase::ECString &name);       // 0x0080F650
     virtual Multithreading::SynchSafePointer<AnimationTree> CreateTreeFromXml(void *xml,
                                                                               unsigned int size); // 0x0080FC50
-    virtual bool ListTreeClips(const ECBase::ECString &treeName, void *nodeNames,
-                               void *clipNames);               // 0x0080ECF0
+    virtual bool ListTreeClips(const ECBase::ECString &treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
+                               ECBase::ECDynArray<ECBase::ECString> *clipNames); // 0x0080ECF0
     virtual void *PopEvent(unsigned char which);               // 0x0080E8C0
     virtual void AddEvent(void *event, unsigned char targets); // 0x0080EFF0
     virtual void TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
-                               void *which);                            // 0x0080F380; which: bit 0 selects listA0 (the
-                                                                        // exe reuses the slot for the event cursor)
+                               unsigned char which); // 0x0080F380; which: bit 0 selects listA0
     virtual void ClearEvents(unsigned char which);                      // 0x0080E3A0
     virtual float GetAnimationLength(const ECBase::ECString &name);     // 0x0080FDF0
     virtual unsigned char IsAdditive(const ECBase::ECString &clipName); // 0x0080FEC0
