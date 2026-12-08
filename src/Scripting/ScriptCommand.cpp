@@ -14293,19 +14293,19 @@ end:
     return g_pVirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
-#pragma inline_depth(0)
-// FUNCTION: 0x00669E60
-ClusterEntry::~ClusterEntry()
-{
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x00669DE0
 ClusterEntry::ClusterEntry()
 {
     friendlyCount = 0;
     memberCount = 0;
 }
+
+#pragma inline_depth(0)
+// FUNCTION: 0x00669E60
+ClusterEntry::~ClusterEntry()
+{
+}
+#pragma inline_depth()
 
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
