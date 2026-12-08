@@ -68,9 +68,9 @@ class AnimBase
                       unsigned int hash);       // 0x00A60010
     AnimClip *GetNodeById(unsigned int animId); // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
                                                 // AnimClip::GetLengthMs 0x00A38ED0 on the result
-    void *GetOrientation(void *outQuat);        // 0x00A5CD00
+    Quaternion *GetOrientation(Quaternion *outQuat);      // 0x00A5CD00
     Math::Vector4f *GetPosition(Math::Vector4f *outPosition);       // 0x00A5D9B0
-    bool SetOrientation(void *orientation);     // 0x00A5CCC0
+    bool SetOrientation(const Quaternion *orientation);   // 0x00A5CCC0
     bool SetPosition(Math::Vector4f *position); // 0x00A5CD50
     bool SetPosition(Vector3 *position);        // 0x00A5CDF0
     bool SetFacingFromDirection(Vector3 *direction,
@@ -95,7 +95,7 @@ class AnimBase
     int GetAnimationTime(ECBase::ECString *name);                  // 0x00A5F1E0
     int GetAnimationTimeById(int animId);              // 0x00A5F980
     ECBase::ECString *GetClipRootTreeName(int clipId);             // 0x00A5F440
-    void *GetSceneInstance();                          // 0x00A5CBA0
+    Graphics::ISceneInstance *GetSceneInstance();                       // 0x00A5CBA0
     float GetVoiceLength();                            // 0x00A5D4D0
     float GetWeight(ECBase::ECString *name, ECBase::ECString *treeName);       // 0x00A5EFA0
     float GetWeightById(int animId, ECBase::ECString *treeName);   // 0x00A5F810
@@ -119,8 +119,8 @@ class AnimBase
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride);                            // 0x006A1470
-    bool LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, void *e, int f); // 0x00A5CEB0
-    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, void *e, int f, Graphics::IBaseObject *g); // 0x00A5CF90
+    bool LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, const Quaternion *e, int f); // 0x00A5CEB0
+    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, int f, Graphics::IBaseObject *g); // 0x00A5CF90
     void LoadTransitionMap(ECBase::ECString *name);                                                          // 0x00A5D5A0
     void OnModelActivated(int param);                                                            // 0x00A5D660
     void PlayCurrentAnimation(float startOffset,
@@ -151,7 +151,7 @@ class AnimBase
     unsigned int UnavailableLevels();                      // 0x00A5CB10
 
     virtual ~AnimBase();
-    virtual void AddToScene(void *scene);
+    virtual void AddToScene(Graphics::ISceneInstance *scene);
     virtual void RemoveFromScene();
     virtual bool SetHeraldryMap(unsigned char index, ECBase::ECString *texture);
     virtual bool SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture);

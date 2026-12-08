@@ -1302,7 +1302,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
             CCCreature *creature = GetMappedCreature();
             if (creature)
             {
-                creature->GetAnimation()->SetOrientation((void *)&quaternion);
+                creature->GetAnimation()->SetOrientation(&quaternion);
             }
         }
     }
@@ -1316,7 +1316,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
         {
             AnimBase *anim = assembledEntity;
             if (anim)
-                anim->SetOrientation((void *)&quaternion);
+                anim->SetOrientation(&quaternion);
         }
     }
     soundEmitter.SetFromRotation(&quaternion);

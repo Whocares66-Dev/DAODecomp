@@ -2230,7 +2230,7 @@ void *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *qu
 }
 
 // FUNCTION: 0x0074F7A0
-void CCPlaceable::AddToScene(void *scene)
+void CCPlaceable::AddToScene(Graphics::ISceneInstance *scene)
 {
     CCObject::AddToScene(scene);
     int local_48 = 0;
@@ -3193,9 +3193,9 @@ void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
             SetIsBodyBag(0);
             LoadModel(&name, 0);
             CCArea *area = creature->GetArea();
-            void *scene = area->scene;
+            Graphics::ISceneInstance *scene = area->scene;
             AddToScene(scene);
-            GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(&q));
+            GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(reinterpret_cast<Quaternion *>(&q)));
             CCArea *a = GetArea();
             if (a != 0)
             {

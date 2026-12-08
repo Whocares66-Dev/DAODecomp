@@ -152,7 +152,7 @@ void CCVisualEffect::SetOrientation(const __m128 *value)
 }
 
 // FUNCTION: 0x007E9AB0
-void CCVisualEffect::AddToScene(void *scene)
+void CCVisualEffect::AddToScene(Graphics::ISceneInstance *scene)
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
