@@ -6156,7 +6156,7 @@ float CCCreature::GetHandWeaponStrengthModifier(int hand)
 
 // From src/Game/0x006A87E0_CCCreature_GetHandWeaponArmourPenetration.cpp
 // FUNCTION: 0x006A87E0
-float CCCreature::GetHandWeaponArmourPenetration(void *target, int hand)
+float CCCreature::GetHandWeaponArmourPenetration(CCCreature *target, int hand)
 {
     float result = 0.0f;
     void *offHand;

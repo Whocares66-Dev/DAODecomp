@@ -14783,7 +14783,7 @@ int ScriptCommand::GetWeaponCombatStat(int which, int)
         if (g_pVirtualMachine->StackPopInteger(&local_10) == 0)
             return Scripting::VMError::StackUnderflow;
         {
-            void *target = (void *)g_clientExoApp->GetCreatureById(local_4);
+            CCCreature *target = g_clientExoApp->GetCreatureById(local_4);
             if (self != 0 && target != 0)
                 local_c = self->GetHandWeaponArmourPenetration(target, local_10);
         }
