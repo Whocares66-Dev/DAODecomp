@@ -67,9 +67,9 @@ class MaterialPass : public IMemoryFootprint
     // what the material builder calls (MaterialPassTemp::BuildPass 0x0050AF10,
     // MaterialTechniqueTemp::Build 0x0050BC10)
     MaterialPass();                                                 // the builder allocates 0x114 bytes for it
-    void *SetVertexShaderName(const std::wstring &name);            // 0x00503980
-    void *SetPixelShaderName(const std::wstring &name);             // 0x00503990
-    void LoadStateBlock(const std::wstring &name);                  // 0x005062F0
+    void *SetVertexShaderName(const ECBase::ECString &name);            // 0x00503980
+    void *SetPixelShaderName(const ECBase::ECString &name);             // 0x00503990
+    void LoadStateBlock(const ECBase::ECString &name);                  // 0x005062F0
     void SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *streams);                         // 0x00503D80
     void AddParameter(MaterialArtParameter *parameter);             // 0x00504D80
     void AddBinding(MaterialParam *parameter);                      // 0x00504DA0

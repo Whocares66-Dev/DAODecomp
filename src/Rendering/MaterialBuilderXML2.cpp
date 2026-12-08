@@ -748,12 +748,12 @@ void Graphics::MaterialEffectParamTemp::SetSamplerName(const ECBase::ECString &v
 // FUNCTION: 0x00509FB0
 void Graphics::MaterialEffectParamTemp::Build()
 {
-    Renderer::FrameBufferEffect *fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+    Renderer::FrameBufferEffect *fb = Renderer::FindFrameBufferEffect(&effectID);
     if (fb == 0)
     {
         Renderer::QueueFBEffectRequest(0, effectName, effectID);
         Renderer::ProcessFBEffectRequests();
-        fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+        fb = Renderer::FindFrameBufferEffect(&effectID);
     }
     Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);
@@ -1108,11 +1108,9 @@ void Graphics::MaterialPassTemp::BuildPass()
 {
     this->pass = new MaterialPass();
     this->pass->SetName(&name);
-    // MaterialPass still declares its strings as std::wstring (the exe's are
-    // ECStrings, same layout)
-    this->pass->SetVertexShaderName(reinterpret_cast<const std::wstring &>(vertexShader));
-    this->pass->SetPixelShaderName(reinterpret_cast<const std::wstring &>(pixelShader));
-    this->pass->LoadStateBlock(reinterpret_cast<const std::wstring &>(state));
+    this->pass->SetVertexShaderName(vertexShader);
+    this->pass->SetPixelShaderName(pixelShader);
+    this->pass->LoadStateBlock(state);
     this->pass->SetRequiredStreams(&requiredStreams);
 
     unsigned count = params.size();
@@ -1307,7 +1305,7 @@ void Graphics::MaterialTechniqueTemp::Build()
     // the technique's name setter is folded with
     // MaterialPass::SetVertexShaderName (0x00503980); MaterialTechnique.h still
     // declares the strings as std::wstring (the exe's are ECStrings, same layout)
-    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(reinterpret_cast<const std::wstring &>(name));
+    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(name);
     unsigned int count = passes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
