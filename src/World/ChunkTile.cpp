@@ -603,12 +603,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                         mso->AddState(3, 0);
                         mso->SetMaterialOpacity(5, opacity);
                     }
-                    unsigned int f = node->flags;
-                    node->flags = f | 0x20;
-                    if ((f | 0x20) != f)
-                    {
-                        node->SyncUmbraProperties(f);
-                    }
+                    node->SetRenderFlag(0x20, true);
                 }
             next:
                 // Reload the spilled counter after the calls, allowing ESI to hold the
@@ -638,12 +633,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                     {
                         mso->End();
                     }
-                    unsigned int f = node->flags;
-                    node->flags = f & 0xffffffdf;
-                    if ((f & 0xffffffdf) != f)
-                    {
-                        node->SyncUmbraProperties(f);
-                    }
+                    node->SetRenderFlag(0x20, false);
                 }
                 i = i + 1;
             } while (i < nodes->size());

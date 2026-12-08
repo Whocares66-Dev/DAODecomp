@@ -417,14 +417,8 @@ Renderer::SOSMResetInvisibles::SOSMResetInvisibles() : ISubmissionOperation(1)
 // FUNCTION: 0x0046F630
 void Renderer::SOSMResetInvisibles::ExecuteOnObject(Graphics::IRenderableNode *object)
 {
-    Graphics::IRenderableNode *node = object;
-    unsigned oldFlags = node->flags;
-    node->flags = oldFlags & 0xfffeffff;
-    if (node->flags != oldFlags)
-    {
-        node->SyncUmbraProperties(oldFlags);
-    }
-    node->stamp = -1;
+    object->SetRenderFlag(0x10000, false);
+    object->stamp = -1;
 }
 
 // From src/Rendering/0x0046F660_Renderer_SSShadowsEnabled_IsEnabled.cpp

@@ -9,16 +9,6 @@ namespace GUI
 class ScaleformResourceFile : public GFile
 {
   public:
-    static void *operator new(unsigned int size)
-    {
-        void *p = GMemory::Alloc(size);
-        if (p != 0)
-        {
-            ((int *)p)[1] = 0x56471e89;
-            ((int *)p)[2] = 0x9fe1234a;
-        }
-        return p;
-    }
     ScaleformResourceFile(int file);
     ScaleformResourceFile(const char *path); // 0x00523220
     virtual ~ScaleformResourceFile();        // 0x00522F50

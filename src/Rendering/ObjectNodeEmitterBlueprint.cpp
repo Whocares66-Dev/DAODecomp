@@ -296,13 +296,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->index = i2B8;
     if (f2B4 == 1)
     {
-        Graphics::IRenderableNode *r = node;
-        unsigned int v = r->flags;
-        r->flags = v | 0x40000;
-        if ((v | 0x40000) != v)
-        {
-            r->SyncUmbraProperties(v);
-        }
+        node->SetRenderFlag(0x40000, true);
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
@@ -397,11 +391,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->index = i2B8;
     if (f2B4 == 1)
     {
-        Graphics::IRenderableNode &renderable = *node;
-        unsigned int old = renderable.flags;
-        renderable.flags |= 0x40000;
-        if (renderable.flags != old)
-            renderable.SyncUmbraProperties(old);
+        node->SetRenderFlag(0x40000, true);
     }
     node->InitializeDrawBatch();
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();

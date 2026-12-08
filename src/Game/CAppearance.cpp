@@ -34,13 +34,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *mod
 
 static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
 {
-    unsigned int oldFlags = node->flags;
-    if (hidden)
-        node->flags |= 0x400;
-    else
-        node->flags &= ~0x400;
-    if (node->flags != oldFlags)
-        node->SyncUmbraProperties(oldFlags);
+    node->SetRenderFlag(0x400, hidden);
 }
 
 static inline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)

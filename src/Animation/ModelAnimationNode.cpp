@@ -17,8 +17,7 @@ static inline float FastRecip(float x)
 
 // From src/Animation/0x00818490_Animation_KeyTrack_FindKeyPair.cpp
 // FUNCTION: 0x00818490
-void AnimationController::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time,
-                                                unsigned short *cache)
+void Animation::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache)
 {
     unsigned short idx = *cache;
     unsigned short *p7 = Key(idx);
@@ -62,7 +61,7 @@ void AnimationController::KeyTrack::FindKeyPair(void *key0, void *key1, float *b
 }
 
 // FUNCTION: 0x00818630
-void *Animation::ModelAnimationNode::GetKeys()
+Animation::KeyTrack *Animation::ModelAnimationNode::GetKeys()
 {
     return &keyTrack;
 }

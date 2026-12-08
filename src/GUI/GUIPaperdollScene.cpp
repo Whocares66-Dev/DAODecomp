@@ -2134,10 +2134,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                                     if (emitter->vf2C())
                                     {
                                         Graphics::IRenderableNode *node = emitter->vf2C();
-                                        unsigned flags = node->flags;
-                                        node->flags = flags | 0x200;
-                                        if (node->flags != flags)
-                                            node->SyncUmbraProperties(flags);
+                                        node->SetRenderFlag(0x200, true);
                                     }
                                 }
                                 else

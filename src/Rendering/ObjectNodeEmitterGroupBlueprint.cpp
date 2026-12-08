@@ -59,14 +59,7 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object 
         {
             GraphicsStructures::ObjectNodeEmitter *emitter = static_cast<GraphicsStructures::ObjectNodeEmitter *>(n);
             static_cast<ObjectNodeEmitterGroup *>(groupNode)->AddEmitter(emitter);
-            Graphics::IRenderableNode &r = *reinterpret_cast<Graphics::IRenderableNode *>((char *)emitter + 0x180);
-            unsigned int oldFlags = r.flags;
-            unsigned int newFlags = oldFlags | 0x8000;
-            r.flags = newFlags;
-            if (newFlags != oldFlags)
-            {
-                r.SyncUmbraProperties(oldFlags);
-            }
+            emitter->SetRenderFlag(0x8000, true);
         }
     }
 }

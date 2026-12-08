@@ -297,13 +297,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
         if ((materialInstance->GetCategories() & s_characterCategory) != 0)
         {
             owner->SetFlagBits(0x100);
-            Graphics::IRenderableNode *r = static_cast<Graphics::IRenderableNode *>(this);
-            unsigned int old = r->flags;
-            r->flags = old | 0x4000;
-            if ((old | 0x4000) != old)
-            {
-                r->SyncUmbraProperties(old);
-            }
+            SetRenderFlag(0x4000, true);
         }
         if ((materialInstance->GetCategories() & s_propCategory) != 0)
         {
@@ -312,13 +306,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
         void *found = GetMaterialInstance()->FindSemantic(L"PSSM");
         if (found != 0)
         {
-            Graphics::IRenderableNode *r = static_cast<Graphics::IRenderableNode *>(this);
-            unsigned int old = r->flags;
-            r->flags = old & 0xfffdffff;
-            if ((old & 0xfffdffff) != old)
-            {
-                r->SyncUmbraProperties(old);
-            }
+            SetRenderFlag(0x20000, false);
         }
     }
 }
@@ -439,8 +427,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
     {
         Math::AABB aabb;
         GetBounds(sphere, &aabb);
-        Graphics::IRenderableNode *render = reinterpret_cast<Graphics::IRenderableNode *>((char *)this + 0x180);
-        float *matrix = render->GetWorldMatrix()->m;
+        float *matrix = GetWorldMatrix()->m;
         sphere->TransformPositionInPlace(matrix);
     }
     return 1;
@@ -548,23 +535,11 @@ void GraphicsStructures::ObjectNodeMesh::SetFlagBit4(unsigned char on)
 {
     if (on)
     {
-        unsigned int oldFlags = flags;
-        unsigned int value = flags | 4u;
-        flags = value;
-        if (value != oldFlags)
-        {
-            SyncUmbraProperties(oldFlags);
-        }
+        SetRenderFlag(4u, true);
     }
     else
     {
-        unsigned int oldFlags = flags;
-        unsigned int value = flags & ~4u;
-        flags = value;
-        if (value != oldFlags)
-        {
-            SyncUmbraProperties(oldFlags);
-        }
+        SetRenderFlag(4u, false);
     }
 }
 
@@ -851,8 +826,8 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         delete boundSphere;
         boundSphere = 0;
     }
-    Renderer::LightState *ls = lightState1BC;
-    if (ls != 0 && ((char *)ls)[0x21c] == 0)
+    Renderer::LightStateOwner *ls = static_cast<Renderer::LightStateOwner *>(lightState1BC);
+    if (ls != 0 && !ls->useOwnerBounds)
     {
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);
     }

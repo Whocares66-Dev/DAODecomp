@@ -12,3 +12,4 @@ struct ClipContribution
     unsigned short time;  // +0x12 (CollectActiveClips 0x00814B52)
 };
 } // namespace Animation
+typedef char Animation__ClipContribution_size[sizeof(Animation::ClipContribution) == 0x14 ? 1 : -1];
