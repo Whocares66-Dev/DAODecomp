@@ -48,6 +48,6 @@ class AreaGridMap : public Map<int, AreaGridEntry *>
     AreaGridEntry *Find(int key);
     bool RemoveAreaGrid(int key);
     bool AddAreaGrid(int areaId, unsigned int s0, AreaGridBounds bounds, void *extra);
-    void FUN_00A486B0(int *key);
+    void EraseEntry(int *key);
 };
 } // namespace Pathfinding

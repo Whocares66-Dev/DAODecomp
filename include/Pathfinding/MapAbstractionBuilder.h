@@ -82,7 +82,7 @@ class MapAbstractionBuilder
     int blocksY;                                 // +0x34
     int blockSide;                               // +0x38
     int blockArea;                               // +0x3C
-    int unk40;                                   // +0x40
+    int superBlockSide;                                   // +0x40
     Grid *gridPtr;                               // +0x44
 };
 } // namespace Pathfinding
@@ -103,7 +103,7 @@ typedef char Pathfinding__MapAbstractionBuilder_off_blockSide
 typedef char Pathfinding__MapAbstractionBuilder_off_blockArea
     [offsetof(Pathfinding::MapAbstractionBuilder, blockArea) == 0x3C ? 1 : -1];
 typedef char
-    Pathfinding__MapAbstractionBuilder_off_unk40[offsetof(Pathfinding::MapAbstractionBuilder, unk40) == 0x40 ? 1 : -1];
+    Pathfinding__MapAbstractionBuilder_off_superBlockSide[offsetof(Pathfinding::MapAbstractionBuilder, superBlockSide) == 0x40 ? 1 : -1];
 typedef char
     Pathfinding__MapAbstractionBuilder_off_gridPtr[offsetof(Pathfinding::MapAbstractionBuilder, gridPtr) == 0x44 ? 1
                                                                                                                  : -1];
