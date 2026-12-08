@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x0053EB80..0x00542610 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the emitter code 0x0053DEF0..0x00542610, functions in exe order. Every user of
+// the file-static g_randomState is here (dev/translation-units.md, "File statics").
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MemoryFootprintTally.h"
@@ -72,6 +72,10 @@ template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/Splat.h"
+#include "GraphicsStructures/SpawnVolumeSphere.h"
+#include "GraphicsStructures/SpawnVolumeCylinder.h"
+#include "GraphicsStructures/SpawnVolumeBox.h"
 
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
@@ -106,7 +110,7 @@ float __cdecl RandomUnitFloat();
 
 float __cdecl RandomSignedUnitFloat();
 
-extern unsigned int g_randomState;
+static unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -136,8 +140,6 @@ extern unsigned int ParticleRandomSeedSpread;
 
 }
 
-extern unsigned g_randomState;
-
 namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int);
@@ -145,6 +147,303 @@ unsigned int VertexElementSizeOf(int);
 }
 
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
+
+// FUNCTION: 0x0053DEF0
+inline float RandomUnitFloat(void)
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+}
+
+// FUNCTION: 0x0053DF30
+float __cdecl RandomSignedUnitFloat(void)
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 6.103701889514923e-05 - 1.0;
+}
+
+// FUNCTION: 0x0053DF70
+unsigned int RandomBelow(unsigned int param_1)
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return ((g_randomState >> 0x10) & 0x7fff) % param_1;
+}
+
+// FUNCTION: 0x0053DFA0
+Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis, float angle)
+{
+    float c;
+    float s;
+    DAO_SinCos(angle, &s, &c);
+    float t = 1.0f - c;
+    double xyt = (double)(axis->y * (t * axis->x));
+    double zs = (double)(axis->z * s);
+    double x = axis->x;
+    double xzt = (double)(axis->z * (t * axis->x));
+    double ys = (double)(axis->y * s);
+    Vector3 r;
+    r.x = ((x * x - 1.0f) * t + 1.0f) * v->x + (xyt - zs) * v->y + (ys + xzt) * v->z;
+    r.y = (xyt + zs) * v->x + ((axis->y * axis->y - 1.0f) * t + 1.0f) * v->y +
+          (axis->y * t * axis->z - axis->x * s) * v->z;
+    double zy = (axis->y * t * axis->z + axis->x * s) * v->y;
+    r.z = zy + (xzt - ys) * v->x + ((axis->z * axis->z - 1.0f) * t + 1.0f) * v->z;
+    *out = r;
+    return out;
+}
+
+// FUNCTION: 0x0053E280
+GraphicsStructures::EmitterParameters::EmitterParameters()
+{
+    spawnSpreadX = 0.0f;
+    spawnSpreadY = 0.0f;
+    movementSpreadX = 0.0f;
+    movementSpreadY = 0.0f;
+    v50.x = 0.0f;
+    v50.y = 0.0f;
+    v50.z = 0.0f;
+    ageMapColorMultiplier[0] = 0.0f;
+    ageMapColorMultiplier[1] = 0.0f;
+    ageMapColorMultiplier[2] = 0.0f;
+    ageMapColorMultiplier[3] = 0.0f;
+    worldAxisAcceleration.x = 0.0f;
+    worldAxisAcceleration.y = 0.0f;
+    worldAxisAcceleration.z = 0.0f;
+    worldAccelerationX = 0.0f;
+    worldAccelerationY = 0.0f;
+    worldAccelerationZ = 0.0f;
+    vC0.x = 0.0f;
+    vC0.y = 0.0f;
+    vC0.z = 0.0f;
+    vD0.x = 0.0f;
+    vD0.y = 0.0f;
+    vD0.z = 0.0f;
+    memset((void *)this, 0, 0xe0);
+    targetRadius = -1.0f;
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053E310
+Splat::Splat()
+{
+    flipbookPosition = scaleY = scaleX = inverseLife = age = 0.0f;
+}
+
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x0053E340
+int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
+{
+    emitter->Update(false, -1.0f);
+    return 3;
+}
+
+#define NEG(out, vv) (*(Vector3f *)(out) = -*(const Vector3f *)(vv))
+#define CPY(out, vv) (*(Vector3f *)(out) = *(const Vector3f *)(vv))
+
+static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
+{
+    result.x = leftY * right.z - leftZ * right.y;
+    result.y = leftZ * right.x - leftX * right.z;
+    result.z = leftX * right.y - leftY * right.x;
+}
+
+static inline unsigned NextRandom(unsigned state)
+{
+    state = state * 0x343fd + 0x269ec3;
+    g_randomState = state;
+    return (state >> 16) & 0x7fff;
+}
+
+// FUNCTION: 0x0053E380
+void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
+                                                   bool normalsAsDirection)
+{
+    float *outPosition = &position->x;
+    float *outNormal = &normal->x;
+    float r = this->radius;
+    if (within)
+        r *= RandomUnitFloat();
+    float yaw = (float)(RandomUnitFloat() * 360.0);
+    float pitch = (float)(RandomUnitFloat() * 180.0);
+    Math::Vector4f rv, n;
+    Vector3 *p = Vector3::Normalized(reinterpret_cast<Vector3 *>(&n),
+                                     Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rv),
+                                                              &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
+                                                              reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ())));
+    ((Vector3f *)outNormal)->simd = *reinterpret_cast<const __m128 *>(p);
+    Math::Vector4f pos;
+    pos.x = r * outNormal[0];
+    pos.y = outNormal[1] * r;
+    pos.z = r * outNormal[2];
+    ((Vector3f *)outPosition)->simd = pos.v;
+    if (normalsAsDirection)
+    {
+        if (invertNormals)
+        {
+            Math::Vector4f neg;
+            neg.x = -outNormal[0];
+            neg.y = -outNormal[1];
+            neg.z = -outNormal[2];
+            ((Vector3f *)outNormal)->simd = neg.v;
+        }
+    }
+    else
+    {
+        ((Vector3f *)outNormal)->simd = Vector3f::UnitZ().simd;
+    }
+}
+
+// FUNCTION: 0x0053E540
+void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
+                                                     bool invertNormals, bool normalsAsDirection)
+{
+    unsigned state = g_randomState * 0x343fd + 0x269ec3;
+    float radialDistance = this->radius;
+    float signedFraction = (float)((double)(float)(int)(state >> 16 & 0x7fff) * 6.103701889514923e-05 - 1.0);
+    float axialDistance = signedFraction * this->height * 0.5;
+    if (within)
+    {
+        state = state * 0x343fd + 0x269ec3;
+        float fraction = (float)((double)(int)(state >> 16 & 0x7fff) * 3.0518509447574615e-05);
+        radialDistance *= fraction;
+    }
+    g_randomState = state * 0x343fd + 0x269ec3;
+    float angleFraction = (float)(int)(g_randomState >> 16 & 0x7fff) * 3.0518509447574615e-05;
+    float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
+    const Vector3f &unitZ = Vector3f::UnitZ();
+    const Vector3 &cylinderAxis = this->axis;
+    Math::Vector4f tangent;
+    {
+        Math::Vector4f cross;
+        Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
+        Vector3::Normalized(&tangent, &cross);
+    }
+    Math::Vector4f rotatedTangent;
+    Math::Vector4f *direction;
+    {
+        Quaternion rotation;
+        rotation.FromAxisAngle(&cylinderAxis.x, angle);
+        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, reinterpret_cast<const Vector3 *>(&tangent));
+    }
+
+    Math::Vector4f unitDirection;
+    *(__m128 *)outNormal = Vector3::Normalized(&unitDirection, direction)->v;
+
+    Math::Vector4f radial, axial;
+    radial.x = radialDistance * outNormal->x;
+    radial.y = radialDistance * outNormal->y;
+    radial.z = radialDistance * outNormal->z;
+
+    const float *axisData = &this->axis.x;
+    axial.x = axialDistance * axisData[0];
+    axial.y = axialDistance * axisData[1];
+    axial.z = axialDistance * axisData[2];
+    *(__m128 *)outPosition = _mm_add_ps(axial.v, radial.v);
+
+    if (normalsAsDirection)
+    {
+        if (invertNormals)
+        {
+            Math::Vector4f neg;
+            neg.x = -outNormal->x;
+            neg.y = -outNormal->y;
+            neg.z = -outNormal->z;
+            *(__m128 *)outNormal = neg.v;
+        }
+    }
+    else
+    {
+        *(__m128 *)outNormal = Vector3f::UnitZ().simd;
+    }
+}
+
+// FUNCTION: 0x0053E790
+void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
+                                                bool invertNormals, bool normalsAsDirection)
+{
+    unsigned s1 = g_randomState * 0x343fd + 0x269ec3;
+    float rx = (float)(int)(s1 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    outPosition->x = (maxX - minX) * rx + minX;
+    unsigned s2 = s1 * 0x343fd + 0x269ec3;
+    float ry = (float)(int)(s2 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    outPosition->y = (maxY - minY) * ry + minY;
+    unsigned s3 = s2 * 0x343fd + 0x269ec3;
+    float rz = (float)(int)(s3 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    outPosition->z = (maxZ - minZ) * rz + minZ;
+    unsigned s4 = s3 * 0x343fd + 0x269ec3;
+    unsigned r = s4 >> 16 & 0x7fff;
+    if (within != 1)
+    {
+        switch (r % 6)
+        {
+        case 0:
+            outPosition->x = minX;
+            NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+            break;
+        case 1:
+            outPosition->x = maxX;
+            CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+            break;
+        case 2:
+            outPosition->y = minY;
+            NEG(outNormal, Vector3::UnitY());
+            break;
+        case 3:
+            outPosition->y = maxY;
+            CPY(outNormal, Vector3::UnitY());
+            break;
+        case 4:
+            outPosition->z = minZ;
+            NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
+            break;
+        default:
+            outPosition->z = maxZ;
+            CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+            break;
+        }
+    }
+    unsigned r2 = NextRandom(s4);
+    if (normalsAsDirection)
+    {
+        if (within == 1)
+        {
+            switch (r2 % 3)
+            {
+            case 0:
+                if (outPosition->x - minX < maxX - outPosition->x)
+                    NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+                else
+                    CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+                break;
+            case 1:
+                if (outPosition->y - minY < maxY - outPosition->y)
+                    NEG(outNormal, Vector3::UnitY());
+                else
+                    CPY(outNormal, Vector3::UnitY());
+                break;
+            default:
+                if (outPosition->z - minZ < maxZ - outPosition->z)
+                    NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
+                else
+                    CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+                break;
+            }
+            if (invertNormals)
+                NEG(outNormal, (Vector3 *)outNormal);
+        }
+    }
+    else
+    {
+        CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+    }
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool GraphicsStructures::SpawnVolume::vf04()
+{
+    return false;
+}
 
 // Preserve the executable's out-of-line library calls.
 // FUNCTION: 0x0053EB80
@@ -386,7 +685,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         float w1 = 0.0f, w2 = 0.0f, w3 = 0.0f;
         Vector3f sc, sb, sa;
         unsigned count = tris.size();
-        unsigned idx = Rand15Spawn(g_randomState) % count;
+        unsigned idx = NextRandom(g_randomState) % count;
         unsigned ia = tris[idx].i0;
         unsigned ib = tris[idx].i1;
         unsigned ic = tris[idx].i2;
@@ -764,10 +1063,7 @@ inline void IncludeHeight(float &maximum, float &difference, const Vector3 &cent
 // FUNCTION: 0x005405E0
 void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
 {
-    // HACK(0x005405E0): a __restrict copy of this tells c2 the blueprint load cannot alias g_randomState, so the
-    // post-RA scheduler drops its WAR edge to the state store and issues it after the imul, as the original does.
-    ObjectNodeEmitter *__restrict self = this;
-    ObjectNodeEmitterBlueprint *blueprint = self->emitterBlueprint;
+    ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
 
     float sine, cosine;
     float angle = (float)(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;

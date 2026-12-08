@@ -1005,12 +1005,6 @@ EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.na
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 
-// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
-// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
-// <this file>
-
-extern unsigned int g_randomState;
-
 // FUNCTION: 0x007CD860
 double __cdecl GetDoubleAtOffset(char *base, int offset)
 {

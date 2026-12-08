@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x0053DAB0..0x0053E280 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The functions 0x0053DAB0..0x0053DEC0 in exe order; which original object they belong to is not proven (the
+// emitter unit from 0x0053DEF0 on is src/Rendering/AgeMapKey.cpp).
 
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
@@ -78,12 +78,6 @@ namespace Math
 
 extern const double DAT_00ADE210;
 
-float __cdecl RandomUnitFloat();
-
-float __cdecl RandomSignedUnitFloat();
-
-unsigned int g_randomState;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Preserve the executable's out-of-line library calls.
@@ -92,7 +86,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-
 
 } // namespace ShadowMaps
 
@@ -109,8 +102,6 @@ extern float g_emitterLodDistance0[3];
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
-
-extern unsigned int g_randomState;
 
 // From
 // src/Rendering/0x0053DAB0_GraphicsStructures_EmitterFlipbook_EmitterFlipbook.cpp
@@ -250,71 +241,6 @@ Math::Float4 Math::Vector4f::Scaled(float s) const
     out.y = y * s;
     out.z = z * s;
     out.w = s * w;
-    return out;
-}
-
-// From src/Core/0x004C0350_WideEqualNoCase.cpp
-// Candidate for 0x004C0350 WideEqualNoCase.
-
-// From src/Core/0x004CA9A0_Crc32Wide.cpp
-extern const unsigned int g_crc32Table[256];
-
-// FUNCTION: 0x0053DEF0
-float RandomUnitFloat(void)
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
-}
-
-namespace Homogeneous
-{
-using Math::Vector4f;
-
-}
-
-// FUNCTION: 0x0053DF30
-float __cdecl RandomSignedUnitFloat(void)
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 6.103701889514923e-05 - 1.0;
-}
-
-namespace GraphicsStructures
-{
-extern unsigned int ClothWindRandomSeed;
-
-
-} // namespace GraphicsStructures
-
-// FUNCTION: 0x0053DF70
-unsigned int RandomBelow(unsigned int param_1)
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return ((g_randomState >> 0x10) & 0x7fff) % param_1;
-}
-
-// From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-
-// From src/Core/0x0053DFA0_Vector3_RotateAboutAxis.cpp
-// FUNCTION: 0x0053DFA0
-Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis, float angle)
-{
-    float c;
-    float s;
-    DAO_SinCos(angle, &s, &c);
-    float t = 1.0f - c;
-    double xyt = (double)(axis->y * (t * axis->x));
-    double zs = (double)(axis->z * s);
-    double x = axis->x;
-    double xzt = (double)(axis->z * (t * axis->x));
-    double ys = (double)(axis->y * s);
-    Vector3 r;
-    r.x = ((x * x - 1.0f) * t + 1.0f) * v->x + (xyt - zs) * v->y + (ys + xzt) * v->z;
-    r.y = (xyt + zs) * v->x + ((axis->y * axis->y - 1.0f) * t + 1.0f) * v->y +
-          (axis->y * t * axis->z - axis->x * s) * v->z;
-    double zy = (axis->y * t * axis->z + axis->x * s) * v->y;
-    r.z = zy + (xzt - ys) * v->x + ((axis->z * axis->z - 1.0f) * t + 1.0f) * v->z;
-    *out = r;
     return out;
 }
 
