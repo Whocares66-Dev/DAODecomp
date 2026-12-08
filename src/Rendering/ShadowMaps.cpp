@@ -80,7 +80,7 @@ namespace Renderer
 {
 void BindMainRenderTarget(unsigned char flag);
 
-void AddClearedResource(void *resource);
+void AddClearedResource(FBRenderTargetResource *resource);
 
 FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 

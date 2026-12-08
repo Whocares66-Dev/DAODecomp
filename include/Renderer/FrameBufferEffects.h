@@ -60,10 +60,10 @@ class FrameBufferEffects
     static void ClearTargets();
     static void TriggerEvent(int event);
     void BlendValuesFrom(void *other, float t);
-    static void RemoveAutoClearTarget(void *target);
+    static void RemoveAutoClearTarget(FBRenderTargetResource *target);
     void Sort();
     unsigned LoadAndAdd(ECBase::ECString *name, bool enabled);
-    void Add(void *effect, unsigned char sort);
+    void Add(FrameBufferEffect *effect, unsigned char sort);
     void DeleteAll();
     static void LoadFile(Resources *resource, FrameBufferEffects *manager);
     static void Shutdown();

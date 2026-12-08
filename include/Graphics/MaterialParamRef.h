@@ -4,6 +4,7 @@ namespace ECBase { class ECString; }
 
 namespace Graphics
 {
+class MaterialParameterBlock;
 class MaterialParamRef : public Graphics::MaterialParam
 {
   public:
@@ -14,7 +15,7 @@ class MaterialParamRef : public Graphics::MaterialParam
         return 7;
     } /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned size,
-                          void *block); // override slot 8, matched, 0x00510000
+                          MaterialParameterBlock *block); // override slot 8, matched, 0x00510000
     MaterialParamRef(const ECBase::ECString *name);
     static void *Create(const ECBase::ECString *name);
     unsigned size;    // +0x24

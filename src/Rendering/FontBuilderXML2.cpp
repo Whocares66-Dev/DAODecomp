@@ -119,7 +119,7 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(XMLParser2::IXMLParser *xml
 // From
 // src/Rendering/0x0055D520_GraphicsStructures_FontBuilderXML2_StartElement.cpp
 // FUNCTION: 0x0055D520
-void GraphicsStructures::FontBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void GraphicsStructures::FontBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
     const wchar_t *wname = reinterpret_cast<const wchar_t *>(name);
     if (_wcsicmp(wname, L"Meta") == 0)
@@ -138,7 +138,7 @@ void GraphicsStructures::FontBuilderXML2::StartElement(unsigned short *name, uns
 // From
 // src/Rendering/0x0055D5E0_GraphicsStructures_FontBuilderXML2_EndElement.cpp
 // FUNCTION: 0x0055D5E0
-void GraphicsStructures::FontBuilderXML2::EndElement(unsigned short *name)
+void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
 {
     if (_wcsicmp(reinterpret_cast<const wchar_t *>(name), L"Meta") == 0)
     {

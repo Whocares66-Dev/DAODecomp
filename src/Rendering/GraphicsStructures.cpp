@@ -174,8 +174,8 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
     int indexCount = triangleCount.value * 3;
     *outIndexCount = indexCount;
     *outVertexCount = vertexCount;
-    *(void **)outVertices = new float[vertexCount * 3];
-    *(void **)outIndices = new unsigned short[indexCount];
+    *outVertices = new float[vertexCount * 3];
+    *outIndices = new unsigned short[indexCount];
 
     float step = (float)(3.1415927410125732 / (double)rings);
     int i = 0;
@@ -192,13 +192,13 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
             Math::Vector4f c;
             *(__m128 *)&c = _mm_add_ps(*(__m128 *)centre, *(__m128 *)&offset);
             float sn = sin(angle);
-            BuildCircleVertices((float *)&c, sn * radius, slices, *outVertices + i * slices * 3);
+            BuildCircleVertices(&c.x, sn * radius, slices, *outVertices + i * slices * 3);
             ++i;
         } while (i < rings);
     }
 
-    float *p = (float *)((char *)*(void **)outVertices + nv * 0xc);
-    float *cf = (float *)centre;
+    float *p = *outVertices + nv * 3;
+    const float *cf = &centre->x;
     p[0] = cf[0];
     p[1] = cf[1];
     p[2] = radius + cf[2];

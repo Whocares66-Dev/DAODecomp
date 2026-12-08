@@ -69,7 +69,7 @@ FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-void AddClearedResource(void *effect);
+void AddClearedResource(FBRenderTargetResource *effect);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)
@@ -869,9 +869,9 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(void *other, float t)
 namespace Renderer
 {
 // FUNCTION: 0x00456F70
-void FrameBufferEffects::RemoveAutoClearTarget(void *target)
+void FrameBufferEffects::RemoveAutoClearTarget(FBRenderTargetResource *target)
 {
-    g_autoClearResources.RemoveValue(*(FBRenderTargetResource **)&target);
+    g_autoClearResources.RemoveValue(target);
 }
 } // namespace Renderer
 
@@ -950,11 +950,11 @@ unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(ECBase::ECString *name, 
 namespace Renderer
 {
 // FUNCTION: 0x00457400
-void FrameBufferEffects::Add(void *effect, unsigned char sort)
+void FrameBufferEffects::Add(FrameBufferEffect *effect, unsigned char sort)
 {
     if (effect != 0)
     {
-        effects.push_back(*(FrameBufferEffect **)&effect);
+        effects.push_back(effect);
         if (sort != 0)
         {
             Sort();
@@ -1101,9 +1101,9 @@ void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECSt
 }
 
 // FUNCTION: 0x00457B30
-void Renderer::AddClearedResource(void *effect)
+void Renderer::AddClearedResource(FBRenderTargetResource *effect)
 {
-    g_autoClearResources.push_back(*(FBRenderTargetResource **)&effect);
+    g_autoClearResources.push_back(effect);
 }
 
 // FUNCTION: 0x00457B40

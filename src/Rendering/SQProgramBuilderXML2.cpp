@@ -296,7 +296,7 @@ int Renderer::SQProgramBuilderXML2::PopState()
 
 // From src/Rendering/0x00472A80_Renderer_SQProgramBuilderXML2_EndElement.cpp
 // FUNCTION: 0x00472A80
-void Renderer::SQProgramBuilderXML2::EndElement(unsigned short *name)
+void Renderer::SQProgramBuilderXML2::EndElement(const wchar_t *name)
 {
     int state = GetCurrentState();
     if (state != 3)
@@ -332,22 +332,22 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *par
 // From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
 // NONMATCHING: 14 bytes differ; the two AddGroup result stores to group (+0xC) come before the independent reload of attrs (exe: after)
 // FUNCTION: 0x00472BC0
-void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
     if (GetCurrentState() == 3)
         return;
 
-    unsigned short *elementName = name;
+    const wchar_t *elementName = name;
     if (_wcsicmp((const wchar_t *)elementName, L"SubmissionInstruction") == 0)
     {
         if (GetCurrentState() != 0)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)1;
+        name = (const wchar_t *)1;
         items.push_back((const int &)name);
         ReadProgramId((wchar_t **)attrs);
         return;
@@ -356,15 +356,15 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
     {
         if (GetCurrentState() != 1 || group)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)2;
+        name = (const wchar_t *)2;
         items.push_back((const int &)name);
         group = program->AddGroup();
-        unsigned short **attributes = attrs;
+        const wchar_t **attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {
@@ -375,15 +375,15 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
     {
         if (GetCurrentState() != 1 || group)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)2;
+        name = (const wchar_t *)2;
         items.push_back((const int &)name);
         group = program->AddGroup();
-        unsigned short **attributes = attrs;
+        const wchar_t **attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {

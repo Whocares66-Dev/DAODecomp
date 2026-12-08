@@ -27,9 +27,9 @@ class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
     MeshBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::GraphicsDriver *device); // 0x005831F0
     virtual ~MeshBuilderXML2();                                    // slot 0, 0x00582CB0 (scalar deleting), body
                                                                    // 0x00581550
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs); // slot 1, 0x005812B0
-    virtual void EndElement(unsigned short *name);     // slot 2, 0x00580D60
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs); // slot 1, 0x005812B0
+    virtual void EndElement(const wchar_t *name);     // slot 2, 0x00580D60
     virtual void CharacterData(const wchar_t *text,
                                int count);                       // slot 3, 0x0057FE60
     virtual Multithreading::SynchSafePointer<Mesh> TakeResult(); // slot 7, 0x00581200

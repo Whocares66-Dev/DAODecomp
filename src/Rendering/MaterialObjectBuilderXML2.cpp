@@ -21,7 +21,7 @@ extern "C"
     bool __cdecl XML_ParserReset(void *, void *);
 }
 // FUNCTION: 0x005076E0
-void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, unsigned short *name)
+void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, const wchar_t *name)
 {
     static_cast<XMLBuilderBase *>(userData)->EndElement(name);
 }
@@ -49,9 +49,9 @@ Graphics::MaterialObject *Graphics::MaterialObjectBuilderXML2::TakeMaterialObjec
 // From
 // src/Rendering/0x005077F0_Graphics_MaterialObjectBuilderXML2_EndElement.cpp
 // FUNCTION: 0x005077F0
-void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
+void Graphics::MaterialObjectBuilderXML2::EndElement(const wchar_t *rawName)
 {
-    const wchar_t *name = (const wchar_t *)rawName;
+    const wchar_t *name = rawName;
     if (_wcsicmp(name, L"Meta") == 0)
     {
         fEC = 0;
@@ -143,9 +143,9 @@ Graphics::MaterialObjectBuilderXML2::~MaterialObjectBuilderXML2()
 // From
 // src/Rendering/0x00507E00_Graphics_MaterialObjectBuilderXML2_StartElement.cpp
 // FUNCTION: 0x00507E00
-void Graphics::MaterialObjectBuilderXML2::StartElement(unsigned short *rawName, unsigned short **rawAttrs)
+void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *rawName, const wchar_t **rawAttrs)
 {
-    const wchar_t *name = (const wchar_t *)rawName;
+    const wchar_t *name = rawName;
     const wchar_t **attributes = (const wchar_t **)rawAttrs;
     if (_wcsicmp(name, L"Meta") == 0)
     {

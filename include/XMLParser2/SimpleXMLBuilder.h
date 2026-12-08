@@ -14,8 +14,8 @@ class SimpleXMLBuilder : private SimpleXMLBuilderHelper, public XMLBuilderBase
     SimpleXMLBuilder(ECBase::ECString *, bool, void *);
     virtual ~SimpleXMLBuilder();
     virtual bool Parse();
-    virtual void StartElement(unsigned short *name, unsigned short **attrs);
-    virtual void EndElement(unsigned short *name);
+    virtual void StartElement(const wchar_t *name, const wchar_t **attrs);
+    virtual void EndElement(const wchar_t *name);
     ECBase::ECString text;
     ECBase::ECDynArray<ECBase::ECString> stack;
 };

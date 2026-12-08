@@ -387,7 +387,7 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4Array
 }
 
 // FUNCTION: 0x004FF7A0
-void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
+void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, MaterialParameterBlock *passBlock)
 {
     MaterialParam *parameter = request;
     unsigned int size = 0;

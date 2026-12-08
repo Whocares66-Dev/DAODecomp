@@ -300,14 +300,14 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         if (a3)
         {
             if (a4)
-                wrappedDriver->SetVertexShaderConstantsFloat((int)a0, a1, (int)a2);
+                wrappedDriver->SetVertexShaderConstantsFloat((int)a0, (const float *)a1, (int)a2);
             else
                 wrappedDriver->SetVertexShaderConstantsInt((int)a0, (int *)a1, (int)a2);
         }
         else
         {
             if (a4)
-                wrappedDriver->SetPixelShaderConstantsFloat((int)a0, a1, (int)a2);
+                wrappedDriver->SetPixelShaderConstantsFloat((int)a0, (const float *)a1, (int)a2);
             else
                 wrappedDriver->SetPixelShaderConstantsInt((int)a0, (int *)a1, (int)a2);
         }

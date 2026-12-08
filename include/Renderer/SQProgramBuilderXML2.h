@@ -24,9 +24,9 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
   public:
     SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, void *program); // 0x00472AF0
     virtual ~SQProgramBuilderXML2();                   // 0x00472A00
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs);          // 0x00472BC0
-    virtual void EndElement(unsigned short *name);              // 0x00472A80
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs);          // 0x00472BC0
+    virtual void EndElement(const wchar_t *name);              // 0x00472A80
     virtual void CharacterData(const wchar_t *text, int count); // 0x00473F60
     int SplitInstructions(wchar_t *text);                       // 0x004724B0
     bool StripHashComment(wchar_t *text);                       // 0x00472580

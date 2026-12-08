@@ -1533,10 +1533,10 @@ Graphics::MaterialBuilderXML2::~MaterialBuilderXML2()
 }
 
 // FUNCTION: 0x0050C7E0
-void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
+void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
 {
     MaterialBuilderXML2 *self = this;
-    if (!_wcsicmp((const wchar_t *)name, L"Meta"))
+    if (!_wcsicmp(name, L"Meta"))
     {
         inMeta = false;
         return;
@@ -1760,14 +1760,14 @@ inline Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialTe
 }
 
 // FUNCTION: 0x0050D090
-void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    if (!_wcsicmp((const wchar_t *)name, L"Meta"))
+    if (!_wcsicmp(name, L"Meta"))
     {
         inMeta = true;
         return;
     }
-    if (!_wcsicmp((const wchar_t *)name, L"Material"))
+    if (!_wcsicmp(name, L"Material"))
     {
         if (stack.size())
             return;
@@ -1777,7 +1777,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialTemp(Multithreading::SynchSafePointer<Material>(new Material)));
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Semantic"))
+    else if (!_wcsicmp(name, L"Semantic"))
     {
         if (!stack.size())
             return;
@@ -1786,7 +1786,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Logic"))
+    else if (!_wcsicmp(name, L"Logic"))
     {
         if (!stack.size())
             return;
@@ -1796,7 +1796,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"LogicTest"))
+    else if (!_wcsicmp(name, L"LogicTest"))
     {
         if (!stack.size())
             return;
@@ -1805,7 +1805,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Technique"))
+    else if (!_wcsicmp(name, L"Technique"))
     {
         if (!stack.size())
             return;
@@ -1814,7 +1814,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Pass"))
+    else if (!_wcsicmp(name, L"Pass"))
     {
         if (!stack.size())
             return;
@@ -1823,7 +1823,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Parameter") || !_wcsicmp((const wchar_t *)name, L"ArtParameter"))
+    else if (!_wcsicmp(name, L"Parameter") || !_wcsicmp(name, L"ArtParameter"))
     {
         if (!stack.size())
             return;
@@ -1832,7 +1832,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"InternalParameter"))
+    else if (!_wcsicmp(name, L"InternalParameter"))
     {
         if (!stack.size())
             return;
@@ -1841,7 +1841,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"EffectParameter"))
+    else if (!_wcsicmp(name, L"EffectParameter"))
     {
         if (!stack.size())
             return;
@@ -1850,7 +1850,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"RequiredStreamData"))
+    else if (!_wcsicmp(name, L"RequiredStreamData"))
     {
         if (!stack.size())
             return;
@@ -1859,7 +1859,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Stage"))
+    else if (!_wcsicmp(name, L"Stage"))
     {
         if (!stack.size())
             goto read;
@@ -1868,7 +1868,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"ParameterSet"))
+    else if (!_wcsicmp(name, L"ParameterSet"))
     {
         if (!stack.size())
             goto read;
@@ -1877,7 +1877,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"ParameterSetRef"))
+    else if (!_wcsicmp(name, L"ParameterSetRef"))
     {
         if (!stack.size())
             goto read;

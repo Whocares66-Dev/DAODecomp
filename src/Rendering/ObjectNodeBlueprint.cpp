@@ -236,7 +236,7 @@ void GraphicsStructures::ObjectNodeBlueprint::GetMemoryFootprint(int *a, int *b)
 }
 
 // FUNCTION: 0x00571AC0
-void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<std::wstring> *names)
+void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<ECBase::ECString> *names)
 {
     unsigned count = children.InlineSize();
     for (unsigned i = 0; i < count; ++i)

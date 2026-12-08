@@ -1,5 +1,6 @@
 #pragma once
 namespace Graphics { class Texture; }
+namespace Renderer { class FrameBufferEffect; }
 // The engine's graphics interface: the base of Eclipse::IGraphicsInternal (the
 // object g_graphics points to). One declaration for the whole program; all 65
 // slots and the virtual destructor (slot 65) of the vftable 0x00AF6B4C (66
@@ -53,8 +54,8 @@ class IGraphics
     virtual bool StopRenderer() = 0;
     virtual bool DestroyRegisteredObjects() = 0;
     virtual void ApplyLightQuality() = 0;
-    virtual void AddFrameBufferEffect(void *effect) = 0;
-    virtual void RemoveFrameBufferEffect(void *effect) = 0;
+    virtual void AddFrameBufferEffect(Renderer::FrameBufferEffect *effect) = 0;
+    virtual void RemoveFrameBufferEffect(Renderer::FrameBufferEffect *effect) = 0;
     virtual void SetCurrentScene(Graphics::ISceneInstance *scene) = 0;
     virtual Graphics::ISceneInstance *GetCurrentScene() = 0;
     virtual void SetPlayerPosition(const Math::Vector4f *position) = 0;

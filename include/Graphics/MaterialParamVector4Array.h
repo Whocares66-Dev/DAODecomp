@@ -5,13 +5,14 @@ namespace ECBase { class ECString; }
 
 namespace Graphics
 {
+class MaterialParameterBlock;
 class MaterialParamVector4Array : public Graphics::MaterialParam
 {
   public:
     virtual bool Apply(VertexShader *a, PixelShader *b, void *c, GraphicsDriver *device); /* override slot 5, not yet matched */
     virtual int GetType();                                       /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned int size,
-                          void *block); // override slot 8, matched, 0x00510090
+                          MaterialParameterBlock *block); // override slot 8, matched, 0x00510090
     MaterialParamVector4Array(const ECBase::ECString *name);
     static void *Create(const ECBase::ECString *name);
 };
