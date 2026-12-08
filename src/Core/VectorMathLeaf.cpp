@@ -72,6 +72,7 @@ Math::Float4::Float4(const Float4 &other)
     *(int *)&w = p[3];
 }
 
+// FUNCTION: 0x00933D70 Math::Float4::operator=
 Math::Float4 &Math::Float4::operator=(const Float4 &other)
 {
     const int *p = (const int *)&other;

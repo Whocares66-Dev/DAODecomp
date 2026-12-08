@@ -16055,7 +16055,7 @@ int ScriptCommand::GETPRCENABLED(int, int)
         return Scripting::VMError::StackUnderflow;
     AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
     unsigned int i = 0;
-    if (i < mgr->GetCount())
+    if (i < mgr->size())
     {
         do
         {
@@ -16077,7 +16077,7 @@ int ScriptCommand::GETPRCENABLED(int, int)
                 break;
             }
             ++i;
-        } while (i < mgr->GetCount());
+        } while (i < mgr->size());
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
@@ -19978,3 +19978,5 @@ MapWithDescriptor DAT_00c34a58((LocString()));
 // FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
 // FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
 // FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
+
+template __declspec(noinline) std::vector<AddInRecord>::size_type std::vector<AddInRecord>::size() const;

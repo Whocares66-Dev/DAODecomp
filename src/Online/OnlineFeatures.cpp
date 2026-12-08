@@ -878,8 +878,8 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
 
-// FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
-template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
+// FUNCTION: 0x00474F30 std::vector<OnlineRec84>::size
+template std::vector<OnlineRec84>::size_type std::vector<OnlineRec84>::size() const;
 
 // FUNCTION: 0x00474F50 std::vector<Online::DatedRecord>::size
 
