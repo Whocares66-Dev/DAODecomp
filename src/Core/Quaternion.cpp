@@ -91,13 +91,13 @@ float __cdecl FastSin(float x)
     float a = x * x;
     float b = (float)(a * -2.3900000201138027e-08);
     b = (float)(b + 2.7526000394573202e-06);
-    b = (float)(b * a);
+    b = (b * a);
     b = (float)(b - 0.00019840900495182723);
-    b = (float)(b * a);
+    b = (b * a);
     b = (float)(b + 0.008333331905305386);
-    b = (float)(b * a);
+    b = (b * a);
     b = (float)(b - 0.1666666716337204);
-    b = (float)(a * b);
+    b = (a * b);
     b = (float)(b + 1.0);
     return x * b;
 }
@@ -146,14 +146,14 @@ Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, 
 {
     Math::Vector4f la;
     Math::Vector4f lb;
-    la.x = ((const float *)a)[0];
-    la.y = ((const float *)a)[1];
-    la.z = ((const float *)a)[2];
-    la.w = ((const float *)a)[3];
-    lb.x = ((const float *)b)[0];
-    lb.y = ((const float *)b)[1];
-    lb.z = ((const float *)b)[2];
-    lb.w = ((const float *)b)[3];
+    la.x = a->x;
+    la.y = a->y;
+    la.z = a->z;
+    la.w = a->w;
+    lb.x = b->x;
+    lb.y = b->y;
+    lb.z = b->z;
+    lb.w = b->w;
     la.NormalizeW();
     lb.NormalizeW();
     __declspec(align(16)) Math::Vector4f t;
@@ -253,22 +253,22 @@ float __cdecl FastAtan2(float a, float b)
     float s = r * r;
     float t = (float)(s * 0.0028662257827818394);
     t = (float)(t - 0.016165737062692642);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t + 0.042909614741802216);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t - 0.07528963685035706);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t + 0.10656263679265976);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t - 0.14208899438381195);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t + 0.19993551075458527);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t - 0.33333146572113037);
-    t = (float)(t * s);
+    t = (t * s);
     t = (float)(t + 1.0);
-    t = (float)(r * t);
-    return (float)(t + off);
+    t = (r * t);
+    return (t + off);
 }
 
 } // namespace Math
@@ -300,7 +300,7 @@ static inline void BlendRotations(Quaternion *out, const Quaternion *a, const Qu
 static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
 {
     float dot = RotationDot(*a, *b);
-    float absDot = (float)fabs(dot);
+    float absDot = fabs(dot);
 
     float fromWeight;
     float toWeight;
@@ -413,13 +413,13 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     volatile float dot = -dir->z;
     float ang = (float)acos((double)dot);
     q->FromAxisAngle(&zdown.x, ang);
-    Vector3 *ny = Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)q->GetYAxis((Vector3 *)&cross));
+    Vector3 *ny = Vector3::Normalized((Vector3 *)&zdown, q->GetYAxis((Vector3 *)&cross));
     __declspec(align(16)) Math::Vector4f yaxis;
     yaxis.x = ny->x;
     yaxis.y = ny->y;
     yaxis.z = ny->z;
     yaxis.w = 1.0f;
-    Vector3 *nz = Vector3::Normalized((Vector3 *)&zdown, (Vector3 *)q->GetZAxis((Vector3 *)&cross));
+    Vector3 *nz = Vector3::Normalized((Vector3 *)&zdown, q->GetZAxis((Vector3 *)&cross));
     Math::Vector4f zaxis;
     zaxis.x = nz->x;
     zaxis.y = nz->y;

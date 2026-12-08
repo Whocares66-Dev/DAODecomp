@@ -11,6 +11,8 @@
 #include <time.h>
 #include <new>
 #include "GameModeController.h"
+#include "Orders.h"
+#include "GameModeLoadingData.h"
 #include "GameMode.h"
 #include "ECMemory/ECMemory.h"
 #include "Console/Console.h"
@@ -78,8 +80,8 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
+#include "GUI/GUIPaperdoll.h"
 
-bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
@@ -109,7 +111,7 @@ static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(tokens->GetMemberId(&name));
 }
 
 #include "ExitToStartMenuMessage.h"
@@ -504,10 +506,10 @@ void GameModeController::ShowRoofsForScene(bool restore)
 // FUNCTION: 0x00640B50
 GameModeController::~GameModeController()
 {
-    if (field_0xAC != 0)
+    if (orders != 0)
     {
-        ::operator delete(field_0xAC);
-        field_0xAC = 0;
+        delete orders;
+        orders = 0;
     }
     CameraRig *rig = cameraRig;
     if (rig != 0)
@@ -543,7 +545,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
                ((unsigned char)(*(GameMode *volatile *)&currentModeObject)->IsInterruptible() &&
                 !static_cast<RequestArray &>(requestQueue).IsEmpty()))
         {
-            RequestArray *queue = static_cast<RequestArray *>(&requestQueue);
+            RequestArray *queue = (&requestQueue);
             bool empty = queue->IsEmpty();
             *fromQueue = !empty;
             if (*fromQueue)
@@ -633,7 +635,7 @@ GameModeController::GameModeController(const GameModeController &other)
       currentModeObject(other.currentModeObject), currentMode(other.currentMode),
       requestedFromMode(other.requestedFromMode), requestForce(other.requestForce),
       clearedAtSwitch(other.clearedAtSwitch), previousMode(other.previousMode), baseRequest(other.baseRequest),
-      requestQueue(other.requestQueue), field_0xAC(other.field_0xAC), roofFade(other.roofFade)
+      requestQueue(other.requestQueue), orders(other.orders), roofFade(other.roofFade)
 {
     // the last two words copied whole (the flag with its padding)
     memcpy(&roofFadeValueCopy, &other.roofFadeValueCopy, 8);
@@ -658,7 +660,7 @@ static inline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
 GameModeController::GameModeController()
     : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),
       currentModeObject(0), currentMode(-1), requestedFromMode(-1), requestForce(0), clearedAtSwitch(0),
-      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), field_0xAC(::operator new(1))
+      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), orders(new Orders)
 {
     roofFadeValueCopy = 0.0f;
     roofFadeFlag = false;
@@ -709,7 +711,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     {
         if (activeMode == 9)
         {
-            int type = reinterpret_cast<const int *>(data->vf14())[1];
+            int type = data->vf14()->kind4;
             if (type == 4 || type == 5 || type == 7)
             {
                 unsigned count = requestQueue.size();
@@ -718,7 +720,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
                     if (RequestMode(static_cast<RequestArray &>(requestQueue)[i]) == 9)
                     {
                         int queuedType =
-                            reinterpret_cast<const int *>(static_cast<RequestArray &>(requestQueue)[i].data->vf14())[1];
+                            static_cast<RequestArray &>(requestQueue)[i].data->vf14()->kind4;
                         if (queuedType == 4 || queuedType == 5 || queuedType == 7)
                         {
                             GameModeRequest &old = static_cast<RequestArray &>(requestQueue)[i];
@@ -835,15 +837,15 @@ static inline void RegisterControllerToken(const ECBase::ECString &name, GameMod
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     manager->SetObject(hash, controller);
-    static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(&name, hash);
 }
 
 static inline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
-                                                   void *member)
+                                                   SmartData::IAttribute *member)
 {
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     owner.AddMember(hash, member);
-    owner.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    owner.SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x00641870

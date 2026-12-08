@@ -37,6 +37,10 @@
 #include "GraphicsStructures/ModelNodeRecord.h"
 #include "IntLimits.h"
 #include "Gff4/RootedFile.h"
+#include "ECMemory/Pools.h"
+#include "MapLocation.h"
+#include "Math/Matrix4x4f.h"
+#include "WorldMap.h"
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -119,7 +123,6 @@ namespace Gff4
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 } // namespace ECMemory
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
@@ -257,14 +260,12 @@ extern "C" void _ReadWriteBarrier(void);
 
 namespace GraphicsStructures
 {
-__forceinline void CopyRows(float *d, const void *s)
+__forceinline void CopyRows(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
-    __m128 *o = (__m128 *)d;
-    const __m128 *p = (const __m128 *)s;
-    o[0] = p[0];
-    o[1] = p[1];
-    o[2] = p[2];
-    o[3] = p[3];
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
 }
 
 // FUNCTION: 0x0058C230
@@ -287,7 +288,7 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
         *(__m128 *)(dst + 12) = *(__m128 *)(tmp + 12);
         return dst;
     }
-    CopyRows(dst, Math::Matrix4x4f::GetIdentity());
+    CopyRows((Math::Matrix4x4f *)dst, Math::Matrix4x4f::GetIdentity());
     return dst;
 }
 
@@ -349,9 +350,6 @@ unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -551,7 +549,6 @@ void __cdecl FUN_004E9A50(double *data, int count);
 
 namespace Gff4
 {
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 // FUNCTION: 0x0058CBD0
@@ -602,7 +599,7 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
     {
         FileHeader *header = GetQword_0x0(&local)->data;
         unsigned char *base = (unsigned char *)header + header->dataOffset;
-        ReadVector4At(out, base, (int)((int)dataPtr + field->offset - (int)base));
+        ReadVector4At(out, base, ((int)dataPtr + field->offset - (int)base));
         return out;
     }
     memcpy(out, defaultValue, sizeof(Math::Vector4f));
@@ -661,7 +658,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::In
     {
         return -1;
     }
-    return (int)(it - this->begin());
+    return (it - this->begin());
 }
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
@@ -671,7 +668,7 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
     {
         return index;
     }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
+    int result = this->RawFirst() == 0 ? 0 : (this->RawLast() - this->RawFirst());
     this->push_back(value);
     return result;
 }
@@ -954,9 +951,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
     unsigned int entryCount;
     if (list.list)
-        static_cast<unsigned int &>(entryCount) = *list.list;
+        entryCount = *list.list;
     else
-        static_cast<unsigned int &>(entryCount) = 0;
+        entryCount = 0;
 
     unsigned int i = 0;
     if (entryCount > 0)
@@ -1180,7 +1177,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
                 pos.z = v.z;
                 pos.w = 1.0f;
                 // the position is copy-constructed in place (VectorUA4f(const Vector4f &) 0x004621A0)
-                reinterpret_cast<Math::VectorUA4f *>(&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
+                (&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
             }
         }
     }
@@ -2380,7 +2377,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         Gff4::StructReader::ListPointer list;
         reader->MakeListReader(&list, ClothFieldById_5918A0(reader, Gff4::FieldId::MMHClothCookedDataStream));
         Physics::MemoryStream *stream = cloth->clothMeshStream;
-        stream->storeBuffer(reinterpret_cast<int>(list.data) + list.offset + 4,
+        stream->storeBuffer(list.data + list.offset + 4,
                             list.data && list.offset != -1u ? *reinterpret_cast<const int *>(list.data + list.offset) : 0);
     }
     ObjectNodeBlueprint *child = 0;
@@ -3677,7 +3674,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     if (field)
     {
         Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
-        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white.x));
+        object->remoteMaterialTint = *reader->ReadFloatVector4(&tint, field, &white.x);
         object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
         object->remoteMaterialFresnelFalloff =
             ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);

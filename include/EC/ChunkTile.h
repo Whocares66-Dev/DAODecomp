@@ -85,7 +85,7 @@ class ChunkTile
     bool unk2E8;
     char pad2E9[3];
     union {
-        GraphicsStructures::ConstructLightmapForExistingModelTask *task;
+        GraphicsStructures::ConstructTask *task;
         Job *pendingModelJob;
     };
     Multithreading::Event waitEvent;

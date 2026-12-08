@@ -35,14 +35,14 @@ static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::E
 {
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
 static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
+        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
     tm->ClearObject(hash);
 }
 
@@ -249,14 +249,13 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
     }
 }
 
-unsigned int Crc32Wide(const void *data, int length);
 
 static inline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
                                                      SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     object->AddMember(key, member);
-    object->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    object->SetMemberName(&name, key);
     return key;
 }
 
@@ -438,7 +437,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     self->NotifyObservers();
 }
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     (void)array;
     static ECBase::ECString s_name;
@@ -611,7 +610,7 @@ void *ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
     AddFieldInline(local, 0x41cd, 2);
     AddFieldInline(local, 0x41ce, 5);
     AddFieldInline(local, 0x41cf, 1);
-    return (void *)((Gff4::RootedFile *)a)->AddTemplate(&local);
+    return (void *)(a)->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60

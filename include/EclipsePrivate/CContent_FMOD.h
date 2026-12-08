@@ -10,27 +10,7 @@ void __cdecl operator delete(void *) throw();
 #endif
 #include <fmod_event.hpp>
 #include "dao_vc8_intrin.h"
-struct PropArgs;
-struct PropArgs
-{
-    int w0;
-    float f4;
-    float f8;
-    float fC;
-    int pad10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    int f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    int pad38[3];
-    int f44;
-    int f48;
-};
+#include "EventProperties.h"
 
 #include "EclipsePrivate/CContent.h"
 namespace FMOD { class Event; }
@@ -80,7 +60,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
                              void *value);                          // override slot 33, matched, 0x005C1EB0
     virtual bool ApplyReverbInstance();                             // override slot 34, 0x005C1B40
     virtual void SetReverbPresetName(const ECBase::ECString &name); // override slot 35, matched, 0x005BEFE0
-    virtual bool GetEventProperties(int *out,
+    virtual bool GetEventProperties(EventProperties *out,
                                     bool flag);                    // override slot 36, matched, 0x005BE8E0
     virtual bool GetGroupName(ECBase::ECString *outName);                      // override slot 38, matched, 0x005BF890
     virtual void GetCategoryName(ECBase::ECString &outName) const; // override slot 39, matched, 0x005BF0F0
@@ -91,7 +71,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
                                   ECBase::ECString &name); // override slot 42, matched, 0x005BEFC0
     virtual bool IsAmbientVO(ECBase::ECString *param);     // override slot 43, matched, 0x005C32D0
     virtual FMOD::Event * GetEvent();                                // override slot 44, matched, 0x005BEFF0
-    virtual bool SetEventProperties(const PropArgs *a);
+    virtual bool SetEventProperties(const EventProperties *a);
     CContent_FMOD();
     bool SetCallback(bool enable);
     void RemoveCallbackAndStop();

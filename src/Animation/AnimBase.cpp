@@ -73,7 +73,7 @@ static __forceinline const Vector3 &GetZeroVector()
 
 static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
 {
-    ECBase::ECString *begin = (ECBase::ECString *&)names.RawFirstRef();
+    ECBase::ECString *begin = names.RawFirstRef();
     unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
     if (i < count)
     {
@@ -344,12 +344,12 @@ bool AnimBase::SetFacingFromDirection(Vector3 *direction, bool useElevation)
         GraphicsStructures::Object *base = &static_cast<GraphicsStructures::Object &>(*cur);
         if (base != 0)
         {
-            Graphics::IRenderable *part = static_cast<Graphics::IRenderable *>(base);
+            Graphics::IRenderable *part = (base);
             Quaternion q = part->GetOrientation();
             float yaw = Vector3::ToAngle(*direction);
             float pitch = useElevation ? Vector3::Elevation(direction) : Quaternion::Pitch(&q);
             float roll = Quaternion::Roll(q);
-            Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(base);
+            Graphics::IBaseObject *model = (base);
             model->SetOrientation(&Quaternion::FromYawPitchRoll(yaw, pitch, roll));
             return true;
         }
@@ -492,7 +492,7 @@ static ECBase::ECString s_animBaseHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"H
                                                       L"BeardM1", L"NeckM1", L"LashesM1"};
 WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
 static ECBase::ECString s_m1Suffix(L"M1");
-static int s_m1SuffixLength = static_cast<int>(s_m1Suffix.size());
+static int s_m1SuffixLength = (s_m1Suffix.size());
 
 // FUNCTION: 0x00A5D070
 bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
@@ -704,7 +704,7 @@ float AnimBase::GetVoiceLength()
             len.p.hi = 0;
             if (voiceEvent->GetLengthMs(&len.q, false))
             {
-                return (float)((double)(unsigned __int64)len.q / 1000.0);
+                return (float)((double)len.q / 1000.0);
             }
         }
     }
@@ -1088,10 +1088,10 @@ static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *v
     TintBlock *first = vec->RawFirst();
     if (first != 0)
     {
-        unsigned int n = static_cast<unsigned int>(vec->RawLast() - first);
+        unsigned int n = (vec->RawLast() - first);
         if (i < n)
         {
-            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>((TintBlock *&)vec->RawFirstRef()) +
+            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirstRef()) +
                                                  offset);
         }
     }
@@ -1100,7 +1100,7 @@ static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *v
 
 static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
 {
-    unsigned int count = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
+    unsigned int count = vec->RawFirst() ? (vec->RawLast() - vec->RawFirst()) : 0;
     if (i >= count)
     {
         _invalid_parameter_noinfo();
@@ -1110,7 +1110,7 @@ static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *v
 
 static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
 {
-    unsigned int n = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
+    unsigned int n = vec->RawFirst() ? (vec->RawLast() - vec->RawFirst()) : 0;
     if (i < n)
     {
         return OverrideChecked(vec, i, offset);
@@ -1234,7 +1234,7 @@ AnimClip *AnimBase::GetNodeById(unsigned int animId)
             Map<int, AnimClip *> *cache;
             if (record && (cache = record->gadCache) != 0)
             {
-                node = cache->FindValue(static_cast<int>(animId));
+                node = cache->FindValue((animId));
                 if (node)
                     break;
             }
@@ -1267,7 +1267,7 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
             Map<int, ClipEventsEntry *> *cache = record->eventsCache;
             if (cache)
             {
-                entry = cache->FindValue(static_cast<int>(animId));
+                entry = cache->FindValue((animId));
                 if (entry)
                     break;
             }
@@ -1869,7 +1869,7 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     currentAnimName = g_emptyString;
     if (name->size() == 0 && currentAnimId != 0)
     {
-        currentAnimName = *(ECBase::ECString *)GdaTables::GetAnimNameOrEmpty(currentAnimId);
+        currentAnimName = *GdaTables::GetAnimNameOrEmpty(currentAnimId);
     }
     else
     {
@@ -1928,7 +1928,7 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
     const unsigned int id = hash;
     if (id != 0)
     {
-        AnimClip *entry = cache->FindValue(static_cast<int>(id));
+        AnimClip *entry = cache->FindValue((id));
         if (entry == 0)
         {
             Resources res = Resources::Find(clip + L".gad", DAT_00AF046C);
@@ -1961,7 +1961,7 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
     const unsigned int id = hash;
     if (id != 0)
     {
-        ClipEventsEntry *entry = cache->FindValue(static_cast<int>(id));
+        ClipEventsEntry *entry = cache->FindValue((id));
         if (entry == 0)
             entry = new ClipEventsEntry(clip, id);
         if (entry != 0)
@@ -2398,7 +2398,7 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity,
         else
         {
             unsigned count2 = nodes.size();
-            list = (Graphics::IRenderableNode **)nodes.Begin();
+            list = nodes.Begin();
             for (unsigned i = 0; i < count2; ++i)
             {
                 Graphics::MaterialObjectInstance *mat =
@@ -2431,7 +2431,7 @@ bool AnimBase::SetMeshes28(Graphics::IBaseObject *model, int value)
         unsigned int flags = m->GetFlags();
         bool all = ((flags >> 16) & 1) != 0;
         Graphics::IRenderableNode **base;
-        if (list.RawFirst() != 0 && (list.RawFirst() == 0 ? 0 : (int)(list.RawLast() - list.RawFirst())) != 0)
+        if (list.RawFirst() != 0 && (list.RawFirst() == 0 ? 0 : (list.RawLast() - list.RawFirst())) != 0)
         {
             base = list.RawFirst();
             if (list.RawFirst() > list.RawLast())
@@ -2514,7 +2514,7 @@ AnimBase *AnimBase::Create(int type)
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
 {
-    Graphics::IBaseObject *m = ((AnimModelLods *&)modelLods)->currentModel;
+    Graphics::IBaseObject *m = (modelLods)->currentModel;
     return ApplyModelOpacity(m, a, b);
 }
 
@@ -2547,7 +2547,7 @@ inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<Animation
         if (h != 0)
         {
             if (h->AddAnimationTree(
-                    *reinterpret_cast<Multithreading::SynchSafePointer<Animation::AnimationTree> *>(&treeRef)))
+                    *(&treeRef)))
             {
                 return true;
             }

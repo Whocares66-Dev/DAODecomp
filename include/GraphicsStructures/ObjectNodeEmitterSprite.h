@@ -41,10 +41,10 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
                         float dt);                      // 0x00552CF0 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld);   // 0x00550370
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld); // 0x00550310
-    virtual void SpawnParticle(float *position, float *direction, void *updateContext,
+    virtual void SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                bool directionGiven);             // 0x00552AF0
     virtual unsigned GetParticleCount();                         // 0x00550300
-    virtual void UpdateParticles(void *updateContext, float dt); // 0x005528E0
+    virtual void UpdateParticles(EmitterUpdateContext *updateContext, float dt); // 0x005528E0
     virtual void Clear();                                        // 0x00552A90
     virtual bool CreateDrawBatch(VertexElement *vertexDeclaration);       // 0x00553E50
     virtual void Fill();                                         // 0x00550260
@@ -65,4 +65,30 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     bool unk50C;        // +0x50C
     int unk510;         // +0x510
 };
+} // namespace GraphicsStructures
+
+// Free functions defined in ObjectNodeEmitterSprite.cpp, declared here once for all users.
+namespace GraphicsStructures
+{
+void UnlockParticleVertexPools();
+} // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+void LockParticleVertexPools();
+} // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+void CreateParticleVertexPools();
+} // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+void DestroyParticleVertexPools();
+} // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+void ResetParticleVertexPools();
 } // namespace GraphicsStructures

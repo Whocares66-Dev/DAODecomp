@@ -70,10 +70,10 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                                       GraphicsStructures::VertexElement *elements,
                                                       int a7); // 0x0086A950
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00869960 (folded DeleteObject)
-    virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,
+    virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                            Graphics::IndexRenderStream *p5);                                                                      // 0x008688E0
-    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6, Graphics::IndexRenderStream *p7); // 0x008689A0
-    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+    virtual void DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6, Graphics::IndexRenderStream *p7); // 0x008689A0
+    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, const D3DDriver::VertexStreamBinding *p9,
                                        Graphics::IndexRenderStream *p10);                                             // 0x008689E0
     virtual Graphics::RenderFX *CreateEffectFromMemory(const void *data, unsigned int size); // 0x00868B40
     virtual Graphics::PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
@@ -131,11 +131,11 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void *GetDevice();                         // 0x0086B500
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage); // 0x00869890
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat); // 0x00868E10
-    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
                                                int count); // 0x00868D50
     virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
                                              int count); // 0x00868D80
-    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+    virtual void SetPixelShaderConstantsFloat(int startRegister, const float *data,
                                               int count); // 0x00868DB0
     virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count); // 0x00868DE0

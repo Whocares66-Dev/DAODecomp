@@ -1,5 +1,6 @@
 // FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy- /GF /MT /GR
 #include <windows.h>
+#include "NVAPI_unit_01.h"
 
 // NVIDIA's NVAPI static library as the executable carries it: nvapi.dll is loaded on demand and every exported
 // entry point is reached through a slot of this table, filled from nvapi_QueryInterface by the interface ids.

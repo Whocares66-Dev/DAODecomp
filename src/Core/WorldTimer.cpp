@@ -2,6 +2,7 @@
 #include "Gff4/BlockRef.h"
 #include "EC/WorldTimer.h"
 #include "Gff4/RootedFile.h"
+#include "Clock.h"
 inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 {
     t.AddField(id, Gff4::FieldType(v));
@@ -9,7 +10,6 @@ inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 }
 
 typedef __int64 i64;
@@ -130,7 +130,7 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
     {
         Advance();
     }
-    __int64 q = (__int64)TotalMicroseconds() / 1000;
+    __int64 q = TotalMicroseconds() / 1000;
     int days = (int)(q / millisecondsPerDay);
     int rem = (int)(q % millisecondsPerDay);
     dayOffset = day - days;

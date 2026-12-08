@@ -12,6 +12,7 @@
 #include "WideStringStream.h"
 #include "PtrVector.h"
 #include <limits>
+#include "ECResMan.h"
 namespace Graphics { class IFont; }
 namespace Renderer { class RenderContext; }
 
@@ -72,7 +73,6 @@ static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &t
 
 namespace ECResMan
 {
-void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
@@ -262,8 +262,8 @@ void Console::Console::PrintCompletions()
 // FUNCTION: 0x00841480
 void Console::Console::ExtendToCommonPrefix()
 {
-    unsigned int pos = (unsigned int)inputLine.length();
-    unsigned int r = (unsigned int)inputLine.find_last_of(L" \t\n", pos);
+    unsigned int pos = inputLine.length();
+    unsigned int r = inputLine.find_last_of(L" \t\n", pos);
     if (r != (unsigned int)-1)
         pos += (unsigned int)-1 - r;
     bool more = true;
@@ -918,7 +918,7 @@ void *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
     count = self->matchingFunctions.size();
     for (unsigned i = 0; (int)i < count; ++i)
     {
-        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
+        ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
         const ECBase::ECString &value = (*p)->vf0C();
         matchingNames.push_back(value);
     }

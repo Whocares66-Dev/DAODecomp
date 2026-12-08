@@ -27,6 +27,7 @@
 #include "Renderer/Renderer.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
+#include "Renderer/EclipseUmbraCommander.h"
 
 #undef FindResource
 
@@ -50,7 +51,6 @@ struct ValueBlock
     int base; // +0x18
 };
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
 } // namespace Gff4
 
 namespace Renderer
@@ -59,19 +59,17 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void *__cdecl GetColorCurveTextureRef(void);
-void __cdecl ClearAuxRenderTargets(void);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-void AddClearedResource(void *effect);
+void AddClearedResource(FBRenderTargetResource *effect);
 } // namespace Renderer
 
 // Non-COMDAT .data globals in GOG order (0x00BF21FC..0x00BF2208)
@@ -121,7 +119,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurv
 
 static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 {
-    if (!(i < (unsigned)Renderer::s_boundTargets.count))
+    if (!(i < Renderer::s_boundTargets.count))
     {
         return &FixedArray<Graphics::RenderTarget *>::s_default;
     }
@@ -131,7 +129,7 @@ static inline Graphics::RenderTarget **BoundSlot(unsigned i)
 static inline Graphics::RenderTarget **SlotRef(unsigned int slot)
 {
     Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
-    if (slot < (unsigned)Renderer::s_boundTargets.count)
+    if (slot < Renderer::s_boundTargets.count)
     {
         p = Renderer::s_boundTargets.Data() + slot;
     }
@@ -350,7 +348,7 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
             }
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::RenderTarget **w;
-            if (slot >= (unsigned)s_boundTargets.count)
+            if (slot >= s_boundTargets.count)
             {
                 w = &FixedArray<Graphics::RenderTarget *>::s_default;
             }
@@ -560,16 +558,16 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, void *defaultValue)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Field *field, const wchar_t **defaultValue)
 {
     if (field != 0)
     {
         Gff4::ImageView buf;
         FileHeader *header = GetQword_0x0(&buf)->data;
         char *base = (char *)header + header->dataOffset;
-        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + field->offset - base));
+        return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset - base));
     }
-    return *(const wchar_t **)defaultValue;
+    return *defaultValue;
 }
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
@@ -623,7 +621,7 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
 }
 
 // FUNCTION: 0x00456740
-const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
+const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, const wchar_t **defaultString)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(id);
@@ -672,11 +670,11 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 }
 
 // FUNCTION: 0x00456B40
-void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
+Gff4::ListReader *Gff4::StructReader::ReadListById(ListReader *out, unsigned int fieldId)
 {
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(static_cast<ListReader *>(out), f);
+    ReadList(out, f);
     return out;
 }
 
@@ -871,9 +869,9 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(void *other, float t)
 namespace Renderer
 {
 // FUNCTION: 0x00456F70
-void FrameBufferEffects::RemoveAutoClearTarget(void *target)
+void FrameBufferEffects::RemoveAutoClearTarget(FBRenderTargetResource *target)
 {
-    g_autoClearResources.RemoveValue(*(FBRenderTargetResource **)&target);
+    g_autoClearResources.RemoveValue(target);
 }
 } // namespace Renderer
 
@@ -915,7 +913,7 @@ void ::Renderer::FrameBufferEffects::Sort()
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(firstp, lastp, (int)(lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
+    std::_Sort(firstp, lastp, (lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
 }
 
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ReserveIfAboveSize
@@ -952,11 +950,11 @@ unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(ECBase::ECString *name, 
 namespace Renderer
 {
 // FUNCTION: 0x00457400
-void FrameBufferEffects::Add(void *effect, unsigned char sort)
+void FrameBufferEffects::Add(FrameBufferEffect *effect, unsigned char sort)
 {
     if (effect != 0)
     {
-        effects.push_back(*(FrameBufferEffect **)&effect);
+        effects.push_back(effect);
         if (sort != 0)
         {
             Sort();
@@ -1103,9 +1101,9 @@ void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECSt
 }
 
 // FUNCTION: 0x00457B30
-void Renderer::AddClearedResource(void *effect)
+void Renderer::AddClearedResource(FBRenderTargetResource *effect)
 {
-    g_autoClearResources.push_back(*(FBRenderTargetResource **)&effect);
+    g_autoClearResources.push_back(effect);
 }
 
 // FUNCTION: 0x00457B40
@@ -1176,13 +1174,13 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
 {
     FrameBufferEffect *effect = 0;
     unsigned int index = 0;
-    unsigned int noString;
+    const wchar_t *noString;
     unsigned int typeWord;
     unsigned int type;
     Gff4::TemplateView fileNameView;
 
     Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
-    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, &index);
+    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, (const wchar_t **)&index);
     ECBase::ECString fileName(fileNameText);
     index = 0;
     Gff4::Field *effectNameField;
@@ -1190,7 +1188,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
         Gff4::TemplateView view;
         effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
     }
-    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, &index);
+    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, (const wchar_t **)&index);
     ECBase::ECString effectName(effectNameText);
 
     if (fileName.size() != 0 && effectName.size() != 0)
@@ -1294,7 +1292,7 @@ FrameBufferEffects::~FrameBufferEffects()
 // FUNCTION: 0x004582B0
 void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEffects *manager)
 {
-    Resources *res = (Resources *)resource;
+    Resources *res = resource;
     unsigned int size = (unsigned int)res->Size();
     void *data = res->Data();
     Gff4::ImageView view(data, size);
@@ -1309,8 +1307,8 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
             FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&sub);
             if (p != 0)
             {
-                ((::Renderer::FrameBufferEffect *)p)->SetEnabled(true);
-                ((FrameBufferEffects *)manager)->Add(p, 1);
+                (p)->SetEnabled(true);
+                (manager)->Add(p, 1);
             }
         }
         else
@@ -1336,13 +1334,13 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                                 FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&elem);
                                 if (p != 0)
                                 {
-                                    ((::Renderer::FrameBufferEffect *)p)->SetEnabled(true);
-                                    ((FrameBufferEffects *)manager)->Add(p, 0);
+                                    (p)->SetEnabled(true);
+                                    (manager)->Add(p, 0);
                                 }
                                 i++;
                             } while (i < count);
                         }
-                        ((FrameBufferEffects *)manager)->Sort();
+                        (manager)->Sort();
                     }
                 }
             }
@@ -1427,7 +1425,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     if (s_fullScreenQuadVertexBuffer != 0)
     {
         Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
-        drv->DestroyStream((Graphics::RenderStream *)s_fullScreenQuadVertexBuffer);
+        drv->DestroyStream(s_fullScreenQuadVertexBuffer);
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();

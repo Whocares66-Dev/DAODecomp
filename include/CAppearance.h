@@ -9,6 +9,7 @@
 #include <vector>
 #include <stddef.h>
 namespace Gff4 { class BlockRef; }
+namespace GraphicsStructures { class Morph; }
 
 namespace ECBase
 {
@@ -43,7 +44,7 @@ class __declspec(align(16)) CAppearance
     float ForScript_GetCreatureGoreLevel();                 // 0x00748520
     wchar_t GenderLetter(unsigned char param_1);            // 0x00749020 (callers pass this in ecx)
     ECBase::ECString GetBodyTintMaskFile();                 // 0x00748790
-    void *GetHeadMorph(bool loadNow);                       // 0x0074A7C0
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> *GetHeadMorph(bool loadNow);                     // 0x0074A7C0
     float GetHeadPartGore(unsigned char part);              // 0x00747ED0
     unsigned short GetHeadPartId(unsigned char part);       // 0x00747E70
     unsigned char GetHeadPartVariation(unsigned char part); // 0x00747E90
@@ -75,7 +76,7 @@ class __declspec(align(16)) CAppearance
     bool LoadSkinTint(TintBlock *dest);                                                              // 0x00749B40
     bool LoadSlotTints(TintBlock *record, unsigned int slot);                                        // 0x00749BE0
     bool LoadTattooTint(TintBlock *dest);                                                            // 0x00749B60
-    static void *__cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
+    static int __cdecl ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c); // 0x00748AE0
     ECBase::ECString PartModelName(unsigned int part, int head,
                                    bool useDefault); // 0x0074AB40
     void ResetHead();                                // 0x0074BA60
@@ -177,7 +178,7 @@ class __declspec(align(16)) CAppearance
     unsigned char headPartVariationPad[2];           // +0x1AE
     float headPartGore[6];                           // +0x1B0
     ECBase::ECString headMorphName;                  // +0x1C8
-    Multithreading::SynchSafePointer<void> morphRef; // +0x1E4
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> morphRef; // +0x1E4
     unsigned int p3;                                 // +0x1EC
 };
 

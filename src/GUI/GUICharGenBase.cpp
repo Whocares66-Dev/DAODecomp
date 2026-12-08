@@ -73,7 +73,7 @@ static __forceinline void SendTelemetry()
 static inline void ClearCreature(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
-    tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tokens->ClearObject(tokens->tokens.GetMemberId(&name));
 }
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};

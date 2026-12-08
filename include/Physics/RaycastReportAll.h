@@ -20,7 +20,7 @@
 
 namespace Physics
 {
-class PhysicsActor;
+class IPhysicsActor;
 class RaycastReportAll : public NxUserRaycastReport
 {
   public:
@@ -33,7 +33,7 @@ class RaycastReportAll : public NxUserRaycastReport
     std::vector<Math::CollisionOutputParameter> *results; // +0x4
     unsigned includeMask;                                 // +0x8
     unsigned excludeMask;                                 // +0xC
-    PhysicsActor *hitOwner;                               // +0x10
+    IPhysicsActor *hitOwner;                               // +0x10
     float maxDistance;                                    // +0x14
     NxRay ray;                                            // +0x18
     bool computeEdgeAngle;                                // +0x30

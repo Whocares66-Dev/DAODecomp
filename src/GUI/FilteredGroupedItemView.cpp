@@ -36,7 +36,7 @@ static inline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *tab
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     table->AddMember(key, member);
-    table->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    table->SetMemberName(&name, key);
 }
 
 inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
@@ -338,7 +338,7 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
-            destination.Set(static_cast<AbilityInstance *>(
+            destination.Set((
                 stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
         }
         else

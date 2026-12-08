@@ -9,6 +9,7 @@
 #undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
                  // GetObjectA; the member is CDataArrays::GetObject
 #include "Gff4/RootedFile.h"
+#include "FormPackage.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
@@ -43,7 +44,6 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 namespace FormPackage
 {
-void __cdecl ReleaseForAbility(int ability);
 
 }
 
@@ -283,12 +283,12 @@ int CSCommandHandler::DropItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -305,12 +305,12 @@ int CSCommandHandler::PickupItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        d->SetVector(0, src->GetVector(0));
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -659,7 +659,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                     g_rules->GetFloat(6, row, 0x81f2a384, &reach);
                 }
                 reach = self->ClampReach60(reach);
-                float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
+                float pers = CCObject::PersonalSpaces(self, target);
                 CDataArrays *a = new CDataArrays();
                 a->SetObject(0, id);
                 a->SetFloat(0, reach);
@@ -782,10 +782,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         CClientExoApp *app = g_clientExoApp;
         unsigned int id = data->GetObject(0);
         CCPlaceable *pl = app->GetPlaceableById(id);
-        struct __declspec(align(16)) Vec4Buf
-        {
-            float x, y, z, w;
-        } position, facing;
+        Math::Vector4f position, facing;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
@@ -802,16 +799,16 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         if (placed)
         {
             float distance =
-                Math::Vector4f::Distance2D(reinterpret_cast<const Math::Vector4f *>(&position), &object->position);
+                Math::Vector4f::Distance2D(&position, &object->position);
             if ((double)distance > (double)object->PersonalSpace())
             {
                 CDataArrays *a = new CDataArrays();
                 a->SetFloat(0, 0.1f);
                 a->SetFloat(1, 0.0f);
-                a->SetVector(0, reinterpret_cast<Math::Vector4f *>(&position));
+                a->SetVector(0, &position);
                 object->AddSubAction(0x0e, a, 0, 0, 0);
                 CDataArrays *b = new CDataArrays();
-                b->SetVector(0, reinterpret_cast<Math::Vector4f *>(&facing));
+                b->SetVector(0, &facing);
                 object->AddSubAction(0x2a, b, 0, 0, 0);
             }
             goto copyAction;
@@ -868,11 +865,11 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
     }
     else
     {
-        int structIndex;
+        unsigned int structIndex;
         gff->AddStructField(&structIndex, a2, "CommandNode", 0x7594);
-        gff->WriteFieldBYTE((void *)&structIndex, type, "CommandId");
-        gff->WriteFieldWORD((void *)&structIndex, sequence, "Id");
-        gff->WriteFieldBYTE((void *)&structIndex, (unsigned char)isStatic, "Static");
+        gff->WriteFieldBYTE(&structIndex, type, "CommandId");
+        gff->WriteFieldWORD(&structIndex, sequence, "Id");
+        gff->WriteFieldBYTE(&structIndex, (unsigned char)isStatic, "Static");
         if (data != 0)
         {
             Gff4::BlockRef local;
@@ -1327,10 +1324,10 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
         data->ReadFromSave(0, 0, &child);
         return true;
     }
-    int handle;
+    unsigned int handle;
     int success;
     dataNode->GetStruct(&handle, key, "CommandNode");
-    def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &success, 0);
+    def = dataNode->ReadFieldBYTE(&handle, "CommandId", &success, 0);
     if (success == 1)
     {
         SetType(def);
@@ -1340,7 +1337,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     {
         SetSequence(seq);
     }
-    unsigned int st = dataNode->ReadFieldBYTE((unsigned int *)&handle, "Static", &success, 0);
+    unsigned int st = dataNode->ReadFieldBYTE(&handle, "Static", &success, 0);
     if (success == 1)
     {
         isStatic = st;
@@ -1424,7 +1421,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
             SubAction *action = *subActions.GetFirst(&cursor);
             while (cursor.second == true)
             {
-                element = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&out, index));
+                element = *list.GetStructListElement(&out, index);
                 if (element.block != 0)
                 {
                     action->Write(&element);
@@ -1725,12 +1722,12 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 {
     LookAt *lookAt = creature->GetLookAt();
     lookAt->shotLoaded = 0;
-    std::list<unsigned int> *queue = creature->GetProjectileQueue();
+    Core::ListQueue<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
     unsigned int n = CallListSize(queue);
     while (i < n)
     {
-        unsigned int id = ((CCObject *)queue)->ListPopFront();
+        unsigned int id = queue->PopFront();
         ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
         i = i + 1;
         n = CallListSize(queue);
@@ -1915,7 +1912,7 @@ applyDeathblow:
         else
         {
             newParams->distanceOffset =
-                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+                -(CCObject::PersonalSpaces(creature, target) + 1.2f);
             newParams->blendTime = 0.15f;
         }
         unsigned tableId = 0x76;
@@ -1945,7 +1942,7 @@ applyDeathblow:
 
 // From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746520
-int __cdecl Command::BuildSaveTemplate(void *builder)
+int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31444d43);
     AddSaveField(t, 0x4152, 0);
@@ -1958,7 +1955,7 @@ int __cdecl Command::BuildSaveTemplate(void *builder)
 
 // From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746620
-int __cdecl SubAction::BuildSaveTemplate(void *builder)
+int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31434153);
     AddSaveField(t, 0x415b, 4);
@@ -1978,7 +1975,7 @@ void SubAction::SetStartDelayMs(int value)
 }
 
 // FUNCTION: 0x00746770
-int __cdecl CurrentActionQueue::BuildSaveTemplate(void *builder)
+int __cdecl CurrentActionQueue::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template tmpl(0x31514143);
     AddSaveField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
@@ -2096,7 +2093,7 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
     register CCCreature *creature = object->GetCreature();
     if (creature != 0)
     {
-        int state = *(int *)&endResult;
+        int state = *(&endResult);
         if (state != 1)
         {
             unsigned int row = command->data->GetInteger(0);
@@ -2108,12 +2105,12 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                 {
                     EffectMatcherVector vec(0);
                     EffectMatcher m;
-                    m.fn = (void *)EffectMatcher::AbilityIs;
+                    m.fn = EffectMatcher::AbilityIs;
                     m.arg = row;
                     m.flag = false;
                     vec.push_back(m);
                     m.arg = vfx;
-                    m.fn = (void *)EffectMatcher::VfxIs;
+                    m.fn = EffectMatcher::VfxIs;
                     m.flag = false;
                     vec.push_back(m);
                     static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);

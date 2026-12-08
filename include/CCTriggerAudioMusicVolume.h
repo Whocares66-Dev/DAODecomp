@@ -30,8 +30,8 @@ class CCTriggerAudioMusicVolume : public CCTrigger
     virtual void OnExit(bool controlled);  // slot 122, 0x00799A80
     void SetEnterState(int enterState);    // 0x00799350
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079B990
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BC80
+                                         Gff4::RootedFile *registry);   // 0x0079B990
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BC80
     static int s_dataClass;                                 // 0x00C389B0
 
     int enterState;                         // +0x510

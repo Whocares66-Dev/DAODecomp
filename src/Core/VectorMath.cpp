@@ -134,12 +134,12 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
 
 // From src/Core/0x004D47E0_Vector3_DivideScalar.cpp
 // FUNCTION: 0x004D47E0
-void *Vector3::DivideScalar(void *out, void *v, float s)
+Math::Vector4f *Vector3::DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s)
 {
     s = 1.0f / s;
-    ((float *)out)[0] = ((float *)v)[0] * s;
-    ((float *)out)[1] = ((float *)v)[1] * s;
-    ((float *)out)[2] = ((float *)v)[2] * s;
+    out->x = v->x * s;
+    out->y = v->y * s;
+    out->z = v->z * s;
     return out;
 }
 
@@ -206,7 +206,7 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f &a, const Vector4f &b)
 
 // From src/Core/0x004D4990_Vector3_FromSpherical.cpp
 // FUNCTION: 0x004D4990
-void *Vector3::FromSpherical(void *out, float r, float a, float b)
+Math::Vector4f *Vector3::FromSpherical(Math::Vector4f *out, float r, float a, float b)
 {
     __declspec(align(16)) float t[4];
     float cosA;
@@ -215,20 +215,18 @@ void *Vector3::FromSpherical(void *out, float r, float a, float b)
     float cosB;
     DAO_SinCos(a, &sinA, &cosA);
     DAO_SinCos(b, &sinB, &cosB);
-    Vector3 *v = (Vector3 *)out;
-    v->x = cosA * r * sinB;
-    v->y = sinA * r * sinB;
-    v->z = r * cosB;
+    out->x = cosA * r * sinB;
+    out->y = sinA * r * sinB;
+    out->z = r * cosB;
     t[0] = 0.0f;
     return out;
 }
 
 // From src/Core/0x004D4A10_Vector3_FromSphericalVector.cpp
 // FUNCTION: 0x004D4A10
-void *Vector3::FromSphericalVector(void *out, void *v)
+Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v)
 {
-    Vector3 *src = (Vector3 *)v;
-    FromSpherical(out, src->x, src->y, src->z);
+    FromSpherical(out, v->x, v->y, v->z);
     return out;
 }
 
@@ -250,7 +248,7 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
         arg = z / out.x;
         double c = arg;
         float lo = -1.0 > c ? -1.0f : (float)c;
-        if (1.0 < (float &)lo)
+        if (1.0 < lo)
         {
             arg = 1.0f;
             volatile float angle = (float)acos((double)arg);
@@ -301,7 +299,7 @@ float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
     // VC8 passes the result buffer as the first argument and returns its address.
     typedef Vector3 (*NormalizeByValue)(const Vector3 &);
     typedef Vector3 *(*NormalizeInto)(Vector3 *, const Vector3 &);
-    NormalizeInto normalize = reinterpret_cast<NormalizeInto>(static_cast<NormalizeByValue>(&Normalized));
+    NormalizeInto normalize = reinterpret_cast<NormalizeInto>((&Normalized));
     // Relies on right-to-left argument evaluation so normalize(&normalizedB, vb) reads vb before normalize(&vb, va)
     // reuses vb's storage for exact bytes.
     return AngleBetweenUnit(normalize(&vb, va), normalize(&normalizedB, vb));

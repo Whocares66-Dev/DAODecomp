@@ -51,8 +51,8 @@ class IGraphicsInternal : public IGraphics
     virtual bool StopRenderer();
     virtual bool DestroyRegisteredObjects();
     virtual void ApplyLightQuality();
-    virtual void AddFrameBufferEffect(void *effect);
-    virtual void RemoveFrameBufferEffect(void *effect);
+    virtual void AddFrameBufferEffect(Renderer::FrameBufferEffect *effect);
+    virtual void RemoveFrameBufferEffect(Renderer::FrameBufferEffect *effect);
     virtual void SetCurrentScene(Graphics::ISceneInstance *scene);
     virtual Graphics::ISceneInstance *GetCurrentScene();
     virtual void SetPlayerPosition(const Math::Vector4f *position);

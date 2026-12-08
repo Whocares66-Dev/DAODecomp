@@ -55,20 +55,20 @@ void AnimationTreeBuilder::LinkParents()
 // FUNCTION: 0x008170B0 ECBase::ECHashMap<unsigned int,unsigned int,ECBase::ECHashParams<unsigned int> >::Find
 
 // FUNCTION: 0x00817120
-void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
+void AnimationTreeBuilder::ParseAttributes(const wchar_t **attrs)
 {
     int i = 0;
     if (xmlElementKind == 4)
     {
         while (attrs[i] != 0)
         {
-            if (wcscmp(L"Name", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back().name.Assign((const wchar_t *)attrs[i + 1]);
-            if (wcscmp(L"Animation", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back().text.Assign((const wchar_t *)attrs[i + 1]);
-            if (wcscmp(L"StartWeight", (const wchar_t *)attrs[i]) == 0)
-                nodesB.Back().startWeight = (float)wcstod((const wchar_t *)attrs[i + 1], 0);
-            if (wcscmp(L"NoLoop", (const wchar_t *)attrs[i]) == 0)
+            if (wcscmp(L"Name", attrs[i]) == 0)
+                nodesB.Back().name.Assign(attrs[i + 1]);
+            if (wcscmp(L"Animation", attrs[i]) == 0)
+                nodesB.Back().text.Assign(attrs[i + 1]);
+            if (wcscmp(L"StartWeight", attrs[i]) == 0)
+                nodesB.Back().startWeight = (float)wcstod(attrs[i + 1], 0);
+            if (wcscmp(L"NoLoop", attrs[i]) == 0)
             {
                 short first = (short)*attrs[i + 1];
                 if (first == L'T' || first == L't')
@@ -81,8 +81,8 @@ void AnimationTreeBuilder::ParseAttributes(unsigned short **attrs)
     {
         while (attrs[i] != 0)
         {
-            if (wcscmp(L"Name", (const wchar_t *)attrs[i]) == 0)
-                text.Assign((const wchar_t *)attrs[i + 1]);
+            if (wcscmp(L"Name", attrs[i]) == 0)
+                text.Assign(attrs[i + 1]);
             i += 2;
         }
     }
@@ -107,19 +107,19 @@ AnimationTreeBuilder::AnimationTreeBuilder(XMLParser2::IXMLParser *parser)
 }
 
 // FUNCTION: 0x00817B40
-void AnimationTreeBuilder::StartElement(unsigned short *name, unsigned short **attrs)
+void AnimationTreeBuilder::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    if (wcscmp((const wchar_t *)name, L"ModelAnimationTree") == 0)
+    if (wcscmp(name, L"ModelAnimationTree") == 0)
     {
         xmlElementKind = 2;
         goto parse;
     }
-    if (wcscmp((const wchar_t *)name, L"AnimationTree") == 0)
+    if (wcscmp(name, L"AnimationTree") == 0)
     {
         xmlElementKind = 3;
         goto parse;
     }
-    if (wcscmp((const wchar_t *)name, L"AnimationNode") == 0)
+    if (wcscmp(name, L"AnimationNode") == 0)
     {
         ECBase::ECDynArray<Node> &nodes = nodesB;
         xmlElementKind = 4;
@@ -136,19 +136,19 @@ parse:
 }
 
 // FUNCTION: 0x00817CA0
-void AnimationTreeBuilder::EndElement(unsigned short *name)
+void AnimationTreeBuilder::EndElement(const wchar_t *name)
 {
     AnimationTreeBuilder *self = this;
-    if (wcscmp((const wchar_t *)name, L"ModelAnimationTree") != 0)
+    if (wcscmp(name, L"ModelAnimationTree") != 0)
     {
-        if (wcscmp((const wchar_t *)name, L"AnimationTree") == 0)
+        if (wcscmp(name, L"AnimationTree") == 0)
         {
             nodesA.push_back(nodesB.Back());
             nodesB.Resize(0);
         }
         else
         {
-            if (wcscmp((const wchar_t *)name, L"AnimationNode") == 0)
+            if (wcscmp(name, L"AnimationNode") == 0)
             {
                 unsigned int i = nodeIndices.Back();
                 nodeIndices.resize(nodeIndices.size() - 1);
@@ -180,7 +180,7 @@ static inline void WriteString(Gff4::FlatRef &ref, void *field, const wchar_t *c
 {
     if (field)
     {
-        ref.SetOffsetField(field, ref.file->AddString(const_cast<const wchar_t **>(&value)));
+        ref.SetOffsetField(field, ref.file->AddString(&value));
     }
 }
 

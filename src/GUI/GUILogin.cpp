@@ -1272,7 +1272,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
         E *p = v->GetOrDefault(i);
         if (*p != 0)
             return static_cast<SmartData::IAttribute *>(*p);
-        return (void *)0;
+        return 0;
     }
     static int Size(ECBase::ECDynArray<E> *v)
     {
@@ -1281,7 +1281,7 @@ template <class E> struct PointerArrayAccess<ECBase::ECDynArray<E> >
 };
 } // namespace
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

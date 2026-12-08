@@ -50,6 +50,7 @@
 #include "ResourceHandle.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
+#include "SpeedTree.h"
 
 template <> Map<int, int>::Tree::iterator Map<int, int>::Tree::find(const int &);
 
@@ -69,13 +70,11 @@ extern int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
-void __cdecl SetAllocator();
 
 }
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 
@@ -97,7 +96,7 @@ static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &model
 
 extern int g_graphicsDetailLevel;
 
-extern void *g_pendingFBBind;
+extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
@@ -532,8 +531,8 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         defaultColor.z = 0;
         defaultColor.w = 0;
         gff->ReadVector4ById(&color, 0xc50, &defaultColor);
-        zero = (float)fabs(color.x) * 0.29899999499320984 + (float)fabs(color.y) * 0.5870000123977661 +
-               (float)fabs(color.z) * 0.11400000005960464;
+        zero = fabs(color.x) * 0.29899999499320984 + fabs(color.y) * 0.5870000123977661 +
+               fabs(color.z) * 0.11400000005960464;
         if (zero > 0.10000000149011612)
         {
             liveAtmosphere.m28 = color.x;
@@ -782,7 +781,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (count > 0)
         {
             unsigned int idDefault = 0;
-            void *labelDefault = 0;
+            const wchar_t *labelDefault = 0;
             for (; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
@@ -832,7 +831,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (count > 0)
         {
             unsigned int idDefault = 0;
-            void *labelDefault = 0;
+            const wchar_t *labelDefault = 0;
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);

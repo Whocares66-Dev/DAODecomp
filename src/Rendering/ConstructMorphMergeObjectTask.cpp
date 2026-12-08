@@ -2,6 +2,8 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Array.h"
+#include "GraphicsStructures.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 namespace GraphicsStructures
 {
@@ -140,7 +142,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -161,7 +162,6 @@ Graphics::Batch *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radi
 
 void __cdecl ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant);
 
-Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1);
 
 } // namespace GraphicsStructures
 
@@ -178,9 +178,7 @@ extern unsigned char g_vfxModelLoadInProgress;
 
 namespace XMLParser2
 {
-IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 
-void DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -226,13 +224,7 @@ extern float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
-void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
 
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
-
-void __cdecl SetColor(Graphics::IBaseObject *, const Math::VectorUA4f *);
-
-void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *, bool, bool);
 
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateBoxMesh();
 
@@ -278,21 +270,6 @@ static void __fastcall SetShapeOwner(Physics::ShapePrototype *shape, int owner)
     shape->collisionMask = owner;
 }
 
-struct ShapeRange
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-};
-
-static ShapeRange GetShapes(ECBase::ECDynArray<Physics::ShapePrototype *> *shapes)
-{
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    shapes->GetRange(&first, &last);
-    ShapeRange result = {first, last};
-    return result;
-}
-
 namespace GraphicsStructures
 {
 extern int s_primitiveTopologies[7];
@@ -314,13 +291,11 @@ template void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
-void __cdecl BuildCircleVertices(const float *, float, int, float *);
 
 }
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 }
 
@@ -576,20 +551,6 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
 
 namespace GraphicsStructures
 {
-struct SphereCount
-{
-    int value;
-};
-
-static SphereCount SphereDoubleCount(int count)
-{
-    SphereCount result = {count * 2};
-    return result;
-}
-
-void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value);
-
-void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value);
 
 static void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
@@ -1258,7 +1219,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005784A0
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c,
                                                                           ECBase::ECString *name3, ECBase::ECString *variant)
 {
     ECBase::ECString *v = variant;
@@ -1309,7 +1270,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     {
         this_00 = 0;
     }
-    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, (unsigned int)triangles.size);
+    this_00->CreateTriggerSubObject(static_cast<const Math::Vector4f *>(points), &triangles[0], count, triangles.size);
     return prim;
 }
 
@@ -1713,8 +1674,8 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 {
     if (object8 != 0)
     {
-        void *other = static_cast<Object *>(object8)->GetMorphSafePointer();
-        Multithreading::SynchSafePointer<Morph> sp(*(Multithreading::SynchSafePointer<Morph> *)other);
+        Multithreading::SynchSafePointer<Morph> *other = static_cast<Object *>(object8)->GetMorphSafePointer();
+        Multithreading::SynchSafePointer<Morph> sp(*other);
         if (sp.target == 0)
         {
         }
@@ -1871,7 +1832,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     lock.Lock(-1);
 
     unsigned int i = 0;
-    while (i < (unsigned int)meshes.size())
+    while (i < meshes.size())
     {
         if (AtOrDefault(meshes, i).target != 0)
         {
@@ -1884,7 +1845,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     }
 
     i = 0;
-    while (i < (unsigned int)objectBlueprints.size())
+    while (i < objectBlueprints.size())
     {
         if (AtOrDefault(objectBlueprints, i).target != 0)
         {
@@ -1897,7 +1858,7 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
     }
 
     i = 0;
-    while (i < (unsigned int)morphs.size())
+    while (i < morphs.size())
     {
         if (AtOrDefault(morphs, i).target != 0)
         {
@@ -1913,11 +1874,11 @@ void GraphicsStructures::GraphicsStructuresManager::PurgeExpired()
 }
 
 // FUNCTION: 0x0057AD10
-void GraphicsStructures::GraphicsStructuresManager::AddMesh(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddMesh(Multithreading::SynchSafePointer<Mesh> *handle)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    meshes.push_back(*(Multithreading::SynchSafePointer<Mesh> *)handle);
+    meshes.push_back(*handle);
     meshes.Back().MakeWeak();
 }
 
@@ -2015,19 +1976,19 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 }
 
 // FUNCTION: 0x0057B2D0
-void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(void *handle)
+void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle)
 {
-    if (*(int *)handle != 0)
+    if (handle->target != 0)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        objectBlueprints.push_back(*(Multithreading::SynchSafePointer<ObjectBlueprint> *)handle);
+        objectBlueprints.push_back(*handle);
         objectBlueprints.Back().MakeWeak();
     }
 }
 
 // FUNCTION: 0x0057B370
-Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool,
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool,
                                                                         int w1, int w2, int w3, ECBase::ECString *replaceNode,
                                                                         ECBase::ECString *variant, void *lightmaps)
 {

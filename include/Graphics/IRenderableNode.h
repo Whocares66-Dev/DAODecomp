@@ -41,8 +41,8 @@ class IRenderableNode
   public:
     virtual int GetPrimitiveCount();          // 0x00559FA0 (slot 0x00, base: ReturnZero)
     virtual int GetVertexCount();             // 0x00563790 (slot 0x04)
-    virtual float *GetWorldMatrix() = 0;      // 0x0055B430 (slot 0x08)
-    virtual float *GetModelWorldMatrix() = 0; // 0x005B0EE0 (slot 0x0C)
+    virtual Math::Matrix4x4f *GetWorldMatrix() = 0;      // 0x0055B430 (slot 0x08)
+    virtual Math::Matrix4x4f *GetModelWorldMatrix() = 0; // 0x005B0EE0 (slot 0x0C)
     virtual ECBase::ECString *GetName() = 0;  // 0x10
     virtual void Render(Renderer::RenderContext *context) = 0;   // 0x14
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)

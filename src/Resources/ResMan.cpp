@@ -113,7 +113,7 @@ bool ECResMan::ResMan::Unlock()
 
 // From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
 // FUNCTION: 0x004C5400
-ECResMan::RIMLoadTask::RIMLoadTask(void *source, Multithreading::Task * a, int b) : Multithreading::Task(5)
+ECResMan::RIMLoadTask::RIMLoadTask(void *source, Multithreading::Task * a, ReadRequest *b) : Multithreading::Task(5)
 {
     this->source = source;
     this->a = a;
@@ -500,7 +500,7 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString *name = i < source->list.InlineSize()
-                                               ? static_cast<const ECBase::ECString *>(source->list.RawFirst() + i)
+                                               ? (source->list.RawFirst() + i)
                                                : &ECBase::ECDynArray<ResourceType>::s_default;
             StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.Find(*name);
             if (r.second)
@@ -911,7 +911,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
             {
                 ECBase::ECList<ResourceSource *>::Cursor pr2;
                 ResourceSource **next = owner->sourceList.GetFirst(&pr);
-                bool valid = *(bool *)&pr.second;
+                bool valid = pr.second;
                 ResourceSource *cur = *next;
                 while (valid)
                 {
@@ -947,7 +947,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = static_cast<ResourceSource **&>(out);
+                ResourceSource **finishedOutput = out;
                 if (finishedOutput)
                     *finishedOutput = source;
             done:
@@ -996,7 +996,7 @@ template __forceinline RimTable::value_type &RimTable::iterator::operator*() con
 template inline const RimTable::value_type &RimTable::const_iterator::operator*() const;
 
 // FUNCTION: 0x004C8190
-bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int b)
+bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, ReadRequest *b)
 {
     bool ok = false;
     RIMSource *rim = static_cast<RIMSource *>(source);
@@ -1009,14 +1009,14 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, int
             if (rim->LoadDirectory() > 0)
             {
                 rim->SetManagerState(1);
-                if (rim->StartLoad(false, a, reinterpret_cast<void *>(b)))
+                if (rim->StartLoad(false, a, b))
                 {
                     rim->Pump();
                     ok = true;
                 }
             }
             src->Unlock();
-            if (*(bool *)&ok)
+            if (ok)
             {
                 int priority = src->priority;
                 ResourceSource *local = src;
@@ -1082,7 +1082,7 @@ int ECResMan::RIMLoadTask::Execute(float)
 
 // From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
 // FUNCTION: 0x004C8550
-bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, void *b, int offsetOverride, int c, int d)
+bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, ReadRequest *b, int offsetOverride, int c, int d)
 {
     bool result = false;
     ECBase::ECString lower;
@@ -1140,7 +1140,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                 ((RIMSource *)source)->word118 = d;
                 if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
                 {
-                    RIMLoadTask *task = new RIMLoadTask(source, a, (int)b);
+                    RIMLoadTask *task = new RIMLoadTask(source, a, b);
                     if (task)
                     {
                         SetRimState(name, 1);
@@ -1148,7 +1148,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                         return true;
                     }
                 }
-                result = FinishRimLoad(source, a, (int)b);
+                result = FinishRimLoad(source, a, b);
             }
         }
         else

@@ -40,6 +40,7 @@
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "SaveSchema.h"
 #define NOMINMAX
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -97,11 +98,7 @@ template <> inline __declspec(noinline) void std::vector<CCItem *>::push_back(CC
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
-
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -116,8 +113,9 @@ __forceinline bool HasRunes(ScriptVariableTable *table)
 {
     if (!table)
         return false;
-    int key[2] = {0, 13};
-    return table->ForScript_GetLocalInt((const ScriptVariableKey *)key) != 0;
+    ScriptVariableKey key;
+    key.mode = 13;
+    return table->ForScript_GetLocalInt(&key) != 0;
 }
 
 inline bool ItemMatchesWearer(CCItem *item, CCItem *self)
@@ -136,7 +134,7 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
                                    bool flag)
 {
     EffectMatcher m;
-    m.fn = (void *)fn;
+    m.fn = fn;
     m.arg = id;
     m.flag = flag;
     matchers.push_back(m);
@@ -235,14 +233,14 @@ void CCItem::Update()
 {
     unsigned __int64 t = Clock::Microseconds();
     objectTimer->Update();
-    static_cast<SEffectsHolder *>(this)->UpdateEffects();
+    UpdateEffects();
     StepCommands((int)t, (int)(t >> 32));
 }
 
 // FUNCTION: 0x00752B80
 void CCItem::ReleaseAnimation()
 {
-    AnimBase *anim = (AnimBase *)GetAnimation();
+    AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
         anim->Unload();
@@ -410,7 +408,7 @@ unsigned int CCItem::GetStatColumnHash(int statId)
     {
         ECBase::ECString s;
         table->GetStringByRowId(statId, 0xb49ca166, &s);
-        result = ((ECBase::ECString *)&s)->ToLowerAscii().Crc32();
+        result = s.ToLowerAscii().Crc32();
     }
     return result;
 }
@@ -781,7 +779,7 @@ Graphics::IBaseObject *CCItem::GetModelObject()
     {
         slot = 4;
     }
-    AnimBaseWield *anim = (AnimBaseWield *)creature->GetAnimation();
+    AnimBaseWield *anim = static_cast<AnimBaseWield *>(creature->GetAnimation());
     if (anim == 0)
     {
         return 0;
@@ -891,8 +889,8 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
                 propertyList.SetListElementDword(i, &value);
                 value = (*powers)[i].Get();
                 powerList.SetListElementDword(i, &value);
-                effectList.SetListElementDword(i, (int *)&propertyEffectIds[i]);
-                vfxList.SetListElementDword(i, (int *)&propertyVfxIds[i]);
+                effectList.SetListElementDword(i, (&propertyEffectIds[i]));
+                vfxList.SetListElementDword(i, (&propertyVfxIds[i]));
                 ++i;
             } while (i < count);
         }
@@ -1219,13 +1217,13 @@ bool CCItem::CanMergeWith(CCItem *other)
     if (a->RawFirst() == 0)
         count = 0;
     else
-        count = (int)(a->RawLast() - a->RawFirst());
+        count = (a->RawLast() - a->RawFirst());
     ECBase::ECDynArray<SmartData::Attribute<int> > *o = other->properties.GetValueAddress();
     int ocount = 0;
     if (o->RawFirst() == 0)
         ocount = 0;
     else
-        ocount = (int)(o->RawLast() - o->RawFirst());
+        ocount = (o->RawLast() - o->RawFirst());
     if (count != ocount)
         return (volatile bool &)result;
 
@@ -1303,7 +1301,7 @@ bool CCItem::MergeStack(CCItem *other)
                     values.first = stackSize.Get();
                     int second = otherStack->Get();
                     int first = (volatile int &)values.first;
-                    int limit = (int &)values.maxStack;
+                    int limit = values.maxStack;
                     if (first + second > limit)
                     {
                         int thisSize = stackSize.Get();
@@ -1325,13 +1323,9 @@ bool CCItem::MergeStack(CCItem *other)
 // FUNCTION: 0x00755E50
 bool CCItem::IgnoresRequirements()
 {
-    int raw[sizeof(SmartData::Attribute<int>) / 4];
     int v = (int)CRules::GetGlobalFloat(0x12, 0x3fc13de1, 0.0f);
-    new (&raw) SmartData::Attribute<int>(v);
-    SmartData::Attribute<int> *attr = (SmartData::Attribute<int> *)&raw;
-    bool r = properties.GetValueAddress()->Contains(*attr);
-    attr->SmartData::Attribute<int>::~Attribute();
-    return r;
+    SmartData::Attribute<int> attr(v);
+    return properties.GetValueAddress()->Contains(attr);
 }
 
 // FUNCTION: 0x00755EB0
@@ -1477,11 +1471,8 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
     bool added = false;
     bool canAdd;
     {
-        int raw[sizeof(SmartData::Attribute<int>) / 4];
-        SmartData::Attribute<int> *a = (SmartData::Attribute<int> *)raw;
-        new (a) SmartData::Attribute<int>(propertyId);
-        canAdd = !properties.GetValueAddress()->Contains(*a);
-        a->SmartData::Attribute<int>::~Attribute();
+        SmartData::Attribute<int> a(propertyId);
+        canAdd = !properties.GetValueAddress()->Contains(a);
     }
     if (canAdd)
     {
@@ -1533,14 +1524,14 @@ void CCItem::CollectProperties(ECBase::ECDynArray<int> *out, char includeRunes)
 // FUNCTION: 0x00756A40
 CCItem::CCItem(int id, int baseItem)
     : CCObject(DAT_00B593FD, id), CItem(), runeSlots(ECBase::ECDynArray<unsigned int>(0)),
-      runeSlotMask((unsigned int &)(id = 0)), location(0), baseItemId((int &)(id = 0)), materialType((int &)(id = 0)),
-      materialProgression((int &)(id = 0)), description(LocString()), sizeX((int &)(id = 0)), sizeY((int &)(id = 0)),
-      icon(ECBase::ECString()), equippableSlots((unsigned int &)(id = 0)), cost((int &)(id = 0)),
-      storeFlag((unsigned int &)(id = 0)), defaultAmmo((*(bool *)&id = false)), damaged((int &)(id = 0)),
-      stackSize((int &)(id = 1)), stackingGroupId((unsigned int &)(id = 0)), unique((int &)(id = 0)),
+      runeSlotMask((unsigned int &)(id = 0)), location(0), baseItemId((id = 0)), materialType((id = 0)),
+      materialProgression((id = 0)), description(LocString()), sizeX((id = 0)), sizeY((id = 0)),
+      icon(ECBase::ECString()), equippableSlots((unsigned int &)(id = 0)), cost((id = 0)),
+      storeFlag((unsigned int &)(id = 0)), defaultAmmo((*(bool *)&id = false)), damaged((id = 0)),
+      stackSize((id = 1)), stackingGroupId((unsigned int &)(id = 0)), unique((id = 0)),
       newlyAcquired((*(bool *)&id = false)), irremovable((*(bool *)&id = false)),
       indestructible((*(bool *)&id = false)), infiniteStock((*(bool *)&id = false)),
-      abilityId((unsigned int &)(id = 200000)), recipeId((int &)(id = 0)),
+      abilityId((unsigned int &)(id = 200000)), recipeId((id = 0)),
       properties(ECBase::ECDynArray<SmartData::Attribute<int> >(0)),
       propertyPowers(ECBase::ECDynArray<SmartData::Attribute<int> >(0)), propertyEffectIds(0), propertyVfxIds(0),
       dataTreeRegistered(false), reservations(0)
@@ -1564,10 +1555,10 @@ CCItem::CCItem(const CCItem &other)
 // FUNCTION: 0x007570F0
 void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
 {
-    CCObject::SaveSchema_IdTagPosition(schema, (int)arg2);
-    CCObject::SaveSchema_TemplateResRef(schema, (int)arg2);
-    CCObject::SaveSchema_Plot(schema, (int)arg2);
-    CCObject::SaveSchema_ScriptVarTable(schema, (int)arg2);
+    CCObject::SaveSchema_IdTagPosition(schema, arg2);
+    CCObject::SaveSchema_TemplateResRef(schema, arg2);
+    CCObject::SaveSchema_Plot(schema, arg2);
+    CCObject::SaveSchema_ScriptVarTable(schema, arg2);
     CCObject::SaveSchema_EffectList(schema, arg2);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemDroppable, 0);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemStealable, 0);
@@ -1695,28 +1686,28 @@ void CCItem::RemovePropertyVfx(CCItem *item)
         C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
         int dummy = 0;
         table->GetIntByRowId(item->currentVfxPropertyId, 0x4fe5e973, &dummy);
-        void *found = 0;
-        table->GetIntByRowId(item->currentVfxPropertyId, 0x9512145e, (int *)&found);
+        int found = 0;
+        table->GetIntByRowId(item->currentVfxPropertyId, 0x9512145e, &found);
         if (found)
         {
             EffectMatcherVector matchers(0);
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::CreatorIs;
+                m.fn = EffectMatcher::CreatorIs;
                 m.arg = item->CGameObject_data.Get();
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::DurationTypeIs;
+                m.fn = EffectMatcher::DurationTypeIs;
                 m.arg = 4;
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::AbilityIs;
+                m.fn = EffectMatcher::AbilityIs;
                 m.arg = item->currentVfxPropertyId;
                 m.flag = false;
                 matchers.push_back(m);
@@ -1749,11 +1740,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
         creatorId = CGameObject_data.Get();
     EffectMatcher m;
     EffectMatcherVector matchers(0);
-    m.fn = (void *)&EffectMatcher::CreatorIs;
+    m.fn = &EffectMatcher::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
     matchers.push_back(m);
-    m.fn = (void *)&EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
     matchers.push_back(m);
@@ -1850,8 +1841,8 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
     do
     {
         int rowId = (*arr)[i].Get();
-        unsigned int hit = 0;
-        table->GetIntByRowId(rowId, 0x4fe5e973, (int *)&hit);
+        int hit = 0;
+        table->GetIntByRowId(rowId, 0x4fe5e973, &hit);
         if (hit == 2)
         {
             CScriptEvent *ev = new CScriptEvent();
@@ -1860,10 +1851,10 @@ void CCItem::BuildOnHitEvents(std::vector<CScriptEvent *> *param_1, unsigned int
             ev->SetObject(0, param_3);
             ev->SetInteger(0, rowId);
             ECBase::ECDynArray<SmartData::Attribute<int> > *arr2 =
-                ((CCItem *&)self)->propertyPowers.GetValueAddress();
+                (self)->propertyPowers.GetValueAddress();
             int pw = (*arr2)[i].Get();
             ev->SetInteger(1, pw);
-            unsigned int obj = ((CCItem *&)self)->CGameObject_data.Get();
+            unsigned int obj = (self)->CGameObject_data.Get();
             ev->SetObject(1, obj);
             ev->target = param_2[1];
             param_1->push_back(ev);

@@ -191,7 +191,7 @@ bool PooledListNodePool::Grow(unsigned int nodeCount)
     {
         return false;
     }
-    nodes.push_back(static_cast<void *>(block));
+    nodes.push_back((block));
     unsigned int used = freeList.size();
     freeList.resize(used + count);
     for (unsigned int i = 0; i < count; ++i)
@@ -273,11 +273,11 @@ void PooledList::PushFront(void *value)
     {
         *(int *)head = (int)node;
     }
-    head = (PooledList *)node;
+    head = node;
     node[2] = (int)value;
     if (tail == 0)
     {
-        tail = (PooledList *)node;
+        tail = node;
     }
     _ReadWriteBarrier();
     count++;

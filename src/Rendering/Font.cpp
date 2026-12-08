@@ -13,15 +13,14 @@
 #include "VC8StringOperations.h"
 #include "XMLParser2/IXMLParser.h"
 #include "Gff4/FlatFile.h"
+#include "Renderer/SubmissionQueueProgram.h"
 #undef DrawText
 
 extern const unsigned int DAT_00AF046C;
 
 namespace XMLParser2
 {
-void __cdecl DestroyXMLParser(XMLParser2::IXMLParser *parser);
 
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
 } // namespace XMLParser2
 ECBase::ECString s_defaultFontFace(L"Arial");

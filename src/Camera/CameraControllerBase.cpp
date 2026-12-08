@@ -50,7 +50,7 @@ static inline bool InputIsDown(int key)
     return Input::Get()->IsDown(&key);
 }
 
-static inline int *InputAxisPair(int *out, int key)
+static inline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
 {
     return Input::Get()->AxisPair(out, &key);
 }
@@ -256,12 +256,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             if (lookLatched != 1 && InputIsDown(26))
             {
                 keyTurnRate = (float)(keyTurnRate - dt * 3.0);
-                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, -1.0f, -0.1f);
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, -1.0f, -0.1f);
             }
             else if (lookLatched != 1 && InputIsDown(27))
             {
                 keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
-                *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
             }
             else
                 keyTurnRate = 0.0f;
@@ -295,15 +295,15 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         if (g_ClientOptions->attr1F8.Get() && width > 0 && !pan)
         {
             __declspec(align(16)) Rect rect;
-            int cursor[2];
-            InputAxisPair(cursor, 43);
+            Input::AxisPoint cursor;
+            InputAxisPair(&cursor, 43);
             ReadClientRect(EclipseGame::Get(), rect);
-            if (cursor[0] != -1 && cursor[1] != -1)
+            if (cursor.x != -1 && cursor.y != -1)
             {
-                bool top = cursor[1] < rect.y + width;
-                bool bottom = cursor[1] > rect.y + rect.h - width - 1;
-                bool left = cursor[0] < rect.x + width;
-                bool right = cursor[0] > rect.x + rect.w - width - 1;
+                bool top = cursor.y < rect.y + width;
+                bool bottom = cursor.y > rect.y + rect.h - width - 1;
+                bool left = cursor.x < rect.x + width;
+                bool right = cursor.x > rect.x + rect.w - width - 1;
                 *directional = (top || bottom || left || right) ? 1 : 0;
                 *horizontal = left ? -1 : right ? 1 : 0;
                 *vertical = top ? 1 : bottom ? -1 : 0;

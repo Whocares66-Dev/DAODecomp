@@ -120,8 +120,7 @@ void D3DDriver::D3DSwapChain::OnDeviceReset(IDirect3DDevice9 *target)
         pp.BackBufferCount = 0;
         pp.MultiSampleType = desc.MultiSampleType;
         pp.MultiSampleQuality = desc.MultiSampleQuality;
-        pp.SwapEffect =
-            reinterpret_cast<const unsigned char &>(flag25) == 1 ? D3DSWAPEFFECT_COPY : D3DSWAPEFFECT_DISCARD;
+        pp.SwapEffect = flag25 == 1 ? D3DSWAPEFFECT_COPY : D3DSWAPEFFECT_DISCARD;
         pp.Windowed = 1;
         pp.PresentationInterval = 0;
         pp.hDeviceWindow = hwnd;
@@ -236,7 +235,7 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
         break;
     }
     case 4: {
-        ECFileAccess::JPGFileAccess jpg(name, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
+        ECFileAccess::JPGFileAccess jpg(name, DAT_00AF0448, DAT_00AF0458, 2);
         if (jpg.handle != INVALID_HANDLE_VALUE)
         {
             jpg.WriteExifIfAny(this->imageTextInfo);
@@ -445,16 +444,15 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         switch (format)
         {
         case 3: {
-            ECFileAccess::PNGFileAccess file(static_cast<const ECBase::ECString &>(path), DAT_00AF0448, DAT_00AF0458,
-                                             2);
+            ECFileAccess::PNGFileAccess file(path, DAT_00AF0448, DAT_00AF0458, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
                 file.WriteDescriptionAndEndChunks();
             break;
         }
         case 4: {
             ECFileAccess::JPGFileAccess file(
-                const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)), (void *)DAT_00AF0448,
-                (void *)DAT_00AF0458, (void *)2);
+                const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)), DAT_00AF0448,
+                DAT_00AF0458, 2);
             if (file.handle != INVALID_HANDLE_VALUE)
             {
                 file.WriteExifIfAny(info);

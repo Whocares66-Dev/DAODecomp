@@ -233,7 +233,7 @@ namespace
 __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
                                                                        const ECBase::ECString &name)
 {
-    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
+    return manager->CreateInstance((&name));
 }
 
 } // namespace
@@ -1705,16 +1705,16 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    if (((Graphics::MaterialSemantic *)frondMaterial->GetSemantic()))
+    if ((frondMaterial->GetSemantic()))
     {
-        if (((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())->GetTechnique())
+        if ((frondMaterial->GetSemantic())->GetTechnique())
         {
-            if (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())
+            if ((((Graphics::MaterialSemantic *)frondMaterial->GetSemantic())
                      ->GetTechnique())
                     ->GetPass(0))
             {
                 field_0xD4C =
-                    ((Graphics::MaterialPass *)((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)
+                    (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)
                                                                                     frondMaterial->GetSemantic())
                                                     ->GetTechnique())
                          ->GetPass(0))
@@ -1731,15 +1731,15 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         return false;
     }
-    if (((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic()))
+    if ((leafCardMaterial->GetSemantic()))
     {
-        if (((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())->GetTechnique())
+        if ((leafCardMaterial->GetSemantic())->GetTechnique())
         {
-            if (((Graphics::MaterialTechnique *)((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())
+            if ((((Graphics::MaterialSemantic *)leafCardMaterial->GetSemantic())
                      ->GetTechnique())
                     ->GetPass(0))
             {
-                field_0xD50 = ((Graphics::MaterialPass *)((Graphics::MaterialTechnique
+                field_0xD50 = (((Graphics::MaterialTechnique
                                                                                *)((Graphics::MaterialSemantic *)
                                                                                       leafCardMaterial->GetSemantic())
                                                                               ->GetTechnique())
@@ -1933,10 +1933,10 @@ void SpeedTreeModel::SetInstanceConstants(void *instance)
     local.w = 1.0f;
     ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&local);
     treePos[3] = src->yaw;
-    *(__m128 *)m0cc0 = src->renderTransform[0];
-    *(__m128 *)m0cd0 = src->renderTransform[1];
-    *(__m128 *)m0ce0 = src->renderTransform[2];
-    *(__m128 *)m0cf0 = src->renderTransform[3];
+    renderTransform[0] = src->renderTransform[0];
+    renderTransform[1] = src->renderTransform[1];
+    renderTransform[2] = src->renderTransform[2];
+    renderTransform[3] = src->renderTransform[3];
     ((Math::VectorUA4f *)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src->yawVector);
 
     switch (selectedKind)
@@ -2054,7 +2054,7 @@ bool GraphicsStructures::SpeedTreeInstance::DetachFromPhysicsScene(Physics::IPhy
 void GraphicsStructures::SpeedTreeInstance::UpdateBoundingSphere()
 {
     float box[6];
-    ((CSpeedTreeRT *)model)->GetBoundingBox(box);
+    model->GetBoundingBox(box);
     Vector4f mn(box[0], box[1], box[2]);
     Vector4f mx(box[3], box[4], box[5]);
     Vector4f half = (mx - mn) * 0.5;
@@ -2218,7 +2218,7 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
                                               unsigned int *outSize)
 {
     GraphicsStructures::SpeedTreeLibrary *library =
-        static_cast<GraphicsStructures::SpeedTreeLibrary *>(instance->model->library);
+        instance->model->library;
     *outData = &AtOrDefault(library->leafAngles[instance->slotIndex], 0);
     *outSize = 0x140;
 }
@@ -2242,25 +2242,18 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         {
             Math::Matrix4x4f m;
             m = wind->GetWindMatrix(j);
-            AtOrDefault(windMatrices[i], j * 4)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row0)));
-            AtOrDefault(windMatrices[i], j * 4 + 1)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row1)));
-            AtOrDefault(windMatrices[i], j * 4 + 2)
-                .Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row2)));
+            AtOrDefault(windMatrices[i], j * 4) = Math::VectorUA4f(&m.row0);
+            AtOrDefault(windMatrices[i], j * 4 + 1) = Math::VectorUA4f(&m.row1);
+            AtOrDefault(windMatrices[i], j * 4 + 2) = Math::VectorUA4f(&m.row2);
             const void *row3 = &m.row3;
-            AtOrDefault(windMatrices[i], j * 4 + 3).Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(row3));
+            AtOrDefault(windMatrices[i], j * 4 + 3) = Math::VectorUA4f(row3);
         }
         for (unsigned j = n; j < 7; j++)
         {
-            AtOrDefault(windMatrices[i], j * 4)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(1, 0, 0, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 1)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 1, 0, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 2)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 1, 0));
-            AtOrDefault(windMatrices[i], j * 4 + 3)
-                .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 0, 1));
+            AtOrDefault(windMatrices[i], j * 4) = Math::VectorUA4f(1, 0, 0, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 1) = Math::VectorUA4f(0, 1, 0, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 2) = Math::VectorUA4f(0, 0, 1, 0);
+            AtOrDefault(windMatrices[i], j * 4 + 3) = Math::VectorUA4f(0, 0, 0, 1);
         }
         wind->GetNumLeafAngleMatrices();
         wind->GetRockAngles(&AtOrDefault(rockAngles[i], 0));
@@ -2271,10 +2264,9 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
             AtOrDefault(rustleAngles[i], j) = 0.0;
             AtOrDefault(rockAngles[i], j) = 0.0;
         }
-        windSwayTime[i] += (float)pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
+        windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
-            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(
                 cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
                 cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
         count = wind->GetNumLeafAngleMatrices();
@@ -2875,7 +2867,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
     }
     float alpha = 0.0f;
     int level = 0;
-    ((SpeedTreeInstance *)pvVar4)->GetKindLod(kind, &level, &alpha, 0);
+    (pvVar4)->GetKindLod(kind, &level, &alpha, 0);
     SpeedTreeModel::KindGeometry *geom = currentGeometry;
     int count = geom->indices.Size();
     if (level >= count)
@@ -2931,7 +2923,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     AsVector4(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
     AsVector4(branchAmbient)->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
-    static_cast<float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
+    branchDiffuseScale[0] = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
     this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
     this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
     AsVector4(frondAmbient)->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
@@ -3038,7 +3030,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
     leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
     leafMeshDiffuseScale[2] = scale * leafMeshDiffuseScale[2];
-    static_cast<float &>(leafCardDiffuseScale[0]) =
+    leafCardDiffuseScale[0] =
         static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
     leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
     leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
@@ -3117,8 +3109,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             __declspec(align(16)) Math::VectorUA4f vec(&p);
             simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
             Physics::PhysicsObject *object = physicsObject;
-            CSpeedTreeRT *tree = model;
-            const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);
+            SpeedTreeModel *tree = model;
+            const ECBase::ECString &name = tree->name;
             physicsActor = object->CreateActor(&proto, name, false);
             UpdateBoundingSphere();
         }
@@ -3864,9 +3856,9 @@ GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
 }
 
 // FUNCTION: 0x00533030
-inline float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
+inline Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
 {
-    return (float *)&matA;
+    return &matA;
 }
 
 // FUNCTION: 0x00533040
@@ -3890,7 +3882,7 @@ namespace Graphics
 // FUNCTION: 0x00533060
 inline void IRenderableNode::GetUserParamName(ECBase::ECString *out)
 {
-    static_cast<ECBase::ECString *>(out)->Assign(L"");
+    out->Assign(L"");
 }
 
 } // namespace Graphics
@@ -3909,7 +3901,7 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
             this->staticBillboardsEnabled = enable;
             if (enable)
             {
-                Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+                Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, 1);
                 void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, 1);
                 this->FillStaticBillboards(vertices, indices);
@@ -3927,11 +3919,11 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 // FUNCTION: 0x00533140
 void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group, int kind)
 {
-    if (group != 0 && static_cast<SpeedTreeModel *>(group->model)->IsEnabled())
+    if (group != 0 && group->model->IsEnabled())
     {
         unsigned count = group->pendingInstances.InlineSize();
         SpeedTreeInstance **base = group->pendingInstances.DataOrNull();
-        if (static_cast<SpeedTreeModel *>(group->model)->SelectKind(kind))
+        if (group->model->SelectKind(kind))
         {
             unsigned i = 0;
             if (count > 0)
@@ -3940,7 +3932,7 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(Renderer::RenderContext
                 {
                     SpeedTreeInstance *inst = base[i];
                     if (inst->IsVisible())
-                        static_cast<SpeedTreeModel *>(group->model)->DrawInstance(inst, context);
+                        group->model->DrawInstance(inst, context);
                     ++i;
                 } while (i < count);
             }
@@ -3988,7 +3980,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                         do
                         {
                             unsigned short uVar5 = (unsigned short)(id + 2);
-                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)(void *&)indices;
+                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)indices;
                             inst->BuildBillboardData(out, id);
                             *puVar6++ = id;
                             *puVar6++ = (unsigned short)(id + 1);
@@ -4022,7 +4014,7 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindMo
     for (unsigned i = 0; i < count; ++i)
     {
         ECBase::ECString *modelName = &base[i]->name;
-        if (modelName->EqualsNoCase(*const_cast<ECBase::ECString *>(&name)))
+        if (modelName->EqualsNoCase(*(&name)))
             return base[i];
     }
     return 0;
@@ -4059,7 +4051,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
     unsigned int count;
     int size;
     int offset;
-    switch ((int &)kind)
+    switch (kind)
     {
     case 1:
         GetGeometry(branchGeometry.sdkGeometry, 1);
@@ -4614,22 +4606,18 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
         {
             Math::Matrix4x4f matrix;
             matrix = instance->ownedBuffer->GetWindMatrix(i);
-            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row0)));
-            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row1)));
-            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row2)));
-            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row3)));
+            s_windMatrices[4 * i] = VectorUA4f(&matrix.row0);
+            s_windMatrices[4 * i + 1] = VectorUA4f(&matrix.row1);
+            s_windMatrices[4 * i + 2] = VectorUA4f(&matrix.row2);
+            s_windMatrices[4 * i + 3] = VectorUA4f(&matrix.row3);
         }
 
         for (unsigned i = count; i < 7; ++i)
         {
-            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f)));
-            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f)));
-            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f)));
-            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(
-                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f)));
+            s_windMatrices[4 * i] = VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f);
+            s_windMatrices[4 * i + 1] = VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f);
+            s_windMatrices[4 * i + 2] = VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f);
+            s_windMatrices[4 * i + 3] = VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f);
         }
         *outData = &s_windMatrices[0];
     }
@@ -5124,8 +5112,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     for (unsigned int i = 0; i < 5; ++i)
     {
         windSwayTime[i] = 0.0f;
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
-            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
         windPhases[i] = (float)((float)i * (double)0.2f);

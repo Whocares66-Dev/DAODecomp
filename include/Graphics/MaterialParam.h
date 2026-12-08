@@ -9,6 +9,7 @@ class ShaderParameter;
 }
 namespace Graphics
 {
+class MaterialParameterBlock;
 class GraphicsDriver;
 class VertexShader;
 class PixelShader;
@@ -26,7 +27,7 @@ class MaterialParam : public Graphics::IMemoryFootprint
     virtual bool Apply(VertexShader *vs, PixelShader *ps, void *unknown, GraphicsDriver *driver) = 0;
     virtual int GetType() = 0;
     virtual void *GetValueReference();
-    virtual void SetValue(const void *data, unsigned int size, void *block) = 0;
+    virtual void SetValue(const void *data, unsigned int size, MaterialParameterBlock *block) = 0;
     virtual void *GetValueAddress();
     virtual unsigned int GetValueSize(); // new slot 10: the value's size in bytes
                                          // (TemplateShaderParam<Math::Matrix4x4f>

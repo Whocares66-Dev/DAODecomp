@@ -13,11 +13,11 @@ class RootedFile;
 namespace SaveSchema
 {
 // The object field helpers receive the registry from callers even when unused.
-void AddObjectEventScriptField(Gff4::Template *builder, void *unused); // 0x0069B780
+void AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *unused); // 0x0069B780
 void AddCommandListAndActionQueueFields(Gff4::Template *builder,
-                                        void *arg);               // 0x0069B7A0
-void AddObjectNameField(Gff4::Template *builder, void *unused);             // 0x0069B7F0
-void AddObjectLoopingAnimationField(Gff4::Template *builder, void *unused); // 0x0069B810
+                                        Gff4::RootedFile *arg);               // 0x0069B7A0
+void AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *unused);             // 0x0069B7F0
+void AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::RootedFile *unused); // 0x0069B810
 void AddCreatureCommonFields(Gff4::Template *builder,
                              Gff4::RootedFile *file); // 0x006B7A30
 void AddPartyCreatureFields(Gff4::Template *builder,
@@ -27,11 +27,11 @@ void AddCRE1Fields(Gff4::Template *builder,
 unsigned int MakeCRE1Template(Gff4::RootedFile *file);  // 0x006B7F50
 void AddCRL1Fields(Gff4::Template *builder,
                    Gff4::RootedFile *file); // 0x006B7FE0
-unsigned int MakeCRL1Template(void *file);  // 0x006B8020
+unsigned int MakeCRL1Template(Gff4::RootedFile *file);  // 0x006B8020
 void AddCRP1Fields(Gff4::Template *builder,
                    Gff4::RootedFile *file);  // 0x006B80B0
 unsigned int MakeCRP1Template(Gff4::RootedFile *file);   // 0x006B81C0
-void *MakeWPT1Template(void *writer);        // 0x007C41E0
-unsigned int MakeAOE1Template(void *schema); // 0x007E6630
+void *MakeWPT1Template(Gff4::RootedFile *writer);        // 0x007C41E0
+unsigned int MakeAOE1Template(Gff4::RootedFile *schema); // 0x007E6630
 unsigned int MakeSTO1Template(Gff4::RootedFile *schema); // 0x007EC600
 } // namespace SaveSchema

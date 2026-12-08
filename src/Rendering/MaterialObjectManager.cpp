@@ -10,6 +10,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 
@@ -21,9 +22,7 @@ class Resource;
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -116,7 +115,7 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
     if (a.size() > 3)
     {
         ECBase::ECString sub = a.CheckedSubstring(a.size() - 4, ~0u);
-        if (!((ECBase::ECString *)&sub)->EqualsNoCase(L".mao"))
+        if (!((&sub))->EqualsNoCase(L".mao"))
         {
             a = a + L".mao";
             b = a;
@@ -143,13 +142,13 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
             new MaterialObjectBuilderXML2(parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
         // SynchSafePointer<?>::operator=(T*) 0x00458420 (the +4 family)
-        obj = (MaterialObject *)builder->TakeMaterialObject();
+        obj = builder->TakeMaterialObject();
         delete builder;
         XMLParser2::DestroyXMLParser(parser);
     }
     if (!obj.target)
         return obj;
-    if (*(ECBase::ECString *)&obj.Get()->GetName() != (ECBase::ECString *)&name2)
+    if (*(ECBase::ECString *)&obj.Get()->GetName() != (&name2))
         obj.Get()->SetName(name2);
     return obj;
 }

@@ -19,13 +19,13 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
     virtual ~MaterialStateBuilderXML2(); // 0x0050E440
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs); // 0x0050EE50
-    virtual void EndElement(unsigned short *name);     // 0x0050E4F0
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs); // 0x0050EE50
+    virtual void EndElement(const wchar_t *name);     // 0x0050E4F0
     virtual void CharacterData(const wchar_t *text, int count)
     {
     }
-    virtual void ReadAttributes(unsigned short **attrs);                  // 0x0050DDE0
+    virtual void ReadAttributes(const wchar_t **attrs);                  // 0x0050DDE0
     virtual Multithreading::SynchSafePointer<MaterialState> TakeResult(); // 0x0050EFB0
     MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, void *device);                 // 0x0050ED30
 

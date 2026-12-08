@@ -16,6 +16,7 @@
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
+#include "AreaObjectsIterator.h"
 
 int g_debugPartyFollowFormation;
 
@@ -29,7 +30,6 @@ static inline __m128 SubtractVector(__m128 left, __m128 right)
     return _mm_sub_ps(left, right);
 }
 
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 // FUNCTION: 0x00760460
 void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)
@@ -40,7 +40,7 @@ void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)
         Math::Vector4f d;
         d.v = _mm_sub_ps(leader->position.v, follower->position.v);
         float sum = d.y * d.y + d.x * d.x + d.z * d.z;
-        float dist = (float)sqrt(sum);
+        float dist = sqrt(sum);
         if (dist > 2.0f)
         {
             if (IsObjectOnScreen(follower, 0, 0, 0) == 0)
@@ -70,7 +70,7 @@ float PartyFollow::GetSlotLength(int slot)
         Math::Vector4f d;
         d.v = _mm_sub_ps(zero.v, pos.v);
         float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
-        float len = (float)sqrt(sum);
+        float len = sqrt(sum);
         result = len;
     }
     return result;
@@ -144,7 +144,7 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
     {
         CCCreature *f = follower;
         MovementPath *path = f->Movement();
-        if (!path->IsFree(out, FollowerArea(*f), 0, 0))
+        if (!path->IsFree(outV, FollowerArea(*f), 0, 0))
         {
             Math::Vector4f local60;
             Math::Vector4f local50;
@@ -201,7 +201,7 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
         pos.y = leader->position.y;
         pos.z = leader->position.z;
         float sum = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-        float len = (float)sqrt(sum);
+        float len = sqrt(sum);
         static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
         {
@@ -274,7 +274,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     d.v = _mm_sub_ps(d.v, _mm_load_ps(targetCoordinates));
     float zero = 0.0f;
     float sum = d.y * d.y + d.x * d.x + zero * zero;
-    positions.distance = (float)sqrt(sum);
+    positions.distance = sqrt(sum);
 
     float threshold = (follower->PersonalSpace() + this->slotLength[slot]) + s_followSlack;
     int lstate = leader->movementController.state;

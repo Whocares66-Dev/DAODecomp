@@ -10,6 +10,7 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+#include "Math/Math.h"
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -133,7 +134,6 @@ inline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
 
 namespace Math
 {
-float __cdecl Clamp(float value, float maximum, float minimum);
 
 }
 
@@ -680,7 +680,7 @@ void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *structReaderOrWrit
 
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
-void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     templ->AddField(0x3fe1, Gff4::FieldType(2));
 }
@@ -711,7 +711,7 @@ inline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigned int w
 } // namespace
 
 // FUNCTION: 0x0079D2A0
-void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreatureProperty::DefineSaveStruct(templ, registry);
     templ->AddField(0x3fac, Gff4::FieldType(8));
@@ -719,7 +719,7 @@ void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, void *regis
 
 // From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D2D0
-void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreaturePropertySimple::DefineSaveStruct(templ, registry);
     templ->AddField(0x3fad, Gff4::FieldType(8));
@@ -727,7 +727,7 @@ void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, void *re
 
 // From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D300
-void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, void *registry)
+void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
     Gff4::Template *schema = templ;

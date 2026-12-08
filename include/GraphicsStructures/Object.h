@@ -55,6 +55,7 @@ class ISceneInstance;
 namespace Physics
 {
 class PhysicsObject;
+class PhysicsActor;
 }
 namespace FacialAnimation
 {
@@ -376,7 +377,7 @@ class Object : public Graphics::IAnimatable,
     void AddRenderableNode(Graphics::IRenderableNode *node); // 0x0054D790 (ret 4: IndexOf, then push_back, on
                                                              // renderableNodes +0x60; CreateStandardEmitter 0x005609E0
                                                              // passes static_cast<IRenderableNode*>(node))
-    void ApplyRemoteMaterial(void *param);                   // 0x00546350
+    void ApplyRemoteMaterial(RemoteMaterial *param);                   // 0x00546350
     void ApplyTintColor(Math::VectorUA4f *tint);                   // 0x005452C0
     void ClearAnimationArrays();                             // 0x0054CC40
     void CreateTriggerSubObject(const Math::Vector4f *points, const Math::Vector4f *triangleCorners, unsigned int pointCount,
@@ -408,7 +409,7 @@ class Object : public Graphics::IAnimatable,
     void OnFlagsChanged(unsigned int oldFlags); // 0x005489A0 (ret 4; SetFlagBits 0x00549640 jumps
                                                 // to it with ecx = the Object)
     void ClearDependents();                     // 0x0054DCC0 (non-virtual cleanup called by ~Object)
-    void ReleaseNodePhysicsActor(void *actor);  // 0x00547880
+    void ReleaseNodePhysicsActor(Physics::PhysicsActor *actor);  // 0x00547880
     void ReleaseTrackRow(unsigned slot);        // 0x00546E20
     void AcquireTrackRow(Animation::ModelAnimationTree *tree,
                          void *entry);             // 0x0054D380 (ret 8; tree slot 26 BindClip(entry,
@@ -527,7 +528,7 @@ class Object : public Graphics::IAnimatable,
     double animationSpeed;          // +0x2E8
     int soundMaterial;              // +0x2F0
     RemoteMaterial *remoteMaterial; // +0x2F4
-    void *appliedRemoteMaterial;    // +0x2F8
+    RemoteMaterial *appliedRemoteMaterial;    // +0x2F8
     bool hasAppliedRemoteMaterial;  // +0x2FC
     char pad2FD[0x300 - 0x2FD];
     void *umbraProxy; // +0x300
@@ -536,3 +537,6 @@ class Object : public Graphics::IAnimatable,
     Renderer::LightState *lightState; // +0x30C
 };
 } // namespace GraphicsStructures
+
+// Free functions defined in Object.cpp, declared here once for all users.
+void FUN_00542970(bool);

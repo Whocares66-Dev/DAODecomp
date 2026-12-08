@@ -6,6 +6,7 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "MapLocation.h"
 
 // External COMDAT owned by AIMaster.cpp.
 template <> void ECBase::ECDynArray<unsigned int>::RemoveValue(const unsigned int &);
@@ -186,8 +187,6 @@ enum FieldTypeCode
 namespace Gff4
 {
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
@@ -343,7 +342,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -379,7 +378,7 @@ namespace Gff4
 // FUNCTION: 0x005FE6A0
 inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
+    float *src = (float *)(static_cast<Block *>(file)->data + offset);
     float *dst = (float *)out;
     dst[0] = src[0];
     dst[1] = src[1];
@@ -706,7 +705,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        if (s.operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
             return (tagIndex.At(idx))->objectId;
         }
@@ -729,9 +728,9 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
             break;
         if (!objects)
             objects = g_clientExoApp->objectArray;
-        int obj;
+        CGameObject *obj;
         if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).objectId, &obj) == DAT_00B59409 &&
-            objectType == ((CGameObject *)obj)->objectType)
+            objectType == obj->objectType)
         {
             if (!(unsigned &)skipLeft)
                 return (tagIndex.At(index))->objectId;
@@ -757,7 +756,7 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
         block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
@@ -1056,7 +1055,7 @@ done:
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
 {
     EventListener *entry = listener;
-    listener->ReadFromGff3((CResGFF *)self, &element);
+    listener->ReadFromGff3(self, &element);
     std::vector<EventListener *> *entries = reinterpret_cast<std::vector<EventListener *> *>(&self->eventListeners);
     entries->push_back(entry);
 }
@@ -1067,13 +1066,9 @@ int CCModule::LoadModuleIFO()
 {
     unsigned root;
     int success;
-    int eventStruct;
+    unsigned int eventStruct;
     unsigned element;
-    struct
-    {
-        unsigned handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     ECBase::ECString unused;
     ResRef ref;
     ECBase::ECString unused2;
@@ -1111,22 +1106,22 @@ int CCModule::LoadModuleIFO()
     xpScale = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
 
     GetStruct(&eventStruct, &root, "EventScripts");
-    GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
+    GetList(&list, &eventStruct, "EnabledEvents");
     for (int i = 0; i < (int)GetListCount(&list); ++i)
     {
-        GetListElement(&element, &list.handle, i);
+        GetListElement(&element, &list, i);
         int id = ReadFieldINT(&element, "EventId", &success, 0);
         disabledEvents.insert(--disabledEvents.end(), id);
     }
 
-    GetList(&list, (unsigned *)&eventStruct, "EventListeners");
+    GetList(&list, &eventStruct, "EventListeners");
     for (int j = 0; j < (int)GetListCount(&list); ++j)
     {
-        GetListElement(&element, &list.handle, j);
+        GetListElement(&element, &list, j);
         ReadListener(this, new EventListener, element);
     }
 
-    variableTable.ReadFromGff3((CResGFF *)this, &root, 1, false);
+    variableTable.ReadFromGff3(this, &root, 1, false);
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, ResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, ResRef(""));
@@ -1136,8 +1131,8 @@ int CCModule::LoadModuleIFO()
     ECBase::ECString script;
     for (int k = 0; k < (int)GetListCount(&list); ++k)
     {
-        GetListElement((unsigned *)&eventStruct, &list.handle, k);
-        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
+        GetListElement(&eventStruct, &list, k);
+        ReadFieldCResRef(&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
         CVirtualMachine *vm = g_pVirtualMachine;
         ScriptCache *scriptCache = vm->scriptCache;
         scriptCache->Preload(&script);
@@ -1200,7 +1195,7 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
             ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
-            manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
+            manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i)
             {
                 Resources r;
@@ -1271,14 +1266,13 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(ECBase::ECString *resourc
         obj = *entry;
         pos = obj->GetPlace();
         CopyOrientation(col, obj->GetOrientation());
-        name = *static_cast<const ECBase::ECString *>(obj->slot02());
+        name = *(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
         GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = static_cast<Graphics::IBaseObject *>(
-            GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
-                                                                                       &g_emptyString, &g_emptyString));
+        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
+                                                                                       &g_emptyString, &g_emptyString);
         if (n)
         {
             n->SetPlace(&pos);
@@ -1320,9 +1314,7 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 
 namespace Gff4
 {
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 
 } // namespace Gff4
 
@@ -1361,7 +1353,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
         online->RefreshEntitlements();
     }
     ECBase::ECDynArray<ECBase::ECString> *changed =
-        static_cast<ECBase::ECDynArray<ECBase::ECString> *>(Manager()->RescanDirectorySources(&names));
+        Manager()->RescanDirectorySources(&names);
     if (changed)
     {
         bool reloadTextures = false;
@@ -1422,7 +1414,6 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
 
 namespace SpellRimSlots
 {
-void ReleaseAll();
 
 }
 

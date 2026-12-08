@@ -14,14 +14,13 @@
 #include "GuiMovie.h"
 #include "CClientExoApp.h"
 #include "EC/WorldTimer.h"
+#include "Math/Math.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Math
 {
-float __stdcall Lerp(float a, float b, float t);
 
-float __stdcall InverseLerp(float a, float b, float c);
 
 } // namespace Math
 
@@ -96,9 +95,6 @@ template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
 {
     return size() == 0;
 }
-
-
-
 
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
@@ -611,7 +607,7 @@ void ObjectMap::EraseAllWithValue(CCObject *owner)
 
 static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {
-    static_cast<unsigned char &>(enabled) = 1;
+    enabled = 1;
     static_cast<unsigned char volatile &>(hidden) = 0;
     return 0;
 }

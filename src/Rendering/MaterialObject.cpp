@@ -31,6 +31,7 @@
 #include "RefHandle.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
+#include "Renderer/SubmissionQueueProgram.h"
 namespace Graphics { class GraphicsDriver; }
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
@@ -54,9 +55,7 @@ static inline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // folded with CLCDBase's 0x004FE8F0
@@ -98,7 +97,7 @@ inline bool validateMaterial(Graphics::Material *m)
         m->isValid = r;
         return r;
     }
-    return *(bool *)&m->isValid;
+    return *(&m->isValid);
 }
 
 
@@ -188,7 +187,7 @@ void Graphics::MaterialObject::SetOverride(const ECBase::ECString &name)
 void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 {
     if (sem != 0)
-        semantic = (unsigned int)sem;
+        semantic = sem;
 }
 
 // From
@@ -201,7 +200,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     Multithreading::SynchSafePointer<Material> *material = &handle;
     if (material->target)
         material->Get()->VisitPassShaders(collector);
-    MaterialSemantic *materialSemantic = reinterpret_cast<MaterialSemantic *>(semantic);
+    MaterialSemantic *materialSemantic = semantic;
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
 
@@ -251,7 +250,7 @@ const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObj
     const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->FindId(const_cast<ECBase::ECString *>(name));
+    unsigned int id = names->FindId(name);
     return reinterpret_cast<const Multithreading::SynchSafePointer<Texture> &>(
         AsTextureMap(textureDefaults).GetOrDefault(id));
 }
@@ -388,7 +387,7 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4Array
 }
 
 // FUNCTION: 0x004FF7A0
-void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
+void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, MaterialParameterBlock *passBlock)
 {
     MaterialParam *parameter = request;
     unsigned int size = 0;
@@ -547,7 +546,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
     handle =
         manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
     Material *material = handle.Get();
-    semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
+    semantic = material->GetDefaultSemantic();
 }
 
 // FUNCTION: 0x005015D0
@@ -659,7 +658,7 @@ static ECBase::ECString s_missingMaterialTag(L"Missing");
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 
 // folded in the exe with 0x0042F940
-unsigned int Graphics::MaterialObject::GetSemantic()
+Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
 {
     return semantic;
 }
@@ -804,7 +803,7 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
         ECBase::ECDynArray<MaterialSemantic *> *semantics = handle.Get()->GetSemantics();
         for (unsigned int i = semantics->Count(); i != 0;)
         {
-            MaterialTechnique *technique = (MaterialTechnique *)(*semantics)[--i]->GetTechnique();
+            MaterialTechnique *technique = (*semantics)[--i]->GetTechnique();
             if (technique)
             {
                 ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();

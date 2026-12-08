@@ -5,6 +5,7 @@
 #include "Math/MathEpsilon.h"
 #include "GraphicsStructures/Morph.h"
 #include "CAppearance.h"
+#include "Math/Math.h"
 
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
@@ -125,7 +126,6 @@ static inline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name
 
 namespace Math
 {
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 
 }
 
@@ -560,7 +560,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
         (out->*assign)(s_equipmentPartNames[part]);
         return;
     }
-    reinterpret_cast<ECBase::ECString *>(out)->Assign(L"");
+    out->Assign(L"");
 }
 
 // From src/Game/0x00748160_CAppearance_HeadPartName.cpp
@@ -620,7 +620,7 @@ TintBlock::TintBlock()
 // FUNCTION: 0x00748370
 void AppearanceCache::AppearanceEntry::Load()
 {
-    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(2));
+    C2DASource *table = g_rules->gdaStore->FindTable(2);
     if (table != 0)
     {
         unsigned k = key;
@@ -719,7 +719,7 @@ int CAppearance::GetSlotSoundMatType(unsigned int slot)
 // FUNCTION: 0x00748630
 C2DASource *CAppearance::HeadVariationTable(unsigned char part)
 {
-    unsigned int table;
+    int table;
     C2DASource *result = 0;
     if (part < 6)
     {
@@ -740,7 +740,7 @@ C2DASource *CAppearance::HeadVariationTable(unsigned char part)
             break;
         }
         unsigned short type = appearanceType;
-        if (g_rules->GetInt(2, type, column, (int *)&table))
+        if (g_rules->GetInt(2, type, column, &table))
         {
             GdaStore *store = g_rules->gdaStore;
             result = store->FindTable(table);
@@ -868,42 +868,42 @@ void CAppearance::SizeFromAprBase(unsigned short type)
 
 // From src/Game/0x00748AE0_CAppearance_ReadFromGff3.cpp
 // FUNCTION: 0x00748AE0
-void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c)
+int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned int *b, void *c)
 {
-    void *success;
+    int success;
     unsigned int handle;
     unsigned int tmp;
     unsigned int elem;
-    a->GetStruct((int *)&handle, b, "Appearance Data");
+    a->GetStruct(&handle, b, "Appearance Data");
     ((unsigned char *)&tmp)[0] = self->gender;
-    self->SetGender(a->ReadFieldBYTE(&handle, "Gender", (int *)&success, tmp));
+    self->SetGender(a->ReadFieldBYTE(&handle, "Gender", &success, tmp));
     unsigned short at = self->appearanceType;
-    int t = ReadAppearanceInt(a, &handle, "Appearance_Type", (int *)&success, (unsigned int)at);
+    int t = ReadAppearanceInt(a, &handle, "Appearance_Type", &success, (unsigned int)at);
     self->SizeFromAprBase((unsigned short)t);
     self->SetOriginalType(Snapshot(self->appearanceType));
-    int v = ReadAppearanceInt(a, &handle, "BodyTintMask", (int *)&success, self->bodyTintMask);
+    int v = ReadAppearanceInt(a, &handle, "BodyTintMask", &success, self->bodyTintMask);
     self->SetBodyTintMask(v);
-    v = ReadAppearanceInt(a, &handle, "BodyTint", (int *)&success, self->bodyTint);
+    v = ReadAppearanceInt(a, &handle, "BodyTint", &success, self->bodyTint);
     self->SetBodyTint(v);
     self->originalBodyTint = Snapshot(self->bodyTint);
     self->originalBodyTintMask = Snapshot(self->bodyTintMask);
-    v = ReadAppearanceInt(a, &handle, "SkinTint", (int *)&success, self->skinTint);
+    v = ReadAppearanceInt(a, &handle, "SkinTint", &success, self->skinTint);
     self->SetSkinTint(v);
-    v = ReadAppearanceInt(a, &handle, "TattooTint", (int *)&success, self->tattooTint);
+    v = ReadAppearanceInt(a, &handle, "TattooTint", &success, self->tattooTint);
     self->SetTattooTint(v);
-    unsigned int eyes = ReadAppearanceInt(a, &handle, "EyesColor", (int *)&success, self->eyesColor);
+    unsigned int eyes = ReadAppearanceInt(a, &handle, "EyesColor", &success, self->eyesColor);
     self->SetEyesColor(eyes);
-    int hair = ReadAppearanceInt(a, &handle, "HairColor", (int *)&success, self->hairColor);
+    int hair = ReadAppearanceInt(a, &handle, "HairColor", &success, self->hairColor);
     self->SetHairColor(hair);
     ((unsigned char *)&tmp)[0] = self->tattoo;
-    self->SetTattoo(a->ReadFieldBYTE(&handle, "Tattoo", (int *)&success, tmp));
+    self->SetTattoo(a->ReadFieldBYTE(&handle, "Tattoo", &success, tmp));
     {
-        self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", (int *)&success, self->headMorphName));
+        self->SetMorphName(&a->ReadFieldCExoString(&handle, "HeadMorph", &success, self->headMorphName));
     }
-    char list[20];
-    a->GetList(list, &handle, "PartList");
-    if (a->GetListCount(list) < 6)
-        tmp = a->GetListCount(list);
+    CResGFF::ListRef list;
+    a->GetList(&list, &handle, "PartList");
+    if (a->GetListCount(&list) < 6)
+        tmp = a->GetListCount(&list);
     else
         tmp = 6;
     unsigned int n = tmp;
@@ -912,11 +912,11 @@ void *__cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *a, unsigned 
     {
         do
         {
-            if (a->GetListElement(&elem, list, index) == 1)
+            if (a->GetListElement(&elem, &list, index) == 1)
             {
                 unsigned int part = a->GetStructType(&elem);
                 self->SetHeadPartVariation((unsigned char)part,
-                                           a->ReadFieldBYTE(&elem, "PartVariation", (int *)&success,
+                                           a->ReadFieldBYTE(&elem, "PartVariation", &success,
                                                             self->GetHeadPartVariation((unsigned char)part)));
             }
             index = index + 1;
@@ -932,7 +932,7 @@ void CAppearance::SetSlotFromItem(unsigned int inv_slot, const CCItem *item_)
     const CCItem *item = item_;
     unsigned char variation = item->variation;
     unsigned char value = item->heraldry;
-    int value_01 = const_cast<CCItem *>(item)->materialType.Get();
+    int value_01 = item->materialType.Get();
     int value_00 = item->tintOverride;
     unsigned char slot = SlotOfInventorySlot(inv_slot);
     if (slot != 0xff)
@@ -1462,7 +1462,7 @@ void CAppearance::CopyFrom(CAppearance *src)
 }
 
 // FUNCTION: 0x0074A7C0
-void *CAppearance::GetHeadMorph(bool loadNow)
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> *CAppearance::GetHeadMorph(bool loadNow)
 {
     using namespace GraphicsStructures;
     if (morphRef.target == 0 && headMorphName.size() != 0)
@@ -1470,13 +1470,11 @@ void *CAppearance::GetHeadMorph(bool loadNow)
         if (loadNow)
         {
             GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-            morphRef =
-                reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(manager->GetMorph(&headMorphName));
+            morphRef = manager->GetMorph(&headMorphName);
         }
         else
         {
-            morphRef = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(
-                CreateWithRenderDevice(&headMorphName));
+            morphRef = CreateWithRenderDevice(&headMorphName);
         }
     }
     return &morphRef;
@@ -1532,7 +1530,7 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
         ECBase::ECString name = block->GetStringById(0x3fc8, L"");
         if (!name.empty())
         {
-            Multithreading::SynchSafePointer<void> cleared(0);
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> cleared(0);
             morphRef = cleared;
             SetMorphName(&name);
         }
@@ -1791,7 +1789,7 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
 void CAppearance::ResetHead()
 {
     bool on = true;
-    Multithreading::SynchSafePointer<void> local(0);
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph> local(0);
     morphRef = local;
     SetMorphNamed(this, L"");
     headPartVariation[0] = on;

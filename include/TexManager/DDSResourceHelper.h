@@ -2,28 +2,11 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "TexManager/TextureManager.h"
+#include "EC/PureResourceHelper.h"
 namespace Graphics
 {
 class Texture;
 }
-namespace EC
-{
-class PureResourceHelper
-{
-  public:
-    virtual ~PureResourceHelper()
-    {
-    }
-    virtual bool __stdcall LoadResource(void *, unsigned, void **, unsigned *) = 0;
-    virtual void FreeResource(void *, unsigned, unsigned) = 0;
-    // whether the loaded object replaces the file's bytes in place (Resource's processor slot 3): yes here
-    // (vftable 0x00B2B290 holds Stub::ReturnTrue 0x004137C0); DDSResourceHelper's says no (Stub::ReturnFalse)
-    virtual bool InPlace()
-    {
-        return true;
-    }
-};
-} // namespace EC
 namespace TexManager
 {
 // the named texture's size in pixels; cdecl, the name by address
@@ -36,8 +19,9 @@ class DDSResourceHelper : public EC::PureResourceHelper
     virtual ~DDSResourceHelper()
     {
     }
-    virtual bool __stdcall LoadResource(void *ddsBytes, unsigned size, void **outObject, unsigned *outObjectSize);
-    virtual void FreeResource(void *holder, unsigned a, unsigned b);
+    virtual bool LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource, void **outObject,
+                              unsigned *outObjectSize);
+    virtual void FreeResource(void *holder, unsigned length, Resource *resource);
     virtual bool InPlace();
 };
 } // namespace TexManager

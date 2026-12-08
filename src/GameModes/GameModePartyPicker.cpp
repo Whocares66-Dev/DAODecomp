@@ -1010,7 +1010,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
         World *world;
         Math::Vector4f vA;
         int pad20[2];
-        int out[2];
+        Input::AxisPoint out;
         Math::Vector4f vB;
         Math::Vector4f vD;
         Math::Vector4f dir;
@@ -1018,14 +1018,14 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     } query;
     Math::Vector4f &vA = query.vA;
     Math::Vector4f &vB = query.vB;
-    int *out = query.out;
+    Input::AxisPoint *out = &query.out;
     World::RaycastHit *hits = query.hits;
     query.axis = 0x2b;
     Input::Get()->AxisPair(out, &query.axis);
     Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
-    if (out[0] <= -1)
+    if (out->x <= -1)
         return 0;
-    if (out[1] <= -1)
+    if (out->y <= -1)
         return 0;
     if (q == 0)
         return 0;
@@ -1037,7 +1037,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     vB.y = 0.0f;
     vB.z = 0.0f;
 
-    q->UnprojectScreenPoint(out[0], out[1], &vA, &vB);
+    q->UnprojectScreenPoint(out->x, out->y, &vA, &vB);
     PackedValue origin, end;
     origin.floats = _mm_load_ps(&vA.x);
     end.floats = _mm_load_ps(&vB.x);
@@ -1143,7 +1143,7 @@ void GameModePartyPicker::ReadEntryRows()
 static inline void ClearPartyPickerToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0076A100 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -1623,7 +1623,7 @@ struct Pred
 {
     bool operator()(CCWayPoint *a, CCWayPoint *b) const
     {
-        return static_cast<const CCWayPoint *>(a)->tagText < static_cast<const CCWayPoint *>(b)->tagText;
+        return static_cast<const CCWayPoint *>(a)->tagText < (b)->tagText;
     }
 };
 

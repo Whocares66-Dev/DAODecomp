@@ -3,6 +3,7 @@
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
 #include "ECFileAccess/FileAccess.h"
 #include "XMLParser2/SimpleXMLBuilder.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
@@ -13,8 +14,7 @@ extern const unsigned int DAT_00AF0444;
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-void __cdecl DestroyXMLParser(IXMLParser *parser); // 0x00851640
+ // 0x00851640
 } // namespace XMLParser2
 
 // FUNCTION: 0x00852030
@@ -81,7 +81,7 @@ XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 }
 
 // FUNCTION: 0x00852280
-void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short *name)
+void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
 {
     XMLBuilderBase::EndElement(name);
     if (!stack.empty())
@@ -101,8 +101,8 @@ XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(ECBase::ECString *arg1, bool arg2
 }
 
 // FUNCTION: 0x00852370
-void XMLParser2::SimpleXMLBuilder::StartElement(unsigned short *name, unsigned short **attributes)
+void XMLParser2::SimpleXMLBuilder::StartElement(const wchar_t *name, const wchar_t **attributes)
 {
-    stack.push_back(reinterpret_cast<const wchar_t *>(name));
+    stack.push_back(name);
     XMLBuilderBase::StartElement(name, attributes);
 }

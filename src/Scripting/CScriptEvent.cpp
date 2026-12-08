@@ -85,22 +85,22 @@ int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)
     local.block = 0;
     local.blockOffset = 0;
     local.offset = 0;
-    ((CDataArrays *)this)->WriteToSave(r, structId, &local);
+    CDataArrays::WriteToSave(r, structId, &local);
     return 1;
 }
 
 // FUNCTION: 0x0069BCD0
 int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int *structId)
 {
-    unsigned int local[3];
+    Gff4::BlockRef local;
     int ok;
     type = res->ReadFieldINT(structId, "EventType", &ok, 0);
     creator = res->ReadFieldDWORD(structId, "Creator", &ok, 0xffffffff);
     target = res->ReadFieldDWORD(structId, "Target", &ok, 0xffffffff);
-    local[0] = 0;
-    local[1] = 0;
-    local[2] = 0;
-    CDataArrays::ReadFromSave(res, structId, reinterpret_cast<Gff4::BlockRef *>(local));
+    local.block = 0;
+    local.blockOffset = 0;
+    local.offset = 0;
+    CDataArrays::ReadFromSave(res, structId, &local);
     return 1;
 }
 
@@ -233,7 +233,7 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
 
 // From src/Scripting/0x0069CCA0_CScriptEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0069CCA0
-unsigned int CScriptEvent::DefineSaveStruct(void *context)
+unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
 {
     unsigned int r = CDataArrays::DefineSaveStruct(context);
     Gff4::Template local(0x31454353);

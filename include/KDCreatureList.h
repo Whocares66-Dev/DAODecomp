@@ -2,13 +2,6 @@
 
 class KDCreatureNode;
 
-struct KDCreature
-{
-    char pad0[0x120];
-    float coordA;
-    float coordB;
-};
-
 class KDCreatureList
 {
   public:

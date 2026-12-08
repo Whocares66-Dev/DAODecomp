@@ -22,7 +22,6 @@ void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, i
 
 namespace Renderer
 {
-void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
 
 }
 
@@ -80,7 +79,7 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
     if (!d3dTexture && !CallRecreate())
         return;
 
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = (Graphics::GetCurrentDriver());
     for (int index = 0; index < count; ++index)
     {
         GRect<int> rect = rects[index].src;
@@ -105,7 +104,7 @@ Renderer::GTextureD3D9Impl::GTextureD3D9Impl(GRenderer *renderer)
     this->renderer = renderer;
     height = 0;
     width = 0;
-    resource = static_cast<void *>(0);
+    resource = (0);
     d3dTexture = 0;
 }
 
@@ -116,7 +115,7 @@ void Renderer::GTextureD3D9Impl::ReleaseTexture()
     {
         if (resource.target != 0)
         {
-            resource = static_cast<void *>(0);
+            resource = (0);
             d3dTexture = 0;
             return;
         }
@@ -393,7 +392,7 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     {
         if (static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture() != 0)
         {
-            Graphics::TextureInternal *texture = static_cast<Graphics::TextureInternal *>(
+            Graphics::TextureInternal *texture = (
                 static_cast<Graphics::Texture *>(resource.Get())->GetNativeTexture());
             d3dTexture = texture;
             width = targetWidth;

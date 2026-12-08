@@ -11,6 +11,7 @@
 #include "Gff4/GenericRef.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 namespace Animation
 {
@@ -53,9 +54,7 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -189,7 +188,7 @@ struct SampledEvent
     __forceinline void Emit(unsigned owner, const wchar_t *nodeName)
     {
         AnimEvent *event = new AnimEvent(owner, nodeName, time, key.GetString(), key.GetId());
-        Animation::AnimationManager::Get()->AddEvent(event, static_cast<unsigned char>(key.GetTarget()));
+        Animation::AnimationManager::Get()->AddEvent(event, (key.GetTarget()));
     }
 };
 
@@ -204,7 +203,7 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
     int index = initialIndex + direction;
     int lastIndex = initialIndex;
     double distance = direction > 0 ? currentTime - previousTime : previousTime - currentTime;
-    if (dt > 0.0 && eventList.first != 0 && static_cast<float>(SweepEventCount(&eventList)) > 0.0f)
+    if (dt > 0.0 && eventList.first != 0 && (SweepEventCount(&eventList)) > 0.0f)
     {
         double elapsed = 0.0;
         double lastTime = previousTime;
@@ -430,7 +429,7 @@ void Animation::ModelAnimation::Load()
         if (image.IsValid())
         {
             Gff4::StructReader root;
-            reader = *static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root));
+            reader = *(image.GetRootStructReader(&root));
         }
         float duration = ReadFloatField(reader, Gff4::FieldId::AnimationAnimLength, 0);
         clipLength = duration;
@@ -564,7 +563,7 @@ template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerLis
     ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
     while (!v->empty())
     {
-        ((Multithreading::SynchSafePointer<T> *)v->Back())->operator=(0);
+        (v->Back())->operator=(0);
         v = &self->holders;
     }
 }

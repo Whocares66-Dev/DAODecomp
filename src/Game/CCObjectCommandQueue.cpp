@@ -115,7 +115,7 @@ unsigned char CCObject::HasCommandOfType(int type)
 
 // From src/Game/0x0073C6D0_CCObject_GetCommandByIndex.cpp
 // FUNCTION: 0x0073C6D0
-int CCObject::GetCommandByIndex(unsigned short index)
+Command *CCObject::GetCommandByIndex(unsigned short index)
 {
     CommandCursor it;
     Command *cmd = *commandQueue.GetFirst(&it);
@@ -126,7 +126,7 @@ int CCObject::GetCommandByIndex(unsigned short index)
         {
             if (idx == index)
             {
-                return (int)cmd;
+                return cmd;
             }
             cmd = *commandQueue.GetNext_0xC(&it);
             ++idx;

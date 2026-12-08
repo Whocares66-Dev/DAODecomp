@@ -23,8 +23,8 @@ class CCTriggerTrap : public CCTrigger
         return this;
     }
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079B8B0
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BAD0
+                                         Gff4::RootedFile *registry);   // 0x0079B8B0
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BAD0
     static int s_saveTemplate;                              // 0x00C389A0
 
     int trapDetectable; // +0x510

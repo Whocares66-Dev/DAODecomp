@@ -8,6 +8,7 @@
 #include "Gff4/FlatRef.h"
 #include <wchar.h>
 #include "Gff4/TypeWord.h"
+#include "Math/Matrix4x4f.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -38,7 +39,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 void __cdecl _invalid_parameter_noinfo();
@@ -315,8 +315,8 @@ void Gff4::FlatRef::SetStructRefField(Gff4::FieldRef *field, Gff4::FlatRef *targ
 // FUNCTION: 0x00A2AE90
 Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out)
 {
-    file->GetTemplateView(static_cast<TemplateView *>(out), index);
-    return static_cast<TemplateView *>(out);
+    file->GetTemplateView(out, index);
+    return out;
 }
 
 // The by-value overload: the same code, folded with FlatRef::GetTemplateView(void *) by the linker (/OPT:ICF).
@@ -687,7 +687,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
 
     image.Clear(false);
 
-    unsigned int numTemplates = (unsigned int)templates.size();
+    unsigned int numTemplates = templates.size();
     int totalFields = 0;
     for (unsigned int i = 0; i < numTemplates; ++i)
     {
@@ -702,7 +702,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     image.resize(data.size() + alignPad + headerSize, 0xff);
     unsigned char *imgPtr = const_cast<unsigned char *>(image.GetData());
 
-    head.structCount = (unsigned int)templates.size();
+    head.structCount = templates.size();
     head.dataOffset = alignedHeaderSize;
     head.platform = platform;
     memcpy(imgPtr, &head, sizeof(head));
@@ -724,12 +724,12 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
         ++tmplOut;
     }
 
-    unsigned int dataSize = (unsigned int)data.size();
+    unsigned int dataSize = data.size();
     memcpy(imgPtr + alignedHeaderSize, data.GetData(), dataSize);
 
     if (needSwap)
     {
-        unsigned int imageSize = (unsigned int)image.size();
+        unsigned int imageSize = image.size();
         SwapImageEndian(const_cast<unsigned char *>(image.GetData()), imageSize);
     }
 

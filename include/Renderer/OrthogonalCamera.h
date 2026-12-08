@@ -2,7 +2,6 @@
 #include "Math/Plane.h"
 #include "Renderer/ICameraInternal.h"
 #include "Quaternion.h"
-#define COPY(d, s) (*(__m128 *)&(d) = *(__m128 *)(s))
 namespace Renderer
 {
 class OrthogonalCamera : public ICameraInternal

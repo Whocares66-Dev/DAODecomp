@@ -17,6 +17,8 @@ struct Vector3f;
 
 namespace GraphicsStructures
 {
+class EmitterParameters;
+struct EmitterUpdateContext;
 class SpriteParticle
 {
   public:
@@ -29,11 +31,11 @@ class SpriteParticle
     SpriteParticle();                                         // 0x0057BD40
     ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0
     float GetPercentLifeElapsed();                            // 0x0053F380
-    void Update(void *updateContext, void *params, float dt); // 0x0057BF30
-    void ApplyMovementSpread(void *params, void *unused,
+    void Update(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt); // 0x0057BF30
+    void ApplyMovementSpread(EmitterParameters *params, void *unused,
                              float dt) __restrict;                                                 // 0x0057C340
-    void InitOrientation(void *updateContext, void *params, float base, float range, Quaternion *frame); // 0x0057C520
-    void UpdateOrientation(void *updateContext, void *params,
+    void InitOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float base, float range, Quaternion *frame); // 0x0057C520
+    void UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params,
                            float dt); // 0x0057C7B0
 
     __m128 position;        // +0x00

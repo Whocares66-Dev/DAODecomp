@@ -346,16 +346,14 @@ static inline void RegisterConversationLines(SmartData::SmartObject *object, con
 {
     unsigned key = Crc32Wide(name.c_str(), name.size());
     object->AddMember(key, member);
-    object->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    object->SetMemberName(&name, key);
 }
 
 #include <sstream>
 
 namespace Convert
 {
-void StringToUint16(const ECBase::ECString &text, unsigned short *value);
 
-void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
 
 } // namespace Convert
 #include "TutorialControl.h"
@@ -476,7 +474,7 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -666,7 +664,7 @@ int Journal::FindEntryIndexByResRef(const ECBase::ECString &key, ECBase::ECDynAr
 }
 
 // FUNCTION: 0x006EBAC0
-bool Journal::IsInPlotGroups(ECBase::ECString *resref)
+bool Journal::IsInPlotGroups(const ECBase::ECString *resref)
 {
     unsigned int i = 0;
     ECBase::ECDynArray<PlotGroup *> *groups = plotGroups.GetValueAddress();
@@ -802,7 +800,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
         ECBase::ECString &s = temporary.get();
         unsigned int &key = *(unsigned int *)&resRefIn;
         // Crc32Wide has a legacy void* declaration; it only reads the text.
-        key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
@@ -815,7 +813,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
     {
         PlotMemberName temporary(L"Name");
         ECBase::ECString &s = temporary.get();
-        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        unsigned int key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
@@ -828,7 +826,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
     {
         PlotMemberName temporary(L"ExpandedInCurrentQuests");
         ECBase::ECString &s = temporary.get();
-        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        unsigned int key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
@@ -841,7 +839,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
     {
         PlotMemberName temporary(L"ExpandedInCompletedQuests");
         ECBase::ECString &s = temporary.get();
-        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        unsigned int key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
@@ -854,7 +852,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
     {
         PlotMemberName temporary(L"Priority");
         ECBase::ECString &s = temporary.get();
-        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        unsigned int key = Crc32Wide(s.c_str(), s.size());
         static_cast<SmartData::Attribute<
             ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
             SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
@@ -869,7 +867,7 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
 // From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
 // FUNCTION: 0x006EC7D0
-CodexEntry *CodexGroup::FindEntry(ECBase::ECString *resRef)
+CodexEntry *CodexGroup::FindEntry(const ECBase::ECString *resRef)
 {
     CodexEntry *result = 0;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
@@ -1015,7 +1013,7 @@ void Journal::RefreshCodexUpdated()
     bool flag = false;
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
     unsigned int i = 0;
-    unsigned int count = (unsigned int)CallVectorSize(groups);
+    unsigned int count = CallVectorSize(groups);
     if (count > 0)
     {
         do
@@ -1027,7 +1025,7 @@ void Journal::RefreshCodexUpdated()
                 flag = true;
             }
             i = i + 1;
-            count = (unsigned int)CallVectorSize(groups);
+            count = CallVectorSize(groups);
         } while (i < count);
     }
     *codexUpdated.GetValueAddress() = flag;
@@ -1066,7 +1064,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef tmp;
-            elem = *static_cast<Gff4::BlockRef *>(plots.GetStructListElement(&tmp, i));
+            elem = *plots.GetStructListElement(&tmp, i);
             JournalEntry *entry = (*entries)[i];
             elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
             elem.SetTlkString(0x407b, entry->title.GetValueAddress());
@@ -1098,7 +1096,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef tmp;
-            elem = *static_cast<Gff4::BlockRef *>(completed.GetStructListElement(&tmp, i));
+            elem = *completed.GetStructListElement(&tmp, i);
             JournalEntry *entry = (*entries)[i];
             elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
             elem.SetTlkString(0x407b, entry->title.GetValueAddress());
@@ -1133,7 +1131,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef tmp;
-                elem = *static_cast<Gff4::BlockRef *>(orphanList.GetStructListElement(&tmp, i));
+                elem = *orphanList.GetStructListElement(&tmp, i);
                 JournalEntry *entry = orphans[i];
                 elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
                 elem.SetTlkString(0x407b, entry->title.GetValueAddress());
@@ -1174,7 +1172,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
         {
             Gff4::BlockRef tmp;
             const Gff4::BlockRef *__restrict source =
-                static_cast<const Gff4::BlockRef *>(destList.GetStructListElement(&tmp, i));
+                (destList.GetStructListElement(&tmp, i));
             Gff4::BlockRef dest = *source;
             ECBase::ECString tag(cursor.valid ? cursor.it->first : plotDestinationMap.defaultKey);
             dest.SetStringById(0x4082, &tag);
@@ -1215,7 +1213,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef tmp;
-                elem = *static_cast<Gff4::BlockRef *>(convList.GetStructListElement(&tmp, i));
+                elem = *convList.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
                     Gff4::BlockRef lineList;
@@ -1229,7 +1227,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                         {
                             Gff4::BlockRef tmp2;
                             const Gff4::BlockRef *__restrict source =
-                                static_cast<const Gff4::BlockRef *>(lineList.GetStructListElement(&tmp2, j));
+                                (lineList.GetStructListElement(&tmp2, j));
                             Gff4::BlockRef line = *source;
                             if (line.block != 0)
                             {
@@ -1288,7 +1286,7 @@ int Journal::GetCodexGroup(ECBase::ECString *entry)
 {
     int result = 0;
     ECBase::ECDynArray<CodexGroup *> *v = codexGroups.GetValueAddress();
-    for (unsigned int i = 0; i < (unsigned int)v->size(); ++i)
+    for (unsigned int i = 0; i < v->size(); ++i)
     {
         if ((*v)[i] != (CodexGroup *)result)
         {
@@ -1311,7 +1309,7 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
         if ((*v)[i] != 0)
         {
             CodexEntry *r =
-                (*v)[i]->FindEntry(const_cast<ECBase::ECString *>(&message.name));
+                (*v)[i]->FindEntry(&message.name);
             if (r != 0)
             {
                 *r->updated.GetValueAddress() = false;
@@ -1330,7 +1328,7 @@ void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, con
     self->erase(std::remove(self->begin(), self->end(), *value), self->end());
 }
 
-template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
     (void)array;
     static ECBase::ECString s_name;
@@ -1788,7 +1786,7 @@ void Journal::AddConversationLine(unsigned int speaker_name_strref, unsigned int
         ConversationRecord **first = arr->RawFirst();
         int n;
         ConversationRecord **p;
-        if (first == 0 || (n = static_cast<int>(arr->RawLast() - first)) == 0)
+        if (first == 0 || (n = (arr->RawLast() - first)) == 0)
         {
             p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
         }
@@ -2009,7 +2007,7 @@ void Journal::SetActivePlot(ECBase::ECString *plotResRef)
     if (plotResRef->size() != 0)
     {
         ECBase::ECDynArray<JournalEntry *> &plots = *plotList.GetValueAddress();
-        for (unsigned int i = 0; i < (unsigned int)plots.size(); ++i)
+        for (unsigned int i = 0; i < plots.size(); ++i)
         {
             if (*plotResRef == *plots[i]->resRef.GetValueAddress())
             {
@@ -2271,7 +2269,7 @@ void Journal::BeginConversationRecord()
         if (arr->RawFirst() != 0)
         {
             ConversationRecord **&last = arr->RawLastRef();
-            int n = (int)(last - arr->RawFirst());
+            int n = (last - arr->RawFirst());
             if ((unsigned int)n > 0)
             {
                 --last;
@@ -2304,7 +2302,7 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
 // FUNCTION: 0x006F4FB0
 bool Journal::HandleMessage(const SetActiveQuestMessage &message)
 {
-    ECBase::ECString local(*reinterpret_cast<const ECBase::ECString *>(&message.name));
+    ECBase::ECString local(*(&message.name));
     SetActivePlot(&local);
     return true;
 }
@@ -2350,7 +2348,7 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         entry->offerId.Set(offerId);
         if (!parentPlot.empty())
         {
-            if (IsInPlotGroups(const_cast<ECBase::ECString *>(&parentPlot)))
+            if (IsInPlotGroups(&parentPlot))
             {
                 entry->name.Set(parentPlot);
                 FindGroup(*entry->name.GetValueAddress())->AssignIdIfUnset();
@@ -2523,7 +2521,7 @@ void Journal::SortCodexEntries()
                 {
                     _invalid_parameter_noinfo();
                 }
-                std::_Sort(first, last, (int)(last - first), pred);
+                std::_Sort(first, last, (last - first), pred);
                 unsigned int i = 0;
                 if (CallVectorSize(ents) > 0U)
                 {
@@ -2694,14 +2692,14 @@ static inline void RegisterTokenObject(const ECBase::ECString &name, Journal *ob
     SmartData::TokenManager *t = SmartData::TokenManager::Get();
     unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
     t->SetObject(key, object);
-    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(&name, key);
 }
 
 static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x006F6350
@@ -2760,7 +2758,7 @@ static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash =
-        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
+        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(&name);
     tm->ClearObject(hash);
 }
 
@@ -2807,7 +2805,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             {
                 Gff4::BlockRef tmp;
                 const Gff4::BlockRef *__restrict source =
-                    static_cast<const Gff4::BlockRef *>(groupList.GetStructListElement(&tmp, i));
+                    (groupList.GetStructListElement(&tmp, i));
                 elem = *source;
                 if (elem.block != 0)
                 {
@@ -2845,7 +2843,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef tmp;
-            elem = *static_cast<Gff4::BlockRef *>(activeList.GetStructListElement(&tmp, i));
+            elem = *activeList.GetStructListElement(&tmp, i);
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
@@ -2899,7 +2897,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef tmp;
-            elem = *static_cast<Gff4::BlockRef *>(completedList.GetStructListElement(&tmp, i));
+            elem = *completedList.GetStructListElement(&tmp, i);
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
@@ -2951,7 +2949,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef tmp;
-                elem = *static_cast<Gff4::BlockRef *>(orphanList.GetStructListElement(&tmp, i));
+                elem = *orphanList.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
                     void *const resRefDefault = 0;
@@ -2988,7 +2986,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
         {
             Gff4::BlockRef tmp;
             const Gff4::BlockRef *__restrict source =
-                static_cast<const Gff4::BlockRef *>(destList.GetStructListElement(&tmp, i));
+                (destList.GetStructListElement(&tmp, i));
             elem = *source;
             if (elem.block != 0)
             {
@@ -3020,7 +3018,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef tmp;
-                elem = *static_cast<Gff4::BlockRef *>(convList.GetStructListElement(&tmp, count - i - 1));
+                elem = *convList.GetStructListElement(&tmp, count - i - 1);
                 if (elem.block != 0)
                 {
                     Gff4::BlockRef lines;
@@ -3036,7 +3034,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                             {
                                 Gff4::BlockRef tmp2;
                                 const Gff4::BlockRef *__restrict source =
-                                    static_cast<const Gff4::BlockRef *>(lines.GetStructListElement(&tmp2, j));
+                                    (lines.GetStructListElement(&tmp2, j));
                                 lineElem = *source;
                                 if (lineElem.block != 0)
                                 {

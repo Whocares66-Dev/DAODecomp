@@ -957,8 +957,8 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 {
                     if (stackSlot >= 0)
                     {
-                        owner->implementer->DescribeObject(owner->stack.values[stackSlot].i, &count, (void **)labels,
-                                                           (void **)values);
+                        owner->implementer->DescribeObject(owner->stack.values[stackSlot].i, &count, labels,
+                                                           values);
                     }
                     else
                     {
@@ -978,7 +978,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                             ++j;
                         } while (j < 8);
                         CVirtualMachine *vm = owner;
-                        vm->implementer->DescribeObject(objectId, &count, (void **)labels, (void **)values);
+                        vm->implementer->DescribeObject(objectId, &count, labels, values);
                     }
                     for (int i = 0; i < count; ++i)
                     {
@@ -996,7 +996,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                 char tag3[3];
                 WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
                 owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', owner->stack.values[stackSlot].p,
-                                                                 &count, (void **)labels, (void **)values);
+                                                                 &count, labels, values);
                 for (int i = 0; i < count; ++i)
                 {
                     ECBase::ECString child;

@@ -1,6 +1,7 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -17,7 +18,6 @@ extern const float kHttpManagerZero = 0.0f;         // 0x00AEBA24
 #include "GameModePregame.h"
 #include "DirtySDK/ProtoHttp.h"
 
-void OnlineDebugOutput(int, const char *);
 
 __forceinline void LOG(ECBase::ECString &s)
 {
@@ -80,7 +80,7 @@ int HttpManager::GetResponseStatusCode()
         {
             ECBase::ECString sub;
             sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
-            result = ((ECBase::ECString *)&sub)->WideToLongSigned();
+            result = ((&sub))->WideToLongSigned();
         }
     }
     return result;

@@ -2,6 +2,7 @@
 #include "Renderer/PerspectiveCamera.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ICameraInternal.h"
+#include "D3DDriver/D3DViewport.h"
 #include "Math/Vector3f.h"
 #include <Math/Plane.h>
 #include <xmmintrin.h>
@@ -76,7 +77,7 @@ float Renderer::PerspectiveCamera::GetAspectCorrection()
     float r;
     if (this->useDriverAspect != 0)
     {
-        Graphics::GraphicsDriver *d = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
         r = d->GetAspectCorrection();
     }
     else
@@ -172,7 +173,7 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
     up0.z = 0.0f;
     up0.w = 0.0f;
     float half = (float)(fieldOfView * 0.5);
-    float t = (float)tan(half);
+    float t = tan(half);
     GetPosition(&position.x);
     GetForward(&forward.x);
     Vector4f tmp;
@@ -180,7 +181,7 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
     Vector4f up = transform(cameraToWorld, up0, tmp);
 
     float h;
-    (float &)h = (volatile float &)nearDistance * t;
+    h = (volatile float &)nearDistance * t;
     float w = (correction * (h * aspectRatio));
     Vector4f dx = scale(right, w);
     Vector4f dy = scale(up, h);

@@ -83,7 +83,7 @@ unsigned GUI::GUICredits::CountNewlines(std::wstring *text)
     const wchar_t *s = text->c_str();
     unsigned r = 0;
     unsigned i = 0;
-    unsigned n = (unsigned)text->size() - 1;
+    unsigned n = text->size() - 1;
     if (n != 0)
     {
         do

@@ -317,7 +317,7 @@ bool SaveGame::IsFileValid()
 // FUNCTION: 0x00642BE0
 ECBase::ECString __cdecl SaveGame::PlayersFolder()
 {
-    return ECBase::ECString(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")));
+    return ECBase::ECString(ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }
 
 // From src/Save/0x00642C70_SaveGame_SlotPrefix.cpp
@@ -1088,7 +1088,7 @@ ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString *
     ECBase::ECString result;
     ECBase::ECString::Format(
         &result, L"%ls%ls\\Saves",
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(), folder->c_str());
+        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(), folder->c_str());
     return result;
 }
 
@@ -1098,7 +1098,7 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
     ECBase::ECString result;
     ECBase::ECString::Format(
         &result, L"%ls%ls\\Saves\\%ls%d",
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
         character.c_str(), SlotPrefix(kind).c_str(), slot);
     return result;
 }
@@ -1508,7 +1508,7 @@ bool SaveGame::Read(ECBase::ECString *path)
     fileBuffer = buffer;
     fileSize = size;
     g_clientExoApp->saveLoadProxy->SetLastPlayedGame(path);
-    ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")));
+    ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
     if (path->PrefixEqualsNoCase(&prefix, prefix.size()))
     {
         characterFolderName = path->CheckedSubstring(prefix.size(), -1);
@@ -1522,7 +1522,7 @@ bool SaveGame::Read(ECBase::ECString *path)
             ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
             ECBase::ECString::Format(
                 &destination, L"%ls%ls\\%ls.jpg",
-                ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+                ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
                 characterFolderName.c_str(), characterFolderName.c_str());
             ECFileAccess::CopyFile(source, destination, false);
         }
@@ -1604,7 +1604,7 @@ bool SaveGame::CreateCharacterFolder()
         characterFolderName = MakeNewHeroFolderName();
     }
     ECBase::ECString folder(
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str());
+        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str());
     folder.append(characterFolderName.c_str());
     if (!ECFileAccess::CreateDirectory(folder, true))
     {
@@ -1702,7 +1702,7 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
     ECBase::ECString dst;
     ECBase::ECString::Format(
         &src, L"%ls%ls\\%ls.jpg",
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
         characterFolderName.c_str(), characterFolderName.c_str());
     ECBase::ECString::Format(&dst, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
     ECFileAccess::CopyFile(src, dst, false);

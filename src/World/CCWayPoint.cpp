@@ -91,7 +91,7 @@ void CCWayPoint::SaveToStruct(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x007C3DE0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
     ECBase::ECDynArray<CCWayPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -135,12 +135,12 @@ MapNoteList::~MapNoteList()
 
 // From src/Save/0x007C41E0_SaveSchema_MakeWPT1Template.cpp
 // FUNCTION: 0x007C41E0
-void *__cdecl SaveSchema::MakeWPT1Template(void *writer)
+void *__cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
 {
     Gff4::Template t(0x31545057);
-    CCObject::SaveSchema_IdTagPosition(&t, (int)writer);
-    CCObject::SaveSchema_Orientation(&t, (int)writer);
-    CCObject::SaveSchema_Active(&t, (int)writer);
+    CCObject::SaveSchema_IdTagPosition(&t, writer);
+    CCObject::SaveSchema_Orientation(&t, writer);
+    CCObject::SaveSchema_Active(&t, writer);
     AddField(&t, 0x4146, 0U);
     AddField(&t, 0x4147, 0U);
     AddField(&t, 0x4149, 4U);

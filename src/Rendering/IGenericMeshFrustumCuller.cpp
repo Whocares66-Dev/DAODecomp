@@ -14,12 +14,12 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/Sphere.h"
 #include "Graphics/ISceneInstance.h"
+#include "Graphics.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace Graphics
 {
-unsigned long long ParseMaterialCategories(const wchar_t *name);
 
 }
 
@@ -27,14 +27,6 @@ inline float Dot(const float *a, const float *b)
 {
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
-
-__declspec(align(16)) struct Vec3
-{
-    float x, y, z, w;
-    Vec3() : x(0), y(0), z(0)
-    {
-    }
-};
 
 __declspec(align(16)) struct ShadowCullMatrix
 {
@@ -349,7 +341,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
         if (node->GetMeshChunkFlag_0x1D0() != 0)
         {
             node->GetBounds(&sphere, &box);
-            float *m = node->GetWorldMatrix();
+            float *m = node->GetWorldMatrix()->m;
             *(__m128 *)&rows.a0 = *(__m128 *)(m + 0);
             v.x = sphere.center.x;
             *(__m128 *)&rows.b0 = *(__m128 *)(m + 4);
@@ -465,14 +457,9 @@ bool Renderer::CShadowCasterCuller::TestSphere(float *center, float radius)
     bool reachable = IsSphereReachable(center, radius);
     if (reachable)
     {
-        __declspec(align(16)) struct Box
+        struct
         {
-            struct V
-            {
-                float x, y, z;
-            } hi;
-            int pad;
-            V lo;
+            Math::Vector4f hi, lo;
         } box;
         box.lo.x = center[0] - radius;
         box.lo.y = center[1] - radius;
@@ -481,7 +468,7 @@ bool Renderer::CShadowCasterCuller::TestSphere(float *center, float radius)
         box.hi.y = center[1] + radius;
         box.hi.z = center[2] + radius;
         Math::AABB *volume = (Math::AABB *)&this->volume;
-        volume->Merge((float *)&box.lo, (float *)&box.hi);
+        volume->Merge(&box.lo, &box.hi);
         return true;
     }
     return false;
@@ -493,7 +480,7 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
 {
     if (object != 0)
     {
-        Vec3 center;
+        Math::Vector4f center;
         float radius;
         center.x = 0.0f;
         center.y = 0.0f;
@@ -506,8 +493,8 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
             }
             if (!MatchesCategory(static_cast<GraphicsStructures::Object *>(object)))
             {
-                Vec3 b;
-                Vec3 a;
+                Math::Vector4f b;
+                Math::Vector4f a;
                 b.x = 0.0f;
                 b.y = 0.0f;
                 b.z = 0.0f;
@@ -516,7 +503,7 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
                 a.z = 0.0f;
                 static_cast<GraphicsStructures::Object *>(object->GetAnimatable())->GetBounds(&b.x, &a.x, true);
                 Math::AABB *volume = (Math::AABB *)&this->volume;
-                volume->Merge((float *)&b.x, (float *)&a.x);
+                volume->Merge(&b, &a);
             }
         }
         return true;
@@ -535,7 +522,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
     center.z = 0;
     bool result;
     bool merge = false;
-    Vec3 minv, maxv;
+    Math::Vector4f minv(0.0f, 0.0f, 0.0f), maxv(0.0f, 0.0f, 0.0f);
     float radius;
     if (kind == 1)
     {
@@ -552,7 +539,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 Math::Sphere sphere;
                 result = true;
                 object->GetBounds(&sphere, &box);
-                float *m = object->GetWorldMatrix();
+                float *m = object->GetWorldMatrix()->m;
                 Math::Vector4f v, out;
                 ShadowCullMatrix rows;
                 *(__m128 *)&rows.a[0] = *(__m128 *)(m + 0);
@@ -602,7 +589,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
     }
     result = IsSphereReachable(&center.x, radius);
     if (merge && result)
-        volume.Merge(&minv.x, &maxv.x);
+        volume.Merge(&minv, &maxv);
 done:
     return result;
 failed:

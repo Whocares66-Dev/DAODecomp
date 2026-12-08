@@ -82,9 +82,9 @@ bool C2DASource::FindRowAndColumn(unsigned int rowId, unsigned int columnHash, i
 // FUNCTION: 0x004EBC50
 bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 {
-    if (FindRowAndColumn(rowId, columnHash, (int *)&rowId, (int *)&columnHash))
+    if (FindRowAndColumn(rowId, columnHash, (&rowId), (int *)&columnHash))
     {
-        return GetCellTypeByIndices((int)rowId, (int)columnHash, (int *)out);
+        return GetCellTypeByIndices(rowId, (int)columnHash, out);
     }
     return false;
 }
@@ -143,7 +143,6 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
     return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 
-unsigned char ReadByte(void *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -626,7 +625,7 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
         while (pos.second)
         {
             ECBase::ECString *resource = &CursorElement(resourceList, pos);
-            if (resource->PrefixEqualsNoCase(&resourcePrefix, static_cast<const unsigned &>(prefixLength)) ==
+            if (resource->PrefixEqualsNoCase(&resourcePrefix, (prefixLength)) ==
                     true &&
                 AddPartFromResource(resource, reserveRows))
             {

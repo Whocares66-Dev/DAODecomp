@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include "WStringMap.h"
+#include "InputWord.h"
 
 class InputNames
 {
@@ -57,12 +58,12 @@ class InputNames
     ~InputNames();                              // 0x008822F0
     static InputNames *Get();                   // 0x00882350
     bool HasName(const ECBase::ECString &name); // 0x00881AA0: find(name) != end()
-    void Register(const unsigned int *word,
-                  const ECBase::ECString &name);       // 0x00882010
-    ECBase::ECString NameOf(const unsigned int *word); // 0x00882070 ("---<ERROR - Unregistered
-                                                       // value >---" when absent)
-    unsigned int *WordOf(unsigned int *out,
-                         const ECBase::ECString &name); // 0x008820F0 (0 when absent)
+    void Register(const InputWord *word,
+                  const ECBase::ECString &name);    // 0x00882010
+    ECBase::ECString NameOf(const InputWord *word); // 0x00882070 ("---<ERROR - Unregistered
+                                                    // value >---" when absent)
+    InputWord *WordOf(InputWord *out,
+                      const ECBase::ECString &name); // 0x008820F0 (0 when absent)
 
     NameByWord byWord; // +0x0
     WordByName byName; // +0x2C

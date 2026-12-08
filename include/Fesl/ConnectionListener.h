@@ -6,6 +6,8 @@
 
 namespace Fesl
 {
+class CountryTable;
+class TextList;
 class ConnectionListener
 {
   public:
@@ -26,13 +28,13 @@ class ConnectionListener
     virtual void vf34(int code) = 0;                           // new slot 13, 0x008E17D6
     virtual void OnConnected() = 0;                            // new slot 14, 0x008E17D6
     virtual void OnStoreAvailable() = 0;                       // new slot 15, 0x008E17D6
-    virtual void OnCountryListReceived(void *countryList) = 0; // new slot 16, 0x008E17D6
+    virtual void OnCountryListReceived(CountryTable *countryList) = 0; // new slot 16, 0x008E17D6
     virtual void OnTermsOfServiceReceived(void *text) = 0;     // new slot 17, 0x008E17D6
     virtual void OnAccountCreated(int a) = 0;                  // new slot 18, 0x008E17D6
     virtual void vf4C(int account) = 0;                        // new slot 19, 0x008E17D6
     virtual void vf50() = 0;                                   // new slot 20, 0x008E17D6
     virtual void vf54(int value) = 0;                          // new slot 21, 0x008E17D6
-    virtual void OnPersonaListReceived(void *personaList) = 0; // new slot 22, 0x008E17D6
+    virtual void OnPersonaListReceived(TextList *personaList) = 0; // new slot 22, 0x008E17D6
     virtual void OnPersonaNameSuggested(void *a,
                                         void *b) = 0;  // new slot 23, 0x008E17D6
     virtual void vf60(int a, int b, int c) = 0;        // new slot 24, 0x008E17D6

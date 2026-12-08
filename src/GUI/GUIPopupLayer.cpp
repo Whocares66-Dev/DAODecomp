@@ -134,7 +134,7 @@ void GUI::GUIPopupLayer::SetPopupData(PopupData *popupData)
     SetPopupAttribute(a288, data->slots[1]);
     SetPopupAttribute(a2d8, data->slots[2]);
     SetPopupAttribute(a328, data->slots[3]);
-    SetPopupAttribute(a0f8, static_cast<unsigned char>(data->showInputBox));
+    SetPopupAttribute(a0f8, data->showInputBox);
     (&a108)->Set(*data->tail13c.GetText());
 }
 

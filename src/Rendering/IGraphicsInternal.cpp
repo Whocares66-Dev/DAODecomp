@@ -33,7 +33,6 @@
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
 
-bool IsLogSuppressed();
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
@@ -48,8 +47,14 @@ bool IsLogSuppressed();
 #include "Graphics/TextureInternal.h"
 #include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GraphicsStructures.h"
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "SpeedTree.h"
+#include "TexManager.h"
 
-void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
+ // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
 extern unsigned char g_gameRenderingEnabled;
 
@@ -68,14 +73,12 @@ bool g_fullscreen;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 
 namespace Renderer
 {
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 
 void __cdecl SelectDepthPath();
 
@@ -93,17 +96,12 @@ void AutoDetectVideoSettings();
 
 void InitUmbra(bool toolset);
 
-Renderer *CreateRenderer(Graphics::GraphicsDriver *, HWND__ *, void *, int, int, int, int, int, int, int, bool);
-
-Renderer *CreateOverlayRenderer(Renderer *);
 
 } // namespace Renderer
 
 namespace Graphics
 {
-void SetForceSimplePixelShader(bool value);
 
-void __cdecl SelectRenderThreadDriver(bool threaded);
 
 } // namespace Graphics
 
@@ -111,20 +109,6 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-void AdvanceFrameStamp();
-
-void ShutdownPrimitives();
-
-void CreateParticleVertexPools();
-
-void DestroyParticleVertexPools();
-
-void InitializePrimitives(Graphics::GraphicsDriver *driver, Font *font, int segments);
-
-void __cdecl ResetParticleVertexPools();
-
-Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
-                                 bool flagA, bool flagB, float lifetime);
 
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
                                                            ECBase::ECDynArray<unsigned int> *colours, bool physics);
@@ -133,15 +117,13 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
 
 namespace TexManager
 {
-void EnableAsyncLoading();
 
-void EnableTexturePool();
 
 } // namespace TexManager
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
-    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
+    return manager->CreateInstance(&name);
 }
 
 static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
@@ -183,7 +165,6 @@ static inline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBa
 
 namespace Multithreading
 {
-void Yield();
 
 void __cdecl Sleep(unsigned int ms);
 
@@ -227,7 +208,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -244,8 +224,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
@@ -256,12 +234,9 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -531,7 +506,7 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
             SceneCameraOf(scene)->GetSubmissionQueue(0)->Render(Renderer::GetViewState());
         }
     }
-    Console::Console *console = (Console::Console *)Console::Console::Get();
+    Console::Console *console = Console::Console::Get();
     console->Update();
 }
 
@@ -604,7 +579,7 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::CreateScene()
 // FUNCTION: 0x00527530
 void *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
 {
-    return new GraphicsStructures::SceneCamera(static_cast<const ECBase::ECString *>(name), false, 0);
+    return new GraphicsStructures::SceneCamera(name, false, 0);
 }
 
 // FUNCTION: 0x005275B0
@@ -796,7 +771,6 @@ namespace Graphics
 {
 class IRenderable;
 
-bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 // FUNCTION: 0x005279D0
@@ -824,17 +798,17 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
         Graphics::ICamera *camera = scene58->GetCamera();
         camera->SetViewport(0, 0, width, height);
     }
-    static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
+    Console::Console::Get()->SetViewportHeight(height);
 }
 
 // FUNCTION: 0x00527AC0
-void Eclipse::IGraphicsInternal::AddFrameBufferEffect(void *effect)
+void Eclipse::IGraphicsInternal::AddFrameBufferEffect(Renderer::FrameBufferEffect *effect)
 {
     GetRenderer()->AddFrameBufferEffect(effect);
 }
 
 // FUNCTION: 0x00527AE0
-void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(void *effect)
+void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(Renderer::FrameBufferEffect *effect)
 {
     GetRenderer()->RemoveFrameBufferEffect(effect);
 }
@@ -870,7 +844,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
     if (result == true)
     {
         SceneCameraOf(scene58)->SetViewport(0, 0, width, height);
-        static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
+        Console::Console::Get()->SetViewportHeight(height);
         Renderer::Renderer::CreateMainRenderTarget(3);
         MarkMixGuiMoviesDirty();
         g_fullscreen = fullscreen;
@@ -879,7 +853,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
         field50 = settings.width;
         field54 = settings.height;
         if (GetMoviePlayer() != 0)
-            static_cast<Renderer::MoviePlayerInternal *>(GetMoviePlayer())->OnDeviceReset();
+            GetMoviePlayer()->OnDeviceReset();
         Renderer::SelectDepthPath();
         bool success = static_cast<volatile bool &>(result);
         fieldED = success;
@@ -899,7 +873,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     Renderer::ShutdownUmbra();
     if (field158 != 0)
     {
-        delete static_cast<Renderer::SubmissionQueueNULL *>(field158);
+        delete field158;
         field158 = 0;
     }
     if (fieldF0 != 0)
@@ -972,7 +946,7 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     scene58 = scene;
     s_lastRenderedScene = scene;
     Graphics::ICamera *camera = scene->GetCamera();
-    Renderer::Renderer *r = (Renderer::Renderer *)scene->offscreenTarget;
+    Renderer::Renderer *r = scene->offscreenTarget;
 
     if (camera != 0)
     {
@@ -999,15 +973,13 @@ void Eclipse::IGraphicsInternal::PresentRect(int a, int b, int c, int d, HWND__ 
 // FUNCTION: 0x00527EA0
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max)
 {
-    return GraphicsStructures::CreateBoxPrimitive(static_cast<const Math::Vector4f *>(min),
-                                                  static_cast<const Math::Vector4f *>(max), false, -1, false, false,
-                                                  10.0f);
+    return GraphicsStructures::CreateBoxPrimitive(min, max, false, -1, false, false, 10.0f);
 }
 
 // FUNCTION: 0x00527ED0
 void *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<float> *points)
 {
-    return GraphicsStructures::CreateTriangleMeshPrimitive(4, static_cast<std::vector<float> *>(points), 0, false);
+    return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, false);
 }
 
 // FUNCTION: 0x00527EF0
@@ -1018,16 +990,13 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
     {
         if (Multithreading::GetCurrentThreadId() == g_streamingThreadId)
         {
-            return static_cast<Graphics::IBaseObject *>(
-                GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
-                    const_cast<ECBase::ECString *>(&model), const_cast<ECBase::ECString *>(&name), GetMaxInt(),
-                    ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString, 0));
+            return GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
+                &model, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString,
+                0);
         }
     }
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
-    return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(const_cast<ECBase::ECString *>(&model),
-                                                                              const_cast<ECBase::ECString *>(&name), a3,
-                                                                              a4, a5, &g_emptyString, &g_emptyString));
+    return manager->CreateObjectFromArgs(&model, &name, a3, a4, a5, &g_emptyString, &g_emptyString);
 }
 
 // FUNCTION: 0x00527F90
@@ -1123,7 +1092,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void
     else
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObject(names, *(const ECBase::ECString *)a2, a3, a4, a5);
+        result = mgr->CreateMergeObject(names, *a2, a3, a4, a5);
     }
     return result;
 }
@@ -1176,7 +1145,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
             Graphics::ISceneInstance *scene = offscreenScenes[i];
             if (scene != 0)
             {
-                Renderer::Renderer *r = (Renderer::Renderer *)scene->offscreenTarget;
+                Renderer::Renderer *r = scene->offscreenTarget;
                 if (r != 0)
                     r->SaveQueuedScreenshots();
             }
@@ -1187,7 +1156,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
             const wchar_t *src = screenshotSequence.c_str();
             ECBase::ECString::Format(&name, L"%ls%05i.tga", src, screenshotSequenceFrame);
             screenshotSequenceFrame = screenshotSequenceFrame + 1;
-            Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+            Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::Rect rect;
             rect.x = 0;
             rect.y = 0;
@@ -1244,7 +1213,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
                 SmartData::Attribute<Graphics::TextureInternal *> *attribute =
                     reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
                 Graphics::RenderTarget *target =
-                    static_cast<Graphics::RenderTarget *>(attribute->Get()->GetNativeTexture());
+                    attribute->Get()->GetNativeTexture();
                 Renderer::SetRenderTarget(target, 0);
                 renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 renderThreadDriver->SetClearStencil(0);
@@ -1288,7 +1257,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     if (fieldF0 == 0)
         return true;
 
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
     driver->SetClearStencil(0);
     driver->Clear(4);
     Renderer::ScaleformRenderer *scaleform = fieldF0;
@@ -2142,7 +2111,7 @@ inline void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char fla
 // folded in the exe with Stub::DeleteObject (0x00869960)
 inline void Eclipse::IGraphicsInternal::vf30(Graphics::ICamera *object)
 {
-    delete static_cast<Graphics::ICamera *>(object);
+    delete object;
 }
 
 // FUNCTION: 0x0052AED0

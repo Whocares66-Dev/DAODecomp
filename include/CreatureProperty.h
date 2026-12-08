@@ -9,6 +9,7 @@ class Template;
 
 #include "VC8StringOperations.h"
 #include <vector>
+namespace Gff4 { class RootedFile; }
 namespace Gff4 { class BlockRef; }
 class CreaturePropertySimple;
 class CreatureProperties;
@@ -59,7 +60,7 @@ class CreatureProperty
     }
     void SetLimits(float maximum, float minimum);
     void SetLimitsFromRow(C2DASource *table, unsigned int row);
-    static void DefineSaveStruct(Gff4::Template *templ, void *registry);
+    static void DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry);
     wchar_t name[20];       // +0x4
     float minimum;          // +0x2C
     float minimumAsCleared; // +0x30

@@ -181,7 +181,6 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // constructor does not run VectorUA4f())
     float treeScale;                                       // +0xBC8: 0x00535752 constructor store
     float treePos[4];                                      // +0xBCC: 0x0052FC63 lea eax,[esi+0xBCC] bound as g_vTreePos
-                                                           // (plain floats: the constructor does not run VectorUA4f())
     float branchAmbient[4];                                // +0xBDC: 0x00530E75 lea ecx,[esi+0xBDC] (plain
                                                            // floats: the constructor does not run VectorUA4f())
     float frondAmbient[4];                                 // +0xBEC: 0x00530EA6 lea ecx,[esi+0xBEC] (plain
@@ -213,14 +212,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     float leafLightingAdjust;                              // +0xCBC: 0x0053123D fstp [esi+0xCBC] from
                                                            // CSpeedTreeRT::GetLeafLightingAdjustment (call
                                                            // 0x00531238)
-    float m0cc0[4];                                        // +0xCC0: 0x0052E003 movaps xmmword ptr [edi + 0xcc0], xmm0
-                                                           // (plain floats: the constructor does not run VectorUA4f())
-    float m0cd0[4];                                        // +0xCD0: 0x0052E011 movaps xmmword ptr [edi + 0xcd0], xmm0
-                                                           // (plain floats: the constructor does not run VectorUA4f())
-    float m0ce0[4];                                        // +0xCE0: 0x0052E01F movaps xmmword ptr [edi + 0xce0], xmm0
-                                                           // (plain floats: the constructor does not run VectorUA4f())
-    float m0cf0[4];                                        // +0xCF0: 0x0052E034 movaps xmmword ptr [edi + 0xcf0], xmm0
-                                                           // (plain floats: the constructor does not run VectorUA4f())
+    __m128 renderTransform[4];                             // +0xCC0: the instance's renderTransform rows, 0x0052E003/0x0052E011/0x0052E01F/0x0052E034 movaps [edi+0xcc0..0xcf0]
     float rotationTrigValues[4];                           // +0xD00: 0x0052FCCB lea of +0xD00 bound as
                                                            // g_vRotationTrigValues (plain floats: the
                                                            // constructor does not run VectorUA4f())
@@ -347,13 +339,7 @@ typedef char GraphicsStructures_SpeedTreeModel_off_leafCardDiffuseScale
 typedef char GraphicsStructures_SpeedTreeModel_off_leafLightingAdjust
     [offsetof(GraphicsStructures::SpeedTreeModel, leafLightingAdjust) == 0xCBC ? 1 : -1];
 typedef char
-    GraphicsStructures_SpeedTreeModel_off_m0cc0[offsetof(GraphicsStructures::SpeedTreeModel, m0cc0) == 0xCC0 ? 1 : -1];
-typedef char
-    GraphicsStructures_SpeedTreeModel_off_m0cd0[offsetof(GraphicsStructures::SpeedTreeModel, m0cd0) == 0xCD0 ? 1 : -1];
-typedef char
-    GraphicsStructures_SpeedTreeModel_off_m0ce0[offsetof(GraphicsStructures::SpeedTreeModel, m0ce0) == 0xCE0 ? 1 : -1];
-typedef char
-    GraphicsStructures_SpeedTreeModel_off_m0cf0[offsetof(GraphicsStructures::SpeedTreeModel, m0cf0) == 0xCF0 ? 1 : -1];
+    GraphicsStructures_SpeedTreeModel_off_renderTransform[offsetof(GraphicsStructures::SpeedTreeModel, renderTransform) == 0xCC0 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_rotationTrigValues
     [offsetof(GraphicsStructures::SpeedTreeModel, rotationTrigValues) == 0xD00 ? 1 : -1];
 typedef char GraphicsStructures_SpeedTreeModel_off_windMatrixOffset

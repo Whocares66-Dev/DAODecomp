@@ -122,13 +122,13 @@ bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
 }
 
 // FUNCTION: 0x00A58190
-bool CGameObjectArray::GetGameObject(unsigned int id, int *out)
+bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
 {
     *out = 0;
     CGameObject *obj = static_cast<CGameObject *>(WorldDatabase::Get()->FindObject(id, true));
     if (obj != 0)
     {
-        SmartData::Attribute<int> *attr = reinterpret_cast<SmartData::Attribute<int> *>(obj->AsModule());
+        SmartData::Attribute<CGameObject *> *attr = reinterpret_cast<SmartData::Attribute<CGameObject *> *>(obj->AsModule());
         if (attr != 0)
         {
             *out = attr->Get();
@@ -177,7 +177,7 @@ void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
-void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, void *registry)
+void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::RootedFile *registry)
 {
     (void)registry;
     Gff4::Template *schema = saveTemplate;

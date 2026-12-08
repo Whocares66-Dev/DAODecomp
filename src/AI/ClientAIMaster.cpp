@@ -365,7 +365,7 @@ void ClientAIMaster::Update()
         id = *objectIds.GetNext_0xC(cursor);
         obj->UpdateFade();
         obj->AIUpdate(dt);
-        obj = (CCObject *)g_clientExoApp->GetObjectById(id);
+        obj = g_clientExoApp->GetObjectById(id);
     }
     walking = 0;
     FlushDeferredRemovals();

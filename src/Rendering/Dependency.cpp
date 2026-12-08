@@ -12,7 +12,7 @@ void GraphicsStructures::Dependency::Initialize(Object *target, ObjectNode *node
     if (target)
         target->AddDependent(this);
     this->target = target;
-    this->targetNode = (ObjectNode *)node;
+    this->targetNode = node;
     this->targetNodeName = *nodeName;
 }
 

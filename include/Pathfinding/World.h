@@ -37,8 +37,8 @@ class World
     float GetCellSize(int areaId);
     void StampCreature(bool lift, float *position, float radius, unsigned char ghost, unsigned char soft, void *record);
     void StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Grid *extra, int mode);
-    void StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, void *patch, int mode);
-    bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
+    void StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Grid *patch, int mode);
+    bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, float *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, const float *position);
     int Step(float *start, float *goal, unsigned int params, void **pathPtr, float timeLimit);

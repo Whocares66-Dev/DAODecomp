@@ -321,7 +321,7 @@ int GameModeData::vf10()
     return 0;
 }
 
-int GameModeData::vf14()
+GameModeLoadingData *GameModeData::vf14()
 {
     return 0;
 }
@@ -356,7 +356,7 @@ inline GameMode::GameMode(const GameMode &other)
 // FUNCTION: 0x0064D2E0
 inline Messages::ClassInfo *GameMode::GetClassInfo()
 {
-    return (Messages::ClassInfo *)(StaticClassInfo());
+    return (StaticClassInfo());
 }
 
 // FUNCTION: 0x0064D370

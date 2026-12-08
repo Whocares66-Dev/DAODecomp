@@ -10,7 +10,7 @@ class PrismaticJointPrototype : public JointPrototype
     PrismaticJointPrototype(const ECBase::ECString &name);
     virtual ~PrismaticJointPrototype();
     virtual void GetMemoryFootprint(int *size, int *other);
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00835960
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x00835960
     virtual JointPrototype *Clone();                     // 0x00836FE0
 };
 } // namespace Physics

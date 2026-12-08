@@ -4,10 +4,10 @@
 #undef Yield
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/TaskQueue.h"
+#include "Multithreading/Thread.h"
 
 namespace Multithreading
 {
-void Yield();
 }
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
@@ -110,7 +110,7 @@ int Multithreading::TaskGroup::GetStageCount()
     {
         return 0;
     }
-    return static_cast<int>(tasks.RawLast() - first);
+    return (tasks.RawLast() - first);
 }
 
 // FUNCTION: 0x004D7E60

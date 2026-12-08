@@ -34,7 +34,7 @@ class MeleeRing
     struct Place;
     bool PlaceFree(Place *place, unsigned int id, bool nearOK);
     bool RunFree(int start, unsigned int span, unsigned int id, bool nearOK);
-    bool PointFits(float *point, int areaId, float radius);
+    bool PointFits(Math::Vector4f *point, int areaId, float radius);
     void ClearDisabled();
     void ClearNearOnly();
     void ClearClaimMargin(unsigned int id);

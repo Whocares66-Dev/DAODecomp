@@ -5,7 +5,6 @@
 #include "Math/MathEpsilon.h"
 #include "Gff4/FlatFile.h"
 
-bool IsLogSuppressed();
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
@@ -146,11 +145,12 @@ bool IsLogSuppressed();
 #include "Messages/Observable.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
+#include "ECMemory/ECMemory.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadBarrier)
 
 namespace ECMemory
 {
-void __cdecl Free(void *p);
 
 }
 
@@ -424,7 +424,7 @@ ECBase::ECString GameModeDialog::GetReplyIconLabel(int icon)
     table->GetIntByRowId(icon, 0x406341be, &buf[0]);
     if (buf[0] != 0)
     {
-        label = *(ECBase::ECString *)LocString(buf[0]).GetText();
+        label = *LocString(buf[0]).GetText();
     }
     else
     {
@@ -479,7 +479,7 @@ CCCreature *GameModeDialog::GetHeroCreature()
 // FUNCTION: 0x0068CFD0
 const wchar_t *Conversation::GetVOBank()
 {
-    void *defaultValue = L"";
+    const wchar_t *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
     dlgImage.GetRootStructReader(&root);
@@ -1028,19 +1028,19 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
     {
         ECBase::ECString display;
         display = *text.GetText();
-        ECBase::ECString texture((const wchar_t *)conversation->GetLineSlideShowTexture(line));
+        ECBase::ECString texture(conversation->GetLineSlideShowTexture(line));
         conversationData.picture.Set(texture);
         SetNPCLine(display, false);
     }
     else
     {
-        ECBase::ECString texture((const wchar_t *)conversation->GetLineSlideShowTexture(line));
+        ECBase::ECString texture(conversation->GetLineSlideShowTexture(line));
         lineCutscene = conversation->MakeLineCutscene(line);
         if (lineCutscene)
         {
             cameraRig->SetCutscenePlayer(lineCutscene);
             lineHasCut = true;
-            lineCutscene->SetStageByTag(ECBase::ECString((const wchar_t *)conversation->GetLineStageName(line)));
+            lineCutscene->SetStageByTag(ECBase::ECString(conversation->GetLineStageName(line)));
             lineCutscene->Start();
             lineCutscene->GetStageBounds(&boundsMin.x, &boundsMax.x);
             if (lineCutscene->playUntilVoCompletes && conversation->IsLineNoVOIngame(line))
@@ -1147,7 +1147,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             else
             {
                 ECBase::ECString::Format(&speakerName, L"Missing - %ls",
-                                         (const wchar_t *)conversation->GetLineSpeakerTag(line));
+                                         conversation->GetLineSpeakerTag(line));
                 conversation->OnMissingSpeaker(line);
             }
             ECBase::ECString display;
@@ -1169,7 +1169,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ED40
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName(
     ECBase::ECDynArray<Response *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

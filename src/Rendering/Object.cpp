@@ -35,6 +35,10 @@
 #include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Geometry.h"
+#include "GraphicsStructures.h"
+#include "Math/Math.h"
 namespace GraphicsStructures
 {
 class ObjectNodeCrust;
@@ -271,8 +275,6 @@ static __forceinline void Homog(const float *v, float *out)
 
 namespace Geometry
 {
-int __cdecl SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
-                                     const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal);
 
 } // namespace Geometry
 extern ECBase::ECString g_headBaseNodeName;
@@ -283,7 +285,6 @@ extern ECBase::ECString g_neckNodeName;
 
 namespace Math
 {
-float __cdecl FastSqrt(float);
 
 } // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
@@ -306,8 +307,6 @@ __forceinline float Midpoint(float a, float b)
 
 namespace GraphicsStructures
 {
-Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
-                         bool flagA, bool flagB, float lifetime);
 
 } // namespace GraphicsStructures
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -328,9 +327,7 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 namespace GraphicsStructures
 {
-void SetPrimitiveColor(const void *colour);
 
-void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 
 } // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -344,8 +341,6 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 
 namespace Geometry
 {
-bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
-                       Math::Vector4f *, Math::Vector4f *);
 
 } // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -1278,7 +1273,7 @@ bool GraphicsStructures::Object::AttachEffectObject(Graphics::IBaseObject *effec
 {
     if (crustMap != 0)
     {
-        Object *other = effectObject ? (Object *)((char *)effectObject - 8) : 0;
+        Object *other = static_cast<Object *>(effectObject);
         CrustHookMap *cm = other->crustMap;
         if (cm != 0)
         {
@@ -1304,7 +1299,7 @@ void GraphicsStructures::Object::DetachEffectObject(Graphics::IBaseObject *effec
     effectObject->DetachFromNode(node);
     if (crustMap != 0)
     {
-        Object *other = (Object *)((char *)effectObject - 8);
+        Object *other = static_cast<Object *>(effectObject);
         CrustHookMap *cm = other->crustMap;
         other->SetForceUpdate(false);
         if (cm != 0)
@@ -1420,17 +1415,15 @@ void GraphicsStructures::Object::ResetRemoteMaterial()
     {
         return;
     }
-    // the blueprint's remote-material defaults (ObjectBlueprint has no header
-    // yet): enabled +0x90, fresnel falloff +0x94, tint +0xA0, alpha +0xCC
-    if (((char *)blueprint.Get())[0x90] == 0)
+    if (!blueprint.Get()->hasRemoteMaterial)
     {
         return;
     }
     Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
-    v = *(const Math::Vector4f *)((char *)blueprint.Get() + 0xa0);
+    v = blueprint.Get()->remoteMaterialTint;
     m->tint = v;
-    remoteMaterial->fresnelFalloff = *(float *)((char *)blueprint.Get() + 0x94);
-    remoteMaterial->alpha = *(float *)((char *)blueprint.Get() + 0xcc);
+    remoteMaterial->fresnelFalloff = blueprint.Get()->remoteMaterialFresnelFalloff;
+    remoteMaterial->alpha = blueprint.Get()->remoteMaterialAlpha;
 }
 
 // folded in the exe with Stub::GetAddress_0xC (0x00403C70)
@@ -1512,18 +1505,6 @@ struct TrackSlot
     unsigned short cache[2];
 };
 
-struct VecBlendNode
-{
-    RawVec value;
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
-    int pad2C;
-};
-
 struct Vec4BlendNode
 {
     PlainVec4 value;
@@ -1531,19 +1512,6 @@ struct Vec4BlendNode
     unsigned int firstChild, childCount;
     float weight;
     unsigned short track, time;
-    int pad2C;
-};
-
-struct FloatBlendNode
-{
-    float value;
-    int pad04[3];
-    int scale[3];
-    unsigned int firstChild;
-    unsigned int childCount;
-    float weight;
-    unsigned short track;
-    unsigned short time;
     int pad2C;
 };
 
@@ -1622,38 +1590,38 @@ void AnimationController::ApplyAdditiveVector3(void *out, void *entries, unsigne
 // FUNCTION: 0x00544140
 void AnimationController::BlendTreeVector3(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base)
 {
-    VecBlendNode *n = (VecBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     ZeroVec4 accum;
     ZeroVec4 v;
     float total = 0.0f;
     *(__m128 *)out = *(__m128 *)neutral;
     for (unsigned int i = 0; i < count; i++)
     {
-        VecBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + base];
             RawVec tmp;
             if (t->keys != 0)
-                *(__m128 *)&node->value =
-                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->scale);
+                *(__m128 *)node->rotation =
+                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->sample);
             else
-                *(__m128 *)&node->value = *(__m128 *)neutral;
+                *(__m128 *)node->rotation = *(__m128 *)neutral;
         }
         else
         {
-            *(__m128 *)&accum = *(__m128 *)&n[node->firstChild].value;
+            *(__m128 *)&accum = *(__m128 *)n[node->firstChild].rotation;
             total = n[node->firstChild].weight;
             for (unsigned int k = 1; k < node->childCount; k++)
             {
-                *(__m128 *)&v = *(__m128 *)&n[node->firstChild + k].value;
+                *(__m128 *)&v = *(__m128 *)n[node->firstChild + k].rotation;
                 AccumulateWeightedVector3(&accum, &v, &total, n[node->firstChild + k].weight);
             }
-            *(__m128 *)&node->value = *(__m128 *)&accum;
+            *(__m128 *)node->rotation = *(__m128 *)&accum;
         }
     }
     if (count > 0)
-        *(__m128 *)out = *(__m128 *)&n[count - 1].value;
+        *(__m128 *)out = *(__m128 *)n[count - 1].rotation;
 }
 
 // FUNCTION: 0x00544270
@@ -1748,17 +1716,17 @@ void AnimationController::ApplyAdditiveFloat(void *out, void *entries, unsigned 
 void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int count, void *tracks,
                                          unsigned int trackBase)
 {
-    FloatBlendNode *n = (FloatBlendNode *)nodes;
+    ::Animation::BlendNode *n = (::Animation::BlendNode *)nodes;
     *out = neutral[0];
     float total = 0.0f;
     for (unsigned int i = 0; i < count; i++)
     {
-        FloatBlendNode *node = &n[i];
+        ::Animation::BlendNode *node = &n[i];
         if (node->childCount == 0)
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + trackBase];
             if (t->keys != 0)
-                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->scale);
+                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->sample);
             else
                 node->value = neutral[0];
         }
@@ -1883,7 +1851,7 @@ void AnimationController::BlendTreeRotation(void *output, void *entries, unsigne
     sample.y = 0.0f;
     sample.z = 0.0f;
     sample.w = 1.0f;
-    *static_cast<float *>(&total) = 0.0f;
+    *(&total) = 0.0f;
     ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
     {
         ::Animation::BlendNode *node = nodes;
@@ -2220,8 +2188,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
     if (this->scale != scale)
     {
         this->scale = scale;
-        // ObjectBlueprint (no header yet): bounds min +0xE0, max +0xF0
-        Math::Vector4f *__restrict p = (Math::Vector4f *)((char *)blueprint.Get() + 0xf0);
+        Math::Vector4f *__restrict p = &blueprint.Get()->boxMax;
         __declspec(align(16)) Math::Vector4f v, t;
         v.x = p->x;
         v.y = p->y;
@@ -2242,7 +2209,7 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
         v.w = t.w;
         v.NormalizeW();
         boundsMax.v = v.v;
-        p = (Math::Vector4f *)((char *)blueprint.Get() + 0xe0);
+        p = &blueprint.Get()->boxMin;
         v.x = p->x;
         v.y = p->y;
         v.z = p->z;
@@ -2518,7 +2485,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     for (int i = 0; i < count; ++i)
     {
         if (NodeAt(renderableNodes, i)->GetName()
-                ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
+                ->EqualsNoCase(*name) == true)
         {
             return NodeAt(renderableNodes, i);
         }
@@ -2585,36 +2552,25 @@ static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const M
 bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index, void *hit, void *tolerance)
 {
 
-    struct V
-    {
-        void *volatile savedHit;
-        void *volatile savedTolerance;
-        float x, y, z, w;
-        int extra[3];
-        int *volatile savedIndex;
-    };
-    V tol;
-    tol.savedIndex = index;
-    tol.savedHit = hit;
-    tol.savedTolerance = tolerance;
+    Math::Vector4f tol;
     Math::AABB box;
 
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     TriggerSubObject *t = triggerSubObject;
-    box.min.v = _mm_sub_ps(t->collision.min.v, *(__m128 *)&tol.x);
+    box.min.v = _mm_sub_ps(t->collision.min.v, tol.v);
     tol.x = s_triggerSegmentTolerance;
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
-    box.max.v = _mm_add_ps(t->collision.max.v, *(__m128 *)&tol.x);
+    box.max.v = _mm_add_ps(t->collision.max.v, tol.v);
     if (!ClipTriggerSegmentToAABB(start, end,
                                   &box.min, &box.max))
         return false;
-    unsigned char result = FindTriggerVertexNearSegment(start, end, tol.savedIndex, tol.savedHit);
+    unsigned char result = FindTriggerVertexNearSegment(start, end, index, hit);
     if (result == 1)
         return result;
-    return IntersectTriggerPolygonSegment(start, end, tol.savedHit, 1.0f, tol.savedTolerance) != 0;
+    return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, tolerance) != 0;
 }
 
 // From
@@ -2664,7 +2620,7 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
 // From
 // src/Rendering/0x00546350_GraphicsStructures_Object_ApplyRemoteMaterial.cpp
 // FUNCTION: 0x00546350
-void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
+void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
 {
     unsigned int i;
     if (param != 0)
@@ -2680,11 +2636,11 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
                 if (mi != 0)
                 {
                     bool has = mi->GetMaterialObjectHandle()->Get()->HasTextureParameter(
-                        const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
+                        NameArgument(L"mml_tRMPDecal"));
                     if (has)
                     {
                         mi->SetTextureParameter(L"mml_tRMPDecal",
-                                                static_cast<const RemoteMaterial *>(param)->decalName);
+                                                param->decalName);
                         hasAppliedRemoteMaterial = true;
                         appliedRemoteMaterial = param;
                     }
@@ -3090,7 +3046,7 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECStr
                                                              float second)
 {
     Animation::ModelAnimationTree *tree =
-        (Animation::ModelAnimationTree *)FindAnimationTree(*treeName);
+        FindAnimationTree(*treeName);
     if (tree != 0)
     {
         return tree->SetWeightEased(nodeName->c_str(),
@@ -3122,7 +3078,7 @@ bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const ECBase::ECStri
 {
     bool result = false;
     Animation::ModelAnimationTree *tree =
-        (Animation::ModelAnimationTree *)FindAnimationTree(*treeName);
+        FindAnimationTree(*treeName);
     if (tree != 0)
     {
         result =
@@ -3356,7 +3312,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
 static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects);
 
 // FUNCTION: 0x00547880
-void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
+void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *actor)
 {
     physicsObject->ReleaseActor(actor);
     while (HasAttachedObjects(attachedObjects))
@@ -3906,7 +3862,7 @@ void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
         }
         GraphicsStructures::Dependency **volatile begin;
         GraphicsStructures::Dependency **end;
-        dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (GraphicsStructures::Dependency ***)&end);
+        dependents.GetRange((GraphicsStructures::Dependency ***)&begin, (&end));
         GraphicsStructures::Dependency **p = begin;
         GraphicsStructures::Dependency **last = end;
         for (; p != last; ++p)
@@ -4029,11 +3985,11 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         s.y = scale;
         s.z = scale;
         Math::Matrix4x4f m;
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)&m, &orientation.x, &place.x, &s.x);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((&m), &orientation.x, &place.x, &s.x);
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((Math::Matrix4x4f *)&m)->InverseScaled((float *)&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, (Math::Matrix4x4f *)((&m))->InverseScaled((float *)&cell, &s.x));
         }
     }
 
@@ -4118,7 +4074,7 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
             if (objNode->GetMeshChunkFlag_0x1D0())
             {
                 objNode->GetBounds(&sphere, &aabb);
-                const float *m = static_cast<Graphics::IRenderableNode *>(objNode)->GetWorldMatrix();
+                const float *m = static_cast<Graphics::IRenderableNode *>(objNode)->GetWorldMatrix()->m;
                 Math::Vector4f pos(m[3], m[7], m[11]);
                 if (first)
                 {
@@ -4849,7 +4805,6 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 namespace GraphicsStructures
 {
-void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color);
 
 } // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
@@ -4857,8 +4812,7 @@ void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *col
 static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
                                         Math::Vector4f &place, Quaternion &orientation)
 {
-    Math::Matrix4x4f *matrix =
-        reinterpret_cast<Math::Matrix4x4f *>(static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix());
+    Math::Matrix4x4f *matrix = static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix();
     place.x = matrix->row0.w;
     place.y = matrix->row1.w;
     place.z = matrix->row2.w;
@@ -5036,7 +4990,6 @@ void GraphicsStructures::Object::BuildClipLists(double)
     }
 }
 
-void ProfileLoadTag(int);
 
 // From
 // src/Rendering/0x0054D730_GraphicsStructures_Object_CreateNodePhysicsActors.cpp
@@ -5181,10 +5134,10 @@ void GraphicsStructures::Object::ReleaseDependencies()
             Dependency *d = deps[i];
             d->OnDetached();
             Graphics::IBaseObject *self = this;
-            static_cast<Object *>(d->target)->UnbindEmittersFromPhysics(self);
+            d->target->UnbindEmittersFromPhysics(self);
             d->Detach();
             ++i;
-        } while (i < (unsigned)count);
+        } while (i < count);
     }
     dependencies.DeleteAll(false);
 }
@@ -5243,7 +5196,7 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject
     GraphicsStructures::Object *obj;
     if (effectInterface != 0)
     {
-        obj = (GraphicsStructures::Object *)((char *)effectInterface - 8);
+        obj = static_cast<GraphicsStructures::Object *>(effectInterface);
     }
     else
     {

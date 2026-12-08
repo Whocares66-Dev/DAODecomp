@@ -37,14 +37,9 @@ static inline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::
     object.SetTag(const_cast<ECBase::ECString *>(&tag));
 }
 
-static inline int *AsObjectOut(CGameObject *&raw)
-{
-    return reinterpret_cast<int *>(&raw);
-}
-
 static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
-    if (objects->GetGameObject(id, AsObjectOut(raw)) == DAT_00B59409 && raw)
+    if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
         return raw->GetCreature();
     return 0;
 }
@@ -288,8 +283,8 @@ void CCAreaOfEffectObject::Update()
         this->heartbeatPending = false;
         CScriptEvent *ev = new CScriptEvent();
         ev->type = 0x4a;
-        unsigned int creator = static_cast<const unsigned int &>(creatorId);
-        static_cast<CScriptEvent *&>(ev)->creator = creator;
+        unsigned int creator = (creatorId);
+        ev->creator = creator;
         ev->SetObject(0, CGameObject_data.Get());
         ev->SetInteger(0, this->abilityId);
         RunEventScript(ev);
@@ -571,7 +566,7 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     if (this->attachedToId != DAT_00B5940C)
     {
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(this->attachedToId, AsObjectOut(obj)) == DAT_00B59409)
+        if (objects->GetGameObject(this->attachedToId, &obj) == DAT_00B59409)
         {
             CCCreature *p = obj->GetCreature();
             if (p != 0)
@@ -648,7 +643,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     // vector::size, which another element type's vector still gives
     for (unsigned int i = start; i < reinterpret_cast<const std::vector<int> *>(list)->size(); ++i)
     {
-        if (objects->GetGameObject((*list)[i], AsObjectOut(scan.object)) == DAT_00B59409 && scan.object->AsObject() &&
+        if (objects->GetGameObject((*list)[i], &scan.object) == DAT_00B59409 && scan.object->AsObject() &&
             (unsigned char)scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
         {
             if (scan.object->typeId == 6)
@@ -766,7 +761,7 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
                 {
                     void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
                     std::vector<void *> *out =
-                        static_cast<std::vector<void *> *>(*static_cast<void **>(&outIds));
+                        static_cast<std::vector<void *> *>(*(&outIds));
                     out->push_back(value);
                 }
             }
@@ -912,7 +907,7 @@ void CCAreaOfEffectObject::OnPositionChanged(const Math::Vector4f *pos, int arg)
     CCObject::OnPositionChanged(pos, arg);
     if (areaId != -1)
     {
-        ScanCreatures(&position, static_cast<const Math::Vector4f *>(pos));
+        ScanCreatures(&position, pos);
     }
 }
 
@@ -965,11 +960,11 @@ static inline void AddField(Gff4::Template *builder, unsigned int id, unsigned i
 
 // From src/Save/0x007E6630_SaveSchema_MakeAOE1Template.cpp
 // FUNCTION: 0x007E6630
-unsigned int __cdecl SaveSchema::MakeAOE1Template(void *schema)
+unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
 {
     Gff4::Template tmpl(0x31454f41);
-    CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
-    CCObject::SaveSchema_Orientation(&tmpl, (int)schema);
+    CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
+    CCObject::SaveSchema_Orientation(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
     AddField(&tmpl, 0x40db, 5);
     AddField(&tmpl, 0x40dc, 0);

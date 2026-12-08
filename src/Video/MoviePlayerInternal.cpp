@@ -184,7 +184,7 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
         if (field48 != 0.0f && field4C != -1)
         {
             unsigned target = (unsigned)(bink->frameRate * field48 / bink->frameRateDiv + 0.5);
-            if (target > (unsigned)(field4C + bink->frameNum))
+            if (target > (field4C + bink->frameNum))
             {
                 skip = target - bink->frameNum;
             }

@@ -76,9 +76,10 @@ class NxQuat;
 
 namespace Physics
 {
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 
 NxVec3 ToNxVec3(const float *v);
+Vector3f __cdecl ToNxVec3(const NxVec3 &v);
 
 int ToNxEnum(int *mode);
 
@@ -96,13 +97,13 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
 
-void *__cdecl GetShapeOwner(NxShape *shape);
+IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
 
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
 
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 
-void __cdecl SetShapeOwner(NxShape *shape, void *owner);
+void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
 
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 
@@ -127,7 +128,7 @@ namespace Physics
 {
 unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
 void __cdecl SetActorObjectId(NxActor *actor, int id);
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 
 inline const float *PositionOf(RigidBodyPrototype *p)
 {
@@ -270,7 +271,7 @@ static __forceinline Vector3f NegatedNormal(const Vector3f &axis)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-bool Physics::PhysicsActor::ReturnsFalse()
+bool Physics::PhysicsActor::Slot17()
 {
     return false;
 }
@@ -309,28 +310,28 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
     if (shape->isBox())
     {
         NxBoxShape *p = shape->isBox();
-        AlignedNxVec3 lo = {FromNxV(p->getGlobalPosition())};
-        AlignedNxVec3 hi = {FromNxV(p->getDimensions())};
+        Vector3f lo = ToNxVec3(p->getGlobalPosition());
+        Vector3f hi = ToNxVec3(p->getDimensions());
         unsigned int s1 = s_randomSeed * 0x343fd + 0x269ec3, s2 = s1 * 0x343fd + 0x269ec3, s3 = s2 * 0x343fd + 0x269ec3;
         s_randomSeed = s3;
         int x = (s3 >> 16) & 0x7fff, y = (s2 >> 16) & 0x7fff, z = (s1 >> 16) & 0x7fff;
-        out[0] = (float)(x * 6.103701889514923e-05 - 1.0) * hi.v.x + lo.v.x;
-        out[1] = (float)(y * 6.103701889514923e-05 - 1.0) * hi.v.y + lo.v.y;
-        out[2] = (float)((float)z * 6.103701889514923e-05 - 1.0) * hi.v.z + lo.v.z;
+        out[0] = (float)(x * 6.103701889514923e-05 - 1.0) * hi.x + lo.x;
+        out[1] = (float)(y * 6.103701889514923e-05 - 1.0) * hi.y + lo.y;
+        out[2] = (float)((float)z * 6.103701889514923e-05 - 1.0) * hi.z + lo.z;
         return out;
     }
     if (shape->isCapsule())
     {
         NxCapsule cap;
         shape->isCapsule()->getWorldCapsule(cap);
-        AlignedNxVec3 lo = {FromNxV(cap.p0)};
-        AlignedNxVec3 hi = {FromNxV(cap.p1)};
+        Vector3f lo = ToNxVec3(cap.p0);
+        Vector3f hi = ToNxVec3(cap.p1);
         float a = RandomUnitFloat();
         float b = RandomUnitFloat() * cap.radius;
         float c = 1.0f - a;
         Math::Vector4f v40;
-        ScaleInto(v40, hi.v, c);
-        Math::Vector4f v50 = Scale(lo.v, a);
+        ScaleInto(v40, hi, c);
+        Math::Vector4f v50 = Scale(lo, a);
         const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
         Math::Vector4f v30 = Scale(*v, b);
         *(__m128 *)out = _mm_add_ps(_mm_add_ps(v50.v, v40.v), v30.v);
@@ -370,9 +371,9 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         NxBoxShape *box = shape->isBox();
         AlignedNxVec3 center = {ToNxVec3(box->getGlobalPosition().get())};
         AlignedNxVec3 extent = {ToNxVec3(box->getDimensions().get())};
-        AlignedNxVec3 axisX = {FromNxV(box->getGlobalOrientation().getColumn(0))};
-        AlignedNxVec3 axisY = {FromNxV(box->getGlobalOrientation().getColumn(1))};
-        AlignedNxVec3 axisZ = {FromNxV(box->getGlobalOrientation().getColumn(2))};
+        Vector3f axisX = ToNxVec3(box->getGlobalOrientation().getColumn(0));
+        Vector3f axisY = ToNxVec3(box->getGlobalOrientation().getColumn(1));
+        Vector3f axisZ = ToNxVec3(box->getGlobalOrientation().getColumn(2));
         unsigned int side = Random15();
         float u = (float)(Random15() * 6.103701889514923e-05 - 1.0);
         float v = (float)((float)Random15() * 6.103701889514923e-05 - 1.0);
@@ -382,37 +383,37 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
             outPoint->x = center.v.x - extent.v.x;
             outPoint->y = extent.v.y * u + center.v.y;
             outPoint->z = extent.v.z * v + center.v.z;
-            *outNormal = NegatedNormal(*(const Vector3f *)&axisX);
+            *outNormal = NegatedNormal(axisX);
             return;
         case 1:
             outPoint->x = extent.v.x + center.v.x;
             outPoint->y = extent.v.y * u + center.v.y;
             outPoint->z = extent.v.z * v + center.v.z;
-            *outNormal = Normal(*(const Vector3f *)&axisX);
+            *outNormal = Normal(axisX);
             return;
         case 2:
             outPoint->x = extent.v.x * u + center.v.x;
             outPoint->y = center.v.y - extent.v.y;
             outPoint->z = extent.v.z * v + center.v.z;
-            *outNormal = NegatedNormal(*(const Vector3f *)&axisY);
+            *outNormal = NegatedNormal(axisY);
             return;
         case 3:
             outPoint->x = extent.v.x * u + center.v.x;
             outPoint->y = extent.v.y + center.v.y;
             outPoint->z = extent.v.z * v + center.v.z;
-            *outNormal = Normal(*(const Vector3f *)&axisY);
+            *outNormal = Normal(axisY);
             return;
         case 4:
             outPoint->x = extent.v.x * u + center.v.x;
             outPoint->y = extent.v.y * v + center.v.y;
             outPoint->z = center.v.z - extent.v.z;
-            *outNormal = NegatedNormal(*(const Vector3f *)&axisZ);
+            *outNormal = NegatedNormal(axisZ);
             return;
         case 5:
             outPoint->x = extent.v.x * u + center.v.x;
             outPoint->y = extent.v.y * v + center.v.y;
             outPoint->z = extent.v.z + center.v.z;
-            *outNormal = Normal(*(const Vector3f *)&axisZ);
+            *outNormal = Normal(axisZ);
             return;
         }
     }
@@ -420,25 +421,25 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
     {
         NxCapsule capsule;
         shape->isCapsule()->getWorldCapsule(capsule);
-        AlignedNxVec3 p0 = {FromNxV(capsule.p0)};
-        AlignedNxVec3 p1 = {FromNxV(capsule.p1)};
+        Vector3f p0 = ToNxVec3(capsule.p0);
+        Vector3f p1 = ToNxVec3(capsule.p1);
         float capsuleRadius = capsule.radius;
-        float segmentLength = Length(*(const Vector3f *)&p1 - *(const Vector3f *)&p0);
+        float segmentLength = Length(p1 - p0);
         float t = RandomUnit();
         float radius = RandomUnit() * capsule.radius;
         Vector3f point = Scaled(*GetGeodesicSphere()->GetRandomVertex(), radius) +
-                         (*(const Vector3f *)&p0 * t + Scaled(*(const Vector3f *)&p1, 1.0f - t));
+                         (p0 * t + Scaled(p1, 1.0f - t));
         Vector3f normal;
         if (segmentLength > 0.0f)
         {
-            float projection = ((point.x - p0.v.x) * (p1.v.x - p0.v.x) + (point.y - p0.v.y) * (p1.v.y - p0.v.y) +
-                                (point.z - p0.v.z) * (p1.v.z - p0.v.z)) /
+            float projection = ((point.x - p0.x) * (p1.x - p0.x) + (point.y - p0.y) * (p1.y - p0.y) +
+                                (point.z - p0.z) * (p1.z - p0.z)) /
                                (segmentLength * segmentLength);
             // min(1.0f, max(projection, 0.0f)) as the macros expand: the max is evaluated twice
             projection =
                 1.0f < (projection > 0.0f ? projection : 0.0f) ? 1.0f : (projection > 0.0f ? projection : 0.0f);
-            Vector3f nearest(p0.v.x + (p1.v.x - p0.v.x) * projection, p0.v.y + (p1.v.y - p0.v.y) * projection,
-                             p0.v.z + (p1.v.z - p0.v.z) * projection);
+            Vector3f nearest(p0.x + (p1.x - p0.x) * projection, p0.y + (p1.y - p0.y) * projection,
+                             p0.z + (p1.z - p0.z) * projection);
             Vector3f offset = point - nearest;
             normal = Vector3::Normalized(point - nearest);
             if (Length(offset) < capsuleRadius)
@@ -446,7 +447,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         }
         else
         {
-            normal = Vector3::Normalized(point - *(const Vector3f *)&p0);
+            normal = Vector3::Normalized(point - p0);
         }
         *outPoint = point;
         *outNormal = normal;
@@ -472,7 +473,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // FUNCTION: 0x0081DD10
-void *Physics::PhysicsActor::GetGlobalPose(void *out)
+Math::Matrix4x4f *Physics::PhysicsActor::GetGlobalPose(Math::Matrix4x4f *out)
 {
     NxMat34 m = nxActors[0]->getGlobalPose();
     FromNxMat34(out, &m);
@@ -1066,8 +1067,8 @@ void Physics::PhysicsActor::CreateJoints()
     unsigned int count = jointPrototypes.size();
     for (unsigned int i = 0; i < count; i++)
     {
-        void *other = object->FindActorBySimulatableNodeName(&jointPrototypes[i]->name);
-        Joint *joint = (Joint *)jointPrototypes[i]->CreateJoint((ActorRef *)this, (ActorRef *)other);
+        PhysicsActor *other = object->FindActorBySimulatableNodeName(&jointPrototypes[i]->name);
+        Joint *joint = jointPrototypes[i]->CreateJoint(this, other);
         if (joint != 0)
             joints.push_back(joint);
     }
@@ -1086,7 +1087,7 @@ void Physics::PhysicsActor::CreateLinkedObjects()
     unsigned int count = linkedObjectPrototypes.size();
     for (unsigned int i = 0; i < count; i++)
     {
-        void *other = object->FindActorBySimulatableNodeName((char *)linkedObjectPrototypes[i] + 8);
+        PhysicsActor *other = object->FindActorBySimulatableNodeName((const ECBase::ECString *)((char *)linkedObjectPrototypes[i] + 8));
         void *linked = linkedObjectPrototypes[i]->Create(this, other);
         if (linked != 0)
             linkedObjects.push_back(linked);
@@ -1097,20 +1098,20 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 }
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor *actor, void *out)
+void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<unsigned int> &out)
 {
     // the caller's list of joints (std::vector<Joint*>::push_back is out of line
     // in this file, this one inline)
-    std::vector<IPhysicsJoint *> &found = *(std::vector<IPhysicsJoint *> *)out;
+    std::vector<unsigned int> &found = out;
     for (unsigned i = 0; i < joints.size(); ++i)
     {
-        void *a;
-        void *b;
+        IPhysicsActor *a;
+        IPhysicsActor *b;
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor)
         {
             Joint *joint = joints[i];
-            found.push_back(joint);
+            found.push_back((unsigned int)joint);
         }
     }
 }

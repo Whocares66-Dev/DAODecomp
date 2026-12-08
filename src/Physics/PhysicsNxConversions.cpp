@@ -78,7 +78,7 @@ RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, cons
 
 PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 int __cdecl GetActorSoundMaterial(NxActor *actor);
 
@@ -86,7 +86,7 @@ int __cdecl GetActorRoomId(NxActor *actor);
 
 void __cdecl SetActorObjectId(NxActor *actor, int objectId);
 
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 
 void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 
@@ -96,13 +96,13 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
 
-void *__cdecl GetShapeOwner(NxShape *shape);
+IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
 
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
 
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
 
-void __cdecl SetShapeOwner(NxShape *shape, void *owner);
+void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
 
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 
@@ -155,7 +155,7 @@ float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 
 NxMat34 __cdecl ToNxMat34(const float *src);
 
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 
 } // namespace Physics
 

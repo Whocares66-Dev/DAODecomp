@@ -189,7 +189,7 @@ int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int
     if (slot < 0x40)
     {
         unsigned int s = slot;
-        *buffer = buffers + (unsigned int)(slot * DAT_00B58E08);
+        *buffer = buffers + (slot * DAT_00B58E08);
         *length = sizes[s];
         *tag = endpointIds[s];
         ok = 1;

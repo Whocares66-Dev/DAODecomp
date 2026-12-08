@@ -4,7 +4,6 @@
 #include "PCH/GamePCH.h"
 #define LOCSTRING_ASSIGN
 
-bool IsLogSuppressed();
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
@@ -58,6 +57,7 @@ bool IsLogSuppressed();
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
+#include "GUI/GUIPaperdoll.h"
 
 unsigned int SkipCutsceneMessage::GetType::s_guard;
 #pragma intrinsic(_ReadWriteBarrier)
@@ -283,7 +283,7 @@ GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
 static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 static inline void DeactivateMode(const ECBase::ECString &name)

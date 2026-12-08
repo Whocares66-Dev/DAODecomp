@@ -67,15 +67,14 @@ static __forceinline float LengthSquared(const Vector3f &v)
 static inline float Range(float &t, const double &hi, const double &lo)
 {
     if (hi < t)
-        t = static_cast<float>(hi);
+        t = (hi);
     if (lo > t)
-        t = static_cast<float>(lo);
+        t = (lo);
     return t;
 }
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 
@@ -133,7 +132,7 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         {
             float parameter;
         } roots;
-        const float squareRoot = static_cast<float>(sqrt(static_cast<double>(discriminant)));
+        const float squareRoot = (sqrt(static_cast<double>(discriminant)));
         roots.parameter = (squareRoot - b) / (2.0f * a);
         if (!(roots.parameter >= zero && roots.parameter <= one))
         {
@@ -230,9 +229,9 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
         scale.y = inverseLength;
         scale.z = inverseLength;
         normal.v = _mm_mul_ps(normal.v, scale.v);
-        double dotY = origin[1] * static_cast<double>(normal.y);
-        double dotX = origin[0] * static_cast<double>(normal.x);
-        float dot = dotX + dotY + static_cast<double>(normal.z) * origin[2];
+        double dotY = origin[1] * (normal.y);
+        double dotX = origin[0] * (normal.x);
+        float dot = dotX + dotY + (normal.z) * origin[2];
         float planeOffset = -dot;
         float startDot = a->x * normal.x + a->y * normal.y + a->z * normal.z;
         startDistance = startDot + planeOffset;
@@ -266,7 +265,7 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
                 toPoint.x = point.x - current->x;
                 toPoint.y = point.y - current->y;
                 toPoint.z = point.z - current->z;
-                const double yzProduct = static_cast<double>(edge.y) * toPoint.z;
+                const double yzProduct = (edge.y) * toPoint.z;
                 edgeCross.x = yzProduct - edge.z * toPoint.y;
                 edgeCross.y = toPoint.x * edge.z - edge.x * toPoint.z;
                 edgeCross.z = toPoint.y * edge.x - edge.y * toPoint.x;

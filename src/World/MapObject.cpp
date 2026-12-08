@@ -41,6 +41,7 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
+#include "WorldMap.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -203,7 +204,6 @@ namespace Gff4
 {
 class RootedFile;
 
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *);
 
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *);
 
@@ -279,13 +279,13 @@ bool MapObject::FindPinIndexByTag(const ECBase::ECString &tag, unsigned int *out
 // FUNCTION: 0x007C5FF0
 void MapObject::ResolveRouteConnections()
 {
-    for (unsigned int i = 0; i < (unsigned)trails.size(); ++i)
+    for (unsigned int i = 0; i < trails.size(); ++i)
     {
         MapTrail *t = TrailAt(trails, i);
         unsigned int from;
         unsigned int to;
         bool ok = true;
-        ok &= FindPinIndexByTag(t->primaryPinTag, const_cast<unsigned *>(&from));
+        ok &= FindPinIndexByTag(t->primaryPinTag, (&from));
         ok &= FindPinIndexByTag(t->secondPinTag, &to);
         if (ok)
         {
@@ -293,7 +293,7 @@ void MapObject::ResolveRouteConnections()
             MapLocation *locs[2];
             locs[0] = PinAt(f);
             locs[1] = PinAt(to);
-            int n = t->points.RawFirst() == 0 ? 0 : (int)(t->points.RawLast() - t->points.RawFirst());
+            int n = t->points.RawFirst() == 0 ? 0 : (t->points.RawLast() - t->points.RawFirst());
             locs[0]->AddConnection(to, i, n);
             locs[1]->AddConnection(f, i, n);
         }
@@ -457,7 +457,7 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C69C0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName(
     ECBase::ECDynArray<MapTravelPoint *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -482,7 +482,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 
 // FUNCTION: 0x007C6C30
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName(
     ECBase::ECDynArray<MapLocation *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -560,7 +560,6 @@ MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsig
 
 namespace Gff4
 {
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
 // FUNCTION: 0x007C7230 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -755,7 +754,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         unsigned int count = blocks.locations.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            element = *static_cast<Gff4::BlockRef *>(blocks.locations.GetStructListElement(&blocks.sharedElement, i));
+            element = *blocks.locations.GetStructListElement(&blocks.sharedElement, i);
             if (element.block)
             {
                 ECBase::ECString tag =
@@ -776,7 +775,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         {
             Gff4::BlockRef element;
             CopyElement(element,
-                        *static_cast<Gff4::BlockRef *>(blocks.before.GetStructListElement(&blocks.sharedElement, i)));
+                        *blocks.before.GetStructListElement(&blocks.sharedElement, i));
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
@@ -797,7 +796,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         {
             Gff4::BlockRef &element = blocks.sharedElement;
             Gff4::BlockRef *__restrict source =
-                static_cast<Gff4::BlockRef *>(blocks.after.GetStructListElement(&blocks.temp, i));
+                blocks.after.GetStructListElement(&blocks.temp, i);
             element = *source;
             if (element.block)
             {
@@ -815,12 +814,12 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
-static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
+static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, SmartData::IAttribute *member,
                                                  unsigned int &key)
 {
     key = Crc32Wide(name.c_str(), name.size());
     map->AddMember(key, member);
-    map->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    map->SetMemberName(&name, key);
 }
 
 // From src/World/0x007C89F0_MapObject_MapObject.cpp

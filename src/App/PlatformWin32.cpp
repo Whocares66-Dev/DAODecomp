@@ -23,6 +23,8 @@
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
 #include "Gff4/FlatFile.h"
+#include "ECMemory/ECMemory.h"
+#include "EclipseGame_Main.h"
 struct HWND__;
 struct HINSTANCE__;
 struct HICON__;
@@ -30,11 +32,9 @@ struct HICON__;
 
 namespace ECMemory
 {
-void __cdecl Free(void *p);
 
 }
 
-EclipseGame *GetEclipseGame();
 
 extern CClientOptions *g_ClientOptions;
 
@@ -265,7 +265,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
     bool busy = true;
     while (busy)
     {
-        busy = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->IsInScene();
+        busy = Graphics::GetCurrentDriver()->IsInScene();
         if (busy)
         {
             sleepFn(10);
@@ -596,7 +596,7 @@ void Eclipse::PlatformWin32::HoldCursor()
         ECInput::RawInputWin32 *raw =
             (ECInput::RawInputWin32 *)Input::DeviceStates::Get()->GetRawInputDevice();
         RECT rc;
-        int curX = const_cast<int &>(raw->cursorX);
+        int curX = raw->cursorX;
         int curY = const_cast<int &>(raw->cursorY);
         rc.top = ((curY - cr.bottom) - half) + cr.top;
         rc.left = curX + wr.left + half;
@@ -752,7 +752,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.hotkeyMods = 0;
             input.hotkeyCode = 0xb7;
             ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
-                                 &input.hotkeyState.value, 0, 0);
+                                 &input.hotkeyState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }
@@ -781,7 +781,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.releaseMods = 0;
             input.releaseCode = 0xb7;
             ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
-                                 &input.releaseState.value, 0, 0);
+                                 &input.releaseState, 0, 0);
             static_cast<RawInputWin32 *>(DeviceStates::Get()->GetRawInputDevice())
                 ->SetPendingEvent(event);
         }

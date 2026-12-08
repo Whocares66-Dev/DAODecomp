@@ -81,6 +81,7 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
+#include "GUI/GUIPaperdoll.h"
 class MapLocation;
 class CCObject;
 
@@ -203,13 +204,13 @@ inline ECBase::ECString &StrF0(EclipseGame *g)
 inline void RemoveTokenRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId((void *)&name));
+    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
 inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 inline void UnloadTlkFile(const ECBase::ECString &name)
@@ -630,7 +631,7 @@ CCModule *CClientExoApp::GetModule()
     CGameObject *obj = 0;
     if (objectArray)
     {
-        objectArray->GetGameObject(moduleId, (int *)&obj);
+        objectArray->GetGameObject(moduleId, &obj);
         if (obj != 0)
         {
             return obj->AsModule();
@@ -748,7 +749,7 @@ void CClientExoApp::UpdateSound(float dt)
         CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            SoundManager *sm = (SoundManager *)SoundManager::Get();
+            SoundManager *sm = SoundManager::Get();
             EclipsePrivate::CContentRenderer *listener = sm->renderer;
             Math::Vector4f pos;
             if (listener != 0)
@@ -767,7 +768,7 @@ void CClientExoApp::UpdateSound(float dt)
         }
     }
     GameModeController *gmc = gameModeController;
-    ((SoundManager *)SoundManager::Get())->Update(gmc->GetGameMode(), dt);
+    SoundManager::Get()->Update(gmc->GetGameMode(), dt);
 }
 
 // From src/App/0x005D5540_CClientExoApp_SetWorldClocksStopped.cpp
@@ -896,10 +897,10 @@ Journal *CClientExoApp::GetJournal()
 // FUNCTION: 0x005D5840
 CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 {
-    int obj = 0;
+    CGameObject *obj = 0;
     unsigned char r = objectArray->GetGameObject(id, &obj);
     unsigned char d = r - DAT_00B59409;
-    return (CGameObject *)(d ? 0 : obj);
+    return d ? 0 : obj;
 }
 
 // From src/App/0x005D5870_CClientExoApp_GetItemById.cpp
@@ -907,7 +908,7 @@ CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 CCItem *CClientExoApp::GetItemById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char found = objectArray->GetGameObject(id, reinterpret_cast<int *>(&obj));
+    unsigned char found = objectArray->GetGameObject(id, &obj);
     if (found == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD)
     {
         return obj->AsItem();
@@ -920,7 +921,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
 CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FC)
     {
         return obj->GetCreature();
@@ -933,7 +934,7 @@ CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 CCModule *CClientExoApp::GetModuleById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FA)
     {
         return obj->AsModule();
@@ -946,7 +947,7 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
 CCArea *CClientExoApp::GetAreaById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FB)
     {
         return obj->AsArea();
@@ -959,7 +960,7 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
 CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59404)
     {
         return obj->AsSoundObject();
@@ -972,7 +973,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59408)
     {
         return obj->AsMapObject();
@@ -985,7 +986,7 @@ MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59406)
     {
         return obj->AsMapLocation();
@@ -998,7 +999,7 @@ MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FE)
     {
         return obj->AsTrigger();
@@ -1011,7 +1012,7 @@ CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FF)
     {
         return obj->AsProjectile();
@@ -1024,7 +1025,7 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59400)
     {
         return obj->AsPlaceable();
@@ -1037,7 +1038,7 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59401)
     {
         return obj->AsAreaOfEffectObject();
@@ -1046,15 +1047,12 @@ CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 }
 
 
-
-
-
 // From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
 // FUNCTION: 0x005D5BE0
 CCObject *CClientExoApp::GetObjectById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->AsObject();
@@ -1067,7 +1065,7 @@ CCObject *CClientExoApp::GetObjectById(unsigned int id)
 ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->GetItemContainer();
@@ -1080,7 +1078,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
 {
     CGameObject *obj = 0;
-    unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
+    unsigned char r = objectArray->GetGameObject(id, &obj);
     if (r == DAT_00B59409 && obj != 0)
     {
         return obj->AsWayPoint();
@@ -1271,10 +1269,10 @@ void *LoadModuleSkipUnauthorizedMessage::GetName()
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
 // FUNCTION: 0x005D6400
-template <> void *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
+template <> ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(void *array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    ((&s_name))->IntToWide(index);
     return &s_name;
 }
 
@@ -1326,7 +1324,7 @@ void CClientExoApp::UpdateSoundListener()
     int mode = gameModeController->GetGameMode();
     if (mode == 9 || mode == 8 || mode == -1)
     {
-        SoundManager::Get()->SetListenerPosition(&f.pos.x, 0);
+        SoundManager::Get()->SetListenerPosition(&f.pos, 0);
         goto flush;
     }
     else
@@ -1365,7 +1363,7 @@ void CClientExoApp::UpdateSoundListener()
             f.orient.w = cam->orientation.w;
             SoundManager::Get()->SetListenerOrientationFromQuat(&f.orient.x);
         }
-        SoundManager::Get()->SetListenerPosition(&f.pos.x, moved ? &f.vel.x : 0);
+        SoundManager::Get()->SetListenerPosition(&f.pos, moved ? &f.vel : 0);
     }
 flush:
     SoundManager::Get()->FlushListenerPosition();
@@ -1633,7 +1631,7 @@ bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData:
 
 // FUNCTION: 0x005D7060
 template <>
-void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
+ECBase::ECString *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetMemberName(unsigned int id)
 {
     return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
@@ -1957,13 +1955,13 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                     if (titleId != 0)
                     {
                         Gff4::StructReader root;
-                        display = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                        display = image.GetRootStructReader(&root)
                                       ->ReadWStringById(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
                         Gff4::StructReader root;
-                        description = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                        description = image.GetRootStructReader(&root)
                                           ->ReadWStringById(descId, ECBase::ECString());
                     }
                     if (display.empty())
@@ -2043,7 +2041,7 @@ RIMTreeManager::~RIMTreeManager()
 
 // FUNCTION: 0x005D8420
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName(
     ECBase::ECDynArray<ModuleInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -2066,9 +2064,6 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<M
 
 // FUNCTION: 0x005D8530 SmartData::Attribute<ECBase::ECDynArray<?*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
-bool IsLogSuppressed();
-
-void ProfileLoadTag(int);
 
 static inline void LogInitializeStep(int line, const wchar_t *message)
 {
@@ -2076,12 +2071,12 @@ static inline void LogInitializeStep(int line, const wchar_t *message)
         ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
-static inline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
+static inline void RegisterTokenRoot(const ECBase::ECString &name, SmartData::IAttribute *root)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int hash = Crc32Wide(name.c_str(), name.size());
     tm->SetRoot(hash, root);
-    tm->tokens.SetMemberName((void *)&name, hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 // CVirtualMachine's constructor takes its three extensions by address.
@@ -2536,7 +2531,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
             SaveGame *cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            (((ECBase::ECString *)&str218)->*copyString)(*savedPath);
+            (((&str218))->*copyString)(*savedPath);
             str234.Assign(L"");
             pendingLoadSlot = 0;
             pendingLoadSlotKind = 0;
@@ -3055,7 +3050,7 @@ static inline void SetPlatformWindowTitle(Eclipse::IPlatform *platform, const wc
 
 static inline CCArea *GetAreaForControlledCreature(CClientExoApp *app)
 {
-    return (CCArea *)(app->GetAreaById(app->GetControlledCreatureAreaId()));
+    return (app->GetAreaById(app->GetControlledCreatureAreaId()));
 }
 
 static inline CCObject *LookupAppObject(unsigned int id)

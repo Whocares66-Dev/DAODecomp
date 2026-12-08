@@ -87,7 +87,7 @@ bool GraphicsStructures::DependencyList::Load(const ECBase::ECString &name)
         img.GetRootStructReader(&root);
         Gff4::Field *f = root.GetTemplateView().FindFieldById(0x61a8);
         Gff4::ListReader list = ReadList(root, f);
-        unsigned int count = list.first ? *(unsigned int *)list.first : 0;
+        unsigned int count = list.first ? *list.first : 0;
         _ReadWriteBarrier();
         if (count > 0)
         {

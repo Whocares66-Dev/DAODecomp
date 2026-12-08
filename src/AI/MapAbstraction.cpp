@@ -139,7 +139,7 @@ int Pathfinding::MapAbstraction::EntranceCount(int block)
         {
             _invalid_parameter_noinfo();
         }
-        return ((unsigned char *)Storage(blocks).first)[block * 4 + 2];
+        return Storage(blocks).first[block].entranceCount;
     }
     return -1;
 }
@@ -148,7 +148,7 @@ int Pathfinding::MapAbstraction::EntranceCount(int block)
 // FUNCTION: 0x00A49D10
 int MapAbstraction::ParentBlock(int block)
 {
-    int *first = ((int *)Storage(blocks).first);
+    Block *first = Storage(blocks).first;
     int size;
     if (first == 0)
     {
@@ -156,7 +156,7 @@ int MapAbstraction::ParentBlock(int block)
     }
     else
     {
-        size = (int)(((int *)Storage(blocks).last) - first);
+        size = (int)(Storage(blocks).last - first);
     }
     if (size == blockRows * blockColumns)
     {
@@ -171,7 +171,7 @@ int MapAbstraction::ParentBlock(int block)
 // FUNCTION: 0x00A49D70
 unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 {
-    int *first = (int *)Storage(blocks).first;
+    Block *first = Storage(blocks).first;
     int size;
     if (first == 0)
     {
@@ -179,7 +179,7 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
     }
     else
     {
-        size = (int)((int *)Storage(blocks).last - first);
+        size = (int)(Storage(blocks).last - first);
     }
     if (size == blockColumns * blockRows)
     {
@@ -192,13 +192,13 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 // FUNCTION: 0x00A49DC0
 unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
 {
-    int *first = ((int *)Storage(blocks).first);
-    int size = (first == 0) ? 0 : (int)(((int *)Storage(blocks).last) - first);
+    Block *first = Storage(blocks).first;
+    int size = (first == 0) ? 0 : (int)(Storage(blocks).last - first);
     if (first == 0 || index >= (unsigned int)size)
     {
         _invalid_parameter_noinfo();
     }
-    unsigned int result = (unsigned short)((unsigned short *)((int *)Storage(blocks).first))[index * 2];
+    unsigned int result = Storage(blocks).first[index].offset;
     if (index >= (unsigned int)wrapIndex)
     {
         result += 0x10000;
@@ -212,14 +212,14 @@ void Pathfinding::MapAbstraction::EntranceCell(int block, int entrance, int *out
 {
     if (block >= 0 && block < blockRows * blockColumns)
     {
-        unsigned int count = ((int *)Storage(blocks).first) == 0
+        unsigned int count = Storage(blocks).first == 0
                                  ? 0
-                                 : (unsigned int)(((int *)Storage(blocks).last) - ((int *)Storage(blocks).first));
+                                 : (unsigned int)(Storage(blocks).last - Storage(blocks).first);
         if (!((unsigned int)block < count))
         {
             _invalid_parameter_noinfo();
         }
-        if (entrance < (int)*((unsigned char *)((int *)Storage(blocks).first) + block * 4 + 2))
+        if (entrance < (int)Storage(blocks).first[block].entranceCount)
         {
             int off = (int)BlockOffset((unsigned int)block) + entrance * 2;
             int v = memory[(unsigned int)off];
@@ -238,7 +238,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 {
     if (block != -1)
     {
-        int *first = ((int *)Storage(blocks).first);
+        Block *first = Storage(blocks).first;
         int size;
         if (first == 0)
         {
@@ -246,7 +246,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
         }
         else
         {
-            size = (int)(((int *)Storage(blocks).last) - first);
+            size = (int)(Storage(blocks).last - first);
         }
         if (size != blockRows * blockColumns)
         {
@@ -262,9 +262,9 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 void Pathfinding::MapAbstraction::SuperEntranceCell(int block, int entrance, int *outColumn, int *outRow)
 {
     int index = blockRows * blockColumns + block;
-    int count = (((int *)Storage(blocks).first) == 0)
+    int count = (Storage(blocks).first == 0)
                     ? 0
-                    : (((int)((int *)Storage(blocks).last) - (int)((int *)Storage(blocks).first)) >> 2);
+                    : (((int)Storage(blocks).last - (int)Storage(blocks).first) >> 2);
     if (index >= count)
     {
         *outRow = 0;
@@ -388,7 +388,7 @@ Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::
 // FUNCTION: 0x00A4A690
 Pathfinding::MapAbstraction::MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int n,
                                             const unsigned char *m, unsigned int mn)
-    : blockSize(bs), grid(g)
+    : blockSize(bs), grid(const_cast<Grid *>(g))
 {
     blockColumns = (g->columns + bs - 1) / bs;
     blockRows = (g->rows + bs - 1) / bs;
@@ -501,7 +501,7 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
     {
         return;
     }
-    if (k >= (int)*((unsigned char *)&blocks[block] + 2))
+    if (k >= (int)blocks[block].entranceCount)
     {
         return;
     }
@@ -509,7 +509,7 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
     unsigned int i = EdgesBegin(block, k);
     for (; i < end; ++i)
     {
-        unsigned int off = BlockOffset(block) + i + (unsigned int)*((unsigned char *)&blocks[block] + 2) * 2;
+        unsigned int off = BlockOffset(block) + i + (unsigned int)blocks[block].entranceCount * 2;
         unsigned char b = memory[off];
         signed char c = (signed char)(b & 0x1f);
         struct Pair
@@ -575,9 +575,9 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
         }
         else
         {
-            count = (int)(Storage(blocks).last - first);
+            count = (Storage(blocks).last - first);
         }
-        if ((int)index < count)
+        if (index < count)
         {
             if (!((unsigned int)index < (unsigned int)checkedCount(first, Storage(blocks).last)))
             {
@@ -652,7 +652,7 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
 // FUNCTION: 0x00A4B190
 int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
 {
-    if (!const_cast<Grid *>(grid)->IsWalkableCell(row, column))
+    if (!grid->IsWalkableCell(row, column))
     {
         return -1;
     }
@@ -699,7 +699,7 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if ((int)cur + blockSize < blockSize * blockSize && !floodVisited[(int)cur + blockSize] &&
-            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+            (unsigned char)grid->CanStepCoarse(
                 row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize + 1,
                 col0 + (int)cur % blockSize) != 0)
         {
@@ -708,7 +708,7 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if ((int)cur - blockSize >= 0 && !floodVisited[(int)cur - blockSize] &&
-            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+            (unsigned char)grid->CanStepCoarse(
                 row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize - 1,
                 col0 + (int)cur % blockSize) != 0)
         {
@@ -717,7 +717,7 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if ((int)cur % blockSize > 0 && !floodVisited[(int)cur - 1] &&
-            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+            (unsigned char)grid->CanStepCoarse(
                 row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
                 col0 + (int)cur % blockSize - 1) != 0)
         {
@@ -726,7 +726,7 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if ((int)cur % blockSize < blockSize - 1 && !floodVisited[(int)cur + 1] &&
-            (unsigned char)const_cast<Grid *>(grid)->CanStepCoarse(
+            (unsigned char)grid->CanStepCoarse(
                 row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
                 col0 + (int)cur % blockSize + 1) != 0)
         {

@@ -10,7 +10,7 @@ namespace Physics
 class PrismaticJoint : public Physics::Joint
 {
   public:
-    explicit PrismaticJoint(void *owner) : Joint(owner)
+    explicit PrismaticJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~PrismaticJoint()

@@ -44,45 +44,6 @@ struct StatUpdate
 
 class TxnPacket;
 
-class AsyncRequest
-{
-  public:
-    void SendRequest(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
-};
-
-class Persona
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual __int64 vf08();
-};
-
-class AccountManager
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual Persona *vf28();
-};
-
-class StatService
-{
-  public:
-    virtual AsyncRequest *vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C(void *request, StatUpdate *update, int count);
-};
-
 } // namespace Fesl
 
 // 0x0042C2E0: writes the stats as indexed fields under the prefix (UpdateStats, 0x0042CD40).

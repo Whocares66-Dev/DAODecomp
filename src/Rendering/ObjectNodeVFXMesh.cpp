@@ -33,6 +33,8 @@
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
+#include "ECMemory/ECMemory.h"
+#include "Renderer/SubmissionQueueProgram.h"
 namespace Math { class AABB; }
 namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
@@ -57,7 +59,6 @@ using namespace Graphics;
 
 namespace ECMemory
 {
-void __cdecl Free(void *memory);
 
 } // namespace ECMemory
 
@@ -110,7 +111,7 @@ static inline const float *RadiusAddress(const float &radius)
 // FUNCTION: 0x00559D70
 void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::VectorUA4f *offsetScale)
 {
-    materialInstance->SetLightmapOffsetAndScale(const_cast<Math::VectorUA4f *>(offsetScale));
+    materialInstance->SetLightmapOffsetAndScale(offsetScale);
 }
 
 // FUNCTION: 0x00559D80
@@ -271,7 +272,7 @@ void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::EC
     {
         delete materialInstance;
     }
-    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(const_cast<ECBase::ECString *>(materialName));
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
     materialInstance = inst;
     if (inst != 0)
     {
@@ -385,7 +386,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     Math::AABB box;
     __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
     GetBounds(&sphere, &box);
-    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
     __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
     __declspec(align(16)) Math::Matrix4x4f::Row output;
     float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
@@ -419,7 +420,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     {
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
-        m = *(Math::Matrix4x4f *)static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+        m = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
         Math::Matrix4x4f values = *m.Transpose(&transposed);
         obj->setObjectToCellMatrix((float *)&values);
     }
@@ -439,7 +440,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
         Math::AABB aabb;
         GetBounds(sphere, &aabb);
         Graphics::IRenderableNode *render = reinterpret_cast<Graphics::IRenderableNode *>((char *)this + 0x180);
-        float *matrix = render->GetWorldMatrix();
+        float *matrix = render->GetWorldMatrix()->m;
         sphere->TransformPositionInPlace(matrix);
     }
     return 1;
@@ -504,8 +505,7 @@ void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(Graphics::Memo
     ObjectNode::CollectResourceFootprint(visitor);
     if (sp1C0.target != 0)
     {
-        void *obj = sp1C0.Get();
-        (*(void(__thiscall **)(void *, void *))(*(char **)obj + 0x10))(obj, visitor);
+        sp1C0.Get()->CollectResourceFootprint(visitor);
     }
     if (ptr1B8 != 0)
     {
@@ -621,7 +621,7 @@ void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
 // FUNCTION: 0x0055ABD0
 bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<float> *positions)
 {
-    unsigned count = (unsigned)positions->size();
+    unsigned count = positions->size();
     if (count % 3 != 0)
         return false;
     bool result = false;
@@ -631,7 +631,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
     char *data = (char *)LockVertexBuffer(&declaration, &size);
     stride = GetVertexStride(static_cast<VertexElement *>(declaration));
     unsigned quotient = (int)size / (int)stride;
-    if (quotient > (unsigned)positions->size() / 3)
+    if (quotient > positions->size() / 3)
     {
         UnlockVertexBuffer();
         return false;
@@ -645,7 +645,7 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
             {
             }
             int offset = decl->offset;
-            int vertexCount = (int)((unsigned)positions->size() / 3);
+            int vertexCount = (int)(positions->size() / 3);
             if (vertexCount > 0)
             {
                 for (int j = 0; j < vertexCount; ++j)
@@ -682,7 +682,7 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     res.w = 1.0f;
 
     this->GetBounds(sph, &box);
-    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
     v.x = sph->center.x;
     v.y = sph->center.y;
     v.z = sph->center.z;
@@ -751,7 +751,7 @@ bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECStr
         for (int i = 0; i < semCount; ++i)
         {
             MaterialSemantic *semantic = (*semantics)[i];
-            MaterialTechnique *tech = reinterpret_cast<MaterialTechnique *>(semantic->GetTechnique());
+            MaterialTechnique *tech = semantic->GetTechnique();
             ECBase::ECDynArray<MaterialPass *> *passes = tech->GetPasses();
             int passCount = static_cast<int>(passes->size());
             for (int j = 0; j < passCount; ++j)
@@ -761,16 +761,15 @@ bool ObjectNodeMesh::GetTextureDefaultName(ECBase::ECString *name, ECBase::ECStr
                 int paramCount = static_cast<int>(artParams->size());
                 for (int k = 0; k < paramCount; ++k)
                 {
-                    ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
+                    ECBase::ECString *paramName = (*artParams)[k]->GetName();
                     if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
                             return false;
                         }
-                        ECBase::ECString *defName = static_cast<ECBase::ECString *>(
-                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName());
-                        *static_cast<ECBase::ECString *>(out) = *defName;
+                        ECBase::ECString *defName = static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
+                        *out = *defName;
                         return true;
                     }
                 }
@@ -888,9 +887,9 @@ bool GraphicsStructures::ObjectNodeCloth::slot1E()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0055B430
-float *ObjectNodeMesh::GetWorldMatrix()
+Math::Matrix4x4f *ObjectNodeMesh::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return &worldMatrix;
 }
 
 // FUNCTION: 0x0055B440
@@ -927,9 +926,7 @@ extern const unsigned int DAT_00AF046C;
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
@@ -975,14 +972,14 @@ GraphicsStructures::ObjectNodeVFXMesh::~ObjectNodeVFXMesh()
 }
 
 // FUNCTION: 0x0055B540
-bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *morph, bool highLod, int mode)
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
     bool result = ObjectNode::ApplyMorph(morph, highLod, mode);
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (meshBlueprint->boundingShape != 0)
     {
         const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
-        Morph::NodeInfo *info = static_cast<Morph *>(morph)->nodes.FindOrDefault(*key);
+        Morph::NodeInfo *info = morph->nodes.FindOrDefault(*key);
         switch (mode)
         {
         case 0:

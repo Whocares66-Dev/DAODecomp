@@ -1,6 +1,7 @@
 #pragma once
 class MessageRegistry;
 #include "NoWinClassMacros.h"
+#include "Input.h"
 // GUI::ScaleformManager (allocated 0x204 bytes: GUISystem::Initialize
 // 0x00523DD0 pushes 0x204 before the constructor 0x00517790): the Scaleform
 // movie host, owned by the GUISystem. Base Messages::MessageReceiver (its
@@ -76,7 +77,7 @@ class ScaleformManager : public Messages::MessageReceiver
     void DeliverAllTokens(bool paused);     // 0x00511CA0
     // No this: StopMovie's call at 0x00511959 sets no ecx and pops its one
     // argument (add esp,4 at 0x0051195E).
-    static int *MouseToViewport(int *pos); // 0x00510850
+    static Input::AxisPoint *MouseToViewport(Input::AxisPoint *pos); // 0x00510850
     // Members called with this in ecx: MapKeyCode at 0x00514E33 (mov ecx,edi),
     // SetKeyboardFilter at 0x0051C7B0 (g_scaleformManager), ResizeView at
     // 0x00514AB1 (OpenMovie's this), OpenMovie at 0x00514C7E (ecx kept) and
@@ -109,7 +110,7 @@ class ScaleformManager : public Messages::MessageReceiver
     void RemoveMovie(const ECBase::ECString &name, bool alsoUnload);  // 0x005151C0
     void CollectUnshownMovies(std::vector<GuiMovie *> *outVector);                       // 0x00515290
     void RemoveUnshownMovies();                                       // 0x00515320
-    void MoviesUnderPoint(const int *point,
+    void MoviesUnderPoint(const Input::AxisPoint *point,
                           std::vector<GuiMovie *> &outVector); // 0x00515560
     void SendKeysAndText();                                    // 0x00514C90
     void SendMouseMoves();                                     // 0x00515680
@@ -187,3 +188,9 @@ class ScaleformManager : public Messages::MessageReceiver
 };
 } // namespace GUI
 typedef char ScaleformManager_size[sizeof(GUI::ScaleformManager) == 0x204 ? 1 : -1];
+
+// Free functions defined in ScaleformManager.cpp, declared here once for all users.
+namespace GUI
+{
+void InstallScaleformAllocators();
+} // namespace GUI

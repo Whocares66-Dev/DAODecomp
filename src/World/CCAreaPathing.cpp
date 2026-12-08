@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "IRoomLayout.h"
 #include "ECBase/ECString.h"
+#include "CCAreaPathing.h"
 
 class CCCreature;
 
@@ -518,7 +519,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     }
     if (reachable)
     {
-        World *world = static_cast<World *>(g_clientExoApp->world);
+        World *world = g_clientExoApp->world;
         if (world)
         {
             float rr = 0.15000000596046448 < path->parameters->radius ? 0.15f : path->parameters->radius;
@@ -696,7 +697,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                 search.distance = search.distance + halfCell;
             } while (search.distance <= limit);
         }
-        return GetSafeLocation(pos, static_cast<float &>(radius), path, reachable, search.destination, true, 0,
+        return GetSafeLocation(pos, radius, path, reachable, search.destination, true, 0,
                                0.0f);
     }
 }
@@ -780,7 +781,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
         direction = *(Math::Vector4f *)::Vector3::Normalized((::Vector3 *)&unit, AsVector3(Subtract(goal, start)));
         CCArea *a = (CCArea *)this;
         int currentArea = CGameObject_data.Get();
-        if (!path->IsFree((void *)target, currentArea, 0, 0))
+        if (!path->IsFree(target, currentArea, 0, 0))
         {
             Math::Vector4f neg = FromXYZ(-direction.x, -direction.y, -direction.z);
             a->NearestFree(target, &neg, 2.0f, path, 0, &goal);
@@ -831,7 +832,7 @@ int CCObject::RequestPath(CCCreature *creature, const Math::Vector4f *target, co
             float radius = path->parameters->radius;
             bool canWalk =
                 ((CCArea *)this)
-                    ->WalkLine(*(::Vector3 *)&start, *(::Vector3 *)&goal, radius, kAreaPathingStepZLimit, &hit) == 1;
+                    ->WalkLine(start, goal, radius, kAreaPathingStepZLimit, &hit) == 1;
             if (canWalk)
             {
                 path->Clear();

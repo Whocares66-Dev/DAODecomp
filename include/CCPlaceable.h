@@ -175,7 +175,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                             bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
-    bool LoadWalkPatches(CResGFF *gff, void *ref);           // 0x007500E0
+    bool LoadWalkPatches(CResGFF *gff, unsigned int *ref);           // 0x007500E0
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
     int LoadModel(ECBase::ECString *param_1, void *param_2);             // 0x00752600

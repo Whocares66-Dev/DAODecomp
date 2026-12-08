@@ -9,11 +9,11 @@
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include "dao_vc8_intrin.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
 class Quaternion;
 
 namespace Math
 {
-float FastSqrtNoRefine(float);
 
 }
 
@@ -173,10 +173,8 @@ inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, c
 }
 
 // FUNCTION: 0x0057BF30
-void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, float dt)
+void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, EmitterParameters *settings, float dt)
 {
-    EmitterUpdateContext *frame = static_cast<EmitterUpdateContext *>(emitter);
-    const EmitterParameters *settings = static_cast<const EmitterParameters *>(params);
     float zero = 0.0f;
     Math::Vector4f direction;
     struct
@@ -305,9 +303,8 @@ void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, flo
 }
 
 // FUNCTION: 0x0057C340
-void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, void *, float dt)
+void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, void *, float dt)
 {
-    EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     unsigned int seed = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
     int r = (int)((seed >> 16) & 0x7fff);
     ParticleRandomSeedSpread = seed;
@@ -362,11 +359,9 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
 #pragma inline_depth(0)
 
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *parameters, float base, float range,
+void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *a, EmitterParameters *params, float base, float range,
                                                          Quaternion *frame)
 {
-    float *a = static_cast<float *>(a0);
-    EmitterParameters *params = static_cast<EmitterParameters *>(parameters);
     struct Locals
     {
         Math::Vector4f tmp, neg, diff, rotate, y, x, cross4, cross3, inner;
@@ -381,14 +376,14 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
     {
     case 0: {
         Math::Vector4f &tmp = l.tmp;
-        tmp.x = -a[8];
-        tmp.y = -a[9];
-        tmp.z = -a[10];
+        tmp.x = -a->vectors[2].x;
+        tmp.y = -a->vectors[2].y;
+        tmp.z = -a->vectors[2].z;
         axisA = tmp.v;
-        axisB = *(__m128 *)(a + 12);
-        tmp.x = -a[4];
-        tmp.y = -a[5];
-        tmp.z = -a[6];
+        axisB = a->vectors[3].v;
+        tmp.x = -a->vectors[1].x;
+        tmp.y = -a->vectors[1].y;
+        tmp.z = -a->vectors[1].z;
         res.v = tmp.v;
         break;
     }
@@ -411,14 +406,14 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
     case 3: {
         Vector3::NormalizedPair(
             Negate(l.neg, (const Vector3 &)velocity),
-            *Vector3::Cross((Vector3 *)&l.inner, &Negate(l.tmp, (const Vector3 &)velocity), (const Vector3 *)(a + 4)),
+            *Vector3::Cross((Vector3 *)&l.inner, &Negate(l.tmp, (const Vector3 &)velocity), (const Vector3 *)&a->vectors[1]),
             axisA.m128_f32, axisB.m128_f32);
         res.v = *(__m128 *)Vector3::Cross((Vector3 *)&l.cross4, (const Vector3 *)&axisA, (const Vector3 *)&axisB);
         break;
     }
     case 4: {
         Math::Vector4f &diff = l.diff;
-        const __m128 origin = _mm_load_ps(a);
+        const __m128 origin = _mm_load_ps(&a->vectors[0].x);
         diff.v = _mm_sub_ps(position, origin);
         const Vector3 &nz = Negate(l.neg, *(const Vector3 *)&Vector3f::UnitZ());
         Vector3::NormalizedPair(Negate(l.tmp, *(const Vector3 *)&Vector3f::UnitZ()),
@@ -439,7 +434,7 @@ done:
         axisA = *(__m128 *)p1;
         _ReadWriteBarrier();
         float *p2 = (float *)Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal,
-                                                      (float &)roll);
+                                                      roll);
         axisB = *(__m128 *)p2;
     }
 }
@@ -464,11 +459,11 @@ static inline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             Math::Vector4f &side);
 
 // FUNCTION: 0x0057C7B0
-void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, void *params, float dt)
+void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt)
 {
     rotationSpeed *= 1.0f;
-    const EmitterParameters &settings = *static_cast<const EmitterParameters *>(params);
-    const EmitterUpdateContext &context = *static_cast<const EmitterUpdateContext *>(updateContext);
+    const EmitterParameters &settings = *params;
+    const EmitterUpdateContext &context = *updateContext;
     if (!movementSpreadDisabled && (settings.movementSpreadX != 0.0f || settings.movementSpreadY != 0.0f))
         ApplyMovementSpread(params, updateContext, dt);
     const float &acceleration = settings.rotationalAcceleration;

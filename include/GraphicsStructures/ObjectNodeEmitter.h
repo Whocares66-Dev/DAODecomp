@@ -28,6 +28,7 @@ namespace GraphicsStructures
 {
 class ObjectNodeEmitterBlueprint;
 class EmitterRenderData;
+struct EmitterUpdateContext;
 class SplatObject;
 class Splat;
 template <class T> class Array;
@@ -76,7 +77,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, folded no op
     virtual void SpawnParticle(
-        float *position, float *direction, void *updateContext,
+        float *position, float *direction, EmitterUpdateContext *updateContext,
         bool directionGiven) = 0;            // 38 (bool:
                                              // ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle
                                              // 0x005525B0 hands it to Birth's bool
@@ -87,8 +88,8 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index) = 0;        // slot 17
     virtual int GetPrimitiveCount();                              // 0x00559FA0
     virtual int GetVertexCount();                                 // 0x00563790
-    virtual float *GetWorldMatrix();                              // 0x0055B430
-    virtual float *GetModelWorldMatrix();                         // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();                              // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                         // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                          // 0x0055B440
     virtual void SetUserParameters(UserParamMap *);                       // 0x005413E0
     virtual void GetUserParamName(ECBase::ECString *out);                     // 0x0053EE90
@@ -103,7 +104,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
 
     void Birth(float *outPositionAndVelocity, const float *position, const float *direction,
                bool directionGiven); // 0x0053F980
-    void BuildUpdateContext(void *outContext, const float *v0, const float *v1, const float *v2,
+    void BuildUpdateContext(EmitterUpdateContext *outContext, const float *v0, const float *v1, const float *v2,
                             const float *v3);               // 0x0053EBC0
     int ComputeSpawnCount(const float *movement, float dt); // 0x0053EC80
     void FadeIn();                                          // 0x0053DCD0
@@ -163,3 +164,6 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     static float s_infinity;
 };
 } // namespace GraphicsStructures
+
+// Free functions defined in ObjectNodeEmitter.cpp, declared here once for all users.
+unsigned int RandomBelow(unsigned int);

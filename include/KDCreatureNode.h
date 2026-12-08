@@ -18,14 +18,8 @@ class KDCreatureNode : public IKDNode
     void SetCreature(CCCreature *creature, int unused);
     void GetEntry(CreatureTreeEntry *out);
     KDCreatureNode() throw();
-    union {
-        void *creature;
-        unsigned int unk4;
-    };
-    union {
-        unsigned int flags;
-        unsigned int unk8;
-    };
+    CCCreature *creature;
+    unsigned int flags;
     union {
         KDCreatureNode *nextByX;
         KDCreatureNode *next;

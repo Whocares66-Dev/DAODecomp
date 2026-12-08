@@ -124,7 +124,7 @@ Math::Vector4f *SoundManager::GetListenerPosition(Math::Vector4f *out)
         out->y = 0.0f;
         out->z = 0.0f;
     }
-    return (Math::Vector4f *)(out);
+    return (out);
 }
 
 // From src/Audio/0x005B5EA0_SoundManager_GetCPUUsage.cpp
@@ -376,26 +376,26 @@ static inline __m128 AddV(const __m128 &a, const __m128 &b)
 }
 
 // FUNCTION: 0x005B6390
-bool SoundManager::SetListenerPosition(float *camera, float *player)
+bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player)
 {
-    float cx = camera[0];
+    float cx = camera->x;
     Math::Vector4f pos;
     pos.x = cx;
-    pos.y = camera[1];
-    pos.z = camera[2];
+    pos.y = camera->y;
+    pos.z = camera->z;
     bool result = false;
     if (player != 0)
     {
         float b = settings.listener.listenerBalance;
-        __m128 pv = *(__m128 *)player;
-        __m128 d = _mm_sub_ps(*(__m128 *)camera, pv);
+        __m128 pv = player->v;
+        __m128 d = _mm_sub_ps(camera->v, pv);
         Math::Vector4f s;
         Math::Vector4f dd;
         _mm_store_ps(&dd.x, d);
         s.x = dd.x * b;
         s.y = dd.y * b;
         s.z = dd.z * b;
-        _mm_store_ps(&pos.x, AddV(*(__m128 *)player, s.v));
+        _mm_store_ps(&pos.x, AddV(player->v, s.v));
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
@@ -416,7 +416,7 @@ bool SoundManager::FlushListenerPosition()
         p.x = r->listenerPosition.x;
         p.y = r->listenerPosition.y;
         p.z = r->listenerPosition.z;
-        if (Vector3::NotEquals((const Vector3 *)this, (const Vector3 *)&p))
+        if (Vector3::NotEquals((const Vector3 *)this, (&p)))
         {
             renderer->SetListenerPosition((const float *)this);
             return true;
@@ -465,7 +465,7 @@ bool SoundEventInstance::ApplyEventProperties()
         {
             is3D = p->is3D;
             maxDistance = p->maxDistance;
-            return c->SetEventProperties(reinterpret_cast<const PropArgs *>(p));
+            return c->SetEventProperties(p);
         }
     }
     return false;
@@ -741,28 +741,28 @@ FMOD::Event *SoundEventInstance::GetEvent()
 }
 
 // FUNCTION: 0x005B6A60
-bool SoundEventInstance::GetEventProperties(void *out, bool fromEvent)
+bool SoundEventInstance::GetEventProperties(EventProperties *out, bool fromEvent)
 {
     if (content != 0)
     {
         if (!fromEvent && cachedProperties != 0)
         {
-            *static_cast<EventProperties *>(out) = *cachedProperties;
+            *out = *cachedProperties;
             return true;
         }
-        return content->GetEventProperties(static_cast<int *>(out), !fromEvent);
+        return content->GetEventProperties(out, !fromEvent);
     }
     return false;
 }
 
 // FUNCTION: 0x005B6AB0
-bool SoundEventInstance::SetEventProperties(void *block)
+bool SoundEventInstance::SetEventProperties(const EventProperties *block)
 {
     if (block)
     {
         if (cachedProperties == 0)
             cachedProperties = new EventProperties;
-        *cachedProperties = *static_cast<const EventProperties *>(block);
+        *cachedProperties = *block;
         return ApplyEventProperties();
     }
     return false;
@@ -2789,9 +2789,9 @@ void SoundManager::UpdatePlaybackLimits()
                 float cutoff;
             };
             if (v->RawFirst() == 0)
-                (unsigned &)n = 0;
+                n = 0;
             else
-                (unsigned &)n = v->size();
+                n = v->size();
             {
                 unsigned i = 0;
                 __declspec(align(16)) float d[4];
@@ -3010,7 +3010,7 @@ bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, 
             {
                 inst->SetPitchOffset(p->pitch);
             }
-            cutsceneScale = (int)(p->flags & 4) > 0;
+            cutsceneScale = (p->flags & 4) > 0;
             if (p->flags & 8)
             {
                 inst->occludable = p->occludable;

@@ -60,10 +60,10 @@ class FrameBufferEffects
     static void ClearTargets();
     static void TriggerEvent(int event);
     void BlendValuesFrom(void *other, float t);
-    static void RemoveAutoClearTarget(void *target);
+    static void RemoveAutoClearTarget(FBRenderTargetResource *target);
     void Sort();
     unsigned LoadAndAdd(ECBase::ECString *name, bool enabled);
-    void Add(void *effect, unsigned char sort);
+    void Add(FrameBufferEffect *effect, unsigned char sort);
     void DeleteAll();
     static void LoadFile(Resources *resource, FrameBufferEffects *manager);
     static void Shutdown();
@@ -125,3 +125,14 @@ extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBuf
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 extern Renderer::TreeNode *DAT_00C1EA84;
 extern int DAT_00C1EA88;
+
+// Free functions defined in FrameBufferEffects.cpp, declared here once for all users.
+namespace Renderer
+{
+void SetFlag_0xC1E8B7(unsigned char);
+} // namespace Renderer
+
+namespace Renderer
+{
+int ParseFBEffectEvent(const wchar_t *);
+} // namespace Renderer

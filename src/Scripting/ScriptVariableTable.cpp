@@ -49,6 +49,7 @@
 #include <xmmintrin.h>
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
+#include "GUI/GUIPaperdoll.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -159,7 +160,7 @@ extern unsigned char g_scriptVarNamePoolInit;
 
 __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
-    return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
+    return Crc32Wide(str->c_str(), n);
 }
 
 extern NameEntryPool g_scriptVarNameEntryPool;
@@ -590,7 +591,6 @@ ECBase::ECString ValueRef::ReadString()
 }
 } // namespace Gff4
 
-bool IsLogSuppressed();
 
 // FUNCTION: 0x00702E90
 int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)
@@ -1013,7 +1013,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
 {
     struct
     {
-        int location, effect, itemProperty, command, event;
+        unsigned int location, effect, itemProperty, command, event;
     } handles;
     struct
     {
@@ -1029,7 +1029,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
     ECBase::ECString name;
     struct
     {
-        char list[20];
+        CResGFF::ListRef list;
         ECBase::ECString value;
     } variables;
     struct
@@ -1038,11 +1038,11 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
         int success;
     } field;
 
-    if (gff->GetList(variables.list, structRef, "VarTable"))
+    if (gff->GetList(&variables.list, structRef, "VarTable"))
     {
-        for (unsigned index = 0; index < gff->GetListCount(variables.list); ++index)
+        for (unsigned index = 0; index < gff->GetListCount(&variables.list); ++index)
         {
-            gff->GetListElement(&field.element, variables.list, index);
+            gff->GetListElement(&field.element, &variables.list, index);
             name = gff->ReadFieldCExoString(&field.element, "Name", &field.success, L"");
             unsigned type = gff->ReadFieldBYTE(&field.element, "Type", &field.success, 0);
             ScriptVariableKey key(GetDword_0xD0(), &name, 1);
@@ -1068,7 +1068,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 break;
             case 5:
                 gff->GetStruct(&handles.location, &field.element, "Value");
-                location.ReadFromGff(gff, reinterpret_cast<unsigned int *>(&handles.location));
+                location.ReadFromGff(gff, &handles.location);
                 ForScript_SetLocalLocation(&key, &location, create, flag);
                 break;
             case 6: {
@@ -1078,12 +1078,12 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
             }
             case 8:
                 gff->GetStruct(&handles.event, &field.element, "Value");
-                event.ReadFromResGFF(gff, reinterpret_cast<unsigned int *>(&handles.event));
+                event.ReadFromResGFF(gff, &handles.event);
                 ForScript_SetLocalEvent(&key, &event, create, flag);
                 break;
             case 9:
                 gff->GetStruct(&handles.command, &field.element, "Value");
-                command.Read(gff, reinterpret_cast<unsigned int *>(&handles.command), blocks.command);
+                command.Read(gff, &handles.command, blocks.command);
                 ForScript_SetLocalCommand(&key, &command, create, flag);
                 break;
             case 10: {
@@ -1092,7 +1092,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 blocks.effect.block = 0;
                 blocks.effect.blockOffset = 0;
                 blocks.effect.offset = 0;
-                effect.ReadFromSave(gff, reinterpret_cast<unsigned int *>(&handles.effect), &blocks.effect);
+                effect.ReadFromSave(gff, &handles.effect, &blocks.effect);
                 ForScript_SetLocalEffect(&key, &effect, create, flag);
                 break;
             }
@@ -1102,7 +1102,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
                 blocks.itemProperty.block = 0;
                 blocks.itemProperty.blockOffset = 0;
                 blocks.itemProperty.offset = 0;
-                itemProperty.ReadFromSave(gff, reinterpret_cast<unsigned int *>(&handles.itemProperty), &blocks.itemProperty);
+                itemProperty.ReadFromSave(gff, &handles.itemProperty, &blocks.itemProperty);
                 ForScript_SetLocalItemProperty(&key, &itemProperty, create, flag);
                 break;
             }
@@ -1119,7 +1119,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, i
 
 // From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
 // FUNCTION: 0x007048D0
-void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, void *registry)
+void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
     Gff4::Template svi(0x31495653);
     AddFieldInline(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
@@ -1185,7 +1185,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                 for (; j < count; ++j)
                                 {
                                     Gff4::BlockRef tmp;
-                                    elem = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&tmp, j));
+                                    elem = *list.GetStructListElement(&tmp, j);
                                     unsigned char def8;
                                     const wchar_t *def32;
                                     if (elem.block &&
@@ -1222,7 +1222,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     std::pair<unsigned int, unsigned int> p = DynArrayGet(missing, i);
                     key = DynArrayGet(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
-                    elem = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&tmp, base + i));
+                    elem = *list.GetStructListElement(&tmp, base + i);
                     elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, &key.type);
                     elem.SetStringById(Gff4::FieldId::ScriptVarTableName,
                                        &static_cast<const ScriptVariableKey &>(key.id).GetName());
@@ -1415,7 +1415,7 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
                 }
                 else
                 {
-                    elem = static_cast<ScriptVariable *&>(bucket->RawFirstRef()) + offset;
+                    elem = bucket->RawFirstRef() + offset;
                 }
                 ScriptVariable var;
                 ScriptVariableNames *table = elem->id.table;
@@ -1536,7 +1536,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 }
                                 const wchar_t *fallback;
                                 if (element.block &&
-                                    ReadLabel(generic) == GetSaveLabelForType((unsigned char)variable.type) &&
+                                    ReadLabel(generic) == GetSaveLabelForType(variable.type) &&
                                     variable.id.NameEquals_wstring(&element.GetStringById(
                                         Gff4::FieldId::ScriptVarTableName, AsString(fallback = 0))))
                                 {
@@ -1566,7 +1566,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 unsigned int fieldBuf[2];
                 Gff4::BlockRef &generic = *reinterpret_cast<Gff4::BlockRef *>(fieldBuf);
                 list.GetGenericListElement(&generic, i + base);
-                generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
+                generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
                     Gff4::BlockRef resolved;
                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);

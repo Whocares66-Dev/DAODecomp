@@ -44,8 +44,8 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     };
 
     SpeedTreeForest(const ECBase::ECString &n, bool plainForest);       // 0x00535BB0
-    virtual float *GetWorldMatrix();                                    // override slot 2, not yet matched
-    virtual float *GetModelWorldMatrix();                               // override slot 3, not yet matched
+    virtual Math::Matrix4x4f *GetWorldMatrix();                                    // override slot 2, not yet matched
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                               // override slot 3, not yet matched
     virtual ECBase::ECString *GetName();                                            // override slot 4, 0x00533050
     virtual void Render(Renderer::RenderContext *context);                           // override slot 5, 0x005370D0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                                // override slot 6, 0x00531F10
@@ -137,3 +137,6 @@ typedef char
 typedef char SpeedTreeForest_off_billboardMaterial[offsetof(SpeedTreeForest, billboardMaterial) == 0x5F0 ? 1 : -1];
 typedef char SpeedTreeForest_size[sizeof(SpeedTreeForest) == 0x600 ? 1 : -1];
 } // namespace GraphicsStructures
+
+// Free functions defined in SpeedTreeForest.cpp, declared here once for all users.
+void * __stdcall FMODMemoryAllocCallback(unsigned int, unsigned int);

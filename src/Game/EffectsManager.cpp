@@ -21,6 +21,7 @@
 #include "OnlineFeatures.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
+#include "GUI/GUIPaperdoll.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace
@@ -71,7 +72,7 @@ class DeathRemoveMatchers : public EffectMatcherVector
     __forceinline DeathRemoveMatchers(EffectMatcher &matcher, EffectMatcher::Predicate fn, int value, bool flag)
         : EffectMatcherVector(0)
     {
-        matcher.fn = (void *)fn;
+        matcher.fn = fn;
         matcher.arg = value;
         matcher.flag = flag;
         push_back(matcher);
@@ -83,7 +84,7 @@ class AbilityMatchers : public EffectMatcherVector
   public:
     AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
-        r.fn = (void *)&EffectMatcher::AbilityIs;
+        r.fn = &EffectMatcher::AbilityIs;
         r.arg = 0;
         r.flag = true;
         push_back(r);
@@ -108,7 +109,6 @@ typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 
 
 extern CRules *g_rules;
 
-bool IsLogSuppressed();
 
 static void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
@@ -183,7 +183,7 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
 }
 
 // FUNCTION: 0x0079F1E0
-void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, void *builder)
+void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, Gff4::RootedFile *builder)
 {
     AddEffectListField(unused, builder);
 }
@@ -512,13 +512,13 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
         EffectMatcher p;
         ECBase::ECDynArray<CGameEffect *> found(0);
         EffectMatcherVector filters((EffectMatcher::Predicate)EffectMatcher::TypeIs, type, false);
-        p.fn = (void *)&EffectMatcher::InvalidWordIs;
+        p.fn = &EffectMatcher::InvalidWordIs;
         p.arg = 0;
         p.flag = false;
         filters.push_back(p);
         if (excludedId != -1)
         {
-            p.fn = (void *)&EffectMatcher::IdIs;
+            p.fn = &EffectMatcher::IdIs;
             p.arg = excludedId;
             p.flag = true;
             filters.push_back(p);
@@ -658,15 +658,15 @@ template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
 bool EffectsHolder::HasSimulateDeath(bool param_1)
 {
     EffectMatcher t;
-    MatcherPattern matchers(t, (void *)&EffectMatcher::TypeIs, 0x415, false);
+    MatcherPattern matchers(t, &EffectMatcher::TypeIs, 0x415, false);
     if (param_1)
     {
-        t.fn = (void *)&EffectMatcher::EngineFlagIs;
+        t.fn = &EffectMatcher::EngineFlagIs;
         t.arg = 4;
         t.flag = false;
         matchers.push_back(t);
     }
-    t.fn = (void *)&EffectMatcher::InvalidWordIs;
+    t.fn = &EffectMatcher::InvalidWordIs;
     t.arg = 0;
     t.flag = false;
     matchers.push_back(t);
@@ -695,7 +695,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                     if (list != 0)
                     {
                         EffectMatcherVector filter(
-                            reinterpret_cast<EffectMatcher::Predicate>(&EffectMatcher::AbilityIsInjury), 0, false);
+                            &EffectMatcher::AbilityIsInjury, 0, false);
                         filter.push_back(EffectMatcher(&EffectMatcher::InvalidWordIs, 0, false));
                         ECBase::ECDynArray<CGameEffect *> out(0);
                         list->CollectEffectsMatchingPattern(&out, &filter);
@@ -837,7 +837,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
                 StartEffectVisual(holder, effect, &position);
                 unsigned areaOfEffectId = effect->aoeObjectId;
                 CCAreaOfEffectObject *found =
-                    static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId));
+                    g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId);
                 if (found != 0 && found->attachedToId == -1)
                 {
                     found->AttachToObject(ownerId);
@@ -896,7 +896,7 @@ int EffectsManager::RemoveAreaOfEffect(SEffectsHolder *holder, CGameEffect *effe
         CGameObject *target = g_clientExoApp->GetGameObjectById(effect->aoeObjectId);
         if (target != 0)
         {
-            CCAreaOfEffectObject *inner = (CCAreaOfEffectObject *)target->AsAreaOfEffectObject();
+            CCAreaOfEffectObject *inner = target->AsAreaOfEffectObject();
             if (inner != 0)
             {
                 inner->effectId = -1;
@@ -1021,7 +1021,7 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
     {
         EffectMatcherVector *matchers = filter;
         EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
+        matcher.fn = EffectMatcher::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
         matchers->push_back(matcher);
@@ -1435,11 +1435,11 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     }
     EffectMatcherVector filter(EffectMatcher::DurationTypeIs, 5, false);
     EffectMatcher m;
-    m.fn = (void *)&EffectMatcher::TypeIs;
+    m.fn = &EffectMatcher::TypeIs;
     m.arg = EffectTypeVisual;
     m.flag = false;
     filter.push_back(m);
-    m.fn = (void *)&EffectMatcher::InvalidWordIs;
+    m.fn = &EffectMatcher::InvalidWordIs;
     m.arg = 0;
     m.flag = false;
     filter.push_back(m);
@@ -1455,11 +1455,11 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
     RaiseRemoveEffect(holder, effect);
     EffectMatcher matcher;
     DeathRemoveMatchers matchers(matcher, &EffectMatcher::DurationTypeIs, 5, false);
-    matcher.fn = (void *)&EffectMatcher::TypeIs;
+    matcher.fn = &EffectMatcher::TypeIs;
     matcher.arg = EffectTypeVisual;
     matcher.flag = false;
     matchers.push_back(matcher);
-    matcher.fn = (void *)&EffectMatcher::InvalidWordIs;
+    matcher.fn = &EffectMatcher::InvalidWordIs;
     matcher.arg = 0;
     matcher.flag = false;
     matchers.push_back(matcher);

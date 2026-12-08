@@ -44,6 +44,7 @@ namespace GraphicsStructures
 {
 class ObjectParams;
 class Mesh;
+template <class T> class Array;
 class Morph;
 class ObjectBlueprint;
 class Object;
@@ -58,10 +59,10 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     // blueprint (+0x68) and object (+0x78) arrays, calling each element's
     // footprint slot
     virtual void GetMemoryFootprint(int *total, int *other);
-    virtual Graphics::IBaseObject *CreateObjectFromArgs(ECBase::ECString *name, ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
+    virtual Graphics::IBaseObject *CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
                                        ECBase::ECString *variant); // slot 2, 0x005784A0 (ret 0x1C)
     virtual Graphics::IBaseObject *CreateObject(ObjectParams *objectParams);    // slot 3, 0x00578340 (ret 4)
-    virtual Graphics::IBaseObject *CreateObjectDirect(ECBase::ECString *name, ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
+    virtual Graphics::IBaseObject *CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
                                      ECBase::ECString *replaceNode, ECBase::ECString *variant,
                                      void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
     virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
@@ -127,7 +128,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Multithreading::SynchSafePointer<Mesh> FindOrLoadMesh(ECBase::ECString *name,
                                                                   Graphics::GraphicsDriver *unused); // slot 33, 0x00579960 (ret 0xC; the
                                                                                // third argument is not read)
-    virtual void AddMesh(void *handle); // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then
+    virtual void AddMesh(Multithreading::SynchSafePointer<Mesh> *handle); // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then
                                         // MakeWeak on the new last element
     virtual Multithreading::SynchSafePointer<Mesh> LoadMesh(ECBase::ECString *name); // slot 35, 0x00579A70 (ret 8)
     virtual Multithreading::SynchSafePointer<Morph> FindOrLoadMorph(
@@ -135,7 +136,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
         Graphics::GraphicsDriver *device); // slot 36, 0x0057ADA0 (ret 0xC): walks +0x48
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> FindObjectBlueprint(
         const ECBase::ECString *name);                               // slot 37, 0x00579D20: walks +0x68
-    virtual void AddObjectBlueprint(void *handle); // slot 38, 0x0057B2D0 (ret 4):
+    virtual void AddObjectBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // slot 38, 0x0057B2D0 (ret 4):
                                                    // push_back on +0x68, MakeWeak
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> LoadObjectBlueprint(
         const ECBase::ECString *name);                               // slot 39, 0x0057A6F0 (ret 8)

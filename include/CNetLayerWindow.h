@@ -88,7 +88,6 @@ class CNetLayerWindow
     ZStream *deflStream;                                // +0x948
     ZStream *inflStream;                                // +0x94C
 
-  private:
     struct FrameHeader
     {
         unsigned char marker;

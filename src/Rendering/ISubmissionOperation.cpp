@@ -19,6 +19,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
+#include "Renderer/EclipseUmbraCommander.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -40,7 +41,6 @@ struct SOMaterialSortNodes
 };
 
 class RenderContext;
-RenderContext *GetViewState();
 
 } // namespace Renderer
 
@@ -60,7 +60,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-bool IsEnabled();
 
 }
 
@@ -107,13 +106,13 @@ static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *p
     data = CheckedData(*passes);
 }
 
-static inline void CopyMatrix(__m128 (&dst)[4], const float *src)
+static inline void CopyMatrix(Math::Matrix4x4f &dst, const float *src)
 {
-    const __m128 *rows = reinterpret_cast<const __m128 *>(src);
-    dst[0] = rows[0];
-    dst[1] = rows[1];
-    dst[2] = rows[2];
-    dst[3] = rows[3];
+    const Math::Matrix4x4f *rows = reinterpret_cast<const Math::Matrix4x4f *>(src);
+    dst.row[0] = rows->row[0];
+    dst.row[1] = rows->row[1];
+    dst.row[2] = rows->row[2];
+    dst.row[3] = rows->row[3];
 }
 
 #include "Renderer/SSFBEffectsEnabled.h"
@@ -310,7 +309,7 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderableNode *object)
 {
     Graphics::IRenderableNode *r = object;
-    float *t = r->GetWorldMatrix();
+    float *t = r->GetWorldMatrix()->m;
     __declspec(align(16)) Vector3 pos;
     pos.x = t[3];
     pos.y = t[7];
@@ -527,8 +526,8 @@ int Renderer::SSShadowsEnabled::vf08()
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
-    Graphics::MaterialObjectInstance *x = ((Graphics::IRenderableNode *)a)->GetMaterialInstance();
-    Graphics::MaterialObjectInstance *y = ((Graphics::IRenderableNode *)b)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *x = (a)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *y = (b)->GetMaterialInstance();
     Graphics::MaterialTechnique *pvVar1;
     Graphics::MaterialTechnique *pvVar2;
     Graphics::MaterialSemantic *s;
@@ -614,8 +613,8 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
             p40[j]->ExecuteOnObject(node);
         }
         ctx->currentNode = node;
-        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
-        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
+        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
+        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
         node->Render(ctx);
     }
 
@@ -663,8 +662,8 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                 for (unsigned int i = 0; i < objCount; ++i)
                 {
                     ctx->currentNode = objects[i];
-                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix());
-                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix());
+                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix()->m);
+                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix()->m);
                     objects[i]->RenderPasses(ctx, pass, passIdx);
                 }
             }
@@ -716,8 +715,8 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             if (!passIndex)
                 node->UpdateBonePalette();
             ctx->currentNode = node;
-            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
-            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
+            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix()->m);
+            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix()->m);
             node->RenderPasses(ctx, pass, passIndex);
 
             unsigned nextIndex = nodeIndex + 1;
@@ -833,7 +832,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
         {
             f20[i]->Execute(v0);
             i++;
-        } while (i < (unsigned)count20);
+        } while (i < count20);
     }
 
     i = 0;
@@ -843,7 +842,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
         {
             f10[i]->UpdateBonePalette();
             i++;
-        } while (i < (unsigned)count10);
+        } while (i < count10);
     }
 
     i = 0;
@@ -859,24 +858,24 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
                 Graphics::MaterialTechnique *tech = ms->GetTechnique();
                 Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
                 ctx->currentNode = f10[i];
-                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix());
-                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix());
+                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix()->m);
+                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix()->m);
                 f10[i]->RenderPasses(ctx, pass, self->passIndex);
             }
             i++;
-        } while (i < (unsigned)count10);
+        } while (i < count10);
     }
 
     unsigned count30 = self->items30.size();
 
     i = 0;
-    if (i < (unsigned)count30)
+    if (i < count30)
     {
         do
         {
             f30[i]->Execute(v0);
             i++;
-        } while (i < (unsigned)count30);
+        } while (i < count30);
     }
 }
 
@@ -1018,9 +1017,8 @@ Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(i
 }
 
 // FUNCTION: 0x00471CB0
-void Renderer::SubmissionStage::Submit(void *context)
+void Renderer::SubmissionStage::Submit(RenderContext *ctx)
 {
-    RenderContext *ctx = static_cast<RenderContext *>(context);
     if (submissionSwitch == 0 || submissionSwitch->IsEnabled())
     {
         switch (renderMode)
@@ -1081,7 +1079,7 @@ void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
         _invalid_parameter_noinfo();
     }
     CameraDistanceGreater tmp = pred;
-    std::_Sort(first, last, (int)((char *)last - (char *)first) >> 2, tmp);
+    std::_Sort(first, last, ((char *)last - (char *)first) >> 2, tmp);
 }
 
 // FUNCTION: 0x004720B0
@@ -1113,7 +1111,7 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void *nodes)
 {
-    Graphics::ICamera *t = (Graphics::ICamera *)(g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *t = (g_graphics->GetCurrentScene()->GetCamera());
     t->GetPosition(&s_eyePosition.x);
     switch (this->farthest)
     {
@@ -1184,7 +1182,7 @@ void Renderer::SubmissionStage::DestroyContents()
 // FUNCTION: 0x00472370
 void Renderer::SubmissionStage::AddOperation(unsigned int op)
 {
-    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const unsigned int &>(op));
+    ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>((op));
     ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
     int owner = reinterpret_cast<int>(this);
     switch (reinterpret_cast<int>(p->stagePhase))

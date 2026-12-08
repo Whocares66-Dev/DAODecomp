@@ -2,6 +2,7 @@
 
 namespace Physics
 {
+class IPhysicsActor;
 class ActorUserRecord
 {
   public:
@@ -12,7 +13,7 @@ class ActorUserRecord
     ~ActorUserRecord(); // out of line: the vector cleanup calls the folded empty body 0x005BDCF0
     void ResetObjectAndOwner();
     int objectId;      // +0x0
-    int owner;         // +0x4
+    IPhysicsActor *owner; // +0x4
     int roomId;        // +0x8
     int soundMaterial; // +0xC
 };

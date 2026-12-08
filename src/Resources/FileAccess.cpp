@@ -4,6 +4,7 @@
 #include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
+#include "Clock.h"
 
 class EngineServices;
 
@@ -15,7 +16,6 @@ unsigned __int64 g_FileReadMicroseconds;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 } // namespace Clock
 unsigned __int64 g_FileWriteBytes;
@@ -101,7 +101,7 @@ unsigned int ECFileAccess::FileAccess::Tell()
 // FUNCTION: 0x004C89F0
 unsigned long ECFileAccess::FileAccess::Seek(unsigned char origin, long distance, long distanceHigh)
 {
-    HANDLE hFile = (HANDLE)handle;
+    HANDLE hFile = handle;
     DWORD result = 0xffffffff;
     if (hFile != INVALID_HANDLE_VALUE)
     {
@@ -131,7 +131,7 @@ unsigned int ECFileAccess::FileAccess::Size()
 int ECFileAccess::FileAccess::Truncate()
 {
     DWORD result = 0xffffffff;
-    HANDLE hFile = (HANDLE)handle;
+    HANDLE hFile = handle;
     if (hFile != INVALID_HANDLE_VALUE)
     {
         result = SetEndOfFile(hFile);
@@ -210,7 +210,7 @@ bool ECFileAccess::FileAccess::WriteUtf16Bom()
 bool FileAccess::Flush()
 {
     bool result = false;
-    HANDLE hFile = (HANDLE)handle;
+    HANDLE hFile = handle;
     if (hFile != (HANDLE)0xffffffff)
     {
         BOOL ok = FlushFileBuffers(hFile);

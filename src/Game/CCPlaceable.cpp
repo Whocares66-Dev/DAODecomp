@@ -8,6 +8,10 @@
 #include "TlkString.h"
 #include "Core/ListQueue.h"
 #include "IGUISystem.h"
+#include "AI.h"
+#include "GUI/GUIPaperdoll.h"
+#include "Math/Math.h"
+#include "SaveSchema.h"
 class ItemRepository;
 struct AnimationRequest;
 struct Command;
@@ -215,11 +219,7 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
-
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
 
 } // namespace SaveSchema
 
@@ -380,13 +380,13 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
 __forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
+    return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline int LoadModelByRef(CCPlaceable *p, const ECBase::ECString &name, unsigned int param_2)
@@ -412,24 +412,24 @@ __forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *
         unsigned int bits;
     } def;
     def.field = value;
-    return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
+    return gff->ReadFieldBYTE(h, label, ok, (unsigned char)def.bits);
 }
 
 template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldINT(h, (char *)label, ok, value);
+    return gff->ReadFieldINT(h, label, ok, value);
 }
 
 template <class T>
 __forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldDWORD(h, (char *)label, ok, value);
+    return gff->ReadFieldDWORD(h, label, ok, value);
 }
 
 template <class T>
 __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
-    return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
+    return (T)gff->ReadFieldINT(h, label, ok, value);
 }
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
@@ -489,13 +489,11 @@ static __forceinline float Range(float &t, const double &hi, const double &lo)
 
 namespace Geometry
 {
-bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
 
 }
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -511,7 +509,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 }
 
@@ -523,7 +520,6 @@ template void list<unsigned int>::pop_front();
 
 } // namespace std
 
-bool IsLogSuppressed();
 
 namespace std
 {
@@ -822,7 +818,7 @@ int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString 
 
 static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 {
-    return ((ECBase::ECString *)&material.Trim(L" \t"))->ToLowerAscii().Crc32();
+    return ((&material.Trim(L" \t")))->ToLowerAscii().Crc32();
 }
 
 // FUNCTION: 0x0074C110
@@ -1199,7 +1195,7 @@ bool CCPlaceable::HasLosMask()
     bool r;
     if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
     {
-        ScriptVariableTable *sb = (ScriptVariableTable *)((char *)this + 0x2e0);
+        ScriptVariableTable *sb = &scriptVariables;
         if (sb != 0)
         {
             int key[2];
@@ -1233,7 +1229,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
     Physics::PhysicsObject *w = r->physicsObject;
     if (w == 0)
         return false;
-    ApplyMask(w, blocking ? *(int *)&collisionMask : 1);
+    ApplyMask(w, blocking ? *(&collisionMask) : 1);
     return false;
 }
 
@@ -1241,7 +1237,7 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
 
 // FUNCTION: 0x0074D3F0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -1471,7 +1467,7 @@ void CCPlaceable::Update()
         CCObject::UpdateRoom();
     UpdateEffects();
     CCObject::StepCommands((int)t, (int)(t >> 32));
-    ItemRepository *repo = *(ItemRepository **)inventory.GetValueAddress();
+    ItemRepository *repo = *inventory.GetValueAddress();
     DirtyFlaggable *df = (DirtyFlaggable *)((char *)repo + 0x48);
     if (df->dirty)
         df->vf04();
@@ -1572,7 +1568,7 @@ bool CCPlaceable::Covers(float *point)
                 float &x2 = pts.At(2)->x;
                 x2 = (volatile float &)half + x2;
                 float &y = pts.At(2)->y;
-                y = (float &)y + half;
+                y = y + half;
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
@@ -1760,12 +1756,12 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()
 {
-    if ((unsigned int)state < (unsigned int)walkPatches.count)
+    if ((unsigned int)state < walkPatches.count)
     {
         int *&piVar1 = ((int **)walkPatches.data)[state];
         if (piVar1 != 0)
         {
-            int *patch = (int *)*piVar1;
+            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position,
@@ -1785,7 +1781,7 @@ void CCPlaceable::UnstampTrapPatch()
         int *piVar1 = *slot;
         if (piVar1 != 0)
         {
-            void *patch = (void *)*piVar1;
+            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch(CGameObject_data.Get(), areaId, &position,
@@ -1925,11 +1921,11 @@ typedef SmartData::Attribute<
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     NamedMembersAttr;
 
-static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, void *attr)
+static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), name.size());
     table->AddMember(h, attr);
-    table->SetMemberName((ECBase::ECString *)&name, h);
+    table->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x0074EA90
@@ -2022,7 +2018,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         templateRef
             .CopyLowered(
-                gff->ReadFieldCResRef(structHandle, (char *)"TemplateResRef", &success, ResRef("")));
+                gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, param5);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
@@ -2488,7 +2484,7 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
         if (g->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
             trapDisarm = g->GetRawDword(Gff4::FieldId::SavegameObjectDCDisarmCheck, (unsigned int *)&trapDisarm);
         unsigned char keep = interactive;
-        ((ItemRepository *)*inventory.GetValueAddress())->LoadItemList(g, Gff4::FieldId::SavegameItems);
+        ((*inventory.GetValueAddress()))->LoadItemList(g, Gff4::FieldId::SavegameItems);
         interactive = keep;
         return 1;
     }
@@ -2531,10 +2527,10 @@ void CCPlaceable::RestoreState()
 }
 
 // FUNCTION: 0x007500E0
-bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
+bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
 {
     int success = 0;
-    unsigned int appearanceId = gff->ReadFieldDWORD(ref, (char *)"Appearance", &success, 0);
+    unsigned int appearanceId = gff->ReadFieldDWORD(ref, "Appearance", &success, 0);
     ECBase::ECString name;
     C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
     if (GetWalkPatchModelName(table, appearance, &name))
@@ -2576,10 +2572,10 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     ECBase::ECString::Format(&label, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
     vf70(label.c_str());
     autoRemoveKey = ReadByte(gff, h, "AutoRemoveKey", &ok, autoRemoveKey);
-    SetCurrentHealth(gff->ReadFieldSHORT(h, (char *)"Health", &ok, (short)GetHealth()), 1);
-    SetMaxHealth(gff->ReadFieldSHORT(h, (char *)"MaxHealth", &ok, (short)GetMaxHealth()));
+    SetCurrentHealth(gff->ReadFieldSHORT(h, "Health", &ok, (short)GetHealth()), 1);
+    SetMaxHealth(gff->ReadFieldSHORT(h, "MaxHealth", &ok, (short)GetMaxHealth()));
     keyName = gff->ReadFieldCExoString(h, "KeyName", &ok, keyName);
-    AssignLocString(locPopupText, gff->ReadFieldCExoLocString(h, (char *)"LocPopupText", &ok, locPopupText));
+    AssignLocString(locPopupText, gff->ReadFieldCExoLocString(h, "LocPopupText", &ok, locPopupText));
     trapDisarmable = ReadByte(gff, h, "TrapDisarmable", &ok, trapDisarmable);
     trapDetectable = ReadByte(gff, h, "TrapDetectable", &ok, trapDetectable);
     trapDisarm = ReadInt(gff, h, "TrapDisarm", &ok, trapDisarm);
@@ -2599,7 +2595,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     if (staticValue == 1)
         ForScript_SetPlot(true);
     artMode.CopyLowered(
-        gff->ReadFieldCResRef(h, (char *)"ArtMode", &ok, ResRef(artMode)));
+        gff->ReadFieldCResRef(h, "ArtMode", &ok, ResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);
@@ -2630,8 +2626,8 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     }
     treasureRank = ReadInt(gff, h, "Rank", &ok, treasureRank);
     treasureCategory = ReadInt(gff, h, "TreasureCategory", &ok, treasureCategory);
-    roomId1 = gff->ReadFieldINT(h, (char *)"RoomID1", &ok, roomId1);
-    roomId2 = gff->ReadFieldINT(h, (char *)"RoomID2", &ok, roomId2);
+    roomId1 = gff->ReadFieldINT(h, "RoomID1", &ok, roomId1);
+    roomId2 = gff->ReadFieldINT(h, "RoomID2", &ok, roomId2);
     return 1;
 }
 
@@ -2933,7 +2929,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
             ItemIteratorHandle it((ItemLocation *)inventory.Get());
             while (IteratorValid(it))
             {
-                CCItem *item = (CCItem *)IteratorCurrent(it);
+                CCItem *item = IteratorCurrent(it);
                 if (item != 0)
                 {
                     g_rules->GetInt(6, item->GetBaseItem(), 0x15032bb, &found);
@@ -3024,19 +3020,19 @@ struct SaveTemplate : Gff4::Template
 unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     SaveTemplate local(0x31434c50);
-    CCObject::SaveSchema_IdTagPosition(&local, (int)registry);
-    CCObject::SaveSchema_TemplateResRef(&local, (int)registry);
-    CCObject::SaveSchema_Orientation(&local, (int)registry);
-    CCObject::SaveSchema_Active(&local, (int)registry);
-    CCObject::SaveSchema_Immortal(&local, (int)registry);
-    CCObject::SaveSchema_Plot(&local, (int)registry);
-    CCObject::SaveSchema_IsPlotGiver(&local, (int)registry);
+    CCObject::SaveSchema_IdTagPosition(&local, registry);
+    CCObject::SaveSchema_TemplateResRef(&local, registry);
+    CCObject::SaveSchema_Orientation(&local, registry);
+    CCObject::SaveSchema_Active(&local, registry);
+    CCObject::SaveSchema_Immortal(&local, registry);
+    CCObject::SaveSchema_Plot(&local, registry);
+    CCObject::SaveSchema_IsPlotGiver(&local, registry);
     SaveSchema::AddObjectEventScriptField(&local, registry);
     SaveSchema::AddCommandListAndActionQueueFields(&local, registry);
-    CCObject::SaveSchema_ScriptVarTable(&local, (int)registry);
+    CCObject::SaveSchema_ScriptVarTable(&local, registry);
     CCObject::SaveSchema_EffectList(&local, registry);
     SaveSchema::AddObjectNameField(&local, registry);
-    CCObject::SaveSchema_InteractionRadius(&local, (int)registry);
+    CCObject::SaveSchema_InteractionRadius(&local, registry);
     local.AddField(Gff4::FieldId::SavegameObjectHealth, 5);
     local.AddField(Gff4::FieldId::SavegameObjectMaxHealth, 5);
     local.AddField(Gff4::FieldId::SavegameAreaPlaceableState, 2);
@@ -3052,7 +3048,7 @@ unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
     local.AddField(Gff4::FieldId::SavegameObjectTrapDetected, 0);
     local.AddField(Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
     local.AddField(Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
-    Gff4::RootedFile *rf = (Gff4::RootedFile *)registry;
+    Gff4::RootedFile *rf = registry;
     unsigned int r = rf->AddTemplate(&local);
     return r;
 }

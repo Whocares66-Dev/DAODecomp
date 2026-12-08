@@ -21,6 +21,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Clock.h"
 
 class CVirtualMachineScript;
 
@@ -34,7 +35,6 @@ class DeletableObject
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 }
 
@@ -280,7 +280,7 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     void *p = e->data;
     delete e;
     *ev = 0;
-    CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
         if (obj->AsObject() != 0)

@@ -2,6 +2,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Math/MathEpsilon.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -175,9 +176,6 @@ unsigned int g_selectedTarget = 0xffffffff;
 
 class WorldObject;
 
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
-
-unsigned int __cdecl RandomBelow(unsigned int max);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
 // CastCursorRay / UpdateAim. Kept out of line, as in the executable.
@@ -256,13 +254,13 @@ static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg
 
 static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
 {
-    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    attr->RemoveMember(attr->GetMemberId(&name));
 }
 
 static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->ClearObject(((SmartData::IAttribute *)&tm->tokens)->GetMemberId(&name));
 }
 
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
@@ -270,14 +268,14 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, void *member)
+static inline void RegisterNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
     attr->AddMember(h, member);
-    attr->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    attr->SetMemberName(&name, h);
 }
 
 template <class T> static inline void RegisterMessageText(const ECBase::ECString &name)
@@ -351,14 +349,16 @@ struct InteractionFlag
     }
 };
 
-struct DragPoint
+
+struct DragPoint : Input::AxisPoint
 {
-    int x, y;
     DragPoint()
     {
     }
-    DragPoint(int a, int b) : x(a), y(b)
+    DragPoint(int a, int b)
     {
+        x = a;
+        y = b;
     }
 };
 
@@ -846,25 +846,15 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
     Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
-        Vec4Pod position;
+        Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
         camera->GetPosition(&position.x);
-        Vec4Pod delta1;
+        Math::Vector4f delta1;
         delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
-        Vec4Pod delta2;
+        Math::Vector4f delta2;
         delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
@@ -954,8 +944,8 @@ void GameModeExplore::CastCursorRay()
 {
     hitCount = 0;
     World *world = g_clientExoApp->world;
-    DragPoint pos;
-    INPUT_AXIS_PAIR(Input::Get(), &pos.x, 0x2b);
+    Input::AxisPoint pos;
+    INPUT_AXIS_PAIR(Input::Get(), &pos, 0x2b);
     if (pos.x <= -1 || pos.y <= -1)
     {
         hitCount = 0;
@@ -965,22 +955,12 @@ void GameModeExplore::CastCursorRay()
     Graphics::ICamera *p = s->GetCamera();
     if (p != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
         __declspec(align(16)) float dirBuf[4];
-        Vec4Pod from;
+        Math::Vector4f from;
         from.x = 0;
         from.y = 0;
         from.z = 0;
-        Vec4Pod to;
+        Math::Vector4f to;
         to.x = 0;
         to.y = 0;
         to.z = 0;
@@ -1214,7 +1194,7 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 // FUNCTION: 0x0070BC60
 bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
 {
-    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
+    g_clientExoApp->gameModeController->orders
         ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
 }
@@ -1257,7 +1237,7 @@ void GameModeExplore::BeginDragSelect()
         g_clientExoApp->guiSystem->GetSelectionBox();
     if (box != 0)
     {
-        box->SetCorners(s_dragSelectStart, s_dragSelectStart);
+        box->SetCorners(&s_dragSelectStart.x, &s_dragSelectStart.x);
     }
 }
 
@@ -1380,7 +1360,7 @@ void GameModeExplore::SetHoverObject(int param_1)
 bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage &messageRef)
 {
     unsigned int id = cursorObject;
-    g_clientExoApp->GetParty()->Select(id, *(const bool *)&messageRef.flag4);
+    g_clientExoApp->GetParty()->Select(id, *(&messageRef.flag4));
     return true;
 }
 
@@ -2198,7 +2178,7 @@ inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
 static inline SmartData::SmartObject *FindTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    return manager->GetObject(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0070D760
@@ -3057,7 +3037,7 @@ void GameModeExplore::MarkAimedArea()
         radius = g_abilityTargeting.length;
     float expanded = static_cast<float>(radius + 5.0);
     Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
-    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
+    IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
     if (!room)
         return;
 
@@ -3205,7 +3185,7 @@ void GameModeExplore::UpdateAim()
             ((CCObject *)visual)->SetPosition(&g_abilityTargeting.center, false);
             if (g_abilityTargeting.shape == 2)
             {
-                static_cast<CCVisualEffect *>(visual)->SetOrientation(&g_abilityTargeting.direction.v);
+                visual->SetOrientation(&g_abilityTargeting.direction.v);
             }
         }
         savedThis->MarkAimedArea();
@@ -3292,7 +3272,7 @@ void GameModeExplore::Leave(int arg)
 // FUNCTION: 0x00711680
 void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f * e)
 {
-    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)->UseAbility(a, b, c, d, e);
+    g_clientExoApp->gameModeController->orders->UseAbility(a, b, c, d, e);
     EndTargeting();
 }
 
@@ -3636,11 +3616,11 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
     int a, b;
     bool down = INPUT_IS_DOWN(Input::Get(), 0x31);
     list->Clear(false);
-    DragPoint axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
+    Input::AxisPoint axis;
+    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
 
-    DragPoint minimum(MinInt(axis.x, s_dragSelectStart[0]), MinInt(axis.y, s_dragSelectStart[1]));
-    DragPoint maximum(MaxInt(axis.x, s_dragSelectStart[0]), MaxInt(axis.y, s_dragSelectStart[1]));
+    DragPoint minimum(MinInt(axis.x, s_dragSelectStart.x), MinInt(axis.y, s_dragSelectStart.y));
+    DragPoint maximum(MaxInt(axis.x, s_dragSelectStart.x), MaxInt(axis.y, s_dragSelectStart.y));
     int width = maximum.x - minimum.x;
     int height = maximum.y - minimum.y;
     __declspec(align(16)) Rect rect;
@@ -3709,20 +3689,20 @@ void GameModeExplore::UpdateDragSelect()
 
     if (!s_dragSelecting && down)
     {
-        if (s_dragSelectStart[0] == s_noDragStart.x && s_dragSelectStart[1] == s_noDragStart.y)
+        if (s_dragSelectStart.x == s_noDragStart.x && s_dragSelectStart.y == s_noDragStart.y)
         {
-            DragPoint temp;
+            Input::AxisPoint temp;
             int key = 0x2b;
-            int *v = Input::Get()->AxisPair(&temp.x, &key);
-            s_dragSelectStart[0] = v[0];
-            s_dragSelectStart[1] = v[1];
+            Input::AxisPoint *v = Input::Get()->AxisPair(&temp, &key);
+            s_dragSelectStart.x = v->x;
+            s_dragSelectStart.y = v->y;
         }
         else
         {
-            DragPoint temp;
+            Input::AxisPoint temp;
             int key = 0x2b;
-            int *v = Input::Get()->AxisPair(&temp.x, &key);
-            if (abs(v[0] - s_dragSelectStart[0]) * 2 > 7)
+            Input::AxisPoint *v = Input::Get()->AxisPair(&temp, &key);
+            if (abs(v->x - s_dragSelectStart.x) * 2 > 7)
                 BeginDragSelect();
         }
     }
@@ -3741,7 +3721,7 @@ void GameModeExplore::UpdateDragSelect()
             if (party && s_dragSelection.InlineSize())
                 party->SetSelection(&s_dragSelection, true);
             s_dragSelecting = false;
-            *(DragPoint *)s_dragSelectStart = s_noDragStart;
+            s_dragSelectStart = s_noDragStart;
             box->visible = false;
             return;
         }
@@ -3749,18 +3729,18 @@ void GameModeExplore::UpdateDragSelect()
     else
     {
         SetDragSelectHighlight(&s_dragSelection, false);
-        *(DragPoint *)s_dragSelectStart = s_noDragStart;
+        s_dragSelectStart = s_noDragStart;
     }
     if (s_dragSelecting)
     {
-        DragPoint p;
+        Input::AxisPoint p;
         box->visible = true;
         int key = 0x2b;
-        Input::Get()->AxisPair(&p.x, &key);
-        DragPoint tl(p.x < s_dragSelectStart[0] ? p.x : s_dragSelectStart[0],
-                     p.y < s_dragSelectStart[1] ? p.y : s_dragSelectStart[1]);
-        DragPoint br(p.x > s_dragSelectStart[0] ? p.x : s_dragSelectStart[0],
-                     p.y > s_dragSelectStart[1] ? p.y : s_dragSelectStart[1]);
+        Input::Get()->AxisPair(&p, &key);
+        DragPoint tl(p.x < s_dragSelectStart.x ? p.x : s_dragSelectStart.x,
+                     p.y < s_dragSelectStart.y ? p.y : s_dragSelectStart.y);
+        DragPoint br(p.x > s_dragSelectStart.x ? p.x : s_dragSelectStart.x,
+                     p.y > s_dragSelectStart.y ? p.y : s_dragSelectStart.y);
         if (!s_dragBoxMoved && (abs(tl.x - br.x) > 2 || abs(tl.y - br.y) > 2))
             s_dragBoxMoved = true;
         box->SetCorners(&tl.x, &br.x);
@@ -3820,7 +3800,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
     if (!party)
         return false;
     GameModeController *controller = g_clientExoApp->gameModeController;
-    Orders *orders = static_cast<Orders *>(controller->field_0xAC);
+    Orders *orders = controller->orders;
     ECBase::ECDynArray<CCCreature *> selected(0);
     switch (action)
     {
@@ -3979,11 +3959,8 @@ void GameModeExplore::Update(float dt)
         UpdateCursor();
         UpdateHighlightedObject();
     }
-    struct
-    {
-        int x, y;
-    } axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
+    Input::AxisPoint axis;
+    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
     if (axis.x == -1 && axis.y == -1)
         pickTimer = -1.0f;
     UpdatePartyFollowers();
@@ -4274,7 +4251,7 @@ GameModeExplore::GameModeExplore(int a, CameraRig *b)
     RegisterTokenObject(L"GameModeExplore", this);
     SmartData::IAttribute *selfAttr = static_cast<SmartData::IAttribute *>(this);
     RegisterNamedMember(selfAttr, L"GUITargetedPlayer", &s_guiTargetedPlayer);
-    RegisterNamedMember(selfAttr, L"InTargetingMode", &g_abilityTargeting);
+    RegisterNamedMember(selfAttr, L"InTargetingMode", &g_abilityTargeting.attr);
     RegisterNamedMember(selfAttr, L"TargetRadius", &s_targetRadius);
     RegisterNamedMember(selfAttr, L"CrossHairPosX", &s_crossHairPosX);
     RegisterNamedMember(selfAttr, L"CrossHairPosY", &s_crossHairPosY);
@@ -4349,7 +4326,7 @@ bool GameModeExplore::RunsPerception()
     return true;
 }
 
-int GameModeExplore::s_dragSelectStart[2];
+Input::AxisPoint GameModeExplore::s_dragSelectStart;
 
 // FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
 // FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''

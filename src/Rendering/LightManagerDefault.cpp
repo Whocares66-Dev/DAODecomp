@@ -18,6 +18,7 @@
 #include "Renderer/RenderContext.h"
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
+#include "Renderer/EclipseUmbraCommander.h"
 namespace GraphicsStructures { class ObjectNodeLight; }
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
@@ -193,7 +194,6 @@ void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 class ObjectNodeLightReference;
 
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 
 } // namespace Renderer
 
@@ -386,7 +386,7 @@ float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
     local.y = inv;
     local.z = inv;
     local.w = 1.0f;
-    __m128 b = *(__m128 *)&local.x;
+    __m128 b = local.v;
     *(__m128 *)out = _mm_mul_ps(a, b);
     return out;
 }
@@ -545,7 +545,7 @@ void Renderer::LightManagerDefault::PrepareFrame()
                     hp.w = 1.0f;
                     Math::Vector4f d;
                     Math::Vector4f n;
-                    shadowDirection.NormalizedW((float *)Math::Vector4f::NormalizedXYZ(
+                    shadowDirection.NormalizedW(Math::Vector4f::NormalizedXYZ(
                         (float *)&n, (float *)Math::Vector4f::SubHomogeneous(&d, &hp, &focus)));
                     return;
                 }
@@ -597,7 +597,7 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     }
     else
     {
-        Math::Sphere *p = static_cast<Math::Sphere *>(renderable->GetBoundingSphere());
+        Math::Sphere *p = renderable->GetBoundingSphere();
         if (p != 0)
         {
             c.v = p->center.v;
@@ -1210,7 +1210,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
-        ((GraphicsStructures::ILight *)((char *)light + 0x180))->GetPosition(&position.x);
+        light->GetPosition(&position.x);
         Math::Vector4f color;
         color.x = 0.0f;
         color.y = 0.0f;
@@ -1278,7 +1278,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
     {
         if (found)
             break;
-        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
+        if (AtOrEmpty(references, i).Get()->node == light)
             found = true;
     }
     if (!found)
@@ -1295,7 +1295,7 @@ void Renderer::LightList::Erase(GraphicsStructures::ObjectNodePointLight *light)
     unsigned count = references.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        if (AtOrEmpty(references, i).Get()->node == reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(light))
+        if (AtOrEmpty(references, i).Get()->node == light)
         {
             AtOrEmpty(references, i) = 0;
             references.RemoveAtSwap(i);
@@ -1342,11 +1342,11 @@ Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISce
     sunColorLevel.x = 0.0f;
     sunColorLevel.y = 0.0f;
     sunColorLevel.z = 0.0f;
-    ((float &)sunColorLevel.w) = 0.0f;
+    (sunColorLevel.w) = 0.0f;
     sunColorFigures.x = 0.0f;
     sunColorFigures.y = 0.0f;
     sunColorFigures.z = 0.0f;
-    ((float &)sunColorFigures.w) = 0.0f;
+    (sunColorFigures.w) = 0.0f;
     ((volatile bool &)useLightSubsets) = true;
     float one = 0.0f;
     ApplyQuality();
@@ -1491,10 +1491,10 @@ void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *ob
                     b = true;
                 }
             }
-            ChooseForLevel(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection.x, &sunColorLevel.x, a, b);
+            ChooseForLevel(&obj, &sunDirection.x, &sunColorLevel.x, a, b);
             return;
         }
-        ChooseForMoving(const_cast<Graphics::IRenderableNode **>(&obj), &sunDirection, &sunColorFigures, false);
+        ChooseForMoving(&obj, &sunDirection, &sunColorFigures, false);
     }
 }
 

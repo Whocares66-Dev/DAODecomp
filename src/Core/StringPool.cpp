@@ -170,7 +170,7 @@ static inline wchar_t *BlockContents(ECPrivate::Block *block)
 {
     __int64 mask = (1 << block->shift) - 1;
     return reinterpret_cast<wchar_t *>(
-        static_cast<unsigned int>(((static_cast<__int64>(reinterpret_cast<unsigned int>(block)) + 16 + mask) & ~mask)));
+        ((((reinterpret_cast<unsigned int>(block)) + 16 + mask) & ~mask)));
 }
 
 static inline unsigned int GetBlockFlags(const ECPrivate::Block *block)
@@ -180,7 +180,7 @@ static inline unsigned int GetBlockFlags(const ECPrivate::Block *block)
 
 static inline void SetBlockFlags(ECPrivate::Block *block, unsigned int flags)
 {
-    block->flags = static_cast<unsigned char>(flags);
+    block->flags = (flags);
 }
 
 static inline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int &freeCount)
@@ -212,7 +212,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
     case 8:
     case 10: {
         LogPrintf(L"\nString Pool: %ls\n", name);
-        unsigned int limit = static_cast<unsigned int>(largeStringMaxBytes) + 0x18;
+        unsigned int limit = (largeStringMaxBytes) + 0x18;
         int count = 0, freeCount = 0;
         Block *block = GetNextBlock(0);
         while (block)
@@ -256,7 +256,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\n Total %d large strings allocated, %d are free. \n\n", count, freeCount);
         unsigned int used = GetUsedBytes();
         LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize,
-                  (double)((float)used / (float)arenaSize * 100.0));
+                  ((float)used / (float)arenaSize * 100.0));
         break;
     }
     case 9: {
@@ -302,7 +302,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         LogPrintf(L"\n Total %d strings allocated.\r\n\r\n", total);
         unsigned int used = GetUsedBytes();
         LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n", used, arenaSize,
-                  (double)((float)used / (float)arenaSize * 100.0));
+                  ((float)used / (float)arenaSize * 100.0));
         LogPrintf(L"Average string length: %d\n\n", length / total);
         break;
     }

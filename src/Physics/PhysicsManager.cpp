@@ -37,7 +37,6 @@
 
 namespace Console
 {
-void Print(const ECBase::ECString &text, int channel, float seconds);
 
 }
 
@@ -57,7 +56,6 @@ int __cdecl ToNxPlatform(int *platform);
 
 namespace ECMemory
 {
-void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
 
 }
 
@@ -459,9 +457,8 @@ Physics::PhysicsManager *Physics::PhysicsManager::Get()
 }
 
 // FUNCTION: 0x008195C0
-bool Physics::PhysicsManager::CookTriangleMesh(void *src, void *owner)
+bool Physics::PhysicsManager::CookTriangleMesh(MeshShapePrototype *proto, MemoryStream *owner)
 {
-    MeshShapePrototype *proto = static_cast<MeshShapePrototype *>(src);
     NxTriangleMeshDesc d;
     d.numVertices = proto->vertexCount;
     d.numTriangles = proto->triangleCount;
@@ -473,16 +470,15 @@ bool Physics::PhysicsManager::CookTriangleMesh(void *src, void *owner)
     int platform = proto->heightFieldVerticalAxis;
     d.heightFieldVerticalAxis = (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
     d.heightFieldVerticalExtent = proto->heightFieldVerticalExtent;
-    NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+    NxStream *stream = owner->buffer.p;
     if (NxCookTriangleMesh(d, *stream))
         return true;
     return false;
 }
 
 // FUNCTION: 0x00819680
-bool Physics::PhysicsManager::CookConvexMesh(void *src, void *owner)
+bool Physics::PhysicsManager::CookConvexMesh(ConvexShapePrototype *proto, MemoryStream *owner)
 {
-    ConvexShapePrototype *proto = static_cast<ConvexShapePrototype *>(src);
     NxConvexMeshDesc d;
     d.numVertices = proto->field_0xE0;
     d.numTriangles = proto->field_0xE4;
@@ -491,14 +487,14 @@ bool Physics::PhysicsManager::CookConvexMesh(void *src, void *owner)
     d.points = proto->field_0xF4;
     d.triangles = proto->field_0xF8;
     d.flags = proto->field_0xF0;
-    NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+    NxStream *stream = owner->buffer.p;
     if (NxCookConvexMesh(d, *stream))
         return true;
     return false;
 }
 
 // FUNCTION: 0x008196F0
-bool Physics::PhysicsManager::CookClothMesh(ClothMeshPrototype *s, void *owner)
+bool Physics::PhysicsManager::CookClothMesh(ClothMeshPrototype *s, MemoryStream *owner)
 {
     NxClothMeshDesc d;
     d.numVertices = s->numVertices;
@@ -513,7 +509,7 @@ bool Physics::PhysicsManager::CookClothMesh(ClothMeshPrototype *s, void *owner)
     d.vertexMasses = s->vertexMasses;
     d.vertexFlags = s->vertexFlags;
     d.weldingDistance = s->weldingDistance;
-    NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+    NxStream *stream = owner->buffer.p;
     if (NxCookClothMesh(d, *stream))
         return true;
     return false;

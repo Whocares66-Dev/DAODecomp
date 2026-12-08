@@ -391,7 +391,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                     if (creature != 0)
                         meets = creature->MeetsItemRequirement(item, i);
                     int strref = 0;
-                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, (const wchar_t *)0);
+                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, 0);
                     C2DASource *table = g_rules->gdaStore->FindTable(0x62);
                     if (table != 0)
                     {
@@ -407,7 +407,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                             desc.append(L" " + *LocString(strref).GetText());
                         }
                     }
-                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                    result.append(ECBase::ECString((long)meets, 0) + L";" + desc + L";");
                 }
             }
         }
@@ -439,7 +439,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                     {
                         meets = creature->MeetsItemPropertyCondition(item, i);
                     }
-                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                    result.append(ECBase::ECString((long)meets, 0) + L";" + desc + L";");
                 }
             }
         }
@@ -523,7 +523,7 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie *movie, const char *name)
     ECBase::ECString result(L"");
     if (obj != 0)
     {
-        result = *((LocString *)obj->nameAttribute.GetValueAddress())->GetText();
+        result = *(obj->nameAttribute.GetValueAddress())->GetText();
     }
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }

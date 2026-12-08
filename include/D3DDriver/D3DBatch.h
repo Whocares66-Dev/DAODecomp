@@ -45,7 +45,7 @@ class D3DBatch : public Graphics::Batch
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 14, 0x00870AE0
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // IMemoryFootprint slot 1, 0x00870A40
-    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
+    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
                       Graphics::IndexRenderStream * a5); // slot 15, 0x00870D40
     virtual unsigned vf40();        // slot 16, 0x0090AA50: mov eax,[ecx+0x68] (primitiveType);
                                     // Draw/DrawRange pass it to DrawPrimitive
@@ -54,10 +54,10 @@ class D3DBatch : public Graphics::Batch
 
     // Binds the given stream, or every stream of the batch; offset -1 means each
     // stream's own.
-    void BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset, unsigned int single,
+    void BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset, const VertexStreamBinding *single,
                            Graphics::IndexRenderStream * unused); // 0x00870B50
     void DrawRange(D3DStateCache *cache, unsigned startVertex, unsigned primitiveCount, unsigned instances,
-                   unsigned offset, unsigned single,
+                   unsigned offset, const VertexStreamBinding *single,
                    Graphics::IndexRenderStream * unused); // 0x00870D90 (ret 0x1C): BindVertexStreams with
                                      // the last four, DrawPrimitive with the first two
 

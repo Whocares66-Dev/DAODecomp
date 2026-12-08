@@ -39,9 +39,9 @@ class VfxManager
     CCVisualEffect *Find(unsigned int id);     // 0x0079D780
     void StartHeldEffect(unsigned int handle); // 0x0079D810
     bool DetonateEmitter(void *event);         // 0x0079D850
-    void FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded,
+    void FinishPlacement(CCVisualEffect **effectHolder, unsigned int ownerId, bool loaded,
                          Graphics::IBaseObject *crustTarget);                                                               // 0x0079D9F0
-    void LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size); // 0x0079DB90
+    void LoadAndPlace(CCVisualEffect **effectHolder, VisualEffectParams *descriptor, Graphics::IBaseObject *crustTarget, float size); // 0x0079DB90
     void DestroyEffect(CCVisualEffect *effect);                                                            // 0x0079DF10
     void DestroyAllEffects();                                                                              // 0x0079E0B0
     bool DestroyEffectIfFinished(void *message);                                                           // 0x0079E3A0

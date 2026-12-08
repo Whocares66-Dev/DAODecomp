@@ -21,7 +21,6 @@
 
 namespace Multithreading
 {
-void Yield();
 }
 
 typedef stdext::_Hmap_traits<ECBase::ECString, TexManager::TextureLoadTask *,
@@ -163,7 +162,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
                                                                                         const Resources &resource)
 {
     Graphics::Texture *tex = 0;
-    ECBase::ECString lowered = ((ECBase::ECString *)name)->ToLowerAscii();
+    ECBase::ECString lowered = (name)->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0)
     {

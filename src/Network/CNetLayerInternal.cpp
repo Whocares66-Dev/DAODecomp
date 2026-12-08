@@ -146,7 +146,7 @@ CNetLayerInternal::CNetLayerInternal(void *owner) : endpointMutex(true, 0), reso
     for (int i = 0; i < 8; ++i)
         sockets[i] = -1;
 
-    endpointKinds = new unsigned char[*(unsigned int *)&endpointCapacity];
+    endpointKinds = new unsigned char[*(&endpointCapacity)];
     endpointLastSeenTicks = new unsigned int[endpointCapacity];
     endpointPins = new unsigned int[endpointCapacity];
     endpointRecords = new sockaddr_in[endpointCapacity];
@@ -394,13 +394,13 @@ int CNetLayerInternal::GetEndpointPort(unsigned int endpointId)
 
 // From src/Network/0x00A40F30_CNetLayerInternal_GetEndpointAddress.cpp
 // FUNCTION: 0x00A40F30
-int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind, void **outAddress, void *unused,
+int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                           unsigned int *outPort)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
     {
         *outKind = 1;
-        **(unsigned int **)outAddress = endpointRecords[endpointId].sin_addr.s_addr;
+        **outAddress = endpointRecords[endpointId].sin_addr.s_addr;
         *outPort = endpointRecords[endpointId].sin_port;
         return 1;
     }

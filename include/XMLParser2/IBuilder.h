@@ -11,8 +11,8 @@ class IBuilder
     virtual ~IBuilder()
     {
     }
-    virtual void StartElement(unsigned short *name, unsigned short **attrs) = 0;
-    virtual void EndElement(unsigned short *name) = 0;
+    virtual void StartElement(const wchar_t *name, const wchar_t **attrs) = 0;
+    virtual void EndElement(const wchar_t *name) = 0;
     virtual void CharacterData(const wchar_t *text, int count) = 0;
 };
 } // namespace XMLParser2

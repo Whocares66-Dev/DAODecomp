@@ -19,6 +19,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/Math.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
@@ -90,7 +91,7 @@ void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
     int own, other;
     if (drawBatch != 0)
     {
-        static_cast<Graphics::Batch *&>(drawBatch)->GetMemoryFootprint(&own, &other);
+        drawBatch->GetMemoryFootprint(&own, &other);
         *ownBytes += own;
         *sharedBytes += other;
     }
@@ -150,16 +151,15 @@ ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
 }
 
 // FUNCTION: 0x005B0EE0
-float *ObjectNodeMesh::GetModelWorldMatrix()
+Math::Matrix4x4f *ObjectNodeMesh::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return &objectWorldMatrix;
 }
 
 } // namespace GraphicsStructures
 
 namespace Math
 {
-float __cdecl FastSqrt(float x);
 
 }
 
@@ -565,9 +565,9 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeWeapontrail::GetOwnerObject
     return owner;
 }
 
-float *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeWeapontrail::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
@@ -585,9 +585,9 @@ bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(ECBase::E
     return true;
 }
 
-float *GraphicsStructures::ObjectNodeWeapontrail::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeWeapontrail::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return &objectWorldMatrix;
 }
 
 } // namespace GraphicsStructures

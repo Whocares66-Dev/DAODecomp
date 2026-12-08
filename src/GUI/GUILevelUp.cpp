@@ -93,7 +93,7 @@ void CharGenSelectLevelupClassMessage::InitType()
 void *CharGenSelectLevelupClassMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectLevelupClassMessage");
-    return (void *)&s_name;
+    return &s_name;
 }
 
 namespace GUI

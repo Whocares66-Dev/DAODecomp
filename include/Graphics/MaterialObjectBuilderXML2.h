@@ -16,9 +16,9 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
 {
   public:
     virtual ~MaterialObjectBuilderXML2(); // 0x00507C30
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs); // 0x00507E00
-    virtual void EndElement(unsigned short *name);     // 0x005077F0
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs); // 0x00507E00
+    virtual void EndElement(const wchar_t *name);     // 0x005077F0
     virtual void CharacterData(const wchar_t *, int);
     virtual MaterialObject *TakeMaterialObject();                  // 0x00507700
     virtual void ReadAttributes(const wchar_t **);                 // 0x00508220

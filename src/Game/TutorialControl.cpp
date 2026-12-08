@@ -42,7 +42,7 @@ static inline void MarkAsSeen(CClientOptions *opt, int mode)
 static inline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
 
 static inline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script);
@@ -294,7 +294,7 @@ bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
 
 // FUNCTION: 0x006937A0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
     ECBase::ECDynArray<Tutorial *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;

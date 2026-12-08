@@ -7,7 +7,7 @@ namespace Physics
 class PointInPlaneJoint : public Physics::Joint
 {
   public:
-    PointInPlaneJoint(void *p) : Joint(p)
+    PointInPlaneJoint(NxJoint *p) : Joint(p)
     {
     }
     virtual ~PointInPlaneJoint()

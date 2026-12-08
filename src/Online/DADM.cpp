@@ -4,6 +4,8 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
+#include "ECResMan.h"
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -50,7 +52,6 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 #include "GameModeController.h"
 #include <shlobj.h>
 
-bool IsLogSuppressed();
 
 // Out-of-line COMDATs defined by other units (0x004AC7F0 in ContentManager.cpp,
 // 0x004A68B0 in GuiMovie.cpp, and ModuleInfo* DeleteAll in CClientExoApp.cpp / AddInsManager.cpp).
@@ -60,7 +61,6 @@ bool IsLogSuppressed();
 #include <tinyxml.h>
 namespace ECResMan
 {
-void __cdecl ReloadChangedResources(bool flag);
 
 } // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \
@@ -265,7 +265,7 @@ bool DADM::SendToControlSocket(void *data, unsigned int length)
 bool DADM::QueueStartServiceTask()
 {
     bool ok = false;
-    Multithreading::Task *task = 0;
+    ECResMan::ReadRequest *task = 0;
     if (EclipseGame::Get() != 0)
     {
         EclipseGame *g = EclipseGame::Get();
@@ -868,7 +868,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
             ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
             if (cm)
             {
-                AttrDownloading *field = &cm->field_0xA4;
+                AttrDownloading *field = &cm->downloadingContentList;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
                 unsigned j = 0;
                 if (arr->size() > 0)
@@ -973,7 +973,7 @@ void DADM::HandleDisconnect()
         ContentManager *cm = f->contentManager;
         if (cm != 0)
         {
-            AttrDownloading *s = &cm->field_0xA4;
+            AttrDownloading *s = &cm->downloadingContentList;
             s->GetValueAddress()->DeleteAll(false);
             s->NotifyObservers();
             cm->MarkProgressDirty();
@@ -996,10 +996,10 @@ void DADM::HandleDisconnect()
 bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
-    unsigned int total = (unsigned int)static_cast<ECBase::ECString *>(s1)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s2)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s3)->size() +
-                         (unsigned int)static_cast<ECBase::ECString *>(s4)->size();
+    unsigned int total = static_cast<ECBase::ECString *>(s1)->size() +
+                         static_cast<ECBase::ECString *>(s2)->size() +
+                         static_cast<ECBase::ECString *>(s3)->size() +
+                         static_cast<ECBase::ECString *>(s4)->size();
     unsigned int size = total * 2 + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
@@ -1311,7 +1311,7 @@ void DADM::Shutdown()
         ContentManager *cm = f->contentManager;
         if (cm != 0)
         {
-            AttrDownloading *arr = &cm->field_0xA4;
+            AttrDownloading *arr = &cm->downloadingContentList;
             arr->GetValueAddress()->DeleteAll(false);
             arr->NotifyObservers();
             cm->MarkProgressDirty();
@@ -1344,8 +1344,8 @@ bool DADM::OpenHeartBeatSocket()
         ContentManager *cm = of->contentManager;
         if (cm != 0)
         {
-            cm->field_0xA4.GetValueAddress()->DeleteAll(false);
-            cm->field_0xA4.NotifyObservers();
+            cm->downloadingContentList.GetValueAddress()->DeleteAll(false);
+            cm->downloadingContentList.NotifyObservers();
             cm->MarkProgressDirty();
         }
     }
@@ -1435,7 +1435,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
     }
     if (cm)
     {
-        AttrDownloading *field = &cm->field_0xA4;
+        AttrDownloading *field = &cm->downloadingContentList;
         ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
         for (unsigned j = 0; j < arr->size(); ++j)
         {
@@ -1455,7 +1455,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             messages.RemoveAt(messageIndex);
         if (cm)
         {
-            AttrDownloading *field = &cm->field_0xA4;
+            AttrDownloading *field = &cm->downloadingContentList;
             ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
             if (downloadIndex >= 0 && downloadIndex < (int)arr->InlineSize())
                 arr->RemoveAt(downloadIndex);
@@ -1581,7 +1581,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
                 case 13:
                     percent = 100;
                 }
-                AttrDownloading *field = &cm->field_0xA4;
+                AttrDownloading *field = &cm->downloadingContentList;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
                 (*arr)[downloadIndex]->a108.Set(kind);
                 (*arr)[downloadIndex]->a118.Set(percent);
@@ -1865,7 +1865,7 @@ void DADM::AddRequestsForStoreOffers()
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (!features->offerMgr)
         return;
-    const ECBase::ECDynArray<Offer> *offersList = (const ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
+    const ECBase::ECDynArray<Offer> *offersList = features->offerMgr->GetOfferList();
     if (!offersList)
         return;
 
@@ -2049,7 +2049,7 @@ void DADM::Update()
 
     if (state == 2)
     {
-        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (sockaddr *)(&address), &addressLen);
+        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (&address), &addressLen);
         if (n < 0)
         {
             if (WSAGetLastError() != 0x2733)

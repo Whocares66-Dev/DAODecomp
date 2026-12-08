@@ -13,7 +13,7 @@ namespace Physics
 class CylindricalJoint : public Physics::Joint
 {
   public:
-    CylindricalJoint(void *owner) : Joint(owner)
+    CylindricalJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~CylindricalJoint()

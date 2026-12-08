@@ -8,6 +8,7 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
+#include "AreaObjectsIterator.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 
@@ -113,7 +114,6 @@ inline Math::Plane::~Plane()
 {
 }
 
-unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -248,7 +248,7 @@ void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float secon
     if (seconds > 0.0f)
     {
         this->current = *from;
-        static_cast<unsigned char &>(this->active) = 1;
+        this->active = 1;
         return;
     }
     this->current = *to;
@@ -438,7 +438,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
     if (roomLevel)
         return true;
     Math::Vector4f pos;
-    rig->GetOrbitPlace(&pos.x);
+    rig->GetOrbitPlace(&pos);
     CameraRig *r = rig;
     if (r->IsSphereClear(&pos, wide))
     {
@@ -479,7 +479,7 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
 {
     __declspec(align(16)) float d[4];
     *(__m128 *)d = _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a));
-    return (float)sqrt((float)((d[1] * d[1] + d[0] * d[0]) + d[2] * d[2]));
+    return sqrt((float)((d[1] * d[1] + d[0] * d[0]) + d[2] * d[2]));
 }
 
 // FUNCTION: 0x0076F470
@@ -920,7 +920,7 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     }
 }
 
-static __forceinline int *InputAxisPair(int *out, int key)
+static __forceinline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
 {
     return Input::Get()->AxisPair(out, &key);
 }
@@ -963,7 +963,7 @@ bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party, Ma
     Math::Vector4f t;
     diff.x = 0.0f;
     diff.y = 0.0f;
-    (float &)diff.z = 0.0f;
+    diff.z = 0.0f;
 
     if (offset != 0)
     {
@@ -1080,20 +1080,20 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
         }
         else
         {
-            int mouse[2];
-            InputAxisPair(mouse, 0x2b);
+            Input::AxisPoint mouse;
+            InputAxisPair(&mouse, 0x2b);
             Math::Vector4f mouseNear;
             Math::Vector4f mouseFar;
             Math::Vector4f anchorNear;
             Math::Vector4f anchorFar;
             ClearXYZ(mouseNear);
             ClearXYZ(mouseFar);
-            camera->UnprojectScreenPoint(mouse[0], mouse[1], &mouseNear, &mouseFar);
+            camera->UnprojectScreenPoint(mouse.x, mouse.y, &mouseNear, &mouseFar);
             int coordinate = panDragAnchor.x;
             if (coordinate == s_noPanDragPoint.x && (coordinate = panDragAnchor.y) == s_noPanDragPoint.y)
             {
-                panDragAnchor.x = mouse[0] - input->x;
-                panDragAnchor.y = mouse[1] - input->y;
+                panDragAnchor.x = mouse.x - input->x;
+                panDragAnchor.y = mouse.y - input->y;
             }
             ClearXYZ(anchorNear);
             ClearXYZ(anchorFar);
@@ -1120,10 +1120,10 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
     }
     else
     {
-        int mouse[2];
-        InputAxisPair(mouse, 0x2b);
-        panDragAnchor.x = mouse[0];
-        panDragAnchor.y = mouse[1];
+        Input::AxisPoint mouse;
+        InputAxisPair(&mouse, 0x2b);
+        panDragAnchor.x = mouse.x;
+        panDragAnchor.y = mouse.y;
         AddToVector4f(&panOffset, dragPanOffset.v);
         ClearXYZ(dragPanOffset);
     }
@@ -1403,8 +1403,8 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
                 Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
                 flatForward.v = n->v;
                 Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
-                Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, (Vector3 *)uz);
-                flatRight.v = *(__m128 *)c;
+                Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, uz);
+                *(__m128 *)&flatRight = *(__m128 *)c;
                 local30 = 65505.0f;
                 x = 0;
                 y = 0;

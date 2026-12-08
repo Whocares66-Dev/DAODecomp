@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
+#include "Physics/ISimulatableNode.h"
 class NxCloth;
 class NxClothMesh;
 namespace Physics
@@ -18,7 +19,7 @@ class ClothDescription;
 namespace Math
 {
 struct Sphere;
-struct Matrix4x4;
+class Matrix4x4f;
 } // namespace Math
 
 namespace Physics
@@ -27,20 +28,11 @@ class IPhysicsCloth : public Graphics::IMemoryFootprint
 {
 };
 struct MeshFootprint;
-class SimulatableNode
-{
-  public:
-    virtual void vf00();
-    virtual void GetTransform(Math::Matrix4x4 *);
-    virtual void vf08();
-    virtual void vf0c();
-    virtual void release();
-};
 class PhysicsObject;
 class PhysicsCloth : public IPhysicsCloth
 {
   public:
-    PhysicsCloth(GraphicsStructures::ClothDescription *, Physics::MeshFootprint *, PhysicsObject *, void *);
+    PhysicsCloth(GraphicsStructures::ClothDescription *, Physics::MeshFootprint *, PhysicsObject *, ISimulatableNode *);
     virtual ~PhysicsCloth();
     virtual void GetMemoryFootprint(int *, int *);
     void FreeMeshData();
@@ -61,7 +53,7 @@ class PhysicsCloth : public IPhysicsCloth
     };
     PhysicsObject *physicsObject;
     PhysicsScene *scene;
-    SimulatableNode *simulatableNode;
+    ISimulatableNode *simulatableNode;
     NxCloth *nxCloth;
     NxClothMesh *nxClothMesh;
     int collisionGroup;

@@ -99,3 +99,14 @@ typedef char CRoom_off_appliedDarkness[offsetof(CRoom, appliedDarkness) == 0x36C
 typedef char CRoom_off_shown[offsetof(CRoom, shown) == 0x370 ? 1 : -1];
 typedef char CRoom_off_loadingInBackground[offsetof(CRoom, loadingInBackground) == 0x371 ? 1 : -1];
 typedef char CRoom_size[sizeof(CRoom) == 0x380 ? 1 : -1];
+
+// Free functions defined in CRoom.cpp, declared here once for all users.
+namespace ECBase
+{
+class ECString;
+} // namespace ECBase
+
+namespace EC
+{
+void GetRoomResourceSizes(int, ::ECBase::ECString *, bool, int *, int *);
+} // namespace EC

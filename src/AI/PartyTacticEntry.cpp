@@ -64,7 +64,7 @@ static inline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int
 {
     IntAttr *first = ids.RawFirst();
     _ReadBarrier();
-    if (i < (first ? static_cast<unsigned>(ids.RawLast() - first) : 0))
+    if (i < (first ? (ids.RawLast() - first) : 0))
         return first[i];
     return ECBase::ECDynArray<IntAttr>::s_default;
 }
@@ -1145,7 +1145,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             if (index < count)
             {
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
-                    (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
+                    customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
                 *presetIndex.GetValueAddress() = msg->presetIndex;
                 *presetType.GetValueAddress() = 1;
@@ -1220,7 +1220,7 @@ static inline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigne
 
 // FUNCTION: 0x007AE9D0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyTacticEntry *> >::GetMemberName(
     ECBase::ECDynArray<PartyTacticEntry *> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1235,8 +1235,8 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
 {
     PartyTacticEntry *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
-    return (void *)0;
+        return ((char *)p + 0x1c);
+    return 0;
 }
 
 template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::IsValid()
@@ -1572,7 +1572,7 @@ bool __cdecl PartyTactics::ListItems(int target, ECBase::ECDynArray<int> *out)
                         }
                         CCItem &current = **items.At(index);
                         const unsigned int &id = current.CGameObject_data.Get();
-                        out->push_back(reinterpret_cast<const int &>(id));
+                        out->push_back((id));
                     }
                 }
             }
@@ -1843,7 +1843,7 @@ PartyTactics::~PartyTactics()
 // FUNCTION: 0x007B09C0
 inline Messages::ClassInfo *PartyTactics::GetClassInfo()
 {
-    return (Messages::ClassInfo *)(StaticClassInfo());
+    return (StaticClassInfo());
 }
 
 // FUNCTION: 0x007B0A00 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -1978,7 +1978,7 @@ static inline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::E
 {
     memberId = Crc32Wide(name.c_str(), name.size());
     tactics.AddMember(memberId, attribute);
-    tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
+    tactics.SetMemberName(&name, memberId);
 }
 
 // FUNCTION: 0x007B0F70
@@ -1999,8 +1999,8 @@ SmartData::SmartObject *PartyTactics::Clone()
 PartyTactics::PartyTactics(unsigned int ownerId)
     : ownerId(ownerId), enabled((*(bool *)&ownerId = true, *(bool *)&ownerId)),
       tacticsList(ECBase::ECDynArray<PartyTacticEntry *>(0)), presetIdList(ECBase::ECDynArray<IntAttr>(0)),
-      customPresets(0), numCustomSlots((*(int *)&ownerId = 3, *(int *)&ownerId)),
-      presetIndex((*(int *)&ownerId = 0, *(int *)&ownerId)), presetType((*(int *)&ownerId = 1, *(int *)&ownerId)),
+      customPresets(0), numCustomSlots((*&ownerId = 3, *(int *)&ownerId)),
+      presetIndex((*&ownerId = 0, *(int *)&ownerId)), presetType((*&ownerId = 1, *(int *)&ownerId)),
       dirty((*(bool *)&ownerId = false, *(bool *)&ownerId))
 {
     MessageFactoryRegistry::Get()->RegisterText<DirtyPresetMessage>(L"DirtyPresetMessage");

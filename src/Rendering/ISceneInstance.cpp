@@ -15,6 +15,9 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "SpeedTree.h"
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
@@ -40,7 +43,6 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 
 namespace Graphics
 {
-unsigned __int64 ParseMaterialCategories(const wchar_t *);
 
 }
 
@@ -94,7 +96,6 @@ namespace Graphics
 {
 bool g_fogOverrideEnabled;
 
-bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 
 } // namespace Graphics
 
@@ -140,7 +141,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -158,8 +158,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -171,13 +169,10 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -225,7 +220,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 
@@ -602,7 +596,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
             if ((ReadObjectFlags(objectInterface) & 2) != 0)
             {
                 this->HandleObjectEvent(objectInterface, 2);
-                ((IBaseObject *)objectInterface)->ClearFlagBits(2);
+                objectInterface->ClearFlagBits(2);
                 if (physicsManager != 0)
                 {
                     IRenderable *host = (IRenderable *)((char *)objectInterface - 4);
@@ -615,7 +609,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
         case 1:
             if ((ReadObjectFlags(objectInterface) & 2) == 0)
             {
-                ((IBaseObject *)objectInterface)->SetFlagBits(2);
+                objectInterface->SetFlagBits(2);
                 this->HandleObjectEvent(objectInterface, 1);
             }
             break;
@@ -663,7 +657,6 @@ namespace Graphics
 {
 class IRenderable;
 
-bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
 
@@ -920,7 +913,7 @@ void Graphics::ISceneInstance::FinishDraw()
     lightManager->vf08();
     emitterManager->vf08();
     Renderer::ClearAuxRenderTargets();
-    ECBase::ECDynArray<ISceneSubManager *> *array = (ECBase::ECDynArray<ISceneSubManager *> *)&field54;
+    ECBase::ECDynArray<ISceneSubManager *> *array = (&field54);
     for (ISceneSubManager **it = array->Begin(); it != array->End(); ++it)
     {
         (*it)->vf08();
@@ -932,10 +925,10 @@ void Graphics::ISceneInstance::UpdateObjects()
 {
     GraphicsStructures::Object **begin, **end;
     ECBase::ECDynArray<GraphicsStructures::Object *> *arr =
-        (ECBase::ECDynArray<GraphicsStructures::Object *> *)&updateObjects;
+        (&updateObjects);
     arr->GetRange(&begin, &end);
     GraphicsStructures::Object **it = (GraphicsStructures::Object * *volatile &)begin,
-                               **e = (GraphicsStructures::Object * *&)end;
+                               **e = end;
     if (it < e)
     {
         do
@@ -1129,7 +1122,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
     {
         return;
     }
-    GraphicsStructures::Object *obj = (GraphicsStructures::Object *)((char *)param_1 - 8);
+    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(param_1);
     void *local = obj;
     if (obj == 0)
     {
@@ -1137,7 +1130,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
     }
     if (((ECBase::ECList<GraphicsStructures::Object *> *)&objects)->Contains(&local))
     {
-        Graphics::IBaseObject *iface = (Graphics::IBaseObject *)((char *)obj + 8);
+        Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(obj);
         if ((iface->GetFlags() & 0x40) == 0)
         {
             reinterpret_cast<ECBase::ECDynArray<void *> &>(updateObjects).RemoveValue(local);
@@ -1148,7 +1141,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
             (physicsScene->IsStaticPhysicsLoaded() == 0 ||
              (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsManager->vfunction6(physicsScene, (char *)obj + 0xc);
+            physicsManager->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
         }
         obj->SetScene(0);
         if (flag)
@@ -1294,10 +1287,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
                 // Object's IBaseObject interface starts at +8.
                 if (((IBaseObject *)(objectBase + 8))->GetFlags() & 1)
                 {
-                    // IRenderable slot 1 (signature not settled in IRenderable.h) returns
-                    // the renderable's items
-                    typedef void *(__thiscall * ItemsFn)(IRenderable *);
-                    queue->AddAll(((ItemsFn)(*(void ***)(objectBase + 4))[1])((IRenderable *)(objectBase + 4)));
+                    queue->AddAll(((IRenderable *)(objectBase + 4))->GetRenderableNodes());
                 }
             }
         }

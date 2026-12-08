@@ -31,9 +31,9 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     virtual void LinkParents();      // new slot 7, 0x00816DA0
     virtual ~AnimationTreeBuilder(); // 0x008176F0; slot 0 deleting destructor
                                      // 0x00817940
-    virtual void StartElement(unsigned short *name,
-                              unsigned short **attrs); // override slot 1, 0x00817B40
-    virtual void EndElement(unsigned short *name);     // override slot 2, 0x00817CA0
+    virtual void StartElement(const wchar_t *name,
+                              const wchar_t **attrs); // override slot 1, 0x00817B40
+    virtual void EndElement(const wchar_t *name);     // override slot 2, 0x00817CA0
     virtual void CharacterData(const wchar_t *text, int count)
     {
     } // override slot 3, 0x00738C90
@@ -49,7 +49,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     }
     AnimationTreeBuilder(XMLParser2::IXMLParser *parser); // 0x00817AA0
     bool FillGff(Gff4::FlatFile *flatFile);               // 0x00817EB0
-    void ParseAttributes(unsigned short **attrs);         // 0x00817120
+    void ParseAttributes(const wchar_t **attrs);         // 0x00817120
     bool WriteGff(void **outData, unsigned int *outSize,
                   unsigned int platform); // 0x008183A0
 

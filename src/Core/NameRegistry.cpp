@@ -6,6 +6,7 @@
 #include "NameRegistry/EntryBC.h"
 #include "Resources.h"
 #include "NameRegistry/Node.h"
+#include "ECMemory/ECMemory.h"
 
 // Only the destructor needs the complete block and its Bucket array.
 struct NameRegistry::Block
@@ -19,7 +20,6 @@ struct NameRegistry::Block
 
 namespace ECMemory
 {
-void __cdecl Free(void *p);
 }
 
 void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
@@ -43,7 +43,7 @@ unsigned NameRegistry::HashName(unsigned short *name)
     if (table != 0 && name != 0)
     {
         unsigned h = 0;
-        unsigned len = (unsigned)wcslen((const wchar_t *)name);
+        unsigned len = wcslen((const wchar_t *)name);
         unsigned i = 0;
         if (len != 0)
         {

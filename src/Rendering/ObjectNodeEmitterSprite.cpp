@@ -107,28 +107,12 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
 }
 
 
-
-
 // folded with 0x00550300 in the exe
 template <>
 unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount()
 {
     return particles.size;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // FUNCTION: 0x00550040
@@ -466,7 +450,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorl
         inv = 1.0f;
     }
     c.x = inv * p.x;
-    c.y = (float &)p.y * inv;
+    c.y = p.y * inv;
     c.z = inv * p.z;
     previousWorldPosition.v = c.v;
     worldPosition.v = c.v;
@@ -1236,7 +1220,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
                                                                             const ECBase::ECString &name)
 {
-    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
+    return manager->CreateInstance((&name));
 }
 
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
@@ -1359,7 +1343,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpritePar
 // FUNCTION: 0x005523E0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UpdateParticles(
-    void *updateContext, float dt)
+    EmitterUpdateContext *updateContext, float dt)
 {
     UpdateSplats(dt);
     float rate = 0.0f;
@@ -1432,7 +1416,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 // FUNCTION: 0x005525B0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle(
-    float *position, float *direction, void *updateContext, bool directionGiven)
+    float *position, float *direction, EmitterUpdateContext *updateContext, bool directionGiven)
 {
     if (GetParticleCount() < 0x100)
     {
@@ -1527,7 +1511,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>:
 // FUNCTION: 0x005528E0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateParticles(
-    void *updateContext, float dt)
+    EmitterUpdateContext *updateContext, float dt)
 {
     UpdateSplats(dt);
     float rate = 0.0f;
@@ -1593,7 +1577,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (!dead)
             {
                 p->UpdateOrientation(updateContext, &params, dt);
-                p->flipbookPosition += static_cast<const float &>(rate);
+                p->flipbookPosition += (rate);
             }
             index = index + 1;
         } while (index < count);
@@ -1626,7 +1610,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(float *position,
                                                                                                     float *direction,
-                                                                                                    void *updateContext,
+                                                                                                    EmitterUpdateContext *updateContext,
                                                                                                     bool directionGiven)
 {
     unsigned n = GetParticleCount();
@@ -1822,7 +1806,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     {
                         Vector3f step = movement * (float)(i + 1);
                         Math::Vector4f divided;
-                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        base = Vector3::DivideScalar(&divided, (const Math::Vector4f *)&step, (float)count)->v;
                         offset = previousWorldPosition.v;
                     }
                     else
@@ -1986,7 +1970,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                     {
                         Vector3f step = movement * (float)(i + 1);
                         Math::Vector4f divided;
-                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        base = Vector3::DivideScalar(&divided, (const Math::Vector4f *)&step, (float)count)->v;
                         offset = previousWorldPosition.v;
                     }
                     else

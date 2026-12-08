@@ -255,10 +255,10 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
             Seek(DAT_00AF0460, readOffset, moveSource);
             signed char hdr[8];
             Read(hdr, 8, 1);
-            int chunkLen = (signed char)hdr[0];
-            chunkLen = (chunkLen << 8) + (signed char)hdr[1];
-            chunkLen = (chunkLen << 8) + (signed char)hdr[2];
-            chunkLen = (chunkLen << 8) + (signed char)hdr[3];
+            int chunkLen = hdr[0];
+            chunkLen = (chunkLen << 8) + hdr[1];
+            chunkLen = (chunkLen << 8) + hdr[2];
+            chunkLen = (chunkLen << 8) + hdr[3];
             int sizeChange = keyLen - chunkLen + 1 + valueLen;
             readSize = Size();
             readSize -= readOffset;

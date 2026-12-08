@@ -14,6 +14,8 @@
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
 #include "CRules.h"
+#include "AI.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 
 extern CRules *g_rules;
 
@@ -131,25 +133,25 @@ void LookAt::SetNeutralOffset(float yaw, float pitch)
 
 // From src/Animation/0x006CA040_LookAt_SetEyePlacement.cpp
 // FUNCTION: 0x006CA040
-void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
+void LookAt::SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion *rotation, const Quaternion *offset)
 {
     if (eyePosition != 0)
     {
-        this->eyePosition.v = *(__m128 *)eyePosition;
+        this->eyePosition.v = eyePosition->v;
     }
     if (rotation != 0)
     {
-        eyeRotation.x = ((float *)rotation)[0];
-        eyeRotation.y = ((float *)rotation)[1];
-        eyeRotation.z = ((float *)rotation)[2];
-        eyeRotation.w = ((float *)rotation)[3];
+        eyeRotation.x = rotation->x;
+        eyeRotation.y = rotation->y;
+        eyeRotation.z = rotation->z;
+        eyeRotation.w = rotation->w;
     }
     if (offset != 0)
     {
-        eyeOffsetRotation.x = ((float *)offset)[0];
-        eyeOffsetRotation.y = ((float *)offset)[1];
-        eyeOffsetRotation.z = ((float *)offset)[2];
-        eyeOffsetRotation.w = ((float *)offset)[3];
+        eyeOffsetRotation.x = offset->x;
+        eyeOffsetRotation.y = offset->y;
+        eyeOffsetRotation.z = offset->z;
+        eyeOffsetRotation.w = offset->w;
     }
     Quaternion product;
     Quaternion *p = Quaternion::Multiply(&product, eyeRotation, eyeOffsetRotation);
@@ -163,12 +165,12 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
 }
 
 // FUNCTION: 0x006CA100
-void LookAt::SetTargetPosition(unsigned char hasTarget, void *position)
+void LookAt::SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *position)
 {
     this->hasTarget = hasTarget;
     if (position != 0)
     {
-        targetPosition.v = static_cast<const Math::Vector4f *>(position)->v;
+        targetPosition.v = position->v;
     }
     dirty = 1;
 }
@@ -177,33 +179,33 @@ void LookAt::SetTargetPosition(unsigned char hasTarget, void *position)
 // FUNCTION: 0x006CA130
 void LookAt::ClearEyeOffsetRotation()
 {
-    SetEyePlacement(0, 0, (void *)Math::VectorUA4f::UnitW());
+    SetEyePlacement(0, 0, (const Quaternion *)Math::VectorUA4f::UnitW());
 }
 
 // FUNCTION: 0x006CA150
-void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, float *q, bool force)
+void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force)
 {
     // Pass the four rotation components together in the x86 argument slots.
     typedef void (PartLookAtController::*UpdatePart)(float, Quaternion, bool);
-    const UpdatePart update = reinterpret_cast<UpdatePart>(&PartLookAtController::Update);
+    const UpdatePart update = (&PartLookAtController::Update);
     if (flag != 0)
     {
-        (p->*update)(dt, *(Quaternion *)q, force);
+        (p->*update)(dt, *q, force);
         Quaternion c;
         Quaternion product;
-        *(Quaternion *)q = *Quaternion::Multiply(&product, *(Quaternion *)q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
     }
     else
     {
         float a = p->rotation.w;
-        if (!((float)fabs(a) < 0.9999))
+        if (!(fabs(a) < 0.9999))
         {
             return;
         }
         (p->*update)(dt, *(const Quaternion *)Math::VectorUA4f::UnitW(), force);
         Quaternion c;
         Quaternion product;
-        *(Quaternion *)q = *Quaternion::Multiply(&product, *(Quaternion *)q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
     }
 }
 
@@ -280,7 +282,7 @@ void LookAt::RecomputeTargetRotation()
 }
 
 // FUNCTION: 0x006CA450
-bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, Quaternion *outRot, Quaternion *outUp,
+bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
                                   AimInfo *aimInfo)
 {
     if (aimInfo != 0)
@@ -288,7 +290,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, 
         const Math::Vector4f *position = static_cast<const Math::Vector4f *>(aimInfo->buffer);
         if (position != 0)
         {
-            *reinterpret_cast<__m128 *>(outPos) = position->v;
+            outPos->v = position->v;
             return true;
         }
     }
@@ -304,23 +306,22 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, 
     bool eyeHook = false;
     if (aimInfo != 0)
     {
-        hook = static_cast<Graphics::IAnimatableNode *>(
-            static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook));
+        hook = static_cast<Graphics::IBaseObject *>(object)->FindCrustHookNode(aimInfo->targetHook);
     }
     if (hook == 0)
     {
         Graphics::IBaseObject *baseObject = object;
-        hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(5));
+        hook = baseObject->FindCrustHookNode(5);
         if (hook != 0)
         {
             eyeHook = true;
         }
         else
         {
-            hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(6));
+            hook = baseObject->FindCrustHookNode(6);
             if (hook == 0)
             {
-                hook = static_cast<Graphics::IAnimatableNode *>(baseObject->FindCrustHookNode(1));
+                hook = baseObject->FindCrustHookNode(1);
             }
         }
     }
@@ -392,7 +393,7 @@ LookAt::LookAt(CCCreature *creature)
     eyeOrientation.x = 0.0;
     eyeOrientation.y = 0.0;
     eyeOrientation.z = 0.0;
-    static_cast<float &>(eyeOrientation.w) = 1.0;
+    eyeOrientation.w = 1.0;
     static_cast<volatile float &>(eyeRotation.w) = 1.0;
     eyeRotation.x = 0.0;
     eyeRotation.y = 0.0;
@@ -408,7 +409,7 @@ LookAt::LookAt(CCCreature *creature)
     neutralOffset.y = 0.0;
     neutralOffset.z = 0.0;
     static_cast<volatile float &>(neutralOffset.w) = 1.0;
-    static_cast<float &>(targetRotation.w) = 1.0;
+    targetRotation.w = 1.0;
     targetRotation.x = 0.0;
     targetRotation.y = 0.0;
     targetRotation.z = 0.0;
@@ -428,7 +429,7 @@ LookAt::LookAt(AnimBase *model)
     eyeOrientation.x = zero;
     eyeOrientation.y = zero;
     eyeOrientation.z = zero;
-    ((float &)eyeOrientation.w) = one;
+    (eyeOrientation.w) = one;
     ((volatile float &)eyeRotation.w) = one;
     eyeRotation.x = zero;
     eyeRotation.y = zero;
@@ -444,7 +445,7 @@ LookAt::LookAt(AnimBase *model)
     neutralOffset.y = zero;
     neutralOffset.z = zero;
     ((volatile float &)neutralOffset.w) = one;
-    ((float &)targetRotation.w) = one;
+    (targetRotation.w) = one;
     targetRotation.x = zero;
     targetRotation.y = zero;
     targetRotation.z = zero;
@@ -481,9 +482,9 @@ void LookAt::Apply(float dt, bool force)
         }
         Quaternion q;
         q = targetRotation;
-        ApplyPart(&bodyController, follow[2], dt, (float *)&q, force);
-        ApplyPart(&headController, follow[1], dt, (float *)&q, force);
-        ApplyPart(&eyesController, *follow, dt, (float *)&q, force);
+        ApplyPart(&bodyController, follow[2], dt, &q, force);
+        ApplyPart(&headController, follow[1], dt, &q, force);
+        ApplyPart(&eyesController, *follow, dt, &q, force);
         // The executable tests x three times while returning to neutral.
         if (state == 2 && 0.0001 > q.x && 0.0001 > q.x && 0.0001 > q.x && q.w < 1.0001 && 0.9999 < q.w)
         {
@@ -494,10 +495,10 @@ void LookAt::Apply(float dt, bool force)
 }
 
 // FUNCTION: 0x006CAAD0
-unsigned char LookAt::GetModelEyePlacementThiscall(void *a1, void *a2, void *a3, void *a4, void *a5)
+unsigned char LookAt::GetModelEyePlacementThiscall(void *model, Math::Vector4f *outPos, Quaternion *outRot,
+                                                   Quaternion *outUp, AimInfo *aimInfo)
 {
-    int r = GetModelEyePlacement(this, a1, (Quaternion *)(a2), (Quaternion *)(a3), (Quaternion *)(a4),
-                                 (LookAt::AimInfo *)(a5));
+    int r = GetModelEyePlacement(this, model, outPos, outRot, outUp, aimInfo);
     return (unsigned char)r;
 }
 
@@ -553,30 +554,31 @@ void LookAt::ResetToNeutral()
 
 // From src/Animation/0x006CABF0_LookAt_GetObjectEyePlacement.cpp
 // FUNCTION: 0x006CABF0
-void LookAt::GetObjectEyePlacement(CCObject *object, float *outPos, float *outRot, float *outUp, void *aimInfo)
+void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
+                                   AimInfo *aimInfo)
 {
     __declspec(align(16)) Vector3 v;
     if (GetModelEyePlacementThiscall(object->CCObject::GetCurrentModel(), outPos, outRot, outUp, aimInfo))
         return;
     if (outPos != 0)
     {
-        *(__m128 *)outPos = object->position.v;
+        outPos->v = object->position.v;
     }
     if (outRot != 0)
     {
         v.x = object->orientation.x;
         v.y = object->orientation.y;
         v.z = object->orientation.z;
-        *reinterpret_cast<Quaternion *>(outRot) =
+        *outRot =
             Quaternion::FromYawPitchRoll(Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
     }
     if (outUp != 0)
     {
         const float *p = (const float *)Math::VectorUA4f::UnitW();
-        outUp[0] = p[0];
-        outUp[1] = p[1];
-        outUp[2] = p[2];
-        outUp[3] = p[3];
+        outUp->x = p[0];
+        outUp->y = p[1];
+        outUp->z = p[2];
+        outUp->w = p[3];
     }
 }
 
@@ -616,11 +618,9 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2OrNull(CCObject *object);
 
 }
 
-unsigned int RandomBelow(unsigned int limit);
 
 float RandomUnitFloat();
 
@@ -677,7 +677,7 @@ void LookAt::Update(float dt)
         offset.z = 0.0f;
         offset.w = 1.0f;
         Quaternion *off = keepEyeOffsetRotation ? 0 : &offset;
-        GetObjectEyePlacement(owner, &pos.x, &rot.x, off ? &off->x : 0, 0);
+        GetObjectEyePlacement(owner, &pos, &rot, off, 0);
         SetEyePlacement(&pos, &rot, off);
 
         Math::Vector4f forward;
@@ -737,7 +737,7 @@ void LookAt::Update(float dt)
                 CCObject *object = g_clientExoApp->GetObjectById(targetSlots[slot]);
                 if (object && (!object->GetCreature() || !object->GetCreature()->stealthMode))
                 {
-                    GetObjectEyePlacement(object, &target.x, 0, 0, &aim);
+                    GetObjectEyePlacement(object, &target, 0, 0, &aim);
                     if (Math::Vector4f::DistanceSquared((Math::Vector4f *)&pos, (Math::Vector4f *)&target) <
                         g_lookDistanceLimitsSquared[slot])
                     {

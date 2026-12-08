@@ -5,6 +5,8 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
+#include "Graphics.h"
+#include "Renderer/FrameBufferEffects.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<int>::push_back(const int &);
@@ -19,11 +21,9 @@ inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &na
 }
 namespace Graphics
 {
-unsigned __int64 ParseMaterialCategory(const wchar_t *);
 }
 namespace Renderer
 {
-int __cdecl ParseFBEffectEvent(const wchar_t *);
 } // namespace Renderer
 
 // FUNCTION: 0x00472490
@@ -296,7 +296,7 @@ int Renderer::SQProgramBuilderXML2::PopState()
 
 // From src/Rendering/0x00472A80_Renderer_SQProgramBuilderXML2_EndElement.cpp
 // FUNCTION: 0x00472A80
-void Renderer::SQProgramBuilderXML2::EndElement(unsigned short *name)
+void Renderer::SQProgramBuilderXML2::EndElement(const wchar_t *name)
 {
     int state = GetCurrentState();
     if (state != 3)
@@ -332,22 +332,22 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *par
 // From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
 // NONMATCHING: 14 bytes differ; the two AddGroup result stores to group (+0xC) come before the independent reload of attrs (exe: after)
 // FUNCTION: 0x00472BC0
-void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
     if (GetCurrentState() == 3)
         return;
 
-    unsigned short *elementName = name;
+    const wchar_t *elementName = name;
     if (_wcsicmp((const wchar_t *)elementName, L"SubmissionInstruction") == 0)
     {
         if (GetCurrentState() != 0)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)1;
+        name = (const wchar_t *)1;
         items.push_back((const int &)name);
         ReadProgramId((wchar_t **)attrs);
         return;
@@ -356,15 +356,15 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
     {
         if (GetCurrentState() != 1 || group)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)2;
+        name = (const wchar_t *)2;
         items.push_back((const int &)name);
         group = program->AddGroup();
-        unsigned short **attributes = attrs;
+        const wchar_t **attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {
@@ -375,15 +375,15 @@ void Renderer::SQProgramBuilderXML2::StartElement(unsigned short *name, unsigned
     {
         if (GetCurrentState() != 1 || group)
         {
-            attrs = (unsigned short **)3;
+            attrs = (const wchar_t **)3;
             items.push_back((const int &)attrs);
             errorCode = 2;
             return;
         }
-        name = (unsigned short *)2;
+        name = (const wchar_t *)2;
         items.push_back((const int &)name);
         group = program->AddGroup();
-        unsigned short **attributes = attrs;
+        const wchar_t **attributes = attrs;
         _ReadWriteBarrier();
         if (attributes[0] && _wcsicmp((const wchar_t *)attributes[0], L"id") == 0)
         {
@@ -536,7 +536,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
         wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(string), L'.'));
         if (dot != 0)
         {
-            int idx = (int)(dot - string);
+            int idx = (dot - string);
             string[idx] = L'\0';
             ISubmissionOperation *op = ISubmissionOperation::Create(6, string, string + idx + 1);
             if (op != 0)

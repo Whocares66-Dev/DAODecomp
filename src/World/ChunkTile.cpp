@@ -86,10 +86,11 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#include "Math/Math.h"
 
 namespace ECMemory
 {
-unsigned int __cdecl GetCurrentPoolId();
 
 }
 
@@ -121,7 +122,6 @@ template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
 namespace Multithreading
 {
-void Yield();
 
 }
 
@@ -157,7 +157,6 @@ typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts
 
 namespace Math
 {
-float __cdecl ReciprocalNR(float x);
 
 }
 
@@ -180,7 +179,6 @@ bool g_shadowPartitionActive;
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
@@ -253,7 +251,7 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
 float Math::SineEase::operator()(const float &from, const float &to, float t)
 {
     float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
-    float s = (float)sin(x);
+    float s = sin(x);
     float h = (float)((s + 1.0) * 0.5);
     return (to - from) * h + from;
 }
@@ -334,7 +332,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                     if (modelPtr != 0)
                     {
                         GraphicsStructures::SpeedTreeInstance *inst =
-                            static_cast<GraphicsStructures::SpeedTreeInstance *>(modelPtr->CreateInstance());
+                            modelPtr->CreateInstance();
                         Math::Vector4f rotated;
                         const Quaternion &rotation = reinterpret_cast<const Quaternion &>(rotationX);
                         Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
@@ -466,9 +464,7 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
 
 namespace Math
 {
-float __cdecl FastSqrtNoRefine(float x);
 
-float __stdcall Lerp(float a, float b, float t);
 
 } // namespace Math
 
@@ -498,7 +494,7 @@ void Math::SineFade::Advance(float dt)
 // FUNCTION: 0x005CC5D0
 Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 {
-    ModelPlacement *self = (ModelPlacement *)placement;
+    ModelPlacement *self = static_cast<ModelPlacement *>(placement);
     Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
@@ -611,7 +607,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         {
             do
             {
-                Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, index);
+                Graphics::IRenderableNode *node = *NodeAt(nodes, index);
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -657,7 +653,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         {
             do
             {
-                Graphics::IRenderableNode *node = (Graphics::IRenderableNode *)*NodeAt(nodes, i);
+                Graphics::IRenderableNode *node = *NodeAt(nodes, i);
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -775,7 +771,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
         return;
     }
     if (old != -1 && oldModel != 0 &&
-        ((ECBase::ECString *)&records[d].objectParams)->operator==(*(ECBase::ECString *)&records[old].objectParams))
+        records[d].objectParams.name.operator==(records[old].objectParams.name))
     {
         ownerChunk->AddDetailRef(currentDetail);
         ownerChunk->ReleaseDetailRef(previousDetail);
@@ -790,7 +786,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
         if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
             (Multithreading::ThreadManager::Get())
-                ->QueueTask((Multithreading::Task *)task, 0);
+                ->QueueTask(task, 0);
         return;
     }
     else
@@ -802,14 +798,14 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
             PlaceModel(m, layout, 0);
             return;
         }
-        task = (GraphicsStructures::ConstructLightmapForExistingModelTask *)new GraphicsStructures::ConstructObjectTask(
+        task = new GraphicsStructures::ConstructObjectTask(
             &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
     if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
         return;
     }
-    (Multithreading::ThreadManager::Get())->QueueTask((Multithreading::Task *)task, 0);
+    (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
 }
 
 // FUNCTION: 0x005CCE80
@@ -909,7 +905,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
 {
     if (fade.active)
     {
-        ((Math::SineFade *)&sine)->Advance(dt);
+        ((&sine))->Advance(dt);
         float f = sine.fraction;
         if (f >= 1.0f)
         {
@@ -938,7 +934,7 @@ void ChunkTile::Update(float dt, void *pos, void *layout)
     {
         if (waitEvent.Wait(0))
         {
-            PlaceModel((Graphics::IBaseObject *)((Job *)task)->child, layout, 0);
+            PlaceModel(task->constructedObject, layout, 0);
             delete task;
             task = 0;
         }
@@ -1041,7 +1037,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         tmp.y = 0.0f;
         tmp.z = 0.0f;
         tmp.w = 1.0f;
-        Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
+        Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, 5, &tmp);
         rotationX = q->x;
         rotationY = q->y;
         rotationZ = q->z;
@@ -1052,7 +1048,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             parent->GetRoomBoundsMax(&defA, roomId);
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-            Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch.view, &tmp, 2.0f));
+            Math::Vector4f *d = Vector3::DivideScalar((Math::Vector4f *)&scratch.view, &tmp, 2.0f);
             *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
         }
         unsigned char def = 1;
@@ -1151,13 +1147,13 @@ inline void IRoomLayout::SetFogMaxIntensity(float value)
 // FUNCTION: 0x005CE350
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
+    return collisionTreeForest;
 }
 
 // FUNCTION: 0x005CE360
 inline GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
+    return plainTreeForest;
 }
 
 // FUNCTION: 0x005CE370
@@ -1632,16 +1628,15 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                 placement.operator=(tile->records[1]);
                 if (placement.objectParams.name.empty())
                 {
-                    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
-                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
+                    Graphics::IBaseObject *object = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
                     if (object != 0)
                     {
                         {
                             RoomModelUse key;
                             key.name = placement.objectParams.name;
-                            static_cast<unsigned int &>(key.renderableNodes) =
+                            key.renderableNodes =
                                 object->GetRenderableNodeCount();
-                            static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                            key.primitives = object->SumNodeBatchPrimitiveCounts();
                             RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];
                             int &count = modelCounts[key];

@@ -6,7 +6,7 @@
 
 namespace Physics
 {
-class PhysicsActor;
+class IPhysicsActor;
 class ShapeUserRecord
 {
   public:
@@ -17,7 +17,7 @@ class ShapeUserRecord
     // __ehvec_ctor/__ehvec_dtor with the folded empty destructor 0x005BDCF0
     ~ShapeUserRecord(); // out of line: the vector cleanup calls the folded empty body 0x005BDCF0
 
-    PhysicsActor *owner;             // +0x0
+    IPhysicsActor *owner;            // +0x0
     float volume;                    // +0x4
     unsigned char allowEmitterSpawn; // +0x8 (SetShapeAllowEmitterSpawn stores the byte as passed)
 };

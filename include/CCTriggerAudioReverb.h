@@ -26,8 +26,8 @@ class CCTriggerAudioReverb : public CCTrigger
     virtual void OnEnter(bool controlled); // slot 121, 0x0079B3D0
     virtual void OnExit(bool controlled);  // slot 122, 0x0079AB70
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079B960
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BBF0
+                                         Gff4::RootedFile *registry);   // 0x0079B960
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BBF0
     static int s_dataClass;                                 // 0x00C389A8
 
     ECBase::ECString reverbString; // +0x510 (ReadFields 0x007999B0 assigns the

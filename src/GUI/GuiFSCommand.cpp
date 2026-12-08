@@ -1155,16 +1155,14 @@ void GuiFSCommand::PopContext(int unused, const char *text)
         g_guiContextStack.RemoveRange(index, g_guiContextStack.size() - index);
         if (g_guiContextStack.size() != 0)
         {
-            char flag[4];
-            *(int *)flag = 1;
+            int flag = 1;
             ECBase::ECString &top = g_guiContextStack.Back();
-            InputModes::Get()->Activate((int *)flag, top);
+            InputModes::Get()->Activate(&flag, top);
         }
         else
         {
-            char flag[4];
-            *(int *)flag = 1;
-            InputModes::Get()->Deactivate((int *)flag, name);
+            int flag = 1;
+            InputModes::Get()->Deactivate(&flag, name);
         }
     }
 }
@@ -1205,7 +1203,7 @@ void GuiFSCommand::ListMemberNames(GuiMovie *movie, const char *name)
             {
                 do
                 {
-                    names.push_back(*(ECBase::ECString *)it.GetName());
+                    names.push_back(*it.GetName());
                     it.MoveNext();
                 } while (it.IsValid());
             }
@@ -1231,9 +1229,8 @@ void GuiFSCommand::PushContext(int unused, const char *text)
         ECBase::ECString entry(text);
         g_guiContextStack.push_back(entry);
     }
-    char flag[4];
-    *(int *)flag = 1;
-    InputModes::Get()->Activate((int *)flag, name);
+    int flag = 1;
+    InputModes::Get()->Activate(&flag, name);
 }
 
 // FUNCTION: 0x005206A0

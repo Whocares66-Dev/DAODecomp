@@ -10,7 +10,7 @@ namespace Physics
 class PulleyJoint : public Physics::Joint
 {
   public:
-    explicit PulleyJoint(void *owner) : Joint(owner)
+    explicit PulleyJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~PulleyJoint()

@@ -103,7 +103,7 @@ class GameModeExplore : public GameMode
     static CursorTarget g_abilityTargeting;                    // 0x00C35F60
     static SmartData::Attribute<int> s_guiTargetedPlayer;      // 0x00C35FF0
     static SmartData::Attribute<float> s_targetRadius;         // 0x00C36000
-    static int s_dragSelectStart[2];                           // 0x00C36010
+    static Input::AxisPoint s_dragSelectStart;                      // 0x00C36010
     static ECBase::ECDynArray<unsigned int> s_dragSelection;   // 0x00C36018
     static SmartData::Attribute<int> s_crossHairPosX;          // 0x00C36028
     static SmartData::Attribute<int> s_crossHairPosY;          // 0x00C36038

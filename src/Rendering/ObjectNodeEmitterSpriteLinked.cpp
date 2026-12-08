@@ -154,7 +154,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
 
 // FUNCTION: 0x00584A90
 template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, void *updateContext,
+void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                                                   bool directionGiven)
 {
     unsigned int cur = unk524;
@@ -200,7 +200,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestPart
 }
 
 // FUNCTION: 0x00584C20
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(void *context, float dt)
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = unk520;
     if (idx != unk524)
@@ -290,7 +290,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x00584E10
 template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
-                                                                         void *updateContext, bool directionGiven)
+                                                                         EmitterUpdateContext *updateContext, bool directionGiven)
 {
     unsigned int idx = unk524;
     unsigned int next = NextRingIndex(idx);
@@ -315,7 +315,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
                    1.0;
         Birth(p->position.m128_f32, position, direction, false);
         Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
-        worldMatrix.ToQuaternion(&q.x, (float)owner->GetScale());
+        worldMatrix.ToQuaternion(&q.x, owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
@@ -486,7 +486,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         else
                         {
                             up.v = ScaleAxis(particle->axisB, scaleY);
-                            static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&currentPosition.x);
+                            this->GetWorldTranslationXYZ(&currentPosition.x);
                             current = nextIndex;
                         }
                         corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
@@ -514,7 +514,7 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOld
 }
 
 // FUNCTION: 0x00584FC0
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt)
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = unk520;
     if (idx != unk524)

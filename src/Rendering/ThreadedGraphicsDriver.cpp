@@ -13,12 +13,12 @@
 #include "Graphics/GraphicsDriver.h"
 #include "CSCommandHandler.h"
 #include <string.h>
+#include "Resources.h"
 struct IDirect3DTexture9;
 #pragma function(memcpy)
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 
@@ -244,7 +244,7 @@ bool ::Renderer::ThreadedGraphicsDriver::IsInScene()
 // From
 // src/Rendering/0x00A220C0_Renderer_ThreadedGraphicsDriver_DrawBatchRange.cpp
 // FUNCTION: 0x00A220C0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, int a5,
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, const D3DDriver::VertexStreamBinding *a5,
                                                         Graphics::IndexRenderStream *a6)
 {
 }
@@ -253,7 +253,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int
 // src/Rendering/0x00A220D0_Renderer_ThreadedGraphicsDriver_DrawBatchIndexedRange.cpp
 // FUNCTION: 0x00A220D0
 void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(int a0, int a1, int a2, int a3, int a4, int a5, int a6,
-                                                               int a7, int a8, Graphics::IndexRenderStream *a9)
+                                                               int a7, const D3DDriver::VertexStreamBinding *a8, Graphics::IndexRenderStream *a9)
 {
 }
 
@@ -493,7 +493,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream *s
 // FUNCTION: 0x00A224C0
 void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyBatch(batch);
         return;
@@ -518,7 +518,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
 // FUNCTION: 0x00A22550
 void ::Renderer::ThreadedGraphicsDriver::DestroyShader(Graphics::Shader *shader)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyShader(shader);
         return;
@@ -567,7 +567,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(Graphics::TextureInterna
 // FUNCTION: 0x00A22670
 void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *renderTarget)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyRenderTarget(renderTarget);
         return;
@@ -592,7 +592,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTar
 // FUNCTION: 0x00A22700
 void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->DestroyFontGlyphBatch(batch);
         return;
@@ -714,7 +714,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b
 // FUNCTION: 0x00A22A20
 void ::Renderer::ThreadedGraphicsDriver::SetClearDepth(float z)
 {
-    if (Multithreading::GetCurrentThreadId() == (unsigned int)g_renderThreadId)
+    if (Multithreading::GetCurrentThreadId() == g_renderThreadId)
     {
         wrappedDriver->SetClearDepth(z);
         return;
@@ -786,7 +786,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 
 // From src/Rendering/0x00A22BF0_Renderer_ThreadedGraphicsDriver_DrawBatch.cpp
 // FUNCTION: 0x00A22BF0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, int p4,
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
                                                  Graphics::IndexRenderStream *p5)
 {
     Graphics::Batch *batch = batchp;
@@ -807,7 +807,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
             r = commandRing;
             r->PushPtr(batch);
             r = commandRing;
-            r->PushInt(p4);
+            r->PushPtr(p4);
             r = commandRing;
             r->PushPtr(p5);
             int uVar4 = batch->GetParam();
@@ -843,7 +843,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
         r = commandRing;
         r->PushPtr(batch);
         r = commandRing;
-        r->PushInt(p4);
+        r->PushPtr(p4);
         r = commandRing;
         r->PushPtr(p5);
         int v = batch->GetParam();
@@ -870,7 +870,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
     r = commandRing;
     r->PushPtr(batch);
     r = commandRing;
-    r->PushInt(p4);
+    r->PushPtr(p4);
     r = commandRing;
     r->PushPtr(p5);
     r = commandRing;
@@ -1368,7 +1368,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
 // From
 // src/Rendering/0x00A23A50_Renderer_ThreadedGraphicsDriver_SetVertexShaderConstantsFloat.cpp
 // FUNCTION: 0x00A23A50
-void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void *data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, const float *data, int count)
 {
     ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, true, true);
 }
@@ -1384,7 +1384,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShaderConstantsInt(int startRe
 // From
 // src/Rendering/0x00A23A90_Renderer_ThreadedGraphicsDriver_SetPixelShaderConstantsFloat.cpp
 // FUNCTION: 0x00A23A90
-void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void *data, int count)
+void ::Renderer::ThreadedGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, const float *data, int count)
 {
     ThreadedGraphicsDriver::SetShaderConstants(startRegister, (const void *)data, count, false, true);
 }

@@ -288,7 +288,7 @@ template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCAre
 
 extern int g_graphicsDetailLevel;
 
-extern void *g_pendingFBBind;
+extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
@@ -379,21 +379,6 @@ static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBuff
 {
     return effects->Find(const_cast<ECBase::ECString *>(&name));
 }
-
-class __declspec(align(16)) SegPoint : public Vector3
-{
-  public:
-    float w;
-    __forceinline SegPoint()
-    {
-    }
-    __forceinline SegPoint(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
 
 template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
 {
@@ -508,9 +493,8 @@ static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
     SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
 }
 
-static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, unsigned int *v)
 {
-    ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
     if (s < arr->capacity())
     {
@@ -520,7 +504,7 @@ static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigne
     }
     else
     {
-        vec->insert(vec->end(), *v);
+        arr->insert(arr->end(), *v);
     }
 }
 
@@ -554,16 +538,16 @@ namespace SaveSchema
 {
 unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
-unsigned int __cdecl MakeAOE1Template(void *a);
+unsigned int __cdecl MakeAOE1Template(Gff4::RootedFile *a);
 
-void *__cdecl MakeWPT1Template(void *a);
+void *__cdecl MakeWPT1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
 } // namespace SaveSchema
 static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
 {
-    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
+    return static_cast<const KDCreatureNode *>(node)->creature->position;
 }
 
 struct CompareByX
@@ -698,11 +682,11 @@ bool PointInPolygon2D(float *point, void *polygon);
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *registry);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *registry);
 
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::RootedFile *arg);
 
-void __cdecl AddObjectNameField(Gff4::Template *builder, void *registry);
+void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *registry);
 
 } // namespace SaveSchema
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
@@ -853,13 +837,13 @@ __forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCa
 __forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId((void *)&name));
+    return tm->GetObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 __forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
@@ -880,24 +864,24 @@ __forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *
         unsigned int bits;
     } def;
     def.field = value;
-    return gff->ReadFieldBYTE(h, (char *)label, ok, (unsigned char)def.bits);
+    return gff->ReadFieldBYTE(h, label, ok, (unsigned char)def.bits);
 }
 
 template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldINT(h, (char *)label, ok, value);
+    return gff->ReadFieldINT(h, label, ok, value);
 }
 
 template <class T>
 __forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
 {
-    return gff->ReadFieldDWORD(h, (char *)label, ok, value);
+    return gff->ReadFieldDWORD(h, label, ok, value);
 }
 
 template <class T>
 __forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
 {
-    return (T)gff->ReadFieldINT(h, (char *)label, ok, value);
+    return (T)gff->ReadFieldINT(h, label, ok, value);
 }
 
 __forceinline bool IteratorValid(ItemIteratorHandle &it)
@@ -921,12 +905,12 @@ __forceinline void IteratorNext(ItemIteratorHandle &it)
 } // namespace
 __forceinline float Abs(float v)
 {
-    return (float)fabs(v);
+    return fabs(v);
 }
 
 namespace SaveSchema
 {
-void __cdecl AddObjectEventScriptField(Gff4::Template *builder, void *arg);
+void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *arg);
 
 } // namespace SaveSchema
 extern const unsigned char DAT_00B593FE;
@@ -1223,7 +1207,7 @@ void KDCreatureNode::SetCreature(CCCreature *creature, int unused)
     nextByX = 0;
     nextByY = 0;
     this->creature = creature;
-    CCCreature *c = (CCCreature *)creature;
+    CCCreature *c = creature;
     if (c->IsDead() == 1)
         flags |= 1;
     if ((unsigned char)c->IsActive())
@@ -1236,8 +1220,8 @@ void KDCreatureNode::SetCreature(CCCreature *creature, int unused)
 // FUNCTION: 0x0067A350
 void KDCreatureNode::GetEntry(CreatureTreeEntry *out)
 {
-    out->creature = static_cast<CCCreature *>(creature);
-    out->flags = unk8;
+    out->creature = creature;
+    out->flags = flags;
 }
 
 // FUNCTION: 0x0067A370
@@ -1399,7 +1383,7 @@ Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestruct
 int CCArea::ApplyEffectsAfterLoad()
 {
     ECBase::ECString name(ResRef(ref68).ToCString());
-    ((SEffectsHolder *)((char *)this + 0xCC))->ApplyAllEffects(0);
+    static_cast<SEffectsHolder *>(this)->ApplyAllEffects(0);
     vf64();
     return 1;
 }
@@ -1426,11 +1410,7 @@ struct ReadStoreRefs
 struct ReadStoreBuffers
 {
     Gff4::BlockRef tmp;
-    struct
-    {
-        unsigned int handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     ReadStoreBuffers()
     {
     }
@@ -1492,7 +1472,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
             {
                 do
                 {
-                    data.elem = *(Gff4::BlockRef *)data.ref.GetStructListElement(&buffers.tmp, index);
+                    data.elem = *data.ref.GetStructListElement(&buffers.tmp, index);
                     if (data.elem.block != 0)
                     {
                         reinterpret_cast<StoreConstruction *>(&slot.storage)->StoreConstruction::StoreConstruction(s0);
@@ -1509,7 +1489,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
                         }
                     }
                     index++;
-                } while (index < (unsigned int)n);
+                } while (index < n);
             }
             return 1;
         }
@@ -1520,7 +1500,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
         unsigned int index = 0;
         for (; index < CResGFF::GetListCount(&buffers.list); ++index)
         {
-            if (CResGFF::GetListElement(&slot.handle, &buffers.list.handle, index) != 0 &&
+            if (CResGFF::GetListElement(&slot.handle, &buffers.list, index) != 0 &&
                 CResGFF::GetStructType(&slot.handle) == 0xb)
             {
                 Store *s2 = new Store();
@@ -1554,10 +1534,11 @@ void CCArea::DeleteObjectById(unsigned int id)
 // FUNCTION: 0x0067AE90
 CCObject *CCArea::GetCCObjectById(unsigned int objectId)
 {
-    g_clientExoApp->objectArray->GetGameObject(objectId, reinterpret_cast<int *>(&objectId));
-    if (objectId != 0)
+    CGameObject *obj;
+    g_clientExoApp->objectArray->GetGameObject(objectId, &obj);
+    if (obj != 0)
     {
-        return reinterpret_cast<CGameObject *>(objectId)->AsObject();
+        return obj->AsObject();
     }
     return 0;
 }
@@ -1703,7 +1684,7 @@ IRoomLayout *CCArea::GetRoomByIndex(int index)
     EC::ChunkManager *cm = chunkManager_658;
     if (index >= 0 && cm != 0)
     {
-        if (index < (int)cm->GetRoomCount())
+        if (index < cm->GetRoomCount())
         {
             return cm->GetRoomAtIndex(index);
         }
@@ -1792,7 +1773,7 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int flag, float split, un
     {
         while (n != 0 && lo->count < count)
         {
-            if (static_cast<KDCreature *>(n->creature)->coordA <= split)
+            if (n->creature->position.x <= split)
             {
                 if (lo->head != 0)
                 {
@@ -1840,7 +1821,7 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int flag, float split, un
     {
         while (n != 0 && lo->count < count)
         {
-            if (static_cast<KDCreature *>(n->creature)->coordB <= split)
+            if (n->creature->position.y <= split)
             {
                 if (lo->head != 0)
                 {
@@ -1895,10 +1876,10 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
     {
         KDCreatureNode *head = list->head;
         KDCreatureNode *tail = list->node;
-        float *pa = &static_cast<KDCreature *>(head->creature)->coordA;
+        float *pa = &head->creature->position.x;
         if (flag == 0)
         {
-            float mid = (float)((static_cast<KDCreature *>(tail->creature)->coordA - *pa) * 0.5 + *pa);
+            float mid = (float)((tail->creature->position.x - *pa) * 0.5 + *pa);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -1906,7 +1887,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode *n = head->next;
-            while (n != 0 && static_cast<KDCreature *>(n->creature)->coordA < mid)
+            while (n != 0 && n->creature->position.x < mid)
             {
                 left->count++;
                 left->node = n;
@@ -1918,7 +1899,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
         }
         else
         {
-            float mid = (float)((static_cast<KDCreature *>(tail->creature)->coordB - pa[1]) * 0.5 + pa[1]);
+            float mid = (float)((tail->creature->position.y - pa[1]) * 0.5 + pa[1]);
             left->node = head;
             left->head = head;
             right->node = tail;
@@ -1926,7 +1907,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int flag, KDCreatureLis
             right->count = 1;
             left->count = 1;
             KDCreatureNode *n = head->next2;
-            while (n != 0 && static_cast<KDCreature *>(n->creature)->coordB < mid)
+            while (n != 0 && n->creature->position.y < mid)
             {
                 left->count++;
                 left->node = n;
@@ -2170,7 +2151,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
         if (ps != 0)
         {
             Math::CollisionOutputParameter co;
-            if (ps->RaycastClosestSegment((Physics::RaycastResult *)&co, (const float *)from, (const float *)to, flags,
+            if (ps->RaycastClosestSegment((&co), (const float *)from, (const float *)to, flags,
                                           0))
             {
                 bool ok = true;
@@ -2216,7 +2197,7 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
         if (ps != 0)
         {
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((Physics::RaycastResult *)&out, (const float *)from, (const float *)to, 0x24,
+            if (!ps->RaycastClosestSegment((&out), (const float *)from, (const float *)to, 0x24,
                                            false))
             {
                 return true;
@@ -2539,9 +2520,9 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
         Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
-            SegPoint pts[2];
-            SegPoint &a = pts[0];
-            SegPoint &b = pts[1];
+            Math::Vector4f pts[2];
+            Math::Vector4f &a = pts[0];
+            Math::Vector4f &b = pts[1];
             a.x = from->x;
             a.y = from->y;
             a.z = from->z;
@@ -2556,7 +2537,7 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
                 mask = 0x2011134;
             }
             Math::CollisionOutputParameter out;
-            if (!ps->RaycastClosestSegment((Physics::RaycastResult *)&out, (const float *)&b, (const float *)&a, mask,
+            if (!ps->RaycastClosestSegment((&out), (const float *)&b, (const float *)&a, mask,
                                            false))
             {
                 return true;
@@ -2697,7 +2678,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     unsigned int slot;
     CCArea *area = this;
     Gff4::BlockRef tmp;
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
     list.block = 0;
@@ -2718,7 +2699,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
             unsigned int count = list.GetListCount();
             for (unsigned int index = 0; index < count; ++index)
             {
-                Gff4::BlockRef *e = (Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
+                Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
                 elem.block = e->block;
                 elem.blockOffset = e->blockOffset;
                 elem.offset = e->offset;
@@ -2740,16 +2721,16 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     }
 fallback: {
     CResGFF *g = (CResGFF *)((char *)this + 0x18);
-    if (g->GetList(listBuf, areStruct, "SoundList"))
+    if (g->GetList(&listBuf, areStruct, "SoundList"))
     {
-        slot = g->GetListCount(listBuf);
+        slot = g->GetListCount(&listBuf);
         unsigned int index = 0;
         if (index < slot)
         {
             do
             {
                 unsigned int handle;
-                if (g->GetListElement(&handle, (unsigned int *)listBuf, index) && g->GetStructType(&handle) == 6)
+                if (g->GetListElement(&handle, &listBuf, index) && g->GetStructType(&handle) == 6)
                 {
                     int success;
                     unsigned int oid = g->ReadFieldDWORD(&handle, "ObjectId", &success, 0xffffffff);
@@ -2833,7 +2814,7 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
             {
                 do
                 {
-                    entry = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
+                    entry = *list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
                         unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
@@ -2857,13 +2838,13 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
         }
     }
 
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, areStruct, "WaypointList") != 0)
+    if (CResGFF::GetList(&listBuf, areStruct, "WaypointList") != 0)
     {
-        for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
+        for (idx = 0; idx < CResGFF::GetListCount(&listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 && CResGFF::GetStructType(&elem) == 5)
+            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 && CResGFF::GetStructType(&elem) == 5)
             {
                 unsigned int id = CResGFF::ReadFieldDWORD(&elem, "ObjectId", &success, 0xffffffff);
                 CCWayPoint *p = new CCWayPoint(id);
@@ -2919,7 +2900,7 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
             {
                 do
                 {
-                    entry = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
+                    entry = *list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
                         unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
@@ -2943,14 +2924,14 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
         }
     }
 
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, areStruct, "AreaEffectList") != 0)
+    if (CResGFF::GetList(&listBuf, areStruct, "AreaEffectList") != 0)
     {
-        for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
+        for (idx = 0; idx < CResGFF::GetListCount(&listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 &&
-                CResGFF::GetStructType((unsigned int *)&elem) == 0xd)
+            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 &&
+                CResGFF::GetStructType(&elem) == 0xd)
             {
                 CCAreaOfEffectObject *p = new CCAreaOfEffectObject(0xffffffff);
                 if (p != 0)
@@ -3015,7 +2996,7 @@ KDCreatureBranch::KDCreatureBranch() throw()
 // FUNCTION: 0x0067E420
 RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
 {
-    if (static_cast<IKDNode *>(node)->vf04() == 1)
+    if (node->vf04() == 1)
     {
         *out = ((KDCreatureBranch *)node)->roomMask;
         return out;
@@ -3071,7 +3052,7 @@ void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
 }
 
 // FUNCTION: 0x0067F290
-bool CCArea::LoadLayout(void *are_gff)
+bool CCArea::LoadLayout(unsigned int *are_gff)
 {
     int success = 0;
     layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
@@ -3349,7 +3330,7 @@ void CCArea::RemoveFromObjectLists(unsigned int objectId)
         objectIds.RemoveValue(objectId);
     }
     bool found = creatures.VectorContains(objectId);
-    unsigned int id = *(volatile unsigned int *)&objectId;
+    unsigned int id = *(&objectId);
     if (found)
     {
         RemoveFromMobileObjectList(id);
@@ -3477,8 +3458,8 @@ void CCArea::UpdateTriggersAtListener(float *position)
         if (t && t->ContainsPoint(position))
             soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
     }
-    static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->Clear(false);
-    std::vector<unsigned int> *tmp = reverbTriggersBefore;
+    reverbTriggersBefore->Clear(false);
+    ECBase::ECDynArray<unsigned int> *tmp = reverbTriggersBefore;
     reverbTriggersBefore = reverbTriggersNow;
     reverbTriggersNow = tmp;
     n = reverbTriggerIds.InlineSize();
@@ -3499,29 +3480,29 @@ void CCArea::UpdateTriggersAtListener(float *position)
             }
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)->InlineSize();
+    n = reverbTriggersNow->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *nowArr = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)
+        ECBase::ECDynArray<unsigned int> *nowArr = reverbTriggersNow;
+        if (!reverbTriggersBefore
                  ->VectorContains(*InlineGetOrDefault(*nowArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow), i));
+                *InlineGetOrDefault(*reverbTriggersNow, i));
             if (o)
                 o->AsTrigger()->OnEnter(true);
         }
     }
-    n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->InlineSize();
+    n = reverbTriggersBefore->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
         ECBase::ECDynArray<unsigned int> *beforeArr =
-            static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore);
-        if (!static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow)
+            reverbTriggersBefore;
+        if (!reverbTriggersNow
                  ->VectorContains(*InlineGetOrDefault(*beforeArr, i)))
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(
-                *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore), i));
+                *InlineGetOrDefault(*reverbTriggersBefore, i));
             if (o)
                 o->AsTrigger()->OnExit(true);
         }
@@ -3643,11 +3624,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
 {
     int success;
     unsigned element;
-    struct
-    {
-        unsigned handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     CResGFF *gff = (CResGFF *)((char *)this + 0x18);
     static_cast<int *>(idInfo)[0] = gff->ReadFieldINT(are_gff, "ID", &success, 0);
     static_cast<int *>(idInfo)[1] = gff->ReadFieldINT(are_gff, "Creator_ID", &success, 0);
@@ -3704,8 +3681,8 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             q.z = gff->ReadFieldFLOAT(&element, "ZOrientation", &success, 0);
             q.w = gff->ReadFieldFLOAT(&element, "WOrientation", &success, 1);
 
-            SegPoint out;
-            const Vector3 &direction = *q.GetYAxis(&out);
+            Math::Vector4f out;
+            const Vector3 &direction = *q.GetYAxis((Vector3 *)&out);
             entry.direction.x = direction.x;
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
@@ -3744,7 +3721,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
     Gff4::BlockRef temp;
     unsigned int handle;
     int success;
-    char gffList[20];
+    CResGFF::ListRef gffList;
 
     if (saveStructPtr->block)
     {
@@ -3754,7 +3731,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
             unsigned int count = list.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
             {
-                item = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
+                item = *list.GetStructListElement(&temp, i);
                 if (!item.block)
                     continue;
                 int id = GetDword(&item, 0x17, ~0u);
@@ -3768,11 +3745,11 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                     continue;
                 }
                 int room1 = -1, room2 = -1;
-                if (GetList(gffList, areStruct, "PlaceableList"))
+                if (GetList(&gffList, areStruct, "PlaceableList"))
                 {
-                    for (unsigned int j = 0; j < GetListCount(gffList); ++j)
+                    for (unsigned int j = 0; j < GetListCount(&gffList); ++j)
                     {
-                        if (GetListElement(&handle, gffList, j) && GetStructType(&handle) == 9)
+                        if (GetListElement(&handle, &gffList, j) && GetStructType(&handle) == 9)
                         {
                             float x = ReadFieldFLOAT(&handle, "XPosition", &success, 0.0f);
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
@@ -3800,11 +3777,11 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
             return 1;
         }
     }
-    if (GetList(gffList, areStruct, "PlaceableList"))
+    if (GetList(&gffList, areStruct, "PlaceableList"))
     {
-        for (unsigned int i = 0; i < GetListCount(gffList); ++i)
+        for (unsigned int i = 0; i < GetListCount(&gffList); ++i)
         {
-            if (GetListElement(&handle, gffList, i) && GetStructType(&handle) == 9)
+            if (GetListElement(&handle, &gffList, i) && GetStructType(&handle) == 9)
             {
                 CCPlaceable *placeable = new CCPlaceable(-1);
                 if (!placeable)
@@ -3901,7 +3878,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
             unsigned int count = list.GetListCount();
             for (unsigned int i = 0; i < count; i++)
             {
-                elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
+                elem = *list.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
                     unsigned int id = GetDword(&elem, Gff4::FieldId::ObjectID, 0xffffffffU);
@@ -3932,13 +3909,13 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
     }
     if (areaMinImportance != -1)
     {
-        char listBuf[20];
+        CResGFF::ListRef listBuf;
         unsigned int structHandle;
-        if (CResGFF::GetList(listBuf, areStruct, "CreatureList") != 0)
+        if (CResGFF::GetList(&listBuf, areStruct, "CreatureList") != 0)
         {
-            for (unsigned int i = 0; i < CResGFF::GetListCount(listBuf); i++)
+            for (unsigned int i = 0; i < CResGFF::GetListCount(&listBuf); i++)
             {
-                if (CResGFF::GetListElement(&structHandle, listBuf, i) != 0 &&
+                if (CResGFF::GetListElement(&structHandle, &listBuf, i) != 0 &&
                     CResGFF::GetStructType(&structHandle) == 4)
                 {
                     int success = 1;
@@ -4091,7 +4068,7 @@ void CCArea::WriteToSave()
             if (item.block)
             {
                 unsigned byteCount = 0;
-                unsigned char *bits = static_cast<unsigned char *>(exploredMap->GetBits(&byteCount));
+                unsigned char *bits = exploredMap->GetBits(&byteCount);
                 item.ResizeList(byteCount);
                 for (int i = 0; i < static_cast<int>(byteCount); ++i)
                     item.SetListUInt8(i, &bits[i]);
@@ -4246,7 +4223,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                 const unsigned int key = id;
                 if (!result.VectorContains(key))
                 {
-                    if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 &&
+                    if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 &&
                         ObjectPassesSearchFilter(object, typeMask, tag, group, source, hostility, living, perceived))
                     {
                         Math::Vector4f delta;
@@ -4336,7 +4313,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
             if (!result.VectorContains(id))
             {
                 CCObject *object;
-                if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 && object &&
+                if (objects->GetGameObject(id, reinterpret_cast<CGameObject **>(&object)) == DAT_00B59409 && object &&
                     (typeMask & (1u << (object->objectType - 1))))
                 {
                     Math::Vector4f delta;
@@ -4499,7 +4476,7 @@ extern Renderer::RenderContext g_viewState;
 
 static __forceinline float AbsoluteValue(float value)
 {
-    return static_cast<float>(fabs(value));
+    return fabs(value);
 }
 
 static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
@@ -4602,12 +4579,12 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
 }
 
 // FUNCTION: 0x00685790
-int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
+int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
                         CWalkHitInfo *collision)
 {
-    SegPoint firstHit;
-    SegPoint hit;
-    SegPoint pos;
+    Math::Vector4f firstHit;
+    Math::Vector4f hit;
+    Math::Vector4f pos;
     Math::Vector4f target;
     float clearance;
     int done = 0;
@@ -4629,7 +4606,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
         _ReadWriteBarrier();
         if (done)
             break;
-        double startZ = *(volatile float *)&pos.z;
+        double startZ = *(&pos.z);
         double raise = *(volatile float *)&height;
         pos.z = startZ + raise;
         target.z = raise + raise + target.z;
@@ -4659,7 +4636,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
 }
 
 // FUNCTION: 0x00685920
-int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
+int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                      CWalkHitInfo *collision)
 {
     struct Work
@@ -4670,14 +4647,14 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
             float scale;
         };
         CWalkHitInfo *collision;
-        __declspec(align(16)) SegPoint perpendicular, direction, temporary;
+        __declspec(align(16)) Math::Vector4f perpendicular, direction, temporary;
 
-        static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, __m128 b)
+        static __forceinline Math::Vector4f &Add(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
             _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&a.x), b));
             return out;
         }
-        static __forceinline SegPoint &Subtract(SegPoint &out, const Vector3 &a, __m128 b)
+        static __forceinline Math::Vector4f &Subtract(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
             _mm_store_ps(&out.x, _mm_sub_ps(_mm_load_ps(&a.x), b));
             return out;
@@ -4705,7 +4682,8 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
-    Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
+    Vector3::DivideScalar(&work.direction,
+                          &work.perpendicular, 2.0f);
 
     int result = WalkSegment(start, end, height, work.collision);
     if (result == 1)
@@ -4812,22 +4790,22 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
         int r;
         if (diff >= 0.0f)
         {
-            r = SpatialQueryNode(static_cast<IKDNode *>(br->left), result, mask, center, radius2);
+            r = SpatialQueryNode(br->left, result, mask, center, radius2);
             if (d2 <= radius2)
             {
                 queryBranchesVisited++;
-                node = static_cast<IKDNode *>(br->right);
+                node = br->right;
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
                 r += SpatialQueryNode(node, result, farMask, center, radius2);
             }
         }
         else
         {
-            r = SpatialQueryNode(static_cast<IKDNode *>(br->right), result, mask, center, radius2);
+            r = SpatialQueryNode(br->right, result, mask, center, radius2);
             if (d2 <= radius2)
             {
                 queryBranchesVisited++;
-                node = static_cast<IKDNode *>(br->left);
+                node = br->left;
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
                 r += SpatialQueryNode(node, result, farMask, center, radius2);
             }
@@ -5030,7 +5008,7 @@ void *__cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     AddFieldInline(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaRoomsViewed, 0x80000005);
-    return SaveGame::s_areaTemplate = (void *)((Gff4::RootedFile *)definition_arg)->AddTemplate(&local);
+    return SaveGame::s_areaTemplate = (void *)(definition_arg)->AddTemplate(&local);
 }
 
 typedef WStringMap<float> PresetWeights;
@@ -5461,7 +5439,7 @@ static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF 
 int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
     unsigned int id;
-    char list[20];
+    CResGFF::ListRef list;
     Gff4::BlockRef genericList(0, 0, 0);
     Gff4::BlockRef structList(0, 0, 0);
     Gff4::BlockRef empty(0, 0, 0);
@@ -5500,7 +5478,7 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                 else
                 {
                     Gff4::BlockRef element;
-                    record = *static_cast<Gff4::BlockRef *>(structList.GetStructListElement(&element, index));
+                    record = *structList.GetStructListElement(&element, index);
                 }
                 current = record;
                 CCTrigger *trigger = CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type));
@@ -5513,11 +5491,11 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
     else
     {
         unsigned int handle;
-        if (GetList(list, areStruct, "TriggerList"))
+        if (GetList(&list, areStruct, "TriggerList"))
         {
-            for (unsigned int index = 0; index < GetListCount(list); ++index)
+            for (unsigned int index = 0; index < GetListCount(&list); ++index)
             {
-                if (GetListElement(&handle, list, index) && GetStructType(&handle) == 1)
+                if (GetListElement(&handle, &list, index) && GetStructType(&handle) == 1)
                 {
                     int success;
                     int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
@@ -5622,11 +5600,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
 {
     unsigned int elem;
     unsigned int saveStruct;
-    struct
-    {
-        unsigned int handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
 
     ScriptVariableTable *vt = &variableTable;
     if (vt != 0)
@@ -5637,7 +5611,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
         areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
     }
 
-    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
+    CResGFF::GetStruct(&saveStruct, areStruct, "EventScripts");
     // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
     // and switch the listed events off.
     CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
@@ -5646,7 +5620,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
     {
         std::set<int> *tree = &disabledEvents;
-        CResGFF::GetListElement(&elem, &list.handle, index);
+        CResGFF::GetListElement(&elem, &list, index);
         int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
         std::set<int>::iterator hint = tree->end();
         --hint;
@@ -5656,7 +5630,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     CResGFF::GetList(&list, &saveStruct, "EventListeners");
     for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
     {
-        CResGFF::GetListElement(&elem, &list.handle, idx);
+        CResGFF::GetListElement(&elem, &list, idx);
         EventListener *listener = new EventListener();
         listener->ReadFromGff3(this, &elem);
         eventListeners.push_back(listener);
@@ -5688,7 +5662,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
                 orient.v = wp->orientation.v;
             }
         }
-        if (!static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
+        if (!g_clientExoApp->GetLoadingData()->loadedFromSave)
         {
             CCCreature *obj = g_clientExoApp->GetControlledCreature();
             if (obj != 0)
@@ -5910,7 +5884,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
         scene->SetPhysicsSimulationEnabled(true);
         physicsTriggerReport = new CPhysicsTriggerReport;
         Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
-        physics->SetTriggerReport((int)physicsTriggerReport);
+        physics->SetTriggerReport(physicsTriggerReport);
         ECBase::ECString text;
         static_cast<const ResRef *>(&resref)->ToString(&text);
         scene->SetName(text.c_str());
@@ -6070,14 +6044,14 @@ class CCCreature;
 static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))) ==
+    return manager->GetObject(manager->tokens.GetMemberId(&name)) ==
            static_cast<SmartData::SmartObject *>(self);
 }
 
 static __forceinline void ClearAreaToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    manager->ClearObject(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0068A7E0
@@ -6219,7 +6193,7 @@ int CCArea::RemoveObject(unsigned int param)
     CGameObject *obj;
     RemoveFromObjectLists(param);
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    if (arr->GetGameObject(param, (int *)&obj) != DAT_00B59409 || obj == 0)
+    if (arr->GetGameObject(param, &obj) != DAT_00B59409 || obj == 0)
         return 1;
     CCCreature *p = obj->GetCreature();
     if (obj->AsObject() != 0)
@@ -6345,7 +6319,7 @@ int CCArea::Load()
                 {
                     int rid = listRef.GetListElementDword(i);
                     roomsViewed.FindOrAppend((unsigned int)rid);
-                    IRoomLayout *room = static_cast<IRoomLayout *>(cm->FindRoomById(rid));
+                    IRoomLayout *room = cm->FindRoomById(rid);
                     if (room != 0)
                     {
                         room->SetSeen(2, 0);
@@ -6484,7 +6458,7 @@ int CCArea::AddObject(unsigned int id, int flag)
     CGameObject *obj;
     CGameObjectArray *array = g_clientExoApp->objectArray;
     unsigned int objectId = id;
-    if (array->GetGameObject(objectId, (int *)&obj) != DAT_00B59409)
+    if (array->GetGameObject(objectId, &obj) != DAT_00B59409)
     {
         return 0;
     }

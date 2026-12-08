@@ -1,16 +1,15 @@
 #pragma once
 
-struct TriggerObj;
-
 namespace Physics
 {
+struct TriggerEventObjImp;
 class IPhysicsTriggerReport
 {
   public:
     virtual ~IPhysicsTriggerReport()
     {
     }
-    virtual void OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c, unsigned char d) = 0;
+    virtual void OnTrigger(TriggerEventObjImp *a, unsigned int flags, TriggerEventObjImp *b, unsigned int c, unsigned int d) = 0;
     IPhysicsTriggerReport *DeletingDestructor(unsigned char flags);
 };
 } // namespace Physics

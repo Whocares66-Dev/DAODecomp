@@ -1,4 +1,5 @@
 #include "PCH/ResourcesPCH.h"
+#include "XMLParser2/XMLAttributes.h"
 #include <new>
 #include "XML_Document_Node.h"
 #include <stddef.h>
@@ -7,72 +8,6 @@ namespace XMLParser3000 { class XMLNodeBuilder; }
 void _invalid_parameter_noinfo();
 
 void __cdecl _invalid_parameter_noinfo();
-
-struct AttrNode
-{
-    AttrNode *next;
-    AttrNode *prev;
-    ECBase::ECString name;
-    ECBase::ECString value;
-};
-
-struct AttrListBase
-{
-    int unk0;
-    AttrNode *head;
-};
-
-inline AttrNode *FirstNode(AttrListBase *container)
-{
-    AttrNode *head;
-    memcpy(&head, &container->head, sizeof(AttrNode *));
-    return head->next;
-}
-
-struct AttrList
-{
-    int unk0;
-    AttrListBase base;
-    unsigned size;
-};
-
-struct AttrIterator
-{
-    AttrListBase *container;
-    AttrNode *node;
-
-    inline ECBase::ECString &name()
-    {
-        if (!container)
-            _invalid_parameter_noinfo();
-        if (node == container->head)
-            _invalid_parameter_noinfo();
-        return node->name;
-    }
-
-    inline ECBase::ECString &value()
-    {
-        if (!container)
-            _invalid_parameter_noinfo();
-        if (node == container->head)
-            _invalid_parameter_noinfo();
-        return node->value;
-    }
-
-    inline void advance()
-    {
-        if (node == container->head)
-            _invalid_parameter_noinfo();
-        node = node->next;
-    }
-
-    inline bool operator!=(const AttrIterator &other)
-    {
-        if (container != other.container)
-            _invalid_parameter_noinfo();
-        return node != other.node;
-    }
-};
 
 namespace
 {
@@ -158,33 +93,19 @@ void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase:
 
 // From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
 // FUNCTION: 0x005B5B80
-void XML_Document_Node::ReadAttributes(void *attributeList)
+void XML_Document_Node::ReadAttributes(XMLParser2::XMLAttributes *attributeList)
 {
-    AttrList *list = static_cast<AttrList *>(attributeList);
-    if (list->size)
+    XMLParser2::XMLAttributes::Cursor cursor = attributeList->First();
+    while (cursor.second)
     {
-        AttrListBase &container = list->base;
-        AttrIterator it = {&list->base, FirstNode(&container)};
-        do
-        {
-            struct Arguments
-            {
-                ECBase::ECString *value;
-                ECBase::ECString *name;
-            };
-            Arguments args = {&it.value(), &it.name()};
-            AddAttribute(args.name, args.value);
-            it.advance();
-            AttrIterator end = {&container, it.container->head};
-            if (!(it != end))
-                break;
-        } while (true);
+        AddAttribute(&attributeList->GetKey(cursor), &attributeList->GetValue(cursor));
+        attributeList->Next(cursor);
     }
 }
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(const wchar_t *name, void *attributeList)
+void *XML_Document_Node::StartChildElement(const wchar_t *name, XMLParser2::XMLAttributes *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     {

@@ -12,6 +12,7 @@
 #include "Math/Float4.h"
 #include <math.h>
 #include <xmmintrin.h>
+#include "Angle.h"
 
 extern CRules *g_rules;
 
@@ -28,7 +29,6 @@ extern const float kMovementFacingEpsilon = 1e-6f;      // 0x00B596B8
 
 namespace Angle
 {
-float Wrap(float angle, float lo, float hi);
 }
 
 static inline void SetVector3(Vector3 &v, float a, float b, float c)
@@ -270,15 +270,15 @@ void MovementController::PushAnimInput(void *position)
     __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
     MovementInput &in = *(MovementInput *)inputStorage;
     float scale = speed * slopeFactor;
-    *(__m128 *)&in.vecs[0] = *(__m128 *)position;
-    *(__m128 *)&in.vecs[1] = movementDirection.v;
-    *(__m128 *)&in.vecs[2] = desiredFacing.v;
-    *(__m128 *)&in.vecs[3] = facing.v;
+    *&in.vecs[0] = *(__m128 *)position;
+    *&in.vecs[1] = movementDirection.v;
+    *&in.vecs[2] = desiredFacing.v;
+    *&in.vecs[3] = facing.v;
     in.speed = scale;
     in.targetSpeed = targetSpeed;
     in.remainingDistance = distanceLeft;
     *(int *)((char *)&in + 0x5c) = 0;
-    *(__m128 *)&in.vecs[4] = groundNormal.v;
+    *&in.vecs[4] = groundNormal.v;
     animationController->SetInput(&in);
     bool moveTarget = hasMoveTarget;
     MovementAnimController *controller = animationController;
@@ -331,7 +331,7 @@ float MovementController::StopClipTravelLeft()
             AnimClip *clip = 0;
             if (id != 0)
             {
-                clip = (AnimClip *)base->GetNodeById(id);
+                clip = base->GetNodeById(id);
             }
             else if (state == 3)
             {
@@ -649,7 +649,7 @@ float MovementController::DistanceToEnd(MovementUpdate *frame)
     ECBase::ECDynArray<Pathfinding::Waypoint> *w = &p->path->waypoints;
     ::Vector3 *first = w->RawFirst();
     MovementUpdate *f = (MovementUpdate *volatile &)frame;
-    if ((first == 0 ? 0 : (int)(w->RawLast() - first)) > 0)
+    if ((first == 0 ? 0 : (w->RawLast() - first)) > 0)
     {
         Math::Vector4f wp;
         p->GetWaypoint(&wp, (int)p->path->waypoints.size() - 1);
@@ -679,9 +679,9 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
 
     // The completion flag is stored at each waypoint decision.
     bool finished;
-    static_cast<bool &>(finished) = false;
+    (finished) = false;
     if (movementPath->NextWaypoint() == count)
-        static_cast<bool &>(finished) = true;
+        (finished) = true;
 
     Vec currentPosition, currentDirection, waypoint, delta, result;
     currentPosition.x = position->x;
@@ -720,7 +720,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         if (path->NextWaypoint() == count - 1 && distance < path->stopRadius)
         {
             currentPosition.v = waypoint.v;
-            static_cast<bool &>(finished) = true;
+            (finished) = true;
             AdvanceWaypoint();
             goto useCurrentDirection;
         }
@@ -736,7 +736,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     Vec *point = (Vec *)GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
                     heading = (Vector3::Normalized(&delta, &waypoint))->v;
-                    static_cast<bool &>(finished) = false;
+                    (finished) = false;
                 }
                 else
                 {
@@ -747,7 +747,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     _ReadBarrier();
                     waypoint.v = _mm_sub_ps(current, heading);
                     heading = (Vector3::Normalized(&result, &waypoint))->v;
-                    static_cast<bool &>(finished) = false;
+                    (finished) = false;
                 }
             }
             else
@@ -760,7 +760,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             currentPosition.v = waypoint.v;
             if (!AdvanceWaypoint())
-                static_cast<bool &>(finished) = true;
+                (finished) = true;
             Vec *point = (Vec *)GetNextWaypoint(&result);
             currentDirection.v = _mm_sub_ps(point->v, position->v);
             currentDirection.z = 0.0f;
@@ -818,11 +818,11 @@ void MovementController::FollowPath(MovementUpdate *p)
     }
     if (distanceLeft > 0.0f)
     {
-        ((float &)frame.a.x) = ((float &)p->position.x);
-        ((float &)frame.a.y) = ((float &)p->position.y);
+        (frame.a.x) = (p->position.x);
+        (frame.a.y) = (p->position.y);
         frame.a.z = p->position.z;
-        ((float &)frame.b.x) = ((float &)p->direction.x);
-        ((float &)frame.b.y) = ((float &)p->direction.y);
+        (frame.b.x) = (p->direction.x);
+        (frame.b.y) = (p->direction.y);
         frame.b.z = p->direction.z;
         groundNormal.v = p->ground.v;
         frame.step = SlopeFactor(frame.step, &((float &)frame.b.x));

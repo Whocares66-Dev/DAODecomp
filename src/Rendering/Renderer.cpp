@@ -37,6 +37,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/EclipseUmbraCommander.h"
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class ICamera; }
 
@@ -84,7 +85,6 @@ void __cdecl SetGraphicsDetailLevel(int level);
 namespace Renderer
 {
 class RenderContext;
-RenderContext *__cdecl GetViewState();
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();
@@ -93,12 +93,9 @@ void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
 void ReleaseDriverManagerObject();
-Graphics::ICamera *ResolveCamera(Graphics::ICamera *node);
 
 namespace ShadowMaps
 {
-void __cdecl SetEnabled(unsigned char enabled);
-void SetDetailLevel(int level);
 } // namespace ShadowMaps
 } // namespace Renderer
 
@@ -279,7 +276,7 @@ void Renderer::SelectDepthPath()
     if (fx == 0)
     {
         {
-            QueueFBEffectRequest(static_cast<FrameBufferEffect *>(fx), L"da_depth", L"da_depth");
+            QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
         }
         ProcessFBEffectRequests();
         {
@@ -341,7 +338,7 @@ void Renderer::Renderer::PresentSurface()
 {
     if (surface0C != 0)
     {
-        static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+        Graphics::GetCurrentDriver()->PresentSurface(surface0C);
     }
 }
 
@@ -384,13 +381,13 @@ void Renderer::Renderer::ResetDisplay()
 // FUNCTION: 0x00459570
 bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, bool flag)
 {
-    Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
+    Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
     g_graphics->WaitForRenderThread();
     surface0C = 0;
     ShowWindow(hwnd, 1);
     if (flag46 == 0)
     {
-        device->SetDisplayMode(width, height, *reinterpret_cast<bool *>(&flag));
+        device->SetDisplayMode(width, height, *(&flag));
         TexManager::TextureManager::Get()->ReloadTextures(true);
     }
     if (flag46 == 1)
@@ -405,7 +402,7 @@ bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, boo
 }
 
 // FUNCTION: 0x00459610
-void Renderer::Renderer::AddFrameBufferEffect(void *effect)
+void Renderer::Renderer::AddFrameBufferEffect(FrameBufferEffect *effect)
 {
     frameEffects.Add(effect, 1);
 }
@@ -458,7 +455,7 @@ void Renderer::Renderer::ApplyCamera(Graphics::ICamera *camera, void *viewState)
 
     RenderContext *context = static_cast<RenderContext *>(viewState);
     {
-        *reinterpret_cast<Math::Matrix4x4f *>(context->projection) = cam->GetProjectionMatrix();
+        context->projection = cam->GetProjectionMatrix();
     }
     {
         Math::Matrix4x4f buffer;
@@ -485,9 +482,9 @@ void Renderer::Renderer::Clear()
 {
     if (clearFlags != 0)
     {
-        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-        drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        drv = Graphics::GetCurrentDriver();
         drv->Clear(clearFlags);
     }
 }
@@ -519,7 +516,7 @@ void Renderer::Renderer::EndRender(Graphics::ICamera *camera)
 // FUNCTION: 0x00459B00
 void Renderer::Renderer::BeginRender(Graphics::ICamera *camera)
 {
-    Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
     g_rendererSceneEnabled = flag7C;
     Graphics::ICamera *cam = ResolveCamera(camera);
     if (surface0C != 0)
@@ -556,9 +553,9 @@ void Renderer::Renderer::RenderMovieFrame()
 }
 
 // FUNCTION: 0x00459D90
-void Renderer::Renderer::RemoveFrameBufferEffect(void *effect)
+void Renderer::Renderer::RemoveFrameBufferEffect(FrameBufferEffect *effect)
 {
-    FrameBufferEffect *value = static_cast<FrameBufferEffect *>(effect);
+    FrameBufferEffect *value = effect;
     frameEffects.effects.RemoveValue(value);
 }
 
@@ -623,7 +620,7 @@ void Renderer::SaveQueuedScreenshots()
 {
     for (unsigned i = 0; i < vec2C.size(); ++i)
     {
-        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (GetRenderTarget())
         {
             SaveRenderTarget(this, driver, i, ScreenshotAt(vec2C, i).name.c_str());

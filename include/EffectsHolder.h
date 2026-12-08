@@ -1,5 +1,6 @@
 #pragma once
 #include "dao_vc8_intrin.h"
+namespace Gff4 { class RootedFile; }
 class SEffectsHolder;
 namespace Gff4 { class BlockRef; }
 class EffectIndices;
@@ -28,8 +29,8 @@ class EffectsHolder
     static bool HasEffectListField(Gff4::BlockRef *);
     static bool HasEffectList(Gff4::BlockRef *); // 0x0079F1F0
     unsigned int GetEffectsFlags();
-    static void __cdecl AddEffectListField(Gff4::Template *, void *);
-    static void __cdecl AddEffectList(Gff4::Template *, void *); // 0x0079F1E0
+    static void __cdecl AddEffectListField(Gff4::Template *, Gff4::RootedFile *);
+    static void __cdecl AddEffectList(Gff4::Template *, Gff4::RootedFile *); // 0x0079F1E0
     void CollectMatchingEffects(void *, int, int, int, int, int);
     void CollectEffects(void *, EffectMatcherVector *, bool);
     void GetAbilityEffects(void *);

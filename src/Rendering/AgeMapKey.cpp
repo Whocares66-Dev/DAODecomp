@@ -37,6 +37,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
+#include "GraphicsStructures/ObjectNodePointLight.h"
+#include "Math/Math.h"
 class NxShape;
 #include "GraphicsStructures/EmitterParameters.h"
 #include "Quaternion.h"
@@ -115,7 +117,6 @@ float __cdecl GetShapeVolume(NxShape *shape);
 
 namespace Math
 {
-float __cdecl FastSqrt(float x);
 
 }
 
@@ -140,7 +141,6 @@ inline bool IsExpired(const Splat &splat)
 
 namespace Math
 {
-float FastSqrtNoRefine(float);
 
 }
 
@@ -181,14 +181,13 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 }
 
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(void *outContext, const float *v0, const float *v1,
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0, const float *v1,
                                                                const float *v2, const float *v3)
 {
-    EmitterUpdateContext *ctx = (EmitterUpdateContext *)outContext;
-    ctx->vectors[1].v = *(const __m128 *)v1;
-    ctx->vectors[3].v = *(const __m128 *)v3;
-    ctx->vectors[2].v = *(const __m128 *)v2;
-    ctx->vectors[0].v = *(const __m128 *)v0;
+    *(__m128 *)&ctx->vectors[1] = *(const __m128 *)v1;
+    *(__m128 *)&ctx->vectors[3] = *(const __m128 *)v3;
+    *(__m128 *)&ctx->vectors[2] = *(const __m128 *)v2;
+    *(__m128 *)&ctx->vectors[0] = *(const __m128 *)v0;
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -284,7 +283,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(Renderer::RenderContext
 // FUNCTION: 0x0053EE90
 void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *out)
 {
-    *static_cast<ECBase::ECString *>(out) = emitterBlueprint->wsD;
+    *out = emitterBlueprint->wsD;
 }
 
 // FUNCTION: 0x0053EEB0
@@ -303,7 +302,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.initialSpeedRange = bp->initialSpeedRange;
     this->params.acceleration = bp->acceleration;
     this->params.gravityMultiplier = bp->gravityMultiplier;
-    __m128 *p3C0 = (__m128 *)&this->params.worldAxisAcceleration.v;
+    __m128 *p3C0 = &this->params.worldAxisAcceleration.v;
     *p3C0 = bp->worldAxisAcceleration.simd;
     bp = this->emitterBlueprint;
     this->params.initialRotationSpeed = bp->initialRotationSpeed;
@@ -328,7 +327,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     bp = this->emitterBlueprint;
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
-    __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
+    __m128 *p3F0 = &this->params.vC0.v;
     *p3F0 = bp->defaultTangent.simd;
     bp = this->emitterBlueprint;
     this->params.vD0.v = bp->defaultNormal.simd;
@@ -543,7 +542,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        float *rv = (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation,
+        float *rv = (float *)Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation),
                                                       (const Vector3 *)&vel);
         vel.v = *(__m128 *)rv;
     }
@@ -575,7 +574,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
+            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
         vel.v = *(__m128 *)rr;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -586,7 +585,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
-            Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
+            Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale);
         vel.v = *(__m128 *)rr;
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
@@ -803,7 +802,7 @@ inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 
 inline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
 {
-    difference = (float)fabs(neighbor.z - center.z);
+    difference = fabs(neighbor.z - center.z);
     if (!(maximum > difference))
         maximum = difference;
 }
@@ -1016,10 +1015,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(static_cast<float &>(splat->flipbookPosition) + delta) >= 1.0f)
+                if (holdLastFrame && float(splat->flipbookPosition + delta) >= 1.0f)
                     splat->flipbookPosition = lastFrame;
                 else
-                    splat->flipbookPosition = splat->flipbookPosition + static_cast<float &>(delta);
+                    splat->flipbookPosition = splat->flipbookPosition + delta;
             }
             ++i;
         }
@@ -1099,7 +1098,7 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, uns
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     materialInstance = mgr->CreateInstance(unused);
     vertexPool =
-        new SplatObjectVertexPool((unsigned int &)w, (unsigned int &)h, (unsigned int &)d);
+        new SplatObjectVertexPool(w, h, d);
     Renderer::VertexStreamEntry stride;
     stride.stream = vertexPool->vertexBuffer;
     stride.number = 0;
@@ -1216,8 +1215,8 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
                     }
                     else
                     {
-                        node->GetWorldTranslationXYZ((float *)&this->inheritPosition);
-                        node->GetWorldRotation((float *)&this->inheritRotation);
+                        node->GetWorldTranslationXYZ(&this->inheritPosition.x);
+                        node->GetWorldRotation(&this->inheritRotation.x);
                     }
                     return;
                 }
@@ -1227,10 +1226,10 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
     }
     inheritPosition.v = Vector3f::Zero().simd;
     const float *u = &Math::VectorUA4f::UnitW()->x;
-    ((float *)&this->inheritRotation)[0] = u[0];
-    ((float *)&this->inheritRotation)[1] = u[1];
-    ((float *)&this->inheritRotation)[2] = u[2];
-    ((float *)&this->inheritRotation)[3] = u[3];
+    (&this->inheritRotation.x)[0] = u[0];
+    (&this->inheritRotation.x)[1] = u[1];
+    (&this->inheritRotation.x)[2] = u[2];
+    (&this->inheritRotation.x)[3] = u[3];
 }
 
 // FUNCTION: 0x00542440
@@ -1246,7 +1245,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     conjugate.y = c->y;
     conjugate.z = c->z;
     conjugate.w = c->w;
-    if ((static_cast<ObjectNodeEmitterBlueprint *&>(emitterBlueprint)->flags131 & 0x40) != 0)
+    if ((emitterBlueprint->flags131 & 0x40) != 0)
     {
         if (targetNode != 0)
         {
@@ -1266,7 +1265,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         ir->w = wr->w;
         break;
     case 2:
-        parent->GetWorldTranslationXYZ((float *)&inheritPosition);
+        parent->GetWorldTranslationXYZ(&inheritPosition.x);
         parent->GetWorldRotation((float *)ir);
         break;
     case 3: {
@@ -1275,7 +1274,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         {
             p = p->parent;
         }
-        p->GetWorldTranslationXYZ((float *)&inheritPosition);
+        p->GetWorldTranslationXYZ(&inheritPosition.x);
         p->GetWorldRotation((float *)ir);
         break;
     }

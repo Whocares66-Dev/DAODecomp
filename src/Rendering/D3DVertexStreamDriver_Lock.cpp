@@ -7,10 +7,10 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "ECMemory/ECMemory.h"
 
 namespace ECMemory
 {
-void Free(void *p);
 
 }
 
@@ -75,7 +75,7 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
     {
         lost = false;
         IDirect3DIndexBuffer9 *ib = 0;
-        target->CreateIndexBuffer(length, usage, (D3DFORMAT)format, D3DPOOL_DEFAULT, &ib, 0);
+        target->CreateIndexBuffer(length, usage, format, D3DPOOL_DEFAULT, &ib, 0);
         if (shadowCopy != 0 && ib != 0)
         {
             void *data = 0;

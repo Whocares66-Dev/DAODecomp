@@ -44,11 +44,10 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Gff4
 {
-const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 }
 
-__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *defaultValue)
+__declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **defaultValue)
 {
     if (field != 0)
     {
@@ -58,7 +57,7 @@ __declspec(noinline) inline const wchar_t *Gff4::StructReader::ReadStringPtr(Gff
         int offset = (int)dataPtr + field->offset - (int)base;
         return Gff4::ReadStringPtrAt(base, offset);
     }
-    return *(const wchar_t **)defaultValue;
+    return *defaultValue;
 }
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
@@ -158,7 +157,7 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
         return;
 
     int position = playhead;
-    const unsigned int cycles = static_cast<unsigned int>(floor(dt / GetClipLength()));
+    const unsigned int cycles = (floor(dt / GetClipLength()));
     const int cycleTicks = cycles * 65535;
     if (rate >= 0.0f)
     {
@@ -337,7 +336,7 @@ template <class T> Multithreading::SynchSafePointerList<T>::~SynchSafePointerLis
     while (!v->empty())
     {
         Multithreading::SynchSafePointer<void> **p = &v->Back();
-        ((Multithreading::SynchSafePointer<T> *)*p)->operator=(0);
+        (*p)->operator=(0);
         v = &self->holders;
     }
 }
@@ -393,7 +392,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);
         reader->ReadList(&list, field);
         nodes = (Node *)((char *)list.first + 4);
-        unsigned int count = list.first != 0 ? *(unsigned int *)list.first : 0;
+        unsigned int count = list.first != 0 ? *list.first : 0;
         nodeCount = count;
     }
 

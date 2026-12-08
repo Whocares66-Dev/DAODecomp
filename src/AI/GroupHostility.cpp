@@ -402,7 +402,7 @@ int HostilityRow::AddHostileGroup(unsigned long group)
     }
     {
         unsigned long value = group;
-        while (index < (unsigned int)groups->size())
+        while (index < groups->size())
         {
             if (value == (*groups)[index])
                 return 0;
@@ -618,12 +618,12 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
     int count;
     unsigned int root;
     HostilityRow *row;
-    int masterList[5];
+    CResGFF::ListRef masterList;
     source->GetRootStruct(&root);
-    if (source->GetList(masterList, &root, "GroupMasterlist") != 0)
+    if (source->GetList(&masterList, &root, "GroupMasterlist") != 0)
     {
         ClearHostility();
-        count = source->GetListCount(masterList);
+        count = source->GetListCount(&masterList);
         i = 0;
         if (count > 0)
         {
@@ -632,19 +632,19 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
                 HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
                 HostilityRow *made = storage ? ::new (storage, inPlace) HostilityRow : 0;
                 row = made;
-                source->GetListElement(&elem, masterList, i);
+                source->GetListElement(&elem, &masterList, i);
                 made->groupId = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
                 rows->push_back(row);
-                char hostileGroups[20];
-                if (source->GetList(hostileGroups, &elem, "GroupList") != 0)
+                CResGFF::ListRef hostileGroups;
+                if (source->GetList(&hostileGroups, &elem, "GroupList") != 0)
                 {
-                    int n2 = source->GetListCount(hostileGroups);
+                    int n2 = source->GetListCount(&hostileGroups);
                     int j = 0;
                     if (n2 > 0)
                     {
                         do
                         {
-                            source->GetListElement(&elem, hostileGroups, j);
+                            source->GetListElement(&elem, &hostileGroups, j);
                             unsigned int g = source->ReadFieldDWORD(&elem, "GroupHostile", &ok, 0);
                             made->AddHostileGroup(g);
                             j = j + 1;

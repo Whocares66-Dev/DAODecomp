@@ -55,6 +55,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "D3DDriver/D3DDisplaySettings.h"
+#include "NVAPI_unit_01.h"
 namespace Graphics { class IndexRenderStream; }
 namespace Graphics { class TextureInternal; }
 
@@ -456,7 +457,7 @@ void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_
 }
 
 // FUNCTION: 0x008688E0
-void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, Graphics::IndexRenderStream * p5)
+void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, const D3DDriver::VertexStreamBinding *p4, Graphics::IndexRenderStream * p5)
 {
     D3DBatch *batch = (D3DBatch *)batch_;
     if (batch->GetFlags() & 0x10)
@@ -474,7 +475,7 @@ void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, in
 }
 
 // FUNCTION: 0x008689A0
-void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, int p6,
+void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6,
                                                   Graphics::IndexRenderStream *p7)
 {
     static_cast<D3DBatch *>(batch)->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7);
@@ -482,7 +483,7 @@ void D3DDriver::D3DGraphicsDriver::DrawBatchRange(Graphics::Batch *batch, int p2
 
 // FUNCTION: 0x008689E0
 void D3DDriver::D3DGraphicsDriver::DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8,
-                                                         int p9, Graphics::IndexRenderStream * p10)
+                                                         const D3DDriver::VertexStreamBinding *p9, Graphics::IndexRenderStream * p10)
 {
     D3DBatchIndex *batch = reinterpret_cast<D3DBatchIndex *>(p1);
     batch->DrawRange(&stateCache, p2, p3, p4, p5, p6, p7, p8, p9, p10);
@@ -560,7 +561,7 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 // FUNCTION: 0x00868D30
 void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 {
-    Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
+    Graphics::Shader *shader = shader_;
     if (shader->vf04() == 1)
         delete static_cast<D3DPixelShader *>(shader_);
     else
@@ -568,9 +569,9 @@ void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
 }
 
 // FUNCTION: 0x00868D50
-void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegister, const float *data, int count)
 {
-    device->SetVertexShaderConstantF(startRegister, (const float *)data, count);
+    device->SetVertexShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868D80
@@ -581,9 +582,9 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister
 }
 
 // FUNCTION: 0x00868DB0
-void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, void *data, int count)
+void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsFloat(int startRegister, const float *data, int count)
 {
-    device->SetPixelShaderConstantF(startRegister, (const float *)data, count);
+    device->SetPixelShaderConstantF(startRegister, data, count);
 }
 
 // FUNCTION: 0x00868DE0
@@ -1183,7 +1184,6 @@ D3DDriver::D3DSwapChain::~D3DSwapChain()
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
-int FUN_00A1E7A4(int status, char *buf);
 
 namespace D3DDriver
 {
@@ -1227,7 +1227,7 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd,
     pp.BackBufferWidth = width;
     pp.BackBufferHeight = height;
     dev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
-    backBuffer->GetDesc((D3DSURFACE_DESC *)&desc);
+    backBuffer->GetDesc((&desc));
     backBuffer->Release();
     pp.BackBufferFormat = desc.Format;
     pp.BackBufferCount = 0;
@@ -1243,10 +1243,10 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd,
     {
         pp.EnableAutoDepthStencil = 1;
         pp.AutoDepthStencilFormat = D3DFMT_D24S8;
-        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, (D3DMULTISAMPLE_TYPE)desc.MultiSampleType,
+        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, desc.MultiSampleType,
                                           desc.MultiSampleQuality, TRUE, &depth, 0);
     }
-    device->CreateAdditionalSwapChain((D3DPRESENT_PARAMETERS *)&pp, &swap);
+    device->CreateAdditionalSwapChain((&pp), &swap);
     return (Graphics::SwapChain *)new D3DDriver::D3DSwapChain(swap, this, hwnd, depth, p6);
 }
 
@@ -1413,7 +1413,7 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         }
     }
     float d = 1.0f - local_e4;
-    d = (float)fabs(d);
+    d = fabs(d);
     if (d > 0.05f)
         aspectCorrection = local_e4;
     else

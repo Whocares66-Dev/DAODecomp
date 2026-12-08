@@ -1,10 +1,10 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
+#include "GameModes.h"
 namespace Math { class Vector4f; }
 
 namespace GameModes
 {
-float __cdecl DistanceToFocus2D(Math::Vector4f *position);
 }
 
 __declspec(align(16)) struct AlignedVec4
@@ -292,7 +292,7 @@ void MovementPath::SetObstacle(void *position, void *owner, unsigned char flagA,
 
 // From src/AI/0x00A62A90_MovementPath_IsFree.cpp
 // FUNCTION: 0x00A62A90
-bool MovementPath::IsFree(void *position, int areaId, bool flagA, bool flagB)
+bool MovementPath::IsFree(const Vector4f *position, int areaId, bool flagA, bool flagB)
 {
     bool result = true;
     if (world != 0)
@@ -388,7 +388,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
         ECBase::ECDynArray<Pathfinding::Waypoint> *wl = &path->waypoints;
         ::Vector3 *first = wl->RawFirst();
         int stopIdx = -1;
-        int count = first == 0 ? 0 : (int)(wl->RawLast() - first);
+        int count = first == 0 ? 0 : (wl->RawLast() - first);
         int i = count - 1;
         if (i >= index)
         {

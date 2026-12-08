@@ -184,8 +184,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     sv.y = dir->y * half;
     sv.z = half * dir->z;
 
-    int row = g->RowOfPoint((float *)&cur);
-    int col = g->ColumnOfPoint((float *)&cur);
+    int row = g->RowOfPoint(&cur.x);
+    int col = g->ColumnOfPoint(&cur.x);
     float acc = 0.0f;
     int prevRow = row;
     int prevCol = col;
@@ -248,8 +248,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
         prevRow = row;
         prevCol = col;
         cur.v = _mm_add_ps(sv.v, cur.v);
-        row = g->RowOfPoint((float *)&cur);
-        col = g->ColumnOfPoint((float *)&cur);
+        row = g->RowOfPoint(&cur.x);
+        col = g->ColumnOfPoint(&cur.x);
         acc = acc + step;
     }
 
@@ -289,9 +289,9 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
     float d0 = a->x - b->x;
-    float dx = (float)fabs(d0);
+    float dx = fabs(d0);
     float d1 = a->y - b->y;
-    float dy = (float)fabs(d1);
+    float dy = fabs(d1);
     if (!(dy > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= dy)
         return dx * s_sqrt2;
     if (!(0.0 > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= 0.0)
@@ -301,7 +301,7 @@ float Pathfinding::Pathfinder::Distance2D(Vector3 *a, Vector3 *b)
     double s = dy;
     s *= s;
     s += (double)dx * dx;
-    return (float)sqrt((float)s);
+    return sqrt((float)s);
 }
 
 // FUNCTION: 0x00A4C020

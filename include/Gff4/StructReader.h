@@ -83,11 +83,11 @@ class StructReader
     StructReader GetStructField(Field *field);
     void GetStructField(StructReader *out, Field *field);
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
-    const wchar_t *ReadStringPtr(Field *field, void *defaultValue);
-    const wchar_t *ReadStringById(unsigned int id, void *defaultString);
+    const wchar_t *ReadStringPtr(Field *field, const wchar_t **defaultValue);
+    const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
     ListReader ReadList(Field *field);
     ListReader *ReadList(ListReader *out, Field *field);
-    void *ReadListById(void *out, unsigned int fieldId);
+    ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
     unsigned int ReadDword(Field *field, unsigned int *value);
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);

@@ -15,6 +15,9 @@
 #include "GameModeLoadingState.h"
 #include "SaveGame.h"
 #include "Command.h"
+#include "MapLocation.h"
+#include "Math/Matrix4x4f.h"
+#include "WorldMap.h"
 
 extern const int DAT_00B5940C;
 
@@ -63,7 +66,6 @@ struct SaveprofileFileArg
 
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 
-const wchar_t *ReadStringPtrAt(void *base, int offset);
 
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 
@@ -71,9 +73,6 @@ unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -83,7 +82,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 
@@ -343,7 +341,7 @@ int CCPlayer::LoadFromSavegame(int arg)
     Gff4::BlockRef rec(0, 0, 0);
     const unsigned int zero = 0;
 
-    if (static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave != 0)
+    if (g_clientExoApp->GetLoadingData()->loadedFromSave != 0)
     {
         Gff4::BlockRef root;
         g_clientExoApp->saveGame->GetPlayerCharStruct(&root);
@@ -418,7 +416,7 @@ void CCPlayer::DestroyParty()
                     {
                         unsigned int *aidp = c->ownedAreasOfEffect.GetOrDefault(j);
                         CCAreaOfEffectObject *a =
-                            static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(*aidp));
+                            g_clientExoApp->GetAreaOfEffectObjectById(*aidp);
                         if (a != 0)
                         {
                             delete a;
@@ -538,7 +536,5 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder)
     return builder->AddTemplate(&t);
 }
 
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 } // namespace Gff4

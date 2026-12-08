@@ -9,11 +9,11 @@
 
 namespace
 {
-inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+inline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+    attributes->SetMemberName(&name, key);
 }
 } // namespace
 
@@ -35,7 +35,7 @@ inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &valu
 // FUNCTION: 0x0075AD40
 Ability::Ability()
     : abilityId(0u), m068(0u), m078(0u), m088(0u), m098(false), m0A8(ECBase::ECString()), m0D0(ECBase::ECString()),
-      m0F8(0u), m108(0u), m118(0.0f), m128(0.0f), m138(0.0f), m148(0.0f), m158((Ability *)0), m168(-1), m178(0),
+      m0F8(0u), m108(0u), m118(0.0f), m128(0.0f), m138(0.0f), m148(0.0f), m158(0), m168(-1), m178(0),
       m188(-1), m198(-1), m1A8(0), type(-1), m1C8(-1), m1D8(-1), m1E8(-1), m1F8(0)
 {
     AddNamedMember(L"ID", &abilityId);

@@ -161,7 +161,7 @@ struct __declspec(align(16)) StaticVec3
     }
 };
 
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 int __cdecl GetActorSoundMaterial(NxActor *actor);
 
@@ -249,25 +249,9 @@ static inline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
     d = _mm_sub_ps(e, o);
 }
 
-struct __declspec(align(16)) CapsuleVec
+static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, float s, Math::Vector4f &out)
 {
-    float x, y, z, w;
-    inline CapsuleVec()
-    {
-    }
-    inline CapsuleVec(__m128 v)
-    {
-        *(__m128 *)this = v;
-    }
-    inline CapsuleVec operator+(const CapsuleVec &b) const
-    {
-        return CapsuleVec(_mm_add_ps(*(__m128 *)this, *(__m128 *)&b));
-    }
-};
-
-static inline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
-{
-    return *static_cast<const ::Vector3 *>(::Vector3::DivideScalar(&out, const_cast<CapsuleVec *>(&v), s));
+    return *::Vector3::DivideScalar(&out, &v, s);
 }
 
 struct ControllerHitReportBlock
@@ -457,17 +441,18 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
+    __declspec(align(16)) Math::Vector4f d;
     __m128 a = *(__m128 *)origin;
-    *(__m128 *)d = _mm_sub_ps(*(__m128 *)end, a);
-    float sq = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+    d.v = _mm_sub_ps(*(__m128 *)end, a);
+    float sq = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float s = sqrtf(sq);
     if (s <= 1e-6f)
     {
         return false;
     }
-    float unit[4];
-    NxRay nxray(ToNxVec3(origin), ToNxVec3((const float *)::Vector3::DivideScalar(unit, d, s)));
+    Math::Vector4f unit;
+    NxRay nxray(ToNxVec3(origin),
+                ToNxVec3(&::Vector3::DivideScalar(&unit, &d, s)->x));
     unsigned int hit[4];
     hit[0] = hitMask;
     hit[1] = 0;
@@ -536,7 +521,7 @@ static const unsigned short s_collidingGroups[3] = {4, 1, 6};
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
-    if ((unsigned int)count <= 0)
+    if (count <= 0)
         return;
     {
         int *p = (int *)pairs + 1;
@@ -754,18 +739,13 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
     return false;
 }
 
-template <class T> static inline void AssignTriggerHandler(T &report, void *handler)
-{
-    report.SetHandler(handler);
-}
-
 // FUNCTION: 0x008224F0
-void Physics::PhysicsScene::SetTriggerReport(int value)
+void Physics::PhysicsScene::SetTriggerReport(IPhysicsTriggerReport *report)
 {
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     // the handler at +4, through the folded dword setter (0x00837BF0)
-    AssignTriggerHandler(triggerReport, (void *)value);
+    triggerReport.SetHandler(report);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
 }
@@ -875,7 +855,7 @@ void Physics::PhysicsScene::FetchResults()
                     PhysicsCloth *owner = static_cast<PhysicsCloth *>(cloth->userData);
                     if (owner)
                     {
-                        ISimulatableNode *node = reinterpret_cast<ISimulatableNode *>(owner->simulatableNode);
+                        ISimulatableNode *node = owner->simulatableNode;
                         if (node)
                             node->Update();
                     }
@@ -1174,7 +1154,7 @@ Physics::UserDataEncoder::~UserDataEncoder()
     while (encodedProperties.size() != 0)
     {
         unsigned int index = encodedProperties.size() - 1;
-        delete[] const_cast<char *>(*encodedProperties.GetOrDefault(index));
+        delete[] (*encodedProperties.GetOrDefault(index));
         encodedProperties.RemoveAt(encodedProperties.size() - 1);
     }
     if (properties != 0)
@@ -1235,8 +1215,8 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
     static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
-        if ((v[i].ownerA && static_cast<PhysicsActor *>(v[i].ownerA)->ReturnsFalse()) ||
-            (v[i].ownerB && static_cast<PhysicsActor *>(v[i].ownerB)->ReturnsFalse()))
+        if ((v[i].ownerA && v[i].ownerA->Slot17()) ||
+            (v[i].ownerB && v[i].ownerB->Slot17()))
         {
             static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
         }
@@ -1422,7 +1402,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         Math::CollisionOutputParameter storage;
         Math::CollisionOutputParameter *record = &storage;
         NxActor *actor = &hit.shape->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         hitOwner = owner;
         if (owner)
         {
@@ -1683,7 +1663,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
     {
         Math::CollisionOutputParameter storage;
         Math::CollisionOutputParameter *__restrict record = &storage;
-        PhysicsActor *owner = GetActorOwner(&actor);
+        IPhysicsActor *owner = GetActorOwner(&actor);
         if (owner)
         {
             ISimulatable *value = owner->GetOwnerSimulatable();
@@ -1725,12 +1705,11 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
 }
 
 // FUNCTION: 0x00829C30
-void Physics::PhysicsScene::QueueObjectRelease(void *object)
+void Physics::PhysicsScene::QueueObjectRelease(IPhysicsActor *obj)
 {
     NxShape *const *shapes = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsActor *obj = static_cast<PhysicsActor *>(object);
     unsigned int i = 0;
     if (obj->GetNxActor(0) != 0)
     {
@@ -1749,7 +1728,7 @@ void Physics::PhysicsScene::QueueObjectRelease(void *object)
     }
     obj->ReleaseOwner();
     obj->RemoveFromScene();
-    objectReleaseQueue.push_back(reinterpret_cast<PhysicsActor *&>(object));
+    objectReleaseQueue.push_back(obj);
 }
 
 // FUNCTION: 0x00829D90
@@ -1771,7 +1750,7 @@ void Physics::PhysicsScene::QueueControllerRelease(IPhysicsController *controlle
 // FUNCTION: 0x00829E90
 void Physics::PhysicsScene::ProcessQueuedObjectReleases()
 {
-    PhysicsActor **cur = objectReleaseQueue.Begin();
+    IPhysicsActor **cur = objectReleaseQueue.Begin();
     while (cur != objectReleaseQueue.End())
     {
         for (unsigned int i = 0; (*cur)->GetNxActor(i); ++i)
@@ -2126,7 +2105,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         }
         else if (remove && removed)
         {
-            PhysicsActor *owner = GetActorOwner(actor);
+            PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(actor));
             if (owner)
                 owner->ReleaseNxActor(actor);
         }
@@ -2172,10 +2151,10 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+inline Physics::PhysicsActor *Physics::PhysicsObject::FindActorBySimulatableNodeName(const ECBase::ECString *name)
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
-    return static_cast<void *>(found->GetPhysicsActor());
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(name);
+    return found->GetPhysicsActor();
 }
 
 // FUNCTION: 0x0082B990
@@ -2670,7 +2649,7 @@ Physics::PhysicsScene::~PhysicsScene()
         NxShape *const *shapes = actor->getShapes();
         for (unsigned int i = 0; i < count; ++i)
             DestroyShapeUserRecord(shapes[i]);
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             delete owner;
@@ -2752,9 +2731,9 @@ static inline const Math::Vector4f &AsVec4(const float *p)
     return *reinterpret_cast<const Math::Vector4f *>(p);
 }
 
-static inline const CapsuleVec &AsCapsuleVec(const float *p)
+static inline const Math::Vector4f &AsCapsuleVec(const float *p)
 {
-    return *reinterpret_cast<const CapsuleVec *>(p);
+    return *reinterpret_cast<const Math::Vector4f *>(p);
 }
 
 // FUNCTION: 0x0082D900
@@ -2880,7 +2859,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         return false;
     NxRaycastHit hit;
     locals.ray.NxRay::NxRay(ToNxVec3(&saved->x),
-                            ToNxVec3((const float *)::Vector3::DivideScalar(&AlignedVec3(), &delta, len)));
+                            ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), (const Math::Vector4f *)&delta, len)->x));
     NxRay &ray = locals.ray;
     mask.bits0 = filter;
     mask.bits1 = 0;
@@ -2930,10 +2909,10 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
+    __declspec(align(16)) Math::Vector4f d;
     __m128 a = *(const __m128 *)start;
-    *(__m128 *)d = _mm_sub_ps(*(const __m128 *)end, a);
-    float len2 = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+    d.v = _mm_sub_ps(*(const __m128 *)end, a);
+    float len2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
     if (len2 <= 1e-6f)
     {
         return false;
@@ -2945,8 +2924,9 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
             return false;
         }
         {
-            __declspec(align(16)) float nd[4];
-            NxRay ray(ToNxVec3(start), ToNxVec3((const float *)::Vector3::DivideScalar(nd, d, len)));
+            __declspec(align(16)) Math::Vector4f nd;
+            NxRay ray(ToNxVec3(start),
+                      ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
             NxGroupsMask f;
             f.bits0 = mask;
             f.bits1 = 0;
@@ -2980,9 +2960,9 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
     const float *a = origin;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    __declspec(align(16)) float d[4];
-    SubtractVec(*(__m128 *)d, *(const __m128 *)a, *(const __m128 *)b);
-    float len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    __declspec(align(16)) Math::Vector4f d;
+    SubtractVec(d.v, *(const __m128 *)a, *(const __m128 *)b);
+    float len2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len2 <= 0.000001f)
         return;
     {
@@ -2990,8 +2970,9 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
         if (len <= 0.000001f)
             return;
         {
-            __declspec(align(16)) float scaled[4];
-            NxRay ray(ToNxVec3(a), ToNxVec3((float *)::Vector3::DivideScalar(scaled, d, len)));
+            __declspec(align(16)) Math::Vector4f scaled;
+            NxRay ray(ToNxVec3(a),
+                      ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
             NxGroupsMask filter;
             filter.bits0 = mask;
             filter.bits1 = 0;
@@ -3114,7 +3095,7 @@ bool Physics::PhysicsScene::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutp
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3159,9 +3140,9 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
     PopFilterOps();
     PopFilter();
     NxBounds3 box;
-    const CapsuleVec &p0 = AsCapsuleVec(p0Ptr);
-    const CapsuleVec &p1 = AsCapsuleVec(p1Ptr);
-    box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(p0 + p1, 2.0f, CapsuleVec()).x),
+    const Math::Vector4f &p0 = AsCapsuleVec(p0Ptr);
+    const Math::Vector4f &p1 = AsCapsuleVec(p1Ptr);
+    box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(Math::Vector4f(_mm_add_ps(p0.v, p1.v)), 2.0f, Math::Vector4f()).x),
                          NxVec3(radius, radius, p1.z - p0.z));
     PhysicsEntityReport<unsigned int> ids(0);
     report.entities.GetRange(&begin, &end);
@@ -3181,7 +3162,7 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
         if (hits)
         {
             Math::CollisionOutputParameter e;
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3254,7 +3235,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsActor *owner = GetActorOwner(actor);
+        IPhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3307,7 +3288,7 @@ bool Physics::PhysicsScene::SweepCapsule(ECBase::ECDynArray<Math::CollisionOutpu
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -3383,7 +3364,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = GetActorOwner(actor);
+            IPhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();

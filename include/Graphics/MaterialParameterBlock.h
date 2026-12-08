@@ -11,6 +11,7 @@ namespace Graphics
 {
 class GraphicsDriver;
 class MaterialPass;
+class MaterialParam;
 
 class MaterialParameterBlock
 {
@@ -42,9 +43,9 @@ class MaterialParameterBlock
                                                        // << 4)
     void Reset();                                      // 0x00504E10: parameterOffset = -1, ranges cleared, owner = 0
     void UploadConstantRanges(GraphicsDriver *device); // 0x00504470
-    void WriteFloatParameter(void *param, void *src);  // 0x0050FBC0
-    void WriteParameter(void *param, void *src, unsigned int bytes); // 0x0050FB30
-    void WriteVector4Parameter(void *param, const void *data);       // 0x0050FEB0
+    void WriteFloatParameter(MaterialParam *param, const void *src);  // 0x0050FBC0
+    void WriteParameter(MaterialParam *param, const void *src, unsigned int bytes); // 0x0050FB30
+    void WriteVector4Parameter(MaterialParam *param, const void *data);       // 0x0050FEB0
 
     ECBase::ECDynArray<Range> ranges; // +0x0 (0x10 bytes)
     int parameterOffset;              // +0x10: byte offset in the shared parameter pool (-1

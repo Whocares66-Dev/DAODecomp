@@ -184,12 +184,12 @@ bool GuiMovie::Invoke(const char *methodName, GFxValue *result, const GFxValue *
 }
 
 // FUNCTION: 0x00518860
-void GuiMovie::SendMouseMove(int *pos, bool usePosition)
+void GuiMovie::SendMouseMove(Input::AxisPoint *pos, bool usePosition)
 {
-    if (usePosition && state != 1 && pos[0] != -1 && pos[1] != -1)
+    if (usePosition && state != 1 && pos->x != -1 && pos->y != -1)
     {
-        int x = pos[0];
-        int y = pos[1];
+        int x = pos->x;
+        int y = pos->y;
         GFxMouseEvent event(GFxEvent::MouseMove, 0, (Float)x, (Float)y);
         GetMovieView()->HandleEvent(event);
         return;
@@ -199,38 +199,38 @@ void GuiMovie::SendMouseMove(int *pos, bool usePosition)
 }
 
 // FUNCTION: 0x00518970
-void GuiMovie::MouseDown(int button, int *pos, bool doubleClick)
+void GuiMovie::MouseDown(int button, Input::AxisPoint *pos, bool doubleClick)
 {
     unsigned int index = doubleClick ? button + 4 : button;
-    int y = pos[1];
-    int x = pos[0];
+    int y = pos->y;
+    int x = pos->x;
     GFxMouseEvent event(GFxEvent::MouseDown, index, (Float)x, (Float)y);
     GetMovieView()->HandleEvent(event);
     flags34 |= 1u << (doubleClick ? button + 4 : button);
 }
 
 // FUNCTION: 0x00518A50
-void GuiMovie::MouseUp(int button, int *pos)
+void GuiMovie::MouseUp(int button, Input::AxisPoint *pos)
 {
     unsigned int bit = 1u << button;
     unsigned int doubleBit = 1u << (button + 4);
     if (flags34 & doubleBit)
     {
-        int y = pos[1];
-        int x = pos[0];
+        int y = pos->y;
+        int x = pos->x;
         GFxMouseEvent event(GFxEvent::MouseUp, button + 4, (Float)x, (Float)y);
         GetMovieView()->HandleEvent(event);
         flags34 &= (doubleBit == 0);
     }
-    int y = pos[1];
-    int x = pos[0];
+    int y = pos->y;
+    int x = pos->x;
     GFxMouseEvent event(GFxEvent::MouseUp, button, (Float)x, (Float)y);
     GetMovieView()->HandleEvent(event);
     flags34 &= (bit == 0);
 }
 
 // FUNCTION: 0x00518BD0
-void GuiMovie::SyncButtons(bool left, bool middle, bool right, int *pos)
+void GuiMovie::SyncButtons(bool left, bool middle, bool right, Input::AxisPoint *pos)
 {
     if (left)
     {
@@ -281,10 +281,10 @@ void GuiMovie::SetActive(bool active)
 // FUNCTION: 0x00518CD0
 void GuiMovie::FinishSceneFromGame()
 {
-    int pos[2];
-    pos[0] = 0;
-    pos[1] = 0;
-    SendMouseMove(pos, false);
+    Input::AxisPoint pos;
+    pos.x = 0;
+    pos.y = 0;
+    SendMouseMove(&pos, false);
     if (movieView != (GFxMovieView *)0)
     {
         Invoke("_root.FinishSceneFromGame", 0, 0, 0);
@@ -463,7 +463,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECStrin
         GUI::ScaleformTokenObserver *obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
         observersByLabel.map[*lbl] = obs;
         observersById.entries[key] = obs;
-        ((SmartData::TokenStringObserver *)obs)->Refresh();
+        (obs)->Refresh();
     }
     return result;
 }
@@ -480,7 +480,7 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
         GUI::ScaleformTokenObserver *obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
         observersByLabel.map[label] = obj;
         observersById.entries[id] = obj;
-        ((SmartData::TokenStringObserver *)obj)->Refresh();
+        (obj)->Refresh();
     }
     else
     {

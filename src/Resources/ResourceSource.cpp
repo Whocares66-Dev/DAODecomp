@@ -201,7 +201,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type
 {
     NameList found((ECBase::ECString()));
     ECBase::ECString suffix;
-    ECBase::ECString *typeName = reinterpret_cast<ECBase::ECString *>(type);
+    ECBase::ECString *typeName = (type);
     unsigned count = typeName->size();
     if (count > 0)
     {
@@ -217,11 +217,11 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type
     while (cursor.second)
     {
         Resource *resource = map.GetValue(cursor);
-        const ECBase::ECString *name = static_cast<const ECBase::ECString *>(map.GetKey(cursor));
+        const ECBase::ECString *name = (map.GetKey(cursor));
         if (resource && !resource->markedForRemoval &&
             (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
         {
-            if (count == 0 || resource->name.EndsWith((void *)&suffix, count) == true)
+            if (count == 0 || resource->name.EndsWith(&suffix, count) == true)
             {
                 if (!names->Contains(*name))
                     found.push_back(*name);

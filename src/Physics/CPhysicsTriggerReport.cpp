@@ -54,8 +54,8 @@ PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
 
 // From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0
-void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c,
-                                      unsigned char d)
+void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned int flags, Physics::TriggerEventObjImp *b, unsigned int c,
+                                      unsigned int d)
 {
     unsigned char fl = flags;
     unsigned char cc = c;
@@ -63,31 +63,31 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
     {
         if (d & 1)
         {
-            a->vf04();
-            b->vf04();
+            a->ReadShape();
+            b->ReadShape();
             CClientExoApp *app = g_clientExoApp;
-            unsigned int oid = Physics::GetActorObjectId(b->f10);
+            unsigned int oid = Physics::GetActorObjectId(b->actor);
             CCPlaceable *pl = app->GetPlaceableById(oid);
             if (pl != 0)
             {
-                PhysicsCtrlUser *pv = Physics::GetControllerUser(a->f10);
+                PhysicsCtrlUser *pv = Physics::GetControllerUser(a->actor);
                 if (pv != 0)
                 {
                     pl->RaiseTrapTriggeredEvent(((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get(),
-                                                b->position);
+                                                &b->linearVelocity);
                 }
             }
             return;
         }
         else if (d & 2)
         {
-            a->vf04();
-            b->vf04();
-            PhysicsCtrlUser *pv = Physics::GetControllerUser(a->f10);
+            a->ReadShape();
+            b->ReadShape();
+            PhysicsCtrlUser *pv = Physics::GetControllerUser(a->actor);
             if (pv != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
-                CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(b->f10));
+                CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(b->actor));
                 if (pl != 0 && pl->baseType == 1 && pl->doorMoving == 0)
                 {
                     pv->vf7C((char *)pv + 0x120, 1);
@@ -105,15 +105,15 @@ void CPhysicsTriggerReport::OnTrigger(TriggerObj *a, unsigned char flags, Trigge
             return;
         if ((d & 1) == 0)
             return;
-        a->vf04();
-        b->vf04();
+        a->ReadShape();
+        b->ReadShape();
         CClientExoApp *app = g_clientExoApp;
-        CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(a->f10));
+        CCPlaceable *pl = app->GetPlaceableById(Physics::GetActorObjectId(a->actor));
         if (pl == 0)
             return;
-        if (b->f10 == 0)
+        if (b->actor == 0)
             return;
-        PhysicsCtrlUser *pv = Physics::GetControllerUser(b->f10);
+        PhysicsCtrlUser *pv = Physics::GetControllerUser(b->actor);
         if (pv == 0)
             return;
         unsigned int id = ((SmartData::Attribute<unsigned int> *)((char *)pv + 4))->Get();

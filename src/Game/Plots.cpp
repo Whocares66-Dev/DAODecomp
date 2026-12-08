@@ -25,7 +25,6 @@ namespace LocalisedString
 {
 LocString __cdecl ReadGFF4(const void *base, int offset);
 
-LocString __cdecl ReadGFF4(const char *base, int offset);
 
 } // namespace LocalisedString
 
@@ -380,9 +379,9 @@ const wchar_t *Plots::GetFlagName(unsigned int plotIndex, int flagId)
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
-        flagId = (int)L"";
+        const wchar_t *defaultName = L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32ca);
-        return local.ReadStringPtr(field, &flagId);
+        return local.ReadStringPtr(field, &defaultName);
     }
     return (const wchar_t *)L"";
 }
@@ -410,9 +409,9 @@ const wchar_t *Plots::GetFlagAreaLocationTag(unsigned int plotIndex, int flagId)
     FindFlagStruct(&local, plotIndex, flagId);
     if (local.dataPtr != 0)
     {
-        flagId = (int)L"";
+        const wchar_t *defaultName = L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32da);
-        return local.ReadStringPtr(field, &flagId);
+        return local.ReadStringPtr(field, &defaultName);
     }
     return L"";
 }
@@ -450,9 +449,9 @@ const wchar_t *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
     FindFlagStruct(&local, plot, flag);
     if (local.dataPtr != 0)
     {
-        flag = (int)L"";
+        const wchar_t *defaultName = L"";
         Gff4::Field *field = local.GetTemplateView(&view)->FindFieldById(0x32e0);
-        return local.ReadStringPtr(field, &flag);
+        return local.ReadStringPtr(field, &defaultName);
     }
     return L"";
 }

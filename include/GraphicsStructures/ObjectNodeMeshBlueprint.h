@@ -41,7 +41,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     virtual void AttachToObject(void *a1, GraphicsStructures::ObjectNode *a2); // 0x0057CC30
     virtual void ApplyMorph(void *morphHandle, const void *weights,
                             char apply);                                 // 0x0057D940
-    virtual void CollectMaterialNames(std::vector<std::wstring> *names); // 0x0057CF30
+    virtual void CollectMaterialNames(std::vector<ECBase::ECString> *names); // 0x0057CF30
     virtual unsigned char GetUseVariationTint();                         // 0x0057CF00
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);              // 0x0057CC70
     virtual bool IsMesh() // slot 12: the exe's folded return true (0x004137C0)

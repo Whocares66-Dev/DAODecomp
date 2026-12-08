@@ -31,7 +31,7 @@ class CScriptEvent : public CDataArrays
     CGameEffect *GetIntegerAt(unsigned int index);       // 0x0069BDB0
     void WriteToSave(Gff4::BlockRef *handle);                      // 0x0069BF70
     ECBase::ECString *GetResource(unsigned int index);               // 0x0069C0F0
-    static unsigned int DefineSaveStruct(void *context); // 0x0069CCA0
+    static unsigned int DefineSaveStruct(Gff4::RootedFile *context); // 0x0069CCA0
     int ReadFromSave(Gff4::BlockRef *readerPtr);                   // 0x0069CDC0
     void ForScript_SetEventResource(unsigned int index,
                                     ECBase::ECString *value); // 0x0069CF90

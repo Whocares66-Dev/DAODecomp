@@ -23,8 +23,8 @@ class MaterialBuilderXML2 : public XMLParser2::IBuilder
   public:
     MaterialBuilderXML2(XMLParser2::IXMLParser *parser);
     virtual ~MaterialBuilderXML2();
-    virtual void StartElement(unsigned short *name, unsigned short **attrs);
-    virtual void EndElement(unsigned short *name);
+    virtual void StartElement(const wchar_t *name, const wchar_t **attrs);
+    virtual void EndElement(const wchar_t *name);
     virtual void CharacterData(const wchar_t *text,
                                int count);                           // slot 3: the folded empty 0x00738C90
     virtual Multithreading::SynchSafePointer<Material> TakeResult(); // slot 4

@@ -80,7 +80,7 @@ struct Vector3
                           const Vector3 *b);                 // 0x00451AF0 (plain ret; returns out in eax)
     void *FromHomogeneous(void *v);                          // 0x004CB4D0
     void *FromVector4Homogeneous(void *v);                   // 0x004D45A0
-    static void *DivideScalar(void *out, void *v, float s);  // 0x004D47E0
+    static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s);  // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s); // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
@@ -88,8 +88,8 @@ struct Vector3
     static Math::Vector4f __cdecl Scale3(const float *v, float s);    // 0x008D8B00
     static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s); // 0x008D8B00
     static float __cdecl Dot3(const float *a, const float *b);        // 0x008D8B60
-    static void *FromSpherical(void *out, float r, float a, float b); // 0x004D4990
-    static void *FromSphericalVector(void *out, void *v);             // 0x004D4A10
+    static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b); // 0x004D4990
+    static Math::Vector4f *FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v);           // 0x004D4A10
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);     // 0x004D4A40
     static float __cdecl AngleBetweenUnit(void *a, void *b);          // 0x004D4B80
     static float AngleBetweenUnitDegrees(void *a, void *b);           // 0x004D4BF0

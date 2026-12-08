@@ -12,7 +12,7 @@ static inline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
     Pathfinding::Waypoint *f = a.RawFirst();
     if (f == 0)
         return 0;
-    return (int)(a.RawLast() - f);
+    return (a.RawLast() - f);
 }
 
 namespace
@@ -87,7 +87,7 @@ Vector3 *Pathfinding::Path::GetWaypoint(int index)
         if (f == 0)
             count = 0;
         else
-            count = (int)(a->RawLast() - f);
+            count = (a->RawLast() - f);
         if (index < count)
             return a->At((unsigned int)index);
     }

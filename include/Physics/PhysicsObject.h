@@ -44,8 +44,8 @@ class PhysicsObject : public Physics::IPhysicsObject
                                                bool flag); // new slot 3, matched, 0x00839DA0
     virtual Physics::PhysicsActor *FindActorByLooseName(
         const ECBase::ECString &name);      // new slot 4, matched, 0x008398F0
-    virtual void ReleaseActor(void *actor); // new slot 5, matched, 0x00839BD0
-    virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
+    virtual void ReleaseActor(PhysicsActor *actor); // new slot 5, matched, 0x00839BD0
+    virtual void RemoveActor(PhysicsActor *actor); // new slot 6, matched, 0x00839C00
     virtual Physics::PhysicsCloth *CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName,
                                                Physics::MeshFootprint *meshData); // new slot 7, matched, 0x00839F10
     virtual void ReleaseCloth(PhysicsCloth *cloth);             // new slot 8, matched, 0x00839C20
@@ -70,7 +70,7 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual Physics::PhysicsActor *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
     virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
     virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
-    virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
+    virtual PhysicsActor *FindActorBySimulatableNodeName(const ECBase::ECString *name);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
     ShapeRef FindShapeByName(ECBase::ECString *name);
     ECBase::ECDynArray<PhysicsActor *> actors;

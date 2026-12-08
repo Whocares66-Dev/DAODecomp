@@ -6,6 +6,7 @@
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
+#include "SaveSchema.h"
 
 class CCCreature;
 
@@ -178,11 +179,9 @@ extern const bool DAT_00AF1111;
 
 namespace SaveSchema
 {
-unsigned int __cdecl MakeCRL1Template(void *registry);
 
 }
 
-int __fastcall ControlledCreatureId(CCParty *party);
 
 struct FocusMessageScope
 {
@@ -294,7 +293,7 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, cons
     tm = SmartData::TokenManager::Get();
     unsigned int id = Crc32Wide((void *)name.c_str(), name.size());
     tm->SetObject(id, obj);
-    tm->tokens.SetMemberName((void *)&name, id);
+    tm->tokens.SetMemberName(&name, id);
 }
 
 typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
@@ -628,7 +627,7 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
 ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 {
     ItemLocationKey *__restrict dst = out;
-    ItemIteratorImpl *iter = *const_cast<ItemIteratorHandle *>(this);
+    ItemIteratorImpl *iter = *this;
     *dst = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
     return dst;
 }
@@ -864,7 +863,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1160,7 +1159,7 @@ void CCParty::UpdateMemberGuiStats()
                 }
             }
             ++i;
-        } while (i < (unsigned int)CallVectorSize(ids));
+        } while (i < CallVectorSize(ids));
     }
 }
 
@@ -1259,7 +1258,7 @@ void CCParty::SetHero(CCCreature *creature)
     bool found = false;
     if (creature != 0)
     {
-        LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *loc = creature->nameAttribute.GetValueAddress();
         firstName = *loc->GetText();
         unsigned int token = creature->CGameObject_data.Get();
         hero.Set(token);
@@ -1340,7 +1339,7 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1365,7 +1364,7 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
         return block->ReadTlkStringAt(blockOffset + GetBlockRefFieldOffset(field), TypeWord(field->typeWord));
@@ -1571,7 +1570,7 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
 {
     TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Field *field = static_cast<Field *>(view.FindFieldById(fieldId));
+    Field *field = view.FindFieldById(fieldId);
     if (field)
     {
         return block->ReadFloatAt(blockOffset + GetBlockRefFieldOffset(field),
@@ -1672,7 +1671,7 @@ int CCParty::IsNonPartyFollower(unsigned int id)
 
 // FUNCTION: 0x00631990
 template <>
-inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
+inline ECBase::ECString *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
     ECBase::ECDynArray<unsigned int> *, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1682,7 +1681,7 @@ inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMe
 
 // FUNCTION: 0x00631A10
 template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
+inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
     unsigned int key)
 {
     return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
@@ -1706,7 +1705,7 @@ inline void *ObjectIDArrayIteratorImpl::GetValue()
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
     {
-        return (char *)o + 0x34;
+        return static_cast<SmartData::IAttribute *>(o);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -1742,7 +1741,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
         CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
         if (obj)
         {
-            return (char *)obj + 0x34;
+            return static_cast<SmartData::IAttribute *>(obj);
         }
     }
     return &SmartData::g_nullAttribute;
@@ -1752,7 +1751,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
 
 // FUNCTION: 0x00631BB0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
     ECBase::ECDynArray<CCCreature *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1769,7 +1768,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x34);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1946,11 +1945,11 @@ void CCParty::UpdateSurvival()
 
 // FUNCTION: 0x00632360
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
     ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
-    ((ECBase::ECString *)&s_name)->IntToWide(index);
+    ((&s_name))->IntToWide(index);
     return &s_name;
 }
 
@@ -1963,7 +1962,7 @@ template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDyn
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -1976,7 +1975,7 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pa
 
 // FUNCTION: 0x006324F0
 template <>
-inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
     ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -1994,7 +1993,7 @@ inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyM
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(*p);
     return (void *)0;
 }
 
@@ -2415,7 +2414,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, 
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int w = field->typeWord;
@@ -2432,7 +2431,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -2578,7 +2577,7 @@ void CCParty::WriteToSave()
         for (unsigned i = 0; i < n; i++)
         {
             Gff4::BlockRef result;
-            entry = *static_cast<Gff4::BlockRef *>(approvals.GetStructListElement(&result, i));
+            entry = *approvals.GetStructListElement(&result, i);
             unsigned objectId = entries[i]->objectId.Get();
             entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, &objectId);
             int value = entries[i]->approval.Get();
@@ -3034,7 +3033,7 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
                 }
             }
             unsigned int &previous = selectedIds[0];
-            if (previous != (volatile unsigned int &)id)
+            if (previous != id)
             {
                 creature->playerSteering->Reset();
                 creature->SetLookAtOffset(0.0f, 0.0f);
@@ -3249,7 +3248,7 @@ static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const EC
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return static_cast<SmartData::Attribute<unsigned> *>(
-        manager->FindRoot(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
+        manager->FindRoot(manager->tokens.GetMemberId(&name)));
 }
 
 // FUNCTION: 0x00637220
@@ -3526,7 +3525,7 @@ int CCParty::DefineSaveStruct(Gff4::RootedFile *param_1)
     v = param_1->AddTemplate(&tC);
     AddFieldInline(t8, 0x3fa2, v | 0xc0000000);
 
-    return (int)param_1->AddTemplate(&t8);
+    return param_1->AddTemplate(&t8);
 }
 
 // FUNCTION: 0x00637D50
@@ -3549,7 +3548,7 @@ void CCParty::Load()
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::BlockRef element;
-                entry = *static_cast<Gff4::BlockRef *>(creatures.GetStructListElement(&element, i));
+                entry = *creatures.GetStructListElement(&element, i);
                 if (entry.block)
                 {
                     unsigned int noId = 0xffffffff;
@@ -3666,7 +3665,7 @@ void CCParty::Load()
                     do
                     {
                         Gff4::BlockRef element;
-                        approvalEntry = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&element, i));
+                        approvalEntry = *list.GetStructListElement(&element, i);
                         LocString description;
                         int follower = approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, &noFollower);
                         int approvalValue =
@@ -3769,7 +3768,7 @@ void CCParty::BuildPartyPickerList()
         entry->id.Set(heroId);
         entry->tag.Set(creature->tagText);
         entry->wantState.Set(7);
-        LocString *nm = (LocString *)creature->nameAttribute.GetValueAddress();
+        LocString *nm = creature->nameAttribute.GetValueAddress();
         entry->name.Set(*nm);
         entry->creature.Set(creature);
         ECBase::ECDynArray<PartyPickerEntry *> *list = this->partyPickerList.GetValueAddress();
@@ -3808,7 +3807,7 @@ void CCParty::BuildPartyPickerList()
                             e->id.Set(id);
                             e->tag.Set(tag);
                             e->wantState.Set(this->followerStates.Find(id)->state);
-                            LocString *nm2 = (LocString *)c->nameAttribute.GetValueAddress();
+                            LocString *nm2 = c->nameAttribute.GetValueAddress();
                             e->name.Set(*nm2);
                             e->creature.Set(c);
                             ECBase::ECDynArray<PartyPickerEntry *> *list2 = this->partyPickerList.GetValueAddress();
@@ -4187,7 +4186,7 @@ int CCParty::AddToPool(unsigned int id, int state)
         {
             if (creature->tagText == L"gen00fl_dog")
             {
-                LocString *loc = (LocString *)creature->nameAttribute.GetValueAddress();
+                LocString *loc = creature->nameAttribute.GetValueAddress();
                 this->dogName = *loc->GetText();
             }
         }
@@ -4213,7 +4212,7 @@ static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartD
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     const unsigned int hash = Crc32Wide(name.c_str(), name.size());
     tm->SetRoot(hash, attr);
-    tm->tokens.SetMemberName(const_cast<ECBase::ECString *>(&name), hash);
+    tm->tokens.SetMemberName(&name, hash);
 }
 
 // FUNCTION: 0x0063A3C0
@@ -4353,13 +4352,13 @@ void CCParty::RegisterMessageHandlers()
 static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RemoveRoot(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->RemoveRoot(tm->tokens.GetMemberId(&name));
 }
 
 static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x0063B8B0

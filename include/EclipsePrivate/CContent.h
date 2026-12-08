@@ -5,7 +5,7 @@
 #include "Math/Vector4f.h"
 namespace FMOD { class Event; }
 
-struct PropArgs;
+struct EventProperties;
 
 namespace EclipsePrivate
 {
@@ -98,9 +98,9 @@ class CContent
     virtual void SetReverbPresetName(
         const ECBase::ECString &name);                             /* new slot 35, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetReverbPresetName */
-    virtual bool GetEventProperties(int *out, bool flag);          /* new slot 36, not yet matched, named after
+    virtual bool GetEventProperties(EventProperties *out, bool flag);          /* new slot 36, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetEventProperties */
-    virtual bool SetEventProperties(const PropArgs *a);            /* new slot 37, not yet matched, named after
+    virtual bool SetEventProperties(const EventProperties *a);            /* new slot 37, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetEventProperties */
     virtual bool GetGroupName(ECBase::ECString *outName);                      /* new slot 38, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetGroupName */

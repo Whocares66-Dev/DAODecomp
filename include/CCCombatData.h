@@ -16,12 +16,13 @@ class CCCombatData
 {
   public:
     CCCombatData();                                               // 0x007C37A0
-    void ChooseWeaponSetRecord(void *outRecord, void *equipment); // 0x007C3500: thiscall without reading ecx
+    void ChooseWeaponSetRecord(void *outRecord,
+                               SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *equipment); // 0x007C3500: thiscall without reading ecx
                                                                   // (RefreshWeaponStyleTrees 0x006B8D40 loads
                                                                   // ecx with combatData before the call)
     void ClearTargetIfGone();                                     // 0x007C3490
     CGameEffect *FindImpactEffect(unsigned int id);               // 0x007C36E0
-    CGameEffect *ForScript_GetAttackImpactDamageEffect(void *id);        // 0x007C3770
+    CGameEffect *ForScript_GetAttackImpactDamageEffect(unsigned int id);        // 0x007C3770
     float RangedSightOffset(
         SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *equipment); // 0x007C3680
     void SetWeaponSetRecord(const CombatTreeSetRecord &record); // 0x007C3600: RefreshWeaponStyleTrees 0x006B8D40

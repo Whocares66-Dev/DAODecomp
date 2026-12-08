@@ -15,6 +15,7 @@
 #include "Math/VectorUA4f.h"
 #include "World.h"
 #include "dao_vc8_intrin.h"
+#include "Math/Math.h"
 namespace ECBase
 {
 template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
@@ -30,7 +31,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 namespace Math
 {
-float __cdecl SineEaseLookup(float t);
 
 }
 
@@ -441,22 +441,22 @@ void CameraRig::FlagControllerBlocked()
 
 // From src/Camera/0x006C2950_CameraRig_GetBehaviourCentre.cpp
 // FUNCTION: 0x006C2950
-void *CameraRig::GetBehaviourCentre(float *out, CameraRigBehaviour *record)
+Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record)
 {
     CameraRigBehaviour *r = record;
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
     CCObject *object = FindObject(r->easeOrObject);
     if (object != 0)
     {
-        *(__m128 *)out = object->position.v;
+        out->v = object->position.v;
     }
     else
     {
-        *(__m128 *)out = r->focus.v;
+        out->v = r->focus.v;
     }
-    *(__m128 *)out = _mm_add_ps(*(__m128 *)out, r->targetOrOffset.v);
+    out->v = _mm_add_ps(out->v, r->targetOrOffset.v);
     return out;
 }
 
@@ -473,12 +473,11 @@ Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour *src)
 
 // From src/Camera/0x006C29D0_CameraRig_OrbitFarOffset.cpp
 // FUNCTION: 0x006C29D0
-void *CameraRig::OrbitFarOffset(void *__restrict out)
+Math::Vector4f *CameraRig::OrbitFarOffset(Math::Vector4f *__restrict out)
 {
-    float *o = (float *)out;
-    o[0] = this->orbitFarRadius;
-    o[1] = this->measuredYaw;
-    o[2] = this->pitchKept;
+    out->x = this->orbitFarRadius;
+    out->y = this->measuredYaw;
+    out->z = this->pitchKept;
     return out;
 }
 
@@ -573,7 +572,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     position.y = rawPosition.y;
     position.z = rawPosition.z;
     Math::Vector4f centre;
-    GetBehaviourCentre(&centre.x, record);
+    GetBehaviourCentre(&centre, record);
     delta.v = _mm_sub_ps(position.v, centre.v);
     float yawVelocity = record->progress;
     float pitchVelocity = record->duration;
@@ -594,11 +593,11 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     newMeasuredPitch = spherical.z;
     measuredRadius = spherical.x;
     const Math::Vector4f *offset =
-        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
+        Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
     float target = record->fromValue;
-    float difference = (float)fabs(zoom - target);
+    float difference = fabs(zoom - target);
     if (!(difference < Math::EPSILON) && !snapZoom)
     {
         float accel = s_zoomEaseAcceleration * difference * dt;
@@ -642,15 +641,15 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     if (trailing == true)
     {
         delta.v = _mm_sub_ps(oldPosition, origin);
-        targetSpherical.y = (float)atan2(delta.y, delta.x);
+        targetSpherical.y = atan2(delta.y, delta.x);
         newYaw = targetSpherical.y;
     }
     else
     {
         targetSpherical.y = newYaw;
     }
-    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
-        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
+    const Math::Vector4f *finalOffset =
+        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z);
     _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
     measuredYaw = newMeasuredYaw;
     yaw = newYaw;
@@ -739,34 +738,29 @@ void CameraRig::UpdateTacticalCollision()
 
 // From src/Camera/0x006C31A0_CameraRig_GetOrbitCentre.cpp
 // FUNCTION: 0x006C31A0
-void *CameraRig::GetOrbitCentre(void *out)
+Math::Vector4f *CameraRig::GetOrbitCentre(Math::Vector4f *out)
 {
-    float *o = static_cast<float *>(out);
-    o[0] = 0.0f;
-    o[1] = 0.0f;
-    o[2] = 0.0f;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
     CameraRigBehaviour *record = FindBehaviour(2, 0);
     if (record != 0)
     {
-        struct Buf
-        {
-            int a, b, c, d;
-        } local;
-        void *p = GetBehaviourCentre((float *)(&local), record);
-        *(__m128 *)out = *(__m128 *)p;
+        Math::Vector4f local;
+        out->v = GetBehaviourCentre(&local, record)->v;
     }
     return out;
 }
 
 // FUNCTION: 0x006C31F0
-void *CameraRig::GetOrbitDirection(void *out)
+Math::Vector4f *CameraRig::GetOrbitDirection(Math::Vector4f *out)
 {
-    Math::Float4 v;
-    void *p = GetOrbitCentre(&v);
+    Math::Vector4f v;
+    Math::Vector4f *p = GetOrbitCentre(&v);
     __m128 r = rawPosition.v;
-    __m128 c = *(__m128 *)p;
-    *(__m128 *)&v = _mm_sub_ps(c, r);
-    Vector3::Normalized(static_cast<Vector3 *>(out), reinterpret_cast<const Vector3 *>(&v));
+    __m128 c = p->v;
+    v.v = _mm_sub_ps(c, r);
+    Vector3::Normalized(out, &v);
     return out;
 }
 
@@ -793,15 +787,15 @@ bool CameraRig::HasOrbit()
 
 // From src/Camera/0x006C3270_CameraRig_GetOrbitPlace.cpp
 // FUNCTION: 0x006C3270
-float *CameraRig::GetOrbitPlace(float *out)
+Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
 {
     __declspec(align(16)) struct
     {
         float x, y, z, w;
     } local40, local30, local20;
-    void *v = OrbitFarOffset(&local30);
-    float *p = (float *)Vector3::FromSphericalVector((Math::Vector4f *)&local40, v);
-    float *q = static_cast<float *>(GetOrbitCentre(&local20));
+    Math::Vector4f *v = OrbitFarOffset((Math::Vector4f *)&local30);
+    float *p = &Vector3::FromSphericalVector((Math::Vector4f *)&local40, v)->x;
+    float *q = &GetOrbitCentre((Math::Vector4f *)&local20)->x;
     *(__m128 *)out = _mm_add_ps(*(__m128 *)p, *(__m128 *)q);
     return out;
 }
@@ -936,11 +930,8 @@ void CameraRig::UpdatePullIn(float dt)
     CameraRigBehaviour *behaviour = FindBehaviour(2, 0);
     if (behaviour != 0)
     {
-        struct Vec4u
-        {
-            float x, y, z, w;
-        } centre;
-        GetBehaviourCentre((float *)(&centre), behaviour);
+        Math::Vector4f centre;
+        GetBehaviourCentre(&centre, behaviour);
         World *w = g_clientExoApp->world;
         if (w != 0)
         {
@@ -1084,9 +1075,9 @@ CameraRig::CameraRig()
     fieldOfViewDegrees = fov;
     (CutscenePlayer *volatile &)cutscenePlayer = 0;
     double countdown = DAT_00AE2E00;
-    (int &)collisionMode = 0;
+    collisionMode = 0;
     (float volatile &)trailCountdown = (float)countdown;
-    (unsigned char &)pullInReleaseAllowed = 1;
+    pullInReleaseAllowed = 1;
     measuredYaw = 0.0f;
     measuredPitch = g_defaultFieldOfView;
     zoom = 0.0f;
@@ -1169,7 +1160,7 @@ static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
     ChunkPool<CameraRigBehaviour> *pool = &behaviourPool;
-    CameraRigBehaviour *acquired = (CameraRigBehaviour *)pool->AcquireAndInit();
+    CameraRigBehaviour *acquired = pool->AcquireAndInit();
     acquired->kind = kind;
 
     unsigned int index = 0;
@@ -1204,18 +1195,18 @@ unsigned int CameraRig::AddBehaviour(int kind, int key)
 void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind)
 {
     Math::Vector4f diff;
-    diff.v = _mm_sub_ps(p->v, finalPosition.v);
+    *(__m128 *)&diff = _mm_sub_ps(*(const __m128 *)p, finalPosition.v);
     Math::Vector4f pos;
     pos.v = p->v;
     if (seconds == 0.0f || sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) < Math::EPSILON)
     {
-        finalPosition.v = pos.v;
+        finalPosition.v = *(__m128 *)&pos;
         return;
     }
     unsigned i = AddBehaviour(0, 0);
     behaviours[i]->progress = 0.0f;
     behaviours[i]->duration = seconds;
-    behaviours[i]->targetOrOffset.v = p->v;
+    behaviours[i]->targetOrOffset.v = *(const __m128 *)p;
     behaviours[i]->startOrFocus.v = finalPosition.v;
     behaviours[i]->easeOrObject = easeKind;
 }
@@ -1236,13 +1227,13 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     a.x = farRadius;
     a.y = measuredYaw;
     a.z = measuredPitch;
-    behaviours[idx]->targetOrOffset.v = p->v;
+    behaviours[idx]->targetOrOffset.v = *(__m128 *)p;
     Math::Vector4f z;
     z.x = 0.0f;
     z.y = 0.0f;
     z.z = 0.0f;
-    behaviours[idx]->startOrFocus.v = z.v;
-    *(__m128 *)&behaviours[idx]->farRadius = a.v;
+    behaviours[idx]->startOrFocus.v = *(__m128 *)&z;
+    *(__m128 *)&behaviours[idx]->farRadius = *(__m128 *)&a;
     behaviours[idx]->progress = 0.0f;
     behaviours[idx]->duration = 0.0f;
     behaviours[idx]->fromValue = zoom;
@@ -1254,7 +1245,7 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
     *(__m128 *)&behaviours[idx]->closeRadius = c.v;
     if (focus != 0)
     {
-        behaviours[idx]->focus.v = focus->v;
+        behaviours[idx]->focus.v = *(__m128 *)focus;
     }
     orbitFarRadius = farRadius;
     pitchKept = measuredPitch;
@@ -1329,7 +1320,7 @@ static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, uns
     case 5:
         completed = rig->UpdateScalarBlend(stepSeconds, behaviour);
     }
-    if (const_cast<const bool &>(completed))
+    if (completed)
     {
         rig->behaviourPool.Release(&behaviour);
         rig->behaviours.RemoveAt(index);
@@ -1382,7 +1373,7 @@ void CameraRig::Update(float dtSeconds)
     }
     float pull = pullIn;
     Math::Vector4f orbitDirection;
-    const Math::Vector4f *direction = static_cast<const Math::Vector4f *>(GetOrbitDirection(&orbitDirection));
+    const Math::Vector4f *direction = GetOrbitDirection(&orbitDirection);
     Math::Vector4f off;
     off.x = direction->x * pull;
     off.y = direction->y * pull;

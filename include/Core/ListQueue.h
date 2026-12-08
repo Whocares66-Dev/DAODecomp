@@ -35,6 +35,8 @@ template <class T> class ListQueue : public ECBase::ECList<T>
 
 // PopEvent (0x0080E8C0) holds a lock without an unwind frame around this call.
 template <> void *ListQueue<void *>::PopFront() throw(); // 0x005671E0
+// 0x00698460: the front of a projectile queue (0xFFFFFFFF when empty), popped
+template <> unsigned int ListQueue<unsigned int>::PopFront();
 
 template <> void ListQueue<void *>::DeleteAll() throw();
 

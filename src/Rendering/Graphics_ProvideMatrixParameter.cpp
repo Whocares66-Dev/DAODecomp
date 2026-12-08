@@ -32,6 +32,7 @@
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/RemoteMaterial.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
@@ -54,6 +55,10 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -76,7 +81,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -94,8 +98,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -107,13 +109,10 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -162,23 +161,22 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
         bl = true;
     case 0x25:
         local350 = *(Math::Matrix4x4f *)renderContext->GetViewMatrix();
-        local350 = *(Math::Matrix4x4f *)local350.InverseRigid((float *)&temps[3]);
+        local350 = *local350.InverseRigid(&temps[3]);
         break;
     case 2:
         bl = true;
     case 1:
-        local350 = *(Math::Matrix4x4f *)renderContext->objectMatrix;
+        local350 = renderContext->objectMatrix;
         break;
     case 4:
         bl = true;
     case 3:
-        local350 = *(Math::Matrix4x4f *)renderContext->partMatrix;
+        local350 = renderContext->partMatrix;
         break;
     case 6:
         bl = true;
     case 5:
-        local350 = *(Math::Matrix4x4f *)((Math::Matrix4x4f *)renderContext->partMatrix)
-                        ->InverseRigid((float *)&temps[8]);
+        local350 = *renderContext->partMatrix.InverseRigid(&temps[8]);
         break;
     case 8:
         bl = true;
@@ -187,22 +185,22 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
             &temps[0],
             Math::Matrix4x4f::Multiply(&temps[5], (Math::Matrix4x4f *)renderContext,
                                        (Math::Matrix4x4f *)renderContext->GetViewMatrix()),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         break;
     case 10:
         bl = true;
     case 9:
         local350 = *Math::Matrix4x4f::Multiply(
             &temps[7], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         break;
     case 12:
         bl = true;
     case 11:
-        local350 = *(Math::Matrix4x4f *)Math::Matrix4x4f::Multiply(
+        local350 = *Math::Matrix4x4f::Multiply(
                         &temps[2], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-                        (Math::Matrix4x4f *)renderContext->partMatrix)
-                        ->InverseRigid((float *)&temps[1]);
+                        &renderContext->partMatrix)
+                        ->InverseRigid(&temps[1]);
         break;
     case 0x27:
         local350 = *Math::Matrix4x4f::Multiply(
@@ -214,7 +212,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 13:
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;
@@ -245,7 +243,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 }
 
@@ -308,9 +305,7 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > 
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -391,27 +386,27 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         return true;
     case 0x2c: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetSkyParameters(outData, outSize);
+        (g->GetCurrentScene())->GetSkyParameters(outData, outSize);
         return true;
     }
     case 0x2d: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetCloudParameters(outData, outSize);
+        (g->GetCurrentScene())->GetCloudParameters(outData, outSize);
         return true;
     }
     case 0x2e: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetFogParameters(outData, outSize);
+        (g->GetCurrentScene())->GetFogParameters(outData, outSize);
         return true;
     }
     case 0x2f: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        ((Graphics::ISceneInstance *)g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
+        (g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
         return true;
     }
     case 0x11: {
         Graphics::IRenderableNode *e8 = renderContext->currentNode;
-        Renderer::LightState *pLVar2 = (Renderer::LightState *)e8->GetLightState();
+        Renderer::LightState *pLVar2 = e8->GetLightState();
         if (pLVar2 != 0)
         {
             pLVar2->ProvideLightParams(renderContext->currentNode, outData,
@@ -422,7 +417,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     }
     case 0x1b: {
         Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(renderContext->currentNode)
+            (renderContext->currentNode)
                 ->GetLightState();
         if (pLVar2 != 0)
         {
@@ -438,8 +433,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                                            outData, outSize);
         return true;
     case 0x1d:
-        SpeedTree::GetInstanceLeafAngles(static_cast<GraphicsStructures::SpeedTreeInstance *>(
-                                             renderContext->speedTreeInstance),
+        SpeedTree::GetInstanceLeafAngles(renderContext->speedTreeInstance,
                                          outData, outSize);
         return true;
     case 0x16: {
@@ -463,7 +457,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     }
     case 0x15: {
         Renderer::LightState *pLVar2 =
-            (Renderer::LightState *)(renderContext->currentNode)
+            (renderContext->currentNode)
                 ->GetLightState();
         Graphics::MaterialObjectInstance *sb = renderContext->currentNode->GetMaterialInstance();
         if (pLVar2 != 0)
@@ -600,8 +594,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     if (usageId != 0x1f)
         return false;
 
-    char *src = (char *)renderContext->drawnObject
-                    ->owner->appliedRemoteMaterial;
+    GraphicsStructures::RemoteMaterial *src = renderContext->drawnObject->owner->appliedRemoteMaterial;
 
     Math::VectorUA4f local_1c(1.0f, 1.0f, 1.0f, 1.0f);
     Math::VectorUA4f local_2c(1.0f, 1.0f, 1.0f, 1.0f);
@@ -613,12 +606,12 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     f3c = 0.0f;
     if (src != 0)
     {
-        if (*(char **)(src + 0x38) != 0)
-            local_2c.Math::VectorUA4f::VectorUA4f(*(char **)(src + 0x38) + 0x2d4);
+        if (src->owner != 0)
+            local_2c.Math::VectorUA4f::VectorUA4f(&src->owner->variationTint);
         local_1c.Math::VectorUA4f::VectorUA4f(src);
-        f40 = *(float *)(src + 0x34);
-        f08 = *(float *)(src + 0x2c);
-        if (*(src + 0x30) != 0)
+        f40 = src->alpha;
+        f08 = src->fresnelFalloff;
+        if (src->invertFresnel)
             f3c = 1.0f;
         else
             f3c = 0.0f;
@@ -702,5 +695,5 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Re
 // FUNCTION: 0x004F9390
 Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
 {
-    return reinterpret_cast<Multithreading::SynchSafePointer<Material> *>(&handle);
+    return (&handle);
 }

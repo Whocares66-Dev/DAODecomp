@@ -6,6 +6,7 @@
 // +8..), IsCubeMap takes the caps words and IsVolume the header.
 namespace TexManager
 {
+struct DDSFormat;
 namespace DDS
 {
 bool IsDXT1(const unsigned char *ddspf);                   // 0x0084AE70
@@ -21,6 +22,6 @@ bool IsFloatFourCC(const unsigned char *ddspf);            // 0x0084B020
 bool IsL8(const unsigned char *ddspf);                     // 0x0084B040
 bool IsCubeMap(const unsigned int *caps);         // 0x0084B070
 bool IsVolume(const unsigned char *ddsHeader);    // 0x0084B0C0
-unsigned int *GetFormatInfo(const unsigned char *header);  // 0x0084B0E0
+const DDSFormat *GetFormatInfo(const unsigned char *header);  // 0x0084B0E0
 } // namespace DDS
 } // namespace TexManager

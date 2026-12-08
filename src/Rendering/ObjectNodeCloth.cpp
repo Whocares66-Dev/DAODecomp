@@ -47,13 +47,13 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#include "ECMemory/ECMemory.h"
 namespace Math { class Matrix4x4f; }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory
 {
-void __cdecl Free(void *memory);
 
 }
 
@@ -284,7 +284,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f 
         Math::Matrix4x4f copy;
         Math::Matrix4x4f inverse;
         Math::Matrix4x4f result;
-        simulationWorldMatrix.InverseRigid(&inverse.m00);
+        simulationWorldMatrix.InverseRigid(&inverse);
         copy = *world;
         // Exe quirk (0x005637B0): computes the delta matrix `result` and never uses it.
         Math::Matrix4x4f::Multiply(&result, &copy, &inverse);
@@ -639,9 +639,9 @@ int ObjectNodeMesh::GetRoomId()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00564980
-float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 {
-    return Math::Matrix4x4f::GetIdentity()->m;
+    return Math::Matrix4x4f::GetIdentity();
 }
 
 // FUNCTION: 0x00564EB0
@@ -694,7 +694,7 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
     }
 
     int *elem = (int *)elements;
-    RangeVec *vec = (RangeVec *)ranges;
+    RangeVec *vec = ranges;
     bool found = false;
 
     if (*elem != -1)
@@ -850,7 +850,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsOb
             return;
         }
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
-        physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
+        physicsCloth = physicsObject
                            ->CreateCloth(clothBlueprint->clothDesc,
                                          GetName(), meshData);
     }
@@ -927,9 +927,9 @@ bool GraphicsStructures::ObjectNodeCloth::IsMultiPass()
 }
 
 // folded in the exe with GraphicsStructures::ObjectNodeCloth::GetWorldMatrix (0x00564980)
-float *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
 {
-    return Math::Matrix4x4f::GetIdentity()->m;
+    return Math::Matrix4x4f::GetIdentity();
 }
 
 // folded in the exe with Graphics::MaterialTechnique::GetPasses (0x0050FC90)

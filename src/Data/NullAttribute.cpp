@@ -40,7 +40,7 @@ bool SmartData::NullAttribute::vf20()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SmartData::NullAttribute::AddMember(unsigned int, void *)
+void SmartData::NullAttribute::AddMember(unsigned int, SmartData::IAttribute *)
 {
 }
 
@@ -57,13 +57,13 @@ bool SmartData::NullAttribute::HasMember(unsigned int)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool SmartData::NullAttribute::SetFromAttribute(void *)
+bool SmartData::NullAttribute::SetFromAttribute(SmartData::IAttribute *)
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
-unsigned int SmartData::NullAttribute::GetMemberId(void *)
+unsigned int SmartData::NullAttribute::GetMemberId(const ECBase::ECString *)
 {
     return 0;
 }
@@ -90,7 +90,7 @@ void SmartData::NullAttribute::NotifyObservers()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SmartData::NullAttribute::SetMemberName(void *, unsigned int)
+void SmartData::NullAttribute::SetMemberName(const ECBase::ECString *, unsigned int)
 {
 }
 
@@ -101,7 +101,7 @@ void *SmartData::NullAttribute::FindMember(unsigned int)
 }
 
 // folded in the exe with SmartData::IAttribute::GetMemberName (0x00403500)
-void *SmartData::NullAttribute::GetMemberName(unsigned int)
+ECBase::ECString *SmartData::NullAttribute::GetMemberName(unsigned int)
 {
     return &g_emptyString;
 }

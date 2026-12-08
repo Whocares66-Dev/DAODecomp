@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-bool IsLogSuppressed();
 
 #include <new>
 #include "MapWithDescriptor.h"
@@ -104,6 +103,7 @@ bool IsLogSuppressed();
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
 #include "CRoom.h"
+#include "GUIPaperdollScene.h"
 class GameModeData;
 
 namespace
@@ -469,9 +469,9 @@ bool GameModeLoading::IsInterruptible()
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-int GameModeLoadingData::vf14()
+GameModeLoadingData *GameModeLoadingData::vf14()
 {
-    return reinterpret_cast<int>(this);
+    return this;
 }
 
 // From src/GameModes/0x006C58D0_GameModeLoading_GetLoadKind.cpp
@@ -630,7 +630,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 CCArea *arrival = module->areaList->FindArea(&arrivalPoint.areaTag);
                 if (arrival == 0)
                 {
-                    arrival = (CCArea *)module->areaList->GetAreaByIndex(0);
+                    arrival = module->areaList->GetAreaByIndex(0);
                     if (arrival == 0)
                     {
                         return;
@@ -927,7 +927,6 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 namespace Online
 {
-void __cdecl UploadCharacterInfo(bool silent);
 
 }
 
@@ -1127,7 +1126,7 @@ SmartData::SmartObject *GameModeLoading::Clone()
 bool GameModeLoading::AcceptData(GameModeData *data)
 {
     GameModeData *src = data;
-    GameModeLoadingData *r = (GameModeLoadingData *)src->vf14();
+    GameModeLoadingData *r = src->vf14();
     if (r == 0)
     {
         src->FreeContents();
@@ -1148,7 +1147,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
         }
     }
     GameModeLoadingState *volatile &vst =
-        *(GameModeLoadingState **)&this->state; // the exe re-reads state at each use
+        *(&this->state); // the exe re-reads state at each use
     switch (kind)
     {
     case LoadFromSave:
@@ -1194,7 +1193,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     bool any = false;
     ECBase::ECDynArray<unsigned int> &members = *g_clientExoApp->GetParty()->poolMembers.GetValueAddress();
     int i;
-    for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i)
+    for (i = 0; (unsigned int)i < members.size(); ++i)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(ObjIdAt(members, i));
         if (creature->pendingAppearance != 0)
@@ -1207,7 +1206,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     int count = areaList->entries.size();
     for (i = 0; i < count; ++i)
     {
-        CCArea *area = static_cast<CCArea *>(areaList->GetAreaByIndex(i));
+        CCArea *area = areaList->GetAreaByIndex(i);
         if (area != 0)
         {
             any |= area->AddWaitingObjects();
@@ -1808,7 +1807,7 @@ void GameModeLoading::UpdateGameLoad()
         int count = list->GetEntryCount();
         for (int i = 0; i < count; ++i)
         {
-            CCArea *area = static_cast<CCArea *>(list->GetAreaByIndex(i));
+            CCArea *area = list->GetAreaByIndex(i);
             if (area)
             {
                 area->loadingFromSave = 0;
@@ -2143,7 +2142,7 @@ void GameModeLoading::UpdateAreaListSwap()
         int i = 0;
         for (; i < count; ++i)
         {
-            CCArea *a = (CCArea *)list->GetAreaByIndex(i);
+            CCArea *a = list->GetAreaByIndex(i);
             if (a)
             {
                 a->loadingFromSave = 0;

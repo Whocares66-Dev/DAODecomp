@@ -27,7 +27,7 @@ double *__cdecl ToNxExtendedVec3(double *out, const float *in);
 float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 NxMat34 __cdecl ToNxMat34(const float *src);
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 } // namespace Physics
 
 // FUNCTION: 0x00837A00
@@ -105,12 +105,12 @@ NxMat34 __cdecl Physics::ToNxMat34(const float *src)
 }
 
 // FUNCTION: 0x00837B70
-void *__cdecl Physics::FromNxMat34(void *outMatrix, void *nxMat34)
+Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34)
 {
-    Math::Matrix4x4f *id = (Math::Matrix4x4f *)(Math::Matrix4x4f::GetIdentity());
-    Math::Matrix4x4f *__restrict out = (Math::Matrix4x4f *)outMatrix;
-    float *__restrict src = (float *)nxMat34;
-    float *dst = (float *)outMatrix;
+    const Math::Matrix4x4f *id = Math::Matrix4x4f::GetIdentity();
+    Math::Matrix4x4f *__restrict out = outMatrix;
+    const float *__restrict src = (const float *)nxMat34;
+    float *dst = outMatrix->m;
     out->row[0] = id->row[0];
     out->row[1] = id->row[1];
     out->row[2] = id->row[2];

@@ -381,8 +381,8 @@ void Physics::PhysicsObject::SetPosition(float *pos)
         PhysicsActor **it = PositionBegin(actors);
         while (it != PositionEnd(actors))
         {
-            if (!((Physics::PhysicsActor *)*it)->IsKinematic())
-                ((Physics::PhysicsActor *)*it)->SetGlobalPosition(pos);
+            if (!((*it))->IsKinematic())
+                ((*it))->SetGlobalPosition(pos);
             it = it + 1;
         }
     }
@@ -643,18 +643,18 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors()
 
 // From src/Physics/0x00839BD0_Physics_PhysicsObject_ReleaseActor.cpp
 // FUNCTION: 0x00839BD0
-void Physics::PhysicsObject::ReleaseActor(void *actor)
+void Physics::PhysicsObject::ReleaseActor(PhysicsActor *actor)
 {
-    PhysicsActor *v = (PhysicsActor *)actor;
+    PhysicsActor *v = actor;
     actors.RemoveValue(v);
     scene->QueueObjectRelease(actor);
 }
 
 // From src/Physics/0x00839C00_Physics_PhysicsObject_RemoveActor.cpp
 // FUNCTION: 0x00839C00
-void Physics::PhysicsObject::RemoveActor(void *actor)
+void Physics::PhysicsObject::RemoveActor(PhysicsActor *actor)
 {
-    PhysicsActor *value = (PhysicsActor *)actor;
+    PhysicsActor *value = actor;
     actors.RemoveValue(value);
 }
 
@@ -672,7 +672,7 @@ void Physics::PhysicsObject::ReleaseCloth(PhysicsCloth *cloth)
 Physics::PhysicsObject::~PhysicsObject()
 {
     while (actors.size())
-        scene->QueueObjectRelease((void *)actors.front());
+        scene->QueueObjectRelease(actors.front());
     for (PhysicsCloth **it = VecBegin(cloths); it != VecEnd(cloths); ++it)
         scene->QueueClothRelease(*it);
     cloths.Clear(false);
@@ -716,7 +716,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 // FUNCTION: 0x00839F10
 Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
 {
-    void *node = owner->FindSimulatableNodeByName(nodeName);
+    ISimulatableNode *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
     return Finalize(c, desc, &cloths);
 }

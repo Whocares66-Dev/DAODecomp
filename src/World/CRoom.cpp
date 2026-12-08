@@ -43,6 +43,7 @@
 #include "FreeLODMemoryTask.h"
 #include "Quaternion.h"
 #include <math.h>
+#include "GUI/GUIPaperdoll.h"
 
 bool CRoom::EnsurePoolId(int index)
 {
@@ -389,7 +390,6 @@ void CRoom::DeleteObjectTasks()
     objectTasks.Clear(false);
 }
 
-void ProfileLoadTag(int);
 
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()
@@ -459,8 +459,7 @@ void CRoom::DiscardPendingObjects(void *layout)
         for (; task < end; ++task)
         {
             if (*task != 0)
-                delete static_cast<Graphics::IBaseObject *>(
-                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
+                delete (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject;
         }
     }
     DeleteObjectTasks();
@@ -503,8 +502,7 @@ void CRoom::Update(float seconds, void *layout)
             if (*task != 0)
                 SetModelHandle(
                     index,
-                    static_cast<Graphics::IBaseObject *>(
-                        (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject));
+                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
             else
                 SetModelHandle(index, 0);
             ++index;
@@ -711,14 +709,14 @@ void CRoom::CountModelUses(void *counts)
             if (!name.empty())
             {
                 Graphics::IBaseObject *object =
-                    static_cast<Graphics::IBaseObject *>(GraphicsStructures::GetManager()->CreateObject(params));
+                    GraphicsStructures::GetManager()->CreateObject(params);
                 if (object != 0)
                 {
                     {
                         RoomModelUse key;
                         key.name = name;
-                        static_cast<unsigned int &>(key.renderableNodes) = object->GetRenderableNodeCount();
-                        static_cast<int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                        key.renderableNodes = object->GetRenderableNodeCount();
+                        key.primitives = object->SumNodeBatchPrimitiveCounts();
                         RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                         int &previousCount = modelCounts[key];
                         int &count = modelCounts[key];

@@ -269,13 +269,13 @@ void Graphics::MaterialEffectStageTemp::ReadAttributes(const wchar_t **attribute
 // FUNCTION: 0x00509340
 void Graphics::MaterialParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = (unsigned short)((ECBase::ECString *)&value)->WideToLongSigned();
+    stage = (unsigned short)value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509360
 void Graphics::MaterialParamTemp::SetSize(const ECBase::ECString &value)
 {
-    size = ((ECBase::ECString *)&value)->WideToLongSigned();
+    size = value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509380
@@ -362,7 +362,7 @@ void Graphics::MaterialLogicTemp::AddTestFlags(unsigned int flags)
 // FUNCTION: 0x005095A0
 void Graphics::MaterialLogicTestTemp::SetShaderModel(const ECBase::ECString &value)
 {
-    int r = ((ECBase::ECString *)&value)->WideToLong();
+    int r = value.WideToLong();
     if (r == 3)
     {
         testFlags = testFlags | 1;
@@ -461,243 +461,243 @@ Graphics::MaterialInternalParamTemp::~MaterialInternalParamTemp()
 // FUNCTION: 0x00509870
 void Graphics::MaterialInternalParamTemp::SetUsage(const ECBase::ECString &value)
 {
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"Projection"))
+    if (value.EqualsNoCase(L"Projection"))
     {
         usage = 0x21;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ProjectionTrans"))
+    if (value.EqualsNoCase(L"ProjectionTrans"))
     {
         usage = 0x22;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"View"))
+    if (value.EqualsNoCase(L"View"))
     {
         usage = 0x23;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ViewTrans"))
+    if (value.EqualsNoCase(L"ViewTrans"))
     {
         usage = 0x24;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ViewInv"))
+    if (value.EqualsNoCase(L"ViewInv"))
     {
         usage = 0x25;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ViewInvTrans"))
+    if (value.EqualsNoCase(L"ViewInvTrans"))
     {
         usage = 0x26;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"Object"))
+    if (value.EqualsNoCase(L"Object"))
     {
         usage = 0x1;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ObjectTrans"))
+    if (value.EqualsNoCase(L"ObjectTrans"))
     {
         usage = 0x2;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"Part"))
+    if (value.EqualsNoCase(L"Part"))
     {
         usage = 0x3;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"PartTrans"))
+    if (value.EqualsNoCase(L"PartTrans"))
     {
         usage = 0x4;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"PartInv"))
+    if (value.EqualsNoCase(L"PartInv"))
     {
         usage = 0x5;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"PartInvTrans"))
+    if (value.EqualsNoCase(L"PartInvTrans"))
     {
         usage = 0x6;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelViewProjection"))
+    if (value.EqualsNoCase(L"ModelViewProjection"))
     {
         usage = 0x7;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelViewProjectionTrans"))
+    if (value.EqualsNoCase(L"ModelViewProjectionTrans"))
     {
         usage = 0x8;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelView"))
+    if (value.EqualsNoCase(L"ModelView"))
     {
         usage = 0x9;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelViewTrans"))
+    if (value.EqualsNoCase(L"ModelViewTrans"))
     {
         usage = 0xa;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelViewInv"))
+    if (value.EqualsNoCase(L"ModelViewInv"))
     {
         usage = 0xb;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ModelViewInvTrans"))
+    if (value.EqualsNoCase(L"ModelViewInvTrans"))
     {
         usage = 0xc;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ViewProjection"))
+    if (value.EqualsNoCase(L"ViewProjection"))
     {
         usage = 0x27;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"Billboard"))
+    if (value.EqualsNoCase(L"Billboard"))
     {
         usage = 0xd;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"BillboardTrans"))
+    if (value.EqualsNoCase(L"BillboardTrans"))
     {
         usage = 0xe;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ApplicationTime"))
+    if (value.EqualsNoCase(L"ApplicationTime"))
     {
         usage = 0x29;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"BonePalette"))
+    if (value.EqualsNoCase(L"BonePalette"))
     {
         usage = 0x12;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"FocalPlane"))
+    if (value.EqualsNoCase(L"FocalPlane"))
     {
         usage = 0x2a;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"FrameTime"))
+    if (value.EqualsNoCase(L"FrameTime"))
     {
         usage = 0x2b;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ExternalColor"))
+    if (value.EqualsNoCase(L"ExternalColor"))
     {
         usage = 0x10;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"FlipbookCoord"))
+    if (value.EqualsNoCase(L"FlipbookCoord"))
     {
         usage = 0xf;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"HeadBonePositionAndIndex"))
+    if (value.EqualsNoCase(L"HeadBonePositionAndIndex"))
     {
         usage = 0x1e;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"SkyParameters"))
+    if (value.EqualsNoCase(L"SkyParameters"))
     {
         usage = 0x2c;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"CloudParameters"))
+    if (value.EqualsNoCase(L"CloudParameters"))
     {
         usage = 0x2d;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"FogParameters"))
+    if (value.EqualsNoCase(L"FogParameters"))
     {
         usage = 0x2e;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"WaterFogParameters"))
+    if (value.EqualsNoCase(L"WaterFogParameters"))
     {
         usage = 0x2f;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"LightsArray"))
+    if (value.EqualsNoCase(L"LightsArray"))
     {
         usage = 0x11;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"IrradianceParams"))
+    if (value.EqualsNoCase(L"IrradianceParams"))
     {
         usage = 0x1b;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"SpeedTreeWindMatrices"))
+    if (value.EqualsNoCase(L"SpeedTreeWindMatrices"))
     {
         usage = 0x1c;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"SpeedTreeWindLeafAngles"))
+    if (value.EqualsNoCase(L"SpeedTreeWindLeafAngles"))
     {
         usage = 0x1d;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ShaderControlBooleans"))
+    if (value.EqualsNoCase(L"ShaderControlBooleans"))
     {
         usage = 0x15;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"EnvironmentMap"))
+    if (value.EqualsNoCase(L"EnvironmentMap"))
     {
         usage = 0x1a;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ShadowPartitionMatrix"))
+    if (value.EqualsNoCase(L"ShadowPartitionMatrix"))
     {
         usage = 0x16;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ShadowTexture_Primary"))
+    if (value.EqualsNoCase(L"ShadowTexture_Primary"))
     {
         usage = 0x17;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ShadowTexture_Secondary"))
+    if (value.EqualsNoCase(L"ShadowTexture_Secondary"))
     {
         usage = 0x18;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ShadowData"))
+    if (value.EqualsNoCase(L"ShadowData"))
     {
         usage = 0x19;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"CameraPosition"))
+    if (value.EqualsNoCase(L"CameraPosition"))
     {
         usage = 0x28;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"FBViewportRatios"))
+    if (value.EqualsNoCase(L"FBViewportRatios"))
     {
         usage = 0x30;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"SceneDepthTexture"))
+    if (value.EqualsNoCase(L"SceneDepthTexture"))
     {
         usage = 0x31;
         return;
     }
-    if (const_cast<ECBase::ECString &>(value).EqualsNoCase(L"ColorCurveTexture"))
+    if (value.EqualsNoCase(L"ColorCurveTexture"))
     {
         usage = 0x32;
         return;
     }
-    usage = const_cast<ECBase::ECString &>(value).EqualsNoCase(L"RemoteMaterialParams") ? 0x1f : 0;
+    usage = value.EqualsNoCase(L"RemoteMaterialParams") ? 0x1f : 0;
 }
 
 // FUNCTION: 0x00509DA0
 void Graphics::MaterialInternalParamTemp::SetStage(const ECBase::ECString &value)
 {
-    stage = (unsigned short)((ECBase::ECString *)&value)->WideToLongSigned();
+    stage = (unsigned short)value.WideToLongSigned();
 }
 
 // FUNCTION: 0x00509DC0
@@ -735,7 +735,7 @@ void Graphics::MaterialEffectParamTemp::SetResourceID(const ECBase::ECString &va
 // FUNCTION: 0x00509F80
 void Graphics::MaterialEffectParamTemp::SetStage(const ECBase::ECString &value)
 {
-    unsigned short r = ((ECBase::ECString *)&value)->WideToLongSigned();
+    unsigned short r = value.WideToLongSigned();
     stage = r;
 }
 
@@ -748,12 +748,12 @@ void Graphics::MaterialEffectParamTemp::SetSamplerName(const ECBase::ECString &v
 // FUNCTION: 0x00509FB0
 void Graphics::MaterialEffectParamTemp::Build()
 {
-    Renderer::FrameBufferEffect *fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+    Renderer::FrameBufferEffect *fb = Renderer::FindFrameBufferEffect(&effectID);
     if (fb == 0)
     {
         Renderer::QueueFBEffectRequest(0, effectName, effectID);
         Renderer::ProcessFBEffectRequests();
-        fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
+        fb = Renderer::FindFrameBufferEffect(&effectID);
     }
     Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);
@@ -1108,11 +1108,9 @@ void Graphics::MaterialPassTemp::BuildPass()
 {
     this->pass = new MaterialPass();
     this->pass->SetName(&name);
-    // MaterialPass still declares its strings as std::wstring (the exe's are
-    // ECStrings, same layout)
-    this->pass->SetVertexShaderName(reinterpret_cast<const std::wstring &>(vertexShader));
-    this->pass->SetPixelShaderName(reinterpret_cast<const std::wstring &>(pixelShader));
-    this->pass->LoadStateBlock(reinterpret_cast<const std::wstring &>(state));
+    this->pass->SetVertexShaderName(vertexShader);
+    this->pass->SetPixelShaderName(pixelShader);
+    this->pass->LoadStateBlock(state);
     this->pass->SetRequiredStreams(&requiredStreams);
 
     unsigned count = params.size();
@@ -1254,7 +1252,7 @@ void Graphics::MaterialInternalParamTemp::Build()
 template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::ValueOrDefault(const Iterator &i)
 {
     if (i.valid)
-        return const_cast<void *&>(i.it->second);
+        return i.it->second;
     return defaultValue;
 }
 
@@ -1307,7 +1305,7 @@ void Graphics::MaterialTechniqueTemp::Build()
     // the technique's name setter is folded with
     // MaterialPass::SetVertexShaderName (0x00503980); MaterialTechnique.h still
     // declares the strings as std::wstring (the exe's are ECStrings, same layout)
-    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(reinterpret_cast<const std::wstring &>(name));
+    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(name);
     unsigned int count = passes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1356,7 +1354,7 @@ void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parame
                     (Graphics::MaterialArtParameter *)paramsById.ValueOrDefault(found);
                 unsigned index = ((ECBase::ECDynArray<unsigned int> *)&params)->IndexOf((const unsigned int &)obj);
                 ((ECBase::ECDynArray<void *> *)&params)->RemoveAtSwap(index);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (obj != 0)
                 {
                     delete obj;
@@ -1386,7 +1384,7 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool
                 unsigned int idx =
                     ((ECBase::ECDynArray<unsigned int> *)&internalParams)->IndexOf((const unsigned int &)value);
                 ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAtSwap(idx);
-                paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
+                paramsById.entries.erase(*(&found.it));
                 if (value != 0)
                 {
                     delete value;
@@ -1475,7 +1473,7 @@ Graphics::MaterialParamSetTemp::~MaterialParamSetTemp()
     MaterialBuilderTemp **last;
     MaterialBuilderTemp **first;
     artParams.GetRange(&first, &last);
-    MaterialBuilderTemp **p = *(MaterialBuilderTemp * **)&first;
+    MaterialBuilderTemp **p = *(&first);
     MaterialBuilderTemp **end = last;
     for (; p < end; ++p)
     {
@@ -1535,10 +1533,10 @@ Graphics::MaterialBuilderXML2::~MaterialBuilderXML2()
 }
 
 // FUNCTION: 0x0050C7E0
-void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
+void Graphics::MaterialBuilderXML2::EndElement(const wchar_t *name)
 {
     MaterialBuilderXML2 *self = this;
-    if (!_wcsicmp((const wchar_t *)name, L"Meta"))
+    if (!_wcsicmp(name, L"Meta"))
     {
         inMeta = false;
         return;
@@ -1662,7 +1660,7 @@ void Graphics::MaterialBuilderXML2::EndElement(unsigned short *name)
             MaterialParam *p = static_cast<MaterialEffectParamTemp *>(child)->GetParam();
             MaterialArtParameter *q = ((MaterialEffectParamTemp *)child)->art;
             if (p)
-                ((MaterialPassTemp *)parent)->AddInternalParam((MaterialParam *)p, false);
+                ((MaterialPassTemp *)parent)->AddInternalParam(p, false);
             if (q)
                 ((MaterialPassTemp *)parent)->AddParam(q, false);
             delete child;
@@ -1762,14 +1760,14 @@ inline Multithreading::SynchSafePointer<Graphics::Material> Graphics::MaterialTe
 }
 
 // FUNCTION: 0x0050D090
-void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    if (!_wcsicmp((const wchar_t *)name, L"Meta"))
+    if (!_wcsicmp(name, L"Meta"))
     {
         inMeta = true;
         return;
     }
-    if (!_wcsicmp((const wchar_t *)name, L"Material"))
+    if (!_wcsicmp(name, L"Material"))
     {
         if (stack.size())
             return;
@@ -1779,7 +1777,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialTemp(Multithreading::SynchSafePointer<Material>(new Material)));
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Semantic"))
+    else if (!_wcsicmp(name, L"Semantic"))
     {
         if (!stack.size())
             return;
@@ -1788,7 +1786,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Logic"))
+    else if (!_wcsicmp(name, L"Logic"))
     {
         if (!stack.size())
             return;
@@ -1798,7 +1796,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"LogicTest"))
+    else if (!_wcsicmp(name, L"LogicTest"))
     {
         if (!stack.size())
             return;
@@ -1807,7 +1805,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Technique"))
+    else if (!_wcsicmp(name, L"Technique"))
     {
         if (!stack.size())
             return;
@@ -1816,7 +1814,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Pass"))
+    else if (!_wcsicmp(name, L"Pass"))
     {
         if (!stack.size())
             return;
@@ -1825,7 +1823,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Parameter") || !_wcsicmp((const wchar_t *)name, L"ArtParameter"))
+    else if (!_wcsicmp(name, L"Parameter") || !_wcsicmp(name, L"ArtParameter"))
     {
         if (!stack.size())
             return;
@@ -1834,7 +1832,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"InternalParameter"))
+    else if (!_wcsicmp(name, L"InternalParameter"))
     {
         if (!stack.size())
             return;
@@ -1843,7 +1841,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"EffectParameter"))
+    else if (!_wcsicmp(name, L"EffectParameter"))
     {
         if (!stack.size())
             return;
@@ -1852,7 +1850,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"RequiredStreamData"))
+    else if (!_wcsicmp(name, L"RequiredStreamData"))
     {
         if (!stack.size())
             return;
@@ -1861,7 +1859,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"Stage"))
+    else if (!_wcsicmp(name, L"Stage"))
     {
         if (!stack.size())
             goto read;
@@ -1870,7 +1868,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"ParameterSet"))
+    else if (!_wcsicmp(name, L"ParameterSet"))
     {
         if (!stack.size())
             goto read;
@@ -1879,7 +1877,7 @@ void Graphics::MaterialBuilderXML2::StartElement(unsigned short *name, unsigned 
         else
             stack.Add(new MaterialUnknownTemp);
     }
-    else if (!_wcsicmp((const wchar_t *)name, L"ParameterSetRef"))
+    else if (!_wcsicmp(name, L"ParameterSetRef"))
     {
         if (!stack.size())
             goto read;

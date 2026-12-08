@@ -25,12 +25,10 @@
 
 namespace Multithreading
 {
-void __cdecl Yield();
 }
 
 namespace RimRefCount
 {
-void __cdecl Release(ECBase::ECString *name);
 }
 
 // FUNCTION: 0x00706360
@@ -213,7 +211,7 @@ void __cdecl ReleaseAll()
     {
         if (g_rimRefCounts.Value(it) > 0)
         {
-            ECResMan::Manager()->ReleaseRim(*(const_cast<ECBase::ECString *>(&RimKey(g_rimRefCounts, it))));
+            ECResMan::Manager()->ReleaseRim(*((&RimKey(g_rimRefCounts, it))));
         }
         g_rimRefCounts.Next(it);
     }

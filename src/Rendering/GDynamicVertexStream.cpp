@@ -6,6 +6,7 @@
 #include <string.h>
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DBatch.h"
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
@@ -90,7 +91,7 @@ void Renderer::GDynamicVertexStream::DrawLineStrip(int lineCount)
 {
     lineStripBatch->SetFirstVertex(0);
     lineStripBatch->SetElementCount(lineCount + 1);
-    Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
     drv->DrawBatch(lineStripBatch, 1, vertexLockOffset, 0, 0);
 }
 
@@ -111,7 +112,7 @@ void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
     unsigned off = vertexWriteOffset;
     verticesUploaded = 0;
     int flag;
-    if ((unsigned)(off + total + stride) < limit)
+    if ((off + total + stride) < limit)
     {
         vertexWriteOffset += total;
         flag = 0x10;
@@ -122,7 +123,7 @@ void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
         vertexWriteOffset = total;
         flag = 1;
     }
-    Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
     void *r = drv->LockBuffer(vertexStream, off, total, flag);
     vertexLockOffset = off;
     vertexLockStride = stride;
@@ -132,7 +133,7 @@ void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
 // FUNCTION: 0x00A26700
 void Renderer::GDynamicVertexStream::UnlockVertices()
 {
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
     driver->UnlockBuffer(vertexStream);
 }
 
@@ -160,7 +161,7 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
                 indexWriteOffset = n;
                 flag = 1;
             }
-            void *r = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())
+            void *r = Graphics::GetCurrentDriver()
                           ->LockBuffer(indexStream, off, n, flag);
             indexLockOffset = off;
             return r;
@@ -172,7 +173,7 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
 // FUNCTION: 0x00A267A0
 void Renderer::GDynamicVertexStream::UnlockIndices()
 {
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
     driver->UnlockBuffer(indexStream);
 }
 
@@ -318,7 +319,7 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
     {
         int stride = vertexStride;
         unsigned capacity = (unsigned)vertexBufferSize;
-        if ((unsigned)(stride * count) > capacity)
+        if ((stride * count) > capacity)
         {
             drawMode = 3;
             trianglesPerBatch = (int)(capacity / (unsigned)(stride * 3));
@@ -445,7 +446,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
         batch->SetVertexCount(drawNumVertices);
         batch->SetStartIndex(drawStartIndex);
         batch->SetElementCount(drawTriangleCount * 3);
-        ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
+        cachedVertexData->stride = layoutStrides[layoutIndex];
     }
 
     if (g_scaleformVertexCacheEnabled == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
@@ -564,7 +565,7 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
                 Graphics::Batch *buf = primitiveBatches[1];
                 buf->SetFirstVertex(0);
                 buf->SetElementCount(k);
-                Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+                Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->DrawBatch(buf, 1, vertexLockOffset, 0, 0);
             }
         } while (i < count);

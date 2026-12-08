@@ -1,11 +1,11 @@
 {
  "fake overload": 0,
- "placeholder": 2,
+ "placeholder": 3,
  "class copy": 0,
  "Fesl stand-in": 0,
  "unmarked warning hack": 0,
  "fnptr cast": 0,
- "reinterpret_cast": 2413,
- "duplicate local type": 172,
- "local overlay type": 99
+ "reinterpret_cast": 1660,
+ "duplicate local type": 129,
+ "local overlay type": 66
 }

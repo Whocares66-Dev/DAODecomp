@@ -27,6 +27,7 @@ Vector3f __cdecl ToNxVec3(const NxVec3 &v);
 
 } // namespace Physics
 #include "Physics/PhysicsTriggerReport.h"
+#include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
 namespace Graphics { class IMemoryFootprint; }
@@ -63,7 +64,7 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
 // FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
-void Physics::PhysicsTriggerReport::SetHandler(void *h)
+void Physics::PhysicsTriggerReport::SetHandler(IPhysicsTriggerReport *h)
 {
     handler = h;
 }
@@ -97,13 +98,6 @@ namespace Physics
 {
 unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
 
-class TriggerShape
-{
-  public:
-    virtual void vf00();
-    virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
-};
-
 } // namespace Physics
 
 // FUNCTION: 0x00838E80
@@ -134,6 +128,6 @@ void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerF
         evA.shape = &a;
         evB.shape = &b;
         unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
-        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
+        handler->OnTrigger(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
     }
 }

@@ -19,8 +19,6 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > PhyAttrMap;
-
 extern ECBase::ECString g_morphNameAttribute;
 
 extern ECBase::ECString g_morphBuilderMorExtension;
@@ -90,7 +88,7 @@ using GraphicsStructures::PHYLoader;
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
 
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
-inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, void *fallback)
+inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff4::Field *field, const wchar_t **fallback)
 {
     if (field)
     {
@@ -99,7 +97,7 @@ inline __declspec(noinline) const wchar_t *Gff4::StructReader::ReadStringPtr(Gff
         char *base = reinterpret_cast<char *>(header) + header->dataOffset;
         return Gff4::ReadStringPtrAt(base, (dataPtr + field->offset) - base);
     }
-    return *static_cast<const wchar_t **>(fallback);
+    return *fallback;
 }
 
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
@@ -230,7 +228,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
         memcpy(&count, base + offset, sizeof(count));
     else
         count = 0;
-    stream->storeBuffer(reinterpret_cast<int>(base + offset + 4), count);
+    stream->storeBuffer(base + offset + 4, count);
     loader->part->SetShapeCookedData(stream);
 }
 
@@ -286,9 +284,9 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     }
 
     part->SetShapeType(type);
-    part->SetShapeName(const_cast<wchar_t *>(name.c_str()));
+    part->SetShapeName(name.c_str());
     part->SetShapePose(&position, &rotation);
-    part->SetShapePhysicsMaterialName(const_cast<wchar_t *>(materialName.c_str()));
+    part->SetShapePhysicsMaterialName(materialName.c_str());
     part->SetShapeVolume(volume);
     part->SetShapeCollisionGroup(collisionGroup);
     part->SetShapeAllowEmitterSpawn(allowEmitterSpawn);
@@ -409,7 +407,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 
     unsigned int jointType = ReadUIntInl(reader, 0x17bf, 0);
     part->SetJointType(jointType);
-    part->SetJointTarget(const_cast<wchar_t *>(targetName.c_str()));
+    part->SetJointTarget(targetName.c_str());
 
     {
         Gff4::TemplateView view;
@@ -827,7 +825,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     {
         name.resize(name.size() - extensionLength);
     }
-    part->BeginRoot(const_cast<wchar_t *>(name.c_str()));
+    part->BeginRoot(name.c_str());
 
     union {
         float volume;

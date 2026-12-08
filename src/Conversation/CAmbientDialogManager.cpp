@@ -35,6 +35,7 @@
 #include "GameModeDialog.h"
 #include "LocString.h"
 #include "Math/Vector3.h"
+#include "GUI/GUIPaperdoll.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -67,7 +68,6 @@ static inline void UnloadBank(const ECBase::ECString &bank)
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
-bool IsLogSuppressed();
 
 // Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here lets VC8 lay out
 // the stack slots in Arm identically to the original (same pattern as GameModeDialog.cpp / CCCreature.cpp).
@@ -313,7 +313,7 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
     unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
     for (index = 0; index < count; ++index)
     {
-        const Gff4::BlockRef *__restrict source = (const Gff4::BlockRef *)list.GetStructListElement(&temporary, index);
+        const Gff4::BlockRef *__restrict source = list.GetStructListElement(&temporary, index);
         element = *source;
         if (element.block)
         {

@@ -81,7 +81,6 @@ template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshPa
 
 namespace Renderer
 {
-void *__cdecl CreateAffinityDirective(int type, void *arg);
 
 } // namespace Renderer
 // FUNCTION: 0x00583420
@@ -91,7 +90,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     const wchar_t *semantic = emitterBlueprint->GetSemanticName()->c_str();
     const wchar_t *material = emitterBlueprint->GetMaterialName()->c_str();
     Renderer::ISubmissionOperation *op =
-        Renderer::ISubmissionOperation::Create(4, const_cast<wchar_t *>(material), const_cast<wchar_t *>(semantic), 0);
+        Renderer::ISubmissionOperation::Create(4, material, semantic, 0);
     Renderer::SubmissionStage *stage = queue.AddGroup()->AddClass();
     stage->AddOperation(reinterpret_cast<unsigned int>(op));
     stage->AddAffinityDirective(static_cast<Renderer::AffinityDirective *>(Renderer::CreateAffinityDirective(0, 0)));
@@ -294,7 +293,7 @@ unsigned ParticleRandomSeedMesh;
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(float *position,
                                                                                                 float *direction,
-                                                                                                void *updateContext,
+                                                                                                EmitterUpdateContext *updateContext,
                                                                                                 bool directionGiven)
 {
     if (particles.size < 0x100)
@@ -596,16 +595,15 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
                 int paramCount = static_cast<int>(artParams->size());
                 for (int k = 0; k < paramCount; ++k)
                 {
-                    ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
+                    ECBase::ECString *paramName = (*artParams)[k]->GetName();
                     if (name->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
                             return false;
                         }
-                        ECBase::ECString *defName = static_cast<ECBase::ECString *>(
-                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName());
-                        *static_cast<ECBase::ECString *>(out) = *defName;
+                        ECBase::ECString *defName = static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName();
+                        *out = *defName;
                         return true;
                     }
                 }
@@ -615,9 +613,9 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
     return false;
 }
 
-float *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
 {
-    return worldMatrix.Floats();
+    return &worldMatrix;
 }
 
 Graphics::MaterialObjectInstance *GraphicsStructures::ObjectNodeEmitter::GetMaterialInstance()
@@ -646,9 +644,9 @@ bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(ECBase::ECStr
     return true;
 }
 
-float *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
 {
-    return objectWorldMatrix.Floats();
+    return &objectWorldMatrix;
 }
 
 // the exe folds these trivial emitter virtuals with Stub::NoOp (0x005BDCF0) / Stub::NoOp_4 (0x00455850)

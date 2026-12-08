@@ -14,6 +14,8 @@
 #include "Umbra/Matrix4x4.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/ReferenceCount.h"
+#include "ECMemory/Pools.h"
+#include "SpeedTree.h"
 
 namespace Renderer
 {
@@ -71,7 +73,6 @@ extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
 {
-void __cdecl SetLightDirection(const float *direction);
 
 }
 
@@ -79,7 +80,7 @@ namespace Renderer
 {
 void BindMainRenderTarget(unsigned char flag);
 
-void AddClearedResource(void *resource);
+void AddClearedResource(FBRenderTargetResource *resource);
 
 FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
@@ -214,7 +215,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void __cdecl GetFrameStamp(int *out);
 
 }
 
@@ -242,7 +242,6 @@ extern void _invalid_parameter_noinfo();
 
 namespace ECMemory
 {
-unsigned int GetCurrentPoolId();
 
 }
 
@@ -388,7 +387,7 @@ void BlurPartition(int index)
 {
     if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0)
     {
-        FrameBufferStage *stage = static_cast<FrameBufferStage *>(s_partitions->blurStage);
+        FrameBufferStage *stage = s_partitions->blurStage;
         stage->RunOwnEvent();
     }
 }
@@ -479,8 +478,8 @@ Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
 Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
 {
     int d = (int)out - (int)a;
-    const __m128 *pa = (const __m128 *)a;
-    const __m128 *pb = (const __m128 *)b;
+    const __m128 *pa = a->row;
+    const __m128 *pb = b->row;
     for (int i = 0; i < 4; ++i)
     {
         __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
@@ -521,9 +520,9 @@ void Renderer::ShadowMaps::Partition::Reset()
 {
     sliceStart = 0.0f;
     sliceEnd = 1.0f;
-    projection = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    projectionView = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-    textureMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    projection = *Math::Matrix4x4f::GetIdentity();
+    projectionView = *Math::Matrix4x4f::GetIdentity();
+    textureMatrix = *Math::Matrix4x4f::GetIdentity();
     shadowTarget = 0;
     clearFilter = 0;
     previousBoundsValid = false;
@@ -584,12 +583,10 @@ namespace Math
 // FUNCTION: 0x004522E0
 inline __declspec(noinline) CollisionObject &CollisionObject::operator=(const CollisionObject &source)
 {
-    Math::Matrix4x4f *m = reinterpret_cast<Math::Matrix4x4f *>(matrices);
-    const Math::Matrix4x4f *sm = reinterpret_cast<const Math::Matrix4x4f *>(source.matrices);
-    m[0] = sm[0];
-    m[1] = sm[1];
-    m[2] = sm[2];
-    m[3] = sm[3];
+    matrices[0] = source.matrices[0];
+    matrices[1] = source.matrices[1];
+    matrices[2] = source.matrices[2];
+    matrices[3] = source.matrices[3];
     return *this;
 }
 
@@ -601,10 +598,10 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
     Math::Matrix4x4f m;
     Math::Matrix4x4f *p = Math::Matrix4x4f::Multiply(&m, &projection, &s_lightViewMatrix);
     Math::Matrix4x4f *pv = &projectionView;
-    *(__m128 *)&pv->m[0] = *(__m128 *)&p->m[0];
-    *(__m128 *)&pv->m[4] = *(__m128 *)&p->m[4];
-    *(__m128 *)&pv->m[8] = *(__m128 *)&p->m[8];
-    *(__m128 *)&pv->m[12] = *(__m128 *)&p->m[12];
+    pv->row[0] = p->row[0];
+    pv->row[1] = p->row[1];
+    pv->row[2] = p->row[2];
+    pv->row[3] = p->row[3];
 
     float f = (float)static_cast<unsigned int>(shadowTarget->width);
     float a = (float)(0.5 / f + 0.5);
@@ -612,10 +609,10 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 
     Math::Matrix4x4f r;
     p = Math::Matrix4x4f::Multiply(&r, &m.operator=(d), pv);
-    *(__m128 *)&textureMatrix.m[0] = *(__m128 *)&p->m[0];
-    *(__m128 *)&textureMatrix.m[4] = *(__m128 *)&p->m[4];
-    *(__m128 *)&textureMatrix.m[8] = *(__m128 *)&p->m[8];
-    *(__m128 *)&textureMatrix.m[12] = *(__m128 *)&p->m[12];
+    textureMatrix.row[0] = p->row[0];
+    textureMatrix.row[1] = p->row[1];
+    textureMatrix.row[2] = p->row[2];
+    textureMatrix.row[3] = p->row[3];
 }
 
 // From src/Core/0x004524D0_Math_Matrix4x4f_OrthographicOffCenter.cpp
@@ -623,13 +620,13 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
                                                      float zNear, float zFar)
 {
-    *reinterpret_cast<Matrix4x4f *>(out) = *static_cast<const Matrix4x4f *>(GetIdentity());
+    *reinterpret_cast<Matrix4x4f *>(out) = *GetIdentity();
     out[0] = (float)(2.0 / (right - left));
     out[5] = (float)(2.0 / (bottom - top));
     out[10] = (float)(1.0 / (zFar - zNear));
-    out[3] = (float)-((left + right) / (right - left));
-    out[7] = (float)-((top + bottom) / (bottom - top));
-    out[11] = (float)(-zNear / (zFar - zNear));
+    out[3] = (-((left + right) / (right - left)));
+    out[7] = (-((top + bottom) / (bottom - top)));
+    out[11] = (-zNear / (zFar - zNear));
     out[15] = 1.0f;
 }
 
@@ -643,18 +640,18 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
 {
     float v;
     v = center[0] - radius;
-    (float &)casterBounds.min.x =
+    casterBounds.min.x =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
     v = center[0] + radius;
-    (float &)casterBounds.max.x =
+    casterBounds.max.x =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
     v = center[1] - radius;
-    (float &)casterBounds.min.y =
+    casterBounds.min.y =
         PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
-    (float &)casterBounds.max.y =
+    casterBounds.max.y =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center[1] + radius)), sliceBounds.max.y);
     v = (double)radius + center[2];
-    (float &)casterBounds.min.z =
+    casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center[2] - radius;
     (volatile float &)casterBounds.max.z =
@@ -664,7 +661,7 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
     casterBounds.min.y = PARTITION_MIN(casterBounds.min.y, casterBounds.max.y - 1.0f);
     casterBounds.max.y = PARTITION_MAX(casterBounds.max.y, casterBounds.min.y + 1.0f);
     casterBounds.min.z = PARTITION_MIN(casterBounds.min.z, casterBounds.min.z + 1.0f);
-    (float &)casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
+    casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
     ++static_cast<volatile unsigned int &>(casterCount);
 }
 
@@ -785,15 +782,15 @@ void SetLightDirection(float *direction)
 void ResetMatrices()
 {
     Math::Matrix4x4f temp;
-    const Math::Matrix4x4f *identity = static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    const Math::Matrix4x4f *identity = Math::Matrix4x4f::GetIdentity();
     temp.row[0] = identity->row[0];
     temp.row[1] = identity->row[1];
     temp.row[2] = identity->row[2];
     float zero = 0.0f;
     temp.m22 = zero;
     temp.row[3] = identity->row[3];
-    memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
-    memcpy((void *)&s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
+    memcpy(s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
+    memcpy(s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
     if (g_shadowRangeOverrideSq > zero)
     {
         s_farReachSquared = g_shadowRangeOverrideSq;
@@ -810,7 +807,7 @@ void StopPartition()
         s_flags = s_flags & 0xfffffff7;
         Partition *nearPartition = s_partitions + s_nearPartitionIndex;
         s_currentPartitionIndex = -1;
-        memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
+        memcpy(s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
                sizeof(s_shaderBuffer.nearTextureMatrix));
         memcpy(&s_shaderBuffer.nearEndPlane[0], &nearPartition->endPlane.normal.x, sizeof(unsigned int));
         memcpy(&s_shaderBuffer.nearEndPlane[1], &nearPartition->endPlane.normal.y, sizeof(unsigned int));
@@ -819,7 +816,7 @@ void StopPartition()
         memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
         Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
         s_shaderBuffer.nearEndPlane[3] = distance;
-        memcpy((void *)&s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
+        memcpy(s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
         s_shaderBuffer.farTextureMatrix[15] = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
         g_shadowPartitionActive = false;
     }
@@ -939,8 +936,8 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
 
     *(__m128 *)&center = sliceCenter.v;
     Math::Matrix4x4f::Row &diff = temp;
-    *(__m128 *)&diff = _mm_sub_ps(sliceCorners[4].simd, *(__m128 *)&center);
-    float len = (float)sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
+    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&sliceCorners[4], *(__m128 *)&center);
+    float len = sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
     locals.reach = len > 80.0f ? len : 80.0f;
     Math::Matrix4x4f::Row &scale = temp;
     scale.x = locals.reach * ::Renderer::ShadowMaps::s_lightDirection.x;
@@ -988,12 +985,12 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
 
 static inline float RoundUp(float x)
 {
-    return (float)ceil(x);
+    return ceil(x);
 }
 
 static inline float RoundDown(float x)
 {
-    return (float)floor(x);
+    return floor(x);
 }
 
 static inline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
@@ -1043,7 +1040,7 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
     }
     else
     {
-        __m128 *m = (__m128 *)Math::Matrix4x4f::GetIdentity();
+        __m128 *m = Math::Matrix4x4f::GetIdentity()->row;
         _mm_store_ps(projection.v + 0, m[0]);
         _mm_store_ps(projection.v + 4, m[1]);
         _mm_store_ps(projection.v + 8, m[2]);

@@ -122,13 +122,13 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
 
     SetVector(v90, m50 * m50 + 1.0, m50 + m50, m3c, m48);
     scaleToAngular(angular, ray, 3.0f, broadcast);
-    copy4(vc0, Math::Vector4f::DivideXYZ((Math::Vector4f *)&result, (Math::Vector4f *)&angular, 50.26548385620117f));
+    copy4(vc0, Math::Vector4f::DivideXYZ((&result), (&angular), 50.26548385620117f));
     vc0.w = m30 * m34;
     scaleToAngular(angular, mie, 1.0f - m50 * m50, broadcast);
-    copy4(vb0, Math::Vector4f::DivideXYZ((Math::Vector4f *)&result, (Math::Vector4f *)&angular, 12.566370964050293f));
+    copy4(vb0, Math::Vector4f::DivideXYZ((&result), (&angular), 12.566370964050293f));
     vb0.w = m2c * m34;
     copy4(va0,
-          Math::Vector4f::AddHomogeneous((Math::Vector4f *)&result, (Math::Vector4f *)&ray, (Math::Vector4f *)&mie));
+          Math::Vector4f::AddHomogeneous((&result), (&ray), (&mie)));
     va0.w = m28 * m34;
 
     SetVector(vd0, m54, m58, m5c, m60);

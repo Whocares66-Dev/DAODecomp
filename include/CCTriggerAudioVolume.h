@@ -32,8 +32,8 @@ class CCTriggerAudioVolume : public CCTriggerAudioReverb
     int ReadSoundList(CResGFF *gff, unsigned int *gffStruct); // 0x0079A000
     int LoadSoundListFromSave(void *blockRef);                // 0x0079A620
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079BA00
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BD10
+                                         Gff4::RootedFile *registry);   // 0x0079BA00
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BD10
     static int s_dataClass;                                 // 0x00C389AC
 
     float boundingRadius;            // +0x530

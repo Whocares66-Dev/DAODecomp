@@ -9,6 +9,7 @@
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
+#include "IniFile.h"
 namespace XMLParser2 { class IXMLParser; }
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
@@ -20,7 +21,7 @@ template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(con
 template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,
                                                 ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t *);
 
-int __cdecl FUN_004E13D0(); // 0x004E13D0, returns -1
+ // 0x004E13D0, returns -1
 
 namespace Graphics
 {
@@ -48,7 +49,7 @@ static __forceinline bool EqualsPoolStr(const ECBase::PoolString *a, const wchar
 // From
 // src/Rendering/0x0050DDE0_Graphics_MaterialStateBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x0050DDE0
-void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
+void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
 {
     if (synch.target != 0)
     {
@@ -57,48 +58,48 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
         if (attrs[0] != 0)
             do
             {
-                if (_wcsicmp((const wchar_t *)attrs[i], L"Name") == 0 ||
-                    _wcsicmp((const wchar_t *)attrs[i], L"ID") == 0)
+                if (_wcsicmp(attrs[i], L"Name") == 0 ||
+                    _wcsicmp(attrs[i], L"ID") == 0)
                 {
                     if (String::EqualsNoCase(a, &ECBase::PoolString(L"MaterialState", 13)) == 0)
                     {
-                        synch.Get()->SetName(ECBase::ECString((const wchar_t *)attrs[i + 1]));
+                        synch.Get()->SetName(ECBase::ECString(attrs[i + 1]));
                     }
                 }
-                else if (_wcsicmp((const wchar_t *)attrs[i], L"State") == 0)
+                else if (_wcsicmp(attrs[i], L"State") == 0)
                 {
                     if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
                     {
-                        s24 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
+                        s24 = ECBase::ECString(attrs[i + 1]);
                     }
                     else if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState", 12)) == 0)
                     {
-                        s5c = ECBase::ECString((const wchar_t *)attrs[i + 1]);
+                        s5c = ECBase::ECString(attrs[i + 1]);
                     }
                 }
-                else if (_wcsicmp((const wchar_t *)attrs[i], L"Value") == 0)
+                else if (_wcsicmp(attrs[i], L"Value") == 0)
                 {
                     if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
                     {
-                        s40 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
+                        s40 = ECBase::ECString(attrs[i + 1]);
                     }
                     else if (EqualsPoolStr(a, L"SamplerState"))
                     {
-                        s78 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
+                        s78 = ECBase::ECString(attrs[i + 1]);
                     }
                 }
-                else if (_wcsicmp((const wchar_t *)attrs[i], L"Stage") == 0)
+                else if (_wcsicmp(attrs[i], L"Stage") == 0)
                 {
                     if (EqualsPoolStr(a, L"SamplerState"))
                     {
-                        unkB0 = _wtoi((const wchar_t *)attrs[i + 1]);
+                        unkB0 = _wtoi(attrs[i + 1]);
                     }
                 }
-                else if (_wcsicmp((const wchar_t *)attrs[i], L"SamplerName") == 0)
+                else if (_wcsicmp(attrs[i], L"SamplerName") == 0)
                 {
                     if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState")) == 0)
                     {
-                        s94 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
+                        s94 = ECBase::ECString(attrs[i + 1]);
                     }
                 }
                 i += 2;
@@ -119,9 +120,9 @@ Graphics::MaterialStateBuilderXML2::~MaterialStateBuilderXML2()
 // From
 // src/Rendering/0x0050E4F0_Graphics_MaterialStateBuilderXML2_EndElement.cpp
 // FUNCTION: 0x0050E4F0
-inline void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
+inline void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 {
-    if (_wcsicmp((const wchar_t *)name, L"Meta") == 0)
+    if (_wcsicmp(name, L"Meta") == 0)
     {
         unkB8 = 0;
     }
@@ -176,16 +177,16 @@ Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLPar
 // From
 // src/Rendering/0x0050EE50_Graphics_MaterialStateBuilderXML2_StartElement.cpp
 // FUNCTION: 0x0050EE50
-void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short *name, unsigned short **attrs)
+void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
-    if (_wcsicmp((const wchar_t *)name, L"Meta") == 0)
+    if (_wcsicmp(name, L"Meta") == 0)
     {
         unkB8 = 1;
         return;
     }
     Graphics::MaterialState *object = 0;
-    lists.push_back(ECBase::PoolString((const wchar_t *)name, ECBase::PoolString::allocator_type()));
-    if (_wcsicmp((const wchar_t *)name, L"MaterialState") == 0)
+    lists.push_back(ECBase::PoolString(name, ECBase::PoolString::allocator_type()));
+    if (_wcsicmp(name, L"MaterialState") == 0)
     {
         if (synch.target != 0)
         {

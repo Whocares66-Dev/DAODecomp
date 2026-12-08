@@ -5,6 +5,14 @@
 #include "Math/MathEpsilon.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+#include "DateTimeLocalization.h"
+#include "DirtySDK/LockerApi.h"
+#include "FeslCore.h"
+#include "GUI/GUIPaperdoll.h"
+#include "MapLocation.h"
+#include "Math/Matrix4x4f.h"
+#include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
+#include "WorldMap.h"
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -72,9 +80,6 @@ OnlineFeatures g_onlineFeatures;
 #include "LocString.h"
 #include "PopupData.h"
 
-bool IsLogSuppressed();
-
-void OnlineDebugOutput(int, const char *);
 
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
@@ -125,15 +130,21 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 extern const int DAT_00AF0454;
 
-ServiceHubImpl *FUN_0041E250();
 
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/FeslStatService.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/FeslUnknown_00440040.h"
 #include "ATL/CAtlException.h"
 #include "ATL/CW2AEX.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/SessionSettings.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/FeslUnknown_0041E270.h"
+#include "Fesl/AchievementService.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/AchievementManager.h"
 #include "Fesl/TxnService.h"
@@ -153,13 +164,11 @@ namespace DirtySDK
 {
 struct LockerApiRef;
 
-void LockerApiAbort(LockerApiRef *p);
 
 } // namespace DirtySDK
 
 namespace DateTimeLocalization
 {
-void __cdecl FormatDate(unsigned __int64 time, ECBase::ECString *outString);
 
 } // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
@@ -282,9 +291,6 @@ unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
-
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
@@ -294,7 +300,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 
 int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
 
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
@@ -503,73 +508,8 @@ enum TelemetryEvent
 };
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
-class FeslConnectTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18(void *arg);
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void BeginAccountCreation();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void AcceptTermsOfService(bool accepted);
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(void *out);
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void Log(int level, const char *msg);
-    virtual void vf64();
-    virtual const char *GetToken();
-};
 
-class FeslRecordTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual __int64 vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18(void *bytes, unsigned int count);
-    virtual unsigned int vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual FeslRecordTarget *vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual FeslRecordTarget *vf3C();
-    virtual FeslRecordTarget *vf40();
-    virtual void vf44();
-    virtual FeslRecordTarget *vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54(void *flags, void *data, int count);
-};
 
-struct FeslRecordLocal
-{
-    inline FeslRecordLocal() : value(0), flag(0)
-    {
-    }
-    __int64 value;
-    int flag;
-};
 
 class FeslAwardObject
 {
@@ -578,13 +518,6 @@ class FeslAwardObject
     virtual const char *GetName();
 };
 
-class FeslOptionTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08(unsigned char v);
-};
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
@@ -679,9 +612,7 @@ void ReConnectMessage::InitType()
 
 namespace ATL
 {
-__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
-__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
 } // namespace ATL
 template <> OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
@@ -731,13 +662,12 @@ void OnlineFeatures::BeginConnect()
 {
     if (isConnected == 0 && connectPending == 1)
     {
-        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
         if (target != 0)
         {
-            void *arg = p6EE8;
             connectAttempts = connectAttempts + 1;
             connectPending = 0;
-            target->vf18(arg);
+            target->vf06(p6EE8);
         }
     }
 }
@@ -745,8 +675,8 @@ void OnlineFeatures::BeginConnect()
 // FUNCTION: 0x00474700
 void OnlineFeatures::BeginAccountCreationFlow()
 {
-    FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
-    target->BeginAccountCreation();
+    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    target->vf14();
 }
 
 // FUNCTION: 0x00474710
@@ -770,7 +700,7 @@ unsigned int OnlineFeatures::MapTelemetryCategory(unsigned int code) const
 }
 
 // FUNCTION: 0x00474770
-unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
+unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
 {
     if (count > 0)
     {
@@ -779,31 +709,31 @@ unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
             if (storeAvailable == 0)
             {
                 ServiceHubImpl *t = FUN_0041E250();
-                FeslRecordTarget *r = static_cast<FeslRecordTarget *>(t->GetManager0());
+                Fesl::AchievementManager *r = static_cast<Fesl::AchievementManager *>(t->GetManager0());
                 if (r != 0)
                 {
-                    r->vf54(0, data, count);
+                    r->PrimarySlot54(0, names, count);
                     return 1;
                 }
             }
             else
             {
                 ServiceHubImpl *t = FUN_0041E250();
-                FeslRecordTarget *r = static_cast<FeslRecordTarget *>(t->GetManager5());
+                Fesl::UserManagerImpl *r = static_cast<Fesl::UserManagerImpl *>(t->GetManager5());
                 if (r != 0)
                 {
-                    FeslRecordTarget *s = r->vf28();
+                    Fesl::UserInfo *s = static_cast<Fesl::UserInfo *>(r->GetCurrentUser());
                     if (s != 0)
                     {
-                        FeslRecordLocal local[1];
+                        Fesl::AchievementService::Owner local[1];
                         ServiceHubImpl *t2 = FUN_0041E250();
-                        FeslRecordTarget *r2 = static_cast<FeslRecordTarget *>(t2->GetManager5());
-                        FeslRecordTarget *s2 = r2->vf28();
-                        local[0].value = s2->vf08();
-                        local[0].flag = 1;
+                        Fesl::UserManagerImpl *r2 = static_cast<Fesl::UserManagerImpl *>(t2->GetManager5());
+                        Fesl::UserInfo *s2 = static_cast<Fesl::UserInfo *>(r2->GetCurrentUser());
+                        local[0].id = s2->GetUnk88();
+                        local[0].type = 1;
                         ServiceHubImpl *t3 = FUN_0041E250();
-                        FeslRecordTarget *r3 = static_cast<FeslRecordTarget *>(t3->GetManager0());
-                        r3->vf54(&local, data, count);
+                        Fesl::AchievementManager *r3 = static_cast<Fesl::AchievementManager *>(t3->GetManager0());
+                        r3->PrimarySlot54(local, names, count);
                         return 1;
                     }
                 }
@@ -870,8 +800,8 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
     {
         if (FUN_0041E260() != 0)
         {
-            FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
-            return target->AcceptTermsOfService(termsAccepted);
+            Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+            return target->vf17(termsAccepted);
         }
     }
 }
@@ -987,8 +917,8 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
     {
         return g_emptyString;
     }
-    FeslConnectTarget *p = (FeslConnectTarget *)FUN_0041E260();
-    tok = ECBase::ECString(p->GetToken());
+    Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+    tok = ECBase::ECString(p->vf26());
     return tok;
 }
 
@@ -1005,7 +935,6 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 {
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
-
 
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
@@ -1756,7 +1685,7 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -1781,7 +1710,7 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int w = field->typeWord;
@@ -1801,7 +1730,7 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
@@ -1880,10 +1809,10 @@ void OnlineFeatures::Disconnect()
 {
     if (isConnected != 0)
     {
-        FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *target = FUN_0041E260();
         if (target != 0)
         {
-            target->Log(5, "Disconnect");
+            target->vf24(5, "Disconnect");
         }
         SetCurrentAccountName(g_emptyString);
     }
@@ -2153,8 +2082,8 @@ void OnlineFeatures::ApplyOnlineOptions()
         dadm.optionsChanged = 1;
     }
     ServiceHubImpl *o = FUN_0041E250();
-    FeslOptionTarget *in = static_cast<FeslOptionTarget *>(o->GetManager7());
-    in->vf08(opts->attr260.Get());
+    Fesl::TelemetryManagerImpl *in = static_cast<Fesl::TelemetryManagerImpl *>(o->GetManager7());
+    in->SetEnabled(opts->attr260.Get());
     SaveLogin();
     BeginReconnect();
 }
@@ -2187,7 +2116,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
         return block->ReadStringChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     return defaultValue;
@@ -2198,7 +2127,7 @@ inline void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
         unsigned int tw = field->typeWord;
@@ -2295,8 +2224,8 @@ void OnlineFeatures::ResetAchievements()
         ServiceHubImpl *s = FUN_0041E250();
         if (s->GetManager0() != 0)
         {
-            FeslRecordTarget *t = static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0());
-            t->vf10();
+            Fesl::AchievementManager *t = static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());
+            t->PrimarySlot10();
         }
     }
     int zero = 0;
@@ -2890,11 +2819,11 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                     {
                         item.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
                         Gff4::BlockRef data;
-                        if (FUN_0041E250() && static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0()))
+                        if (FUN_0041E250() && GetProfileAchievementManager())
                         {
-                            unsigned n = static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0())->vf1C();
+                            unsigned n = GetProfileAchievementManager()->PrimarySlot1C();
                             unsigned char *bytes = (unsigned char *)::operator new(n);
-                            static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0())->vf18(bytes, n);
+                            GetProfileAchievementManager()->PrimarySlot18(reinterpret_cast<char *>(bytes), n);
                             if (n > 0)
                             {
                                 item.GetStructFieldRef(&data, Gff4::FieldId::SaveprofileLocalAchievementData);
@@ -2941,173 +2870,18 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 
 namespace
 {
-class FeslServiceRoot
-{
-  public:
-    virtual TransactorImpl *vf00();
-    virtual FeslServiceRoot *vf04();
-    virtual __int64 vf08();
-    virtual FeslServiceRoot *vf0C();
-    virtual void vf10(Fesl::TxnPacket *p, void *a, void *b, int c, int d, int e);
-    virtual void vf14(char *buf, unsigned int n);
-    virtual void vf18();
-    virtual FeslServiceRoot *vf1C();
-    virtual Fesl::FeslDateTime *vf20();
-    virtual FeslServiceRoot *vf24();
-    virtual FeslServiceRoot *vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual FeslServiceRoot *vf3C();
-    virtual FeslServiceRoot *vf40();
-    virtual void vf44();
-    virtual FeslServiceRoot *vf48();
-};
 
-class FeslTosService
-{
-  public:
-    virtual TransactorImpl *vf00();
-    virtual FeslTosService *vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c(Fesl::TxnPacket *a, const char *b);
-};
 
-class FeslAchItem
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vC();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual unsigned char v1C();
-    virtual Fesl::FeslDateTime *v20();
-};
 
-class FeslAchList
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual FeslAchItem *v8(const char *);
-};
 
-class FeslAchCategory
-{
-  public:
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual FeslAchList *vC();
-};
 
-class FeslAchManager
-{
-  public:
-    virtual void v0();
-    virtual void v4(void *listener);
-    virtual void v8(void *listener);
-    virtual void vC();
-    virtual void v10();
-    virtual void v14(char *buf, unsigned int len);
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void *v24();
-    virtual FeslAchCategory *v28(const char *);
-};
 
-class FeslAwardCategoryList
-{
-  public:
-    virtual void vf00();
-    virtual int vf04();
-    virtual void vf08();
-    virtual void *vf0C(int index);
-};
 
-class FeslAwardCategoryHolder
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void *vf0C();
-};
 
-class FeslPersonaManager
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40(const char *);
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C(const char *);
-    virtual void vf50(const char *, const char *, bool);
-    virtual void vf54(Fesl::NameRequest *);
-    virtual void vf58(void *);
-    virtual void vf5C();
-    virtual void vf60(int, const char *);
-};
 
-class FeslCountryList
-{
-  public:
-    virtual int GetCount();
-    virtual char *GetEntry(int index);
-};
 
-class FeslPersonaList
-{
-  public:
-    virtual int vf00();
-    virtual void *vf04(int);
-};
 
-class FeslAwardEntry
-{
-  public:
-    virtual void vf00();
-    virtual const char *GetName();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual bool IsOffline();
-    virtual int GetValue();
-    virtual unsigned char GetCountOf();
-};
 
-class FeslAwardList
-{
-  public:
-    virtual void vf00();
-    virtual int GetCount();
-    virtual void vf08();
-    virtual FeslAwardEntry *GetAt(int);
-};
 
 class FeslAchievementSink
 {
@@ -3115,35 +2889,6 @@ class FeslAchievementSink
     virtual void vf00(void *list, int count);
 };
 
-class FeslShutdownEngine
-{
-  public:
-    virtual void v00();
-    virtual void Release(void *who);
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void Log(int level, const char *text);
-};
 
 struct GameRecordHalf
 {
@@ -3217,7 +2962,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->ReadUint32Checked(blockOffset + GetFieldOffset(field),
@@ -3244,12 +2989,12 @@ void OnlineFeatures::RequestTermsOfService()
 {
     if (FUN_0041E250() != 0)
     {
-        if (static_cast<FeslTosService *>(FUN_0041E250()->GetService0()) != 0)
+        if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0()) != 0)
         {
-            if (static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf00() != 0)
+            if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00() != 0)
             {
-                static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
-                static_cast<FeslTosService *>(FUN_0041E250()->GetService0())
+                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf1C(p6D14, str6C20.ToNarrow().c_str());
+                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())
                     ->vf00()
                     ->SendRequest(p6D14,
                                   reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
@@ -3360,7 +3105,7 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
                 recordName = recordName.Left(32);
             char buffer[32];
             strcpy(buffer, recordName.ToNarrow().c_str());
-            char *record = buffer;
+            const char *record = buffer;
             unsigned char sent = SendOnlineRecords(&record, 1);
             if (sent)
             {
@@ -3388,7 +3133,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             (arr->At(index))->isUnlocked = 1;
             (arr->At(index))->isNew = 1;
             CopyNarrow(buffer, (vec6EF0.At(index))->str00.ToNarrow());
-            char *record = buffer;
+            const char *record = buffer;
             unsigned char sent = SendOnlineRecords(&record, 1);
             if (sent)
             {
@@ -3407,16 +3152,15 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
 void OnlineFeatures::MergeOnlineAchievements()
 {
     {
-        FeslAchList *list;
-        (FeslAchList *&)list = 0;
+        Fesl::AchievementGrantList *list = 0;
         if (FUN_0041E250())
         {
-            FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
+            Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = manager->v28("default");
+                Fesl::AchievementGroup *category = manager->PrimarySlot28("default");
                 if (category)
-                    (FeslAchList *&)list = category->vC();
+                    list = category->vf0C();
             }
         }
 
@@ -3426,15 +3170,15 @@ void OnlineFeatures::MergeOnlineAchievements()
                 vec6EF0[i].isOnline = 1;
             if (list)
             {
-                FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
+                Fesl::AchievementGrant *award = list->Find(vec6EF0[i].str00.ToNarrow().c_str());
                 if (award)
                 {
-                    if (award->v1C())
+                    if (award->HasDate())
                     {
                         vec6EF0[i].isUnlocked = 1;
                         vec6EF0[i].isOnline = 1;
                     }
-                    Fesl::FeslDateTime *date = award->v20();
+                    Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
                         DateTimeLocalization::FormatDate(date->ToTime64(),
                                                          &vec6EF0.At(i)->strD4);
@@ -3444,16 +3188,15 @@ void OnlineFeatures::MergeOnlineAchievements()
     }
 
     {
-        FeslAchList *list;
-        (FeslAchList *&)list = 0;
+        Fesl::AchievementGrantList *list = 0;
         if (FUN_0041E250())
         {
-            FeslAchManager *manager = (FeslAchManager *)FUN_0041E250()->GetManager0();
+            Fesl::AchievementManager *manager = GetProfileAchievementManager();
             if (manager)
             {
-                FeslAchCategory *category = manager->v28("specialization");
+                Fesl::AchievementGroup *category = manager->PrimarySlot28("specialization");
                 if (category)
-                    (FeslAchList *&)list = category->vC();
+                    list = category->vf0C();
             }
         }
 
@@ -3463,15 +3206,15 @@ void OnlineFeatures::MergeOnlineAchievements()
                 vec6EF0[i].isOnline = 1;
             if (list)
             {
-                FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
+                Fesl::AchievementGrant *award = list->Find(vec6EF0[i].str00.ToNarrow().c_str());
                 if (award)
                 {
-                    if (award->v1C())
+                    if (award->HasDate())
                     {
                         vec6EF0[i].isUnlocked = 1;
                         vec6EF0[i].isOnline = 1;
                     }
-                    Fesl::FeslDateTime *date = award->v20();
+                    Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
                         DateTimeLocalization::FormatDate(date->ToTime64(), &vec6EF0[i].strD4);
                 }
@@ -3485,23 +3228,23 @@ void OnlineFeatures::SyncAchievementsFromAwards()
 {
     if (FUN_0041E250())
     {
-        FeslAchManager *store = (FeslAchManager *)FUN_0041E250()->GetManager0();
+        Fesl::AchievementManager *store = GetProfileAchievementManager();
         if (store)
         {
             for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
             {
-                FeslAchCategory *x = store->v28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
+                Fesl::AchievementGroup *x = store->PrimarySlot28(AchievementAtInline(vec6EF0, i)->str1C.ToNarrow().c_str());
                 if (x)
                 {
-                    FeslAchList *y = x->vC();
+                    Fesl::AchievementGrantList *y = x->vf0C();
                     if (y)
                     {
-                        FeslAchItem *z = y->v8(vec6EF0.At(i)->str00.ToNarrow().c_str());
+                        Fesl::AchievementGrant *z = y->Find(vec6EF0.At(i)->str00.ToNarrow().c_str());
                         if (z)
                         {
-                            unsigned char v = z->v1C();
+                            unsigned char v = z->HasDate();
                             vec6EF0.At(i)->isUnlocked = v;
-                            Fesl::FeslDateTime *r = z->v20();
+                            Fesl::FeslDateTime *r = z->GetDate();
                             if (r && r->year > 0x7b2)
                                 DateTimeLocalization::FormatDate(r->ToTime64(),
                                                                  &vec6EF0.At(i)->strD4);
@@ -3524,7 +3267,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         if (dragon.size() > 0x3f)
             dragon = dragon.Left(0x3f);
         Fesl::NameRequest text(dragon.ToNarrow().c_str(), true, 0, 0);
-        ((FeslPersonaManager *)FUN_0041E260())->vf54(&text);
+        FUN_0041E260()->vf21(&text);
     }
     else if (g_clientExoApp != 0)
     {
@@ -3539,11 +3282,11 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
 }
 
 // FUNCTION: 0x0047E560
-void OnlineFeatures::OnCountryListReceived(void *countryList)
+void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
 {
     GUI::GUILogin *gui = 0;
     IGUISystem *gs = 0;
-    FeslCountryList *countries = (FeslCountryList *)countryList;
+    Fesl::CountryTable *countries = countryList;
     if (g_clientExoApp != 0)
     {
         gs = g_clientExoApp->guiSystem;
@@ -3564,34 +3307,34 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
             do
             {
                 const char *code;
-                char *entry = countries->GetEntry(i);
-                code = (const char *)(entry + 0x80);
+                Fesl::CountryTable::Entry *entry = countries->GetAt(i);
+                code = entry->code;
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
-                gui->AddCountryEntry(code, entry, isSel);
+                gui->AddCountryEntry(code, entry->name, isSel);
                 i = i + 1;
             } while (i < count);
         }
         gui->FillLanguageList();
         gui->flag308 = true;
     }
-    FeslPersonaManager *target = (FeslPersonaManager *)FUN_0041E260();
-    target->vf40(str6C20.ToNarrow().c_str());
+    Fesl::ConnectionManagerImpl *target = FUN_0041E260();
+    target->vf16(str6C20.ToNarrow().c_str());
     accountCreationAvailable = 1;
     canCreateAccount.Set(true);
 }
 
 // FUNCTION: 0x0047E780
-void OnlineFeatures::OnPersonaListReceived(void *personaList)
+void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
 {
-    FeslPersonaList *plist = (FeslPersonaList *)personaList;
+    Fesl::TextList *plist = personaList;
     isLoggedIn = 1;
     loggedIn.Set(true);
     loggingIn.Set(false);
-    if (plist->vf00() > 0)
+    if ((int)plist->GetCount() > 0)
     {
-        ((FeslPersonaManager *)FUN_0041E260())->vf58(plist->vf04(0));
+        FUN_0041E260()->vf22(plist->GetAt(0));
     }
     else
     {
@@ -3600,40 +3343,40 @@ void OnlineFeatures::OnPersonaListReceived(void *personaList)
         if (name.size() > 0x3f)
             name = name.Left(0x3f);
         Fesl::NameRequest buffer(name.ToNarrow().c_str(), true, 0, 0);
-        ((FeslPersonaManager *)FUN_0041E260())->vf54(&buffer);
+        FUN_0041E260()->vf21(&buffer);
     }
 }
 
 // FUNCTION: 0x0047E960
-void OnlineFeatures::LogAwardList(void *awardList)
+void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *awardList)
 {
     if (!awardList)
         return;
-    FeslAwardList *list = (FeslAwardList *)awardList;
+    Fesl::AchievementGrantList *list = awardList;
     int i = 0;
-    if (list->GetCount() > 0)
+    if ((int)list->Count() > 0)
     {
         do
         {
             {
-                FeslAwardEntry *e = list->GetAt(i);
+                Fesl::AchievementGrant *e = list->At(i);
                 ECBase::ECString name(e->GetName());
                 ECBase::ECString line;
-                if (e->IsOffline())
+                if (e->vf14())
                 {
                     const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
+                    ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", p, e->HasDate(), e->vf18());
                     line.ToNarrow();
                 }
                 else
                 {
                     const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", p, e->GetCountOf(), e->GetValue());
+                    ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", p, e->HasDate(), e->vf18());
                     line.ToNarrow();
                 }
             }
             ++i;
-        } while (i < list->GetCount());
+        } while (i < (int)list->Count());
     }
 }
 
@@ -3720,8 +3463,8 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
-            static_cast<FeslAchManager *>(FUN_0041E250()->GetManager0())
-                ->v8(static_cast<Fesl::AchievementManagerListener *>(this));
+            GetProfileAchievementManager()
+                ->RemoveListener(static_cast<Fesl::AchievementManagerListener *>(this));
         }
     }
 
@@ -3755,7 +3498,7 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
             bool matches = _stricmp(achievement->str1C.ToNarrow().c_str(), status) == 0;
             if (!matches)
             {
-                char *record = name;
+                const char *record = name;
                 if (SendOnlineRecords(&record, 1) == 1)
                     ++imported;
             }
@@ -3769,8 +3512,8 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
-            static_cast<FeslAchManager *>(FUN_0041E250()->GetManager0())
-                ->v4(static_cast<Fesl::AchievementManagerListener *>(this));
+            GetProfileAchievementManager()
+                ->AddListener(static_cast<Fesl::AchievementManagerListener *>(this));
         }
     }
     return imported;
@@ -3868,7 +3611,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             text = text.Left(0xff);
         }
         update.owner =
-            Fesl::StatOwner(static_cast<Fesl::AccountManager *>(FUN_0041E250()->GetManager5())->vf28()->vf08(), 1);
+            Fesl::StatOwner(static_cast<Fesl::UserInfo *>(static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk88(), 1);
         update.count = 1;
         ATL::CW2AEX<128> narrowName(name.c_str());
         ATL::CW2AEX<128> narrowText(text.c_str());
@@ -3886,10 +3629,10 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
             stat.text = 0;
         }
         update.stats = &stat;
-        static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
+        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->UpdateStats(p6D0C, &update, 1);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
+            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
                     p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
@@ -3897,7 +3640,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
                     10000);
             return true;
         }
-        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
+        GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4026,21 +3769,21 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
     {
         if (FUN_0041E250() != 0)
         {
-            FeslAchManager *b = (FeslAchManager *)FUN_0041E250()->GetManager0();
-            if (b != (FeslAchManager *)zero)
+            Fesl::AchievementManager *b = GetProfileAchievementManager();
+            if (b != (Fesl::AchievementManager *)zero)
             {
-                FeslAwardCategoryList *c = (FeslAwardCategoryList *)b->v24();
-                if (c != (FeslAwardCategoryList *)zero)
+                Fesl::AchievementGroupList *c = b->PrimarySlot24();
+                if (c != (Fesl::AchievementGroupList *)zero)
                 {
                     int i = 0;
-                    if (c->vf04() > 0)
+                    if ((int)c->Count() > 0)
                     {
                         do
                         {
-                            FeslAwardCategoryHolder *d = (FeslAwardCategoryHolder *)c->vf0C(i);
+                            Fesl::AchievementGroup *d = c->At(i);
                             if (d != 0)
                             {
-                                void *award = d->vf0C();
+                                Fesl::AchievementGrantList *award = d->vf0C();
                                 if (award != 0)
                                 {
                                     awardsReceived = 1;
@@ -4048,7 +3791,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
                                 }
                             }
                             i = i + 1;
-                        } while (i < c->vf04());
+                        } while (i < (int)c->Count());
                     }
                 }
             }
@@ -4216,7 +3959,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                 char *buf = (char *)::operator new(n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
-                                ((FeslAchManager *)FUN_0041E250()->GetManager0())->v14(buf, n);
+                                (GetProfileAchievementManager())->PrimarySlot14(reinterpret_cast<char *>(buf), n);
                                 for (unsigned j = 0; j < n; ++j)
                                     buf[j] = data.GetListElementByte(j);
                                 ImportLocalAchievementData(buf, n);
@@ -4276,24 +4019,17 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         char buf[128];
         buf[0] = 0;
         memset(buf + 1, 0, 127);
-        struct
-        {
-            char *p;
-            unsigned lo, hi;
-            int one;
-            int unused;
-        } args;
-        args.p = buf;
-        args.lo = 0;
-        args.hi = 0;
-        args.one = 0;
-        *(unsigned __int64 *)&args.lo = static_cast<FeslServiceRoot *>(FUN_0041E250()->GetManager5())->vf28()->vf08();
-        args.one = 1;
+        const char *keys = buf;
+        Fesl::StatOwner owner;
+        owner.persona = static_cast<Fesl::UserInfo *>(
+                            static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
+                            ->GetUnk88();
+        owner.type = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
-        static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
+        static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())->GetStats(p6D0C, &owner, &keys, 1, flags, 0);
         if (p6D0C->HasError() != 1 && p6D0C->GetStatus() == FeslSuccess)
         {
-            static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
+            static_cast<Fesl::RankingService *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->SendRequest(
                     p6D0C, reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
@@ -4301,7 +4037,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
                     10000);
             return true;
         }
-        GetFeslErrorText((int)p6D0C->GetStatus(), 0, 0);
+        GetFeslErrorText(p6D0C->GetStatus(), 0, 0);
     }
     return false;
 }
@@ -4535,7 +4271,7 @@ void OnlineFeatures::Shutdown()
             {
                 if (FUN_0041E250()->GetManager0() != 0)
                 {
-                    ((FeslAchManager *)FUN_0041E250()->GetManager0())->v8((char *)this + 4);
+                    (GetProfileAchievementManager())->RemoveListener(static_cast<Fesl::AchievementManagerListener *>(this));
                     achievementsEnabled = 0;
                 }
             }
@@ -4573,16 +4309,16 @@ void OnlineFeatures::Shutdown()
             {
                 offerMgr->ReleaseAllOfferSources();
             }
-            FeslShutdownEngine *eng = (FeslShutdownEngine *)FUN_0041E260();
+            Fesl::ConnectionManagerImpl *eng = FUN_0041E260();
             if (eng != 0)
             {
-                eng->Log(5, "Shutdown");
+                eng->vf24(5, "Shutdown");
                 while (isConnected != 0)
                 {
                     FUN_0042EBD0();
                     Sleep(100);
                 }
-                eng->Release(this);
+                eng->RemoveConnectionListener(this);
             }
             LockerManager *lm = lockerManager;
             if (lm != 0)
@@ -4820,7 +4556,7 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 // FUNCTION: 0x00486B80
 void OnlineFeatures::InitializeOfflineAchievements()
 {
-    C2DASource *table = (C2DASource *)g_rules->gdaStore->FindTable(0x10c);
+    C2DASource *table = g_rules->gdaStore->FindTable(0x10c);
     if (table)
     {
         int count = table->vf14();
@@ -4987,35 +4723,6 @@ static inline void AddProfileTemplateField(Template &t, unsigned int id, unsigne
 
 namespace
 {
-class FeslLogoutTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C(const char *);
-    virtual void vf50(const char *, const char *, bool);
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60(int level, const char *msg);
-};
 
 } // namespace
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
@@ -5142,18 +4849,12 @@ namespace OC3Ent
 {
 namespace Face
 {
-void *__cdecl FUN_00A084C0(unsigned int size);
 
-void __cdecl FUN_00A084D0(void *p, size_t size);
 
 } // namespace Face
 } // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 
-void FUN_0042C2D0();
-
-Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
-                                        int environment);
 
 extern ECString g_emptyString;
 
@@ -5161,7 +4862,6 @@ extern Fesl::LegacyCommand DAT_00BF19E4;
 
 struct FeslObject;
 
-int FUN_004310B0(FeslObject *);
 
 static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
@@ -5396,13 +5096,13 @@ void OnlineFeatures::Login()
         }
         success:
             SelectProfileForAccount();
-            FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-            p->vf50(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
+            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            p->vf20(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
         }
         else
         {
-            FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-            p->vf4C(str6BE8.ToNarrow().c_str());
+            Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+            p->vf19(str6BE8.ToNarrow().c_str());
         }
     }
     else
@@ -5441,10 +5141,10 @@ void OnlineFeatures::Logout()
         {
             login->ResetAccountCreationChoices();
         }
-        FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
+        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
         if (p != 0)
         {
-            p->vf60(5, "Logout");
+            p->vf24(5, "Logout");
         }
         SetCurrentAccountName(g_emptyString);
         if (g_ClientOptions != 0)
@@ -5463,8 +5163,8 @@ void OnlineFeatures::Logout()
     }
     else
     {
-        FeslLogoutTarget *p = (FeslLogoutTarget *)FUN_0041E260();
-        p->vf2C();
+        Fesl::ConnectionManagerImpl *p = FUN_0041E260();
+        p->vf11();
     }
 }
 
@@ -5990,7 +5690,7 @@ void OnlineFeatures::ProcessHttpResponses()
                                     pop.first.SetStringId(0x71df0);
                                     pop.showInputBox = false;
                                     pop.locs28[0].SetStringId(0x4f76b);
-                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
+                                    ((&pop.slots[0]))->Assign(L"GUI.DialogBoxClosed");
                                     gui->ShowPopup(&pop);
                                 }
                             }

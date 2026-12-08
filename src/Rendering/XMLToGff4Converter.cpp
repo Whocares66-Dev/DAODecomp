@@ -17,14 +17,15 @@
 #include "Physics/ClothMeshPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Gff4/FlatFile.h"
+#include "Math/Math.h"
 
 // External COMDAT owned by GUIPaperdollScene.cpp.
 typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
 template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
 
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+inline __declspec(noinline) int Gff4::FlatFile::AddString(const wchar_t *const *name)
 {
-    wchar_t *s = *(wchar_t **)name;
+    const wchar_t *s = *name;
     if (s == 0 || *s == L'\0')
     {
         return -1;
@@ -36,8 +37,8 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
         unsigned int *v = &strings.GetOrDefault(key);
         return *v;
     }
-    short *data = *(short **)name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
+    const wchar_t *data = *name;
+    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
     unsigned int value = r;
     refs.insert(RefMap::value_type(r, 0xE));
     strings.Insert(key, value);
@@ -69,11 +70,7 @@ float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
 namespace Math
 {
-float __cdecl SphereVolume(float radius);
 
-float __cdecl BoxVolume(float *extents);
-
-float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
 
@@ -359,7 +356,7 @@ ECBase::ECString XML_Document_Node::GetText()
 // The literal is the caller's temporary (no /GS buffer cookie).
 static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECString &other)
 {
-    return name->EqualsNoCase(*(ECBase::ECString *)&other);
+    return name->EqualsNoCase(*(&other));
 }
 
 // FUNCTION: 0x00596980
@@ -799,8 +796,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
     flat->SetDwordField(flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
-                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((ECBase::ECString *)&xmlNode->GetAttribute(
-                                                                              L"Count", g_emptyString))
+                        (unsigned int *)&(xmlNode = (XML_Document_Node *)((&xmlNode->GetAttribute(
+                                                                              L"Count", g_emptyString)))
                                                         ->WideToLong()));
 }
 

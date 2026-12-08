@@ -3,6 +3,10 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Event.h"
 
+namespace ECResMan
+{
+class ReadRequest;
+}
 namespace Multithreading
 {
 class Task;
@@ -39,7 +43,7 @@ class ThreadManager
     bool ClearAllQueues();
     bool RemoveTask(Task *task);
     void *CreateThread(const wchar_t *name, int pooled, int kind, bool unknown);
-    bool QueueTask(Task *waiter, Task *task);
+    bool QueueTask(Task *waiter, ECResMan::ReadRequest *status);
     bool DrainWorkerQueues();
     bool StopWorkerThreads();
 

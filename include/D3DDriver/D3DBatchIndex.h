@@ -36,7 +36,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
         indexStream = static_cast<Graphics::IndexRenderStream *>(stream);
     } // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
-    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
+    virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, const VertexStreamBinding *a4,
                       Graphics::IndexRenderStream * a5); // override slot 15, 0x00870DE0 (a5: an index
                                     // stream overriding +0x6C, or 0)
     virtual void GetMemoryFootprint(int *bytes,
@@ -47,7 +47,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
                   unsigned vertexCount, unsigned startIndex, unsigned minVertexIndex,
                   D3DVertexDeclaration *declaration);
     void DrawRange(D3DStateCache *cache, int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex,
-                   int primCount, int instances, int offset, int single,
+                   int primCount, int instances, int offset, const VertexStreamBinding *single,
                    Graphics::IndexRenderStream *indexStreamOverride); // 0x00870E70
     void UnbindStreams(D3DStateCache *volatile cache, const VertexStreamBinding *binding,
                        int unused); // 0x00870C90

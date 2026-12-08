@@ -119,7 +119,7 @@ bool RIMTree::AreAllRimsLoaded()
     unsigned count = names->size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ECBase::ECString out = MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+        ECBase::ECString out = MakeRimFileName((*(names))[i]);
         if (ECResMan::Manager()->GetRimLoadState(&out) != 2)
         {
             result = false;
@@ -142,17 +142,17 @@ bool RIMTree::Load()
         do
         {
             ECBase::ECString name =
-                MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                MakeRimFileName((*(names))[i]);
             int st = ECResMan::Manager()->GetRimLoadState(&name);
             if (st != 2 && st != 1)
             {
                 ECBase::ECString path =
-                    GetRimPath((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                    GetRimPath((*(names))[i]);
                 ECResMan::Manager()->AddSource(&path, true, 0x186a7, 0, 0, 0, 0);
                 result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
                 if (!result)
                     break;
-                manager->SendRimLoaded(&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                manager->SendRimLoaded(&(*(names))[i]);
             }
         } while (++i < count);
     }
@@ -172,13 +172,13 @@ bool RIMTree::UpdateUnload()
         do
         {
             ECBase::ECString name =
-                MakeRimFileName((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                MakeRimFileName((*(names))[i]);
             if (ECResMan::Manager()->IsRimRegistered(&name) == true)
             {
                 int state = ECResMan::Manager()->GetRimLoadState(&name);
                 if (state == 2 || state == 1)
                 {
-                    manager->SendRimUnloaded((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                    manager->SendRimUnloaded((*(names))[i]);
                     ECResMan::Manager()->ReleaseRim(name);
                     result = false;
                 }
@@ -193,7 +193,7 @@ bool RIMTree::UpdateUnload()
             else
             {
                 ECBase::ECString path =
-                    GetRimPath((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
+                    GetRimPath((*(names))[i]);
                 ECResMan::Manager()->ReleaseSource(path);
             }
         } while (++i < count);
@@ -211,17 +211,17 @@ bool RIMTree::HasNoChildren() const
 
 // From src/Resources/0x00A58D50_RIMTreeManager_IsLoaded.cpp
 // FUNCTION: 0x00A58D50
-bool RIMTreeManager::IsLoaded(unsigned int treeId)
+bool RIMTreeManager::IsLoaded(RIMTree *tree)
 {
-    bool found = loadedTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
+    bool found = loadedTrees.VectorContains(tree);
     return found ? true : false;
 }
 
 // From src/Resources/0x00A58D70_RIMTreeManager_IsLoading.cpp
 // FUNCTION: 0x00A58D70
-bool RIMTreeManager::IsLoading(unsigned int treeId)
+bool RIMTreeManager::IsLoading(RIMTree *tree)
 {
-    bool found = loadingTrees.VectorContains(*reinterpret_cast<RIMTree *const *>(&treeId));
+    bool found = loadingTrees.VectorContains(tree);
     return found ? true : false;
 }
 
@@ -353,7 +353,7 @@ bool RIMTreeManager::Update(float seconds)
             for (unsigned j = 0; j < names->size(); ++j)
             {
                 if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName(
-                        (*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j])) != 2)
+                        (*(names))[j])) != 2)
                     SendRimLoaded(&(*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[j]);
             }
             loadingTrees.RemoveValue(static_cast<const ECBase::ECDynArray<RIMTree *> &>(loadingTrees)[i]);
@@ -420,7 +420,7 @@ bool RIMTreeManager::Unload(RIMTree *tree)
     if (tree != 0)
     {
         ECBase::ECDynArray<RIMTree *> descendants(0);
-        if (IsLoaded((unsigned int)tree) || IsLoading((unsigned int)tree))
+        if (IsLoaded(tree) || IsLoading(tree))
         {
             tree->CollectDescendants(&descendants);
             unsigned int count = descendants.size();
@@ -453,7 +453,7 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
         unsigned int count = found.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (!IsLoading((unsigned int)tree) && !IsLoaded((unsigned int)tree))
+            if (!IsLoading(tree) && !IsLoaded(tree))
             {
                 RIMTree **value = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(found)[i];
                 if (((Core::Vector *)&queuedTrees)->VectorIndexOf<unsigned int>((unsigned int *)value) == -1)

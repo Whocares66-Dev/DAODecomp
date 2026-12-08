@@ -56,6 +56,7 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
+#include "GUI/GUIPaperdoll.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -106,7 +107,6 @@ unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
 
-bool IsLogSuppressed();
 
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
@@ -524,7 +524,7 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
     ev->SetInteger(1, to->terrain);
     ev->SetObject(0, from->CGameObject_data.Get());
     unsigned int mapId = to->ownerMapId;
-    MapObject *obj = (MapObject *)g_clientExoApp->GetMapObjectById(mapId);
+    MapObject *obj = g_clientExoApp->GetMapObjectById(mapId);
     if (obj != 0)
     {
         ev->SetInteger(2, obj->type.Get());
@@ -681,7 +681,7 @@ void WorldMap::BeginTravelFromAreaTransition(ECBase::ECString *param_1, unsigned
 // FUNCTION: 0x00700D80
 void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
 {
-    primaryMap.Set(static_cast<MapObject *>(g_clientExoApp->GetMapObjectById(id)));
+    primaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     RefreshPlayerPins();
 }
 
@@ -691,7 +691,7 @@ void WorldMap::ForScript_SetWorldMapSecondary(int id)
 {
     if (id != -1)
     {
-        secondaryMap.Set((MapObject *)g_clientExoApp->GetMapObjectById(id));
+        secondaryMap.Set(g_clientExoApp->GetMapObjectById(id));
     }
     else
     {
@@ -856,7 +856,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 do
                 {
                     Gff4::BlockRef tmp;
-                    elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
+                    elem = *list.GetStructListElement(&tmp, index);
                     if (!elem.block)
                     {
                         ++index;
@@ -1028,7 +1028,7 @@ static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString
 {
     unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
     static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x00701F70

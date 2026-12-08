@@ -47,7 +47,7 @@ void AnimationController::KeyTrack::FindKeyPair(void *key0, void *key1, float *b
             p7 = (unsigned short *)data;
             idx = 0;
         }
-        while ((int)(idx + 1) < count && *p7 < time)
+        while ((idx + 1) < count && *p7 < time)
         {
             ++idx;
             p5 = p7;

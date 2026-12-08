@@ -10,6 +10,8 @@
 #include <utility>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 extern "C" void *memset(void *dst, int value, unsigned int count);
 
@@ -192,7 +194,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
             if (index != 0xffff)
             {
                 samplerStateOverrides[index * 12 + it->samplerState] =
-                    (defaultSamplerStates[index][(int &)it->samplerState] != it->samplerStateValue);
+                    (defaultSamplerStates[index][it->samplerState] != it->samplerStateValue);
                 driver->SetSamplerState(index, it->samplerState, it->samplerStateValue);
             }
         }
@@ -247,7 +249,7 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 static inline int StateArraySize(
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > *a)
 {
-    return a->RawFirst() == 0 ? 0 : (int)(a->RawLast() - a->RawFirst());
+    return a->RawFirst() == 0 ? 0 : (a->RawLast() - a->RawFirst());
 }
 
 // From src/Rendering/0x004FC480_Graphics_MaterialStateManager_Shutdown.cpp
@@ -295,15 +297,12 @@ void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<G
 
 namespace Graphics
 {
-bool __cdecl IsValidResourceName(const ECBase::ECString &name);
 
 }
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 

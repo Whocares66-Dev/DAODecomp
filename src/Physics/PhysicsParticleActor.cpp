@@ -38,11 +38,11 @@ namespace Physics
 {
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 NxMat34 ToNxMat34(const float *m);
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 NxVec3 __cdecl ToNxVec3(const float *src);
 int __cdecl ToNxEnum(int *mode);
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-void __cdecl SetActorOwner(NxActor *actor, void *owner);
+void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 GeodesicSphere *GetGeodesicSphere();
 } // namespace Physics
 
@@ -198,7 +198,7 @@ unsigned int Physics::PhysicsParticleActor::GetGroupsMask()
 }
 
 // FUNCTION: 0x00819B60
-void *Physics::PhysicsParticleActor::GetGlobalPose(void *out)
+Math::Matrix4x4f *Physics::PhysicsParticleActor::GetGlobalPose(Math::Matrix4x4f *out)
 {
     NxMat34 m = nxActor->getGlobalPose();
     FromNxMat34(out, &m);
@@ -417,7 +417,7 @@ void Physics::PhysicsParticleActor::SetSphereRadius(float value)
 // FUNCTION: 0x0081A7E0 NxActorDesc_Template<Physics::PhysicsAllocator>::~NxActorDesc_Template
 
 // FUNCTION: 0x0081A850
-float *Physics::PhysicsParticleActor::GetRandomPoint(float *out)
+float *Physics::PhysicsParticleActor::GetRandomPointInside(float *out)
 {
     NxShape *const *shape = nxActor->getShapes();
     GetRandomPointInShape((Vector3f *)out, *shape);
@@ -474,7 +474,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
 }
 
 // FUNCTION: 0x0081AC40
-void Physics::PhysicsParticleActor::GetJointsWithActor(void *otherActor, std::vector<unsigned int> &outVector)
+void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor, std::vector<unsigned int> &outVector)
 {
     outVector.resize(0);
 }
@@ -617,37 +617,37 @@ int Physics::PhysicsParticleActor::GetMode()
     return mode;
 }
 
-bool Physics::PhysicsParticleActor::ReturnsTrue()
+bool Physics::PhysicsParticleActor::Slot17()
 {
     return true;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int Physics::PhysicsParticleActor::Slot18()
+Physics::ISimulatable *Physics::PhysicsParticleActor::GetOwnerSimulatable()
 {
     return 0;
 }
 
-void Physics::PhysicsParticleActor::Slot19(void *)
+void Physics::PhysicsParticleActor::SetUnk1C(void *)
 {
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int Physics::PhysicsParticleActor::Slot20()
+void *Physics::PhysicsParticleActor::GetUnk1C()
 {
     return 0;
 }
 
-int Physics::PhysicsParticleActor::GetUnk10()
+int Physics::PhysicsParticleActor::GetUnk48()
 {
     return unk10;
 }
 
-void Physics::PhysicsParticleActor::Slot29()
+void Physics::PhysicsParticleActor::ReleaseOwner()
 {
 }
 
-void Physics::PhysicsParticleActor::Slot30()
+void Physics::PhysicsParticleActor::RemoveFromScene()
 {
 }
 

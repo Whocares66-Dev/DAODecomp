@@ -6,6 +6,7 @@
 #include "Math/MathEpsilon.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GUI/GUIPaperdoll.h"
+#include "ECResMan/ReadRequest.h"
 #include "AnimModelLods.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
@@ -30,6 +31,8 @@
 #include "WideStringStream.h"
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "CharGen.h"
+#include "Renderer/SubmissionQueueProgram.h"
 
 template <>
 PortraitProperties *SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberLookup>::Get() const throw();
@@ -76,11 +79,7 @@ __declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase:
 
 namespace CharGen
 {
-void __cdecl ReleaseRims();
 
-void __cdecl PreloadRims();
-
-void __cdecl WaitForRims();
 
 } // namespace CharGen
 
@@ -131,7 +130,6 @@ extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
 
-void ReleaseRims();
 
 } // namespace CharGen
 
@@ -142,9 +140,7 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag);
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 
@@ -1498,7 +1494,7 @@ void GUI::GUIPaperdoll::SetPortraitBackground(float value)
     if (g_clientExoApp->GetParty() != 0)
     {
         unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-        CCCreature *cr = (CCCreature *)g_clientExoApp->GetCreatureById(hero);
+        CCCreature *cr = g_clientExoApp->GetCreatureById(hero);
         if (cr != 0)
         {
             if (cr->portraitProperties.Get() != 0)
@@ -1547,7 +1543,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
             break;
         }
         HeadPreset::ModelWeight *s = VolatileWeightAt(a, i);
-        ECBase::ECString *str = &static_cast<GraphicsStructures::ObjectBlueprint *>(s->handle.Get())->name;
+        ECBase::ECString *str = &s->handle.Get()->name;
         if (str->EqualsNoCase(name))
         {
             found = true;
@@ -1703,7 +1699,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     {
         delete *model;
         *model = static_cast<GraphicsStructures::Object *>(
-            static_cast<Graphics::IBaseObject *>(mgr->CreateMergeObject(partNames, L"", -1, -1, 0)));
+            mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
         *storedPartNames = *partNames;
     }
 }
@@ -2162,8 +2158,8 @@ int GUI::ComposeMorphTask::Execute(float unused)
     Graphics::IBaseObject *object = *model;
     g->AddObjectMorphTargets(object, ss.str(), &headPreset);
     morph = *(*model)->GetMorphSafePointer();
-    Multithreading::Task *task = statusTask;
-    task->queuePriority = 3;
+    ECResMan::ReadRequest *task = statusTask;
+    task->status = 3;
     done.Set();
     return 3;
 }
@@ -2914,7 +2910,7 @@ void GUI::GUIPaperdoll::SetSkinComplexion(float value)
     }
     if (copy.size() > 0)
     {
-        SkinCharacter(copy, (unsigned)copy.size() - 1) = L'n';
+        SkinCharacter(copy, copy.size() - 1) = L'n';
         SetMorphTexture(SkinString(L"FaceM1"), SkinString(L"mml_tNormalMap"), copy);
     }
     QueueMorphUpdate();
@@ -3614,11 +3610,11 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
                                                    &preset);
     CCCreature *o1 = paperCreature.Get();
     CAppearance *app = o1->appearance;
-    app->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)(*model)->GetMorphSafePointer());
+    app->morphRef.operator=(*(*model)->GetMorphSafePointer());
     CCCreature *o2 = paperCreature.Get();
     RefreshPaperCreature(o2->appearance);
     {
-        Multithreading::SynchSafePointer<void> tmp((void *)0);
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp((void *)0);
         CCCreature *o3 = paperCreature.Get();
         CAppearance *app3 = o3->appearance;
         app3->morphRef.operator=(tmp);
@@ -3777,7 +3773,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
 // FUNCTION: 0x0080AB80
 void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 {
-    Resources name = Resources::Find(*(ECBase::ECString *)key, DAT_00AF046C);
+    Resources name = Resources::Find(*key, DAT_00AF046C);
     if (name.resource == 0)
         return;
     {

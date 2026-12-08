@@ -1,5 +1,6 @@
 #pragma once
 #include "SmartData/Attribute.h"
+namespace Gff4 { class RootedFile; }
 namespace Gff4 { class Template; }
 namespace Gff4 { class StructReader; }
 
@@ -93,7 +94,7 @@ class CGameObject
         : CGameObject_data(source.CGameObject_data), objectType(source.objectType)
     {
     }
-    static void DefineObjectIdField(Gff4::Template *saveTemplate, void *registry);
+    static void DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::RootedFile *registry);
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         CGameObject_data;

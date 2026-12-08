@@ -137,7 +137,7 @@ static inline float PlanarDistance(__m128 difference, double z)
     Math::Vector4f delta;
     delta.v = difference;
     float squared = static_cast<float>(delta.x * delta.x + delta.y * delta.y + z * z);
-    return static_cast<float>(sqrt(squared));
+    return sqrt(squared);
 }
 
 float ThreatTable::s_proximityMax = 100.0f;
@@ -161,8 +161,8 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
             ThreatEntry *entry = GetThreatEntryInline(entries, i);
             float value = entry->threat + amount;
             // casts match the exe's exact x87 spill/reload sequence around the clamp
-            static_cast<float &>(clamped) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            static_cast<float &>(entry->threat) = static_cast<volatile float &>(clamped);
+            clamped = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
+            entry->threat = static_cast<volatile float &>(clamped);
 
             value = 0.0f;
             unsigned int id = GetThreatEntryInline(entries, i)->id;
@@ -178,7 +178,7 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
 
             entry = GetThreatEntryInline(entries, i);
             // casts match the exe's exact x87 spill/reload sequence around the clamp
-            static_cast<float &>(value) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
+            value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
             entry->proximity = static_cast<volatile float &>(value);
             ++i;
         } while (i < (entries.*entryCount)());

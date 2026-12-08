@@ -13,6 +13,8 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "Graphics/TextureInternal.h"
 #include "D3DDriver/D3DViewport.h"
+#include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 
 #include "Graphics/Texture.h"
 #include "ECMemory/ECMemory.h"
@@ -31,7 +33,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
 {
     stencilRef = 0;
     maxStencilRef = 0;
-    ((Graphics::GraphicsDriver *)Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
+    (Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
     bool b = g_scaleformVertexCacheEnabled;
     if (!b)
     {
@@ -292,14 +294,14 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
         texture->d3dTexture = resource->GetNativeTexture();
     }
     Graphics::TextureInternal *native;
-    if (texture->d3dTexture && static_cast<Graphics::TextureInternal *>(texture->d3dTexture)->HasDeviceTexture())
+    if (texture->d3dTexture && (texture->d3dTexture)->HasDeviceTexture())
     {
-        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
+        native = (texture->d3dTexture);
     }
     else
     {
         texture->CallRecreate();
-        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
+        native = (texture->d3dTexture);
     }
     if (!native)
         return;
@@ -476,7 +478,7 @@ void Renderer::ScaleformRenderer::RefreshTextureHandles()
     GTextureD3D9Impl *node = textures.pNext ? static_cast<GTextureD3D9Impl *>(textures.pNext) : 0;
     for (;;)
     {
-        GRendererNode *cur = node ? static_cast<GRendererNode *>(node) : 0;
+        GRendererNode *cur = node ? (node) : 0;
         if (cur == &textures)
         {
             break;
@@ -598,10 +600,11 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
                     driver->CreateVertexStream((void *)vertices, size * count, 2, 1, 0, 0);
                 if (r)
                 {
-                    int *h = (int *)::operator new(0x10);
-                    h[2] = 0;
-                    h[0] = (int)r;
-                    h[1] = 0;
+                    D3DDriver::VertexStreamBinding *h =
+                        static_cast<D3DDriver::VertexStreamBinding *>(::operator new(0x10));
+                    h->offset = 0;
+                    h->stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(r);
+                    h->number = 0;
                     cd->SetRendererData(h);
                 }
             }
@@ -609,7 +612,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
         {
-            stream.cachedVertexData = (int)q->GetRendererData();
+            stream.cachedVertexData = static_cast<D3DDriver::VertexStreamBinding *>(q->GetRendererData());
         }
     }
     stream.SetVertexData((void *)vertices, count, format);
@@ -644,7 +647,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 {
     GTextureD3D9Impl *tex = (GTextureD3D9Impl *)texture;
     if (bitmaps != 0 && tex != 0 &&
-        ((tex->d3dTexture != 0 && ((Graphics::TextureInternal *)tex->d3dTexture)->HasDeviceTexture()) ||
+        ((tex->d3dTexture != 0 && (tex->d3dTexture)->HasDeviceTexture()) ||
          tex->CallRecreate()))
     {
         ApplyBlendMode(blendMode);
@@ -886,7 +889,7 @@ static inline void CopyViewport(GViewport &d, const GViewport &a)
 void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1,
                                                float y0, float y1)
 {
-    driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    driver = (Graphics::GetCurrentDriver());
     if (!renderingToScreen)
     {
         driver->SetRenderState(0x2f, 1);
@@ -896,9 +899,9 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
 
     float dx = x1 - x0;
-    frameRectWidth = (float)fabs(dx);
+    frameRectWidth = fabs(dx);
     float dy = y1 - y0;
-    frameRectHeight = (float)fabs(dy);
+    frameRectHeight = fabs(dy);
     DisplaySettings display = driver->GetDisplaySettings();
     float w = (volatile float &)dx, h = (volatile float &)dy;
     if (w < 1.0f)
@@ -981,7 +984,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         DeviceViewport(deviceViewport)->GetWidth() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetWidth() : 0.0f;
     float halfPixelY =
         DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
-    double x = (float &)bx0;
+    double x = bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
     matrix.M_[1][2] = 1.0f - m11 * by0 + halfPixelY;

@@ -30,11 +30,7 @@ extern const unsigned char DAT_00AF0460;
 
 namespace ECMemory
 {
-void __cdecl PushPoolId(unsigned int id);
 
-void __cdecl PopPoolId(unsigned int id) throw();
-
-unsigned int __cdecl GetCurrentPoolId();
 
 inline PoolScope::~PoolScope()
 {
@@ -175,8 +171,8 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         return 5;
     }
     ECFileAccess::FileAccess *f = this->file;
-    ((ReadRequest *)this->statusTask)->mutex.Lock(-1);
-    ReadRequest *st = (ReadRequest *)this->statusTask;
+    this->statusTask->mutex.Lock(-1);
+    ReadRequest *st = this->statusTask;
     int status = st->status;
     if (status != 4)
     {
@@ -191,7 +187,7 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
         {
             if (f->handle != INVALID_HANDLE_VALUE)
             {
-                if (f->Seek((unsigned char)DAT_00AF0460, r->offset, 0) != 0xffffffff)
+                if (f->Seek((DAT_00AF0460), r->offset, 0) != 0xffffffff)
                 {
                     unsigned int size = r->fileSize;
                     unsigned char *buf = static_cast<unsigned char *>(::operator new(size));
@@ -207,11 +203,11 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     }
     if (f != 0 && this->file == 0)
         delete f;
-    ((ReadRequest *)this->statusTask)->status = status;
-    ((ReadRequest *)this->statusTask)->mutex.Unlock();
+    this->statusTask->status = status;
+    this->statusTask->mutex.Unlock();
     if (status == 4)
     {
-        ReadRequest *s = (ReadRequest *)this->statusTask;
+        ReadRequest *s = this->statusTask;
         if (s != 0)
         {
             s->mutex.~Mutex();
@@ -295,7 +291,7 @@ void *ECResMan::TaskPool::Acquire()
         if (idx < count)
         {
             activeTaskCount = idx + 1;
-            result = (void *)*InlineAt(taskSlots, idx);
+            result = *InlineAt(taskSlots, idx);
         }
         else
         {
@@ -307,7 +303,7 @@ void *ECResMan::TaskPool::Acquire()
             {
                 idx = activeTaskCount;
                 activeTaskCount = idx + 1;
-                result = (void *)taskSlots[idx];
+                result = taskSlots[idx];
             }
         }
         lock.Unlock();
@@ -343,7 +339,7 @@ ReadRequestTask *TaskPool::NewReadRequestTask()
 // FUNCTION: 0x004EA310
 void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b, Multithreading::Task * c)
 {
-    ReadRequestTask *self = (ReadRequestTask *)s_taskPool.NewReadRequestTask();
+    ReadRequestTask *self = s_taskPool.NewReadRequestTask();
     if (self != 0)
     {
         self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());

@@ -560,7 +560,7 @@ IRoomLayout::IRoomLayout()
                  *(volatile float *)&positionX = 0.0f, 0.0f)),
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
       dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
-      fogMaxDistance((*(unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
+      fogMaxDistance((*(&dynShadowEnabled) = 1, 500.0f)), fogMinDistance(0.0f),
       fogMaxIntensity(0.1f), visibilityList(0), lightVisList(0),
       connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
       collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
@@ -608,7 +608,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     unsigned int count;
     struct
     {
-        unsigned int name, path;
+        const wchar_t *name, *path;
     } defaults;
     __declspec(align(16)) union {
         Gff4::TemplateView view;
@@ -621,10 +621,10 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
     Gff4::Field *f2 = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
-    ((ECBase::ECString *)&objectParams)->Assign(reader->ReadStringPtr(f2, &count));
+    objectParams.name.Assign(reader->ReadStringPtr(f2, (const wchar_t **)&count));
     count = 0;
     Gff4::Field *f3 = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
-    objectParams.pool.Assign(reader->ReadStringPtr(f3, &count));
+    objectParams.pool.Assign(reader->ReadStringPtr(f3, (const wchar_t **)&count));
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");

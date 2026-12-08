@@ -10313,9 +10313,7 @@ void SelectPartyMemberIndexMessage::vf20(int, int, int, int)
 
 namespace Messages
 {
-BindingTextRegistry *GetBindingTextRegistry();
 
-void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 template <class T> inline __declspec(noinline) ClassInfo *__cdecl GetType()
 {

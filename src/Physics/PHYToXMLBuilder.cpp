@@ -718,7 +718,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 // FUNCTION: 0x005AEA10
 GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1), jointType(-1)
 {
-    CoCreateInstance(*(const IID *)&DAT_00B57F90, 0, 0x17, *(const IID *)&DAT_00B57FA0, (void **)&obj4);
+    CoCreateInstance(*(&DAT_00B57F90), 0, 0x17, *(&DAT_00B57FA0), (void **)&obj4);
     static const wchar_t *s_PHY = L"PHY";
     void *out;
     CreateElement(obj4, 0, s_PHY, &out);
@@ -757,7 +757,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 {
     static const wchar_t *s_CollisionObject = L"CollisionObject";
     void *local8;
-    CreateElement(obj4, *nodes8.rbegin(), s_CollisionObject, (void **)&local8);
+    CreateElement(obj4, *nodes8.rbegin(), s_CollisionObject, (&local8));
     void *element = local8;
     PushNode(element);
     static_cast<IUnknown *>(element)->Release();

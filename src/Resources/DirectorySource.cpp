@@ -14,6 +14,7 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 #include "dao_vc8_intrin.h"
+#include "ECResMan.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
@@ -37,7 +38,6 @@ extern const unsigned int DAT_00AF0458;
 
 namespace ECResMan
 {
-bool __cdecl IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 
 static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
 {
@@ -82,7 +82,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             {
                 Multithreading::Task *task = b;
                 task = ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task);
-                Multithreading::Task *req = resource->GetReadRequest();
+                ECResMan::ReadRequest *req = resource->GetReadRequest();
                 if (wait)
                 {
                     task->statusTask = req;
@@ -153,7 +153,7 @@ void DirectorySource::ReleaseChildren()
             _ReadBarrier();
             child = children.RawFirst() + i;
         }
-        Manager()->ReleaseSource(*(ECBase::ECString *)(static_cast<void *>(child)));
+        Manager()->ReleaseSource(*((child)));
     }
     Manager()->UnregisterRimsOfSource(this);
 }

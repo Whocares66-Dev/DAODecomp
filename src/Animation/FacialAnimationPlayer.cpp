@@ -132,7 +132,7 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
         return 0.0f;
     }
     float r;
-    if (*(volatile float *)&c->endTime > (float)(c->endTime - c->startTime))
+    if (*(volatile float *)&c->endTime > (c->endTime - c->startTime))
     {
         r = c->endTime;
     }
@@ -397,7 +397,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     {
                         if (compiled->nodes.data[i].nodeType == 8)
                         {
-                            int channel = static_cast<int>(compiled->nodes.data[i].properties.data[2].integerProperty);
+                            int channel = (compiled->nodes.data[i].properties.data[2].integerProperty);
                             div_t d = div(channel, 4);
                             switch (d.rem)
                             {
@@ -498,7 +498,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 {
                     Math::Vector4f fadePos;
                     reinterpret_cast<Vector3 *>(&fadePos)->CopyXYZ(
-                        &reinterpret_cast<BoneArray &>(poses).At(i)->fadePositionX);
+                        &(poses).At(i)->fadePositionX);
                     Math::Vector4f scaledPos(fadePos.x * weight, fadePos.y * weight, fadePos.z * weight);
                     position.v = _mm_add_ps(position.v, scaledPos.v);
 
@@ -508,12 +508,12 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                         &mulOut, rotation,
                         *Quaternion::Slerp(&slerpOut, reinterpret_cast<const Quaternion *>(Math::VectorUA4f::UnitW()),
                                            reinterpret_cast<const Quaternion *>(
-                                               &reinterpret_cast<BoneArray &>(poses).At(i)->fadeRotationX),
+                                               &(poses).At(i)->fadeRotationX),
                                            weight));
                     rotation = *q;
 
                     Math::Vector4f fadeScale;
-                    float *fs = &reinterpret_cast<BoneArray &>(poses).At(i)->fadeScaleX;
+                    float *fs = &(poses).At(i)->fadeScaleX;
                     reinterpret_cast<Vector3 *>(&fadeScale)->CopyXYZ(fs);
                     Math::Vector4f scaledScale(fadeScale.x * weight, fadeScale.y * weight, fadeScale.z * weight);
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
@@ -772,7 +772,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *ani
         return false;
     FxName animName(anim.ToNarrow().c_str());
     FxName groupName(group.ToNarrow().c_str());
-    float position = static_cast<float>(time);
+    float position = (time);
     if (actorInstance->actor)
     {
         FxAnim *track = FindAnim(actorInstance->actor, groupName, animName);

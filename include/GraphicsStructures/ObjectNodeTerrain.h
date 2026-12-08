@@ -34,8 +34,8 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
 {
   public:
     static ObjectNodeTerrain *Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2B30
-    virtual float *GetWorldMatrix();                                                               // 0x0055B430
-    virtual float *GetModelWorldMatrix();                                                          // 0x005B0EE0
+    virtual Math::Matrix4x4f *GetWorldMatrix();                                                               // 0x0055B430
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                                                          // 0x005B0EE0
     virtual ECBase::ECString *GetName();             // secondary table thunk 0x005B2480
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance(); // 0x0055B440
     virtual int GetKind()

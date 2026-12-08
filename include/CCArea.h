@@ -268,7 +268,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
                            unsigned int flags);            // 0x0067C610
     int Load();                                            // 0x0068B1B0
-    bool LoadLayout(void *are_gff);                        // 0x0067F290
+    bool LoadLayout(unsigned int *are_gff);                        // 0x0067F290
     bool LoadLevelPhysics(Resources *resource);            // 0x0067D850
     unsigned char LoadPathfindExport(Resources *resource); // 0x0067D6F0
     void LoadStaticPhysicsFile(void *position);            // 0x0067B210
@@ -346,11 +346,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int UpdateTimerAndEffects();                   // 0x0067A050
     void UpdateTriggersAtListener(float *position); // 0x00682020
     void VisitCreatures_NoOp();                    // 0x0073D710
-    int WalkLine(const Vector3 &start, const Vector3 &end, const float &width, float height,
+    int WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                  CWalkHitInfo *collision); // 0x00685920
     bool WalkRoomsForSight(IRoomLayout *roomp, IRoomLayout *originRoom,
                            unsigned int targetRoomId); // 0x00686A70
-    int WalkSegment(const Vector3 &start, const Vector3 &end, float height,
+    int WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, float height,
                     CWalkHitInfo *collision); // 0x00685790
     struct StageEntry
     {
@@ -429,8 +429,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECDynArray<unsigned int> reverbTriggerIds;        // +0x348
     ECBase::ECDynArray<unsigned int> volumeTriggerIds;        // +0x358
     ECBase::ECDynArray<unsigned int> soundsRegionsAtListener; // +0x368
-    std::vector<unsigned int> *reverbTriggersNow;             // +0x378
-    std::vector<unsigned int> *reverbTriggersBefore;          // +0x37C
+    ECBase::ECDynArray<unsigned int> *reverbTriggersNow;      // +0x378
+    ECBase::ECDynArray<unsigned int> *reverbTriggersBefore;   // +0x37C
     int unk380;                                               // +0x380
     int unk384;                                               // +0x384
     int unk388;                                               // +0x388

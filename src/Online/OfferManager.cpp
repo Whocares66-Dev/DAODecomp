@@ -4,6 +4,7 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include <limits>
+#include "GUI/GUIPaperdoll.h"
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -42,7 +43,6 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include "AddInsManager.h"
 #include "MD5.h"
 
-bool IsLogSuppressed();
 
 #include "CClientOptions.h"
 #include "EngineServices.h"
@@ -306,7 +306,7 @@ static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsign
     AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
     unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
     if (i < sz)
-        return ((AddInItem *&)arr.RawFirstRef())[i];
+        return (arr.RawFirstRef())[i];
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
@@ -352,7 +352,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             MD5 md5;
             md5.HashString((WString *)key, digest);
             int k = 0;
-            for (unsigned i = 0; i < (unsigned)s->size(); i += 2)
+            for (unsigned i = 0; i < s->size(); i += 2)
             {
                 if (k == 0x10)
                 {
@@ -1291,7 +1291,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
         ContentManager *content = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (content)
         {
-            content->field_0x1AC.Set(false);
+            content->entitlementQueryActive.Set(false);
             content->MarkStatusDirty();
             content->Refresh(0, 1);
         }
@@ -1305,7 +1305,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
 
 // From src/Online/0x0049F830_OfferManager_GetAddInUidsForModule.cpp
 // FUNCTION: 0x0049F830
-void OfferManager::GetAddInUidsForModule(ECBase::ECString *moduleName, bool stripSpaces,
+void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, bool stripSpaces,
                                          std::vector<ECBase::ECString> *outNames)
 {
     ECBase::ECString lowerModule = moduleName->ToLowerAscii();
@@ -1538,7 +1538,7 @@ bool OfferManager::RequestEntitlements()
                 ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
                 if (cm != 0)
                 {
-                    cm->field_0x1AC.Set(1);
+                    cm->entitlementQueryActive.Set(1);
                 }
                 return true;
             }

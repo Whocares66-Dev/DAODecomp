@@ -16,7 +16,6 @@
 #include "CooldownManager.h"
 #include "CreatureProperty.h"
 #include "AbilityChains.h"
-#include "Abilities.h"
 #include "AIMaster.h"
 #include "GuiAbilityRecords.h"
 #include "LocString.h"
@@ -28,6 +27,7 @@
 #include "TutorialControl.h"
 #include "Gff4/FieldIds.h"
 #include "AppearanceCache.h"
+#include "GUI/GUIPaperdoll.h"
 
 namespace ECBase
 {
@@ -85,14 +85,14 @@ static inline void AddFieldInline(Gff4::Template &local, unsigned int id, unsign
 static inline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
 {
     SmartData::IAttribute *table = self;
-    table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    table->RemoveMember(table->GetMemberId(&name));
 }
 
-static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+static inline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     unsigned int crc = Crc32Wide(name.c_str(), name.size());
     table.AddMember(crc, attr);
-    table.SetMemberName((void *)&name, crc);
+    table.SetMemberName(&name, crc);
 }
 
 static inline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
@@ -153,14 +153,14 @@ static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned 
         return (*props.GetProperty(id))->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
     return 0.0f;
 }
@@ -172,14 +172,14 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
         return (*PropPtr(props, id))->GetCurrent();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+        return (*props.heroicProperties.At(id - 1000))->GetCurrent();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetCurrent();
     }
     return 0.0f;
 }
@@ -191,14 +191,14 @@ static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned
         return (*props.GetProperty(id))->GetModifier();
     }
     else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
-             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+             *props.heroicProperties.At(id - 1000))
     {
-        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetModifier();
+        return (*props.heroicProperties.At(id - 1000))->GetModifier();
     }
     else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
              *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
     {
-        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetModifier();
+        return (*CreatureProperties::s_partyProperties.At(id - 2000))->GetModifier();
     }
     return 0.0f;
 }
@@ -220,7 +220,7 @@ static inline C2DASource *FindAbilityTable(GdaStore *s)
 
 static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
 {
-    unsigned int last = (unsigned int)e->entries.size() - 1;
+    unsigned int last = e->entries.size() - 1;
     _ReadWriteBarrier();
     if ((unsigned int)stats->quickbarCursor >= last)
     {
@@ -395,7 +395,7 @@ void CCCreatureStats::SetAbilityGuiAttribute(int ability, int value)
     CreatureAbilities *abilities = creatureAbilities;
     if (abilities)
     {
-        AbilityInstance *inst = (AbilityInstance *)abilities->FindInstance(ability, 0);
+        AbilityInstance *inst = abilities->FindInstance(ability, 0);
         if (inst)
         {
             inst->status.Set(value);
@@ -622,7 +622,7 @@ unsigned int CCCreatureStats::IsModeOn(int ability)
 {
     if (creatureAbilities != 0)
     {
-        AbilityInstance *inst = (AbilityInstance *)creatureAbilities->FindInstance(ability, 0);
+        AbilityInstance *inst = creatureAbilities->FindInstance(ability, 0);
         if (inst != 0)
         {
             return inst->status.Get();
@@ -726,7 +726,7 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
         ev->type = 0x49;
         ev->creator = obj;
         ev->SetObject(0, obj);
-        reinterpret_cast<Abilities *>(creature)->SetItemObjectForAbility(ev, ability, a3, 1);
+        creature->SetItemObjectForAbility(ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, ev);
@@ -855,7 +855,7 @@ int CCCreatureStats::GetClass()
 void CCCreatureStats::SetClass(int classId)
 {
     float value;
-    (float &)value = (float)classId;
+    value = (float)classId;
     StorePropBase(properties, 0x1b, value);
     SetClassName(classId);
     SetClassHasMana(classId);
@@ -1114,7 +1114,6 @@ void CCCreatureStats::ReapplyPassivesForCondition()
     }
 }
 
-bool IsLogSuppressed();
 
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
@@ -1160,7 +1159,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
             ref.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i)
             {
-                ref.SetListElementDword(i, (int *)&activeModalAbilities[i]);
+                ref.SetListElementDword(i, (&activeModalAbilities[i]));
             }
         }
     }
@@ -2366,19 +2365,19 @@ void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *struct
         label_00 = "SkillID";
     }
     CCCreatureStats *self = this;
-    char local_18[20];
+    CResGFF::ListRef local_18;
     unsigned int local_20;
     int local_1c;
-    int iVar1 = g->GetList(local_18, structure, label);
+    int iVar1 = g->GetList(&local_18, structure, label);
     if (iVar1 != 0)
     {
         unsigned int index = 0;
-        unsigned int uVar2 = g->GetListCount(local_18);
+        unsigned int uVar2 = g->GetListCount(&local_18);
         if (uVar2 > 0)
         {
             do
             {
-                iVar1 = g->GetListElement(&local_20, local_18, index);
+                iVar1 = g->GetListElement(&local_20, &local_18, index);
                 if (iVar1 != 0)
                 {
                     uVar2 = g->ReadFieldINT(&local_20, label_00, &local_1c, -1);
@@ -2388,7 +2387,7 @@ void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *struct
                     }
                 }
                 index = index + 1;
-                uVar2 = g->GetListCount(local_18);
+                uVar2 = g->GetListCount(&local_18);
             } while (index < uVar2);
         }
     }

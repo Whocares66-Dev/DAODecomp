@@ -17,12 +17,12 @@ class PhysicsWorld : public IPhysicsWorld
     PhysicsWorld(NxPhysicsSDK *);
     virtual ~PhysicsWorld();
     virtual void BeginUpdate();
-    virtual void UpdateScene(void *);
+    virtual void UpdateScene(IPhysicsScene *);
     virtual PhysicsScene *CreateScene(int);
-    virtual void vfunction5(void *, void *);
-    virtual void vfunction6(void *, void *);
+    virtual void vfunction5(IPhysicsScene *, ISimulatable *);
+    virtual void vfunction6(IPhysicsScene *, ISimulatable *);
     virtual void ReleaseScene(IPhysicsScene *);
-    virtual void UpdateDebugLines(void *);
+    virtual void UpdateDebugLines(IPhysicsScene *);
     virtual void AddImpulseToAllActors(unsigned int, float *, float *);
     virtual void AddRadialImpulse(unsigned int index, const float *position, float magnitude, float radius);
     void StepScene(PhysicsScene *);

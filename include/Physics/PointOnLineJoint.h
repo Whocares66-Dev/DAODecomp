@@ -10,7 +10,7 @@ namespace Physics
 class PointOnLineJoint : public Physics::Joint
 {
   public:
-    PointOnLineJoint(void *owner) : Joint(owner)
+    PointOnLineJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~PointOnLineJoint()

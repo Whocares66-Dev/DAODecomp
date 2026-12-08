@@ -23,6 +23,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
+#include "Clock.h"
+#include "GUI/GUIPaperdoll.h"
 
 template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
 {
@@ -171,7 +173,6 @@ class CVirtualMachineStack;
 
 namespace Clock
 {
-unsigned __int64 Microseconds();
 
 }
 
@@ -235,7 +236,7 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
         // set to 0xD here and in Clear() though a fresh run begins at offset 0 of code.
         startAddress = 0xd;
         scriptFlags = zero;
-        ((Resources *)&resourceHandle)->operator=(*res);
+        resourceHandle.operator=(*res);
         code = (unsigned char *)(data + 0xd);
         codeSize = size + 0xd;
         return true;
@@ -1448,7 +1449,7 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
                             CopyStructure *copy = *(CopyStructure **)impl + 8;
                             val =
                                 (int)(*copy)(impl, destType - 0x10,
-                                             *(void **)((ScriptArray::StructureArray *&)v)->At(elementIndex));
+                                             *((ScriptArray::StructureArray *&)v)->At(elementIndex));
                         }
                         int &slot = values[destinationCell].i;
                         slot = val;
@@ -1551,7 +1552,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     CVirtualMachineScript *s = new CVirtualMachineScript();
     *out = s;
     s->scriptFlags = 0;
-    CVirtualMachineScript *t = *(CVirtualMachineScript **)out;
+    CVirtualMachineScript *t = *out;
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();
@@ -1579,7 +1580,7 @@ void CVirtualMachineScript::Clear()
     }
     if (resourceHandle.resource != 0)
     {
-        ((Resources *)&resourceHandle)->Release();
+        resourceHandle.Release();
     }
     code = 0;
     savedSp = 0;
@@ -2579,7 +2580,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::DivideByZero;
                     }
                     Math::Vector4f res;
-                    StackPushVector((float *)Vector3::DivideScalar(&res.x, &v.x, s));
+                    StackPushVector(&Vector3::DivideScalar(&res, &v, s)->x);
                 }
                 *pc += 2;
                 break;
@@ -2907,7 +2908,6 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
-void ProfileLoadTag(int);
 
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70

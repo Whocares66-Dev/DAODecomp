@@ -310,7 +310,7 @@ int CNetLayer::Initialize(CClientExoApp *owner)
     {
         w->Reset(this);
         p->Clear();
-        w = (CNetLayerWindow *)((char *)w + 0x950);
+        ++w;
         ++p;
     } while (--count != 0);
     int result = 1;
@@ -382,7 +382,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     if (len < DAT_00B58E10)
         return 0;
-    if ((((unsigned char *)frame)[7] & 4) == 0)
+    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 4) == 0)
         return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
     if (length < DAT_00B58E10 + 4)
         return 0;
@@ -405,7 +405,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     usingStream = false;
     stream = 0;
-    if ((((unsigned char *)frame)[7] & 1) == 0)
+    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 1) == 0)
     {
         result = uncompress(out, &decodedLength, (unsigned char *)frame + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
     }
@@ -635,7 +635,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
 int CNetLayer::PurgeStaleEndpoints()
 {
     internal->ClearEndpointPins();
-    int *w = (int *)((char *)this + 0x20);
+    int *w = &windows[0].endpointId;
     int n = 4;
     do
     {
@@ -644,7 +644,7 @@ int CNetLayer::PurgeStaleEndpoints()
             internal->SetEndpointPin(w[0], 1);
             internal->SetEndpointPin(w[1], 1);
         }
-        w += 0x254;
+        w += sizeof(CNetLayerWindow) / sizeof(int);
         n = n - 1;
     } while (n != 0);
     internal->PurgeIdleEndpoints(0x1e);
@@ -671,16 +671,16 @@ int CNetLayer::FindConnectionByEndpoint(int endpointId, int *outIndex)
 int CNetLayer::FindActiveConnection(int id, int *outIndex)
 {
     unsigned int i = 0;
-    int *p = &windows[0].connectionId;
+    CNetLayerWindow *p = windows;
     do
     {
-        if (p[-1] == 1 && *p == id)
+        if (p->inUse == 1 && p->connectionId == id)
         {
             *outIndex = i;
             return 1;
         }
         i++;
-        p = (int *)((char *)p + 0x950);
+        ++p;
     } while (i < 4);
     return 0;
 }
@@ -946,7 +946,7 @@ void CNetLayer::ClearSessionPageMarks(unsigned int page)
 int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                   unsigned int *outPort)
 {
-    return internal->GetEndpointAddress(endpointId, outKind, (void **)outAddress, (void *)unused, outPort);
+    return internal->GetEndpointAddress(endpointId, outKind, outAddress, unused, outPort);
 }
 
 // FUNCTION: 0x00A33E00
@@ -976,7 +976,7 @@ void CNetLayer::QueueReceivedDatagram(void *data, unsigned int size)
 // FUNCTION: 0x00A33E80
 unsigned int CNetLayer::GetMaxPlayers()
 {
-    return (unsigned int)(maxPlayers);
+    return (maxPlayers);
 }
 
 // FUNCTION: 0x00A33E90
@@ -1259,7 +1259,7 @@ int CNetLayer::Update(unsigned int mask)
             w->Service(mask);
         }
         i = i + one;
-        w = (CNetLayerWindow *)((char *)w + 0x950);
+        ++w;
     } while (i <= highestWindowIndex);
     return 1;
 }
@@ -1268,13 +1268,13 @@ int CNetLayer::Update(unsigned int mask)
 int CNetLayer::HasUsedConnection()
 {
     unsigned int i = 0;
-    int *p = &windows[0].inUse;
+    CNetLayerWindow *p = windows;
     do
     {
-        if (*p == 1)
+        if (p->inUse == 1)
             return 1;
         ++i;
-        p = (int *)((char *)p + 0x950);
+        ++p;
     } while (i < 4);
     return 0;
 }
@@ -1341,8 +1341,8 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
         unsigned int skip = DAT_00B58E14;
         unsigned int crc = ComputeCrc32((unsigned char *)packet + skip, length - skip);
         unsigned short v = (unsigned short)crc;
-        ((unsigned char *)packet)[1] = (unsigned char)(v >> 8);
-        ((unsigned char *)packet)[2] = (unsigned char)v;
+        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] = (unsigned char)(v >> 8);
+        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1] = (unsigned char)v;
     }
 }
 
@@ -1352,8 +1352,8 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
     if (length < DAT_00B58E10)
         return 0;
     unsigned int crc = ComputeCrc32((unsigned char *)packet + DAT_00B58E14, length - DAT_00B58E14);
-    unsigned short stored = (unsigned short)(((unsigned char *)packet)[1] * 0x100 + ((unsigned char *)packet)[2]);
-    if (stored == (unsigned short)crc && *(char *)packet == 'R')
+    unsigned short stored = (unsigned short)(static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] * 0x100 + static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1]);
+    if (stored == (unsigned short)crc && static_cast<CNetLayerWindow::FrameHeader *>(packet)->marker == 'R')
         return 1;
     return 0;
 }

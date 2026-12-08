@@ -489,13 +489,13 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
     // Keep serialization working storage together to preserve its stack layout.
     struct
     {
-        int field;
+        unsigned int field;
         unsigned char unk4, unk5, unk6, byteValue;
         int unk8;
         Gff4::BlockRef floats, quaternions, integers, vectors, objects, strings, flags;
     } temporary;
-    char list[20];
-    int element;
+    CResGFF::ListRef list;
+    unsigned int element;
     if (block->block)
     {
         block->GetStructFieldRef(&temporary.integers, 0x4101);
@@ -584,15 +584,15 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
     }
     else if (res)
     {
-        res->AddStructField(&temporary.field, (void *)parent, "DataArray", 0);
+        res->AddStructField(&temporary.field, parent, "DataArray", 0);
         {
             ECBase::ECDynArray<int> *p = flags;
             if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
             {
-                res->AddList(list, &temporary.field, "BoolList");
+                res->AddList(&list, &temporary.field, "BoolList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     int *v = &(*p)[i];
                     res->WriteFieldBYTE(&element, (unsigned char)*v, "Value");
                 }
@@ -602,10 +602,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             ECBase::ECDynArray<float> *p = floats;
             if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
             {
-                res->AddList(list, &temporary.field, "FloatList");
+                res->AddList(&list, &temporary.field, "FloatList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     float *v = &(*p)[i];
                     res->WriteFieldFLOAT(&element, *v, "Value");
                 }
@@ -615,10 +615,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             ECBase::ECDynArray<int> *p = integers;
             if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
             {
-                res->AddList(list, &temporary.field, "IntList");
+                res->AddList(&list, &temporary.field, "IntList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     int *v = &(*p)[i];
                     res->WriteFieldINT(&element, *v, "Value");
                 }
@@ -628,10 +628,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             ECBase::ECDynArray<unsigned> *p = objects;
             if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
             {
-                res->AddList(list, &temporary.field, "ObjectList");
+                res->AddList(&list, &temporary.field, "ObjectList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     unsigned *v = &(*p)[i];
                     res->WriteFieldDWORD(&element, *v, "Value");
                 }
@@ -641,10 +641,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             GraphicsStructures::Array<Math::PointUA4f> *p = quaternions;
             if (p->size > 0)
             {
-                res->AddList(list, &temporary.field, "QuatList");
+                res->AddList(&list, &temporary.field, "QuatList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     res->WriteFieldFLOAT(&element, (*p)[i].x, "x");
                     res->WriteFieldFLOAT(&element, (*p)[i].y, "y");
                     res->WriteFieldFLOAT(&element, (*p)[i].z, "z");
@@ -656,10 +656,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             ECBase::ECDynArray<ECBase::ECString> *p = strings;
             if (p->RawFirst() && (unsigned)(p->RawLast() - p->RawFirst()) > 0)
             {
-                res->AddList(list, &temporary.field, "StringList");
+                res->AddList(&list, &temporary.field, "StringList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     ECBase::ECString *v = &(*p)[i];
                     res->WriteFieldCExoString(&element, *v, "Value");
                 }
@@ -669,10 +669,10 @@ void CDataArrays::WriteToSave(CResGFF *resArg, unsigned int * parent, Gff4::Bloc
             GraphicsStructures::Array<Math::Vector4f> *p = vectors;
             if (p->size > 0)
             {
-                res->AddList(list, &temporary.field, "VectorList");
+                res->AddList(&list, &temporary.field, "VectorList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
-                    res->AddListElement(&element, list, 0x3434);
+                    res->AddListElement(&element, &list, 0x3434);
                     res->WriteFieldFLOAT(&element, (*p)[i].x, "x");
                     res->WriteFieldFLOAT(&element, (*p)[i].y, "y");
                     res->WriteFieldFLOAT(&element, (*p)[i].z, "z");
@@ -971,12 +971,8 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
     }
     else if (res)
     {
-        struct
-        {
-            unsigned int handle;
-            CResGFF::Label label;
-        } list;
-        res->GetStruct(reinterpret_cast<int *>(&dataStruct), parent, "DataArray");
+        CResGFF::ListRef list;
+        res->GetStruct(&dataStruct, parent, "DataArray");
 
         if (res->GetList(&list, &dataStruct, "BoolList") == 1)
         {
@@ -1059,7 +1055,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int * parent, Gff4::BlockR
 }
 
 // FUNCTION: 0x00A5C6D0
-unsigned int CDataArrays::DefineSaveStruct(void *templateSet)
+unsigned int CDataArrays::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template schema(0x31415444);
     AddSaveField(schema, 0x4101, 0x80000005);

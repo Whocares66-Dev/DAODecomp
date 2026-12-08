@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 namespace Graphics { class GraphicsDriver; }
 struct IDirect3DVertexShader9;
+struct IDirect3DPixelShader9;
 namespace D3DDriver
 {
 struct D3DStateChange
@@ -21,6 +22,7 @@ struct D3DStateChange
         int state;
         int stage;
         IDirect3DVertexShader9 *ptr;
+        IDirect3DPixelShader9 *pixelShader;
     };
     int c;
 };

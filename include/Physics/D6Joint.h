@@ -10,7 +10,7 @@ namespace Physics
 class D6Joint : public Physics::Joint
 {
   public:
-    explicit D6Joint(void *owner) : Joint(owner)
+    explicit D6Joint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~D6Joint()

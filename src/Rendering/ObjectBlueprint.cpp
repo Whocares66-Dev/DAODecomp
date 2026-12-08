@@ -248,7 +248,7 @@ template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBluep
     ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
     while (!v->empty())
     {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *)v->Back())->operator=(0);
+        v->Back()->operator=(0);
         v = &self->holders;
     }
 }
@@ -291,7 +291,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     {
         ++instanceCount;
         copy = name;
-        unsigned index = (unsigned)copy.find_first_of(L".", 0);
+        unsigned index = copy.find_first_of(L".", 0);
         if (index != ECBase::ECString::npos)
             copy = copy.CheckedSubstring(0, index);
         if (instanceCount > 1)

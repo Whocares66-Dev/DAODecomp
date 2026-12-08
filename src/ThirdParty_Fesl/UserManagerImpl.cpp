@@ -36,10 +36,9 @@
 #include <EASTL/list.h>
 #include <EASTL/string.h>
 #include <EASTL/vector_map.h>
+#include "Fesl/TreeNode.h"
+#include "FeslCore.h"
 
-void *FUN_0041E210(unsigned size);
-ServiceHubImpl *FUN_0041E250();
-eastl::rbtree_node_base *FUN_004210E0(eastl::rbtree_node_base *node);
 
 typedef Fesl::UserKeySet::base_type UserKeyTree;
 typedef Fesl::TempIdSet::base_type UserInfoTree;

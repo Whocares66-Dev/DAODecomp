@@ -16,7 +16,7 @@ class PointOnLineJointPrototype : public JointPrototype
     {
     }
     virtual void GetMemoryFootprint(int *size, int *other);
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00835580
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x00835580
     virtual JointPrototype *Clone();                     // 0x00836F30
 };
 } // namespace Physics

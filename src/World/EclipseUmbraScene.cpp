@@ -29,6 +29,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/ISceneInstance.h"
+#include "SpeedTree.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -49,22 +50,22 @@ float g_cutoffFade = 1.0f;
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
     const CollisionObject *src = &source;
-    rows[0] = src->rows[0];
-    rows[1] = src->rows[1];
-    rows[2] = src->rows[2];
-    rows[3] = src->rows[3];
-    rows[4] = src->rows[4];
-    rows[5] = src->rows[5];
-    rows[6] = src->rows[6];
-    rows[7] = src->rows[7];
-    rows[8] = src->rows[8];
-    rows[9] = src->rows[9];
-    rows[10] = src->rows[10];
-    rows[11] = src->rows[11];
-    rows[12] = src->rows[12];
-    rows[13] = src->rows[13];
-    rows[14] = src->rows[14];
-    rows[15] = src->rows[15];
+    matrices[0].row[0] = src->matrices[0].row[0];
+    matrices[0].row[1] = src->matrices[0].row[1];
+    matrices[0].row[2] = src->matrices[0].row[2];
+    matrices[0].row[3] = src->matrices[0].row[3];
+    matrices[1].row[0] = src->matrices[1].row[0];
+    matrices[1].row[1] = src->matrices[1].row[1];
+    matrices[1].row[2] = src->matrices[1].row[2];
+    matrices[1].row[3] = src->matrices[1].row[3];
+    matrices[2].row[0] = src->matrices[2].row[0];
+    matrices[2].row[1] = src->matrices[2].row[1];
+    matrices[2].row[2] = src->matrices[2].row[2];
+    matrices[2].row[3] = src->matrices[2].row[3];
+    matrices[3].row[0] = src->matrices[3].row[0];
+    matrices[3].row[1] = src->matrices[3].row[1];
+    matrices[3].row[2] = src->matrices[3].row[2];
+    matrices[3].row[3] = src->matrices[3].row[3];
     return *this;
 }
 
@@ -80,7 +81,6 @@ inline Math::AABB &Math::AABB::operator=(const AABB &source)
 
 namespace SpeedTree
 {
-void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 } // namespace SpeedTree
 
@@ -100,7 +100,7 @@ unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static inline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
 {
-    return static_cast<SceneObjectList *>(scene->GetObjects());
+    return scene->GetObjects();
 }
 
 static inline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags);
@@ -442,8 +442,8 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
         frustum.right = orthogonal->right;
         frustum.top = orthogonal->bottom;
         frustum.bottom = orthogonal->top;
-        frustum.farPlane = (float)fabs(orthogonal->farDistance);
-        frustum.nearPlane = (float)fabs(orthogonal->nearDistance);
+        frustum.farPlane = fabs(orthogonal->farDistance);
+        frustum.nearPlane = fabs(orthogonal->nearDistance);
     }
     else
     {
@@ -937,7 +937,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             model = CreateObbModel(bounds);
             object = Umbra::Object::create(model);
             Math::Matrix4x4f world;
-            world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(mesh->GetWorldMatrix()));
+            world = *mesh->GetWorldMatrix();
             Math::Matrix4x4f transposed;
             Math::Matrix4x4f transform = *world.Transpose(&transposed);
             object->setObjectToCellMatrix(transform.m);
@@ -978,7 +978,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         model = Umbra::OBBModel::create(AsUmbraVec3(center), AsUmbraVec3(halfExtents));
         object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
-        world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(node->GetWorldMatrix()));
+        world = *node->GetWorldMatrix();
         Math::Matrix4x4f transposed;
         Math::Matrix4x4f transform = *world.Transpose(&transposed);
         object->setObjectToCellMatrix(transform.m);

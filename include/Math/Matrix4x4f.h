@@ -44,7 +44,7 @@ class Matrix4x4f
                                           float *v); // 0x004D3730, returns out
     Matrix4x4f *Transpose(Matrix4x4f *out);
 
-    float *InverseRigid(float *out);
+    Matrix4x4f *InverseRigid(Matrix4x4f *out);
 
     static void __cdecl FromQuaternion(float *out, const float *quaternion);
     static float *__cdecl PerspectiveFovRH(float *out, float fovY, float aspect, float zn, float zf);
@@ -97,3 +97,9 @@ class Matrix4x4f
     };
 };
 } // namespace Math
+
+// Free functions defined in Matrix4x4f.cpp, declared here once for all users.
+namespace Gff4
+{
+void SwapMatrix4x4fArray(void *, int);
+} // namespace Gff4

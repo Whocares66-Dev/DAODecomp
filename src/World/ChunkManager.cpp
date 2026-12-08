@@ -68,6 +68,7 @@
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
+#include "GUI/GUIPaperdoll.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -75,13 +76,11 @@ int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
-void __cdecl SetAllocator();
 
 }
 
 namespace EC
 {
-void GetRoomResourceSizes(int mode, ECBase::ECString *name, bool layoutChunk, int *size, int *gpuSize);
 
 }
 
@@ -112,7 +111,7 @@ static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &model
 
 extern int g_graphicsDetailLevel;
 
-extern void *g_pendingFBBind;
+extern Renderer::FBRenderTargetResource *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
@@ -181,14 +180,13 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
 
-void ProfileLoadTag(int);
 
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
 void IAreaLayout::UnloadRooms()
 {
     int index = 0;
-    int count = (int)GetRoomCount();
+    int count = GetRoomCount();
     if (count > 0)
     {
         do
@@ -197,7 +195,7 @@ void IAreaLayout::UnloadRooms()
             if (room != 0)
                 room->Unload(this, 1);
             index = index + 1;
-            count = (int)GetRoomCount();
+            count = GetRoomCount();
         } while (index < count);
     }
 }
@@ -303,7 +301,7 @@ int IAreaLayout::CountPendingRooms()
 {
     int count = 0;
     int index = 0;
-    int n = (int)GetRoomCount();
+    int n = GetRoomCount();
     if (n > 0)
     {
         do
@@ -315,7 +313,7 @@ int IAreaLayout::CountPendingRooms()
                     count = count + 1;
             }
             index = index + 1;
-            n = (int)GetRoomCount();
+            n = GetRoomCount();
         } while (index < n);
     }
     return count;

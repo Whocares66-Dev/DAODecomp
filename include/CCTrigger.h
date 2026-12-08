@@ -11,6 +11,7 @@ class ResRef;
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
+namespace Gff4 { class RootedFile; }
 
 class CCArea;
 class CCTriggerTrap;
@@ -61,8 +62,8 @@ class CCTrigger : public CCObject
                         float *maxY);      // 0x00799010
     static CCTrigger *__cdecl Create(int type); // 0x0067A690
     static void __cdecl DefineSaveStruct(Gff4::Template *templ,
-                                         void *registry);   // 0x0079B840
-    static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BA40
+                                         Gff4::RootedFile *registry);   // 0x0079B840
+    static void __cdecl RegisterSaveStruct(Gff4::RootedFile *registry); // 0x0079BA40
     static int s_saveTemplate;                              // 0x00C3899C
 
     ECBase::ECString linkedTo;   // +0x440

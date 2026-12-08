@@ -149,7 +149,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         unsigned int t = field->typeWord;
@@ -226,7 +226,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->GetBlockDataChecked(
@@ -236,7 +236,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 }
 
 // FUNCTION: 0x0062A300
-AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
+AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
                                              ECBase::ECString *itemTag)
 {
     unsigned int i = 0;
@@ -356,7 +356,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCre
 // FUNCTION: 0x0062AA20
 bool CreatureAbilities::HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag, int itemId)
 {
-    AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+    AbilityInstance *ai = FindInList(
         abilityId, GetInstanceList(4)->GetValueAddress(), itemTag);
     if (ai != 0)
     {
@@ -379,7 +379,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
     bool result = false;
     if (creature != 0)
     {
-        AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+        AbilityInstance *ai = FindInList(
             abilityId, GetInstanceList(4)->GetValueAddress(), tag);
         if (ai != 0)
         {
@@ -399,7 +399,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
         return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
@@ -476,7 +476,7 @@ int CreatureAbilities::NextFreeQuickslot(int from)
 void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, ECString *tag)
 {
     AbilityInstance *ai =
-        reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
+        FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
     if (ai != 0)
     {
         ai->SetCooldownEntry(0);
@@ -491,7 +491,7 @@ AbilityInstance *CreatureAbilities::FindInstance(int abilityId, void *itemTag)
     {
         return 0;
     }
-    return reinterpret_cast<AbilityInstance *>(this)->FindInList(
+    return FindInList(
         abilityId, GetInstanceList(abilityType)->GetValueAddress(), static_cast<ECString *>(itemTag));
 }
 
@@ -629,7 +629,7 @@ struct QuickbarSlots : QuickbarMap
 
 // FUNCTION: 0x0062B6B0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityInstance *> >::GetMemberName(
     ECBase::ECDynArray<AbilityInstance *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -644,7 +644,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 {
     AbilityInstance *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 
@@ -653,7 +653,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 
 // FUNCTION: 0x0062B840
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
     ECBase::ECDynArray<AbilityGUIInfo *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -669,7 +669,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 {
     AbilityGUIInfo *p = (*view)[index];
     if (p != 0)
-        return (void *)((char *)p + 0x1c);
+        return static_cast<SmartData::IAttribute *>(p);
     return (void *)0;
 }
 
@@ -989,7 +989,7 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
 {
     std::vector<ECBase::ECDynArray<void *> *> &nodes =
         *reinterpret_cast<std::vector<ECBase::ECDynArray<void *> *> *>(&children);
-    unsigned int count = (unsigned int)nodes.size();
+    unsigned int count = nodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         ECBase::ECDynArray<void *> *v = nodes[i];
@@ -1026,7 +1026,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
     SmartData::Attribute<AbilityInstanceList, SmartData::IndexedPointerMemberLookup> *list = GetInstanceList(type);
     ECString *itemTag = static_cast<ECString *>(tag);
     AbilityInstance *instance =
-        reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, list->GetValueAddress(), itemTag);
+        FindInList(abilityId, list->GetValueAddress(), itemTag);
     tag = instance;
     if (instance != 0)
     {
@@ -1136,7 +1136,7 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
     if (item)
         itemTag = item->tagText;
 
-    AbilityInstance *instance = reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, instances, &itemTag);
+    AbilityInstance *instance = FindInList(abilityId, instances, &itemTag);
     if (!instance)
     {
         instance = new AbilityInstance();

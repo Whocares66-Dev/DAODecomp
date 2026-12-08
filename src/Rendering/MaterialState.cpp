@@ -5,7 +5,6 @@
 #define Core FrameBufferCore
 #include "Graphics/MaterialState.h"
 #include "GraphicsStructures/Morph.h"
-#include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/MaterialStateManager.h"
@@ -57,6 +56,10 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include "SpeedTree.h"
 namespace Renderer { class FrameBufferResource; }
 #undef Core
 
@@ -74,7 +77,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
 
@@ -91,8 +93,6 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
-                                   unsigned int *outSize);
 
 void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
 
@@ -103,12 +103,9 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-void *__cdecl GetNearPartition();
 
-void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-FrameBufferResource *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -120,7 +117,6 @@ extern bool g_materialGlobalFlag;
 
 namespace Multithreading
 {
-unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 extern unsigned int g_graphicsThreadId;
@@ -182,9 +178,7 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > 
 
 namespace XMLParser2
 {
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
-void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
 // Out of line in the exe for this element (0x004F8DC0), defined after
@@ -575,10 +569,10 @@ unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECStri
         return 1;
     if (*s == L"FALSE")
         return 0;
-    int result = const_cast<ECBase::ECString *>(s)->WideToLong();
+    int result = s->WideToLong();
     if (result == 0)
     {
-        float f = const_cast<ECBase::ECString *>(s)->WideToFloat();
+        float f = s->WideToFloat();
         if (f != 0.0f)
             return *(unsigned int *)&f;
     }
@@ -597,55 +591,55 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameR
     {
         return SAMP_ADDRESSU;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSV");
     if (bVar1)
     {
         return SAMP_ADDRESSV;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ADDRESSW");
     if (bVar1)
     {
         return SAMP_ADDRESSW;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAGFILTER");
     if (bVar1)
     {
         return SAMP_MAGFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MINFILTER");
     if (bVar1)
     {
         return SAMP_MINFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPFILTER");
     if (bVar1)
     {
         return SAMP_MIPFILTER;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MIPMAPLODBIAS");
     if (bVar1)
     {
         return SAMP_MIPMAPLODBIAS;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXMIPLEVEL");
     if (bVar1)
     {
         return SAMP_MAXMIPLEVEL;
     }
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
+    bVar1 = (name)->operator==((const wchar_t *)L"SAMP_MAXANISOTROPY");
     if (!bVar1)
     {
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_SRGBTEXTURE");
         if (bVar1)
         {
             return SAMP_SRGBTEXTURE;
         }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_ELEMENTINDEX");
         if (bVar1)
         {
             return SAMP_ELEMENTINDEX;
         }
-        bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
+        bVar1 = (name)->operator==((const wchar_t *)L"SAMP_BORDERCOLOR");
         if (bVar1)
         {
             return SAMP_BORDERCOLOR;
@@ -804,17 +798,16 @@ void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const
 
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
-void Graphics::MaterialState::AddDeviceStatePair(void *pair)
+void Graphics::MaterialState::AddDeviceStatePair(const DeviceStatePair *pair)
 {
-    deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
+    deviceStates.push_back(*pair);
 }
 
 // FUNCTION: 0x004FA490
-void Graphics::MaterialState::CreateDeviceStates(void *material)
+void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointer<MaterialPixelShader> *material)
 {
     driver = GetCurrentDriver();
-    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef =
-        *static_cast<Multithreading::SynchSafePointer<MaterialPixelShader> *>(material);
+    Multithreading::SynchSafePointer<MaterialPixelShader> &shaderRef = *material;
     PixelShader *deviceShader = shaderRef.Get()->GetDeviceShader();
     unsigned int count = samplerStates.InlineSize();
     unsigned int i = count;
@@ -865,10 +858,8 @@ template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~Sync
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0
-bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
+bool Graphics::MaterialState::SetMaterialObject(Multithreading::SynchSafePointer<MaterialPixelShader> *candidate)
 {
-    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
-    ShaderPointer *candidate = static_cast<ShaderPointer *>(safePointer);
     driver = GetCurrentDriver();
     if (driver == 0 || !candidate->IsValid())
     {
@@ -878,7 +869,7 @@ bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
     {
         shader = *candidate;
         shader.MakeWeak();
-        CreateDeviceStates(safePointer);
+        CreateDeviceStates(candidate);
     }
     static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
     s_stateManager->SetState(&self);
@@ -965,10 +956,9 @@ void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString 
 }
 
 // FUNCTION: 0x004FBA20
-void Graphics::MaterialState::Clone(void *into)
+void Graphics::MaterialState::Clone(Multithreading::SynchSafePointer<MaterialState> *into)
 {
-    Multithreading::SynchSafePointer<MaterialState> &copy =
-        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    Multithreading::SynchSafePointer<MaterialState> &copy = *into;
     GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     copy = new MaterialState(driver);
     copy.Get()->SetName(name);
