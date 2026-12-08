@@ -1148,7 +1148,7 @@ void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *param_1, bool
             (physicsScene->IsStaticPhysicsLoaded() == 0 ||
              (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
         {
-            physicsManager->vfunction6(physicsScene, (char *)obj + 0xc);
+            physicsManager->vfunction6(physicsScene, static_cast<Physics::ISimulatable *>(obj));
         }
         obj->SetScene(0);
         if (flag)

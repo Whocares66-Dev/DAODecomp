@@ -12,6 +12,7 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsObject.h"
+#include "Physics/ISimulatable.h"
 #include "Physics/DebugLineBatch.h"
 #include "EC/ITimer.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -64,27 +65,27 @@ void Physics::PhysicsWorld::StepScene(Physics::PhysicsScene *scene)
 }
 
 // FUNCTION: 0x00837130
-void Physics::PhysicsWorld::UpdateScene(void *scene)
+void Physics::PhysicsWorld::UpdateScene(IPhysicsScene *scene)
 {
-    StepScene((PhysicsScene *)scene);
+    StepScene(static_cast<PhysicsScene *>(scene));
     UpdateDebugLines(scene);
     this->updatePending = false;
 }
 
 // FUNCTION: 0x00837160
-void Physics::PhysicsWorld::vfunction5(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction5(IPhysicsScene *scene, ISimulatable *obj)
 {
-    ((PhysicsObject *)obj)->FindActorByLooseName(*(const ECBase::ECString *)a);
+    obj->AttachToPhysicsScene(scene);
 }
 
 // FUNCTION: 0x00837180
-void Physics::PhysicsWorld::vfunction6(void *a, void *obj)
+void Physics::PhysicsWorld::vfunction6(IPhysicsScene *scene, ISimulatable *obj)
 {
-    ((Physics::PhysicsObject *)obj)->ReleaseActor(a);
+    obj->DetachFromPhysicsScene(scene);
 }
 
 // FUNCTION: 0x008371A0
-void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
+void Physics::PhysicsWorld::UpdateDebugLines(IPhysicsScene *scene)
 {
     unsigned int cnt;
     Vector3f *a;
@@ -95,7 +96,7 @@ void Physics::PhysicsWorld::UpdateDebugLines(void *scene)
         mgr->Lock(1);
         Physics::DebugLineBatch *batch = Physics::DebugLineBatch::Get();
         batch->Clear();
-        int idx = mgr->GetSceneIndex((PhysicsScene *)scene);
+        int idx = mgr->GetSceneIndex(static_cast<PhysicsScene *>(scene));
         if (idx >= 0)
         {
             cnt = 0;
@@ -128,8 +129,7 @@ void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene *scene)
     {
         delete scene;
     }
-    void *p = scene;
-    scenes.RemoveValue((PhysicsScene *)p);
+    scenes.RemoveValue(static_cast<PhysicsScene *>(scene));
 }
 
 // FUNCTION: 0x00837330
