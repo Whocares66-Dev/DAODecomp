@@ -20,20 +20,10 @@ static inline void SetByteById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigne
 
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "XMLParser2/XMLAttributes.h"
 #include "ECBase/ECStringHashParams.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-namespace GraphicsStructures
-{
-class StreamSubObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf4(void *attrs);
-};
-
-} // namespace GraphicsStructures
 
 extern "C" int __cdecl wprintf(const wchar_t *format, ...);
 
@@ -111,7 +101,7 @@ __forceinline void WriteVertexDeclaratorElement(const VertexDeclarator &e, Gff4:
 
 void _invalid_parameter_noinfo();
 
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > XMLAttributeMap;
+typedef XMLParser2::XMLAttributes XMLAttributeMap;
 
 // and its lower_bound 0x00A28B50 (a member of the hash table base)
 typedef XMLAttributeMap::_Mybase XMLAttributeHash;
@@ -224,7 +214,7 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsi
 
 }
 
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
+typedef XMLParser2::XMLAttributes StreamAttrMap;
 template <>
 std::pair<StreamAttrMap::_Mybase::iterator, bool> StreamAttrMap::_Mybase::insert(
     const StreamAttrMap::_Mybase::value_type &);
@@ -315,17 +305,17 @@ static inline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIte
 // From
 // src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
 // FUNCTION: 0x0057F410
-void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, void *attrs)
+void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, XMLParser2::XMLAttributes *attrs)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attrs);
-        StreamSubObject *sub = 0;
+        XMLParser3000::XMLNodeBuilder *sub = 0;
         if (b != 0)
         {
-            sub = (StreamSubObject *)((char *)b + 8);
+            sub = b;
         }
-        sub->vf4(attrs);
+        sub->ReadAttributes(attrs);
         return sub;
     }
     return 0;
@@ -1028,9 +1018,9 @@ void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *a1,
 // From
 // src/Rendering/0x00580BE0_GraphicsStructures_MeshChunkXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00580BE0
-void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void *attributeMap)
+void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(XMLParser2::XMLAttributes *attributeMap)
 {
-    AttributeMap &map = *(AttributeMap *)attributeMap;
+    AttributeMap &map = *attributeMap;
     ECBase::ECString value;
     bool assigned = HasAttribute(map, L"Name") && !(value = map[L"Name"]).empty();
     if (assigned)

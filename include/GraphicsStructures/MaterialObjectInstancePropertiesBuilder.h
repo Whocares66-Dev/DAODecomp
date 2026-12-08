@@ -15,9 +15,9 @@ class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBui
   public:
     MaterialObjectInstancePropertiesBuilder(Graphics::GraphicsDriver *makeMaterialObject); // 0x00587C30
     virtual ~MaterialObjectInstancePropertiesBuilder();                // 0x00587E30
-    virtual void ReadAttributes(void *attributeMap);                   // 0x00587CD0
+    virtual void ReadAttributes(XMLParser2::XMLAttributes *attributeMap);                   // 0x00587CD0
     virtual void *StartChildElement(const wchar_t *name,
-                                    void *attributeMap); // 0x005882D0
+                                    XMLParser2::XMLAttributes *attributeMap); // 0x005882D0
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     virtual void EndElement(const wchar_t *name); // 0x00587CF0
 
