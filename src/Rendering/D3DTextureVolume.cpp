@@ -50,7 +50,7 @@ typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, co
 
 namespace ECBase
 {
-template <class T> void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
 {
     v.resize(n, Gff4::StructReader(0, 0, 0));
 }

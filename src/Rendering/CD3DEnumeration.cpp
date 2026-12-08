@@ -11,12 +11,6 @@
 
 namespace ECBase
 {
-template <> void ECDynArrayResizeDefault(std::vector<D3DDSMSConflict> &v, unsigned int n)
-{
-    D3DDSMSConflict tmp;
-    v.resize(n, tmp);
-}
-
 template <> inline void ECDynArrayResize(std::vector<D3DFORMAT> &v, unsigned int n, const void *)
 {
     v.resize(n, (D3DFORMAT)0);
