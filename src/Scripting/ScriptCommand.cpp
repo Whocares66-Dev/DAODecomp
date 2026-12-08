@@ -2622,7 +2622,7 @@ int ScriptCommand::ANGLETOVECTOR(int, int)
     t.x = s;
     t.y = c;
     t.z = 0.0f;
-    *(__m128 *)&v = *(__m128 *)&t;
+    v.v = t.v;
     if (g_pVirtualMachine->StackPushVector(&v.x) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -7848,7 +7848,7 @@ static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
 
 static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
 {
-    *(__m128 *)&dst = *(const __m128 *)&src;
+    dst.v = src.v;
 }
 
 // From src/Scripting/0x0065ABC0_ScriptCommand_STORESETMARKDOWN.cpp
@@ -8135,7 +8135,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     tmp.x = raw->position.x;
     tmp.y = raw->position.y;
     tmp.z = raw->position.z;
-    *(__m128 *)&out = *(__m128 *)&tmp;
+    out.v = tmp.v;
     if (g_pVirtualMachine->StackPushVector((float *)&out) == 0)
         return Scripting::VMError::StackOverflow;
     if (raw != 0)
@@ -8232,7 +8232,7 @@ int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
     t.x = p->orientation.x;
     t.y = p->orientation.y;
     t.z = p->orientation.z;
-    *(__m128 *)&v = *(__m128 *)&t;
+    v.v = t.v;
     if (g_pVirtualMachine->StackPushVector((float *)&v) == 0)
         return Scripting::VMError::StackOverflow;
     if (p)
@@ -11295,8 +11295,8 @@ int ScriptCommand::FireProjectile(int cmd, int argc)
         CProjectile *p = mgr->NewProjectile();
         ret = p->CGameObject_data.Get();
         p->projectileRow = nType;
-        *(__m128 *)&p->sourcePosition = *(__m128 *)&src;
-        *(__m128 *)&p->destination = *(__m128 *)&tgt;
+        p->sourcePosition.v = src.v;
+        p->destination.v = tgt.v;
         p->targetId = obj;
         p->attachedVfxRow = crust;
         p->wideAngle = wide != 0;
@@ -13420,7 +13420,7 @@ int ScriptCommand::SETROAMLOCATION(int, int)
         v.x = data->position.x;
         v.y = data->position.y;
         v.z = data->position.z;
-        *(__m128 *)&creature->roamCenter = *(__m128 *)&v;
+        creature->roamCenter.v = v.v;
     }
     if (data != 0)
     {
@@ -15975,7 +15975,7 @@ int ScriptCommand::GETMELEERINGPOSITION(int, int)
             tmp.x = p->centre.x;
             tmp.y = p->centre.y;
             tmp.z = p->centre.z;
-            *(__m128 *)&pos = *(__m128 *)&tmp;
+            pos.v = tmp.v;
         }
     }
     return g_pVirtualMachine->StackPushVector((float *)&pos) != 0 ? 0 : Scripting::VMError::StackOverflow;
@@ -18324,7 +18324,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         temp.x = location->position.x;
         temp.y = location->position.y;
         temp.z = location->position.z;
-        *(__m128 *)&position = *(__m128 *)&temp;
+        position.v = temp.v;
         CCArea *area = (CCArea *)app->GetGameObjectById(GetLocationArea(location));
         if (area)
             found = area->GetNearestObjectsToLocation((Vector3 *)&position, flags, count);
