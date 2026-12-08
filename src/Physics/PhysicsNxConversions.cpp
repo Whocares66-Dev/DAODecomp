@@ -148,7 +148,7 @@ NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *v);
 
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 
 float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
 

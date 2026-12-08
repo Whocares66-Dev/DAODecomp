@@ -182,7 +182,7 @@ int __cdecl ToNxEnum(int *mode);
 
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *src);
 
@@ -566,7 +566,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
         NxExtendedVec3 pos;
-        memcpy(&cd.position, ToNxExtendedVec3(&pos.x, &cap->position.x), sizeof(NxExtendedVec3));
+        memcpy(&cd.position, ToNxExtendedVec3(&pos, &cap->position.x), sizeof(NxExtendedVec3));
         cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
         cd.slopeLimit = cap->slope;
         cd.stepOffset = cap->step;
@@ -576,7 +576,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         cd.height = cap->height;
         cd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, cd);
-        return new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh));
+        return new PhysicsControllerCapsule(this, static_cast<NxCapsuleController *>(sh));
     }
     case 1: {
         struct BoxDescView : public SCtrlDesc
@@ -587,7 +587,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
         NxExtendedVec3 pos;
-        memcpy(&bd.position, ToNxExtendedVec3(&pos.x, &box->position.x), sizeof(NxExtendedVec3));
+        memcpy(&bd.position, ToNxExtendedVec3(&pos, &box->position.x), sizeof(NxExtendedVec3));
         bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
         bd.slopeLimit = box->slope;
         bd.stepOffset = box->step;
