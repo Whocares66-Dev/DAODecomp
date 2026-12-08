@@ -754,19 +754,6 @@ template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005
 
 template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
-namespace Gff4
-{
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
-{
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    return dst;
-}
-
-} // namespace Gff4
-
 // FUNCTION: 0x005D3750
 bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {

@@ -69,28 +69,6 @@ static __forceinline void ResetDarkness(Math::SineFade &fade)
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 
-extern ECPrivate::MemoryManager *g_memoryManager;
-
-extern int g_ecMemoryInitialized;
-
-namespace ECMemory
-{
-extern bool s_poolFallbackEnabled;
-
-}
-
-namespace
-{
-struct PoolTls
-{
-    unsigned int ids[32];
-    unsigned int count;
-};
-
-extern __declspec(thread) PoolTls g_poolTls;
-
-} // namespace
-
 #include "World.h"
 #include "CCArea.h"
 #include "CCModule.h"
