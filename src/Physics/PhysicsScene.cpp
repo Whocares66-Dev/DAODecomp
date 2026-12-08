@@ -65,6 +65,7 @@
 #include "ECBase/ECDynArrayOps.h"
 class NxMaterial;
 #include <vector>
+#include "Physics/NxConversions.h"
 
 namespace Physics
 {
@@ -89,8 +90,6 @@ template NxActor *PhysicsNxActorVariableSet<NxMat34>::GetNxActor();
 template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
 template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
 } // namespace Physics
-
-
 
 template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count);
 
@@ -168,17 +167,12 @@ void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
                                              const unsigned int *unused, const unsigned int &key);
 
-int __cdecl ToNxEnum(int *mode);
 
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
-NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
 
-NxVec3 __cdecl ToNxVec3(const float *src);
 
-Vector3f __cdecl ToNxVec3(const NxVec3 &v);
 
-NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
 
 } // namespace Physics
 

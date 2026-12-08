@@ -6,12 +6,12 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#include "Physics/NxConversions.h"
 
 namespace Physics
 {
 class PhysicsActor;
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
-NxVec3 __cdecl ToNxVec3(const float *src);           // 0x00837A40
 } // namespace Physics
 
 static inline void SetContactVec(Physics::ContactVec3 &dst, const NxVec3 &v)

@@ -40,7 +40,7 @@ inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 
 // From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D190
-GameModeFixed::GameModeFixed(int a, CameraRig * b) : GameMode(a, b)
+GameModeFixed::GameModeFixed(GameModeController *a, CameraRig *b) : GameMode(a, b)
 {
     this->modeNumber = 7;
 }

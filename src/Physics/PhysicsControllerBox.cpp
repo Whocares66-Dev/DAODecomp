@@ -23,16 +23,6 @@
 
 namespace Physics
 {
-NxVec3 __cdecl ToNxVec3(const float *src);
-
-NxExtendedVec3 *ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
-
-float *ToNxVec3FromDoubles(float *dst, const double *src);
-
-} // namespace Physics
-
-namespace Physics
-{
 class IActorHandle;
 
 }
@@ -41,6 +31,7 @@ class IActorHandle;
 #include "Physics/PhysicsControllerHitReport.h"
 #include <NxBoxController.h>
 #include <NxCapsuleController.h>
+#include "Physics/NxConversions.h"
 namespace Graphics { class IMemoryFootprint; }
 
 namespace Physics

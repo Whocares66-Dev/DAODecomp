@@ -4229,7 +4229,7 @@ void GameModeExplore::RegisterClass()
 }
 
 // FUNCTION: 0x00713920
-GameModeExplore::GameModeExplore(int a, CameraRig *b)
+GameModeExplore::GameModeExplore(GameModeController *a, CameraRig *b)
     : GameMode(a, b), cursorObject(-1), cursorHit(0), groundWalkable(false), hitCount(0), pickTimer(0),
       lastPickedObject(-1), unk6EC(-1), highlightedObject(-1)
 {

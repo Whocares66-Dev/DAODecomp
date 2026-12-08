@@ -30,6 +30,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include <vector>
+#include "Physics/NxConversions.h"
 namespace GraphicsStructures { class PhysicsSpriteParticle; }
 
 float RandomUnitFloat();
@@ -37,10 +38,6 @@ float RandomUnitFloat();
 namespace Physics
 {
 void __cdecl DestroyActorUserRecord(NxActor *actor);
-NxMat34 ToNxMat34(const float *m);
-Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
-NxVec3 __cdecl ToNxVec3(const float *src);
-int __cdecl ToNxEnum(int *mode);
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 GeodesicSphere *GetGeodesicSphere();

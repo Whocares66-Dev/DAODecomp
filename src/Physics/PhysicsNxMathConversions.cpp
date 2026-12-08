@@ -18,18 +18,8 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "EC/WDObject.h"
+#include "Physics/NxConversions.h"
 class NxQuat;
-
-namespace Physics
-{
-NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
-NxVec3 __cdecl ToNxVec3(const float *v);
-NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
-float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
-float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
-NxMat34 __cdecl ToNxMat34(const float *src);
-Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
-} // namespace Physics
 
 // FUNCTION: 0x00837A00
 NxQuat *__cdecl Physics::ToNxQuat(NxQuat *out, float *in)

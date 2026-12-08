@@ -102,7 +102,7 @@ struct FlyCamMotionState
 
 // From src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
 // FUNCTION: 0x0076D3C0
-GameModeFlyCam::GameModeFlyCam(int a, CameraRig *b) : GameMode(a, b)
+GameModeFlyCam::GameModeFlyCam(GameModeController *a, CameraRig *b) : GameMode(a, b)
 {
     modeNumber = 6;
 }

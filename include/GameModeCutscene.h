@@ -52,7 +52,7 @@ class GameModeCutscene : public GameMode
     virtual void UpdateCursorShape(float dt);                   // override slot 28, 0x0068CD50
     void ClearSubtitle(const ECBase::ECString &text);           // 0x006920B0
     GameModeCutscene(const GameModeCutscene &other);            // 0x00692340
-    GameModeCutscene(int arg1, CameraRig *camera);                   // 0x00692840
+    GameModeCutscene(GameModeController *arg1, CameraRig *camera);                   // 0x00692840
     bool HasActor(unsigned int objectId);                       // 0x00691EE0
     void MarkFinished();                                        // 0x00691F40
     void SetSubtitle(const ECBase::ECString &text, bool hasVO); // 0x00691FF0

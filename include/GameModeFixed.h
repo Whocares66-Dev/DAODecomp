@@ -25,5 +25,5 @@ class GameModeFixed : public GameMode
     // override slot 1 of the table at +28, 0x0076D300 (not declared: secondary
     // table) virtual ~GameModeFixed();  // override slot 0 of the table at +32,
     // 0x0076D310 (not declared: secondary table)
-    GameModeFixed(int a, CameraRig * b); // 0x0076D190
+    GameModeFixed(GameModeController *a, CameraRig *b); // 0x0076D190
 };

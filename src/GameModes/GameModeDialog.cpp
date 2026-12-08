@@ -1639,7 +1639,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
 }
 
 // FUNCTION: 0x00690E70
-GameModeDialog::GameModeDialog(int arg1, CameraRig *camera)
+GameModeDialog::GameModeDialog(GameModeController *arg1, CameraRig *camera)
     : GameMode(arg1, camera), conversationData(this), speakerId(-1),
       savedCameraOrientation(InitialPosition(savedCameraPosition), 0, 0, 1), savedCameraFov(90.0f), offeredReplies(0),
       continueWaitsForClick(false), deactivatedHostiles(0), conversation(0), pendingConversation(0), lineCutscene(0),

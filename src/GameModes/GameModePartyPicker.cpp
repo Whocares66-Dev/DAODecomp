@@ -1349,7 +1349,7 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
 }
 
 // FUNCTION: 0x0076BAB0
-GameModePartyPicker::GameModePartyPicker(int a, CameraRig *b)
+GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f), savedCameraPosZ(0.0f),
       savedCameraOrientationX(0.0f), savedCameraOrientationY(0.0f), savedCameraOrientationZ(0.0f),
       savedCameraOrientationW(1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(),

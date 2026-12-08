@@ -122,7 +122,6 @@ int __cdecl ToNxJointProjectionMode(int *mode);
 
 int __cdecl ToNxD6JointMotion(int *motion);
 
-int ToNxEnum(int *p);
 
 int __cdecl ToNxPlatform(int *platform);
 
@@ -144,20 +143,6 @@ NxMotorDesc __cdecl ToNxMotorDesc(const JointMotor *in);
 
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 
-NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in);
-
-NxVec3 __cdecl ToNxVec3(const float *v);
-
-NxExtendedVec3 *__cdecl ToNxExtendedVec3(NxExtendedVec3 *out, const float *in);
-
-float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
-
-float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
-
-NxMat34 __cdecl ToNxMat34(const float *src);
-
-Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
-
 } // namespace Physics
 
 
@@ -167,50 +152,41 @@ Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34
 #include <math.h>
 #include "Physics/PhysicsControllerHitReport.h"
 
-struct __declspec(align(16)) MyNxVec3
+// Clears x, y, z and leaves w as it was.
+static inline void ZeroXYZ(Vector3f &v)
 {
-    float x, y, z, w;
-    void Zero()
-    {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-    }
-    MyNxVec3 &operator=(const MyNxVec3 &o)
-    {
-        *(__m128 *)this = *(__m128 *)&o;
-        return *this;
-    }
-};
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+}
 
 struct MyHitOut
 {
     unsigned int id;
     int pad4[3];
-    MyNxVec3 worldPos;
-    MyNxVec3 worldNormal;
-    MyNxVec3 dir;
+    Vector3f worldPos;
+    Vector3f worldNormal;
+    Vector3f dir;
     float length;
 };
 
 namespace Physics
 {
-float *__cdecl ToNxVec3FromDoubles(float *dst, const double *src);
 
-NxVec3 __cdecl ToNxVec3(const float *src);
 
 void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 
 } // namespace Physics
 
-static inline const MyNxVec3 &AsMyVec(const NxVec3 &v)
+static inline const Vector3f &AsMyVec(const NxVec3 &v)
 {
-    return *(const MyNxVec3 *)&v;
+    return *(const Vector3f *)&v;
 }
 
 #include "EC/WDObject.h"
 #include "ECBase/ECString.h"
 #include "EC/GameObjectProxy.h"
+#include "Physics/NxConversions.h"
 
 // FUNCTION: 0x00837640
 int __cdecl Physics::ToNxJointProjectionMode(int *mode)
@@ -432,13 +408,13 @@ void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxController
 {
     MyHitOut *out = static_cast<MyHitOut *>(outRaw);
     unsigned int *__restrict puVar5 = (unsigned int *)hit->controller->getUserData();
-    out->worldPos.Zero();
-    out->worldNormal.Zero();
-    out->dir.Zero();
+    ZeroXYZ(out->worldPos);
+    ZeroXYZ(out->worldNormal);
+    ZeroXYZ(out->dir);
     out->id = *puVar5;
     {
-        MyNxVec3 tmp;
-        out->worldPos = *(const MyNxVec3 *)ToNxVec3FromDoubles(&tmp.x, &hit->worldPos.x);
+        __declspec(align(16)) float tmp[4];
+        out->worldPos = *(const Vector3f *)ToNxVec3FromDoubles(tmp, &hit->worldPos.x);
     }
     out->worldNormal = AsMyVec(ToNxVec3(&hit->worldNormal.x));
     out->dir = AsMyVec(ToNxVec3(&hit->dir.x));

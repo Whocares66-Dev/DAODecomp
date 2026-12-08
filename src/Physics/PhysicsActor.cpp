@@ -44,19 +44,6 @@
 #include "ECBase/ECDynArrayOps.h"
 class NxQuat;
 
-namespace Physics
-{
-Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
-
-NxVec3 ToNxVec3(const float *v);
-Vector3f __cdecl ToNxVec3(const NxVec3 &v);
-
-int ToNxEnum(int *mode);
-
-NxMat34 __cdecl ToNxMat34(const float *);
-
-} // namespace Physics
-
 template __declspec(noinline) void std::vector<Physics::ShapeRef>::resize(size_type count);
 
 namespace Physics
@@ -81,7 +68,6 @@ void __cdecl DestroyActorUserRecord(NxActor *actor);
 
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
-NxQuat *__cdecl ToNxQuat(NxQuat *out, float *in); // 0x00837A00
 
 unsigned int s_randomSeed; // 0x00C398A0
 
@@ -93,6 +79,7 @@ unsigned int s_randomSeed; // 0x00C398A0
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsAllocator.h"
 #include "D3DDriver/D3DTexture2D.h"
+#include "Physics/NxConversions.h"
 
 namespace Physics
 {

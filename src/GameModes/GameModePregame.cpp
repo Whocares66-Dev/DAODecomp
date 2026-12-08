@@ -401,7 +401,7 @@ inline GameModePregame::GameModePregame(const GameModePregame &other)
 
 // FUNCTION: 0x0064D520
 GameModePregame::GameModePregame(GameModeController *controller, CameraRig *camera)
-    : GameMode(reinterpret_cast<int>(controller), camera), member8C(false), member9C(CreditEntries(0)), memberB8(0)
+    : GameMode(controller, camera), member8C(false), member9C(CreditEntries(0)), memberB8(0)
 {
     popup = 0;
     modeNumber = 8;

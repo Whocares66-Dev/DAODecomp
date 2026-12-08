@@ -91,7 +91,7 @@ SmartData::SmartObject *GameModeCombat::Clone()
 }
 
 // FUNCTION: 0x0076E920
-GameModeCombat::GameModeCombat(int a, CameraRig * b) : GameModeExplore(a, b)
+GameModeCombat::GameModeCombat(GameModeController *a, CameraRig *b) : GameModeExplore(a, b)
 {
     RegisterTokenObject(L"GameModeCombat", this);
     modeNumber = 1;

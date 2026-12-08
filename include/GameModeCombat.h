@@ -28,5 +28,5 @@ class GameModeCombat : public GameModeExplore
     // override slot 1 of the table at +28, 0x0076E7C0 (not declared: secondary
     // table) virtual ~GameModeCombat();  // override slot 0 of the table at +32,
     // 0x0076E7D0 (not declared: secondary table)
-    GameModeCombat(int a, CameraRig * b); // 0x0076E920
+    GameModeCombat(GameModeController *a, CameraRig *b); // 0x0076E920
 };

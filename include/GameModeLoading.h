@@ -58,7 +58,7 @@ class GameModeLoading : public GameMode
     void AreaLoadSteps();                          // 0x006C8EF0
     void BeginFade();                              // 0x006C60F0
     void FailLoad(int code);                       // 0x006C5A60
-    GameModeLoading(int a, CameraRig *b);               // 0x006C57C0
+    GameModeLoading(GameModeController *a, CameraRig *b);               // 0x006C57C0
     GameModeLoading(const GameModeLoading &other); // 0x006C61E0
     bool IsAnyObjectLoading();                     // 0x006C6EE0
     void NotifyGuiLoadStarted();                   // 0x006C5EC0
@@ -87,7 +87,7 @@ class GameModeLoading : public GameMode
         char guard138[16]; // +0x138, type Guard138 has no real header yet: bytes
         struct
         {
-            int guardArg;
+            GameModeController *guardArg;
             int loadPhase;
             unsigned long phaseStartTick;
             int loadEndTick;

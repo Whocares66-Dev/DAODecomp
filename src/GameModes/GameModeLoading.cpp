@@ -446,7 +446,7 @@ void GameModeLoadingState::SetSaveStep(int value)
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C57C0
-GameModeLoading::GameModeLoading(int a, CameraRig *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
+GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
 {
     guardArg = a;
     interruptible = false;
