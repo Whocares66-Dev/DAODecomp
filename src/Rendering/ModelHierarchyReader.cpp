@@ -285,7 +285,7 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
         *(__m128 *)(dst + 12) = *(__m128 *)(tmp + 12);
         return dst;
     }
-    CopyRows(static_cast<Math::Matrix4x4f *>(out), Math::Matrix4x4f::GetIdentity());
+    CopyRows((Math::Matrix4x4f *)dst, Math::Matrix4x4f::GetIdentity());
     return dst;
 }
 
