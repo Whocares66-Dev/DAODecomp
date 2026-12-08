@@ -16,7 +16,7 @@ class MorphBuilderXML : public XMLParser3000::XMLNodeBuilder
 {
   public:
     MorphBuilderXML(Graphics::GraphicsDriver *owner);                    // 0x00587BD0
-    virtual void *TakeMorph();                       // 0x00587C20
+    virtual Morph *TakeMorph();                      // 0x00587C20
     virtual ~MorphBuilderXML();                      // 0x00587C00
     virtual void ReadAttributes(XMLParser2::XMLAttributes *attributeMap); // 0x00589B70
     virtual void *StartChildElement(const wchar_t *name,
@@ -27,6 +27,6 @@ class MorphBuilderXML : public XMLParser3000::XMLNodeBuilder
     bool Load(const Gff4::ImageView *source); // 0x005895D0
     Morph *morph;
     Graphics::GraphicsDriver *owner;
-    int unk18;
+    int parseState; // 0 idle, 1 inside the Morph element, 2 Morph closed, 3 hierarchy failed
 };
 } // namespace GraphicsStructures
