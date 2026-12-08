@@ -937,7 +937,7 @@ void CameraRig::UpdatePullIn(float dt)
             bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition.x, 0.25f, 0x1024, 0);
             if (hitSomething)
             {
-                ApplyPullInHit((const Math::Vector4f *)(&hit), dt);
+                ApplyPullInHit(&hit.position, dt);
             }
         }
     }
