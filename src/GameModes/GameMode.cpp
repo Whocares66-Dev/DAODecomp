@@ -256,7 +256,7 @@ void GameMode::UpdateIdleCursor(float dt)
 {
     int axis = 0x2b;
     AxisPair p;
-    Input::Get()->AxisPair(&p.x, &axis);
+    Input::Get()->AxisPair(&p, &axis);
     bool changed = (p.x != GetLastAxisX(this) || p.y != GetLastAxisY(this));
     if (changed)
     {
@@ -336,10 +336,10 @@ done:
     idleTime = s_idleCursorSeconds;
     enterTime = t;
     int key = 0x2b;
-    int out[2];
-    int *pair = Input::Get()->AxisPair(out, &key);
-    lastAxis.x = pair[0];
-    lastAxis.y = pair[1];
+    AxisPair out;
+    AxisPair *pair = Input::Get()->AxisPair(&out, &key);
+    lastAxis.x = pair->x;
+    lastAxis.y = pair->y;
 }
 
 // FUNCTION: 0x006949E0 MessageRegistry::RegisterHandler<GameMode,NextPageMessage,{GameMode::HandleMessage,0}>

@@ -233,7 +233,7 @@ float Input::FloatValue(const int *param_1)
 }
 
 // FUNCTION: 0x00892670
-int *Input::AxisPair(int *out, const int *key)
+Input::AxisPoint *Input::AxisPair(AxisPoint *out, const int *key)
 {
     const int *k = key;
     if (InputModes::Get()->AllowsInput(k))
@@ -251,14 +251,14 @@ int *Input::AxisPair(int *out, const int *key)
                 DeviceStates::Get()->GetInputState(b->FirstKey((InputWord *)&key), &a);
                 DeviceStates::Get()->GetInputState(b->SecondKey((InputWord *)&key), &c);
                 int hi = c.AsInt();
-                out[0] = a.AsInt();
-                out[1] = hi;
+                out->x = a.AsInt();
+                out->y = hi;
                 return out;
             }
         }
     }
-    out[1] = 0;
-    out[0] = 0;
+    out->y = 0;
+    out->x = 0;
     return out;
 }
 
