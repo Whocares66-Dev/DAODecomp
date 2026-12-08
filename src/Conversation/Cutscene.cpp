@@ -4905,8 +4905,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
             SetView(const_cast<Math::Vector4f *>(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition())),
                     cameraActor->GetOrientation(&orient), fov);
         }
-        SoundManager::Get()->SetListenerPosition(
-            const_cast<float *>(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()).x), 0);
+        SoundManager::Get()->SetListenerPosition(&static_cast<const Math::Vector4f &>(cameraActor->GetPosition()), 0);
         {
             Math::Vector4f orient;
             SoundManager::Get()->SetListenerOrientationFromQuat(
@@ -8198,7 +8197,7 @@ bool CutscenePlayer::Update(float dt)
     {
         CameraRig *camera = g_clientExoApp->GetCamera();
         if (camera)
-            SoundManager::Get()->SetListenerPosition(&camera->finalPosition.x, 0);
+            SoundManager::Get()->SetListenerPosition(&camera->finalPosition, 0);
     }
     switch (state)
     {

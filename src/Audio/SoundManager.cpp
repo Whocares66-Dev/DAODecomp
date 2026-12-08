@@ -376,26 +376,26 @@ static inline __m128 AddV(const __m128 &a, const __m128 &b)
 }
 
 // FUNCTION: 0x005B6390
-bool SoundManager::SetListenerPosition(float *camera, float *player)
+bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player)
 {
-    float cx = camera[0];
+    float cx = camera->x;
     Math::Vector4f pos;
     pos.x = cx;
-    pos.y = camera[1];
-    pos.z = camera[2];
+    pos.y = camera->y;
+    pos.z = camera->z;
     bool result = false;
     if (player != 0)
     {
         float b = settings.listener.listenerBalance;
-        __m128 pv = *(__m128 *)player;
-        __m128 d = _mm_sub_ps(*(__m128 *)camera, pv);
+        __m128 pv = player->v;
+        __m128 d = _mm_sub_ps(camera->v, pv);
         Math::Vector4f s;
         Math::Vector4f dd;
         _mm_store_ps(&dd.x, d);
         s.x = dd.x * b;
         s.y = dd.y * b;
         s.z = dd.z * b;
-        _mm_store_ps(&pos.x, AddV(*(__m128 *)player, *(__m128 *)&s));
+        _mm_store_ps(&pos.x, AddV(player->v, s.v));
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
