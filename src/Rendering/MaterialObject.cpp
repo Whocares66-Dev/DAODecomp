@@ -25,7 +25,6 @@
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
 #include "Graphics/MaterialTextureDeclaration.h"
-#include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialPassStateArray.h"
 #include "ECBase/ECDynArray.h"
 #include "RefHandle.h"
@@ -46,12 +45,6 @@ extern const unsigned int DAT_00AF046C;
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
 
-// TextureParameterMap has the same tree, default key and default handle as this
-// Map instantiation.
-static inline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
-{
-    return reinterpret_cast<TextureMap &>(textures);
-}
 
 namespace XMLParser2
 {
@@ -179,7 +172,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     if (materialSemantic)
         materialSemantic->NotifyPasses(collector);
 
-    const TextureMap::Tree *map = &textureDefaults;
+    const TextureMap::Tree *map = &textureDefaults.entries;
     struct
     {
         TextureMap::Tree::const_iterator it;
@@ -191,17 +184,17 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
         scan.valid = true;
         do
         {
-            if ((scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr).target)
+            if ((scan.valid ? scan.it->second : textureDefaults.defaultValue).target)
             {
                 Texture *texture = const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(
-                                       scan.valid ? scan.it->second : textureDefaults.defaultValue.ptr)
+                                       scan.valid ? scan.it->second : textureDefaults.defaultValue)
                                        .Get();
                 texture->CollectResourceFootprint(collector);
             }
             if (!scan.valid)
                 break;
             ++scan.it;
-        } while (scan.it != static_cast<const TextureMap::Tree &>(textureDefaults).end() && scan.valid);
+        } while (scan.it != map->end() && scan.valid);
     }
 }
 
@@ -226,8 +219,7 @@ const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObj
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(name);
-    return reinterpret_cast<const Multithreading::SynchSafePointer<Texture> &>(
-        AsTextureMap(textureDefaults).GetOrDefault(id));
+    return textureDefaults.GetOrDefault(id);
 }
 
 // FUNCTION: 0x004FF250
@@ -252,7 +244,7 @@ void *Graphics::MaterialObject::FindVector4Parameter(const ECBase::ECString *nam
 bool Graphics::MaterialObject::HasTextureParameter(const ECBase::ECString *name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
-    return AsTextureMap(textureDefaults).Find(id).valid;
+    return textureDefaults.Find(id).valid;
 }
 
 // From src/Rendering/0x004FF370_Graphics_MaterialObject_HasVector4Parameter.cpp
@@ -302,7 +294,7 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
 
     {
         TextureMap::Iterator it;
-        const TextureMap *texMap = &AsTextureMap(textureDefaults);
+        const TextureMap *texMap = &textureDefaults;
         texMap->Begin(it);
         while (it.valid)
         {
@@ -371,7 +363,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, Mater
     switch (parameter->GetType())
     {
     case 0: {
-        TextureMap &textures = AsTextureMap(textureDefaults);
+        TextureMap &textures = textureDefaults;
         TextureMap::Iterator pos = textures.Find(key);
         if (pos.valid)
         {
@@ -574,7 +566,7 @@ void Graphics::MaterialObject::ClearParameters()
             } while (it.valid);
         }
     }
-    textureDefaults.clear();
+    textureDefaults.entries.clear();
     vector4ArrayDefaults.entries.clear();
     vector4Defaults.entries.clear();
     floatDefaults.entries.clear();
@@ -638,17 +630,8 @@ Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
     return semantic;
 }
 
-// FUNCTION: 0x005027B0
-Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const TextureParameterMap &other)
-{
-    if (this != &other)
-    {
-        std::map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::operator=(other);
-        defaultKey = other.defaultKey;
-        defaultValue.ptr = other.defaultValue.ptr;
-    }
-    return *this;
-}
+// FUNCTION: 0x005027B0 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::operator=
+template __declspec(noinline) TextureMap &TextureMap::operator=(const TextureMap &);
 
 // FUNCTION: 0x00502800
 void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
@@ -656,7 +639,7 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(*name);
-    Multithreading::SynchSafePointer<Graphics::Texture> &handle = textureDefaults[id];
+    Multithreading::SynchSafePointer<Graphics::Texture> &handle = textureDefaults.entries[id];
     handle = texture;
 }
 

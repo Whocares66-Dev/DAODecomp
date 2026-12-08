@@ -10,7 +10,6 @@ class MemoryFootprintTally;
 // (handle +8 ... declaredTextures +0x10C).
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTextureDeclaration.h"
-#include "Graphics/TextureParameterMap.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Math/Float4.h"
@@ -20,6 +19,10 @@ class MemoryFootprintTally;
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 namespace Graphics { class GraphicsDriver; }
+namespace Graphics { class Texture; }
+// Out of line in the exe (0x004F4D90, ret 4: the default taken by value).
+template <> Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
+    Multithreading::SynchSafePointer<Graphics::Texture>);
 
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
@@ -97,7 +100,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     ECBase::ECString name1C, name38, name54;                                       // +0x1C, +0x38, +0x54
     Graphics::GraphicsDriver * materialId;                                                       // +0x70
     MaterialSemantic *semantic;                                                      // +0x74
-    TextureParameterMap textureDefaults;                                           // +0x78
+    Map<unsigned int, Multithreading::SynchSafePointer<Texture> > textureDefaults; // +0x78
     Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults; // +0x90
     Map<unsigned int, Math::Float4> vector4Defaults;                               // +0xB0
     Map<unsigned int, float> floatDefaults;                                        // +0xD0
