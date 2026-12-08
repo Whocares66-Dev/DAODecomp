@@ -6,6 +6,8 @@
 namespace Fesl
 {
 class AchievementManagerListener;
+class AchievementGroup;
+class AchievementGroupList;
 
 // Intermediate primary interface at 0x00AE55F0. Its 25 pure slots follow
 // the deleting destructor. The primary concrete table starts at 0x00AE57B0.
@@ -27,8 +29,8 @@ class AchievementManager : public ManagerBase
     virtual void PrimarySlot18(char *buffer, unsigned size) = 0;
     virtual int PrimarySlot1C() const = 0;
     virtual int PrimarySlot20() const = 0;
-    virtual void *PrimarySlot24() = 0;
-    virtual void *PrimarySlot28(const char *name) = 0;
+    virtual AchievementGroupList *PrimarySlot24() = 0;
+    virtual AchievementGroup *PrimarySlot28(const char *name) = 0;
     virtual void *PrimarySlot2C(const char *name) = 0;
     virtual void *PrimarySlot30() = 0;
     virtual void *PrimarySlot34(const char *name) = 0;

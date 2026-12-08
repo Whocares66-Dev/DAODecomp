@@ -34,7 +34,7 @@ class AchievementGrant : public AchievementGrantBase
     virtual bool vf14(); // 0x0043A090: the definition's flag (+0x74)
     virtual int vf18();
     virtual bool HasDate();
-    virtual const FeslDateTime *GetDate(); // 0x0043A140
+    virtual FeslDateTime *GetDate(); // 0x0043A140
     virtual void vf24(AchievementService::DateRange *range);
     virtual Collection<AchievementHistoryEntry> *vf28() // folded to 0x00439020: the history
     {

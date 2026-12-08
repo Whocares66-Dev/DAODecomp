@@ -16,6 +16,7 @@
 #include <stddef.h>
 namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }
+namespace Fesl { class AchievementGrantList; }
 namespace Fesl { class TextListInterface; }
 
 class OfferManager;
@@ -225,7 +226,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char UnlockAchievementByIndex(unsigned int index);          // 0x0047DAC0
     void MergeOnlineAchievements();                                      // 0x0047DC60
     void SyncAchievementsFromAwards();                                   // 0x0047E150
-    void LogAwardList(void *awardList);                                  // 0x0047E960
+    void LogAwardList(Fesl::AchievementGrantList *awardList);                                // 0x0047E960
     bool ForScript_IncrementAchievementCountByID(unsigned int index,
                                                  int inc);       // 0x0047EB30
     void LoadAchievementDefinitions(void *sink);                 // 0x0047EC00
