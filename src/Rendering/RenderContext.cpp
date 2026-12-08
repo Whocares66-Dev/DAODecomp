@@ -11,9 +11,9 @@ extern Renderer::RenderContext g_viewState;
 
 // From src/Rendering/0x00465F20_Renderer_RenderContext_GetViewMatrix.cpp
 // FUNCTION: 0x00465F20
-int *Renderer::RenderContext::GetViewMatrix()
+Math::Matrix4x4f *Renderer::RenderContext::GetViewMatrix()
 {
-    return reinterpret_cast<int *>(&viewMatrix);
+    return &viewMatrix;
 }
 
 // From

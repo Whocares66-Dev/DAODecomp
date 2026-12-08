@@ -24,7 +24,7 @@ namespace Renderer
 class RenderContext
 {
   public:
-    int *GetViewMatrix();
+    Math::Matrix4x4f *GetViewMatrix();
     void SetCurrentShaderParam(void *param);
     void *GetCurrentShaderParam();
     Vector4f *GetCameraPosition();
