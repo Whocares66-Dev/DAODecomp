@@ -57,15 +57,6 @@ static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
     return game->platform;
 }
 
-struct __declspec(align(16)) AlignedVector
-{
-    Vector3 xyz;
-    float w;
-    AlignedVector()
-    {
-    }
-};
-
 struct __declspec(align(16)) FlyCamLookFrame
 {
     Quaternion q;
@@ -197,8 +188,8 @@ int GameModeFlyCam::UpdateMouseLook()
         }
         CameraRig *__restrict rig = cameraRig;
         const Quaternion *__restrict orientation = &rig->orientation;
-        AlignedVector rotated;
-        const Vector3 *r = Quaternion::RotateVector(&rotated.xyz, orientation, &move.dir);
+        Math::Vector4f rotated;
+        const Math::Vector4f *r = Quaternion::RotateVector(&rotated, orientation, &move.dir);
         _mm_store_ps(&move.temp.pos.x, _mm_add_ps(_mm_load_ps(&r->x), rig->finalPosition.v));
         cameraRig->SetPosition((Math::Vector4f *)&move.temp.pos, 0.0f, 0);
         GetPlatform(EclipseGame::Get())->HoldCursor();
