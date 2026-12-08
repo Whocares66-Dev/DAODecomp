@@ -11,6 +11,7 @@
 #include <time.h>
 #include <new>
 #include "GameModeController.h"
+#include "GameModeLoadingData.h"
 #include "GameMode.h"
 #include "ECMemory/ECMemory.h"
 #include "Console/Console.h"
@@ -709,7 +710,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     {
         if (activeMode == 9)
         {
-            int type = reinterpret_cast<const int *>(data->vf14())[1];
+            int type = data->vf14()->kind4;
             if (type == 4 || type == 5 || type == 7)
             {
                 unsigned count = requestQueue.size();
@@ -718,7 +719,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
                     if (RequestMode(static_cast<RequestArray &>(requestQueue)[i]) == 9)
                     {
                         int queuedType =
-                            reinterpret_cast<const int *>(static_cast<RequestArray &>(requestQueue)[i].data->vf14())[1];
+                            static_cast<RequestArray &>(requestQueue)[i].data->vf14()->kind4;
                         if (queuedType == 4 || queuedType == 5 || queuedType == 7)
                         {
                             GameModeRequest &old = static_cast<RequestArray &>(requestQueue)[i];
