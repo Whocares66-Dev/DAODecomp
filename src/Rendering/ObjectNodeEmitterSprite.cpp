@@ -37,7 +37,10 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
-namespace Math { class Matrix4x4f; }
+namespace Math
+{
+class Matrix4x4f;
+}
 
 // no header yet for the D3DDriver free functions (0x00869F20)
 
@@ -106,7 +109,6 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
     return 6;
 }
 
-
 // folded with 0x00550300 in the exe
 template <>
 unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount()
@@ -114,12 +116,10 @@ unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::Physics
     return particles.size;
 }
 
-
 // FUNCTION: 0x00550040
 template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(Math::Matrix4x4f *a,
-                                                                                                           Math::Matrix4x4f *b,
-                                                                                                           Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(
+    Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
@@ -154,7 +154,9 @@ void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 // FUNCTION: 0x005500C0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexStride
 
 // FUNCTION: 0x005500E0
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(Renderer::RenderContext *context)
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(
+    Renderer::RenderContext *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -258,7 +260,9 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
     }
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
+template <class T>
+void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
+                                                                          Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
@@ -531,25 +535,6 @@ template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n)
     }
 }
 } // namespace GraphicsStructures
-
-// FUNCTION: 0x00550650
-void GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,
-                                                                           unsigned int color)
-{
-    float z = p.z;
-    float y = p.y;
-    position.x = p.x;
-    position.y = y;
-    position.z = z;
-    float w = uv.w;
-    float v = uv.z;
-    float t = uv.y;
-    texcoord.x = uv.x;
-    colour = color;
-    texcoord.y = t;
-    texcoord.z = v;
-    texcoord.w = w;
-}
 
 // FUNCTION: 0x005506B0 GraphicsStructures::ParticleVertexTangent::SetParticleVertexTangent
 
@@ -1187,7 +1172,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     array->SetSize(last);
 }
 
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexElement *vertexDeclaration)
+template <class T>
+bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexElement *vertexDeclaration)
 {
     ReleaseDrawBatch();
     Graphics::VertexRenderStream *vb;
@@ -1271,7 +1257,8 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
     return result;
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(Physics::IPhysicsScene *physicsWorld)
+template <class T>
+void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -1447,8 +1434,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position, position, direction,
-              directionGiven);
+        Birth(&p->position, position, direction, directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
@@ -1602,10 +1588,8 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 
 // FUNCTION: 0x00552AF0
 template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(float *position,
-                                                                                                    float *direction,
-                                                                                                    EmitterUpdateContext *updateContext,
-                                                                                                    bool directionGiven)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle(
+    float *position, float *direction, EmitterUpdateContext *updateContext, bool directionGiven)
 {
     unsigned n = GetParticleCount();
     if (n < 0x100)
@@ -1650,8 +1634,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position, position, direction,
-              directionGiven);
+        Birth(&p->position, position, direction, directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(

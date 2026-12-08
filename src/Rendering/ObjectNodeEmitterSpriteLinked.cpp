@@ -339,15 +339,15 @@ static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
     return *reinterpret_cast<const Math::PointUA4f *>(p);
 }
 
-static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
-{
-    return reinterpret_cast<Vector3 &>(v);
-}
-
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
+
+// The inline members the ribbon calls out of line (it is their only caller): this unit emits their copies.
+// FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
+
+// FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
 
 // The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
 template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
@@ -398,14 +398,15 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 colour.w = 0.0f;
                 Vector3f currentPosition(0.0f, 0.0f, 0.0f);
                 T *first = &particles[ringHead];
-                ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
                 float scaleX, scaleY;
-                blueprint->EvaluateAgeMap(AsColorPoint(colour), &scaleX, &scaleY, &blueprint->ageMap,
-                                          first->GetPercentLifeElapsed(), AsPointUA4f(params.ageMapColorMultiplier),
-                                          params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, first->scale);
-                Math::Vector4f previousPosition(first->position);
-                Math::Vector4f up;
-                up.v = ScaleAxis(first->axisB, scaleY);
+                emitterBlueprint->EvaluateAgeMap(
+                    AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap, first->GetPercentLifeElapsed(),
+                    AsPointUA4f(params.ageMapColorMultiplier), params.ageMapScaleXMultiplier,
+                    params.ageMapScaleYMultiplier, first->scale);
+                Vector3f previousPosition;
+                previousPosition.simd = first->position;
+                Vector3f up;
+                up.simd = ScaleAxis(first->axisB, scaleY);
                 colour.w = colour.w * alpha;
                 AsColorVec4(colour).Saturate();
                 AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
@@ -420,15 +421,6 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 if (current != ringTail)
                 {
                     float segments = (float)divisor;
-                    Math::Float4 uv1, uv2, uv3, uv4;
-                    uv1.x = 1.0f;
-                    uv1.w = 1.0f;
-                    uv2.x = 0.0f;
-                    uv2.w = 1.0f;
-                    uv3.x = 0.0f;
-                    uv3.w = 1.0f;
-                    uv4.x = 1.0f;
-                    uv4.w = 1.0f;
                     do
                     {
                         float startV;
@@ -441,15 +433,13 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         T *particle = &particles[current];
                         Math::Vector4f flipVec;
                         flipVec.z = flipPhase;
-                        Math::Vector4f corner;
-                        corner.v = F32vec4(previousPosition.v) + F32vec4(up.v);
-                        uv1.y = startV;
-                        uv1.z = flipVec.z;
-                        vertices[0].SetParticleVertexStandard(AsVector3(corner), uv1, packed);
-                        corner.v = F32vec4(previousPosition.v) - F32vec4(up.v);
-                        uv2.y = startV;
-                        uv2.z = flipVec.z;
-                        vertices[1].SetParticleVertexStandard(AsVector3(corner), uv2, packed);
+                        Vector3f corner;
+                        corner.simd = F32vec4(up.simd) + F32vec4(previousPosition.simd);
+                        vertices[0].SetParticleVertexStandard(corner, Math::Vector4f(1.0f, startV, flipVec.z, 1.0f),
+                                                              packed);
+                        corner.simd = F32vec4(previousPosition.simd) - F32vec4(up.simd);
+                        vertices[1].SetParticleVertexStandard(corner, Math::Vector4f(0.0f, startV, flipVec.z, 1.0f),
+                                                              packed);
                         unsigned int nextIndex = NextRingIndex(current);
                         if (nextIndex != ringTail)
                         {
@@ -460,7 +450,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                                 static_cast<const Math::Vector4f *>(Vector3::DivideScalar(
                                     &Math::Vector4f(), &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
                                     2.0f)));
-                            up.v = ScaleAxis(unit->v, width);
+                            up.simd = ScaleAxis(unit->v, width);
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(
                                 AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
@@ -468,25 +458,22 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                                 params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
                             AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
                             packed = PackLinkedColor(colour);
-                            current = nextIndex;
                         }
                         else
                         {
-                            up.v = ScaleAxis(particle->axisB, scaleY);
+                            up.simd = ScaleAxis(particle->axisB, scaleY);
                             this->GetWorldTranslationXYZ(&currentPosition.x);
-                            current = nextIndex;
                         }
-                        corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
-                        uv3.y = previousV;
-                        uv3.z = flipVec.z;
-                        vertices[2].SetParticleVertexStandard(AsVector3(corner), uv3, packed);
-                        corner.v = F32vec4(currentPosition.simd) + F32vec4(up.v);
-                        uv4.y = previousV;
-                        uv4.z = flipVec.z;
-                        vertices[3].SetParticleVertexStandard(AsVector3(corner), uv4, packed);
-                        segment = nextSegment % divisor;
+                        corner.simd = F32vec4(currentPosition.simd) - F32vec4(up.simd);
+                        vertices[2].SetParticleVertexStandard(corner, Math::Vector4f(0.0f, previousV, flipVec.z, 1.0f),
+                                                              packed);
+                        corner.simd = F32vec4(currentPosition.simd) + F32vec4(up.simd);
+                        vertices[3].SetParticleVertexStandard(corner, Math::Vector4f(1.0f, previousV, flipVec.z, 1.0f),
+                                                              packed);
                         vertices += 4;
-                        previousPosition.v = currentPosition.simd;
+                        previousPosition.simd = currentPosition.simd;
+                        current = nextIndex;
+                        segment = nextSegment % divisor;
                     } while (current != ringTail);
                 }
                 drawBatchFilled = true;
@@ -550,7 +537,6 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(Emitt
     }
 }
 
-// NONMATCHING: 1243 bytes differ; exact size (1869 B) and frame (sub esp 0x178); stack slots of the sphere, uv1..uv4, up, corner and the call temporaries laid out differently, emitterBlueprint loaded before GetPercentLifeElapsed, commutative addps order
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
 // FUNCTION: 0x00585830
@@ -581,7 +567,6 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     particles.SetSize(0x101);
 }
 
-// NONMATCHING: 1243 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same stack-slot and scheduling differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
 // FUNCTION: 0x00586090

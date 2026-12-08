@@ -128,7 +128,6 @@ namespace Math
 
 extern const double g_randomScale15;
 
-
 extern const float DAT_00AFA650;
 
 namespace GraphicsStructures
@@ -368,27 +367,6 @@ static inline unsigned Rand15Spawn(unsigned &s)
 {
     s = s * 0x343fd + 0x269ec3;
     return (s >> 16) & 0x7fff;
-}
-
-// FUNCTION: 0x0053F380
-float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
-{
-    float zero = 0.0f;
-    float r;
-    if (inverseLife == -1.0f)
-        r = zero;
-    else if (age < zero)
-        r = 1.0f;
-    else
-    {
-        float elapsed = age;
-        double p = elapsed * inverseLife;
-        if (p >= 1.0f)
-            r = 1.0f;
-        else
-            r = (float)p;
-    }
-    return r;
 }
 
 // FUNCTION: 0x0053F440

@@ -3315,6 +3315,7 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
 }
 
 } // namespace GraphicsStructures
+// NONMATCHING: 262 bytes differ; the sphere centre is loaded into xmm1 before the &sum push instead of folded into the second addps (3 bytes longer), later rows shifted
 // FUNCTION: 0x00532120
 void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance *inst)
 {
