@@ -65,6 +65,9 @@ float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
 
 namespace Graphics
 {
+// 0x00C31881, right before g_fogOverrideEnabled: UpdateSky keeps its store behind a load through the atmosphere
+// pointer, as for a flag other code can reach (external linkage), not a function-local static.
+unsigned char s_skyHoldCapture;
 bool g_fogOverrideEnabled;
 
 
@@ -877,7 +880,6 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Re
 void Graphics::ISceneInstance::UpdateSky()
 {
     static unsigned char s_skyHold;
-    static unsigned char s_skyHoldCapture;
     static float s_savedSunIntensity = 7.0f;
     static float s_savedTurbidity = 1.0f;
     static float s_savedEarthReflectance = 1.0f;
@@ -970,9 +972,7 @@ void Graphics::ISceneInstance::UpdateSky()
             s_savedMoonAlpha = atmosphere->m78;
             s_savedBlock0x80 = atmosphere->m80;
             s_savedDiscAngle = atmosphere->m7c;
-            // HACK(0x00538FA0): the alias keeps the capture-flag store after the m7c load
-            unsigned char &capture = s_skyHoldCapture;
-            capture = 0;
+            s_skyHoldCapture = 0;
         }
         else
         {

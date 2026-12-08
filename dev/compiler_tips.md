@@ -612,7 +612,7 @@ Round tc13, second batch (rewrite_mid list; all of a function's volatiles remove
   `float *` colour helper, the fog case stays 11). The aliases of SETATMOSPHERE_RGB, UpdateSky
   0x00538FA0, VectorEase::Start and MovementPath::Clear 0x00A62F30 (`int &dirty = atmo->dirty;`,
   `Math::Vector4f *target = &to;`, `Path *const &p = path;`) were all wrong member types: see "Member objects with
-  their own inline methods" at the end (only `unsigned char &capture = s_skyHoldCapture;` is still marked). `_mm_store_ps(&to.x, ...)`
+  their own inline methods" at the end; `unsigned char &capture = s_skyHoldCapture;` was a flag with external linkage. `_mm_store_ps(&to.x, ...)`
   also matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of
   a rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark
   it `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
@@ -701,9 +701,10 @@ and then on the sites.
 - **A flag whose store is hoisted over one float copy only has external linkage.** `fld [eax+0x7c]; mov byte ptr
   [flag],0; fstp [saved]`: the store may not cross the load through `eax`, so the compiler thinks the pointer can
   reach the flag. A function-local `static` whose address is never taken cannot be reached and its store is hoisted
-  to the top of the block (UpdateSky's capture flag 0x00C31881: as a namespace-scope global the block matches with
-  plain statements; the address library still names it as a local static, so the alias and its HACK marker stay until
-  it is renamed). 0x00C31880, 0x00C31881 and `Graphics::g_fogOverrideEnabled` 0x00C31882 are three bytes in a row.
+  to the top of the block (UpdateSky's capture flag 0x00C31881: as the namespace-scope global
+  `Graphics::s_skyHoldCapture`, defined right before `g_fogOverrideEnabled` 0x00C31882, the block matches with plain
+  statements; renamed in the address library, the alias is gone). 0x00C31880 beside it is only read, which shows
+  nothing either way, and stays UpdateSky's local static.
 - GFxFontDataCompactedGfx::Read 0x00961A10 (kept): with the read loop written in Read itself, the register pair of
   `Array[Size++]` follows the number of symbols declared before the loop with period 8 (right when 4 more than the
   natural body has), and `buf[i]` stays `[ecx+edi]` for every count from 0 to 71 and twelve loop forms: symbol
