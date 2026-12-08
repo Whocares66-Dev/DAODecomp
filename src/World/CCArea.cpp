@@ -3330,8 +3330,9 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
     return result;
 }
 
-// FUNCTION: 0x00680000 StringMap<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::FindOrDefault
-template int *StringMap<int>::FindOrDefault(const std::wstring &);
+// FUNCTION: 0x00680000 StringMap<ECBase::ECDynArray<unsigned int> *,ECBase::ECString>::FindOrDefault
+template ECBase::ECDynArray<unsigned int>
+    **StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);
 
 // FUNCTION: 0x006800F0
 int CCArea::IsEventTypeEnabled(int eventType)
