@@ -1,6 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 struct HWND__;
+class Rect;
 
 namespace Eclipse
 {
@@ -28,7 +29,7 @@ class IPlatform
     virtual bool GetCursorEdge(int *out);
     virtual void SetCursorClientPosition(int x, int y);
     virtual void ApplyPendingDisplayMode();
-    virtual void *GetClientRect(int *out) = 0;
+    virtual Rect *GetClientRect(Rect *out) = 0;
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
     virtual bool InitializePhysics() = 0;

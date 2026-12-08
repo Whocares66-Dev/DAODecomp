@@ -35,9 +35,9 @@ static inline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::
 template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    unsigned int h = Crc32Wide(name.c_str(), name.size());
     tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
+    tm->tokens.SetMemberName(&name, h);
 }
 
 // FUNCTION: 0x0076E5B0

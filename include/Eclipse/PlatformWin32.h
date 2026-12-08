@@ -39,7 +39,7 @@ class PlatformWin32 : public IPlatform
     virtual bool GetCursorEdge(int *out);                            // 0x004139C0
     virtual void SetCursorClientPosition(int x, int y);              // 0x00414750
     virtual void ApplyPendingDisplayMode();                          // 0x00413CB0
-    virtual void *GetClientRect(int *out);                           // 0x00413DD0
+    virtual Rect *GetClientRect(Rect *out);                           // 0x00413DD0
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed); // 0x00413D70
     virtual bool IsSSESupported();                                   // 0x00413E10
     virtual bool InitializePhysics();                                // 0x00413E20

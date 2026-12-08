@@ -941,7 +941,7 @@ const wchar_t *Eclipse::ShutdownTask::GetName()
 // FUNCTION: 0x004027C0
 Rect *EclipseGame::GetClientRect(Rect *out)
 {
-    platform->GetClientRect((int *)(out));
+    platform->GetClientRect(out);
     return out;
 }
 
