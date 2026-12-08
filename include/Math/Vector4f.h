@@ -21,8 +21,6 @@
 #include <xmmintrin.h>
 #include <string.h>
 
-struct Vector3;
-
 namespace Math
 {
 struct Float4;
@@ -73,17 +71,6 @@ class Vector4f
         if (this != &other)
             memcpy((void *)this, (const void *)&other, sizeof(*this));
         return *this;
-    }
-
-    // The first three floats as the plain 3-vector (Vector3 is 12 bytes at offset 0 of this object): the 3-vector
-    // API takes const Vector3 &, and the exe passes the same address.
-    __forceinline operator const Vector3 &() const
-    {
-        return *reinterpret_cast<const Vector3 *>(this);
-    }
-    __forceinline operator Vector3 &()
-    {
-        return *reinterpret_cast<Vector3 *>(this);
     }
 
     static float __cdecl Distance(const Vector4f &a,
