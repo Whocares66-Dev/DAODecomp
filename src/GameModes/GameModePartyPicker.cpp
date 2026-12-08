@@ -1158,10 +1158,10 @@ static inline void ClearPartyPickerToken(const ECBase::ECString &name)
 
 // FUNCTION: 0x0076A270
 template <>
-inline void *SmartData::ArrayMemberIteratorImpl<
+inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x0076A2A0 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=

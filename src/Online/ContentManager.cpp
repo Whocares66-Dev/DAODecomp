@@ -251,7 +251,7 @@ template <class T> struct ContentIteratorTraits
     {
         return self->index >= 0 && self->index < SmartData::IndexedPointerObjectTraits<T>::Count(self->view);
     }
-    static void *GetValue(T *view, int index)
+    static SmartData::IAttribute *GetValue(T *view, int index)
     {
         return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, static_cast<unsigned int>(index));
     }
@@ -263,7 +263,7 @@ template <class E> struct ContentIteratorTraits<ECBase::ECDynArray<E *> >
     {
         return self->index >= 0 && self->index < (int)self->view->size();
     }
-    static void *GetValue(ECBase::ECDynArray<E *> *view, int index)
+    static SmartData::IAttribute *GetValue(ECBase::ECDynArray<E *> *view, int index)
     {
         E **p = view->GetOrDefault(index);
         if (*p != 0)
@@ -278,7 +278,7 @@ template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
     return ContentIteratorTraits<T>::IsValid(this);
 }
 
-template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
+template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
     return ContentIteratorTraits<T>::GetValue(view, index);
 }

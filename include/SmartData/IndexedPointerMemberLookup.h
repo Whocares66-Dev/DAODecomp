@@ -23,7 +23,7 @@ template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorI
     {
         return index;
     }
-    virtual void *GetValue();
+    virtual IAttribute *GetValue();
     union {
         T *view;
         ItemLocation *location;
@@ -37,7 +37,7 @@ template <class A> struct IndexedPointerObjectTraits
     {
         return obj->CountItems();
     }
-    static void *GetAt(A *obj, unsigned int index)
+    static SmartData::IAttribute *GetAt(A *obj, unsigned int index)
     {
         return obj->GetItemAttributeByIndex(static_cast<int>(index));
     }

@@ -4485,7 +4485,7 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberN
 // FUNCTION: 0x006A4720 SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006A4750
-template <> void *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue()
 {
     return location->GetItemAttributeByIndex(index);
 }
@@ -8683,12 +8683,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCrea
 // FUNCTION: 0x006AEE70 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006AEEA0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCreatureAttribute *> >::GetValue()
 {
     CCreatureAttribute **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 // FUNCTION: 0x006AEEE0 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -8707,12 +8707,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Class
 // FUNCTION: 0x006AF000 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006AF030
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> >::GetValue()
 {
     ClassRank **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 // FUNCTION: 0x006AF0A0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -8731,12 +8731,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Effec
 // FUNCTION: 0x006AF1C0 SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006AF1F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<EffectGUIInfo *> >::GetValue()
 {
     EffectGUIInfo **p = view->GetOrDefault(index);
     if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
+        return static_cast<SmartData::IAttribute *>(*p);
+    return 0;
 }
 
 namespace SmartData
@@ -8972,10 +8972,10 @@ void MinimizedAbilityHeaderList::Remove(const AbilityHeader &value)
 
 // FUNCTION: 0x006B0170
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<short, SmartData::NoMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x006B01A0

@@ -640,12 +640,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Abili
 // FUNCTION: 0x0062B730 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x0062B750
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::GetValue()
 {
     AbilityInstance *p = (*view)[index];
     if (p != 0)
         return static_cast<SmartData::IAttribute *>(p);
-    return (void *)0;
+    return 0;
 }
 
 // FUNCTION: 0x0062B790 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
@@ -665,12 +665,12 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Abili
 // FUNCTION: 0x0062B8E0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0062B910
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::GetValue()
+template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::GetValue()
 {
     AbilityGUIInfo *p = (*view)[index];
     if (p != 0)
         return static_cast<SmartData::IAttribute *>(p);
-    return (void *)0;
+    return 0;
 }
 
 // FUNCTION: 0x0062B9E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -682,10 +682,10 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<A
 
 // FUNCTION: 0x0062BB90
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > >::GetValue()
 {
-    return (void *)&(*container)[index];
+    return &(*container)[index];
 }
 
 // FUNCTION: 0x0062BFA0
