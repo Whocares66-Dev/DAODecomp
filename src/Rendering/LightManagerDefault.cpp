@@ -150,8 +150,8 @@ bool __cdecl Renderer::LightList::LightBefore(const GraphicsStructures::ObjectNo
 // FUNCTION: 0x00461F10
 void Renderer::LightList::SetLimits(int count, bool (*score)(const void *, const void *))
 {
-    unk0[1] = count;
-    unk0[0] = (int)score;
+    capacity = count;
+    comparator = score;
 }
 
 // FUNCTION: 0x00461F20
@@ -559,10 +559,10 @@ void Renderer::LightManagerDefault::PrepareFrame()
 
 // From src/Rendering/0x00462470_Renderer_LightManagerDefault_SetSunOf.cpp
 // FUNCTION: 0x00462470
-void Renderer::LightManagerDefault::SetSunOf(LightState *state, void *subset, float *direction, float *colour, bool atOnce)
+void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> *subset, float *direction, float *colour, bool atOnce)
 {
     float k = 1.0f;
-    if (subset != 0 && sunOccludable && (((int *)subset)[1] == 0 || **(int **)subset != -1))
+    if (subset != 0 && sunOccludable && (subset->Size() == 0 || *subset->Data() != -1))
     {
         k = 0.1f;
     }
@@ -846,8 +846,8 @@ ObjectNodeLightReference::~ObjectNodeLightReference()
 // FUNCTION: 0x004632D0
 Renderer::LightList::~LightList()
 {
-    score = 0;
-    count = 0;
+    comparator = 0;
+    capacity = 0;
 }
 
 // From

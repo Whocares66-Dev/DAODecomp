@@ -40,7 +40,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     void ApplyQuality();
     bool GetShadowDirection(float *out);
     FixedArray<int> *LightSubsetOf(Graphics::IRenderableNode *renderable);
-    void SetSunOf(LightState *state, void *subset, float *direction, float *colour, bool atOnce);
+    void SetSunOf(LightState *state, FixedArray<int> *subset, float *direction, float *colour, bool atOnce);
     void BoundsOf(Graphics::IBaseObject *owner, Graphics::IRenderableNode *renderable, LightStateOwner *state,
                   float *outCentre, float *outRadius);
     bool GetSun(float *outDirection, float *outLevelColour, float *outFigureColour, unsigned char *outOccludable);

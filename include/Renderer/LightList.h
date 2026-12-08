@@ -20,19 +20,8 @@ namespace Renderer
 class LightList
 {
   public:
-    union {
-        int unk0[2];
-        struct
-        {
-            int comparator;
-            unsigned int capacity;
-        };
-        struct
-        {
-            int score;
-            int count;
-        };
-    };
+    bool (*comparator)(const void *, const void *);
+    unsigned int capacity;
     ECBase::ECDynArray<General::SafePointer<ObjectNodeLightReference> > references;
 
     LightList();                                                  // 0x00464A30
