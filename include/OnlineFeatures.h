@@ -175,7 +175,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     // Non-virtual methods
     void BeginConnect();                                    // 0x004746C0
     void BeginAccountCreationFlow();                        // 0x00474700
-    unsigned char SendOnlineRecords(void *data, int count); // 0x00474770
+    unsigned char SendOnlineRecords(const char **names, int count); // 0x00474770
     void SetPrcRebootFlag(unsigned char connecting);        // 0x00474870
     void AcceptTermsOfService(bool termsAccepted);          // 0x00474940
     ECBase::ECDynArray<unsigned int> *GetAchievementList(); // 0x00474C10
