@@ -3,6 +3,7 @@
 // every line is from what matched files prove. sizeof 0x4 (structs.csv /
 // matched files), 27 virtual slots own, 0 overrides.
 #include <stddef.h>
+#include "Fesl/FieldError.h"
 
 namespace Fesl
 {
@@ -20,10 +21,9 @@ class ConnectionListener
     virtual void vf18(int error) = 0;                 // new slot 6, 0x008E17D6
     virtual void OnConnectionLost(int code) = 0;      // new slot 7, 0x008E17D6
     virtual void OnTermsOfServiceError(int code) = 0; // new slot 8, 0x008E17D6
-    virtual void OnLoginFailed(int code, int arg1,
-                               int arg2) = 0;                  // new slot 9, 0x008E17D6
+    virtual void OnLoginFailed(int code, int count, const FieldError *errors) = 0; // new slot 9, 0x008E17D6
     virtual void OnPersonaListFailed(int errorCode) = 0;       // new slot 10, 0x008E17D6
-    virtual void OnAuthFailed(int a, int b, int c) = 0;        // new slot 11, 0x008E17D6
+    virtual void OnAuthFailed(int code, int count, const FieldError *errors) = 0; // new slot 11, 0x008E17D6
     virtual void OnLoginError(int code) = 0;                   // new slot 12, 0x008E17D6
     virtual void vf34(int code) = 0;                           // new slot 13, 0x008E17D6
     virtual void OnConnected() = 0;                            // new slot 14, 0x008E17D6

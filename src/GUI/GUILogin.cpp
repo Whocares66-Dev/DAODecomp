@@ -1500,7 +1500,7 @@ void GUI::GUILogin::FillLanguageList()
 // FUNCTION: 0x0061E330 MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>
 
 // FUNCTION: 0x0061E590
-void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
+void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldError *errors)
 {
     if (!g_clientExoApp)
     {
@@ -1536,7 +1536,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
         show = true;
         goto display;
     case 21:
-        errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21, a, (int)b);
+        errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21, count, errors);
         popup.first.AssignText(errorText);
         if (flag308)
         {
@@ -1545,7 +1545,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
         }
         goto display;
     default:
-        errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result, a, (int)b);
+        errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result, count, errors);
         popup.first.AssignText(errorText);
         show = true;
     display:

@@ -63,6 +63,7 @@ OnlineFeatures g_onlineFeatures;
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/NameRequest.h"
+#include "Fesl/FieldError.h"
 #include "Fesl/IntrusiveList.h"
 #include "Fesl/GameRecord.h"
 #include "Fesl/StatsReader.h"
@@ -1093,17 +1094,6 @@ enum FeslFieldReason
     FeslFieldTooYoungEvenWithConsent = 16,
 };
 
-struct FeslErrorEntry
-{
-    const char *name;
-    int reason;
-    inline const char *GetName() const;
-    int GetReason() const
-    {
-        return reason;
-    }
-};
-
 } // namespace
 // From src/Messaging/0x00475980_ReConnectMessage_Clone.cpp
 // FUNCTION: 0x00475980
@@ -1139,7 +1129,7 @@ void OnlineFeatures::SaveTermsOfService(char *text)
 }
 
 // FUNCTION: 0x00475BF0
-ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *entries)
+ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, const Fesl::FieldError *errors)
 {
     ECBase::ECString result;
     switch (code)
@@ -1383,10 +1373,9 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
                  "object built with some other service.";
         break;
     case FeslInvalidFields: {
-        FeslErrorEntry *list = (FeslErrorEntry *)entries;
         for (int i = 0; i < count; ++i)
         {
-            switch (list[i].reason)
+            switch (errors[i].error)
             {
             case FeslFieldInvalidCharacters:
                 result.append("The following supplied information contained some "
@@ -1428,7 +1417,7 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
                 break;
             }
             result.append("\n");
-            ECBase::ECString fieldName(list[i].GetName());
+            ECBase::ECString fieldName(errors[i].GetName());
             result.append(fieldName);
             result.append("\n");
         }
@@ -1781,7 +1770,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a
     }
 }
 
-inline const char *FeslErrorEntry::GetName() const
+inline const char *Fesl::FieldError::GetName() const
 {
     return name;
 }
@@ -1876,9 +1865,9 @@ void OnlineFeatures::OnAwardRemoved(Fesl::AchievementGrant *award, int errorCode
 }
 
 // FUNCTION: 0x00479010
-void OnlineFeatures::LogError(int code, int arg1, int arg2)
+void OnlineFeatures::LogError(int code, int count, const Fesl::FieldError *errors)
 {
-    ECBase::ECString text = GetFeslErrorText(code, arg1, (void *)arg2);
+    ECBase::ECString text = GetFeslErrorText(code, count, errors);
     if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
@@ -2248,7 +2237,7 @@ OnlineFeatures::Achievement OnlineFeatures::GetAchievement(int index)
 }
 
 // FUNCTION: 0x0047A7F0
-ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
+ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int count, const Fesl::FieldError *errors)
 {
     ECBase::ECString result;
     switch (code)
@@ -2396,10 +2385,9 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
         result = *LocString(0x5c4d4).GetText();
         break;
     case FeslInvalidFields: {
-        FeslErrorEntry *list = (FeslErrorEntry *)a4;
-        for (int i = 0; i < a3; ++i)
+        for (int i = 0; i < count; ++i)
         {
-            switch (list[i].reason)
+            switch (errors[i].error)
             {
             case FeslFieldInvalidCharacters:
                 result.append(*LocString(0x60986).GetText());
@@ -2436,7 +2424,7 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
                 break;
             }
             result.append("\n");
-            ECBase::ECString fieldName(list[i].GetName());
+            ECBase::ECString fieldName(errors[i].GetName());
             ReplaceAllStr(fieldName, L"email", *LocString(0x4f7f5).GetText());
             ReplaceAllStr(fieldName, L"password", *LocString(0x4f7f6).GetText());
             result.append(fieldName);
@@ -2484,7 +2472,7 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
         break;
     default:
         result = *LocString(0x5b69a).GetText();
-        LogError(code, a3, a4);
+        LogError(code, count, errors);
         break;
     }
     return result;
@@ -3662,7 +3650,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
     int zero = 0;
     if (errorCode != FeslSuccess)
     {
-        ECBase::ECString msg = GetFeslErrorText(errorCode, zero, (void *)zero);
+        ECBase::ECString msg = GetFeslErrorText(errorCode, zero, (const Fesl::FieldError *)zero);
         msg.ToNarrow();
         awardsReceived = 0;
     }
@@ -3701,7 +3689,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
 }
 
 // FUNCTION: 0x00480FB0
-void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
+void OnlineFeatures::OnLoginFailed(int code, int count, const Fesl::FieldError *errors)
 {
     if (g_clientExoApp != 0)
     {
@@ -3711,7 +3699,7 @@ void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
+                login->ShowErrorResult(code, count, errors);
             }
         }
     }
@@ -4412,7 +4400,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 }
 
 // FUNCTION: 0x004869D0
-void OnlineFeatures::OnAuthFailed(int a, int b, int c)
+void OnlineFeatures::OnAuthFailed(int code, int count, const Fesl::FieldError *errors)
 {
     loggingIn.Set(false);
     if (g_clientExoApp != 0)
@@ -4423,7 +4411,7 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
-                login->ShowErrorResult(a, b, (const wchar_t *)c);
+                login->ShowErrorResult(code, count, errors);
             }
         }
     }
