@@ -640,3 +640,52 @@ PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x005
 list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
 inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
 `g_fogOverrideCap` load before the `atmosphere` load, 8).
+
+## What the declaration count counts (measured 2026-12-08)
+
+The declaration-count ties (`dev/linking.md` section 2, `dev/decl-count-flaky.txt`) depend on the number of symbols
+the front end has created before the symbols a function's tie is decided on, modulo 64. Every symbol counts, used or
+not. Weights, measured by inserting one declaration of each kind into `InputMapper.cpp` and reading how far
+`InputMapper::Dispatch`'s window moves (`tools/declcount_probe.py` gives the window; a function declaration without
+parameters is the unit, 1):
+
+- 0: macros, `#pragma`, comments, a namespace (its opening, a `using`), access specifiers, a base-class list, default
+  arguments, `__declspec`/alignment, a call or other use of something already declared.
+- 1 each: a function declaration (plus 1 per parameter, named or not; `(void)` counts as a parameter, `...` does not),
+  a variable (`extern`, defined, `static`, `const`; `extern int a, b;` is 2), a typedef, a forward class declaration,
+  a class template declaration, a data member (bit-field, array alike), a member function declaration (plus its
+  parameters), a friend, a member typedef, an enum (plus 1 per enumerator), a local variable, a string literal in a
+  body. **A repetition counts again**: the second `class X;`, the second prototype of one function (with its
+  parameters), the same typedef twice.
+- A class definition is 7 before its members: its name, the implicit default constructor (1), copy constructor (2),
+  assignment (2) and destructor (1). Declaring one of those four yourself adds nothing, except the destructor: a
+  declared destructor adds 4, a virtual one 8. The first virtual function adds 3 on top of its own 1. A static data
+  member is 2. A base class adds nothing beyond its own definition. A nested or anonymous struct/union is a class of
+  its own (7 + members).
+- A function body adds 1 (2 for a member function: `this`), plus its locals, labels, string literals and
+  temporaries (a `for` with its counter added 3 beyond the counter, a `goto` with its label 3, a static local 2, a
+  `std::string` temporary 3). So every inline function in a header and every function defined earlier in the unit
+  moves the count by the number of its parameters and locals: adding a local to a function shifts all ties below
+  it, and inside the function it can swap a commutative operation's operands (BuildSphereMesh 0x00555930: one
+  more named local swapped the registers of an `addps`).
+- Templates: an uninstantiated class template with two members is 4; each distinct instantiation a class needs is a
+  class of its own (10 for a one-member template; `std::vector<T>` as a member of a new `T`: 26 to 33); using the
+  same instantiation again adds nothing.
+
+So the count before a function is the sum over its whole include closure and everything above it in the unit:
+several thousand, of which parameters, implicit members and inline bodies are the larger part. No single header edit
+is neutral except those in the 0 row.
+
+Where the symbols are matters more than the total. A tie compares a few symbols; only declarations in front of the
+first of them move it. Measured for the registered ties (`dev/decl-count-flaky.txt` has each one): for five of them
+every k matches when the probes go after the unit's last `#include` (the symbols are those of header inline
+functions that the function inlines: their parameters and locals), and `--at all-includes` then names the one
+header: the window changes at that header's include and nowhere else. For the others the symbols are in the unit
+(its own helpers and earlier functions).
+
+A unit compiled with its project PCH is not the same count as the same text compiled without: with probes in front
+of the `#include "PCH/..."` line daocheck finds no PCH and compiles the headers in line, and the window sits
+elsewhere (the unit with its PCH behaves like the same text without it plus 6 declarations for CorePCH, 11 for GraphicsPCH, 18 for WorldPCH, 50 for GamePCH,
+28 for AnimationPCH). `declcount_probe.py --at top` therefore inserts after the PCH line in such a unit. Ranges
+recorded before 2026-12-08 as "--at top" for a PCH unit were measured without the PCH and do not give the distance
+of the real unit from its window's edge.
