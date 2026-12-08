@@ -521,7 +521,6 @@ bool GameModeGUI::HandleMessage(const ::ExitToStartMenuMessage &)
     return true;
 }
 
-// FUNCTION: 0x00718E50
 // FUNCTION: 0x007189D0 MessageRegistry::RegisterHandler<GameModeGUI,FindAbilityChainsMessage,{GameModeGUI::HandleMessage,0}>
 
 // FUNCTION: 0x00718A60 MessageRegistry::RegisterHandler<GameModeGUI,AreaTransitionMessage,{GameModeGUI::HandleMessage,0}>
@@ -536,6 +535,7 @@ bool GameModeGUI::HandleMessage(const ::ExitToStartMenuMessage &)
 
 // FUNCTION: 0x00718D30 MessageRegistry::RegisterHandler<GameModeGUI,ShowPartyPickerMessage,{GameModeGUI::HandleMessage,0}>
 
+// FUNCTION: 0x00718E50
 void GameModeGUI::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GameModeGUI, FindAbilityChainsMessage, &GameModeGUI::HandleMessage>();

@@ -877,13 +877,13 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// FUNCTION: 0x00701520
 // FUNCTION: 0x00700B10 MessageRegistry::RegisterHandler<WorldMap,WorldMapClosedMessage,{WorldMap::HandleMessage,0}>
 
 // FUNCTION: 0x007011C0 MessageRegistry::RegisterHandler<WorldMap,WorldMapPreTransitionMessage,{WorldMap::HandleMessage,0}>
 
 // FUNCTION: 0x007014A0 MessageRegistry::RegisterHandler<WorldMap,WorldMapSwapMapsMessage,{WorldMap::HandleMessage,0}>
 
+// FUNCTION: 0x00701520
 void WorldMap::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>();

@@ -277,9 +277,9 @@ GUI::GUICustomLoading::GUICustomLoading()
     RegisterMember(this, L"LoadingImage", &GUICustomLoading_data);
 }
 
-// FUNCTION: 0x00728DB0
 // FUNCTION: 0x007287C0 MessageRegistry::RegisterHandler<GUI::GUIFadeToBlackLoading,FadeCompleteMessage,{GUI::GUIFadeToBlackLoading::HandleMessage,0}>
 
+// FUNCTION: 0x00728DB0
 void GUI::GUIFadeToBlackLoading::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

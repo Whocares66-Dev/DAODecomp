@@ -1011,7 +1011,7 @@ void Renderer::SubmissionStage::Submit(RenderContext *ctx)
 
 // FUNCTION: 0x00471E30 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::CameraDistanceGreater>
 
-// FUNCTION: 0x00471F20 std::_Sort<Renderer::SQObject * *,int,Renderer::SOMaterialSort::Less>
+// FUNCTION: 0x00471F20 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::SOMaterialSort::Less>
 
 // From src/Rendering/0x00472010_Renderer_SQObjectVector_SortNearestFirst.cpp
 // FUNCTION: 0x00472010

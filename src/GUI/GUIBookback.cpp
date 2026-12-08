@@ -306,7 +306,6 @@ SmartData::SmartObject *GUI::GUIBookback::Clone()
     return new GUIBookback(*this);
 }
 
-// FUNCTION: 0x00717530
 // FUNCTION: 0x007172A0 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookContentsMessage,{GUI::GUIBookback::HandleMessage,0}>
 
 // FUNCTION: 0x00717320 MessageRegistry::RegisterHandler<GUI::GUIBookback,ShowBookFrontMessage,{GUI::GUIBookback::HandleMessage,0}>
@@ -315,6 +314,7 @@ SmartData::SmartObject *GUI::GUIBookback::Clone()
 
 // FUNCTION: 0x00717420 MessageRegistry::RegisterHandler<GUI::GUIBookback,HideBookBackMessage,{GUI::GUIBookback::HandleMessage,0}>
 
+// FUNCTION: 0x00717530
 void GUI::GUIBookback::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

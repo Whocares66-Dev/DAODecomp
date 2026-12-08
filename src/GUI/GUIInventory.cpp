@@ -704,7 +704,6 @@ bool GUI::GUIInventory::HandleMessage(const SetBackpackSortMessage &message)
 
 // The backpack handler calls the forced-refresh body: both refresh the backpack
 // view (one function in the exe).
-// FUNCTION: 0x007321D0
 // FUNCTION: 0x00731DB0 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyBackpackChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
 
 // FUNCTION: 0x00731E30 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyPlotItemsChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
@@ -721,6 +720,7 @@ bool GUI::GUIInventory::HandleMessage(const SetBackpackSortMessage &message)
 
 // FUNCTION: 0x00732130 MessageRegistry::RegisterHandler<GUI::GUIInventory,SetBackpackSortMessage,{GUI::GUIInventory::HandleMessage,0}>
 
+// FUNCTION: 0x007321D0
 void GUI::GUIInventory::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

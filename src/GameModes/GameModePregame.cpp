@@ -449,11 +449,11 @@ bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
     return true;
 }
 
-// FUNCTION: 0x0064DB30
 // FUNCTION: 0x0064D0F0 MessageRegistry::RegisterHandler<GameModePregame,ShowCreditsMessage,{GameModePregame::HandleMessage,0}>
 
 // FUNCTION: 0x0064DAA0 MessageRegistry::RegisterHandler<GameModePregame,RefreshCreditEntriesMessage,{GameModePregame::HandleMessage,0}>
 
+// FUNCTION: 0x0064DB30
 void GameModePregame::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

@@ -590,7 +590,6 @@ inline SmartData::SmartObject *GUI::GUIContentManager::Clone()
     return new GUIContentManager(*this);
 }
 
-// FUNCTION: 0x00723EA0
 // FUNCTION: 0x00723B20 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInDetailsMessage,{GUI::GUIContentManager::HandleMessage,0}>
 
 // FUNCTION: 0x00723BA0 MessageRegistry::RegisterHandler<GUI::GUIContentManager,AddInEnableMessage,{GUI::GUIContentManager::HandleMessage,0}>
@@ -603,6 +602,7 @@ inline SmartData::SmartObject *GUI::GUIContentManager::Clone()
 
 // FUNCTION: 0x00723DA0 MessageRegistry::RegisterHandler<GUI::GUIContentManager,GUIPRCDialogResultMessage,{GUI::GUIContentManager::HandleMessage,0}>
 
+// FUNCTION: 0x00723EA0
 void GUI::GUIContentManager::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

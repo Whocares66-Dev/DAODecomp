@@ -944,7 +944,6 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
 
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
 
-// FUNCTION: 0x004B4DC0
 // FUNCTION: 0x004B3CB0 MessageRegistry::RegisterHandler<PRCGUIShared,RefreshBalanceAndEntitlementsMessage,{PRCGUIShared::HandleMessage,0}>
 
 // FUNCTION: 0x004B3D10 MessageRegistry::RegisterHandler<PRCGUIShared,InstallContentMessage,{PRCGUIShared::HandleMessage,0}>
@@ -963,6 +962,7 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
 
 // FUNCTION: 0x004B46A0 MessageRegistry::RegisterHandler<PRCGUIShared,BuyDownloadMessage,{PRCGUIShared::HandleMessage,0}>
 
+// FUNCTION: 0x004B4DC0
 void PRCGUIShared::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

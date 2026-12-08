@@ -1814,7 +1814,6 @@ GUI::GUICommunityFeatures::GUICommunityFeatures()
 }
 
 // From src/GUI/0x00627C70_GUI_GUICommunityFeatures_RegisterMessageHandlers.cpp
-// FUNCTION: 0x00627C70
 // FUNCTION: 0x006221D0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,ClearAchievementStatusMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
 
 // FUNCTION: 0x00622250 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,RetrieveScreenshotListMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
@@ -1839,6 +1838,7 @@ GUI::GUICommunityFeatures::GUICommunityFeatures()
 
 // FUNCTION: 0x006272F0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,LoadScreenshotInfoMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
 
+// FUNCTION: 0x00627C70
 void GUI::GUICommunityFeatures::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

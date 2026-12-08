@@ -466,9 +466,9 @@ void GameModeCutscene::Update(float dt)
 }
 
 // From src/GameModes/0x00692D90_GameModeCutscene_RegisterMessageHandlers.cpp
-// FUNCTION: 0x00692D90
 // FUNCTION: 0x00692720 MessageRegistry::RegisterHandler<GameModeCutscene,SkipCutsceneMessage,{GameModeCutscene::HandleMessage,0}>
 
+// FUNCTION: 0x00692D90
 void GameModeCutscene::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage>();

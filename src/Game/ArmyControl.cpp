@@ -251,9 +251,9 @@ ArmyInfo::ArmyInfo(int armyId_, int actionSet_)
     RegisterArmyMember(this, L"CooldownPercent", &cooldownPercent);
 }
 
-// FUNCTION: 0x006FCF30
 // FUNCTION: 0x006FC730 MessageRegistry::RegisterHandler<ArmyControl,UsePlotActionMessage,{ArmyControl::HandleMessage,0}>
 
+// FUNCTION: 0x006FCF30
 void ArmyControl::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<ArmyControl, UsePlotActionMessage, &ArmyControl::HandleMessage>();

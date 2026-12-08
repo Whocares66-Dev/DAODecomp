@@ -118,9 +118,9 @@ bool GameModeDead::HandleMessage(const ::DeathResurrectPartyMessage &)
     return true;
 }
 
-// FUNCTION: 0x0076E550
 // FUNCTION: 0x0076E4C0 MessageRegistry::RegisterHandler<GameModeDead,DeathResurrectPartyMessage,{GameModeDead::HandleMessage,0}>
 
+// FUNCTION: 0x0076E550
 void GameModeDead::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GameModeDead, DeathResurrectPartyMessage, &GameModeDead::HandleMessage>();

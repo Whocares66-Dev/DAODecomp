@@ -144,9 +144,9 @@ bool GameModeMovie::HandleMessage(const ::SkipMovieMessage &)
     return true;
 }
 
-// FUNCTION: 0x006DC1F0
 // FUNCTION: 0x006DC160 MessageRegistry::RegisterHandler<GameModeMovie,SkipMovieMessage,{GameModeMovie::HandleMessage,0}>
 
+// FUNCTION: 0x006DC1F0
 void GameModeMovie::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GameModeMovie, SkipMovieMessage, &GameModeMovie::HandleMessage>();

@@ -410,13 +410,13 @@ bool GUI::GUIScreenshots::HandleMessage(const SelectNoneAllScreenshotsMessage &m
     return true;
 }
 
-// FUNCTION: 0x007215E0
 // FUNCTION: 0x00721460 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,SelectNoneAllScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
 
 // FUNCTION: 0x007214E0 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,DeleteScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
 
 // FUNCTION: 0x00721560 MessageRegistry::RegisterHandler<GUI::GUIScreenshots,UploadScreenshotsMessage,{GUI::GUIScreenshots::HandleMessage,0}>
 
+// FUNCTION: 0x007215E0
 void GUI::GUIScreenshots::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

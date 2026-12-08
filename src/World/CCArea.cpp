@@ -2948,9 +2948,9 @@ void KDCreatureBranch::Set(IKDNode *param_1, IKDNode *param_2, int param_3, floa
     roomMask.vis.d |= b.vis.d;
 }
 
-// FUNCTION: 0x0067F9E0
 // FUNCTION: 0x0067D3B0 MessageRegistry::RegisterHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>
 
+// FUNCTION: 0x0067F9E0
 void CCArea::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>();

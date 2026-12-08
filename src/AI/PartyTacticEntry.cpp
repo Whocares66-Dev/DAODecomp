@@ -1913,7 +1913,6 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
     return found;
 }
 
-// FUNCTION: 0x007B0D20
 // FUNCTION: 0x007AD190 MessageRegistry::RegisterHandler<PartyTactics,DirtyPresetMessage,{PartyTactics::HandleMessage,0}>
 
 // FUNCTION: 0x007AD210 MessageRegistry::RegisterHandler<PartyTactics,SetBehaviourMessage,{PartyTactics::HandleMessage,0}>
@@ -1926,6 +1925,7 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
 
 // FUNCTION: 0x007B0810 MessageRegistry::RegisterHandler<PartyTactics,ValidateActionMessage,{PartyTactics::HandleMessage,0}>
 
+// FUNCTION: 0x007B0D20
 void PartyTactics::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<PartyTactics, LoadPresetMessage, &PartyTactics::HandleMessage>();

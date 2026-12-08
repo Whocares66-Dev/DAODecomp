@@ -4732,7 +4732,6 @@ template <> inline void LinkMessageClassInfo<GUI::StartDraggingMessage>()
     ((GUI::StartDraggingMessage *)0)->GUI::StartDraggingMessage::GetType();
 }
 
-// FUNCTION: 0x00616780
 // FUNCTION: 0x0060CB10 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,SetFullScreenGUIMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
 
 // FUNCTION: 0x0060CBC0 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,ToggleMainInterfaceMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
@@ -4821,6 +4820,7 @@ template <> inline void LinkMessageClassInfo<GUI::StartDraggingMessage>()
 
 // FUNCTION: 0x00613980 MessageRegistry::RegisterHandler<GUI::DragonAgeGUISystem,CycleFullScreenGUILeftMessage,{GUI::DragonAgeGUISystem::HandleMessage,0}>
 
+// FUNCTION: 0x00616780
 void GUI::DragonAgeGUISystem::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

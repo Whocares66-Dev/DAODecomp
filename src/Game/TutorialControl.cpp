@@ -315,9 +315,9 @@ template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorI
     return 0;
 }
 
-// FUNCTION: 0x00693950
 // FUNCTION: 0x006938D0 MessageRegistry::RegisterHandler<TutorialControl,ConsumeTutorialMessage,{TutorialControl::HandleMessage,0}>
 
+// FUNCTION: 0x00693950
 void TutorialControl::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<TutorialControl, ConsumeTutorialMessage, &TutorialControl::HandleMessage>();

@@ -495,11 +495,11 @@ Messages::MessageObserver *CTlkTable::Clone()
     return new CTlkTable(*this);
 }
 
-// FUNCTION: 0x004E5FE0
 // FUNCTION: 0x004E5160 MessageRegistry::RegisterHandler<CTlkTable,RimUnloadedMessage,{CTlkTable::HandleMessage,0}>
 
 // FUNCTION: 0x004E5E40 MessageRegistry::RegisterHandler<CTlkTable,RimLoadedMessage,{CTlkTable::HandleMessage,0}>
 
+// FUNCTION: 0x004E5FE0
 void CTlkTable::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CTlkTable, RimLoadedMessage, &CTlkTable::HandleMessage>();

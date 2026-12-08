@@ -194,11 +194,11 @@ SmartData::SmartObject *GUI::GUIPurchaseConfirm::Clone()
     return new GUIPurchaseConfirm(*this);
 }
 
-// FUNCTION: 0x00724C70
 // FUNCTION: 0x00724AF0 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,ConfirmPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
 
 // FUNCTION: 0x00724B70 MessageRegistry::RegisterHandler<GUI::GUIPurchaseConfirm,CancelPurchaseMessage,{GUI::GUIPurchaseConfirm::HandleMessage,0}>
 
+// FUNCTION: 0x00724C70
 void GUI::GUIPurchaseConfirm::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

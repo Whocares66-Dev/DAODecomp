@@ -4252,7 +4252,6 @@ CCParty::CCParty(int playerId, unsigned int objectId)
     g_clientExoApp->keyboard.ShowLoading();
 }
 
-// FUNCTION: 0x0063B830
 // FUNCTION: 0x00630920 MessageRegistry::RegisterHandler<CCParty,ToggleHoldPartyMessage,{CCParty::HandleMessage,0}>
 
 // FUNCTION: 0x006309A0 MessageRegistry::RegisterHandler<CCParty,HideAlertMessage,{CCParty::HandleMessage,0}>
@@ -4273,6 +4272,7 @@ CCParty::CCParty(int playerId, unsigned int objectId)
 
 // FUNCTION: 0x0063A330 MessageRegistry::RegisterHandler<CCParty,SelectPartyMemberIndexMessage,{CCParty::HandleMessage,0}>
 
+// FUNCTION: 0x0063B830
 void CCParty::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>();

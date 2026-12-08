@@ -2791,7 +2791,6 @@ void GUI::GUIPaperdoll::RegisterTokens()
     MessageFactoryRegistry::Get()->RegisterText<SetCameraPresetMessage>(L"SetCameraPresetMessage");
 }
 
-// FUNCTION: 0x007BD640
 // FUNCTION: 0x007B3310 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,RotatePaperdollLeftMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
 
 // FUNCTION: 0x007B3390 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,RotatePaperdollRightMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
@@ -2812,6 +2811,7 @@ void GUI::GUIPaperdoll::RegisterTokens()
 
 // FUNCTION: 0x007BC8E0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,UpdatePortraitMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
 
+// FUNCTION: 0x007BD640
 void GUI::GUIPaperdoll::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

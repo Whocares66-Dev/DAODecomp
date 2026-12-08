@@ -2525,7 +2525,6 @@ void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEven
     }
 }
 
-// FUNCTION: 0x006F6050
 // FUNCTION: 0x006ED380 MessageRegistry::RegisterHandler<Journal,AcceptChantersQuestMessage,{Journal::HandleMessage,0}>
 
 // FUNCTION: 0x006EE550 MessageRegistry::RegisterHandler<Journal,MarkAllCodexAsReadMessage,{Journal::HandleMessage,0}>
@@ -2536,6 +2535,7 @@ void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEven
 
 // FUNCTION: 0x006F5D20 MessageRegistry::RegisterHandler<Journal,SetActiveQuestMessage,{Journal::HandleMessage,0}>
 
+// FUNCTION: 0x006F6050
 void Journal::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>();

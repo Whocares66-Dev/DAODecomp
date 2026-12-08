@@ -41,9 +41,9 @@ template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(siz
 
 extern const float DAT_00AE2E00;
 
-// CameraRig constants in .rdata, in the exe's order: the behaviour channel masks (0x00B107D0), the update step
-// (0x00B107E8) and the default limits (0x00B107EC). External linkage keeps the non-COMDAT .rdata block intact.
-static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
+// CameraRig constants in .rdata, in the exe's order: the behaviour channel masks (0x00B107D0, AddBehaviour's own
+// table), the update step (0x00B107E8) and the default limits (0x00B107EC). External linkage keeps the non-COMDAT
+// .rdata block intact.
 extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
 
@@ -1154,6 +1154,7 @@ void CameraRig::ClearBehaviours()
 // FUNCTION: 0x006C4430
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
+    static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
     ChunkPool<CameraRigBehaviour> *pool = &behaviourPool;
     CameraRigBehaviour *acquired = pool->AcquireAndInit();
     acquired->kind = kind;

@@ -273,11 +273,11 @@ bool GUI::GUICrafting::HandleMessage(const ::CraftItemMessage &message)
     return false;
 }
 
-// FUNCTION: 0x00726660
 // FUNCTION: 0x00726560 MessageRegistry::RegisterHandler<GUI::GUICrafting,CountIngredientsMessage,{GUI::GUICrafting::HandleMessage,0}>
 
 // FUNCTION: 0x007265E0 MessageRegistry::RegisterHandler<GUI::GUICrafting,CraftItemMessage,{GUI::GUICrafting::HandleMessage,0}>
 
+// FUNCTION: 0x00726660
 void GUI::GUICrafting::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

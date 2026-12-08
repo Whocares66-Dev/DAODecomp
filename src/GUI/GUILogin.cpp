@@ -1559,7 +1559,6 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
     }
 }
 
-// FUNCTION: 0x0061E850
 // FUNCTION: 0x0061B830 MessageRegistry::RegisterHandler<GUI::GUILogin,DoLoginMessage,{GUI::GUILogin::HandleMessage,0}>
 
 // FUNCTION: 0x0061B8B0 MessageRegistry::RegisterHandler<GUI::GUILogin,DoLogoutMessage,{GUI::GUILogin::HandleMessage,0}>
@@ -1588,6 +1587,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int a, const wchar_t *b)
 
 // FUNCTION: 0x0061E4F0 MessageRegistry::RegisterHandler<GUI::GUILogin,CancelTOSMessage,{GUI::GUILogin::HandleMessage,0}>
 
+// FUNCTION: 0x0061E850
 void GUI::GUILogin::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GUI::GUILogin, DoLoginMessage, &GUI::GUILogin::HandleMessage>();

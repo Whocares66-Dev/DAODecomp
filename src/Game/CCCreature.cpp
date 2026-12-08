@@ -14220,7 +14220,6 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
     return true;
 }
 
-// FUNCTION: 0x006C1310
 // FUNCTION: 0x006AA0B0 MessageRegistry::RegisterHandler<CCCreature,AcquireItemMessage,{CCCreature::HandleMessage,0}>
 
 // FUNCTION: 0x006AA130 MessageRegistry::RegisterHandler<CCCreature,AcquireAllItemsMessage,{CCCreature::HandleMessage,0}>
@@ -14247,6 +14246,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
 
 // FUNCTION: 0x006BFC00 MessageRegistry::RegisterHandler<CCCreature,SetSoundSetMessage,{CCCreature::HandleMessage,0}>
 
+// FUNCTION: 0x006C1310
 void CCCreature::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCCreature, AcquireItemMessage, &CCCreature::HandleMessage>();

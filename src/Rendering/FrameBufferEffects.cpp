@@ -76,7 +76,6 @@ unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 bool g_frameEffectsEnabled;
-static unsigned char s_keepOverrideQuad;
 Graphics::Batch *Renderer::FrameBufferEffects::s_fullScreenQuad;
 Graphics::RenderTarget *g_mainRenderTarget;
 Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
@@ -425,6 +424,7 @@ void __cdecl BindMainRenderTarget(unsigned char flag)
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic)
 {
     static Graphics::Batch *s_overrideQuad;
+    static unsigned char s_keepOverrideQuad;
     if (filter != 0)
     {
         if (semantic != 0)

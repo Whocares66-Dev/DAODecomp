@@ -1461,7 +1461,6 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 }
 
 // From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
-// FUNCTION: 0x005166C0
 // FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
 
 // FUNCTION: 0x00512840 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
@@ -1488,6 +1487,7 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 
 // FUNCTION: 0x00515150 MessageRegistry::RegisterHandler<GUI::ScaleformManager,PlayMovieMessage,{ScaleformManager::HandleMessage,0}>
 
+// FUNCTION: 0x005166C0
 void GUI::ScaleformManager::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

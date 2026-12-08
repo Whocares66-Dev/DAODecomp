@@ -1128,7 +1128,6 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
 }
 
 // From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp
-// FUNCTION: 0x00642AD0
 // FUNCTION: 0x006404F0 MessageRegistry::RegisterHandler<GameModeController,Messages::GameMessage,{GameModeController::HandleMessage,0}>
 
 // FUNCTION: 0x00640550 MessageRegistry::RegisterHandler<GameModeController,ShutDownToStartMenuMessage,{GameModeController::HandleMessage,0}>
@@ -1157,6 +1156,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
 
 // FUNCTION: 0x00642A50 MessageRegistry::RegisterHandler<GameModeController,TakeScreenshotMessage,{GameModeController::HandleMessage,0}>
 
+// FUNCTION: 0x00642AD0
 void GameModeController::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

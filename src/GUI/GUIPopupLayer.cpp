@@ -195,9 +195,9 @@ SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
     return new GUIPopupLayer(*this);
 }
 
-// FUNCTION: 0x00709B10
 // FUNCTION: 0x00709A00 MessageRegistry::RegisterHandler<GUI::GUIPopupLayer,ScriptDialogResultMessage,{GUI::GUIPopupLayer::HandleMessage,0}>
 
+// FUNCTION: 0x00709B10
 void GUI::GUIPopupLayer::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

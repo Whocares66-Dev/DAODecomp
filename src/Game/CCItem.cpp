@@ -2491,13 +2491,13 @@ bool CCItem::HandleMessage(const DetachRuneFromItemMessage &msg)
     return result;
 }
 
-// FUNCTION: 0x00759F50
 // FUNCTION: 0x00753FA0 MessageRegistry::RegisterHandler<CCItem,RepairItemMessage,{CCItem::HandleMessage,0}>
 
 // FUNCTION: 0x00759E50 MessageRegistry::RegisterHandler<CCItem,AttachRuneToItemMessage,{CCItem::HandleMessage,0}>
 
 // FUNCTION: 0x00759ED0 MessageRegistry::RegisterHandler<CCItem,DetachRuneFromItemMessage,{CCItem::HandleMessage,0}>
 
+// FUNCTION: 0x00759F50
 void CCItem::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage>();

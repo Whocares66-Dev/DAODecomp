@@ -2669,13 +2669,13 @@ void CCObject::SetMaxHealth(int)
 {
 }
 
-// FUNCTION: 0x00750AE0
 // FUNCTION: 0x0074E990 MessageRegistry::RegisterHandler<CCPlaceable,DisplayFloatyMessage,{CCPlaceable::HandleMessage,0}>
 
 // FUNCTION: 0x0074EA10 MessageRegistry::RegisterHandler<CCPlaceable,InventoryClosedMessage,{CCPlaceable::HandleMessage,0}>
 
 // FUNCTION: 0x0074FDB0 MessageRegistry::RegisterHandler<CCPlaceable,AcquireItemMessage,{CCPlaceable::HandleMessage,0}>
 
+// FUNCTION: 0x00750AE0
 void CCPlaceable::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCPlaceable, DisplayFloatyMessage, &CCPlaceable::HandleMessage>();

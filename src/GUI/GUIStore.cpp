@@ -401,7 +401,6 @@ GUI::GUIStore::GUIStore()
     AddNamedMember(L"StoreView", &storeView);
 }
 
-// FUNCTION: 0x0072A040
 // FUNCTION: 0x00729B40 MessageRegistry::RegisterHandler<GUI::GUIStore,PartyBackpackChangedMessage,{GUI::GUIStore::HandleMessage,0}>
 
 // FUNCTION: 0x00729BC0 MessageRegistry::RegisterHandler<GUI::GUIStore,StoreChangedMessage,{GUI::GUIStore::HandleMessage,0}>
@@ -410,6 +409,7 @@ GUI::GUIStore::GUIStore()
 
 // FUNCTION: 0x00729CC0 MessageRegistry::RegisterHandler<GUI::GUIStore,SetBackpackSortMessage,{GUI::GUIStore::HandleMessage,0}>
 
+// FUNCTION: 0x0072A040
 void GUI::GUIStore::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

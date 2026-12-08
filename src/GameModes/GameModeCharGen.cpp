@@ -235,13 +235,13 @@ void GameModeCharGen::Leave(int arg)
     GUI::GUIPaperdoll::Shutdown();
 }
 
-// FUNCTION: 0x00719910
 // FUNCTION: 0x00719760 MessageRegistry::RegisterHandler<GameModeCharGen,FindAbilityChainsMessage,{GameModeCharGen::HandleMessage,0}>
 
 // FUNCTION: 0x007197F0 MessageRegistry::RegisterHandler<GameModeCharGen,ExitToStartMenuMessage,{GameModeCharGen::HandleMessage,0}>
 
 // FUNCTION: 0x00719880 MessageRegistry::RegisterHandler<GameModeCharGen,CharGenGoBackMessage,{GameModeCharGen::HandleMessage,0}>
 
+// FUNCTION: 0x00719910
 void GameModeCharGen::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

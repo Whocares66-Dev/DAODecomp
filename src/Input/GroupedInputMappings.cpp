@@ -1000,13 +1000,13 @@ Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &
 {
 }
 
-// FUNCTION: 0x00895270
 // FUNCTION: 0x008948F0 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,EnableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
 
 // FUNCTION: 0x00894970 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,DisableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
 
 // FUNCTION: 0x00895090 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,RawInputMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
 
+// FUNCTION: 0x00895270
 void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

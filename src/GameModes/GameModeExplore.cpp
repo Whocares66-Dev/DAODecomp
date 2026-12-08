@@ -4048,7 +4048,6 @@ bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetMessage 
 
 // FUNCTION: 0x007133D0 MessageFactoryRegistry::RegisterText<SetQuickslotMessage>
 
-// FUNCTION: 0x007136D0
 // FUNCTION: 0x0070D9A0 MessageRegistry::RegisterHandler<GameModeExplore,FocusCameraOnObject,{GameModeExplore::HandleMessage,0}>
 
 // FUNCTION: 0x0070DA30 MessageRegistry::RegisterHandler<GameModeExplore,SelectNextCharacterMessage,{GameModeExplore::HandleMessage,0}>
@@ -4133,6 +4132,7 @@ bool GameModeExplore::HandleMessage(const PerformSecondaryActionOnTargetMessage 
 
 // FUNCTION: 0x00713640 MessageRegistry::RegisterHandler<GameModeExplore,PerformSecondaryActionOnTargetMessage,{GameModeExplore::HandleMessage,0}>
 
+// FUNCTION: 0x007136D0
 void GameModeExplore::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GameModeExplore, FocusCameraOnObject, &GameModeExplore::HandleMessage>();

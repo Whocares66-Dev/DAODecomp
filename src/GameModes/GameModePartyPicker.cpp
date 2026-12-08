@@ -935,7 +935,6 @@ void GameModePartyPicker::SetStageCamera()
     cameraRig->SetOrientation(&q, 0.0f, false);
 }
 
-// FUNCTION: 0x00769750
 // FUNCTION: 0x00766570 MessageRegistry::RegisterHandler<GameModePartyPicker,ExitPartyPickerMessage,{GameModePartyPicker::HandleMessage,0}>
 
 // FUNCTION: 0x00766600 MessageRegistry::RegisterHandler<GameModePartyPicker,PanCameraLeftMessage,{GameModePartyPicker::HandleMessage,0}>
@@ -950,6 +949,7 @@ void GameModePartyPicker::SetStageCamera()
 
 // FUNCTION: 0x00768C10 MessageRegistry::RegisterHandler<GameModePartyPicker,SelectPartyMemberUnderCursorMessage,{GameModePartyPicker::HandleMessage,0}>
 
+// FUNCTION: 0x00769750
 void GameModePartyPicker::RegisterMessageHandlers()
 {
     MessageRegistry::Get()

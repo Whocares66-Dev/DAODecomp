@@ -927,7 +927,6 @@ bool Store::HandleMessage(const ::BuyItemMessage &message)
 
 // FUNCTION: 0x007ED7D0 Store::Clone
 
-// FUNCTION: 0x007ED7E0
 // FUNCTION: 0x007EBAE0 MessageRegistry::RegisterHandler<Store,OpenStoreMessage,{Store::HandleMessage,0}>
 
 // FUNCTION: 0x007ED210 MessageRegistry::RegisterHandler<Store,SellItemMessage,{Store::HandleMessage,0}>
@@ -936,6 +935,7 @@ bool Store::HandleMessage(const ::BuyItemMessage &message)
 
 // FUNCTION: 0x007ED770 MessageRegistry::RegisterHandler<Store,BuyItemMessage,{Store::HandleMessage,0}>
 
+// FUNCTION: 0x007ED7E0
 void Store::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<Store, BuyItemMessage, &Store::HandleMessage>();

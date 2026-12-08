@@ -179,9 +179,9 @@ void GUI::GUIDebugOptions::OnShow()
     }
 }
 
-// FUNCTION: 0x0072A9F0
 // FUNCTION: 0x0072A970 MessageRegistry::RegisterHandler<GUI::GUIDebugOptions,TestMessage,{GUI::GUIDebugOptions::HandleMessage,0}>
 
+// FUNCTION: 0x0072A9F0
 void GUI::GUIDebugOptions::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<GUI::GUIDebugOptions, TestMessage, &GUI::GUIDebugOptions::HandleMessage>();

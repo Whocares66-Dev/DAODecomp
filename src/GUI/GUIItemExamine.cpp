@@ -144,9 +144,9 @@ SmartData::SmartObject *GUIItemExamine::Clone()
     return new GUIItemExamine(*this);
 }
 
-// FUNCTION: 0x00720340
 // FUNCTION: 0x00720230 MessageRegistry::RegisterHandler<GUIItemExamine,ShowItemExamineMessage,{GUI::GUIItemExamine::HandleMessage,0}>
 
+// FUNCTION: 0x00720340
 void GUIItemExamine::RegisterMessageHandlers()
 {
     MessageRegistry::Get()
