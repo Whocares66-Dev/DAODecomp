@@ -280,26 +280,10 @@ template <class T> static inline void RegisterMessageText(const ECBase::ECString
     MessageFactoryRegistry::Get()->RegisterText<T>(name);
 }
 
-// The slot and the name as the caller's temporaries (the name built first).
-static inline void ActivateInputModeTemp(const int &slot, const ECBase::ECString &name)
-{
-    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
-}
-
 // The name as the caller's temporary, the slot as this call's.
 static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
 {
-    ActivateInputModeTemp(2, name);
-}
-
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-static inline void PopInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Pop(name);
+    ActivateInputModeSlot(2, name);
 }
 
 static inline bool IsGlowKeyDown()
@@ -2898,53 +2882,53 @@ void GameModeExplore::UpdateInputContext()
                 if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
                     ActivateInputModeLocal(L"CursorOverPartyMember");
                 else
-                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+                    ActivateInputModeSlot(2, L"CursorOverPortrait");
             }
             else if (object->GetCreature()->IsDead())
-                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+                ActivateInputModeSlot(2, L"CursorOverUsableObject");
             else if (g_clientExoApp->GetParty()->IsInParty(object->CGameObject_data.Get()) == 1)
             {
                 if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
-                    ActivateInputModeTemp(2, L"CursorOverPartyMember");
+                    ActivateInputModeSlot(2, L"CursorOverPartyMember");
                 else
-                    ActivateInputModeTemp(2, L"CursorOverPortrait");
+                    ActivateInputModeSlot(2, L"CursorOverPortrait");
             }
             else
             {
                 CCCreature *creature = object->GetCreature();
                 if (!creature->isHostile.Get())
-                    ActivateInputModeTemp(2, L"CursorOverFriendlyNPC");
+                    ActivateInputModeSlot(2, L"CursorOverFriendlyNPC");
                 else
                 {
                     CCCreature *creature2 = object->GetCreature();
                     if (creature2->isHostile.Get())
-                        ActivateInputModeTemp(2, L"CursorOverHostileNPC");
+                        ActivateInputModeSlot(2, L"CursorOverHostileNPC");
                     else
-                        ActivateInputModeTemp(2, L"CursorOverNull");
+                        ActivateInputModeSlot(2, L"CursorOverNull");
                 }
             }
             break;
         case 7:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         case 10:
             if (object->interactive)
-                ActivateInputModeTemp(2, L"CursorOverUsableObject");
+                ActivateInputModeSlot(2, L"CursorOverUsableObject");
             else
-                ActivateInputModeTemp(2, L"CursorOverNull");
+                ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         case 8:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         default:
-            ActivateInputModeTemp(2, L"CursorOverNull");
+            ActivateInputModeSlot(2, L"CursorOverNull");
             break;
         }
     }
     else if (groundWalkable && cursorHit)
-        ActivateInputModeTemp(2, L"CursorOverStaticGeometry");
+        ActivateInputModeSlot(2, L"CursorOverStaticGeometry");
     else
-        ActivateInputModeTemp(2, L"CursorOverNull");
+        ActivateInputModeSlot(2, L"CursorOverNull");
     if (!groundWalkable || !cursorHit)
         s_movePressed = false;
 }

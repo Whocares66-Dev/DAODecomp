@@ -1731,11 +1731,6 @@ void GameModeDialog::Leave(int arg)
 
 Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
 
-static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
-{
-    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
-}
-
 // FUNCTION: 0x006913E0
 bool GameModeDialog::BeginConversation()
 {
@@ -1795,7 +1790,7 @@ bool GameModeDialog::BeginConversation()
 
     guiShown = true;
     DeactivateHostiles();
-    ActivateMode(0, L"GameModeDialog");
+    ActivateInputModeSlot(0, L"GameModeDialog");
     inputLockout = 0.0f;
     finished = false;
     began = true;

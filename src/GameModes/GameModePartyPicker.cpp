@@ -1353,15 +1353,6 @@ GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
 }
 
-// The input mode and sound category names are the caller's temporaries (no /GS
-// buffer cookie, as the original): inline helpers taking them by const
-// reference.
-static inline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 static inline void ResumeSoundCategory(const ECBase::ECString &name)
 {
     SoundManager::Get()->SetCategoryPaused(name, false);
@@ -1404,7 +1395,7 @@ void GameModePartyPicker::Leave(int arg)
     ResumeSoundCategory(L"ambient");
     ResumeSoundCategory(L"vfxamb_combat");
     {
-        DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
+        DeactivateInputMode(0, L"GameModePartyPicker");
     }
     GameMode::Leave(arg);
 }
@@ -1658,17 +1649,11 @@ void GameModePartyPicker::GatherStageMarks()
     SortStageMarks(v104, Pred());
 }
 
-static inline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
 // FUNCTION: 0x0076CF40
 void GameModePartyPicker::Enter()
 {
     GameMode::Enter();
-    ActivatePartyPickerInputMode(L"GameModePartyPicker");
+    ActivateInputMode(0, L"GameModePartyPicker");
     SoundManager::Get()->SetCategoryPaused(L"ambient", true);
     SoundManager::Get()->SetCategoryPaused(L"vfxamb_combat", true);
     finished = false;

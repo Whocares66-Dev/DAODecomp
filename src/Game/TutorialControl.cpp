@@ -27,11 +27,6 @@ Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
 
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
 static inline void MarkAsSeen(CClientOptions *opt, int mode)
 {
     unsigned bit = 1u << (mode - 1);

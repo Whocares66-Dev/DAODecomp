@@ -166,16 +166,6 @@ static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLe
     return *s.defaultValue;
 }
 
-inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-inline void PopInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Pop(name);
-}
-
 // From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
 // FUNCTION: 0x00510850
 Input::AxisPoint *GUI::ScaleformManager::MouseToViewport(Input::AxisPoint *p)

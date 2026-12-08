@@ -96,11 +96,6 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
-static inline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
 extern const unsigned short DAT_00AF02C0;
 
 inline Messages::Private::MessageHandler::MessageHandler()

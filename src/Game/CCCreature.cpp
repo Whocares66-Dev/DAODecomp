@@ -323,19 +323,6 @@ template <>
 void std::_Tree<
     std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
-// The input mode names are the caller's temporaries (no /GS buffer cookie, as
-// the original): inline helpers taking them by const reference (AGENTS.md's
-// string rules).
-static __forceinline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-static __forceinline void PopInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Pop(name);
-}
-
 class SoundPlayParams;
 
 extern const float g_defaultCreatureHeight;
