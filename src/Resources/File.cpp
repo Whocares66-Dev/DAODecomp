@@ -1310,84 +1310,80 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
     return true;
 }
 
-static inline bool CheckShiftBounds(unsigned int pos, int delta, unsigned int size, unsigned int &end)
+static inline bool OffsetInRange(int offset, unsigned int size)
 {
-    if (pos < size)
-    {
-        end = pos + delta;
-        if (static_cast<int>(end) >= 0 && end < size)
-            return true;
-    }
-    return false;
+    return offset >= 0 && static_cast<unsigned int>(offset) < size;
 }
 
-// NONMATCHING: 314 bytes differ; exact size 567 bytes; bounds failure return sits at +0x47 (exe +0x34), end/newKey slots 0x1c/0x20 swap, and loop keeps 0 in ebp / _Mycont in edi (exe _Mycont ebp, kept edi)
-// FUNCTION: 0x004DC930
-bool Gff4::Block::ShiftData(unsigned int pos, int delta)
+// The part of ShiftData behind its first test. It is a function of its own in the original: ShiftData's
+// `return false` block sits right after the `pos` test (the other two tests jump back to it), and the first
+// `delete children` below is expanded while the second is a call, which VC8 decides from the number of branches above
+// each inside the function that holds them (one early return and `if (children)` here).
+static __forceinline bool ShiftRange(Gff4::Block *block, unsigned int pos, int delta)
 {
-    unsigned int end;
-    if (!CheckShiftBounds(pos, delta, size, end))
+    unsigned int end = pos + delta;
+    if (!OffsetInRange(end, block->size))
         return false;
-    char *src = data + pos;
+    char *src = block->data + pos;
     char *dst = src + delta;
     unsigned int count = abs(delta);
     unsigned int moved;
     if (dst > src)
     {
-        moved = size - pos - count;
+        moved = block->size - pos - count;
         memmove(dst, src, moved);
         memset(src, 0xff, count);
     }
     else
     {
-        moved = size - pos;
+        moved = block->size - pos;
         memmove(dst, src, moved);
         memset(dst + moved, 0xff, count);
     }
-    if (children)
+    if (block->children)
     {
-        Map<unsigned int, Block *> *kept = new Map<unsigned int, Block *>(0);
+        Map<unsigned int, Gff4::Block *> *kept = new Map<unsigned int, Gff4::Block *>(0);
         BlockChildMap::Iterator i;
-        static_cast<BlockChildMap *>(children)->BeginInto(i);
+        static_cast<BlockChildMap *>(block->children)->BeginInto(i);
         while (i.valid)
         {
-            unsigned int key = (children)->Key(i);
-            unsigned int newKey = key;
-            bool keep = false;
-            if (key < pos)
+            unsigned int key = block->children->Key(i);
+            if (key < pos && key < end)
             {
-                if (key < end)
-                    keep = true;
+                kept->Insert(key, block->children->ValueOrDefault(i));
             }
-            else if (key < pos + moved)
+            else if (key >= pos && key < pos + moved)
             {
-                newKey = key + delta;
-                keep = true;
-            }
-            if (keep)
-            {
-                kept->Insert(newKey, (children)->ValueOrDefault(i));
+                kept->Insert(key + delta, block->children->ValueOrDefault(i));
             }
             else
             {
-                Block *child = (children)->ValueOrDefault(i);
+                Gff4::Block *child = block->children->ValueOrDefault(i);
                 if (child)
                 {
                     child->Clear();
                     delete child;
                 }
             }
-            (children)->Next(i);
+            block->children->Next(i);
         }
-        delete children;
-        children = kept;
+        delete block->children;
+        block->children = kept;
         if (kept->entries.empty())
         {
             delete kept;
-            children = 0;
+            block->children = 0;
         }
     }
     return true;
+}
+
+// FUNCTION: 0x004DC930
+bool Gff4::Block::ShiftData(unsigned int pos, int delta)
+{
+    if (pos >= size)
+        return false;
+    return ShiftRange(this, pos, delta);
 }
 
 enum TypeFlagBit
