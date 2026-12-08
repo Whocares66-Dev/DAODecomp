@@ -10,17 +10,8 @@
 #include "Physics/PhysicsCloth.h"
 #include "GraphicsStructures/Dependency.h"
 
-template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNodeEmitter *>::End();
-template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNode *>::End();
-template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::End();
 template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
     GraphicsStructures::Dependency *>::operator[](unsigned int);
-template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
-    GraphicsStructures::EmitterPhysicsBindRule>::Begin();
-template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
-    GraphicsStructures::EmitterPhysicsBindRule>::End();
 
 static inline GraphicsStructures::Dependency *&GetDependency(ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps,
                                                              unsigned int index)
@@ -48,17 +39,13 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
         {
             return false;
         }
-        ECBase::ECDynArray<Dependency *> *followed = &object->dependencies[0]->target->dependencies;
-        unsigned int count = followed->InlineSize();
+        ECBase::ECDynArray<Dependency *> &followed = object->dependencies[0]->target->dependencies;
+        unsigned int count = followed.InlineSize();
         unsigned int i = 0;
         bool done = false;
-        do
+        for (; !done && i < count; ++i)
         {
-            if (i >= count)
-            {
-                break;
-            }
-            Dependency *dep = GetDependency(*followed, i);
+            Dependency *dep = GetDependency(followed, i);
             if (dep->IsObjectAttachment() && dep->targetNode != 0)
             {
                 ObjectNode *parent = dep->targetNode->parent;
@@ -68,35 +55,21 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
                     actor = static_cast<Physics::ISimulatableNode *>(parent)->GetPhysicsActor();
                 }
                 unsigned int ecount = object->emitters.InlineSize();
-                unsigned int j = 0;
-                if (ecount > 0)
+                for (unsigned int j = 0; j < ecount; ++j)
                 {
-                    do
+                    ObjectNodeEmitter *em = object->emitters[j];
+                    ECBase::ECDynArray<EmitterPhysicsBindRule> &rules = em->emitterBlueprint->physicsBindRules;
+                    for (EmitterPhysicsBindRule *r = rules.Begin(); r != rules.End(); ++r)
                     {
-                        ObjectNodeEmitter *em = object->emitters[j];
-                        ECBase::ECDynArray<EmitterPhysicsBindRule> *rules = &em->emitterBlueprint->physicsBindRules;
-                        EmitterPhysicsBindRule *r = rules->Begin();
-                        EmitterPhysicsBindRule *rend = rules->End();
-                        if (r != rend)
+                        if (r->type == 4)
                         {
-                            do
-                            {
-                                if (r->type == 4)
-                                {
-                                    result = result |
-                                             em->BindToPhysicsShapes(actor, r->spawnOnSurface, r->useNormalForVelocity);
-                                }
-                                ++r;
-                                rend = rules->End();
-                            } while (r != rend);
+                            result |= em->BindToPhysicsShapes(actor, r->spawnOnSurface, r->useNormalForVelocity);
                         }
-                        ++j;
-                    } while (j < ecount);
+                    }
                 }
                 done = true;
             }
-            ++i;
-        } while (!done);
+        }
     }
     return result;
 }

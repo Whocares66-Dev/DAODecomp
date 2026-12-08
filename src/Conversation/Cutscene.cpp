@@ -4547,16 +4547,13 @@ void EC::Cutscene::Actor::AddExtendedGad(float time, float *position, float *ori
 void EC::Cutscene::Actor::ApplyBlendGads()
 {
     float sum = 0.0f;
-    BlendGadRecord *it = blendList.Begin();
-    while (it != blendList.End())
+    for (BlendGadRecord *it = blendList.Begin(); it != blendList.End(); ++it)
     {
         sum = it->weight + sum;
-        ++it;
     }
     if (1e-06 < sum)
     {
-        it = blendList.Begin();
-        while (it != blendList.End())
+        for (BlendGadRecord *it = blendList.Begin(); it != blendList.End(); ++it)
         {
             float t = it->weight / sum;
             __declspec(align(16)) Vector3 v(it->position[0], it->position[1], it->position[2]);
@@ -4566,14 +4563,11 @@ void EC::Cutscene::Actor::ApplyBlendGads()
             offset.z = v.z * t;
             Quaternion q;
             Quaternion::Slerp(&q, (const Quaternion *)Math::VectorUA4f::UnitW(), &it->orientation, t);
-            Math::Vector4f place;
             Math::Vector4f curPos;
-            const __m128 cur = GetStageLocalPosition(&curPos)->v;
-            place.v = _mm_add_ps(offset.v, cur);
+            Math::Vector4f place(_mm_add_ps(GetStageLocalPosition(&curPos)->v, offset.v));
             SetStagePlace(&place, 0);
             Quaternion prod;
             SetStageLocalOrientation(*Quaternion::Multiply(&prod, q, GetStageLocalOrientation()), false);
-            ++it;
         }
     }
     blendList.Clear(false);

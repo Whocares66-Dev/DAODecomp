@@ -119,8 +119,11 @@ template <class T> class ECDynArray : public std::vector<T>
         return 0;
     }
     // the first element or 0 (inline in the scene code: ISceneInstance
-    // 0x00538E50's light walk, CRoom::TakeInObjects)
-    __forceinline T *Begin()
+    // 0x00538E50's light walk, CRoom::TakeInObjects). Begin and End are plain
+    // inline: VC8 chooses per call whether to expand them (Object::
+    // BindEmittersToFollowedActorShapes 0x00548A70 and BindEmittersToPhysics
+    // 0x0054DD80 call them out of line, 0x005484F0 / 0x00548540 / 0x00599D50)
+    inline T *Begin()
     {
         if (!this->empty())
             return &this->front();
@@ -128,7 +131,7 @@ template <class T> class ECDynArray : public std::vector<T>
     }
     // one past the last element or 0 (inline in Object::AddMorphTargets
     // 0x0054EE40's child walks, 0x0054F000)
-    __forceinline T *End()
+    inline T *End()
     {
         if (this->InlineSize() != 0)
             return &this->back() + 1;
@@ -293,8 +296,8 @@ template <class T> ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other)
     return *this;
 }
 
-// The size test written out (vector::empty's body): a unit that keeps vector<T>::empty out of line must not turn
-// these bodies into calls (ObjectNodeLookup: DataOrNull 0x005C91F0, End 0x00599D50).
+// The size test written out (vector::empty's body), so the out-of-line bodies are the exe's (DataOrNull 0x005C91F0,
+// called by Object::BindEmittersToPhysics 0x0054DD80).
 template <class T> T *ECDynArray<T>::DataOrNull()
 {
     if (this->InlineSize() != 0)

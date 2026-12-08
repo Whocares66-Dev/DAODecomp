@@ -804,11 +804,15 @@ losing matches). Folds annotated where their object emits them: 0x00597CF0 `NxTr
 
 **Still separate, by cause.**
 - `ObjectNodeLookup.cpp` (`BindEmittersToFollowedActorShapes` 0x00548A70, `BindEmittersToPhysics` 0x0054DD80, both
-  `Object`'s): the mechanism is known (dev/compiler_tips.md, "One unit, two inlining choices"): `ECDynArray::Begin/End`
-  plain `inline`, `*dependencies.At(0)` for 0x0053F290 and `IsEmpty()` for 0x0086BEE0; then all 277 of `Object.cpp`
-  match with no `noinline` instantiation. Open before the move: the address library names 0x0053F290
-  `ECDynArray<Dependency*>::operator[]` (the `At` call is a name split until it is `At` or a fold row lists `At`), and
-  plain `inline` `Begin` loses `Cutscene::Actor::ApplyBlendGads` 0x007D8240 (2 bytes left as for-loops).
+  `Object`'s): the mechanism is in place (dev/compiler_tips.md, "One unit, two inlining choices"): `ECDynArray::Begin`
+  and `End` are plain `inline` (whole reach checked; `ApplyBlendGads` 0x007D8240 rewritten to match), and the file
+  needs no `Begin`/`End` instantiations any more. The move itself waits on one name: in `Object.cpp` the exe's call
+  to 0x0053F290 must be `*dependencies.At(0)` (a `noinline` `operator[]<Dependency*>` there would take the unit's
+  other `dependencies[i]` out of line), and the address library names 0x0053F290 `operator[]`; `At` and `operator[]`
+  compile to identical bytes, so that name is not proven either way (scratch/tu9/addrlib_batch19.md). Prepared and
+  checked: `Object.cpp` with both functions at their exe positions (`*object->dependencies.At(0)`, the
+  `GetDependency` helper for the loop's element, `emitters.IsEmpty()`) is 276/277 MATCH, 0x00548A70 0 bytes differ with one
+  reference name (At at operator[]'s address).
 - `~XMLToGff4Converter` 0x0057A550 sits in `ConstructMorphMergeObjectTask`'s object (its only caller is
   `LoadObjectBlueprint` 0x0057A6F0 there): defined in that unit it inlines its member vectors' destructors and calls
   `~ECString` where the exe calls `vector<void*>::_Tidy` and `~wstring`, so it compiles right only with

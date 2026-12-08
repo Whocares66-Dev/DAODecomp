@@ -250,18 +250,29 @@ Two checks after deleting one: the member's instance can differ by unit (`std::v
   `ObjectNodeLookup.cpp`): `Object::BindEmittersToFollowedActorShapes` 0x00548A70 and `BindEmittersToPhysics`
   0x0054DD80 are `Object.cpp`'s (two-build sandwich) but call `ECDynArray::Begin/End` (0x005484F0 / 0x00548540,
   0x00599D50) out of line while the unit's other 275 functions expand them. That is VC8's own per-call choice for a
-  plain `inline` member, not a per-unit `noinline`: with `Begin`/`End` plain `inline` in `ECDynArray.h` (not
-  `__forceinline`) both functions compile in `Object.cpp` with exactly the exe's calls and all 277 match, no
-  instantiation needed; with `__forceinline` only a unit-wide `template __declspec(noinline)` instantiation makes the
-  calls, and that takes 16 other functions out of line. `operator[]` behaves the other way: as plain `inline` it goes
-  out of line at frequency-1 sites the exe expands (17 functions in 14 units, e.g. `CombatAnimTable::PickRandomRow`
-  0x00A3A4A0), so it stays `__forceinline`, and the exe's one out-of-line element call here (0x0053F290, library name
-  `operator[]<Dependency*>`) is `ECDynArray::At` (0 bytes differ, `*deps.At(0)`). The entry test's call to 0x0086BEE0
-  is `ECDynArray::IsEmpty` (folded with `vector::empty`, as for PhysicsObject), not a `noinline` `vector::empty`. So
-  when one unit both expands and calls a header member, first try the member as plain `inline` (and out-of-line
-  members such as `At`/`IsEmpty`/`DataOrNull` for the calls) over the header's whole reach before writing per-unit
-  `noinline` instantiations. Plain `inline` `Begin` costs one function elsewhere so far (`Cutscene::Actor::
-  ApplyBlendGads` 0x007D8240: 2 bytes as for-loops, the `_mm_add_ps` operand registers).
+  plain `inline` member, not a per-unit `noinline`: `Begin`/`End` are plain `inline` in `ECDynArray.h` (not
+  `__forceinline`; checked over all 787 units), and both functions get exactly the exe's calls with no
+  instantiation; with `__forceinline` only a unit-wide `template __declspec(noinline)` instantiation makes the calls,
+  and in `Object.cpp` that takes 16 other functions out of line. `operator[]` behaves the other way: as plain `inline`
+  it goes out of line at frequency-1 sites the exe expands (17 functions in 14 units, e.g.
+  `CombatAnimTable::PickRandomRow` 0x00A3A4A0), so it stays `__forceinline`. The exe's one out-of-line element call
+  in 0x00548A70 (0x0053F290, library name `operator[]<Dependency*>`) compiles as `*deps.At(0)` (0 bytes differ), but
+  the bytes do not say which member it is: `At`, `operator[]` and `operator[] const` give byte-identical out-of-line
+  instances (also for `<Resource>` 0x004D0A90 and `<ArmyInfo*> const` 0x006FC420), so the name stays the library's
+  until other evidence decides. The entry test's call to 0x0086BEE0 is `ECDynArray::IsEmpty` (folded with
+  `vector::empty`, as for PhysicsObject), not a `noinline` `vector::empty`. So when one unit both expands and calls a
+  header member, first try the member as plain `inline` (and out-of-line members such as `At`/`IsEmpty`/`DataOrNull`
+  for the calls) over the header's whole reach before writing per-unit `noinline` instantiations. With plain `inline`
+  `Begin`, `Cutscene::Actor::ApplyBlendGads` 0x007D8240 needs its two walks as plain `for` loops (a `while` loop with
+  the iterator reassigned calls `Begin` out of line) and the stage position as `_mm_add_ps`'s first operand straight
+  from the call (`Math::Vector4f place(_mm_add_ps(GetStageLocalPosition(&curPos)->v, offset.v));`): a function-scope
+  `__m128` copy of it, either operand order, swaps `xmm0`/`xmm1` (2 bytes).
+- A non-template overload beside a function template wins overload resolution for its type, so every instance that
+  compares those values (`std::find`, `std::remove`) calls the overload instead of the template's instance:
+  `CCCreature.cpp` declared `bool SmartData::operator==(const Attribute<short> &, const Attribute<short> &)` (body
+  `a.value == b.value`) next to the template `operator==` (0x0069FC20, `a.Get() == b.Get()`), and the measuring tools
+  bound the overload to 0x0069FC20 with another body. Delete such overloads; the template instance is the exe's
+  (annotated by name, `// FUNCTION: 0x0069FC20 SmartData::operator==<short,...>`, no explicit specialization needed).
 
 ## Emitter fills: operand order, shared template bodies (2026-12-02)
 

@@ -7,11 +7,6 @@
 
 typedef SmartData::Attribute<short> AbilityHeader;
 
-namespace SmartData
-{
-bool operator==(const Attribute<short> &a, const Attribute<short> &b);
-}
-
 class MinimizedAbilityHeaderList : public std::vector<AbilityHeader>
 {
   public:
