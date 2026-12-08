@@ -1256,7 +1256,7 @@ int ClientScriptCommand::EQUIPITEM(int id, int nArgs)
     {
         CCItem *item = g_clientExoApp->GetItemById(itemId);
         if (item != 0)
-            creature->Equip(item, slot, static_cast<int>(ScriptConst::INVALID_WEAPON_SET));
+            creature->Equip(item, slot, ScriptConst::INVALID_WEAPON_SET);
     }
     return 0;
 }
@@ -3098,7 +3098,7 @@ int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
         unsigned objId;
         int pair[2];
     } v;
-    int defaultSlot = static_cast<int>(ScriptConst::INVALID_WEAPON_SET);
+    int defaultSlot = ScriptConst::INVALID_WEAPON_SET;
     v.slot = defaultSlot;
     v.gameObj = 0;
     int result = defaultSlot;
@@ -3668,7 +3668,7 @@ int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopInteger(&n) == 0)
         return VMError::StackUnderflow;
-    ((CClientVirtualMachineCommands *)this)->LogScriptOutput(&s, n);
+    LogScriptOutput(&s, n);
     return 0;
 }
 
@@ -3681,7 +3681,7 @@ int ClientScriptCommand::PRINTTOLOGANDFLUSH(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopInteger(&n) == 0)
         return VMError::StackUnderflow;
-    ((CClientVirtualMachineCommands *)this)->LogScriptOutput(&s, n);
+    LogScriptOutput(&s, n);
     return 0;
 }
 
@@ -4010,7 +4010,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             {
                 if (mode > 0)
                 {
-                    ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
+                    ItemIteratorHandle it(creature->equipment.Get());
                     for (;;)
                     {
                         if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
@@ -4032,7 +4032,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
                 if (mode != 2)
                 {
-                    ItemIteratorHandle it((ItemLocation *)creature->inventory.Get());
+                    ItemIteratorHandle it(creature->inventory.Get());
                     for (;;)
                     {
                         if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
@@ -4059,7 +4059,7 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())
             {
-                ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
+                ItemIteratorHandle it(placeable->inventory.Get());
                 for (;;)
                 {
                     if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
