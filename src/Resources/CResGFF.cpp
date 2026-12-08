@@ -612,7 +612,7 @@ int CResGFF::GetFieldType(unsigned int *structRef, const char *label, int index)
 
 // From src/Resources/0x00A36CF0_CResGFF_GetList.cpp
 // FUNCTION: 0x00A36CF0
-int CResGFF::GetList(ListRef *outList, unsigned int *structHandle, const char *label)
+int CResGFF::GetList(void *outList, unsigned int *structHandle, const char *label)
 {
     if (outList != 0 && structHandle != 0 && label != 0)
     {
@@ -624,8 +624,9 @@ int CResGFF::GetList(ListRef *outList, unsigned int *structHandle, const char *l
             void *p = GetListIndicesPtr(fieldEntry, &bytesLeft);
             if (p != 0 && (unsigned int)bytesLeft >= 4)
             {
-                outList->structHandle = *structHandle;
-                strncpy(outList->label, label, 0x10);
+                ListRef *out = static_cast<ListRef *>(outList);
+                out->structHandle = *structHandle;
+                strncpy(out->label, label, 0x10);
                 return 1;
             }
         }
@@ -650,22 +651,23 @@ static inline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
 
 // From src/Resources/0x00A36D70_CResGFF_GetListCount.cpp
 // FUNCTION: 0x00A36D70
-unsigned int CResGFF::GetListCount(ListRef *list)
+unsigned int CResGFF::GetListCount(void *list)
 {
     return Count((unsigned int *)list, this, (void **)&list);
 }
 
 // From src/Resources/0x00A36DC0_CResGFF_GetListElement.cpp
 // FUNCTION: 0x00A36DC0
-int CResGFF::GetListElement(unsigned int *outStruct, ListRef *list, unsigned int index)
+int CResGFF::GetListElement(unsigned int *outStruct, void *list, unsigned int index)
 {
     int bytesLeft;
     unsigned int *puVar2;
     FieldEntry *fieldEntry;
     if (outStruct != 0 && list != 0)
     {
-        unsigned int fieldIndex = FindFieldIndex(&list->structHandle, list->label);
-        fieldEntry = GetStructField(&list->structHandle, fieldIndex);
+        ListRef *ref = static_cast<ListRef *>(list);
+        unsigned int fieldIndex = FindFieldIndex(&ref->structHandle, ref->label);
+        fieldEntry = GetStructField(&ref->structHandle, fieldIndex);
         if (fieldEntry != 0 && fieldEntry->type == 0xf)
         {
             puVar2 = (unsigned int *)GetListIndicesPtr(fieldEntry, &bytesLeft);
@@ -980,7 +982,7 @@ void *CResGFF::ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int
 }
 
 // FUNCTION: 0x00A375C0
-int CResGFF::AddList(ListRef *outListRef, unsigned int *structRef, const char *label)
+int CResGFF::AddList(void *outListRef, unsigned int *structRef, const char *label)
 {
     if (outListRef != 0 && structRef != 0 && label != 0)
     {
@@ -1009,7 +1011,7 @@ int CResGFF::AddList(ListRef *outListRef, unsigned int *structRef, const char *l
 
 // From src/Resources/0x00A37650_CResGFF_AddListElement.cpp
 // FUNCTION: 0x00A37650
-int CResGFF::AddListElement(unsigned int *outStructIndex, ListRef *listRef, unsigned int structType)
+int CResGFF::AddListElement(unsigned int *outStructIndex, void *listRef, unsigned int structType)
 {
     if (listRef == 0 || outStructIndex == 0)
     {
@@ -1019,7 +1021,8 @@ int CResGFF::AddListElement(unsigned int *outStructIndex, ListRef *listRef, unsi
     {
         GrowBuffers();
     }
-    FieldEntry *fieldEntry = GetStructField(&listRef->structHandle, FindFieldIndex(&listRef->structHandle, listRef->label));
+    ListRef *ref = static_cast<ListRef *>(listRef);
+    FieldEntry *fieldEntry = GetStructField(&ref->structHandle, FindFieldIndex(&ref->structHandle, ref->label));
     if (fieldEntry == 0 || fieldEntry->type != 0xf)
     {
         return 0;

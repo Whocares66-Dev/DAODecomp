@@ -427,17 +427,17 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
 // FUNCTION: 0x00761EC0
 void ItemLocation::LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandle)
 {
-    char list[20];
+    CResGFF::ListRef list;
     unsigned int elem;
 
-    if (gff->GetList(list, structHandle, "ItemList") == 1)
+    if (gff->GetList(&list, structHandle, "ItemList") == 1)
     {
         unsigned int index = 0;
-        if (gff->GetListCount(list) > 0)
+        if (gff->GetListCount(&list) > 0)
         {
             do
             {
-                gff->GetListElement(&elem, list, index);
+                gff->GetListElement(&elem, &list, index);
                 CCItem *item = new CCItem(-1, 0);
                 if (item != 0)
                 {
@@ -451,7 +451,7 @@ void ItemLocation::LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandl
                     }
                 }
                 index = index + 1;
-            } while (index < gff->GetListCount(list));
+            } while (index < gff->GetListCount(&list));
         }
     }
 }

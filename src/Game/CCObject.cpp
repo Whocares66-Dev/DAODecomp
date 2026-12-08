@@ -3537,18 +3537,11 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     destroyable = gff->ReadFieldBYTE(handle, "IsDestroyable", &success, destroyable) != 0;
     plot = gff->ReadFieldBYTE(handle, "Plot", &success, plot) != 0;
     immortal = gff->ReadFieldBYTE(handle, "Immortal", &success, (unsigned char)immortal);
-    union {
-        int i;
-        unsigned u;
-    } eventScripts;
+    unsigned int eventScripts;
     unsigned item;
-    // GetList fills this opaque 20-byte GFF3 list handle.
-    struct
-    {
-        char bytes[20];
-    } list;
-    gff->GetStruct(&eventScripts.i, handle, "EventScripts");
-    gff->GetList(&list, &eventScripts.u, "EnabledEvents");
+    CResGFF::ListRef list;
+    gff->GetStruct(&eventScripts, handle, "EventScripts");
+    gff->GetList(&list, &eventScripts, "EnabledEvents");
     int i = 0;
     while (i < static_cast<int>(gff->GetListCount(&list)))
     {
@@ -3559,7 +3552,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
         disabledEvents.insert(it, id);
         ++i;
     }
-    gff->GetList(&list, &eventScripts.u, "EventListeners");
+    gff->GetList(&list, &eventScripts, "EventListeners");
     for (i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
     {
         gff->GetListElement(&item, &list, i);

@@ -1067,13 +1067,9 @@ int CCModule::LoadModuleIFO()
 {
     unsigned root;
     int success;
-    int eventStruct;
+    unsigned int eventStruct;
     unsigned element;
-    struct
-    {
-        unsigned handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     ECBase::ECString unused;
     ResRef ref;
     ECBase::ECString unused2;
@@ -1111,18 +1107,18 @@ int CCModule::LoadModuleIFO()
     xpScale = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
 
     GetStruct(&eventStruct, &root, "EventScripts");
-    GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
+    GetList(&list, &eventStruct, "EnabledEvents");
     for (int i = 0; i < (int)GetListCount(&list); ++i)
     {
-        GetListElement(&element, &list.handle, i);
+        GetListElement(&element, &list, i);
         int id = ReadFieldINT(&element, "EventId", &success, 0);
         disabledEvents.insert(--disabledEvents.end(), id);
     }
 
-    GetList(&list, (unsigned *)&eventStruct, "EventListeners");
+    GetList(&list, &eventStruct, "EventListeners");
     for (int j = 0; j < (int)GetListCount(&list); ++j)
     {
-        GetListElement(&element, &list.handle, j);
+        GetListElement(&element, &list, j);
         ReadListener(this, new EventListener, element);
     }
 
@@ -1136,8 +1132,8 @@ int CCModule::LoadModuleIFO()
     ECBase::ECString script;
     for (int k = 0; k < (int)GetListCount(&list); ++k)
     {
-        GetListElement((unsigned *)&eventStruct, &list.handle, k);
-        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
+        GetListElement(&eventStruct, &list, k);
+        ReadFieldCResRef(&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
         CVirtualMachine *vm = g_pVirtualMachine;
         ScriptCache *scriptCache = vm->scriptCache;
         scriptCache->Preload(&script);

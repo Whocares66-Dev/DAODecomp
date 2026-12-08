@@ -345,7 +345,7 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
     {
         struct
         {
-            char list[20];
+            CResGFF::ListRef list;
             ECBase::ECString linked;
         } geometry;
         {
@@ -370,9 +370,9 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
         {
             this->highlightHeight = highlight;
         }
-        if (gff->GetList(geometry.list, structHandle, "Geometry") != 0)
+        if (gff->GetList(&geometry.list, structHandle, "Geometry") != 0)
         {
-            unsigned int count = gff->GetListCount(geometry.list);
+            unsigned int count = gff->GetListCount(&geometry.list);
             this->pointCount = count;
             this->outlineCount = count;
             if (this->points != 0)
@@ -394,7 +394,7 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
                 do
                 {
                     unsigned int elem;
-                    if (gff->GetListElement(&elem, geometry.list, i) != 0 && gff->GetStructType(&elem) == 3)
+                    if (gff->GetListElement(&elem, &geometry.list, i) != 0 && gff->GetStructType(&elem) == 3)
                     {
                         Math::Vector4f p;
                         p.x = gff->ReadFieldFLOAT(&elem, "XPoint", &success, 0.0f);
@@ -657,17 +657,17 @@ int CCTriggerAudioVolume::ReadSoundList(CResGFF *gff, unsigned int *gffStruct)
     unsigned int i;
     unsigned int elem;
     int success;
-    char list[0x14];
-    if (gff->GetList(list, gffStruct, "SoundList") != 0)
+    CResGFF::ListRef list;
+    if (gff->GetList(&list, gffStruct, "SoundList") != 0)
     {
-        count = gff->GetListCount(list);
+        count = gff->GetListCount(&list);
         sounds.Resize(count);
         i = 0;
         if (i < count)
         {
             do
             {
-                if (gff->GetListElement(&elem, list, i) != 0 && gff->GetStructType(&elem) == 6)
+                if (gff->GetListElement(&elem, &list, i) != 0 && gff->GetStructType(&elem) == 6)
                 {
                     unsigned int id = gff->ReadFieldDWORD(&elem, "ObjectId", &success, 0xffffffff);
                     CCSoundObject *so;

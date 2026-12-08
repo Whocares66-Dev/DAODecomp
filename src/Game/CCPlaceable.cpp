@@ -2531,10 +2531,10 @@ void CCPlaceable::RestoreState()
 }
 
 // FUNCTION: 0x007500E0
-bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
+bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
 {
     int success = 0;
-    unsigned int appearanceId = gff->ReadFieldDWORD(ref, (char *)"Appearance", &success, 0);
+    unsigned int appearanceId = gff->ReadFieldDWORD(ref, "Appearance", &success, 0);
     ECBase::ECString name;
     C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
     if (GetWalkPatchModelName(table, appearance, &name))

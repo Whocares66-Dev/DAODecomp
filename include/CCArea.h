@@ -268,7 +268,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
                            unsigned int flags);            // 0x0067C610
     int Load();                                            // 0x0068B1B0
-    bool LoadLayout(void *are_gff);                        // 0x0067F290
+    bool LoadLayout(unsigned int *are_gff);                        // 0x0067F290
     bool LoadLevelPhysics(Resources *resource);            // 0x0067D850
     unsigned char LoadPathfindExport(Resources *resource); // 0x0067D6F0
     void LoadStaticPhysicsFile(void *position);            // 0x0067B210

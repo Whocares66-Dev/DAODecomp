@@ -1425,11 +1425,7 @@ struct ReadStoreRefs
 struct ReadStoreBuffers
 {
     Gff4::BlockRef tmp;
-    struct
-    {
-        unsigned int handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     ReadStoreBuffers()
     {
     }
@@ -1519,7 +1515,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
         unsigned int index = 0;
         for (; index < CResGFF::GetListCount(&buffers.list); ++index)
         {
-            if (CResGFF::GetListElement(&slot.handle, &buffers.list.handle, index) != 0 &&
+            if (CResGFF::GetListElement(&slot.handle, &buffers.list, index) != 0 &&
                 CResGFF::GetStructType(&slot.handle) == 0xb)
             {
                 Store *s2 = new Store();
@@ -2696,7 +2692,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     unsigned int slot;
     CCArea *area = this;
     Gff4::BlockRef tmp;
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
     list.block = 0;
@@ -2739,16 +2735,16 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     }
 fallback: {
     CResGFF *g = (CResGFF *)((char *)this + 0x18);
-    if (g->GetList(listBuf, areStruct, "SoundList"))
+    if (g->GetList(&listBuf, areStruct, "SoundList"))
     {
-        slot = g->GetListCount(listBuf);
+        slot = g->GetListCount(&listBuf);
         unsigned int index = 0;
         if (index < slot)
         {
             do
             {
                 unsigned int handle;
-                if (g->GetListElement(&handle, (unsigned int *)listBuf, index) && g->GetStructType(&handle) == 6)
+                if (g->GetListElement(&handle, &listBuf, index) && g->GetStructType(&handle) == 6)
                 {
                     int success;
                     unsigned int oid = g->ReadFieldDWORD(&handle, "ObjectId", &success, 0xffffffff);
@@ -2856,13 +2852,13 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
         }
     }
 
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, areStruct, "WaypointList") != 0)
+    if (CResGFF::GetList(&listBuf, areStruct, "WaypointList") != 0)
     {
-        for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
+        for (idx = 0; idx < CResGFF::GetListCount(&listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 && CResGFF::GetStructType(&elem) == 5)
+            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 && CResGFF::GetStructType(&elem) == 5)
             {
                 unsigned int id = CResGFF::ReadFieldDWORD(&elem, "ObjectId", &success, 0xffffffff);
                 CCWayPoint *p = new CCWayPoint(id);
@@ -2942,13 +2938,13 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
         }
     }
 
-    char listBuf[20];
+    CResGFF::ListRef listBuf;
     unsigned int idx;
-    if (CResGFF::GetList(listBuf, areStruct, "AreaEffectList") != 0)
+    if (CResGFF::GetList(&listBuf, areStruct, "AreaEffectList") != 0)
     {
-        for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
+        for (idx = 0; idx < CResGFF::GetListCount(&listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 &&
+            if (CResGFF::GetListElement(&elem, &listBuf, idx) != 0 &&
                 CResGFF::GetStructType((unsigned int *)&elem) == 0xd)
             {
                 CCAreaOfEffectObject *p = new CCAreaOfEffectObject(0xffffffff);
@@ -3070,7 +3066,7 @@ void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
 }
 
 // FUNCTION: 0x0067F290
-bool CCArea::LoadLayout(void *are_gff)
+bool CCArea::LoadLayout(unsigned int *are_gff)
 {
     int success = 0;
     layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
@@ -3642,11 +3638,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
 {
     int success;
     unsigned element;
-    struct
-    {
-        unsigned handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
     CResGFF *gff = (CResGFF *)((char *)this + 0x18);
     static_cast<int *>(idInfo)[0] = gff->ReadFieldINT(are_gff, "ID", &success, 0);
     static_cast<int *>(idInfo)[1] = gff->ReadFieldINT(are_gff, "Creator_ID", &success, 0);
@@ -3743,7 +3735,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
     Gff4::BlockRef temp;
     unsigned int handle;
     int success;
-    char gffList[20];
+    CResGFF::ListRef gffList;
 
     if (saveStructPtr->block)
     {
@@ -3767,11 +3759,11 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                     continue;
                 }
                 int room1 = -1, room2 = -1;
-                if (GetList(gffList, areStruct, "PlaceableList"))
+                if (GetList(&gffList, areStruct, "PlaceableList"))
                 {
-                    for (unsigned int j = 0; j < GetListCount(gffList); ++j)
+                    for (unsigned int j = 0; j < GetListCount(&gffList); ++j)
                     {
-                        if (GetListElement(&handle, gffList, j) && GetStructType(&handle) == 9)
+                        if (GetListElement(&handle, &gffList, j) && GetStructType(&handle) == 9)
                         {
                             float x = ReadFieldFLOAT(&handle, "XPosition", &success, 0.0f);
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
@@ -3799,11 +3791,11 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
             return 1;
         }
     }
-    if (GetList(gffList, areStruct, "PlaceableList"))
+    if (GetList(&gffList, areStruct, "PlaceableList"))
     {
-        for (unsigned int i = 0; i < GetListCount(gffList); ++i)
+        for (unsigned int i = 0; i < GetListCount(&gffList); ++i)
         {
-            if (GetListElement(&handle, gffList, i) && GetStructType(&handle) == 9)
+            if (GetListElement(&handle, &gffList, i) && GetStructType(&handle) == 9)
             {
                 CCPlaceable *placeable = new CCPlaceable(-1);
                 if (!placeable)
@@ -3931,13 +3923,13 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
     }
     if (areaMinImportance != -1)
     {
-        char listBuf[20];
+        CResGFF::ListRef listBuf;
         unsigned int structHandle;
-        if (CResGFF::GetList(listBuf, areStruct, "CreatureList") != 0)
+        if (CResGFF::GetList(&listBuf, areStruct, "CreatureList") != 0)
         {
-            for (unsigned int i = 0; i < CResGFF::GetListCount(listBuf); i++)
+            for (unsigned int i = 0; i < CResGFF::GetListCount(&listBuf); i++)
             {
-                if (CResGFF::GetListElement(&structHandle, listBuf, i) != 0 &&
+                if (CResGFF::GetListElement(&structHandle, &listBuf, i) != 0 &&
                     CResGFF::GetStructType(&structHandle) == 4)
                 {
                     int success = 1;
@@ -5460,7 +5452,7 @@ static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF 
 int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
 {
     unsigned int id;
-    char list[20];
+    CResGFF::ListRef list;
     Gff4::BlockRef genericList(0, 0, 0);
     Gff4::BlockRef structList(0, 0, 0);
     Gff4::BlockRef empty(0, 0, 0);
@@ -5512,11 +5504,11 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
     else
     {
         unsigned int handle;
-        if (GetList(list, areStruct, "TriggerList"))
+        if (GetList(&list, areStruct, "TriggerList"))
         {
-            for (unsigned int index = 0; index < GetListCount(list); ++index)
+            for (unsigned int index = 0; index < GetListCount(&list); ++index)
             {
-                if (GetListElement(&handle, list, index) && GetStructType(&handle) == 1)
+                if (GetListElement(&handle, &list, index) && GetStructType(&handle) == 1)
                 {
                     int success;
                     int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
@@ -5621,11 +5613,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
 {
     unsigned int elem;
     unsigned int saveStruct;
-    struct
-    {
-        unsigned int handle;
-        char label[16];
-    } list;
+    CResGFF::ListRef list;
 
     ScriptVariableTable *vt = &variableTable;
     if (vt != 0)
@@ -5636,7 +5624,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
         areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
     }
 
-    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
+    CResGFF::GetStruct(&saveStruct, areStruct, "EventScripts");
     // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
     // and switch the listed events off.
     CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
@@ -5645,7 +5633,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
     {
         std::set<int> *tree = &disabledEvents;
-        CResGFF::GetListElement(&elem, &list.handle, index);
+        CResGFF::GetListElement(&elem, &list, index);
         int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
         std::set<int>::iterator hint = tree->end();
         --hint;
@@ -5655,7 +5643,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     CResGFF::GetList(&list, &saveStruct, "EventListeners");
     for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
     {
-        CResGFF::GetListElement(&elem, &list.handle, idx);
+        CResGFF::GetListElement(&elem, &list, idx);
         EventListener *listener = new EventListener();
         listener->ReadFromGff3(this, &elem);
         eventListeners.push_back(listener);
