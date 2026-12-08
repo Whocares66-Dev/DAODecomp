@@ -877,9 +877,9 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
         ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, AsStringArg(vals[2]));
         secondaryMap.Set(FindMapByName(secondaryName));
         vals[1] = 0;
-        guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
+        guiStatus.Set(saveStruct->GetRawDword(0x4196, vals[1]));
         vals[1] = 0;
-        lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, &vals[1]));
+        lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, vals[1]));
     }
 }
 

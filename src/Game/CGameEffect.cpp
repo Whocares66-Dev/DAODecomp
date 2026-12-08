@@ -227,32 +227,32 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int * parentStruct, Gff
         v2.blockOffset = 0;
         v2.offset = 0;
         scratch = 0;
-        this->id = block->GetRawDword(Gff4::FieldId::SavegameEffectID, &scratch);
+        this->id = block->GetRawDword(Gff4::FieldId::SavegameEffectID, scratch);
         scratch = this->effectType;
-        this->effectType = block->GetRawDword(Gff4::FieldId::SavegameEffectType, &scratch);
+        this->effectType = block->GetRawDword(Gff4::FieldId::SavegameEffectType, scratch);
         scratch = this->durationType;
-        this->durationType = block->GetRawDword(Gff4::FieldId::SavegameEffectDurationType, &scratch);
+        this->durationType = block->GetRawDword(Gff4::FieldId::SavegameEffectDurationType, scratch);
         scratch = this->duration;
-        this->duration = block->GetRawDword(Gff4::FieldId::SavegameEffectDuration, &scratch);
+        this->duration = block->GetRawDword(Gff4::FieldId::SavegameEffectDuration, scratch);
         scratch = this->elapsed;
-        this->elapsed = block->GetRawDword(Gff4::FieldId::SavegameEffectTimeIndex, &scratch);
+        this->elapsed = block->GetRawDword(Gff4::FieldId::SavegameEffectTimeIndex, scratch);
         scratch = GetAnimation();
-        this->animation = block->GetRawDword(Gff4::FieldId::SavegameEffectAnimation, &scratch);
+        this->animation = block->GetRawDword(Gff4::FieldId::SavegameEffectAnimation, scratch);
         scratch = this->GetAnimationPriority();
-        this->animationPriority = block->GetRawDword(Gff4::FieldId::SavegameEffectPriority, &scratch);
+        this->animationPriority = block->GetRawDword(Gff4::FieldId::SavegameEffectPriority, scratch);
         scratch = this->creatorId;
-        this->SetCreator(block->GetRawDword(Gff4::FieldId::SavegameEffectCreator, &scratch));
+        this->SetCreator(block->GetRawDword(Gff4::FieldId::SavegameEffectCreator, scratch));
         scratch = this->abilityId;
-        this->abilityId = block->GetRawDword(Gff4::FieldId::SavegameEffectAbilityID, &scratch);
+        this->abilityId = block->GetRawDword(Gff4::FieldId::SavegameEffectAbilityID, scratch);
         if (block->HasField(Gff4::FieldId::SavegameEffectResource2))
         {
             scratch = this->aoeObjectId;
-            this->aoeObjectId = block->GetRawDword(Gff4::FieldId::SavegameEffectResource2, &scratch);
+            this->aoeObjectId = block->GetRawDword(Gff4::FieldId::SavegameEffectResource2, scratch);
         }
         if (!block->IsFieldUnset(Gff4::FieldId::SavegameEffectFlags))
         {
             scratch = GetFlags();
-            this->flags = block->GetRawDword(Gff4::FieldId::SavegameEffectFlags, &scratch);
+            this->flags = block->GetRawDword(Gff4::FieldId::SavegameEffectFlags, scratch);
         }
         v1 = block->GetStructField(Gff4::FieldId::SavegameDataarray);
         if (block->HasField(Gff4::FieldId::SavegameEffectEngineData))

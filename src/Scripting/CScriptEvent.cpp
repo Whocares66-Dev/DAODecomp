@@ -252,10 +252,10 @@ int CScriptEvent::ReadFromSave(Gff4::BlockRef *readerPtr)
     Gff4::BlockRef *reader = readerPtr;
     {
         unsigned int fallback = type;
-        type = reader->GetRawDword(0x411e, &fallback);
+        type = reader->GetRawDword(0x411e, fallback);
     }
-    creator = reader->GetRawDword(0x411f, &creator);
-    target = reader->GetRawDword(0x4120, &target);
+    creator = reader->GetRawDword(0x411f, creator);
+    target = reader->GetRawDword(0x4120, target);
     ownScript = reader->GetStringById(0x4122, ownScript);
 
     Gff4::BlockRef list;

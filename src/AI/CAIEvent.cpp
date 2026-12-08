@@ -107,13 +107,13 @@ void CAIEvent::WriteToSave(Gff4::BlockRef *saveStruct)
 int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
 {
     unsigned int a = dueDay;
-    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, &a);
+    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, a);
     unsigned int b = dueMilliseconds;
-    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, &b);
-    callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, &callerId);
-    targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, &targetId);
+    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, b);
+    callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, callerId);
+    targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, targetId);
     b = kind;
-    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, &b);
+    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, b);
     data = 0;
     return true;
 }
@@ -145,7 +145,7 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
     int result = 0;
     unsigned int local = 0;
-    int type = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, &local);
+    int type = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, local);
     switch (type)
     {
     case 6:

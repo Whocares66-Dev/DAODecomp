@@ -2906,9 +2906,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
     Gff4::BlockRef *s = saveStruct;
     if (s->block)
     {
-        SetPosition(
-            (s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, &position.x)),
-            false);
+        SetPosition((s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, position)), false);
         if (s->HasField(Gff4::FieldId::Orientation))
         {
             placementRotation = s->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
@@ -2918,7 +2916,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
         if (s->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
         {
             unsigned int def = 0;
-            unsigned int id = s->GetRawDword(Gff4::FieldId::SavegameObjectLoopingAnimation, &def);
+            unsigned int id = s->GetRawDword(Gff4::FieldId::SavegameObjectLoopingAnimation, def);
             GetAnimation()->nextAnimId = id;
             ECBase::ECString tree(L"");
             ECBase::ECString name(L"");
@@ -2929,17 +2927,17 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
         if (s->HasField(Gff4::FieldId::SavegameObjectActive))
         {
             unsigned char d = active;
-            active = s->GetUInt8(Gff4::FieldId::SavegameObjectActive, &d) != 0;
+            active = s->GetUInt8(Gff4::FieldId::SavegameObjectActive, d) != 0;
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectImmortal))
         {
             unsigned char d = (unsigned char)immortal;
-            immortal = s->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, &d) != 0;
+            immortal = s->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, d) != 0;
         }
         if (s->HasField(Gff4::FieldId::SavegameObjectPlot))
         {
             unsigned char d = plot;
-            plot = s->GetUInt8(Gff4::FieldId::SavegameObjectPlot, &d) != 0;
+            plot = s->GetUInt8(Gff4::FieldId::SavegameObjectPlot, d) != 0;
         }
         if (ScriptVariableTable::SaveStructHasList(s))
             scriptVariables.ReadFromSave(s, 0, true);
@@ -2985,7 +2983,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             tag = res;
         if (tag != &tagText)
             SetTag(&tag);
-        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, (unsigned int *)&teamId);
+        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, *(const unsigned int *)&teamId);
         if (s->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
             interactionRadius = s->GetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
         if (g_clientExoApp->GetLoadingData()->loadedFromSave)

@@ -281,13 +281,13 @@ static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &e
 {
     unsigned int defaultValue;
     defaultValue = 0;
-    bark->owner = element.GetRawDword(0x4093, &defaultValue);
+    bark->owner = element.GetRawDword(0x4093, defaultValue);
     defaultValue = 0;
-    bark->otherId = element.GetRawDword(0x4094, &defaultValue);
+    bark->otherId = element.GetRawDword(0x4094, defaultValue);
     defaultValue = 0;
     bark->text = element.GetStringById(0x4095, *reinterpret_cast<const ECBase::ECString *>(&defaultValue));
     defaultValue = 0;
-    bark->startStrref = element.GetRawDword(0x4096, &defaultValue);
+    bark->startStrref = element.GetRawDword(0x4096, defaultValue);
 }
 
 // FUNCTION: 0x006FED90

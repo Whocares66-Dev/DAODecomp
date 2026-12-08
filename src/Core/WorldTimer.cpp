@@ -407,9 +407,9 @@ int EC::WorldTimer::Load(Gff4::BlockRef *reader)
 {
     Gff4::BlockRef *r = reader;
     unsigned int a = 0;
-    int day = r->GetRawDword(0x413d, &a);
+    int day = r->GetRawDword(0x413d, a);
     unsigned int b = 0;
-    int ms = r->GetRawDword(0x413e, &b);
+    int ms = r->GetRawDword(0x413e, b);
     SetWorldTime(day, ms, false);
     Advance();
     Advance();

@@ -1299,14 +1299,14 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     {
         Gff4::BlockRef *blk = &gffStruct;
         def = 0;
-        SetType(blk->GetUInt8(0x4152, &def));
+        SetType(blk->GetUInt8(0x4152, def));
         def = 0;
-        int v = blk->GetUInt8(0x4154, &def);
+        int v = blk->GetUInt8(0x4154, def);
         isStatic = v;
         if (blk->HasField(0x4156))
         {
             def = 0;
-            int v2 = blk->GetUInt8(0x4156, &def);
+            int v2 = blk->GetUInt8(0x4156, def);
             playerIssued = v2;
         }
         Gff4::BlockRef child = blk->GetStructField(0x4155);
@@ -1354,15 +1354,15 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
 int SubAction::Read(Gff4::BlockRef *gffStruct)
 {
     unsigned int word = type;
-    type = gffStruct->GetRawDword(0x415b, &word);
+    type = gffStruct->GetRawDword(0x415b, word);
     unsigned char b = uninterruptible;
-    uninterruptible = gffStruct->GetUInt8(0x415c, &b) != 0;
+    uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
     b = (unsigned char)savedField415D;
-    savedField415D = gffStruct->GetUInt8(0x415d, &b);
-    elapsedMs = gffStruct->GetRawDword(0x415e, (unsigned int *)&elapsedMs);
-    savedField415F = gffStruct->GetRawDword(0x415f, (unsigned int *)&savedField415F);
-    durationMs = gffStruct->GetRawDword(0x4160, (unsigned int *)&durationMs);
-    startDelayMs = gffStruct->GetRawDword(0x4161, (unsigned int *)&startDelayMs);
+    savedField415D = gffStruct->GetUInt8(0x415d, b);
+    elapsedMs = gffStruct->GetRawDword(0x415e, *(const unsigned int *)&elapsedMs);
+    savedField415F = gffStruct->GetRawDword(0x415f, *(const unsigned int *)&savedField415F);
+    durationMs = gffStruct->GetRawDword(0x4160, *(const unsigned int *)&durationMs);
+    startDelayMs = gffStruct->GetRawDword(0x4161, *(const unsigned int *)&startDelayMs);
     Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
     if (buf.block != 0)
     {

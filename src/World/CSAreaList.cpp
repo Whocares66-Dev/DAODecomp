@@ -255,7 +255,7 @@ int CSAreaList::LoadAreas()
     Gff4::BlockRef block = save->GetAreaStruct(name, false);
     if (block.block != 0)
     {
-        id = block.GetRawDword(0x17, &defaultId);
+        id = block.GetRawDword(0x17, defaultId);
     }
     CCArea *area = g_clientExoApp->GetAreaById(id);
     if (area != 0)

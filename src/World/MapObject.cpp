@@ -737,7 +737,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     if (save->HasField(0x17))
     {
         unsigned int def = 0;
-        CGameObject_data.Set(save->GetRawDword(0x17, &def));
+        CGameObject_data.Set(save->GetRawDword(0x17, def));
     }
     struct
     {

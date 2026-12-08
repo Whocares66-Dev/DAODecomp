@@ -347,7 +347,7 @@ static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBuff
 
 template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
 {
-    return b->GetRawDword(id, &def);
+    return b->GetRawDword(id, def);
 }
 
 static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
@@ -5169,7 +5169,8 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                     record = *structList.GetStructListElement(&element, index);
                 }
                 current = record;
-                CCTrigger *trigger = CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type));
+                CCTrigger *trigger =
+                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, type));
                 if (trigger)
                     LoadTrigger(this, trigger, 0, 0, &record, id);
                 ++index;
@@ -5955,7 +5956,7 @@ int CCArea::Load()
         if (tmp.block != 0)
         {
             unsigned int def = 0;
-            unsigned int rawObjId = tmp.GetRawDword(Gff4::FieldId::ObjectID, &def);
+            unsigned int rawObjId = tmp.GetRawDword(Gff4::FieldId::ObjectID, def);
             if (rawObjId != 0xFFFFFFFF)
             {
                 save = tmp;

@@ -169,7 +169,7 @@ void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int arg)
     {
         SmartData::Attribute<int> *a = &maxItems;
         unsigned int value = a->Get();
-        a->Set(blockRef->GetRawDword(0x3f62, &value));
+        a->Set(blockRef->GetRawDword(0x3f62, value));
         ItemLocation::LoadItemList(blockRef, arg);
     }
 }

@@ -425,7 +425,7 @@ void HostilityRow::Load(Gff4::BlockRef *r)
     if (r->block != 0)
     {
         unsigned int tmp = (unsigned int)groupId;
-        groupId = (int)r->GetRawDword(0x4043, &tmp);
+        groupId = (int)r->GetRawDword(0x4043, tmp);
         Gff4::BlockRef sub;
         r->GetStructFieldRef(&sub, 0x4044);
         if (sub.block != 0)

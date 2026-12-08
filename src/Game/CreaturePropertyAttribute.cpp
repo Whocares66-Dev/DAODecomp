@@ -674,8 +674,8 @@ void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *structReaderOrWrit
     CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
     Gff4::BlockRef *r = structReaderOrWriter;
     current = r->GetFloat(0x3fae, current);
-    regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, (unsigned int *)&regenerationPropertyNonCombat);
-    regenerationPropertyCombat = r->GetRawDword(0x3faf, (unsigned int *)&regenerationPropertyCombat);
+    regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, *(const unsigned int *)&regenerationPropertyNonCombat);
+    regenerationPropertyCombat = r->GetRawDword(0x3faf, *(const unsigned int *)&regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp

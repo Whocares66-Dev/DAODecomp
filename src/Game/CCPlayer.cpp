@@ -324,7 +324,7 @@ int CCPlayer::LoadFromSavegame(int arg)
             if (rec.block != zero)
             {
                 unsigned int tmp = heroId;
-                heroId = rec.GetRawDword(Gff4::FieldId::ObjectID, &tmp);
+                heroId = rec.GetRawDword(Gff4::FieldId::ObjectID, tmp);
             }
             if (root.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
@@ -333,12 +333,12 @@ int CCPlayer::LoadFromSavegame(int arg)
                 fa->Set(root.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, def));
                 SmartData::Attribute<bool> *ba = &attrBool74;
                 unsigned char def8 = ba->Get();
-                ba->Set(root.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, &def8) != 0);
+                ba->Set(root.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, def8) != 0);
             }
             if (!root.IsFieldUnset(Gff4::FieldId::SavegamePlayerTimePlayed))
             {
                 unsigned int z = zero;
-                secondsPlayed = root.GetRawDword(Gff4::FieldId::SavegamePlayerTimePlayed, &z);
+                secondsPlayed = root.GetRawDword(Gff4::FieldId::SavegamePlayerTimePlayed, z);
             }
             else
             {

@@ -1082,7 +1082,7 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
 
 // From src/Resources/0x00643ED0_Gff4_BlockRef_GetUInt64.cpp
 // FUNCTION: 0x00643ED0
-unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *defaultValue)
+unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long long &defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -1094,7 +1094,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *de
             AddOffset(*(volatile int *)&blockOffset, GetFieldOffset(static_cast<volatile Gff4::Field *>(f))),
             TypeWord(t));
     }
-    return *defaultValue;
+    return defaultValue;
 }
 
 // folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
@@ -1110,7 +1110,7 @@ static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 
 static inline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
 {
-    return r.GetRawDword(id, &def);
+    return r.GetRawDword(id, def);
 }
 
 static __forceinline void WriteAbilityList(Gff4::BlockRef &record, unsigned int field, TiXmlElement *data,
@@ -1179,7 +1179,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, 0x424b, 0u);
             int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
+            unsigned long long timestamp =
+                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString screenshot =
                 record.GetStringById(0x424e, reinterpret_cast<const ECBase::ECString &>((const int &)0));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
@@ -1206,7 +1207,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, 0x424b, 0u);
             int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
+            unsigned long long timestamp =
+                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -2211,7 +2213,7 @@ bool SaveGame::PrepareTemplates()
     {
         Gff4::BlockRef version;
         unsigned int local_10 = 0;
-        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
+        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, local_10);
         if (n >= 1)
         {
             if (BuildRootTemplate(saveFile) == 0)

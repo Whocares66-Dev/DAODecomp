@@ -325,16 +325,16 @@ void ArmyInfo::ReadFromSave(Gff4::BlockRef *block)
     if (block->block != 0)
     {
         saveStruct = (void *)zero;
-        unsigned int stateValue = block->GetUInt16(0x41cd, (short *)&saveStruct);
+        unsigned int stateValue = block->GetUInt16(0x41cd, *(const unsigned short *)&saveStruct);
         volatile int *__restrict statePtr = state.GetValueAddress();
         *statePtr = stateValue;
         saveStruct = (void *)zero;
-        unsigned int healthValue = block->GetRawDword(0x41ce, (unsigned int *)&saveStruct);
+        unsigned int healthValue = block->GetRawDword(0x41ce, *(const unsigned int *)&saveStruct);
         *health.GetValueAddress() = healthValue;
         if (block->HasField(0x41cf))
         {
             *(unsigned char *)&saveStruct = zero;
-            updated.Set(block->GetUInt8(0x41cf, (unsigned char *)&saveStruct) != 0);
+            updated.Set(block->GetUInt8(0x41cf, *(const unsigned char *)&saveStruct) != 0);
         }
     }
 }
@@ -560,8 +560,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
                 cur = *elem;
                 if (cur.block != 0)
                 {
-                    int d = 0;
-                    unsigned int id = cur.GetUInt16(0x41cc, (short *)&d);
+                    unsigned int id = cur.GetUInt16(0x41cc, 0);
                     info = LookupArmyInfo(id);
                     if (info != 0)
                     {
@@ -573,13 +572,13 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
         bool value;
         {
             int d = 0;
-            value = saveStruct->GetUInt8(0x41c9, (unsigned char *)&d) != 0;
+            value = saveStruct->GetUInt8(0x41c9, *(const unsigned char *)&d) != 0;
         }
         *enabled.GetValueAddress() = value;
         unsigned int set;
         {
             int d = 0;
-            set = saveStruct->GetUInt8(0x41ca, (unsigned char *)&d);
+            set = saveStruct->GetUInt8(0x41ca, *(const unsigned char *)&d);
         }
         ForScript_SetPlotActionSet(set);
     }

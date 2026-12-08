@@ -91,15 +91,15 @@ class BlockRef
     __declspec(noalias) void SetStringById(unsigned int id, const ECBase::ECString *value); // 0x004799E0
     void SetWideString(int fieldId, const wchar_t **text);                                    // 0x006432A0
     void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
-    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char *defaultValue); // 0x0062AB60
-    unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530
+    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, const unsigned char &defaultValue); // 0x0062AB60
+    unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);                           // 0x006AD530
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
-                                                 unsigned int *defaultValue); // 0x0047C8E0
+                                                 const unsigned int &defaultValue); // 0x0047C8E0
     unsigned long long GetUInt64(int fieldId,
-                                 unsigned long long *defaultValue);  // 0x00643ED0
+                                 const unsigned long long &defaultValue); // 0x00643ED0
     float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
     Math::Vector4f *ReadVector3ById(Math::Vector4f *out, unsigned int label,
-                          float *defaultValue);                                      // 0x005FF7A0
+                                    const Math::Vector4f &defaultValue);            // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
 #ifdef DAO_GFF4_GETSTRINGBYID_NOALIAS
     __declspec(noalias) ECBase::ECString GetStringById(unsigned int id,

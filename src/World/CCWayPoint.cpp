@@ -247,12 +247,12 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
         if (saveStruct->block != 0)
         {
             CCObject::LoadFromStruct(saveStruct);
-            hasMapNote = (defaultByte = 0, r->GetUInt8(0x4146, &defaultByte));
+            hasMapNote = (defaultByte = 0, r->GetUInt8(0x4146, defaultByte));
             if (hasMapNote != 0)
             {
-                mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, &defaultByte));
+                mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, defaultByte));
                 unsigned int defType = 0;
-                unsigned int t = r->GetRawDword(0x4149, &defType);
+                unsigned int t = r->GetRawDword(0x4149, defType);
                 mapNoteType = t;
                 if (t != 0)
                 {

@@ -638,7 +638,7 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
     if (saveStruct->block != 0)
     {
         unsigned int value = activeWeaponSet.Get();
-        activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, &value));
+        activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, value));
         ItemLocation::LoadItemList(saveStruct, 0x3f5b);
     }
 }

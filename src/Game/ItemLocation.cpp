@@ -637,7 +637,7 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                 if (entry.block != 0)
                 {
                     unsigned int defItemId = (unsigned int)-1;
-                    unsigned int itemId = entry.GetRawDword(0x17, &defItemId);
+                    unsigned int itemId = entry.GetRawDword(0x17, defItemId);
                     CCItem *item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0)
                     {

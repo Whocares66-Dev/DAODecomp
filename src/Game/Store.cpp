@@ -130,7 +130,7 @@ __forceinline void AppendList(ECBase::ECDynArray<unsigned int> &vec, unsigned in
 
 inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned int value)
 {
-    return block->GetRawDword(id, &value);
+    return block->GetRawDword(id, value);
 }
 
 __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned int &value)

@@ -395,7 +395,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
 }
 
 // FUNCTION: 0x0062AB60
-unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defaultValue)
+unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char &defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -405,7 +405,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
         return block->ReadByteChecked(blockOffset + GetGff4FieldOffset(field),
                                       reinterpret_cast<const TypeWord &>(field->typeWord));
     }
-    return *defaultValue;
+    return defaultValue;
 }
 
 // FUNCTION: 0x0062ABC0 ECBase::ECList<Ability *>::erase
@@ -780,7 +780,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                 {
                     Gff4::BlockRef elem;
                     list.GetStructListElement(&elem, index);
-                    int entryId = (int)elem.GetRawDword(0x3fb7, &state.defaultDword);
+                    int entryId = (int)elem.GetRawDword(0x3fb7, state.defaultDword);
                     if (entryId != 0)
                     {
                         QuickslotEntry *entry = new QuickslotEntry;
@@ -791,7 +791,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                         if (elem.HasField(0x3fcb))
                         {
                             unsigned int fallback = 0;
-                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, (unsigned char *)&fallback);
+                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, *(const unsigned char *)&fallback);
                             slot = (int)(char)savedSlot;
                         }
                         bar->entries.insert(std::pair<const int, QuickslotEntry *>(slot, entry));
@@ -808,7 +808,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     if (saveStruct->HasField(0x3fbd))
     {
         unsigned int fallback = (unsigned int)activeQuickbar;
-        int v = (int)saveStruct->GetRawDword(0x3fbd, &fallback);
+        int v = (int)saveStruct->GetRawDword(0x3fbd, fallback);
         if (v < 5)
         {
             activeQuickbar = v;
@@ -818,13 +818,13 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     if (saveStruct->HasField(0x3fbe))
     {
         defaultByte = quickbarLocked.Get();
-        quickbarLocked.Set(saveStruct->GetUInt8(0x3fbe, &defaultByte) != 0);
+        quickbarLocked.Set(saveStruct->GetUInt8(0x3fbe, defaultByte) != 0);
     }
 
     if (saveStruct->HasField(0x3fc9))
     {
         defaultByte = (unsigned char)autoLevelUp.Get();
-        autoLevelUp.Set((int)(char)saveStruct->GetUInt8(0x3fc9, &defaultByte));
+        autoLevelUp.Set((int)(char)saveStruct->GetUInt8(0x3fc9, defaultByte));
     }
 
     if (saveStruct->HasField(0x3fd3))

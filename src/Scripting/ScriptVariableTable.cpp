@@ -1189,7 +1189,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                     unsigned char def8;
                                     const wchar_t *def32;
                                     if (elem.block &&
-                                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, &(def8 = 0)) == key.type &&
+                                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, (def8 = 0)) == key.type &&
                                         key.id.NameEquals_wstring(&elem.GetStringById(Gff4::FieldId::ScriptVarTableName,
                                                                                       AsString(def32 = 0))))
                                     {
@@ -1348,7 +1348,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                         name = elem.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString(defaultValue));
                     }
                     unsigned char kind =
-                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<unsigned char *>(&def));
+                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<const unsigned char &>(def));
                     Gff4::RefOut ref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
                     Gff4::GenericRef &gref = *reinterpret_cast<Gff4::GenericRef *>(&ref);
                     ScriptVariableKey key(GetDword_0xD0(), &name, 1);
@@ -1617,7 +1617,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
             {
             case 1: {
                 unsigned int fallback = 0;
-                int n = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, &fallback);
+                int n = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, fallback);
                 ForScript_SetLocalInt(&key, n, create, flag);
                 break;
             }
@@ -1637,7 +1637,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 break;
             case 4: {
                 unsigned int fallback = 0;
-                unsigned int id = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, &fallback);
+                unsigned int id = element.GetRawDword(Gff4::FieldId::ScriptVarTableValue, fallback);
                 ForScript_SetLocalObject(&key, id, create, flag);
                 break;
             }

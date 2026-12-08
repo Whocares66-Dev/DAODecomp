@@ -1472,8 +1472,8 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
     Gff4::BlockRef *block = saveStruct;
     if (block->HasField(0x3fc1))
     {
-        short fallback = static_cast<short>(appearanceType);
-        SizeFromAprBase(block->GetUInt16(0x3fc1, &fallback));
+        unsigned short fallback = static_cast<unsigned short>(appearanceType);
+        SizeFromAprBase(block->GetUInt16(0x3fc1, fallback));
         const unsigned int appearanceRow = dw54;
         int original = 0;
         g_rules->GetInt(5, appearanceRow, 0x52bea01, &original);
@@ -1481,15 +1481,15 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
     }
     if (block->HasField(0x3fc7))
     {
-        short fallback = static_cast<short>(appearanceType);
-        unsigned short original = block->GetUInt16(0x3fc7, &fallback);
+        unsigned short fallback = static_cast<unsigned short>(appearanceType);
+        unsigned short original = block->GetUInt16(0x3fc7, fallback);
         if (original)
             SetOriginalType(original);
     }
     if (block->HasField(0x3fc2))
     {
         unsigned char fallback = gender;
-        SetGender(block->GetUInt8(0x3fc2, &fallback));
+        SetGender(block->GetUInt8(0x3fc2, fallback));
     }
     if (block->HasField(0x3fc4))
     {
@@ -1498,7 +1498,7 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
     if (block->HasField(0x3fc5))
     {
         unsigned char fallback = decapitated;
-        decapitated = block->GetUInt8(0x3fc5, &fallback) != 0;
+        decapitated = block->GetUInt8(0x3fc5, fallback) != 0;
     }
     if (block->HasField(0x3fc6))
     {

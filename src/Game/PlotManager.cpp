@@ -399,7 +399,7 @@ bool PlotManager::LoadPlotResources()
 static inline unsigned int GetDwordOrZero(Gff4::BlockRef &item, unsigned int id)
 {
     unsigned int zero = 0;
-    return item.GetRawDword(id, &zero);
+    return item.GetRawDword(id, zero);
 }
 
 // PlotEntry: resourceIndex, plotIndex, flags[4] = the four 32-bit flag words.
