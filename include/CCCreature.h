@@ -449,7 +449,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int GetWeaponStyle();                                         // 0x006A3C30
     void HandleEmptiedBodyBag(bool param);                        // 0x006A93F0
     void HandleEquipAnimationEvent(unsigned int eventId);         // 0x006A64B0
-    bool HasEquippableSlotMatch(void *item);                      // 0x0069F110
+    bool HasEquippableSlotMatch(CCItem *item);                      // 0x0069F110
     bool HasLootableBodyBag();                                    // 0x006AB100
     bool HasLootableItems();                                      // 0x006A90D0
     bool HasParalyzeEffect();                                     // 0x006B9050
@@ -772,19 +772,19 @@ class CCCreature : public CCObject, public ItemPossessor
     int movementSoundMaterial;        // +0x934
     int mainHandSoundMaterial;        // +0x938
     int offHandSoundMaterial;         // +0x93C
-    int unk940;                       // +0x940
-    int unk944;                       // +0x944
-    SoundEventInstance *field_0x948;  // +0x948
-    SoundEventInstance *field_0x94C;  // +0x94C
+    int offHandSwingSoundTime;                       // +0x940
+    int mainHandSwingSoundTime;                       // +0x944
+    SoundEventInstance *offHandSwingSound;  // +0x948
+    SoundEventInstance *mainHandSwingSound;  // +0x94C
     int field950;                     // +0x950
     float walkRunBlend;               // +0x954
     unsigned char soundMovementState; // +0x958
     unsigned char unk959[0x3];
-    SoundEventInstance *field_0x95C; // +0x95C
-    SoundEventInstance *field_0x960; // +0x960
-    int unk964;                      // +0x964
-    bool unk968;                     // +0x968
-    bool unk969;                     // +0x969
+    SoundEventInstance *alternatingSoundB; // +0x95C
+    SoundEventInstance *alternatingSoundA; // +0x960
+    int alternatingSoundTime;                      // +0x964
+    bool alternatingSoundUsesA;                     // +0x968
+    bool disable2daProbabilities;                     // +0x969
     unsigned short unk96A;
     ECBase::ECString soundSetName;     // +0x96C (PlaySoundSetVoice 0x0069FE50 copies
                                        // it with ECString's pool-allocator copy)
@@ -816,7 +816,7 @@ class CCCreature : public CCObject, public ItemPossessor
     SubActionProgress *subActionProgress; // +0xB64
     int lightSubsetIndex;                 // +0xB68
     unsigned char surfaceSoundRow;        // +0xB6C
-    unsigned char unkB6D;                 // +0xB6D
+    unsigned char weaponTrailsEnabled;                 // +0xB6D
     unsigned short unkB6E;
     SmartData::Attribute<bool> userSelected; // +0xB70
     unsigned char seenByParty;               // +0xB80
@@ -967,18 +967,18 @@ typedef char CCCreature_bodySoundMaterial_at_0x930[offsetof(CCCreature, bodySoun
 typedef char CCCreature_movementSoundMaterial_at_0x934[offsetof(CCCreature, movementSoundMaterial) == 0x934 ? 1 : -1];
 typedef char CCCreature_mainHandSoundMaterial_at_0x938[offsetof(CCCreature, mainHandSoundMaterial) == 0x938 ? 1 : -1];
 typedef char CCCreature_offHandSoundMaterial_at_0x93C[offsetof(CCCreature, offHandSoundMaterial) == 0x93C ? 1 : -1];
-typedef char CCCreature_unk940_at_0x940[offsetof(CCCreature, unk940) == 0x940 ? 1 : -1];
-typedef char CCCreature_unk944_at_0x944[offsetof(CCCreature, unk944) == 0x944 ? 1 : -1];
-typedef char CCCreature_field_0x948_at_0x948[offsetof(CCCreature, field_0x948) == 0x948 ? 1 : -1];
-typedef char CCCreature_field_0x94C_at_0x94C[offsetof(CCCreature, field_0x94C) == 0x94C ? 1 : -1];
+typedef char CCCreature_offHandSwingSoundTime_at_0x940[offsetof(CCCreature, offHandSwingSoundTime) == 0x940 ? 1 : -1];
+typedef char CCCreature_mainHandSwingSoundTime_at_0x944[offsetof(CCCreature, mainHandSwingSoundTime) == 0x944 ? 1 : -1];
+typedef char CCCreature_offHandSwingSound_at_0x948[offsetof(CCCreature, offHandSwingSound) == 0x948 ? 1 : -1];
+typedef char CCCreature_mainHandSwingSound_at_0x94C[offsetof(CCCreature, mainHandSwingSound) == 0x94C ? 1 : -1];
 typedef char CCCreature_field950_at_0x950[offsetof(CCCreature, field950) == 0x950 ? 1 : -1];
 typedef char CCCreature_walkRunBlend_at_0x954[offsetof(CCCreature, walkRunBlend) == 0x954 ? 1 : -1];
 typedef char CCCreature_soundMovementState_at_0x958[offsetof(CCCreature, soundMovementState) == 0x958 ? 1 : -1];
-typedef char CCCreature_field_0x95C_at_0x95C[offsetof(CCCreature, field_0x95C) == 0x95C ? 1 : -1];
-typedef char CCCreature_field_0x960_at_0x960[offsetof(CCCreature, field_0x960) == 0x960 ? 1 : -1];
-typedef char CCCreature_unk964_at_0x964[offsetof(CCCreature, unk964) == 0x964 ? 1 : -1];
-typedef char CCCreature_unk968_at_0x968[offsetof(CCCreature, unk968) == 0x968 ? 1 : -1];
-typedef char CCCreature_unk969_at_0x969[offsetof(CCCreature, unk969) == 0x969 ? 1 : -1];
+typedef char CCCreature_alternatingSoundB_at_0x95C[offsetof(CCCreature, alternatingSoundB) == 0x95C ? 1 : -1];
+typedef char CCCreature_alternatingSoundA_at_0x960[offsetof(CCCreature, alternatingSoundA) == 0x960 ? 1 : -1];
+typedef char CCCreature_alternatingSoundTime_at_0x964[offsetof(CCCreature, alternatingSoundTime) == 0x964 ? 1 : -1];
+typedef char CCCreature_alternatingSoundUsesA_at_0x968[offsetof(CCCreature, alternatingSoundUsesA) == 0x968 ? 1 : -1];
+typedef char CCCreature_disable2daProbabilities_at_0x969[offsetof(CCCreature, disable2daProbabilities) == 0x969 ? 1 : -1];
 typedef char CCCreature_soundSetName_at_0x96C[offsetof(CCCreature, soundSetName) == 0x96C ? 1 : -1];
 typedef char CCCreature_soundSetName_988_at_0x988[offsetof(CCCreature, soundSetName_988) == 0x988 ? 1 : -1];
 typedef char CCCreature_soundSetData_at_0x9A4[offsetof(CCCreature, soundSetData) == 0x9A4 ? 1 : -1];
@@ -1005,7 +1005,7 @@ typedef char CCCreature_creaturePoolRef_at_0xB60[offsetof(CCCreature, creaturePo
 typedef char CCCreature_subActionProgress_at_0xB64[offsetof(CCCreature, subActionProgress) == 0xB64 ? 1 : -1];
 typedef char CCCreature_lightSubsetIndex_at_0xB68[offsetof(CCCreature, lightSubsetIndex) == 0xB68 ? 1 : -1];
 typedef char CCCreature_surfaceSoundRow_at_0xB6C[offsetof(CCCreature, surfaceSoundRow) == 0xB6C ? 1 : -1];
-typedef char CCCreature_unkB6D_at_0xB6D[offsetof(CCCreature, unkB6D) == 0xB6D ? 1 : -1];
+typedef char CCCreature_weaponTrailsEnabled_at_0xB6D[offsetof(CCCreature, weaponTrailsEnabled) == 0xB6D ? 1 : -1];
 typedef char CCCreature_userSelected_at_0xB70[offsetof(CCCreature, userSelected) == 0xB70 ? 1 : -1];
 typedef char CCCreature_seenByParty_at_0xB80[offsetof(CCCreature, seenByParty) == 0xB80 ? 1 : -1];
 typedef char CCCreature_canLevelUp_at_0xB84[offsetof(CCCreature, canLevelUp) == 0xB84 ? 1 : -1];

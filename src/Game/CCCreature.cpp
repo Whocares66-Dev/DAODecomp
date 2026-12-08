@@ -1536,9 +1536,9 @@ bool CAppearance::IsCombatHumanoid(unsigned int aprRow)
 
 // From src/Game/0x0069F110_CCCreature_HasEquippableSlotMatch.cpp
 // FUNCTION: 0x0069F110
-bool CCCreature::HasEquippableSlotMatch(void *item)
+bool CCCreature::HasEquippableSlotMatch(CCItem *item)
 {
-    return (((CItem *)((char *)item + 0x440))->GetEquippableSlots() & equippableSlotMask) != 0;
+    return (item->GetEquippableSlots() & equippableSlotMask) != 0;
 }
 
 // From src/Game/0x0069F140_CCCreature_InPartyByte.cpp
@@ -2132,7 +2132,7 @@ void CCCreature::ForScript_EnableWeaponTrail(bool enable)
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        unkB6D = (unsigned char)enable;
+        weaponTrailsEnabled = (unsigned char)enable;
         anim->SetWeaponTrailsEnabled(enable);
     }
 }
@@ -3200,10 +3200,10 @@ void CCCreature::SetStealthEnabled(int enabled)
             }
         }
     }
-    field_0x948->SetVolume(volume);
-    field_0x94C->SetVolume(volume);
-    field_0x95C->SetVolume(volume);
-    field_0x960->SetVolume(volume);
+    offHandSwingSound->SetVolume(volume);
+    mainHandSwingSound->SetVolume(volume);
+    alternatingSoundB->SetVolume(volume);
+    alternatingSoundA->SetVolume(volume);
     handItemStealthDirty = 1;
 }
 
@@ -3424,8 +3424,8 @@ int CCCreature::HasRangedWeapon()
     int result = 0;
     if (ForScript_IsHumanoid())
     {
-        void *eq = equipment.Get();
-        CCItem *item = ((SlotItemLocation *)((char *)eq + 0x24))->ItemIn(result);
+        Equipment *eq = equipment.Get();
+        CCItem *item = eq->slots.ItemIn(result);
         if (item != 0)
         {
             int rank = result;
@@ -10011,7 +10011,7 @@ void CCCreature::InitMembers()
     placed = 1;
     subActionProgress = 0;
     surfaceSoundRow = 0;
-    unkB6D = 0;
+    weaponTrailsEnabled = 0;
     userSelected.Set(false);
     seenByParty = 0;
     isPlotGiver = 0;
@@ -10023,14 +10023,14 @@ void CCCreature::InitMembers()
     packageAI = 0;
     charType = 255;
     stealthMode = 0;
-    field_0x948 = new SoundEventInstance;
-    field_0x94C = new SoundEventInstance;
-    field_0x960 = new SoundEventInstance;
-    field_0x95C = new SoundEventInstance;
-    soundEmitter.AttachInstance(field_0x948);
-    soundEmitter.AttachInstance(field_0x94C);
-    soundEmitter.AttachInstance(field_0x95C);
-    soundEmitter.AttachInstance(field_0x960);
+    offHandSwingSound = new SoundEventInstance;
+    mainHandSwingSound = new SoundEventInstance;
+    alternatingSoundA = new SoundEventInstance;
+    alternatingSoundB = new SoundEventInstance;
+    soundEmitter.AttachInstance(offHandSwingSound);
+    soundEmitter.AttachInstance(mainHandSwingSound);
+    soundEmitter.AttachInstance(alternatingSoundB);
+    soundEmitter.AttachInstance(alternatingSoundA);
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
     soundMovementState = 0;
@@ -10182,7 +10182,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
                     float value = 0.0f;
                     if (chance == 0.0f)
                     {
-                        if (!unk969)
+                        if (!disable2daProbabilities)
                         {
                             C2DASource *settings = g_rules->gdaStore->FindTable(0x8a);
                             if (settings && settings->GetFloatByRowId(entry, 0xa3000ead, &value))
@@ -10601,37 +10601,37 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
                 DWORD now = GetTickCount();
                 if (SwingIsMainHand(animEvent))
                 {
-                    if (now - 560u > unk944)
+                    if (now - 560u > mainHandSwingSoundTime)
                     {
-                        if (PlayMovementSoundInstance(field_0x94C, paths.At(index), &handle))
-                            unk944 = now;
+                        if (PlayMovementSoundInstance(mainHandSwingSound, paths.At(index), &handle))
+                            mainHandSwingSoundTime = now;
                     }
                 }
-                else if (now - 560u > unk940)
+                else if (now - 560u > offHandSwingSoundTime)
                 {
-                    if (PlayMovementSoundInstance(field_0x948, paths.At(index), &handle))
-                        unk940 = now;
+                    if (PlayMovementSoundInstance(offHandSwingSound, paths.At(index), &handle))
+                        offHandSwingSoundTime = now;
                 }
             }
             break;
         case 0x11: {
             DWORD now = GetTickCount();
-            if (now - 260u > unk964)
+            if (now - 260u > alternatingSoundTime)
             {
-                if (unk968)
+                if (alternatingSoundUsesA)
                 {
-                    if (PlayMovementSoundInstance(field_0x960, paths.At(index), &handle))
+                    if (PlayMovementSoundInstance(alternatingSoundA, paths.At(index), &handle))
                     {
-                        unk964 = now;
-                        unk968 = !unk968;
+                        alternatingSoundTime = now;
+                        alternatingSoundUsesA = !alternatingSoundUsesA;
                     }
                 }
                 else
                 {
-                    if (PlayMovementSoundInstance(field_0x95C, paths.At(index), &handle))
+                    if (PlayMovementSoundInstance(alternatingSoundB, paths.At(index), &handle))
                     {
-                        unk964 = now;
-                        unk968 = !unk968;
+                        alternatingSoundTime = now;
+                        alternatingSoundUsesA = !alternatingSoundUsesA;
                     }
                 }
             }
@@ -12151,8 +12151,8 @@ CCCreature::CCCreature(int id, int a, int b)
       controllerInteractionCount(1), controllerRadius(-1.0f), controllerHeight(-1.0f), controllerCenterY(0.0f),
       slopeSlideSpeed(0.0f), portraitRenderer(0), bodyBagId(0xFFFFFFFF), corpseDecayStarted(false),
       unk7A0(0.0f, 0.0f, 0.0f), modelBuildAllowed(true), stats(0), handItemStealthDirty(0), controllable(true),
-      field_0x7FC(0), lockedQueue(32), field_0x850(0), unk940(0), unk944(0), walkRunBlend(0.0f), soundMovementState(3),
-      unk964(0), unk968(true), unk969(false), soundSetData(Resources()), vel9F0(0.0f, 0.0f, 0.0f),
+      field_0x7FC(0), lockedQueue(32), field_0x850(0), offHandSwingSoundTime(0), mainHandSwingSoundTime(0), walkRunBlend(0.0f), soundMovementState(3),
+      alternatingSoundTime(0), alternatingSoundUsesA(true), disable2daProbabilities(false), soundSetData(Resources()), vel9F0(0.0f, 0.0f, 0.0f),
       selectionVfxHandle(-1), selectionVfxRow(0), cursorTargeted(0), pooledVfxHandle(-1),
       areaSlotPosition(0.0f, 0.0f, 0.0f), bodyTiltA(0.0f), bodyTiltB(0.0f), bodyTiltRateA(0.0f), bodyTiltRateB(0.0f),
       placementDirty(0), applyAtOnce(0), lightSubsetIndex(-1), userSelected(false), canLevelUp(false), trackable(1),
@@ -12333,25 +12333,25 @@ CCCreature::~CCCreature()
     {
         SoundManager::Get()->UnloadProject(&soundSetName, 0);
     }
-    if (field_0x948)
+    if (offHandSwingSound)
     {
-        delete field_0x948;
-        field_0x948 = 0;
+        delete offHandSwingSound;
+        offHandSwingSound = 0;
     }
-    if (field_0x94C)
+    if (mainHandSwingSound)
     {
-        delete field_0x94C;
-        field_0x94C = 0;
+        delete mainHandSwingSound;
+        mainHandSwingSound = 0;
     }
-    if (field_0x95C)
+    if (alternatingSoundB)
     {
-        delete field_0x95C;
-        field_0x95C = 0;
+        delete alternatingSoundB;
+        alternatingSoundB = 0;
     }
-    if (field_0x960)
+    if (alternatingSoundA)
     {
-        delete field_0x960;
-        field_0x960 = 0;
+        delete alternatingSoundA;
+        alternatingSoundA = 0;
     }
     RemoveNamedMember(this, L"ActionProgress");
     if (interactionFloaty)
@@ -13057,7 +13057,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
             SoundManager::Get()->GetProjectGroupProperty(*name, &groupName, &propName, &propVal);
             if (propVal == 1)
             {
-                unk969 = true;
+                disable2daProbabilities = true;
             }
             ECBase::ECString tableName;
             ECBase::ECString::Format(&tableName, L"sse_%ls", name->c_str());

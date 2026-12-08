@@ -486,7 +486,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         else
                         {
                             up.v = ScaleAxis(particle->axisB, scaleY);
-                            static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&currentPosition.x);
+                            this->GetWorldTranslationXYZ(&currentPosition.x);
                             current = nextIndex;
                         }
                         corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);

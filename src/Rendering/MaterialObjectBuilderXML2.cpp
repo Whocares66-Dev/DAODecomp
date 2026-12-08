@@ -197,9 +197,9 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Gra
         this->parserHandle = p;
         XML_ParserReset(this->parserHandle, 0);
         XML_SetUserData(this->parserHandle, this);
-        XML_SetElementHandler(this->parserHandle, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
-                              (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
-        XML_SetCharacterDataHandler(this->parserHandle, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+        XML_SetElementHandler(this->parserHandle, XMLParser2::XMLBuilderBase::StartElementCallback,
+                              XMLParser2::XMLBuilderBase::EndElementCallback);
+        XML_SetCharacterDataHandler(this->parserHandle, XMLParser2::XMLBuilderBase::CharacterDataCallback);
     }
     else
     {
@@ -228,9 +228,9 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
     this->parserHandle = p;
     XML_ParserReset(p, 0);
     XML_SetUserData(this->parserHandle, this);
-    XML_SetElementHandler(this->parserHandle, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
-                          (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
-    XML_SetCharacterDataHandler(this->parserHandle, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+    XML_SetElementHandler(this->parserHandle, XMLParser2::XMLBuilderBase::StartElementCallback,
+                          XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(this->parserHandle, XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)

@@ -167,9 +167,9 @@ void GraphicsStructures::ClothWind::ReleaseSampler()
 // FUNCTION: 0x005864E0
 void GraphicsStructures::ClothWind::Reset()
 {
-    *(bool *)&gusting = false;
+    gusting = false;
     worldWindStrength = 0.0f;
-    currentStrength = *(float *)&strength;
+    currentStrength = strength;
     gustStrength = 0.0f;
     gustTimer = 0.0f;
     __declspec(align(16)) struct
@@ -181,7 +181,7 @@ void GraphicsStructures::ClothWind::Reset()
     tmp.z = 0.0f;
     gustDirectionOffset.v = *(__m128 *)&tmp;
     *(volatile float *)&worldWindTimer = 0.0f;
-    strengthChannel.Reset(*(float *)&currentStrength);
+    strengthChannel.Reset(currentStrength);
     directionXChannel.Reset(direction.x);
     directionYChannel.Reset(direction.y);
     directionZChannel.Reset(direction.z);
