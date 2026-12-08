@@ -22,14 +22,14 @@ static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
 
 // From src/World/0x005CB850_CFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB850
-void CFixedPolicy::Decide(Layout *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
+void CFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
 {
     *outState = fixedState;
 }
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
-void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, IRoomLayout *param3, int *out)
+void CCameraFixedPolicy::Decide(EC::ChunkManager *param1, EC::ChunkViewer *param2, IRoomLayout *param3, int *out)
 {
     unsigned count = thresholds.size();
     const Threshold *p = thresholds.GetData();
@@ -46,7 +46,7 @@ void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, IRoomLa
     {
         q.v = param2->position.v;
     }
-    float dist = static_cast<CCameraFixedPolicy *>(static_cast<void *>(param1))->DistanceXY(&q, param3);
+    float dist = reinterpret_cast<CCameraFixedPolicy *>(param1)->DistanceXY(&q, param3);
     unsigned idx = 0;
     while (idx < count)
     {

@@ -111,13 +111,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// Use the template-view storage for the unaligned orientation between field
-// reads.
-__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
-{
-    return storage;
-}
-
 static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;

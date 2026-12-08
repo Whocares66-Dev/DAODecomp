@@ -14,7 +14,7 @@ class ChunkViewer
 {
   public:
     ChunkViewer(ILayoutPolicy * id);                                   // 0x005D3F00
-    void DecideRoomState(void *layout, IRoomLayout *room, int *outState); // 0x005D3EB0
+    void DecideRoomState(ChunkManager *layout, IRoomLayout *room, int *outState); // 0x005D3EB0
     void Update(ChunkManager *manager);                             // 0x00455850 (Stub::NoOp_4)
 
     ILayoutPolicy *decider;           // +0x0

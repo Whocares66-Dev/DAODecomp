@@ -8,16 +8,16 @@
 class Chunk;
 
 // FUNCTION: 0x005D3EB0
-void EC::ChunkViewer::DecideRoomState(void *layout, IRoomLayout *room, int *outState)
+void EC::ChunkViewer::DecideRoomState(ChunkManager *layout, IRoomLayout *room, int *outState)
 {
     ILayoutPolicy *d = decider;
     if (d == 0)
     {
-        d = static_cast<ChunkManager *>(layout)->listener4E4;
+        d = layout->listener4E4;
     }
     if (room != 0 && d != 0 && active)
     {
-        d->Decide(static_cast<Layout *>(layout), this, room, outState);
+        d->Decide(layout, this, room, outState);
         return;
     }
     *outState = 0;

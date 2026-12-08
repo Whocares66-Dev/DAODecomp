@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 namespace Gff4
 {
 class Field;
@@ -25,3 +26,9 @@ class TemplateView
     Field *FindFieldById(unsigned int fieldId);
 };
 } // namespace Gff4
+
+// Constructs an object in a TemplateView-sized stack slot (the unaligned orientation read between field reads).
+inline void *operator new(size_t, Gff4::TemplateView *storage)
+{
+    return storage;
+}
