@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #include "GraphicsStructures/Morph.h"
 #include "CAppearance.h"
 #include "Math/Math.h"

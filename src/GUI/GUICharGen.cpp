@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "GUI/GUIPaperdoll.h"

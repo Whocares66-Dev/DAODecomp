@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
 #include <limits>
 #include "Animation/AnimationManager.h"
 #include "AnimationEvent.h"

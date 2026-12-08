@@ -1,5 +1,4 @@
 #include "PCH/GUIPCH.h"
-#include "Math/MathEpsilon.h"
 #include "GUI/GUICharGenBase.h"
 #include "AIMaster.h"
 #include "AutoLevelUpMessage.h"

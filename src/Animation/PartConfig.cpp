@@ -4,8 +4,6 @@
 // initializer (0x00AD3590) has its own .CRT$XCU block, apart from LookAt's object (0x006C9E40).
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
 #include "CClientExoApp.h"
 #include "LookAt.h"
 

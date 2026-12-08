@@ -26,3 +26,5 @@
 #include "Math/Float4.h"
 #include "Graphics/IBaseObject.h"
 #include "CRules.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
