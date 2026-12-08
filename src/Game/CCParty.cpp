@@ -1694,7 +1694,7 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
     void *mem = ::operator new(12);
     if (mem != 0)
     {
-        return new (mem) ObjectIDArrayIteratorImpl((ECBase::ECDynArray<unsigned int> *)((char *)this + 0xc));
+        return new (mem) ObjectIDArrayIteratorImpl(&this->value);
     }
     return 0;
 }

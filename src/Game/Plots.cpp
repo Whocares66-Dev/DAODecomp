@@ -434,9 +434,9 @@ bool Plots::GetFlagEndsPlot(unsigned int plotIndex, unsigned int flagId)
     FindFlagStruct(&reader, plotIndex, flagId);
     if (reader.dataPtr != 0)
     {
-        ((unsigned char *)&flagId)[0] = 0;
+        unsigned char defaultValue = 0;
         Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x32cd);
-        return reader.ReadByte(field, (unsigned char *)&flagId) != 0;
+        return reader.ReadByte(field, &defaultValue) != 0;
     }
     return false;
 }
