@@ -350,7 +350,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
         bytes[5] = (unsigned char)(dec >> 8);
         bytes[6] = (unsigned char)dec;
         layer->StampFrameChecksum(payload, size);
-        ((unsigned char *)payload)[0] = 0x52;
+        static_cast<FrameHeader *>(payload)->marker = 0x52;
         if (kind == DAT_00B58E20)
         {
             unk30 = 0;
