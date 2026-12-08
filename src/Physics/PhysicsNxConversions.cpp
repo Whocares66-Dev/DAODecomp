@@ -45,7 +45,7 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
-struct PhysicsCtrlUser;
+class CCObject;
 class NxQuat;
 
 // The records are built in place without an unwind entry (no matching placement
@@ -76,7 +76,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 
 RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
-PhysicsCtrlUser *__cdecl GetControllerUser(NxActor *actor);
+CCObject *__cdecl GetControllerUser(NxActor *actor);
 
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
