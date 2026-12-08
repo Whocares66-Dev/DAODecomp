@@ -458,7 +458,7 @@ Pathfinding::MapAbstraction::~MapAbstraction() throw()
 
 // From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
 // FUNCTION: 0x00A497C0
-void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
+void Pathfinding::Grid::SetAbstraction(MapAbstraction *mapAbstraction)
 {
     MapAbstraction *old = this->abstraction;
     if (old != 0)
@@ -466,7 +466,7 @@ void Pathfinding::Grid::SetAbstraction(void *mapAbstraction)
         delete old;
         this->abstraction = 0;
     }
-    this->abstraction = (MapAbstraction *)mapAbstraction;
+    this->abstraction = mapAbstraction;
 }
 
 // From src/AI/0x00A49800_Pathfinding_Grid_Grid.cpp
@@ -534,10 +534,9 @@ struct __declspec(align(16)) AlignedPoint
 };
 
 // FUNCTION: 0x00A49890
-bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, unsigned char * flags)
+bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *scene, unsigned char * flags)
 {
     bool found = false;
-    Graphics::ISceneInstance *scene = static_cast<Graphics::ISceneInstance *>(static_cast<void *>(area));
     if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
     {
         Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
@@ -585,7 +584,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, unsigned char
 }
 
 // FUNCTION: 0x00A49B70
-float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool useTrace, CCArea *area)
+float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool useTrace, Graphics::ISceneInstance *scene)
 {
     // The original aligns the stack for the local vector.
     Math::Vector4f tmp;
@@ -601,7 +600,7 @@ float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool use
             out[2] = CellHeight(row, column);
             return out;
         }
-        TraceGround(out, area, 0);
+        TraceGround(out, scene, 0);
     }
     return out;
 }
