@@ -1714,9 +1714,9 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         v4.y = 0.0f;
         v4.z = 0.0f;
         v4.w = 0.0f;
-        getLine3D(*reinterpret_cast<Umbra::Vector3 *>(pts), *reinterpret_cast<Umbra::Vector3 *>(pts + 1),
-                  *reinterpret_cast<Umbra::Vector4 *>(&v4));
-        g_pUmbraRenderer->DrawLine(pts, pts + 1, &v4);
+        getLine3D(reinterpret_cast<Umbra::Vector3 &>(pts[0]), reinterpret_cast<Umbra::Vector3 &>(pts[1]),
+                  reinterpret_cast<Umbra::Vector4 &>(v4));
+        g_pUmbraRenderer->DrawLine(&pts[0], &pts[1], &v4);
         return;
     }
     }

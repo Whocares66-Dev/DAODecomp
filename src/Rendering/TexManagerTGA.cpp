@@ -179,7 +179,7 @@ const void *__cdecl TGA::GetFormatInfo(const TGAHdr *header)
 __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
 {
     TGAHdr *header = this->header;
-    unsigned char *pixels = (unsigned char *)this->fileData + 0x12;
+    unsigned char *pixels = static_cast<unsigned char *>(this->fileData) + sizeof(TGAHdr);
     void *pvVar2;
     if (TexManager::TGA::IsRLETrueColor(header))
     {

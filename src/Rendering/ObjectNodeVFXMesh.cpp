@@ -439,8 +439,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
     {
         Math::AABB aabb;
         GetBounds(sphere, &aabb);
-        Graphics::IRenderableNode *render = reinterpret_cast<Graphics::IRenderableNode *>((char *)this + 0x180);
-        float *matrix = render->GetWorldMatrix()->m;
+        float *matrix = GetWorldMatrix()->m;
         sphere->TransformPositionInPlace(matrix);
     }
     return 1;
@@ -851,8 +850,8 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         delete boundSphere;
         boundSphere = 0;
     }
-    Renderer::LightState *ls = lightState1BC;
-    if (ls != 0 && ((char *)ls)[0x21c] == 0)
+    Renderer::LightStateOwner *ls = static_cast<Renderer::LightStateOwner *>(lightState1BC);
+    if (ls != 0 && !ls->useOwnerBounds)
     {
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);
     }

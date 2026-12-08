@@ -26,8 +26,7 @@ Graphics::LockedRect::LockedRect()
 void Graphics::TextureInternal::RegisterTextureMemory()
 {
     int self;
-    Graphics::IMemoryFootprint *fp = reinterpret_cast<Graphics::IMemoryFootprint *>(reinterpret_cast<char *>(this) + 4);
-    fp->GetMemoryFootprint(&self, &registeredMemory);
+    GetMemoryFootprint(&self, &registeredMemory);
     s_totalTextureBytes += registeredMemory;
 }
 
