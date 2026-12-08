@@ -1566,13 +1566,13 @@ inline void *SmartData::Attribute<
     {
         it->MapMemberIteratorImpl<Map>::MapMemberIteratorImpl();
         _ReadWriteBarrier();
-        it->map = (Map *)((char *)this + 0xc);
+        it->map = &this->value;
         it->it.owner = 0;
         it->it.node = 0;
         it->valid = false;
         _ReadWriteBarrier();
         char *m = *(char **)&it->map;
-        if (*(int *)(m + 0xc) == 0)
+        if (it->map->size() == 0)
         {
             it->valid = false;
             return it;
