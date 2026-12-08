@@ -3,10 +3,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include "Math/MathEpsilon.h"
-#ifndef WIN32
-#define WIN32
-#endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -24,6 +20,7 @@
 #include <NxBoxController.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#include "Math/MathEpsilon.h"
 #include <xmmintrin.h>
 #include <float.h>
 #include <limits>
