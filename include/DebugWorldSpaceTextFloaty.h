@@ -21,5 +21,5 @@ class DebugWorldSpaceTextFloaty : public Floaty
     int pad4C;
     DebugWorldSpaceTextFloatyData worldPosition;
     int pad1;
-    std::wstring text;
+    ECBase::ECString text;
 };

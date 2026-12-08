@@ -67,11 +67,6 @@ extern template class std::map<ECBase::ECString, ECBase::ECString>;
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CommMessageFactoryMap;
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-template <>
-ECBase::ECString SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
-                                      SmartData::PointerMemberLookup>::GetText();
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
@@ -1423,15 +1418,6 @@ inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 // FUNCTION: 0x00625000 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00625080 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <>
-ECBase::ECString SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
-                                      SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
-    return result;
-}
 
 // FUNCTION: 0x00625100
 GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures &other)

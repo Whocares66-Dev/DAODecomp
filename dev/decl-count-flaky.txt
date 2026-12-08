@@ -18,3 +18,4 @@
 0x006B19B0  CCCreature::ReapplyGoreThreshold  # two stack slots ([esp+0x1c]/[esp+0x20] for edi/ebp, +0x29/+0x3c/+0x1c3) swap when ECString.h's declaration count changes (+1 member ECString::GetAt: lost; with it removed: MATCH)
 
 0x007C0480  ForScript_PreloadCharGen  # two independent stack loads (esi/edi) at +0x5c5 swap with ECString.h's declaration count (declcount_probe --at top: matches at k = 8..45); registered NONMATCHING
+0x005D1290  IAreaLayout::Load  # two independent stack loads (eax/ebx) at +0x672 swap with ECString.h's declaration count (removing ECString::AssignInt: lost; with it: MATCH); registered NONMATCHING

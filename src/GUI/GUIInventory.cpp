@@ -74,8 +74,6 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
     return &value;
 }
 
-// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
-
 static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();

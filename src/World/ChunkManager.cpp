@@ -173,8 +173,6 @@ template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(u
     }
 }
 
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
-
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)

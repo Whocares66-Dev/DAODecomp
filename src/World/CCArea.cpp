@@ -936,8 +936,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 #include "Map.h"
 #include "EC/CExteriorChunk.h"
 
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
-
 #include "Renderer/RenderContext.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Eclipse/IGraphicsInternal.h"

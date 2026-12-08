@@ -317,8 +317,7 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
     return s;
 }
 
-// The attribute text helper, emitted with its user GetTextInto 0x005C7450 below.
-// FUNCTION: 0x005C7350 IntegerToECString
+// FUNCTION: 0x005C7350 IntegerToECString<SmartData::SmartObject *>
 
 // From src/Data/0x005C7440_SmartData_TokenManager_GetName.cpp
 // FUNCTION: 0x005C7440
@@ -327,14 +326,7 @@ const ECBase::ECString *SmartData::TokenManager::GetName()
     return &s_name;
 }
 
-// FUNCTION: 0x005C7450
-template <>
-ECBase::ECString *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
-{
-    IntegerToECString((int)Get(), out);
-    return out;
-}
+// FUNCTION: 0x005C7450 SmartData::Attribute<SmartData::SmartObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // From src/Data/0x005C7470_SmartData_TokenManager_TokenManager.cpp
 // FUNCTION: 0x005C7470
