@@ -142,6 +142,8 @@ static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {

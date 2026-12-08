@@ -2333,6 +2333,8 @@ static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
     return arr;
 }
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *, unsigned int index)
 {
     static ECBase::ECString s_name;

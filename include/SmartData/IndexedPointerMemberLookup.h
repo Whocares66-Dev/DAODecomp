@@ -3,10 +3,6 @@
 #include "SmartData/IAttribute.h"
 #include "SmartData/MemberIteratorImpl.h"
 class ItemLocation;
-namespace ECBase
-{
-template <class T> class ECDynArray;
-}
 namespace SmartData
 {
 class NullAttribute;
@@ -44,23 +40,6 @@ template <class A> struct IndexedPointerObjectTraits
     static SmartData::IAttribute *GetAt(A *obj, unsigned int index)
     {
         return obj->GetItemAttributeByIndex(static_cast<int>(index));
-    }
-};
-
-// An array of attribute pointers: the vector's count, and the pointer at the
-// index (s_default's past the end) as its attribute, 0 for a null one.
-template <class E> struct IndexedPointerObjectTraits<ECBase::ECDynArray<E> >
-{
-    static int Count(ECBase::ECDynArray<E> *v)
-    {
-        return (int)v->size();
-    }
-    static SmartData::IAttribute *GetAt(ECBase::ECDynArray<E> *v, unsigned int i)
-    {
-        E *p = v->GetOrDefault(i);
-        if (*p != 0)
-            return static_cast<SmartData::IAttribute *>(*p);
-        return 0;
     }
 };
 

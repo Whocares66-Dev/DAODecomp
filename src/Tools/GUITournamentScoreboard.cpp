@@ -50,6 +50,8 @@ template <class A> ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::G
 
 // FUNCTION: 0x0072BA80 SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 // FUNCTION: 0x0072BAA0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *> >::GetValue
 template <class T> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {

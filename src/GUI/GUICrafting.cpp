@@ -286,6 +286,8 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 
 // FUNCTION: 0x00726680 SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {

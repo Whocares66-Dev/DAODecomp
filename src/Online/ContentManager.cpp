@@ -241,6 +241,8 @@ bool ContentManager::OpenRedeemCodePage()
 
 // FUNCTION: 0x004A97F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
 {
     return index >= 0 && index < SmartData::IndexedPointerObjectTraits<T>::Count(view);

@@ -1327,6 +1327,8 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::FilterScreenshotListMessag
     return true;
 }
 
+#include "SmartData/IndexedPointerArrayTraits.h"
+
 template <class A>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
 {
