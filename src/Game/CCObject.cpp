@@ -1705,7 +1705,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
                                                        SmartData::ObserverNotification> *)((char *)this + 4))
                                     ->Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                ((SEffectsHolder *)((char *)this + 0x70))->AddEffect(effect);
+                AddEffect(effect);
                 return 1;
             }
         }
