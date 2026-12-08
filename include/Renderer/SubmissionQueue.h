@@ -31,34 +31,16 @@ class SubmissionQueue
     // The base slot is pure; concrete queues fold this implementation together.
     __forceinline void AddAllItems(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
     {
-        Graphics::IRenderableNode **first = items->RawFirst();
-        Graphics::IRenderableNode **last = items->RawLast();
-        int count;
-        if (first == 0)
-        {
-            count = 0;
-        }
+        std::vector<Graphics::IRenderableNode *> &v = *items;
+        unsigned count = v.size();
+        Graphics::IRenderableNode **base;
+        if (!v.empty())
+            base = &v.front();
         else
+            base = 0;
+        for (unsigned i = 0; i < count; ++i)
         {
-            count = ((int)((char *)last - (char *)first)) >> 2;
-        }
-        _ReadWriteBarrier();
-        Graphics::IRenderableNode **data;
-        if (first != 0 && ((unsigned)(last - first) > 0))
-        {
-            if (first > last)
-                _invalid_parameter_noinfo();
-            if (first >= last)
-                _invalid_parameter_noinfo();
-            data = first;
-        }
-        else
-        {
-            data = 0;
-        }
-        for (unsigned i = 0; i < (unsigned)count; ++i)
-        {
-            Submit(data[i]);
+            Submit(base[i]);
         }
     }
 };

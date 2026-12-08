@@ -64,7 +64,7 @@ __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4:
 {
     if (field != 0)
     {
-        int idx = *(dataPtr + field->offset);
+        int idx = *(int *)(dataPtr + field->offset);
         if (idx != -1)
         {
             unsigned int count = (unsigned short)field->typeWord;

@@ -352,10 +352,10 @@ WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &ve
 Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
 {
     const int *p = (const int *)&o;
-    *&x = p[0];
-    *&y = p[1];
-    *&z = p[2];
-    *&w = p[3];
+    *(int *)&x = p[0];
+    *(int *)&y = p[1];
+    *(int *)&z = p[2];
+    *(int *)&w = p[3];
 }
 
 // Folded with 0x00933D70 in DAOrigins.exe (element assignment in MeshLightmapRecord,
@@ -363,10 +363,10 @@ Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
 Math::VectorUA4f &Math::VectorUA4f::operator=(const VectorUA4f &o)
 {
     const int *p = (const int *)&o;
-    *&x = p[0];
-    *&y = p[1];
-    *&z = p[2];
-    *&w = p[3];
+    *(int *)&x = p[0];
+    *(int *)&y = p[1];
+    *(int *)&z = p[2];
+    *(int *)&w = p[3];
     return *this;
 }
 
