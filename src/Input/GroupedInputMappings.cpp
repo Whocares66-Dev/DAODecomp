@@ -58,10 +58,10 @@ ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
 }
 
 // FUNCTION: 0x00892820
-void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, const unsigned int &state,
+void Eclipse::GroupedInputMappings::AddMapperEntry(const InputWord &key, const InputWord &state,
                                                    const ECBase::ECString &text, const bool &flag)
 {
-    InputMapper::Get()->AddEntry(const_cast<unsigned int *>(&key), const_cast<unsigned int *>(&state),
+    InputMapper::Get()->AddEntry(const_cast<InputWord *>(&key), const_cast<unsigned int *>(&state.value),
                                  const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
 }
 
@@ -123,7 +123,7 @@ void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &ke
     // Keep the compiler-assigned slots for the modifier temporaries.
     BindModifierLocals locals;
     unsigned int deviceBits;
-    unsigned int *word;
+    InputWord *word;
 
     if (withModifiers != '\0')
     {
@@ -344,7 +344,7 @@ void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord
     // Keep the compiler-assigned slots for the modifier temporaries.
     BindPairModifierLocals locals;
     unsigned int deviceBits;
-    unsigned int *word;
+    InputWord *word;
     if (withModifiers != 0)
     {
         deviceBits = firstKey->value & 0xf0000000;
@@ -572,19 +572,19 @@ template <> inline unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Curso
 }
 
 // FUNCTION: 0x00893810
-int *Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(int *out, int slot)
+InputWord *Eclipse::GroupedInputMappings::GroupedInputs::GetKeyWord(InputWord *out, int slot)
 {
     if (slot == 0)
     {
-        *out = keyWord0;
+        out->value = keyWord0;
         return out;
     }
-    *out = keyWord1;
+    out->value = keyWord1;
     return out;
 }
 
 // FUNCTION: 0x00893840
-bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(unsigned int *key)
+bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(InputWord *key)
 {
     bool ok = !anyMappingValid;
     unsigned int i = 0;
@@ -655,7 +655,7 @@ void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord &word,
         }
         else
         {
-            Input::Get()->Bind(&(*mappings)[i].inputIndex, (unsigned int *)&word);
+            Input::Get()->Bind(&(*mappings)[i].inputIndex, &word);
         }
     }
 
@@ -664,18 +664,18 @@ void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord &word,
 }
 
 // FUNCTION: 0x00893BA0
-ECBase::ECString Eclipse::GroupedInputMappings::TakeKey(int *key)
+ECBase::ECString Eclipse::GroupedInputMappings::TakeKey(InputWord *key)
 {
     ECBase::ECString result(L"");
-    if (*key == 0)
+    if (key->value == 0)
         return result;
     for (unsigned int i = 0; i < actions.size(); ++i)
     {
         unsigned int slot = 0;
         do
         {
-            int word;
-            if (*actions[i]->GetKeyWord(&word, slot) == *key)
+            InputWord word;
+            if (actions[i]->GetKeyWord(&word, slot)->value == key->value)
             {
                 InputWord none;
                 none.value = 0;
@@ -915,13 +915,15 @@ inline Messages::ClassInfo *Eclipse::GroupedInputMappings::GetClassInfo()
 void Eclipse::GroupedInputMappings::AddMapping(const ECBase::ECString &name, unsigned int *state,
                                                const ECBase::ECString &text, const bool &flag)
 {
-    unsigned int key = 0;
+    InputWord key;
+    key.value = 0;
     unsigned int first =
         InputMapper::Get()->AddEntry(&key, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
-    unsigned int second = 0;
-    second =
+    InputWord second;
+    second.value = 0;
+    second.value =
         InputMapper::Get()->AddEntry(&second, state, const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
-    GetAction(name)->AddMapperEntries(&first, &second);
+    GetAction(name)->AddMapperEntries(&first, &second.value);
 }
 
 // FUNCTION: 0x00894C40
@@ -937,13 +939,13 @@ void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name
 }
 
 // FUNCTION: 0x00894CC0
-bool Eclipse::GroupedInputMappings::SetKey(const ECBase::ECString &key, unsigned int *id, int value, bool flag)
+bool Eclipse::GroupedInputMappings::SetKey(const ECBase::ECString &key, InputWord *id, int value, bool flag)
 {
     GroupedInputs *g = GetAction(key);
     if (g->IsKeyValid(id))
     {
-        ECBase::ECString keyName = TakeKey((int *)id);
-        g->SetKey(*reinterpret_cast<InputWord *>(id), value);
+        ECBase::ECString keyName = TakeKey(id);
+        g->SetKey(*id, value);
         if (flag)
         {
             if (keyName == L"" || keyName == key)
@@ -966,21 +968,21 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const RawInputMessage &message
 {
     if (name != L"")
     {
-        unsigned int param;
+        InputWord param;
         InputWord word;
         word.value = message.inputWord;
         word.StripModifiers(&param);
-        if (param != *InputWord().MakeMouse(0xd, 0))
+        if (param.value != InputWord().MakeMouse(0xd, 0)->value)
         {
-            if (param != *InputWord().MakeMouse(0xc, 0))
+            if (param.value != InputWord().MakeMouse(0xc, 0)->value)
             {
-                if (param != *InputWord().MakeKeyboard(0xdb, 0))
+                if (param.value != InputWord().MakeKeyboard(0xdb, 0)->value)
                 {
-                    if (param != *InputWord().MakeKeyboard(0xdc, 0))
+                    if (param.value != InputWord().MakeKeyboard(0xdc, 0)->value)
                     {
-                        if (param != *InputWord().MakeKeyboard(0xdd, 0))
+                        if (param.value != InputWord().MakeKeyboard(0xdd, 0)->value)
                         {
-                            if (SetKey(name, &word.value, GetAction(name)->remappingPrimary.Get() == 0, true))
+                            if (SetKey(name, &word, GetAction(name)->remappingPrimary.Get() == 0, true))
                             {
                                 DisableKeyRemappingMessage msg;
                                 HandleMessage(msg);
@@ -1073,8 +1075,8 @@ void Eclipse::GroupedInputMappings::LoadFromConfig(const ECBase::ECString &fileN
             unsigned int missing = 0;
             if (ini.ReadIniString(val0, fileName, L"Key Bindings", actions[i]->GetName() + L"_0"))
             {
-                TakeKey((int *)InputWord().Parse(&val0));
-                actions[i]->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val0)), 0);
+                TakeKey(InputWord().Parse(&val0));
+                actions[i]->SetKey(*InputWord().Parse(&val0), 0);
             }
             else
             {
@@ -1082,8 +1084,8 @@ void Eclipse::GroupedInputMappings::LoadFromConfig(const ECBase::ECString &fileN
             }
             if (ini.ReadIniString(val1, fileName, L"Key Bindings", actions[i]->GetName() + L"_1"))
             {
-                TakeKey((int *)InputWord().Parse(&val1));
-                actions[i]->SetKey(*reinterpret_cast<InputWord *>(InputWord().Parse(&val1)), 1);
+                TakeKey(InputWord().Parse(&val1));
+                actions[i]->SetKey(*InputWord().Parse(&val1), 1);
             }
             else
             {
@@ -1105,9 +1107,9 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
         if (!actions[i]->hiddenFromIni)
         {
             InputWord key0;
-            actions[i]->GetKeyWord((int *)&key0, 0);
+            actions[i]->GetKeyWord(&key0, 0);
             InputWord key1;
-            actions[i]->GetKeyWord((int *)&key1, 1);
+            actions[i]->GetKeyWord(&key1, 1);
             unsigned int keys = actions[i]->keysToSave;
             if (keys & 1)
             {

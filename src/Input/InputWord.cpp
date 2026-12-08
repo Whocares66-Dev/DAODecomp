@@ -351,7 +351,7 @@ InputWord *__cdecl InputWord::Validated(InputWord *out, unsigned int unused, Inp
         return out;
     }
 copy:
-    out->CopyDword(&word->value);
+    out->CopyDword(word);
     return out;
 }
 
@@ -834,9 +834,9 @@ ECBase::ECString InputWord::ToIniText() const
 }
 
 // FUNCTION: 0x00A12A40
-InputWord *InputWord::CopyDword(const unsigned int *src)
+InputWord *InputWord::CopyDword(const InputWord *src)
 {
-    value = *src;
+    value = src->value;
     return this;
 }
 
