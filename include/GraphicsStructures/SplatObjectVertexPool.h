@@ -9,6 +9,15 @@
 
 namespace GraphicsStructures
 {
+// One vertex of the pool's source copy: the constructor allocates them with new[] (a 0x20-byte element,
+// 0x00562922) and fills u, v, u2, v2 and color; SetSlotColor writes color and u2.
+struct SplatVertex
+{
+    float position[3];
+    float u, v, u2, v2;
+    unsigned int color;
+};
+
 class SplatObjectVertexPool : public GraphicsStructures::VertexPool
 {
   public:
@@ -32,8 +41,8 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     unsigned int usedSlotCount;         // +0x40
     unsigned int firstSlot;             // +0x44
     unsigned int nextSlot;              // +0x48
-    Map<unsigned int, void *> slotById; // +0x4C
-    int nextSlotId;                     // +0x60
+    Map<unsigned int, unsigned int> slotById; // +0x4C: slot id -> slot index
+    unsigned int nextSlotId;            // +0x60
     unsigned char *sourceVertices;      // +0x64
 };
 } // namespace GraphicsStructures

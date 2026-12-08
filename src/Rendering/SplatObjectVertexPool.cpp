@@ -14,16 +14,9 @@
 #include "dao_x87.h"
 #include <string.h>
 
-typedef std::map<unsigned int, void *> SplatSlotMap;
+typedef std::map<unsigned int, unsigned int> SplatSlotMap;
 
 typedef SplatSlotMap::_Mybase SplatSlotTree;
-
-struct SplatVertex
-{
-    float position[3];
-    float u, v, u2, v2;
-    unsigned int color;
-};
 
 // From
 // src/Rendering/0x00562640_GraphicsStructures_SplatObjectVertexPool_Unlock.cpp
@@ -156,7 +149,7 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
 // FUNCTION: 0x00562AA0
 GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 {
-    delete[] reinterpret_cast<SplatVertex *>(sourceVertices);
+    delete[] sourceVertices;
 }
 
 // FUNCTION: 0x00562B40
@@ -193,9 +186,9 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 else
                     p = &slotById.key;
                 key = *p;
-                void **a = &(*map)[key];
-                void **b = &(*map)[key];
-                *b = reinterpret_cast<void *>(reinterpret_cast<unsigned int>(*a) - firstSlot);
+                unsigned int *a = &(*map)[key];
+                unsigned int *b = &(*map)[key];
+                *b = *a - firstSlot;
                 if (!c)
                     break;
                 ++it.iter;
@@ -209,11 +202,10 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
         nextSlot = usedSlotCount;
     }
     void *base = sourceVertices + nextSlot * stride;
-    unsigned &id = reinterpret_cast<unsigned &>(nextSlotId);
-    void *&slot = slotById.entries[id];
-    slot = reinterpret_cast<void *>(nextSlot);
-    *outId = id;
-    ++id;
+    unsigned int &slot = slotById.entries[nextSlotId];
+    slot = nextSlot;
+    *outId = nextSlotId;
+    ++nextSlotId;
     usedSlotCount = usedSlotCount + 1;
     nextSlot = nextSlot + 1;
     return base;
@@ -225,9 +217,9 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     if (!lockedVertices)
         return;
 
-    void *&slot = slotById.entries[id];
+    unsigned int &slot = slotById.entries[id];
     unsigned int bytes = vertexStride * verticesPerSlot;
-    unsigned int offset = (unsigned int)slot * bytes;
+    unsigned int offset = slot * bytes;
     unsigned char *dst = (unsigned char *)lockedVertices + offset;
     memcpy(dst, sourceVertices + offset, bytes);
 
