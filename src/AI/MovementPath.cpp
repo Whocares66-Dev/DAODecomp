@@ -7,14 +7,6 @@ namespace GameModes
 {
 }
 
-__declspec(align(16)) struct AlignedVec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 namespace ECMemory
 {
 }
@@ -328,7 +320,7 @@ MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
 
 // From src/AI/0x00A62B90_MovementPath_AddWaypoint.cpp
 // FUNCTION: 0x00A62B90
-void MovementPath::AddWaypoint(const ::Vector3 &point)
+void MovementPath::AddWaypoint(const Vector4f &point)
 {
     Pathfinding::Waypoint local;
     local.x = point.x;
@@ -346,9 +338,9 @@ void MovementPath::HoldAtWaypoint()
     {
         int index = p->nextIndex;
         Vector3 *src = p->GetWaypoint(index);
-        AlignedVec4 local;
-        ((::Vector3 *)&local)->CopyXYZ(&src->x);
-        heldWaypoint.v = *(__m128 *)&local;
+        WaypointSlot local;
+        local.v.CopyXYZ(&src->x);
+        heldWaypoint.v = _mm_load_ps(&local.v.x);
         holdState = 1;
         return;
     }
@@ -369,8 +361,8 @@ void MovementPath::FinishDirectPath()
             count = ((int)p->waypoints.RawLast() - (int)f) / 12;
         }
         p->RemoveWaypoints(0, count);
-        AddWaypoint(reinterpret_cast<const ::Vector3 &>(heldWaypoint));
-        AddWaypoint(reinterpret_cast<const ::Vector3 &>(heldWaypoint));
+        AddWaypoint(heldWaypoint);
+        AddWaypoint(heldWaypoint);
         SetNextWaypoint(1);
         holdState = 2;
     }
@@ -450,7 +442,7 @@ bool MovementPath::IsLongPath(float limit)
     if (count >= 2)
     {
         float r2 = limit * limit;
-        AlignedVec4 d;
+        Math::Vector4f d;
         _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&startPosition.x), _mm_load_ps(&goalPosition.x)));
         float zero = 0.0f;
         float d2 = d.x * d.x + d.y * d.y + zero * zero;
@@ -465,7 +457,7 @@ bool MovementPath::IsLongPath(float limit)
             WaypointSlot b;
             a.v.CopyXYZ(&path->GetWaypoint(index - 1)->x);
             b.v.CopyXYZ(&path->GetWaypoint(index)->x);
-            AlignedVec4 e;
+            Math::Vector4f e;
             _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&b.v.x), _mm_load_ps(&a.v.x)));
             float t = e.x * e.x + e.y * e.y + zero * zero;
             acc = t + acc;

@@ -155,7 +155,7 @@ Renderer::ICameraInternal::~ICameraInternal()
 void Renderer::ICameraInternal::SetVec120(float *color)
 {
     __m128 v = _mm_load_ps(color);
-    _mm_store_ps(reinterpret_cast<float *>(&vec120), v);
+    _mm_store_ps(&f120, v);
 }
 
 // From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
@@ -361,7 +361,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
     : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
 {
-    const Vector3 &zv = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    const Vector3f &zv = Vector3f::Zero();
     f120 = zv.x;
     f124 = zv.y;
     f128 = zv.z;
@@ -379,7 +379,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[1] = 0.0f;
     q[2] = 0.0f;
     q[3] = 1.0f;
-    SetPositionOrientation(const_cast<float *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x), q);
+    SetPositionOrientation(const_cast<float *>(&Vector3f::Zero().x), q);
 }
 
 int Graphics::ICamera::vf68()
