@@ -20,10 +20,7 @@ class ClipEventsEntry
                     unsigned int id); // 0x00A385B0
     ~ClipEventsEntry();               // 0x00A38550
     int GetEventTimeMs(int eventId);  // 0x00A38780
-    void *listData;                   // +0x00
-    void *listImage;                  // +0x04
-    unsigned int listImageSize;       // +0x08
-    unsigned int listType;            // +0x0C
+    Gff4::ListReader events;          // +0x00
     Resources resource;               // +0x10
     unsigned int animId;              // +0x14
     ECBase::ECString name;            // +0x18

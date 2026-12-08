@@ -50,7 +50,7 @@ AnimBase::ClipEventsEntry::~ClipEventsEntry()
 // From src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
 // FUNCTION: 0x00A385B0
 AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
-    : listData(0), listImage(0), listImageSize(0), listType(0), animId(id), valid(0)
+    : events(0, 0, 0, 0), animId(id), valid(0)
 {
     resource = Resources::Find(clipName + L".evt", DAT_00AF046C);
     if (resource.resource)
@@ -64,8 +64,8 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
             Gff4::StructReader sr;
             view.GetRootStructReader(&sr);
             Gff4::Field *fld = sr.GetTemplateView().FindFieldById(0xfb4);
-            *reinterpret_cast<Gff4::ListReader *>(&listData) = ReadEventList(sr, fld);
-            if (listData)
+            events = ReadEventList(sr, fld);
+            if (events.base)
             {
                 valid = 1;
                 unsigned idx = const_cast<ECBase::ECString &>(clipName).rfind(L".");
@@ -92,7 +92,7 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
     if (valid != 0)
     {
         unsigned int i = 0;
-        Gff4::ListReader *list = (Gff4::ListReader *)this;
+        Gff4::ListReader *list = &events;
         unsigned int count = list->GetCount();
         if (count > 0)
         {
