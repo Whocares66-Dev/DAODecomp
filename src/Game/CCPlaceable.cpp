@@ -1529,13 +1529,13 @@ bool CCPlaceable::Covers(float *point)
                 FixedArray<Math::Vector4f> pts(4);
                 __declspec(align(16)) Math::Vector4f tmp;
                 __m128 *s = (__m128 *)grid->CellPosition(&tmp.x, 0, 0, false, 0);
-                *(__m128 *)pts.At(0) = *s;
+                pts.At(0)->v = *s;
                 s = (__m128 *)grid->CellPosition(&tmp.x, 0, LastThird(grid->columns), false, 0);
-                *(__m128 *)pts.At(1) = *s;
+                pts.At(1)->v = *s;
                 s = (__m128 *)grid->CellPosition(&tmp.x, LastThird(grid->rows), LastThird(grid->columns), false, 0);
-                *(__m128 *)pts.At(2) = *s;
+                pts.At(2)->v = *s;
                 s = (__m128 *)grid->CellPosition(&tmp.x, LastThird(grid->rows), 0, false, 0);
-                *(__m128 *)pts.At(3) = *s;
+                pts.At(3)->v = *s;
                 float half = grid->cellSize * 0.5;
                 pts.At(0)->x -= half;
                 pts.At(0)->y -= half;
@@ -1552,19 +1552,19 @@ bool CCPlaceable::Covers(float *point)
                 tmp.v =
                     _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(0)),
                                position.v);
-                *(__m128 *)pts.At(0) = tmp.v;
+                pts.At(0)->v = tmp.v;
                 tmp.v =
                     _mm_add_ps(*(__m128 *)&position,
                                *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(1)));
-                *(__m128 *)pts.At(1) = tmp.v;
+                pts.At(1)->v = tmp.v;
                 tmp.v =
                     _mm_add_ps(*(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(2)),
                                *(__m128 *)&position);
-                *(__m128 *)pts.At(2) = tmp.v;
+                pts.At(2)->v = tmp.v;
                 tmp.v =
                     _mm_add_ps(position.v,
                                *(__m128 *)Quaternion::RotateVector(&frame.rot, &frame.quat, (Vector3 *)pts.At(3)));
-                *(__m128 *)pts.At(3) = tmp.v;
+                pts.At(3)->v = tmp.v;
                 return Geometry::PointInPolygon2D(point, &pts);
             }
         }

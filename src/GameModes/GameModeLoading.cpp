@@ -636,7 +636,7 @@ void GameModeLoading::SwitchToArrivalArea()
                     if (wp != 0)
                     {
                         arrivalPoint.position.v = wp->position.v;
-                        *(__m128 *)&arrivalPoint.facing = *(__m128 *)&wp->orientation;
+                        arrivalPoint.facing.v = wp->orientation.v;
                     }
                 }
                 __declspec(align(16)) struct ArrivalVec4
@@ -676,10 +676,10 @@ void GameModeLoading::SwitchToArrivalArea()
                             *(__m128 *)&arrPos = *(__m128 *)p;
                         }
                     }
-                    *(__m128 *)&arrivalPoint.position = *(__m128 *)&arrPos;
+                    arrivalPoint.position.v = *(__m128 *)&arrPos;
                     fac.y = 1.0f;
                     fac.z = 0.0f;
-                    *(__m128 *)&arrivalPoint.facing = *(__m128 *)&fac;
+                    arrivalPoint.facing.v = *(__m128 *)&fac;
                 }
                 float *position = &creaturePos.x;
                 if (state->loadedFromSave == 0)

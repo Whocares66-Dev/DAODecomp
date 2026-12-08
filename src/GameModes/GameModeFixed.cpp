@@ -78,7 +78,7 @@ void GameModeFixed::GetCameraPose(Math::Vector4f *outPosition, Quaternion *outOr
         p[0] = 0.0f;
         p[1] = 0.0f;
         p[2] = 6.0f;
-        *(__m128 *)outPosition = *(__m128 *)p;
+        outPosition->v = *(__m128 *)p;
     }
     *outOrientation = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
 }

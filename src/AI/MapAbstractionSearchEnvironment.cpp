@@ -575,12 +575,12 @@ bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vec
     mnv.x = p0->x;
     mnv.y = p0->y;
     mnv.z = p0->z;
-    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(*(__m128 *)&mnv, p1->v), p2->v));
+    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(mnv.v, p1->v), p2->v));
     Math::Vector4f mxv;
     mxv.x = p0->x;
     mxv.y = p0->y;
     mxv.z = p0->z;
-    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(*(__m128 *)&mxv, p1->v), p2->v));
+    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(mxv.v, p1->v), p2->v));
 
     if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear)
     {

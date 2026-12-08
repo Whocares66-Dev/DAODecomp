@@ -1354,7 +1354,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
                 flatForward.v = n->v;
                 Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
                 Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, uz);
-                *(__m128 *)&flatRight = *(__m128 *)c;
+                flatRight.v = *(__m128 *)c;
                 local30 = 65505.0f;
                 x = 0;
                 y = 0;
