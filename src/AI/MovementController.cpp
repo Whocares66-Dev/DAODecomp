@@ -261,7 +261,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
 }
 
 // FUNCTION: 0x00A63520
-void MovementController::PushAnimInput(void *position)
+void MovementController::PushAnimInput(MovementUpdate *update)
 {
     if (!visible)
     {
@@ -270,7 +270,7 @@ void MovementController::PushAnimInput(void *position)
     __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
     MovementInput &in = *(MovementInput *)inputStorage;
     float scale = speed * slopeFactor;
-    *&in.vecs[0] = *(__m128 *)position;
+    *&in.vecs[0] = update->position.v;
     *&in.vecs[1] = movementDirection.v;
     *&in.vecs[2] = desiredFacing.v;
     *&in.vecs[3] = facing.v;
@@ -353,7 +353,7 @@ float MovementController::StopClipTravelLeft()
 }
 
 // FUNCTION: 0x00A63770
-void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
+Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MovementUpdate *input)
 {
     Math::Vector4f t;
     t.x = moveTargetPoint.x;
@@ -511,7 +511,7 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
     desiredDirection.z = desiredFacing.z;
     if (hasMoveTarget)
     {
-        desiredDirection.v = *(__m128 *)DirectionToTarget(&rotatedDirection, param_1);
+        desiredDirection.v = DirectionToTarget(&rotatedDirection, param_1)->v;
     }
     if ((desiredDirection.x == 0.0f && desiredDirection.y == 0.0f && desiredDirection.z == 0.0f) || state == 0)
     {

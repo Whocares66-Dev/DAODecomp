@@ -52,10 +52,10 @@ class MovementController
     void CreateAlternatePath();                                // 0x00A63240
     void SelectPrimaryPath();                                  // 0x00A632C0
     float SlopeFactor(float speed, float *dir);                // 0x00A63450
-    void PushAnimInput(void *position);                        // 0x00A63520
+    void PushAnimInput(MovementUpdate *update);                       // 0x00A63520
     void UpdateSpeed(int dt, float dist);                      // 0x00A635D0
     float StopClipTravelLeft();                                // 0x00A636B0
-    void *DirectionToTarget(void *out, MovementUpdate *input); // 0x00A63770
+    Math::Vector4f *DirectionToTarget(Math::Vector4f *out, MovementUpdate *input); // 0x00A63770
     void SetState(int state);                                  // 0x00A63800
     void SetDesiredFacing(float *dir);                         // 0x00A638B0
     void SetDesiredFacing(const Vector3 &dir);                 // 0x00A638B0
