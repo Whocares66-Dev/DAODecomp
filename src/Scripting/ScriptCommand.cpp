@@ -3337,15 +3337,15 @@ SmartData::SmartObject *SmartData::TokenManager::GetObjectByName(ECBase::ECStrin
 // FUNCTION: 0x00650F90
 int ScriptCommand::GETAREAFROMLOCATION(int, int)
 {
-    void *obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &obj) == 0)
+    CScriptLocation *obj = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) == 0)
         return VMError::StackUnderflow;
-    int v = static_cast<CScriptLocation *>(obj)->area;
+    int v = obj->area;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
         return VMError::StackOverflow;
     if (obj == 0)
         return 0;
-    delete static_cast<CScriptLocation *>(obj);
+    delete obj;
     return 0;
 }
 
@@ -8145,23 +8145,23 @@ int ScriptCommand::SETLOCATION(int, int)
 // FUNCTION: 0x0065B4D0
 int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
 {
-    void *raw = 0;
+    CScriptLocation *raw = 0;
     Math::Vector4f out;
     Math::Vector4f tmp;
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &raw) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&raw) == 0)
         return Scripting::VMError::StackUnderflow;
-    tmp.x = static_cast<CScriptLocation *>(raw)->position.x;
-    tmp.y = static_cast<CScriptLocation *>(raw)->position.y;
-    tmp.z = static_cast<CScriptLocation *>(raw)->position.z;
+    tmp.x = raw->position.x;
+    tmp.y = raw->position.y;
+    tmp.z = raw->position.z;
     *(__m128 *)&out = *(__m128 *)&tmp;
     if (g_pVirtualMachine->StackPushVector((float *)&out) == 0)
         return Scripting::VMError::StackOverflow;
     if (raw != 0)
     {
-        delete static_cast<CScriptLocation *>(raw);
+        delete raw;
     }
     return 0;
 }
@@ -8171,20 +8171,20 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
 int ScriptCommand::SETLOCATIONPOSITION(int, int)
 {
     Math::Vector4f v;
-    void *raw = 0;
+    CScriptLocation *raw = 0;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &raw) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&raw) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
         return Scripting::VMError::StackUnderflow;
-    static_cast<CScriptLocation *>(raw)->position.simd = v.v;
+    raw->position.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, raw) == 0)
         return Scripting::VMError::StackOverflow;
     if (raw != 0)
     {
-        delete static_cast<CScriptLocation *>(raw);
+        delete raw;
     }
     return 0;
 }
@@ -8847,15 +8847,15 @@ bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
 int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 {
     int durationType;
-    void *rawEffect;
-    void *rawLocation;
+    CGameEffect *rawEffect;
+    CScriptLocation *rawLocation;
     float duration;
     int creatorId = -1;
     int ability = 0;
 
     if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
-        !g_pVirtualMachine->StackPopEngineStructure(3, &rawEffect) ||
-        !g_pVirtualMachine->StackPopEngineStructure(1, &rawLocation) || !g_pVirtualMachine->StackPopFloat(&duration) ||
+        !g_pVirtualMachine->StackPopEngineStructure(3, (void **)&rawEffect) ||
+        !g_pVirtualMachine->StackPopEngineStructure(1, (void **)&rawLocation) || !g_pVirtualMachine->StackPopFloat(&duration) ||
         !g_pVirtualMachine->StackPopObject(&creatorId) ||
         (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
     {
@@ -8868,7 +8868,7 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
     CCArea *area = 0;
     if (rawLocation)
     {
-        int areaId = static_cast<CScriptLocation *>(rawLocation)->area;
+        int areaId = rawLocation->area;
         area = g_clientExoApp->GetAreaById(areaId);
     }
     bool canApply = false;
@@ -8887,25 +8887,25 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 
     if (canApply)
     {
-        Prepare(static_cast<CGameEffect *>(rawEffect), durationType, duration, creatorId, ability);
+        Prepare(rawEffect, durationType, duration, creatorId, ability);
         Math::Vector4f vector;
-        vector.x = static_cast<CScriptLocation *>(rawLocation)->position.x;
-        vector.y = static_cast<CScriptLocation *>(rawLocation)->position.y;
-        vector.z = static_cast<CScriptLocation *>(rawLocation)->position.z;
-        static_cast<CGameEffect *>(rawEffect)->SetVector(0, &vector);
-        vector.x = static_cast<CScriptLocation *>(rawLocation)->orientation.x;
-        vector.y = static_cast<CScriptLocation *>(rawLocation)->orientation.y;
-        vector.z = static_cast<CScriptLocation *>(rawLocation)->orientation.z;
-        static_cast<CGameEffect *>(rawEffect)->SetVector(1, &vector);
-        area->AddEffect(static_cast<CGameEffect *>(rawEffect));
+        vector.x = rawLocation->position.x;
+        vector.y = rawLocation->position.y;
+        vector.z = rawLocation->position.z;
+        rawEffect->SetVector(0, &vector);
+        vector.x = rawLocation->orientation.x;
+        vector.y = rawLocation->orientation.y;
+        vector.z = rawLocation->orientation.z;
+        rawEffect->SetVector(1, &vector);
+        area->AddEffect(rawEffect);
     }
     else if (rawEffect)
     {
-        delete static_cast<CGameEffect *>(rawEffect);
+        delete rawEffect;
         rawEffect = 0;
     }
     if (rawLocation)
-        delete static_cast<CScriptLocation *>(rawLocation);
+        delete rawLocation;
     return 0;
 }
 
