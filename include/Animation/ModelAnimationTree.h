@@ -60,14 +60,6 @@ class ModelAnimationTree : public IModelAnimationTree
         unsigned int alive : 8;
     };
 
-    class EntryVector : public std::vector<Entry>
-    {
-      public:
-        EntryVector(unsigned int n); // 0x00814FF0
-        Entry *Back();               // 0x008143F0
-        void EntryRange(Entry **first, Entry **last); // 0x008141B0 (Advance/UpdateWeights call it on entries)
-    };
-
     ModelAnimationTree();                                    // 0x00815070
     virtual ~ModelAnimationTree();                           // slot 0
     virtual void GetMemoryFootprint(int *bytes, int *other); // slot 1, 0x00814160
@@ -108,7 +100,6 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual unsigned char IsActive(int index); // slot 30, 0x008139B0
     virtual void DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines);    // slot 31, 0x00814710
 
-    void ResizeEntries(unsigned int count);                         // 0x008134B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
     void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes,
                             ECBase::ECDynArray<ClipContribution> *overrideClips,
@@ -117,7 +108,11 @@ class ModelAnimationTree : public IModelAnimationTree
 
     GraphicsStructures::Object * model;                                                      // +0x04 (GraphicsStructures::Object*)
     Multithreading::SynchSafePointer<AnimationTree> treeDefinition; // +0x08
-    EntryVector entries;                                            // +0x10
+    // CreateInstance 0x00813510 reads ECDynArray<Entry>::s_default and resizes it through
+    // ECDynArray<Entry>::Resize 0x008134B0 (ecx = +0x10); the constructor 0x00815070 calls
+    // ECDynArray(unsigned int) 0x00814FF0; Advance/UpdateWeights call GetRange 0x008141B0,
+    // CollectActiveClips Back 0x008143F0
+    ECBase::ECDynArray<Entry> entries;                              // +0x10
     BlendTreeNode cachedRoot;                                       // +0x20: CollectActiveClips' root node (its weight at +0x44)
     ECBase::ECDynArray<unsigned int> activeNodeIndices;             // +0x50
 };

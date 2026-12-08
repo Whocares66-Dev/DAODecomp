@@ -10,42 +10,15 @@
 #include "Animation/ClipContribution.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
-#include "VC8VectorAccess.h"
 #pragma intrinsic(_ReadBarrier)
 using namespace Animation;
 
-
-static inline unsigned int EntryInlineSize(ModelAnimationTree *t)
-{
-    return VC8VectorFirst(t->entries) == 0 ? 0 : (unsigned int)(VC8VectorLast(t->entries) - VC8VectorFirst(t->entries));
-}
-
-static inline ModelAnimationTree::Entry *EntryRawAt(ModelAnimationTree *t, unsigned int n)
-{
-    if (!(n < EntryInlineSize(t)))
-        _invalid_parameter_noinfo();
-    return VC8VectorFirst(t->entries) + n;
-}
-
-static inline ModelAnimationTree::Entry *EntryCheckedAt(ModelAnimationTree *t, unsigned int n)
-{
-    if (n < EntryInlineSize(t))
-        return EntryRawAt(t, n);
-    return &ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default;
-}
-
-static inline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
-{
-    return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
-        static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
-}
-
 static inline unsigned int DumpEntriesSize(ModelAnimationTree *t)
 {
-    int b = *(int *)&TreeEntries(t).RawFirstRef();
+    int b = *(int *)&t->entries.RawFirstRef();
     if (!b)
         return 0;
-    return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
+    return (*(int volatile *)&t->entries.RawLastRef() - b) / 0x34;
 }
 
 static inline ModelAnimation *AsModelAnimation(int *p)
@@ -104,8 +77,8 @@ bool ModelAnimationTree::SetWeight(const wchar_t *node, float target, float blen
     WeightTween *tw = 0;
     if (idx != -1)
     {
-        Entry *e = (unsigned int)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                      : &ECBase::ECDynArray<Entry>::s_default;
+        Entry *e =
+            (unsigned int)idx < entries.size() ? entries.RawFirst() + idx : &ECBase::ECDynArray<Entry>::s_default;
         if (e)
             tw = &e->tween;
     }
@@ -127,7 +100,7 @@ bool ModelAnimationTree::SetWeightEased(const wchar_t *name, float target, float
     {
         Entry *e;
         if ((unsigned)idx < entries.size())
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         else
             e = &ECBase::ECDynArray<Entry>::s_default;
         if (e)
@@ -143,9 +116,9 @@ bool ModelAnimationTree::SetWeightEased(const wchar_t *name, float target, float
 bool ModelAnimationTree::SetWeightCurve(const wchar_t *node, float *curve, bool fadeIn)
 {
     int idx = FindNode(node);
-    Entry *e = idx == -1 ? 0
-                         : ((unsigned)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                           : &ECBase::ECDynArray<Entry>::s_default);
+    Entry *e =
+        idx == -1 ? 0
+                  : ((unsigned)idx < entries.size() ? entries.RawFirst() + idx : &ECBase::ECDynArray<Entry>::s_default);
     WeightTween *tw = e ? &e->tween : 0;
     if (!tw)
         return false;
@@ -160,7 +133,7 @@ bool ModelAnimationTree::SetNotifyTime(const wchar_t *name, float seconds)
     int index = FindNode(name);
     if (index != -1)
     {
-        Entry *entry = EntryCheckedAt(this, (unsigned int)index);
+        Entry *entry = &entries[(unsigned int)index];
         if (entry)
         {
             entry->notifyTime = seconds;
@@ -176,7 +149,7 @@ float ModelAnimationTree::GetWeight(int index)
     Entry *e = 0;
     if (index != -1)
     {
-        e = EntryCheckedAt(this, (unsigned int)index);
+        e = &entries[(unsigned int)index];
     }
     WeightTween *t = 0;
     if (e != 0)
@@ -196,7 +169,7 @@ unsigned char ModelAnimationTree::IsActive(int index)
     Entry *e = 0;
     if (index != -1)
     {
-        e = EntryCheckedAt(this, (unsigned int)index);
+        e = &entries[(unsigned int)index];
     }
     return e->alive;
 }
@@ -210,7 +183,7 @@ bool ModelAnimationTree::StopNode(const wchar_t *name)
         Entry *e;
         if ((unsigned int)idx < entries.size())
         {
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         }
         else
         {
@@ -239,7 +212,7 @@ bool ModelAnimationTree::SetSpeed(const wchar_t *name, float speed)
         Entry *e;
         if ((unsigned)idx < entries.size())
         {
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         }
         else
         {
@@ -265,7 +238,7 @@ bool ModelAnimationTree::Seek(const wchar_t *name, float seconds, bool fireEvent
         Entry *e;
         if ((unsigned int)idx < entries.size())
         {
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         }
         else
         {
@@ -297,8 +270,8 @@ float ModelAnimationTree::GetTime(const wchar_t *name)
     {
         do
         {
-            Entry *e = (unsigned)idx < entries.size() ? VC8VectorFirst(entries) + idx
-                                                      : &ECBase::ECDynArray<Entry>::s_default;
+            Entry *e =
+                (unsigned)idx < entries.size() ? entries.RawFirst() + idx : &ECBase::ECDynArray<Entry>::s_default;
             if (!e)
                 break;
             float t = (float)e->GetPlayhead();
@@ -360,7 +333,7 @@ bool ModelAnimationTree::PlayNode(const wchar_t *node, float speed, float startT
         Entry *e;
         if ((unsigned)idx < entries.size())
         {
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         }
         else
         {
@@ -399,7 +372,7 @@ float ModelAnimationTree::GetClipLength(const wchar_t *node)
         Entry *e;
         if ((unsigned)idx < entries.size())
         {
-            e = VC8VectorFirst(entries) + idx;
+            e = entries.RawFirst() + idx;
         }
         else
         {
@@ -431,7 +404,7 @@ bool ModelAnimationTree::IsAdditive(const wchar_t *node, bool *out)
     int index = FindNode(node);
     Entry *entry = 0;
     if (index != -1)
-        entry = EntryCheckedAt(this, (unsigned int)index);
+        entry = &entries[(unsigned int)index];
     if (entry)
     {
         result = true;
@@ -458,7 +431,7 @@ bool ModelAnimationTree::IsOverride(const wchar_t *node, bool *out)
     int index = FindNode(node);
     Entry *entry = 0;
     if (index != -1)
-        entry = EntryCheckedAt(this, (unsigned int)index);
+        entry = &entries[(unsigned int)index];
     if (entry)
     {
         result = true;
@@ -473,7 +446,7 @@ int ModelAnimationTree::CountClips()
     int count = 0;
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
-        if (EntryCheckedAt(this, i)->target != 0)
+        if (entries[i].target != 0)
             ++count;
     }
     return count;
@@ -484,7 +457,7 @@ void *ModelAnimationTree::GetEntry(const wchar_t *name)
 {
     int idx = FindNode(name);
     if (idx != -1)
-        return (unsigned int)idx < entries.size() ? VC8VectorFirst(entries) + (unsigned int)idx
+        return (unsigned int)idx < entries.size() ? entries.RawFirst() + (unsigned int)idx
                                                   : &ECBase::ECDynArray<Entry>::s_default;
     return 0;
 }
@@ -492,10 +465,10 @@ void *ModelAnimationTree::GetEntry(const wchar_t *name)
 // FUNCTION: 0x008140E0
 void ModelAnimationTree::ClearClipIds()
 {
-    unsigned count = EntryInlineSize(this);
+    unsigned count = entries.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        EntryCheckedAt(this, i)->clipId = 0xffff;
+        entries[i].clipId = 0xffff;
     }
 }
 
@@ -504,7 +477,7 @@ void ModelAnimationTree::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes = 0;
     *other = 0;
-    Entry *begin = VC8VectorFirst(entries);
+    Entry *begin = entries.RawFirst();
     unsigned int count;
     if (begin == 0)
     {
@@ -512,23 +485,14 @@ void ModelAnimationTree::GetMemoryFootprint(int *bytes, int *other)
     }
     else
     {
-        count = VC8VectorLast(entries) - begin;
+        count = entries.RawLast() - begin;
     }
     *bytes = *bytes + count * 0x34 + 0x60;
 }
 
-// FUNCTION: 0x008141B0
-void ModelAnimationTree::EntryVector::EntryRange(Entry **first, Entry **last)
-{
-    if (!empty())
-    {
-        *first = &*begin();
-        *last = &*(end() - 1) + 1;
-        return;
-    }
-    *first = 0;
-    *last = 0;
-}
+// FUNCTION: 0x008141B0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::GetRange
+template void ECBase::ECDynArray<ModelAnimationTree::Entry>::GetRange(ModelAnimationTree::Entry **,
+                                                                      ModelAnimationTree::Entry **);
 
 // FUNCTION: 0x00814260
 void ModelAnimationTree::Advance(double dt, bool fireEvents)
@@ -539,7 +503,7 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
     void *sink = (void *)obj->slot15();
     Entry *p;
     Entry *end;
-    entries.EntryRange(&p, &end);
+    entries.GetRange(&p, &end);
     unsigned int index = 0;
     Entry *e = p;
     if (e < end)
@@ -576,7 +540,7 @@ void ModelAnimationTree::UpdateWeights()
     {
         Entry *begin;
         Entry *last;
-        entries.EntryRange(&begin, &last);
+        entries.GetRange(&begin, &last);
         it = begin;
         end = last;
     }
@@ -594,21 +558,8 @@ void ModelAnimationTree::UpdateWeights()
     }
 }
 
-namespace Animation
-{
-// From
-// src/Animation/0x008143F0_Animation_ModelAnimationTree_EntryVector_Back.cpp
-// FUNCTION: 0x008143F0
-ModelAnimationTree::Entry *ModelAnimationTree::EntryVector::Back()
-{
-    if (!empty())
-    {
-        return &*(end() - 1);
-    }
-    return &ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default;
-}
-
-} // namespace Animation
+// FUNCTION: 0x008143F0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Back
+template ModelAnimationTree::Entry &ECBase::ECDynArray<ModelAnimationTree::Entry>::Back();
 
 // FUNCTION: 0x00814460 ECBase::ECDynArray<Animation::ClipContribution>::Back
 template Animation::ClipContribution &ECBase::ECDynArray<Animation::ClipContribution>::Back();
@@ -642,7 +593,7 @@ head:
         Entry *e;
         if (i < DumpEntriesSize(this))
         {
-            e = (Entry *)(*(int volatile *)&TreeEntries(this).RawFirstRef() + state.off);
+            e = (Entry *)(*(int volatile *)&entries.RawFirstRef() + state.off);
         }
         else
         {
@@ -706,14 +657,6 @@ template __declspec(noinline) void std::vector<unsigned>::push_back(const unsign
 
 namespace Animation
 {
-static inline ModelAnimationTree::Entry &CollectEntry(ModelAnimationTree::EntryVector &entries, unsigned index)
-{
-    typedef ModelAnimationTree::Entry Entry;
-    if (index < entries.size())
-        return entries[index];
-    return ECBase::ECDynArray<Entry>::s_default;
-}
-
 static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution> &layers,
                                              ModelAnimationTree::Entry &entry, const Math::Vector4f &currentScale)
 {
@@ -747,11 +690,11 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
     Math::Vector4f currentScale(0.0f, 0.0f, 0.0f);
     unsigned base = normal->size();
     activeNodeIndices.ReserveIfAboveSize(count);
-    if (entries.Back()->tween.currentWeight > 0.0f)
+    if (entries.Back().tween.currentWeight > 0.0f)
     {
         for (unsigned i = 0; i < count; ++i)
         {
-            Entry &entry = CollectEntry(entries, i);
+            Entry &entry = entries[i];
             if (!entry.alive)
                 continue;
             if (entry.IsValid() && LoadedClip(entry).ignoreScale == 1)
@@ -782,7 +725,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             {
                 pathWeight = entry.tween.currentWeight;
                 for (unsigned parent = node.parent; pathWeight > 0.0f && parent != ~0u; parent = nodes[parent].parent)
-                    pathWeight *= CollectEntry(entries, parent).tween.currentWeight;
+                    pathWeight *= entries[parent].tween.currentWeight;
             }
             else
             {
@@ -863,21 +806,8 @@ inline Multithreading::SynchSafePointer<AnimationTree> ModelAnimationTree::GetTr
     return treeDefinition;
 }
 
-namespace Animation
-{
-// From
-// src/Animation/0x00814FF0_Animation_ModelAnimationTree_EntryVector_EntryVector.cpp
-// FUNCTION: 0x00814FF0
-ModelAnimationTree::EntryVector::EntryVector(unsigned int n)
-{
-    unsigned int count = 0;
-    if (n > count)
-    {
-        resize(n, ModelAnimationTree::Entry(false, 1.0f));
-    }
-}
-
-} // namespace Animation
+// FUNCTION: 0x00814FF0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::ECDynArray
+template ECBase::ECDynArray<ModelAnimationTree::Entry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00815070
 ModelAnimationTree::ModelAnimationTree()

@@ -42,6 +42,10 @@ namespace Math
 {
 class Vector4f;
 }
+namespace Pathfinding
+{
+class AreaGridEntry;
+}
 
 class InventoryClosedMessage;
 class CCPlaceable : public CCObject, public ItemPossessor
@@ -242,8 +246,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
     int reserved688;       // +0x688 (InitFields 0x0074EA90)
     unsigned short action; // +0x68C (0x0074FC4F)
     char pad_68E[0x690 - 0x68E];
-    FixedArray<void *> walkPatches;                    // +0x690 (constructed by FixedArray::FixedArray 0x00455B30
-                                                       // at 0x00750E5B; ApplyWalkPatch 0x0074DBE4)
+    // +0x690 (constructed by FixedArray::FixedArray 0x00455B30 at 0x00750E5B; ApplyWalkPatch 0x0074DBE4):
+    // each element is a `new AreaGridEntry` from the .pwk file (0x007500E0) and the destructor
+    // deletes them through FixedArray<AreaGridEntry *>::DeleteElements 0x0074D470
+    FixedArray<Pathfinding::AreaGridEntry *> walkPatches;
     ECBase::ECDynArray<Math::Vector4f *> positionList; // +0x698 owned points (GetNearestPointInList 0x0074F66B;
                                                        // constructor 0x00750E6D)
     int roomId1;                                       // +0x6A8 (0x007509ED)

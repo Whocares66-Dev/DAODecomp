@@ -15,7 +15,6 @@
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
 #include "FixedArray.h"
-#include "Core/Vector.h"
 #include "CCArea.h"
 class Resource;
 class CGameObject;

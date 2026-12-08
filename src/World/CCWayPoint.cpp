@@ -9,7 +9,6 @@
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
-#include "Core/Vector.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
 

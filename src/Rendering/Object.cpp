@@ -4308,9 +4308,8 @@ void GraphicsStructures::ObjectAttachDependency::RemoveFromFollower()
 }
 
 // FUNCTION: 0x0054B4A0
-bool GraphicsStructures::Object::CollectNodes(void *filterArg, std::vector<unsigned int> *output)
+bool GraphicsStructures::Object::CollectNodes(void *filterArg, ECBase::ECDynArray<ObjectNode *> *outNodes)
 {
-    ECBase::ECDynArray<ObjectNode *> *outNodes = reinterpret_cast<ECBase::ECDynArray<ObjectNode *> *>(output);
     unsigned int before = outNodes->InlineSize();
     Core::ListQueue<ObjectNode *> queue(0);
     ObjectNode *current = rootNode;
@@ -4619,7 +4618,7 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
     {
         physicsNodes.Clear(false);
         PhysicsNodeFunctor functor;
-        CollectNodes(&functor, reinterpret_cast<std::vector<unsigned int> *>(&physicsNodes));
+        CollectNodes(&functor, &physicsNodes);
         physicsNodesBuilt = true;
     }
     ObjectNode **first = physicsNodes.RawFirst();

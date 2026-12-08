@@ -1,6 +1,5 @@
 #include "PCH/AnimationPCH.h"
 #include "Multithreading/ThreadManager.h"
-#include "Core/Vector.h"
 #include "Graphics/IAnimatable.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
@@ -73,7 +72,6 @@ void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
     if (id != 0)
     {
         Multithreading::Task *task = id->GetAnimationTask();
-        Core::Vector *vec = reinterpret_cast<Core::Vector *>(&taskGroup.tasks);
-        vec->VectorRemoveValueUnordered(task);
+        taskGroup.tasks.RemoveValueUnordered(task);
     }
 }

@@ -423,10 +423,10 @@ void RIMTreeManager::RequestLoad(RIMTree *tree)
         {
             if (!IsLoading(tree) && !IsLoaded(tree))
             {
-                RIMTree **value = (RIMTree **)&static_cast<const ECBase::ECDynArray<RIMTree *> &>(found)[i];
-                if (((Core::Vector *)&queuedTrees)->VectorIndexOf<unsigned int>((unsigned int *)value) == -1)
+                RIMTree *const &value = static_cast<const ECBase::ECDynArray<RIMTree *> &>(found)[i];
+                if (queuedTrees.IndexOf(value) == -1)
                 {
-                    queuedTrees.push_back(*value);
+                    queuedTrees.push_back(value);
                 }
             }
         }

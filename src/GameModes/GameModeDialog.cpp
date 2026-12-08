@@ -81,7 +81,6 @@
 #include <algorithm>
 #include <functional>
 #include <math.h>
-#include "Core/Vector.h"
 #include "Core/ListQueue.h"
 #include "Map.h"
 #include "ECBase/ECString.h"

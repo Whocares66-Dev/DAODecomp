@@ -14,7 +14,6 @@ namespace EC { class ModelPlacement; class ChunkManager; }
 #include "Graphics/SceneContainers.h"
 #include "Core/ListQueue.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Core/Vector.h"
 
 namespace Animation
 {

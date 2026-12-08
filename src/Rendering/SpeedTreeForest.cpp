@@ -3910,6 +3910,7 @@ template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<
 
 namespace GraphicsStructures
 {
+// NONMATCHING: 644 bytes differ; declaration-count tie: VC8 jump-threads the vertex-element blocks differently (duplicated tails, sizes folded to immediates), 965 vs 952 bytes
 // FUNCTION: 0x005339E0
 void SpeedTreeModel::BuildGeometry(int kind)
 {

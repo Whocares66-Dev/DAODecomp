@@ -192,7 +192,6 @@ void ProfileLoadTag(int);
 #include "IAreaLayout.h"
 #include "ECResMan/ResMan.h"
 #include <utility>
-#include "Core/Vector.h"
 #include "ECBase/ECDynArrayOps.h"
 
 namespace ECBase
@@ -599,8 +598,6 @@ extern const unsigned int DAT_00AF046C;
 extern const float DAT_00B0F268;
 
 extern const unsigned char DAT_00B59400;
-
-extern int s_defaultWalkPatchSlot;
 
 namespace ECBase
 {
@@ -3047,15 +3044,7 @@ int CCArea::IsEventTypeEnabled(int eventType)
     return disabledEvents.count(eventType) == 0;
 }
 
-// FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
-template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
-{
-    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
-    if (size > items.size())
-    {
-        items.reserve(size);
-    }
-}
+// FUNCTION: 0x006807B0 ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize
 
 // FUNCTION: 0x00680DE0
 template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
@@ -3078,7 +3067,7 @@ void CCArea::SetEventEnabled(int event, int enable)
         disabledEvents.erase(event);
 }
 
-template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
+template void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int);
 
 // FUNCTION: 0x00681F50
 ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
@@ -3091,7 +3080,7 @@ ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
         if (list.block)
         {
             unsigned int size = list.GetListCount();
-            ((Core::Vector *)&result)->VectorReserveIfLarger<unsigned char>(size);
+            result.ReserveIfAboveSize(size);
             for (unsigned int i = 0; i < size; ++i)
             {
                 unsigned char value = list.GetListElementByte(i);

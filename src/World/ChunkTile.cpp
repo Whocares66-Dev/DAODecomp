@@ -84,7 +84,6 @@
 #include "WStringMap.h"
 #include "WorldDatabase.h"
 #include "FixedArray.h"
-#include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"

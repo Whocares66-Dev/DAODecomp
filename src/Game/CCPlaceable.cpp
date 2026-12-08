@@ -201,8 +201,6 @@ extern const float DAT_00B0F268;
 
 extern const unsigned char DAT_00B59400;
 
-int s_defaultWalkPatchSlot;
-
 namespace ECBase
 {
 ECString operator+(const wchar_t *lhs, const ECString &rhs);
@@ -324,13 +322,6 @@ struct __declspec(align(16)) CellLocation
 __forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
 {
     return table->GetStringByRowId(row, 0xfd8403d5, name);
-}
-
-__forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
-{
-    if (i >= arr.count)
-        return *(unsigned int *)&s_defaultWalkPatchSlot;
-    return ((unsigned int *)arr.data)[i];
 }
 
 __forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
@@ -1480,17 +1471,12 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
     {
         if (health <= 0 && IsRemovedWhenDead())
             return;
-        int *piVar2;
-        if (idx >= walkPatches.count)
-            piVar2 = &s_defaultWalkPatchSlot;
-        else
-            piVar2 = (int *)walkPatches.data + idx;
-        int *p = (int *)*piVar2;
-        int extra;
-        if (p != 0 && (extra = *p) != 0)
+        Pathfinding::AreaGridEntry *entry = *walkPatches.At(idx);
+        Pathfinding::Grid *grid;
+        if (entry != 0 && (grid = entry->grid) != 0)
         {
-            g_clientExoApp->pathfindingWorld->StampPatch(CGameObject_data.Get(), areaId, &position, &orientation,
-                                                         (Pathfinding::Grid *)extra, param_2);
+            g_clientExoApp->pathfindingWorld->StampPatch(CGameObject_data.Get(), areaId, &position, &orientation, grid,
+                                                         param_2);
         }
     }
 }
@@ -1519,11 +1505,11 @@ bool CCPlaceable::Covers(float *point)
     unsigned int count = *(volatile unsigned int *)&walkPatches.count;
     if (state < count)
     {
-        Pathfinding::Grid ***slot = (Pathfinding::Grid ***)&((int **)walkPatches.data)[state];
-        Pathfinding::Grid **entry = *slot;
+        Pathfinding::AreaGridEntry *const *slot = &static_cast<Pathfinding::AreaGridEntry **>(walkPatches.data)[state];
+        Pathfinding::AreaGridEntry *entry = *slot;
         if (entry)
         {
-            Pathfinding::Grid *grid = *entry;
+            Pathfinding::Grid *grid = entry->grid;
             if (grid && grid->rows && grid->columns)
             {
                 FixedArray<Math::Vector4f> pts(4);
@@ -1601,7 +1587,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     Vector4f forward;
     if (state >= walkPatches.count)
         return 0;
-    Pathfinding::AreaGridEntry *patch = static_cast<Pathfinding::AreaGridEntry *>(*walkPatches.At(state));
+    Pathfinding::AreaGridEntry *patch = *walkPatches.At(state);
     if (!patch)
         return 0;
     Pathfinding::Grid *grid = patch->grid;
@@ -1734,10 +1720,10 @@ void CCPlaceable::StampTrapPatch()
 {
     if ((unsigned int)state < walkPatches.count)
     {
-        int *&piVar1 = ((int **)walkPatches.data)[state];
-        if (piVar1 != 0)
+        Pathfinding::AreaGridEntry *&entry = walkPatches.Data()[state];
+        if (entry != 0)
         {
-            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
+            Pathfinding::Grid *patch = entry->grid;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch((int)CGameObject_data.Get(), areaId, &position,
@@ -1753,11 +1739,11 @@ void CCPlaceable::UnstampTrapPatch()
     unsigned int idx = state;
     if (idx < walkPatches.count)
     {
-        int *const volatile *slot = &((int **)walkPatches.data)[idx];
-        int *piVar1 = *slot;
-        if (piVar1 != 0)
+        Pathfinding::AreaGridEntry *const volatile *slot = &walkPatches.Data()[idx];
+        Pathfinding::AreaGridEntry *entry = *slot;
+        if (entry != 0)
         {
-            Pathfinding::Grid *patch = (Pathfinding::Grid *)*piVar1;
+            Pathfinding::Grid *patch = entry->grid;
             if (patch != 0)
             {
                 g_clientExoApp->pathfindingWorld->StampPlaceablePatch(CGameObject_data.Get(), areaId, &position,
@@ -2496,8 +2482,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
                 {
                     Gff4::StructReader raw = lr.GetStructElement(i);
                     Gff4::StructReader &el = (Gff4::StructReader &)raw;
-                    WalkPatchSlot(walkPatches, i) =
-                        (unsigned int)new Pathfinding::AreaGridEntry(el, false, (void *)filename.c_str());
+                    walkPatches[i] = new Pathfinding::AreaGridEntry(el, false, (void *)filename.c_str());
                 }
             }
         }
@@ -2791,8 +2776,8 @@ unsigned int CCPlaceable::GetOwnerId()
     return CGameObject_data.Get();
 }
 
-// FUNCTION: 0x00750FD0 FixedArray<void *>::Copy
-// FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
+// FUNCTION: 0x00750FD0 FixedArray<Pathfinding::AreaGridEntry *>::Copy
+// FUNCTION: 0x00751040 FixedArray<Pathfinding::AreaGridEntry *>::FixedArray
 
 // FUNCTION: 0x007510D0
 inline ItemLocation *CCPlaceable::GetItemLocation()
@@ -2842,7 +2827,7 @@ CCPlaceable::~CCPlaceable()
         }
         ClearNamedTokenObject(L"Container");
     }
-    reinterpret_cast<FixedArray<Pathfinding::AreaGridEntry *> *>(&walkPatches)->DeleteElements();
+    walkPatches.DeleteElements();
     CCModule *m = g_clientExoApp->GetModule();
     if (m)
         m->RemoveNamedSlot(&tagText, CGameObject_data.Get());
