@@ -34,7 +34,6 @@
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
-#include "GraphicsStructures/ModelNodeRecord.h"
 #include "IntLimits.h"
 #include "Gff4/RootedFile.h"
 #include "ECMemory/Pools.h"
@@ -271,11 +270,7 @@ __forceinline void CopyRows(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     d->row[3] = s->row[3];
 }
 
-// FUNCTION: 0x0058C230
-GraphicsStructures::ModelNodeRecord::ModelNodeRecord(const GraphicsStructures::ModelNodeRecord &other)
-    : nodeKind(other.nodeKind), nodeFlags(other.nodeFlags), name(other.name), nodeIndex(other.nodeIndex), vec(other.vec)
-{
-}
+// FUNCTION: 0x0058C230 GraphicsStructures::ClothAttachment::ClothAttachment
 
 // FUNCTION: 0x0058C320
 void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
