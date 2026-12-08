@@ -85,22 +85,22 @@ int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)
     local.block = 0;
     local.blockOffset = 0;
     local.offset = 0;
-    ((CDataArrays *)this)->WriteToSave(r, structId, &local);
+    CDataArrays::WriteToSave(r, structId, &local);
     return 1;
 }
 
 // FUNCTION: 0x0069BCD0
 int CScriptEvent::ReadFromResGFF(CResGFF *res, unsigned int *structId)
 {
-    unsigned int local[3];
+    Gff4::BlockRef local;
     int ok;
     type = res->ReadFieldINT(structId, "EventType", &ok, 0);
     creator = res->ReadFieldDWORD(structId, "Creator", &ok, 0xffffffff);
     target = res->ReadFieldDWORD(structId, "Target", &ok, 0xffffffff);
-    local[0] = 0;
-    local[1] = 0;
-    local[2] = 0;
-    CDataArrays::ReadFromSave(res, structId, reinterpret_cast<Gff4::BlockRef *>(local));
+    local.block = 0;
+    local.blockOffset = 0;
+    local.offset = 0;
+    CDataArrays::ReadFromSave(res, structId, &local);
     return 1;
 }
 

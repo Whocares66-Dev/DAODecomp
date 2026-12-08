@@ -31,20 +31,20 @@ CScriptLocation::CScriptLocation()
 // FUNCTION: 0x007ABD20
 unsigned int CScriptLocation::ReadFromGff(CResGFF *res, unsigned int *structId)
 {
-    unsigned int success;
-    this->area = res->ReadFieldDWORD(structId, "Area", (int *)&success, 0);
+    int success;
+    this->area = res->ReadFieldDWORD(structId, "Area", &success, 0);
     unsigned int ok = success & 1;
-    this->orientation.x = res->ReadFieldFLOAT(structId, "OrientationX", (int *)&success, 0.0f);
+    this->orientation.x = res->ReadFieldFLOAT(structId, "OrientationX", &success, 0.0f);
     ok &= success;
-    this->orientation.y = res->ReadFieldFLOAT(structId, "OrientationY", (int *)&success, 0.0f);
+    this->orientation.y = res->ReadFieldFLOAT(structId, "OrientationY", &success, 0.0f);
     ok &= success;
-    this->orientation.z = res->ReadFieldFLOAT(structId, "OrientationZ", (int *)&success, 0.0f);
+    this->orientation.z = res->ReadFieldFLOAT(structId, "OrientationZ", &success, 0.0f);
     ok &= success;
-    this->position.x = res->ReadFieldFLOAT(structId, "PositionX", (int *)&success, 0.0f);
+    this->position.x = res->ReadFieldFLOAT(structId, "PositionX", &success, 0.0f);
     ok &= success;
-    this->position.y = res->ReadFieldFLOAT(structId, "PositionY", (int *)&success, 0.0f);
+    this->position.y = res->ReadFieldFLOAT(structId, "PositionY", &success, 0.0f);
     ok &= success;
-    this->position.z = res->ReadFieldFLOAT(structId, "PositionZ", (int *)&success, 0.0f);
+    this->position.z = res->ReadFieldFLOAT(structId, "PositionZ", &success, 0.0f);
     return (volatile unsigned int &)success & ok;
 }
 
