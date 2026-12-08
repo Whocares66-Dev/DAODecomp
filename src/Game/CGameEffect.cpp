@@ -163,7 +163,7 @@ void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, Gff4
 
     unsigned int *ps = parentStruct;
 
-    if ((*(int *)blockRef != 0)
+    if ((blockRef->block != 0)
             ? (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, true)
             : (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, false))
     {
@@ -208,7 +208,7 @@ void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, Gff4
         resGff->WriteFieldDWORD(ps, creatorId, "CreatorId");
         resGff->WriteFieldDWORD(ps, abilityId, "AbilityId");
     }
-    ((CDataArrays *)this)->WriteToSave(resGff, parentStruct, &a);
+    CDataArrays::WriteToSave(resGff, parentStruct, &a);
     engineParams.WriteToSave(resGff, parentStruct, &b);
 }
 
@@ -219,7 +219,7 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int * parentStruct, Gff
     unsigned int scratch;
     Gff4::BlockRef v1;
     Gff4::BlockRef v2;
-    if (*(int *)block != 0)
+    if (block->block != 0)
     {
         v1.block = 0;
         v1.blockOffset = 0;
