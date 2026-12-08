@@ -667,12 +667,7 @@ Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned 
     GetRootStructReader(&root);
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
-    struct
-    {
-        Gff4::Block *block;
-        unsigned int imageSize;
-        int pad[2];
-    } ref2 = {list->block, list->imageSize, {0, 0}};
+    Gff4::GenericRef ref2 = {list->block, list->imageSize, 0, 0};
     const char *item = (const char *)list->list + index * 8;
     int v = *(const int *)(item + 8);
     ref.block = ref2.block;
