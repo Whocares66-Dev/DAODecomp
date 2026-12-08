@@ -141,7 +141,7 @@ void EnableTexturePool();
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
-    return manager->CreateInstance(const_cast<ECBase::ECString *>(&name));
+    return manager->CreateInstance(&name);
 }
 
 static inline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
@@ -531,7 +531,7 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
             SceneCameraOf(scene)->GetSubmissionQueue(0)->Render(Renderer::GetViewState());
         }
     }
-    Console::Console *console = (Console::Console *)Console::Console::Get();
+    Console::Console *console = Console::Console::Get();
     console->Update();
 }
 
@@ -824,7 +824,7 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
         Graphics::ICamera *camera = scene58->GetCamera();
         camera->SetViewport(0, 0, width, height);
     }
-    static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
+    Console::Console::Get()->SetViewportHeight(height);
 }
 
 // FUNCTION: 0x00527AC0
@@ -870,7 +870,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
     if (result == true)
     {
         SceneCameraOf(scene58)->SetViewport(0, 0, width, height);
-        static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
+        Console::Console::Get()->SetViewportHeight(height);
         Renderer::Renderer::CreateMainRenderTarget(3);
         MarkMixGuiMoviesDirty();
         g_fullscreen = fullscreen;
@@ -879,7 +879,7 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
         field50 = settings.width;
         field54 = settings.height;
         if (GetMoviePlayer() != 0)
-            static_cast<Renderer::MoviePlayerInternal *>(GetMoviePlayer())->OnDeviceReset();
+            GetMoviePlayer()->OnDeviceReset();
         Renderer::SelectDepthPath();
         bool success = static_cast<volatile bool &>(result);
         fieldED = success;
@@ -972,7 +972,7 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     scene58 = scene;
     s_lastRenderedScene = scene;
     Graphics::ICamera *camera = scene->GetCamera();
-    Renderer::Renderer *r = (Renderer::Renderer *)scene->offscreenTarget;
+    Renderer::Renderer *r = scene->offscreenTarget;
 
     if (camera != 0)
     {
@@ -1176,7 +1176,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
             Graphics::ISceneInstance *scene = offscreenScenes[i];
             if (scene != 0)
             {
-                Renderer::Renderer *r = (Renderer::Renderer *)scene->offscreenTarget;
+                Renderer::Renderer *r = scene->offscreenTarget;
                 if (r != 0)
                     r->SaveQueuedScreenshots();
             }
@@ -1187,7 +1187,7 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
             const wchar_t *src = screenshotSequence.c_str();
             ECBase::ECString::Format(&name, L"%ls%05i.tga", src, screenshotSequenceFrame);
             screenshotSequenceFrame = screenshotSequenceFrame + 1;
-            Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+            Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             Graphics::Rect rect;
             rect.x = 0;
             rect.y = 0;
@@ -1288,7 +1288,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     if (fieldF0 == 0)
         return true;
 
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
     driver->SetClearStencil(0);
     driver->Clear(4);
     Renderer::ScaleformRenderer *scaleform = fieldF0;
