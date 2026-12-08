@@ -280,18 +280,18 @@ GraphicsStructures::ModelNodeRecord::ModelNodeRecord(const GraphicsStructures::M
 // FUNCTION: 0x0058C320
 void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
 {
-    float *__restrict dst = static_cast<float *>(out);
+    Math::Matrix4x4f *__restrict dst = static_cast<Math::Matrix4x4f *>(out);
     if (offset != -1)
     {
-        __declspec(align(16)) float tmp[16];
-        memcpy((void *)tmp, base + offset, 64);
-        *(__m128 *)(dst + 0) = *(__m128 *)(tmp + 0);
-        *(__m128 *)(dst + 4) = *(__m128 *)(tmp + 4);
-        *(__m128 *)(dst + 8) = *(__m128 *)(tmp + 8);
-        *(__m128 *)(dst + 12) = *(__m128 *)(tmp + 12);
+        Math::Matrix4x4f tmp;
+        memcpy((void *)&tmp, base + offset, 64);
+        dst->row[0] = tmp.row[0];
+        dst->row[1] = tmp.row[1];
+        dst->row[2] = tmp.row[2];
+        dst->row[3] = tmp.row[3];
         return dst;
     }
-    CopyRows((Math::Matrix4x4f *)dst, Math::Matrix4x4f::GetIdentity());
+    CopyRows(dst, Math::Matrix4x4f::GetIdentity());
     return dst;
 }
 
@@ -1573,14 +1573,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
             _ReadBarrier();
             if (count > 0)
             {
-                unsigned short *e = (unsigned short *)(list.list + 1);
+                const ChildListEntry *e = (const ChildListEntry *)(list.list + 1);
                 scratch.remaining = count;
                 do
                 {
-                    int dataOffset = *(int *)(e + 2);
+                    int dataOffset = e->offset;
                     _ReadBarrier();
                     Gff4::StructReader sub;
-                    ChildRef(list.block, list.imageSize, dataOffset, *e).GetStructReader(&sub);
+                    ChildRef(list.block, list.imageSize, dataOffset, e->type).GetStructReader(&sub);
                     int label = sub.GetTemplateView().GetLabel();
                     switch (label)
                     {
@@ -1591,7 +1591,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
                         ReadExport(&sub, node);
                         break;
                     }
-                    e += 4;
+                    ++e;
                     --scratch.remaining;
                 } while (scratch.remaining);
             }

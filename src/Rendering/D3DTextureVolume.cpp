@@ -15,6 +15,10 @@
 
 namespace D3DDriver
 {
+inline D3DTextureMixIn::D3DTextureMixIn(D3DGraphicsDriver *d) : driver(d), stateCache(&d->stateCache)
+{
+}
+
 // FUNCTION: 0x008749C0
 inline D3DTextureMixIn::~D3DTextureMixIn()
 {

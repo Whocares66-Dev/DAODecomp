@@ -2,6 +2,7 @@
 #include "XMLParser2/IBuilder.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include <stddef.h>
 namespace XMLParser2
 {
 class IXMLParser;
@@ -24,7 +25,7 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     Font *font;
     ECBase::ECDynArray<ECBase::ECString> items;
     bool resultReady;
-    char pad19[0x81c - 0x19];
+    float glyphRects[0x80][4]; // +0x1C, read from the Font element's text, handed to Font::SetGlyphRects
     wchar_t *characterBuffer;
     int characterCount;
     int characterCapacity;
@@ -32,3 +33,7 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     void *parser;
 };
 } // namespace GraphicsStructures
+typedef char GraphicsStructures__FontBuilderXML2_off_glyphRects
+    [offsetof(GraphicsStructures::FontBuilderXML2, glyphRects) == 0x1C ? 1 : -1];
+typedef char GraphicsStructures__FontBuilderXML2_off_characterBuffer
+    [offsetof(GraphicsStructures::FontBuilderXML2, characterBuffer) == 0x81C ? 1 : -1];

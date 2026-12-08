@@ -508,7 +508,7 @@ bool GraphicsStructures::SpawnVolumeMesh::vf04()
 }
 
 // FUNCTION: 0x0053F980
-void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity, const float *position,
+void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity, const float *position,
                                                   const float *direction, bool directionGiven)
 {
     Math::Vector4f pos;
@@ -602,13 +602,13 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
         float *dv = (float *)Vector3::DivideScalar(&work.mat, &scratch, dt);
         __m128 result = _mm_add_ps(*(__m128 *)dv, vel.v);
-        _mm_store_ps(outPositionAndVelocity, pos.v);
-        _mm_store_ps(outPositionAndVelocity + 4, result);
+        _mm_store_ps(outPositionAndVelocity[0].m128_f32, pos.v);
+        _mm_store_ps(outPositionAndVelocity[1].m128_f32, result);
     }
     else
     {
-        *(__m128 *)outPositionAndVelocity = pos.v;
-        *(__m128 *)(outPositionAndVelocity + 4) = vel.v;
+        outPositionAndVelocity[0] = pos.v;
+        outPositionAndVelocity[1] = vel.v;
     }
 }
 

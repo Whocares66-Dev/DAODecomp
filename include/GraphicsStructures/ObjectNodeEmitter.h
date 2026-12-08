@@ -102,7 +102,9 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);   // 0x0055AFA0
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
 
-    void Birth(float *outPositionAndVelocity, const float *position, const float *direction,
+    // outPositionAndVelocity: the particle's position and velocity, two vectors in a row (+0x00, +0x10 of both
+    // MeshParticle and SpriteParticle)
+    void Birth(__m128 *outPositionAndVelocity, const float *position, const float *direction,
                bool directionGiven); // 0x0053F980
     void BuildUpdateContext(EmitterUpdateContext *outContext, const float *v0, const float *v1, const float *v2,
                             const float *v3);               // 0x0053EBC0

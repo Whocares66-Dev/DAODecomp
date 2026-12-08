@@ -329,7 +329,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position.x, position, direction,
+        Birth(&p->position.v, position, direction,
               directionGiven);
         p->InitRoll(updateContext, reinterpret_cast<const EmitterParams *>(&params), emitterBlueprint->initialRollBase,
                     emitterBlueprint->initialRollRange, &worldRotation);
