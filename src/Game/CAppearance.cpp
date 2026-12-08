@@ -91,8 +91,6 @@ __declspec(noinline) void CAppearance::SetSkinTint(int value)
     skinTint = value;
 }
 
-extern "C" void _ReadWriteBarrier(void);
-
 static inline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
                                            unsigned int value)
 {
@@ -1182,23 +1180,6 @@ bool CAppearance::LoadEyeTint(TintBlock *dest)
     return LoadTintFromGdaRow(dest, eyesColor, 0x53);
 }
 
-// Keep these scalar stores in order before the tint block is constructed.
-static inline void InitializeAppearanceState(volatile CAppearance &appearance)
-{
-    appearance.f40 = 0.0f;
-    appearance.f44 = 0.0f;
-    appearance.f48 = 0.0f;
-    appearance.gender = 0;
-    appearance.radius = 0.0f;
-    appearance.dw54 = 0;
-    appearance.height = 0.0f;
-    appearance.appearanceType = 0;
-    appearance.sizeExtent = 0.0f;
-    appearance.originalAppearanceType = 0;
-    appearance.loaded = false;
-    appearance.decapitated = 0;
-}
-
 // From src/Game/0x00749BC0_CAppearance_LoadHairTint.cpp
 // FUNCTION: 0x00749BC0
 bool CAppearance::LoadHairTint(TintBlock *dest)
@@ -1313,7 +1294,8 @@ AppearanceCache::AppearanceEntry::~AppearanceEntry()
 // FUNCTION: 0x0074A440
 CAppearance::CAppearance()
     : bodyTintMask(0), originalBodyTintMask(0), skinTint(0), bodyTint(0), originalBodyTint(0), tattooTint(0),
-      hairColor(0), eyesColor(0), helmetFullFace((InitializeAppearanceState(*this), false)), field0x128(0)
+      hairColor(0), eyesColor(0), f40(), gender(0), dw54(0), appearanceType(0), originalAppearanceType(0),
+      loaded(false), decapitated(0), helmetFullFace(false), radius(0.0f), height(0.0f), sizeExtent(0.0f), field0x128(0)
 {
     memset(slotBaseItem, 0xff, sizeof(slotBaseItem));
     memset(slotVariation, 0xff, sizeof(slotVariation));

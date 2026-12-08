@@ -32,12 +32,11 @@ struct D6JointPrototype : public JointPrototype
     };
     struct Drive
     {
-        volatile unsigned int type;
+        unsigned int type;
         float spring, damping;
-        volatile float forceLimit;
+        float forceLimit;
+        inline Drive(); // JointPrototype.cpp: type 0, spring and damping 0, forceLimit infinity
     };
-
-    static inline void InitializeDrives(D6JointPrototype *__restrict prototype, bool named);
 
     int xMotion, yMotion, zMotion, swing1Motion, swing2Motion,
         twistMotion;                                                      // +0xA0

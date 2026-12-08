@@ -39,8 +39,6 @@ typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
 template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
-extern const float DAT_00AE2E00;
-
 // CameraRig constants in .rdata, in the exe's order: the behaviour channel masks (0x00B107D0, AddBehaviour's own
 // table), the update step (0x00B107E8) and the default limits (0x00B107EC). External linkage keeps the non-COMDAT
 // .rdata block intact.
@@ -1063,17 +1061,13 @@ CameraRig::CameraRig()
         t.z = 0.0f;
         CopyPosition(unk60, t);
     }
-    orientation.x = 0.0f;
-    orientation.y = 0.0f;
-    orientation.z = 0.0f;
-    orientation.w = 1.0f;
+    orientation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     float fov = 60.0f;
-    (unsigned char volatile &)trailing = 0;
+    trailing = 0;
     fieldOfViewDegrees = fov;
-    (CutscenePlayer *volatile &)cutscenePlayer = 0;
-    double countdown = DAT_00AE2E00;
+    cutscenePlayer = 0;
     collisionMode = 0;
-    (float volatile &)trailCountdown = (float)countdown;
+    trailCountdown = -1.0f;
     pullInReleaseAllowed = 1;
     measuredYaw = 0.0f;
     measuredPitch = 1.5707964f;

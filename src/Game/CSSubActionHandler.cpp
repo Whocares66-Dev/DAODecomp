@@ -3011,7 +3011,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     playClip = needsClip;
                     initiator = arrays->GetFlag(2) == 1;
                 }
-                __declspec(align(16)) DeathblowParams params;
+                DeathblowParams params;
                 params.rowId = creature->interaction.action;
                 params.tableId = type;
                 if (playOwnerClip)

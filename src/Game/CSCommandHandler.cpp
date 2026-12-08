@@ -9,7 +9,6 @@
                  // GetObjectA; the member is CDataArrays::GetObject
 #include "Gff4/RootedFile.h"
 #include "FormPackage.h"
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
 
@@ -482,24 +481,9 @@ void MovementController::ClearMoveTarget()
 
 // FUNCTION: 0x00742D60
 DeathblowParams::DeathblowParams()
+    : partnerId(-1), isInitiator(0), tableId(0), rowId(0), reserved10(0), distanceOffset(0.0f), reserved18(0.0f),
+      reserved20(0.0f, 0.0f, 0.0f), reserved30(0), reserved31(0), reserved34(0), blendTime(0.0f)
 {
-    distanceOffset = 0.0f;
-    reserved18 = 0.0f;
-    partnerId = -1;
-    isInitiator = 0;
-    tableId = 0;
-    rowId = 0;
-    reserved10 = 0;
-    _ReadWriteBarrier();
-    reserved20 = 0.0f;
-    reserved24 = 0.0f;
-    reserved28 = 0.0f;
-    _ReadWriteBarrier();
-    reserved30 = 0;
-    _ReadWriteBarrier();
-    blendTime = 0.0f;
-    reserved31 = 0;
-    reserved34 = 0;
 }
 
 // FUNCTION: 0x00742DA0

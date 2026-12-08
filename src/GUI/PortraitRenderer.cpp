@@ -425,11 +425,10 @@ static __forceinline void CopyPartState(CAppearance &dst, const CAppearance &src
 CAppearance::CAppearance(const CAppearance &src)
     : bodyTintMask(src.bodyTintMask), originalBodyTintMask(src.originalBodyTintMask), tattoo(src.tattoo),
       skinTint(src.skinTint), bodyTint(src.bodyTint), originalBodyTint(src.originalBodyTint),
-      tattooTint(src.tattooTint), hairColor(src.hairColor), eyesColor(src.eyesColor), f40(src.f40), f44(src.f44),
-      f48(src.f48), gender(src.gender), dw54(src.dw54), appearanceType(src.appearanceType),
-      originalAppearanceType(src.originalAppearanceType), loaded(src.loaded), decapitated(src.decapitated),
-      helmetFullFace(src.helmetFullFace), radius(src.radius), height(src.height), sizeExtent(src.sizeExtent),
-      tintBlock(src.tintBlock), field0x128(src.field0x128),
+      tattooTint(src.tattooTint), hairColor(src.hairColor), eyesColor(src.eyesColor), f40(src.f40), gender(src.gender),
+      dw54(src.dw54), appearanceType(src.appearanceType), originalAppearanceType(src.originalAppearanceType),
+      loaded(src.loaded), decapitated(src.decapitated), helmetFullFace(src.helmetFullFace), radius(src.radius),
+      height(src.height), sizeExtent(src.sizeExtent), tintBlock(src.tintBlock), field0x128(src.field0x128),
       headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
 {
 }

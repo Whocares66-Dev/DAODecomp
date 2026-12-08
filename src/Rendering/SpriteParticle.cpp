@@ -84,18 +84,15 @@ GraphicsStructures::SpriteParticle::SpriteParticle()
     scale = 0.0f;
     rotationSpeed = 0.0f;
     flipbookPosition = 0.0f;
-    axisA.m128_f32[0] = 0.0f;
-    axisA.m128_f32[1] = 0.0f;
-    axisA.m128_f32[2] = 0.0f;
-    axisB.m128_f32[0] = 0.0f;
-    axisB.m128_f32[1] = 0.0f;
-    axisB.m128_f32[2] = 0.0f;
-    normal.m128_f32[0] = 0.0f;
-    normal.m128_f32[1] = 0.0f;
-    normal.m128_f32[2] = 0.0f;
+    for (int i = 0; i < 3; ++i)
+    {
+        axes[i].m128_f32[0] = 0.0f;
+        axes[i].m128_f32[1] = 0.0f;
+        axes[i].m128_f32[2] = 0.0f;
+    }
     roll = 0.0f;
-    static_cast<volatile bool &>(movementSpreadDisabled) = false;
-    static_cast<volatile unsigned char &>(touchedWorld) = 0;
+    movementSpreadDisabled = false;
+    touchedWorld = 0;
 }
 
 // FUNCTION: 0x0057BD90
