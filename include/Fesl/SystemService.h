@@ -46,9 +46,12 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
     void HandlePing(void *value);             // 0x00427090
     void HandleGoodbye(void *value);          // 0x00427130
     void HandleMemCheck(TxnPacket *response); // 0x004274A0 (MemCheck)
+    // 0x0042C050: applies the Hello reply (server time, theater and messenger hosts, domain partition, connection
+    // timeout); reached through the SendRaw callback 0x0042C2B0 that 0x0042E9D0 passes.
+    void HandleHelloResponse(TxnPacket *fields);
 
-    bool unk10; // +0x10
-    bool unk11; // +0x11 (set once the first MemCheck result was sent)
+    bool helloDone;    // +0x10, set by 0x0042C050 once the Hello reply was applied
+    bool memCheckDone; // +0x11, set by 0x004274A0 once the first MemCheck result was sent
 };
 
 } // namespace Fesl
