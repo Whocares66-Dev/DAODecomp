@@ -87,9 +87,9 @@ template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArr
 }
 
 // FUNCTION: 0x007C4C30
-__declspec(noinline) TargetIterator::TargetIterator(void *searcher)
+__declspec(noinline) TargetIterator::TargetIterator(int referenceId)
 {
-    unk4 = (int)searcher;
+    targetId = referenceId;
 }
 
 // From src/Game/0x007C4C50_TargetIterator_TargetIterator.cpp
@@ -101,7 +101,7 @@ TargetIterator::~TargetIterator()
 // From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60
 AreaObjectsIterator::AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter)
-    : TargetIterator((void *)referenceId), filter(filter)
+    : TargetIterator(referenceId), filter(filter)
 {
 }
 
@@ -119,39 +119,6 @@ unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
 }
 
 // From src/World/0x007C4D20_IsObjectOnScreen.cpp
-class Projector
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48(Math::Vector4f *v, int *sx, int *sy, bool *ok);
-    void Project(const Math::Vector4f &p, int *sx, int *sy, bool *ok)
-    {
-        Math::Vector4f q;
-        q.x = p.x;
-        q.y = p.y;
-        q.z = p.z;
-        q.w = 1.0f;
-        vf48(&q, sx, sy, ok);
-    }
-};
-
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY)
 {
@@ -169,9 +136,15 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
         }
         int sx = 0;
         int sy = 0;
-        bool ok = false;
+        char ok = 0;
         Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
-        ((Projector *)(s->GetCamera()))->Project(p, &sx, &sy, &ok);
+        Graphics::ICamera *camera = s->GetCamera();
+        Math::Vector4f q;
+        q.x = p.x;
+        q.y = p.y;
+        q.z = p.z;
+        q.w = 1.0f;
+        camera->ProjectToScreenInt(&q.x, &sx, &sy, &ok);
         if (ok)
         {
             int pt[2];
@@ -236,8 +209,8 @@ int TargetIterator::StepSortedTarget(int step)
     if (!cands.empty())
     {
         CCObject *sel;
-        if (unk4 != -1)
-            sel = g_clientExoApp->GetObjectById(unk4);
+        if (targetId != -1)
+            sel = g_clientExoApp->GetObjectById(targetId);
         else
             sel = 0;
         int idx = cands.IndexOf(sel);
@@ -257,13 +230,13 @@ int TargetIterator::StepSortedTarget(int step)
                 _invalid_parameter_noinfo();
             p = cands.RawFirst() + r;
         }
-        unk4 = (*p)->CGameObject_data.Get();
+        targetId = (*p)->CGameObject_data.Get();
     }
     else
     {
-        unk4 = -1;
+        targetId = -1;
     }
-    return unk4;
+    return targetId;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
