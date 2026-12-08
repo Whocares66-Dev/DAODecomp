@@ -233,14 +233,13 @@ unsigned int CResGFF::AddStruct(unsigned int type)
 {
     if (header != 0 && structs != 0)
     {
-        unsigned int count = (unsigned int)header->structCount;
+        unsigned int count = header->structCount;
         if (count >= (unsigned int)structCapacity)
         {
-            unsigned int old = (unsigned int)structGrowBy;
-            structCapacity = (int)(old + count);
-            structGrowBy = (int)(old * 2);
-            StructEntry *dst = new StructEntry[*(volatile int *)&structCapacity];
-            memcpy(dst, structs, count * 12);
+            structCapacity = structGrowBy + count;
+            structGrowBy *= 2;
+            StructEntry *dst = new StructEntry[structCapacity];
+            memcpy(dst, structs, count * sizeof(StructEntry));
             ::operator delete(structs);
             structs = dst;
         }
@@ -258,43 +257,28 @@ int CResGFF::AddLabel(const char *label)
 {
     if (header != 0 && labels != 0)
     {
-        unsigned int uVar1 = (unsigned int)header->labelCount;
+        unsigned int count = header->labelCount;
         Label key;
         memset(key.c, 0, 16);
         strncpy(key.c, label, 0x10);
-        int *k = key.w;
-        unsigned int uVar5 = uVar1;
-        if (uVar1 > 0)
+        for (unsigned int i = count; i > 0; --i)
         {
-            int *p = labels[uVar1].w - 2;
-            do
-            {
-                if (k[0] == p[-2] && k[1] == p[-1] && k[2] == p[0] && k[3] == p[1])
-                {
-                    return (int)uVar5 - 1;
-                }
-                uVar5 = uVar5 - 1;
-                p = p - 4;
-            } while (uVar5 > 0);
+            Label *p = &labels[i - 1];
+            if (key.w[0] == p->w[0] && key.w[1] == p->w[1] && key.w[2] == p->w[2] && key.w[3] == p->w[3])
+                return i - 1;
         }
-        if (uVar1 >= (unsigned int)labelCapacity)
+        if (count >= (unsigned int)labelCapacity)
         {
-            int iVar2 = labelGrowBy;
-            labelCapacity = iVar2 + (int)uVar1;
-            labelGrowBy = iVar2 * 2;
-
-            Label *dst = new Label[*(volatile int *)&labelCapacity];
-            memcpy(dst, labels, uVar1 << 4);
+            labelCapacity = labelGrowBy + count;
+            labelGrowBy *= 2;
+            Label *dst = new Label[labelCapacity];
+            memcpy(dst, labels, count * sizeof(Label));
             ::operator delete(labels);
             labels = dst;
         }
-        header->labelCount = (int)(uVar1 + 1);
-        Label *e = labels + uVar1;
-        e->w[0] = k[0];
-        e->w[1] = k[1];
-        e->w[2] = k[2];
-        e->w[3] = k[3];
-        return (int)uVar1;
+        header->labelCount = count + 1;
+        labels[count] = key;
+        return count;
     }
     return -1;
 }

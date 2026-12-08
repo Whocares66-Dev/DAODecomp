@@ -101,29 +101,6 @@ TexManager::DDSResourceHelper *CreateDDSResourceHelper()
     return new TexManager::DDSResourceHelper();
 }
 
-static __forceinline unsigned CompressedVolumeSize(unsigned width, unsigned height, unsigned depth,
-                                                   const TexManager::DDSFormat *format)
-{
-    unsigned block = format->blockDim;
-    unsigned x = block;
-    if (block <= width)
-        x = width;
-    unsigned y = block;
-    if (block <= height)
-        y = height;
-    unsigned z = block;
-    if (block <= depth)
-        z = depth;
-    return (((x / format->blockDim * y) / format->blockDim * z) / format->blockDim) * format->dstBpp;
-}
-
-static inline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDriver *device, unsigned width,
-                                                           unsigned height, const unsigned *depth, unsigned levels,
-                                                           const TexManager::DDSFormat *format)
-{
-    return device->CreateVolumeTexture(width, height, *depth, levels, 0, format->format);
-}
-
 // FUNCTION: 0x0084AE70
 bool __cdecl TexManager::DDS::IsDXT1(const DDSPixelFormat *ddspf)
 {
@@ -724,8 +701,8 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
 
 // FUNCTION: 0x0084BB30
 Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *header, unsigned size,
-                                                       Graphics::GraphicsDriver *device, const DDSFormat *format,
-                                                       int pool)
+                                                                            Graphics::GraphicsDriver *device,
+                                                                            const DDSFormat *format, int pool)
 {
     unsigned levels = 1;
     unsigned width = header->width;
@@ -733,70 +710,43 @@ Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(cons
     unsigned depth = header->depth;
     if (header->flags & 0x20000)
         levels = header->mipCount;
-
-    unsigned checkedDepth;
     unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
-    if (width > maxExtent || height > maxExtent || (checkedDepth = static_cast<volatile unsigned &>(depth)) > maxExtent)
-    {
-        int fallbackPool = static_cast<int volatile &>(pool);
-        const DDSFormat *fallbackFormat = format;
-        return CreateVolumeTextureFallback(header, size, device, fallbackFormat, fallbackPool);
-    }
+    if (width > maxExtent || height > maxExtent || depth > maxExtent)
+        return CreateVolumeTextureFallback(header, size, device, format, pool);
 
-    unsigned byteCount = CompressedVolumeSize(width, height, checkedDepth, format);
-    const unsigned char *src =
-        reinterpret_cast<const unsigned char *>(header) + sizeof(header->magic) + sizeof(DDSURFACEDESC2);
-    Graphics::TextureVolume *created = CreateVolume((device),
-                                                    width, height, &depth, levels, format);
-    Graphics::TextureVolume *texture = created;
-    if (!created)
+    unsigned byteCount = (MaxU(format->blockDim, width) / format->blockDim * MaxU(format->blockDim, height) /
+                          format->blockDim * MaxU(format->blockDim, depth) / format->blockDim) *
+                         format->dstBpp;
+    const unsigned char *src = reinterpret_cast<const unsigned char *>(header + 1);
+    Graphics::TextureVolume *texture = device->CreateVolumeTexture(width, height, depth, levels, 0, format->format);
+    if (!texture)
         return 0;
 
     Graphics::LockedBox locked;
     D3DBOX box;
-    volatile unsigned level = 0;
-    unsigned nextLevel = 0;
-    if (nextLevel < levels)
+    for (unsigned level = 0; level < levels; ++level)
     {
-        do
-        {
-            box.Left = 0;
-            box.Top = 0;
-            box.Front = 0;
-            box.Right = width;
-            box.Bottom = height;
-            box.Back = depth;
-            texture->Lock(const_cast<unsigned &>(level), &box, &locked, 0);
-            memcpy(locked.pBits, src, byteCount);
-            texture->Unlock(const_cast<unsigned &>(level));
-
-            unsigned halfWidth = width >> 1;
-            if (halfWidth)
-                width = halfWidth;
-            else
-                width = 1;
-            unsigned halfHeight = height >> 1;
-            height = halfHeight;
-            if (!halfHeight)
-                height = 1;
-            unsigned halfDepth = depth >> 1;
-            if (halfDepth)
-            {
-                depth = halfDepth;
-            }
-            else
-            {
-                depth = 1;
-            }
-            unsigned nextDepth = depth;
-            src += byteCount;
-            byteCount = CompressedVolumeSize(width, height, nextDepth, format);
-            nextLevel = level + 1;
-            level = nextLevel;
-        } while (nextLevel < levels);
-        return texture;
+        box.Left = 0;
+        box.Top = 0;
+        box.Front = 0;
+        box.Right = width;
+        box.Bottom = height;
+        box.Back = depth;
+        texture->Lock(level, &box, &locked, 0);
+        memcpy(locked.pBits, src, byteCount);
+        texture->Unlock(level);
+        unsigned halfWidth = width >> 1;
+        width = halfWidth ? halfWidth : 1;
+        unsigned halfHeight = height >> 1;
+        height = halfHeight ? halfHeight : 1;
+        unsigned halfDepth = depth >> 1;
+        depth = halfDepth ? halfDepth : 1;
+        src += byteCount;
+        byteCount = (MaxU(format->blockDim, width) / format->blockDim * MaxU(format->blockDim, height) /
+                     format->blockDim * MaxU(format->blockDim, depth) / format->blockDim) *
+                    format->dstBpp;
     }
-    return created;
+    return texture;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

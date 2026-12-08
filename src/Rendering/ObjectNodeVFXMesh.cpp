@@ -855,7 +855,7 @@ static inline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned of
 static inline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
                                                      ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                      unsigned count, unsigned start, unsigned base, unsigned primitive,
-                                                     VertexElement *volatile &declaration, unsigned vertices)
+                                                     VertexElement *declaration, unsigned vertices)
 {
     return driver->CreateIndexedBatch(mesh->indexBuffer, &streams, count, start, base, primitive, 0, declaration,
                                       vertices, 1, false);

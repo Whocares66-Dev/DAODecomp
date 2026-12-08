@@ -14533,44 +14533,34 @@ int CCCreature::LoadAppearance(CAppearance *a, int b, int c, int d)
 }
 
 // From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
-static __forceinline const ResRef *LoadItemsResourceAddress(const ResRef &resource)
-{
-    return &resource;
-}
-
 // FUNCTION: 0x006C1E30
-void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
+void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool destroyInventory)
 {
-    CExoGFF *gff = new CExoGFF(LoadItemsResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
-    int loaded = *(&gff->loaded);
+    CExoGFF *gff = new CExoGFF(&ResRef(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
+    int loaded = gff->loaded;
     if (loaded != 0)
     {
-        bool saved = modelBuildAllowed;
+        bool savedModelBuildAllowed = modelBuildAllowed;
         modelBuildAllowed = false;
-        ECBase::ECDynArray<CCItem *> v(0);
-        equipment.Get()->AppendItemsTo(&v);
-        for (unsigned int i = 0; i < v.Count(); ++i)
+        ECBase::ECDynArray<CCItem *> equipped(0);
+        equipment.Get()->AppendItemsTo(&equipped);
+        for (unsigned int i = 0; i < equipped.size(); ++i)
         {
-            CCItem **p = &v.ElementAt(i);
-            _ReadBarrier();
-            (*p)->ForScript_DestroyObject(0);
+            equipped[i]->ForScript_DestroyObject(0);
         }
-        int inv = *(int *)&param_2;
-        if ((unsigned char)inv)
+        if (destroyInventory)
         {
-            ECBase::ECDynArray<CCItem *> w(0);
-            inventory.Get()->AppendItemsTo(&w);
-            for (unsigned int i = 0; i < w.Count(); ++i)
+            ECBase::ECDynArray<CCItem *> carried(0);
+            inventory.Get()->AppendItemsTo(&carried);
+            for (unsigned int i = 0; i < carried.size(); ++i)
             {
-                CCItem **p = &w.ElementAt(i);
-                _ReadBarrier();
-                (*p)->ForScript_DestroyObject(0);
+                carried[i]->ForScript_DestroyObject(0);
             }
         }
         unsigned int root;
         gff->GetRootStruct(&root);
-        LoadEquipItemList(gff, &root, *(bool *)&inv);
-        *(&modelBuildAllowed) = saved;
+        LoadEquipItemList(gff, &root, destroyInventory);
+        modelBuildAllowed = savedModelBuildAllowed;
         CAppearance *app = appearance;
         SetAppearance(app, false, false, true);
     }

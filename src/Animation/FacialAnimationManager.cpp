@@ -376,12 +376,11 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(FacialAnimationPlaye
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
-    FacialAnimationPlayer *p = player;
-    *static_cast<FacialAnimationPlayer *volatile *>(&player) = p;
-    if (!p)
+    FacialAnimationPlayer *target = player;
+    if (!target)
         return false;
-    players.RemoveValue(player);
-    delete p;
+    players.RemoveValue(target);
+    delete player;
     return true;
 }
 

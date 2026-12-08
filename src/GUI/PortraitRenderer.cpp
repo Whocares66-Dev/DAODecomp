@@ -464,10 +464,9 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
         TexManager::TextureManager::Get()->field_0xa8 = saved;
         SetModelGoreThreshold(static_cast<AnimBaseWield *>(creature.GetAnimation()), 0.0f);
         creature.ResetFade();
-        CAppearance *pa = sourceCreature->appearance;
-        unsigned short cur = pa->appearanceType;
-        unsigned short orig = pa->originalAppearanceType;
-        if (cur == orig && static_cast<CCCreature *volatile &>(sourceCreature)->ForScript_IsHumanoid())
+        if (sourceCreature->appearance->GetAppearanceType() ==
+                sourceCreature->appearance->GetOriginalAppearanceType() &&
+            sourceCreature->ForScript_IsHumanoid())
         {
             int animId = 0x2a5;
             if (sourceCreature->GetGender() == 2)
