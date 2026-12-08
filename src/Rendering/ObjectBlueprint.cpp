@@ -423,8 +423,8 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
 
     if (faceFxActor && !object->GetFacialAnimationPlayer())
     {
-        FacialAnimation::FacialAnimationPlayer *player = static_cast<FacialAnimation::FacialAnimationPlayer *>(
-            FacialAnimation::FacialAnimationManager::Get()->CreatePlayer(faceFxActor));
+        FacialAnimation::FacialAnimationPlayer *player =
+            FacialAnimation::FacialAnimationManager::Get()->CreatePlayer(faceFxActor);
         if (player)
             player->SetAnimatable(object, true);
     }

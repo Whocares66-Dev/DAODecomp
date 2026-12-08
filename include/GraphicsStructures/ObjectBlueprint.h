@@ -9,6 +9,10 @@ namespace Graphics { class GraphicsDriver; }
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ModelExport.h"
 
+namespace FacialAnimation
+{
+class FacialAnimationBlueprint;
+}
 namespace GraphicsStructures
 {
 class Mesh;
@@ -48,7 +52,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ObjectNodeBlueprint *rootNodeBlueprint;                             // +0x44
     Graphics::GraphicsDriver * readerWord;                                            // +0x48
     ECBase::ECString faceFxActorName;                                   // +0x4C
-    void *faceFxActor;                                                  // +0x68
+    FacialAnimation::FacialAnimationBlueprint *faceFxActor;                                                  // +0x68
     int isReady;                                                        // +0x6C (1 after the constructor)
     int instanceCount;                                                  // +0x70
     unsigned int intArraySize;                                          // +0x74

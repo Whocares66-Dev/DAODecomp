@@ -35,15 +35,15 @@ class FacialAnimationManager : public IFacialAnimationManager
     virtual bool Initialize();                     // slot 2, 0x0084C720
     virtual bool Shutdown();                       // slot 3, 0x0084DDB0
     virtual FacialAnimationBlueprint *GetBlueprint(ECBase::ECString *name, bool create); // slot 4, 0x0084D870
-    virtual bool UnloadBlueprintsOf(void *blueprint);                                    // slot 5, 0x0084CC50
+    virtual bool UnloadBlueprintsOf(FacialAnimationBlueprint *blueprint);                                    // slot 5, 0x0084CC50
     virtual bool UnloadBlueprint(ECBase::ECString *name);                                // slot 6, 0x0084D1A0
     virtual bool LoadAnimSetFromHandle(ECBase::ECString *name,
                                        Resources *resource); // slot 7, 0x0084E070
     virtual bool LoadAnimSet(ECBase::ECString *name);        // slot 8, 0x0084E1E0
     virtual bool UnloadAnimSet(ECBase::ECString *name);                  // slot 9, 0x0084E6C0
     virtual float GetAnimDuration(ECBase::ECString *name);   // slot 10, 0x0084E3F0
-    virtual void *CreatePlayer(void *blueprint);             // slot 11, 0x0084D3A0
-    virtual bool DestroyPlayer(void *player);                // slot 12, 0x0084D060
+    virtual FacialAnimationPlayer *CreatePlayer(FacialAnimationBlueprint *blueprint);             // slot 11, 0x0084D3A0
+    virtual bool DestroyPlayer(FacialAnimationPlayer *player);                // slot 12, 0x0084D060
     virtual bool Update(double dt);                          // slot 13, 0x0084CB60
     virtual void vf38();                                     // slot 14, 0x005BDCF0 (a shared stub)
     virtual void SetIgnoreVoicePosition(unsigned char flag); // slot 15, 0x0084D370

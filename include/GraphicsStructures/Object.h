@@ -331,7 +331,7 @@ class Object : public Graphics::IAnimatable,
     virtual void GetMemoryFootprint(int *total, int *other); // slot 1, 0x00548000
 
     // FacialAnimation::IFaceAnimatable (this at +0x10): Object's table 0x00AF83E4
-    virtual void *GetFaceFXActor();                                                        // slot 1, 0x00543DC0
+    virtual FacialAnimation::FacialAnimationBlueprint *GetFaceFXActor();                                                        // slot 1, 0x00543DC0
     virtual FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer();            // slot 2, 0x0054F840
     virtual bool SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer *player); // slot 3, 0x0054BCC0
     virtual bool MarkDirtyIfShown();                                                       // slot 4, 0x00542980

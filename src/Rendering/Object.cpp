@@ -1329,7 +1329,7 @@ void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, 
 
 // From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
 // FUNCTION: 0x00543DC0
-void *GraphicsStructures::Object::GetFaceFXActor()
+FacialAnimation::FacialAnimationBlueprint *GraphicsStructures::Object::GetFaceFXActor()
 {
     return slot43()->Get()->faceFxActor;
 }
