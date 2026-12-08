@@ -14,6 +14,7 @@
 namespace Graphics
 {
 class MaterialState;
+class GraphicsDriver;
 
 class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
 {
@@ -27,12 +28,12 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     }
     virtual void ReadAttributes(const wchar_t **attrs);                  // 0x0050DDE0
     virtual Multithreading::SynchSafePointer<MaterialState> TakeResult(); // 0x0050EFB0
-    MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, void *device);                 // 0x0050ED30
+    MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, GraphicsDriver *device);                 // 0x0050ED30
 
     Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
     ECBase::ECDynArray<ECBase::PoolString> lists;          // +0x0C
     unsigned char flag1C;                                  // +0x1C
-    void *deviceHandle;                                    // +0x20
+    GraphicsDriver *deviceHandle;                                   // +0x20
     ECBase::ECString s24;                                  // +0x24
     ECBase::ECString s40;                                  // +0x40
     ECBase::ECString s5c;                                  // +0x5C
