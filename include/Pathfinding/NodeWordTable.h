@@ -26,6 +26,6 @@ class NodeWordTable
     std::map<unsigned int, int> words;
     std::vector<std::vector<NodeWord> > blocks;
     unsigned int gridWidthWords;
-    int unk20;
+    int nextFreeBlock;
 };
 } // namespace Pathfinding

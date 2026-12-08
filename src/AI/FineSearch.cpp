@@ -21,7 +21,7 @@ typedef char StdOffset0_blocks[offsetof(StdLayoutClass0, blocks) == 0xC ? 1 : -1
 
 typedef char StdOffset0_gridWidthWords[offsetof(StdLayoutClass0, gridWidthWords) == 0x1C ? 1 : -1];
 
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, nextFreeBlock) == 0x20 ? 1 : -1];
 
 } // namespace
 
@@ -229,7 +229,7 @@ int Pathfinding::FineSearch::HeapFront()
 Pathfinding::NodeWordTable::NodeWordTable()
 {
     gridWidthWords = 0;
-    unk20 = 0;
+    nextFreeBlock = 0;
 }
 
 // From src/AI/0x00A540F0_Pathfinding_NodeWordTable_NodeWordTable.cpp
@@ -252,7 +252,7 @@ void Pathfinding::NodeWordTable::Clear()
         memset(&blocks[n - 1][0], 0, len * 4);
         --n;
     }
-    unk20 = 0;
+    nextFreeBlock = 0;
 }
 
 // From src/AI/0x00A54320_Pathfinding_NodeWordTable_ReadNodeWord.cpp
@@ -267,17 +267,17 @@ void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *o
         *out = b[CellInBlock(node)].bits;
         return;
     }
-    if (unk20 < blocks.size())
+    if (nextFreeBlock < blocks.size())
     {
         unsigned int orig = node;
         node = BlockIndex(orig);
-        words[node] = unk20;
-        std::vector<NodeWord> &b = blocks[unk20];
+        words[node] = nextFreeBlock;
+        std::vector<NodeWord> &b = blocks[nextFreeBlock];
         *out = b[CellInBlock(orig)].bits;
-        ++unk20;
+        ++nextFreeBlock;
         return;
     }
-    ++unk20;
+    ++nextFreeBlock;
     key = BlockIndex(node);
     words[key] = blocks.size();
     blocks.resize(blocks.size() + 1);
@@ -300,16 +300,16 @@ unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
         std::vector<NodeWord> &b = blocks[it->second];
         return b[CellInBlock(node)].bits;
     }
-    if (unk20 < blocks.size())
+    if (nextFreeBlock < blocks.size())
     {
         unsigned int orig = node;
-        unsigned int u = ++unk20;
+        unsigned int u = ++nextFreeBlock;
         node = BlockIndex(orig);
         words[node] = u - 1;
-        std::vector<NodeWord> &b = blocks[unk20 - 1];
+        std::vector<NodeWord> &b = blocks[nextFreeBlock - 1];
         return b[CellInBlock(orig)].bits;
     }
-    ++unk20;
+    ++nextFreeBlock;
     key = BlockIndex(node);
     words[key] = blocks.size();
     blocks.resize(blocks.size() + 1);
@@ -333,15 +333,15 @@ void Pathfinding::NodeWordTable::WriteNodeWord(unsigned node, unsigned *value)
         blocks[it->second][CellInBlock(node)].bits = v;
         return;
     }
-    if (unk20 < blocks.size())
+    if (nextFreeBlock < blocks.size())
     {
-        ++unk20;
-        words[BlockIndex(node)] = unk20 - 1;
+        ++nextFreeBlock;
+        words[BlockIndex(node)] = nextFreeBlock - 1;
         unsigned v = *value;
-        blocks[unk20 - 1][CellInBlock(node)].bits = v;
+        blocks[nextFreeBlock - 1][CellInBlock(node)].bits = v;
         return;
     }
-    ++unk20;
+    ++nextFreeBlock;
     {
         unsigned key = BlockIndex(node);
         words[key] = blocks.size();
@@ -597,8 +597,7 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
 bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
                         EC::ITimer *timer, float timeLimit, int width)
 {
-    typedef double(__thiscall * TimerUpdate)(EC::ITimer *, float);
-    ((TimerUpdate)(*(void ***)timer)[1])(timer, 0.0f);
+    timer->Update(0.0f);
     bool keepGoing = true;
     Clear();
     SetGridWidth(width);
@@ -609,7 +608,7 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
     keptH = h;
     width = pack(0.0f, h);
     expansions = 0;
-    ((VectorAccess<unsigned> *)outPath)->resize(0, 0);
+    outPath->resize(0, 0);
     HeapPush(st, (unsigned *)&width);
 
     unsigned current;
@@ -620,7 +619,7 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
         ++expansions;
         if (current == goal)
             goto found;
-        ((VectorAccess<unsigned> *)&successors)->resize(0, 0);
+        successors.resize(0, 0);
         environment->GetSuccessors(current, &successors);
         VectorAccess<unsigned>::iterator it;
         for (it = ((VectorAccess<unsigned> *)&successors)->begin();
