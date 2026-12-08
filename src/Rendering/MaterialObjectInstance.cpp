@@ -61,19 +61,6 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_ty
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace Graphics
-{
-inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
-{
-    MaterialObjectInstance *n = p->inst44;
-    if (!n)
-        return false;
-    p = n;
-    return true;
-}
-
-} // namespace Graphics
-
 template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
 
 // Built at startup (0x00ACEEA0..0x00ACEF00; atexit destructors 0x00AD58E0..0x00AD5910).
@@ -1485,7 +1472,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 const ECBase::ECString *name = names->GetName(source->matrixProviders.Key(cursor));
-                SetMatrixParameter(name, reinterpret_cast<const float *>(provider->Get()), false);
+                SetMatrixParameter(name, provider->Get()->m, false);
             }
             values.Next(cursor);
         }

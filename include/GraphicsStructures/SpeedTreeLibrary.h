@@ -52,7 +52,7 @@ class SpeedTreeLibrary
     Multithreading::SynchSafePointer<Mesh> BuildSharedMesh(unsigned int kind, unsigned int vertexCount,
                                                            unsigned int stride,
                                                            ECBase::ECDynArray<SpeedTreeModel *> *trees);
-    void LoadWinds(void *windSettings);                                    // 0x005369C0
+    void LoadWinds(const WindSettings *windSettings);                      // 0x005369C0
     void DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees); // 0x00531AC0
     SpeedTreeModel *GetModel(unsigned int index);                          // 0x00531B20
     void UpdateModels();                                                   // 0x00532A10

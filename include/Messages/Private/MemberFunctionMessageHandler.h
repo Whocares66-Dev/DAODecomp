@@ -538,16 +538,6 @@ class MemberFunctionMessageHandler : public MessageHandler
     }
     virtual bool Handle(MessageReceiver *receiver, const Message *message);
 
-    // Only the units not yet moved to real HandleMessage overloads still name another member here.
-    void SetHandlerFn(bool (Receiver::*other)(const MessageType &))
-    {
-        fn = other;
-    }
-    template <class Fn> void SetHandlerFn(Fn other)
-    {
-        *reinterpret_cast<Fn *>(&fn) = other;
-    }
-
   private:
     bool (Receiver::*fn)(const MessageType &);
 };
@@ -607,5 +597,5 @@ void MessageRegistry::RegisterHandler()
     typedef Messages::Private::MemberFunctionMessageHandler<Receiver, MessageType, Handler> HandlerType;
     HandlerType *h = new HandlerType(Handler);
     LinkMessageClassInfo<MessageType>();
-    Register(reinterpret_cast<Receiver *>(this)->StaticClassInfo(), &MessageType::s_classInfo, h);
+    Register(Receiver::StaticClassInfo(), &MessageType::s_classInfo, h);
 }

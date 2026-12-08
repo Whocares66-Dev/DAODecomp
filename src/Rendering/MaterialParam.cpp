@@ -49,9 +49,8 @@ namespace
 inline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
                              const unsigned short &count, const void *data, unsigned int bytes)
 {
-    memcpy(reinterpret_cast<void *>((offset << 4) + block->parameterOffset +
-                                    reinterpret_cast<unsigned int>(Graphics::MaterialPass::s_parameterPoolBlock)),
-           data, bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
+    memcpy(Graphics::MaterialPass::s_parameterPoolBlock + block->parameterOffset + (offset << 4), data,
+           bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
 }
 
 } // namespace
@@ -125,7 +124,7 @@ void Graphics::MaterialTextureParamRef::GetMemoryFootprint(int *own, int *childr
     int *c = children;
     *o = 0;
     *c = 0;
-    reinterpret_cast<Graphics::MaterialParam *>(this)->MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
+    MaterialParam::GetMemoryFootprint(&baseFirst, &baseSecond);
     *o += 0x4c + baseFirst;
     *c += baseSecond;
 }

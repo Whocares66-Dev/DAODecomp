@@ -135,16 +135,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 } // namespace ECBase
 
-// The rooms' element, or the static default past the end, as the layout's
-// members read it inline (the address library's
-// FixedArray<IRoomLayout*>::s_default 0x00C326EC)
-inline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
-{
-    if (i >= rooms.count)
-        return &FixedArray<IRoomLayout *>::s_default;
-    return rooms.Data() + i;
-}
-
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
 template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(unsigned int count)
 {
@@ -499,30 +489,25 @@ void EC::ChunkManager::LoadTrees()
         f534 = new GraphicsStructures::SpeedTreeLibrary();
     }
     GraphicsStructures::CSpeedTreeWind *wind = speedTreeWind;
-    // the wind block LoadWinds reads
-    struct WindSettings
-    {
-        Math::Vector4f dir;
-        float strength, occDirect, occReverb, gustMin, gustMax, gustFreq;
-    } settings;
-    Math::Vector4f &dir = settings.dir;
+    GraphicsStructures::WindSettings settings;
+    Math::Vector4f &dir = settings.direction;
     dir.x = 1.0f;
     dir.y = 0.0f;
     dir.z = 0.0f;
-    settings.gustFreq = 0.0f;
-    settings.gustMax = 0.0f;
-    settings.gustMin = 0.0f;
-    settings.occReverb = 0.0f;
-    settings.occDirect = 0.0f;
+    settings.gustFrequency = 0.0f;
+    settings.gustDurationMax = 0.0f;
+    settings.gustDurationMin = 0.0f;
+    settings.gustStrengthMax = 0.0f;
+    settings.gustStrengthMin = 0.0f;
     if (wind != 0)
     {
         wind->GetStrengthAndDirection(&settings.strength, &dir);
         Math::Vector4f tmp;
         dir.v = Vector3::Normalized(&tmp, &dir)->v;
-        wind->GetGustDurationMinMax(&settings.gustMin, &settings.gustMax);
+        wind->GetGustDurationMinMax(&settings.gustDurationMin, &settings.gustDurationMax);
         ((EclipsePrivate::CContent *)wind)
-            ->EclipsePrivate::CContent::GetOcclusion(&settings.occDirect, &settings.occReverb);
-        settings.gustFreq = wind->GetGustFrequency();
+            ->EclipsePrivate::CContent::GetOcclusion(&settings.gustStrengthMin, &settings.gustStrengthMax);
+        settings.gustFrequency = wind->GetGustFrequency();
     }
     f534->LoadWinds(&settings);
     ProfileLoadTag(10);
