@@ -24,7 +24,7 @@ namespace Math
 {
 class VectorUA4f;
 }
-class Vector3;
+struct Vector3f;
 namespace Physics
 {
 class RigidBodyPrototype;
@@ -197,9 +197,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     void *GetAddress_0x80();
     ECBase::ECString *GetAddress_0xC0();
     float *GetRestRotation();
-    void ComputeBindMatrices(const Math::VectorUA4f &rotation, const Vector3 &position);
-    void ComputeBindMatrices(const float *parentRotation4,
-                             const float *parentPosition4); // 0x005718A0
+    void ComputeBindMatrices(const Math::VectorUA4f &rotation, const Vector3f &position); // 0x005718A0
     // matches the node tree to this blueprint tree, instantiating the children
     // the node lacks (Instantiate's arguments passed on)
     bool UpdateNodeTree(ObjectNode *node, char **a, Object *b, ObjectBlueprint *c,

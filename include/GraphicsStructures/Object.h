@@ -389,8 +389,8 @@ class Object : public Graphics::IAnimatable,
     bool CollectNodes(void *filter,
                       std::vector<unsigned int> *outNodes);  // 0x0054B4A0 (the filter's class has no header yet)
     void AddCrustNode(ObjectNodeCrust *crustNode);           // 0x0054EA50
-    void AddEmitterNode(ObjectNode *node);                   // 0x0054D7F0
-    void AddLightNode(void *lightInterface);                 // 0x0054D7C0
+    void AddEmitterNode(ObjectNodeEmitter *node);            // 0x0054D7F0
+    void AddLightNode(ILight *light);                        // 0x0054D7C0
     void AddRenderableNode(Graphics::IRenderableNode *node); // 0x0054D790 (ret 4: IndexOf, then push_back, on
                                                              // renderableNodes +0x60; CreateStandardEmitter 0x005609E0
                                                              // passes static_cast<IRenderableNode*>(node))

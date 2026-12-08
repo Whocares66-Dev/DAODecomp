@@ -67,8 +67,8 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
     float clipLength;            // +0x8
     ECBase::ECString name;       // +0xC
     int overridePriority;        // +0x28
-    unsigned char isOverride;    // +0x2C
-    unsigned char isAdditive;    // +0x2D
+    bool isOverride;             // +0x2C
+    bool isAdditive;             // +0x2D
     unsigned char isLoaded;      // +0x2E
     unsigned char ignoreScale;   // +0x2F (GFF AnimationIgnoreScale; CollectActiveClips 0x00814AC6:
                                  // 1 = play translation keys unscaled instead of scaling by animationScale)

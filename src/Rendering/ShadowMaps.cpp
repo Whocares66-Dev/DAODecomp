@@ -907,7 +907,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
             unsigned int frustumStorage[8];
         };
         Umbra::Matrix4x4 m;
-        float nrm[3];
+        Vector3 nrm;
         int unusedNrm;
         Umbra::Matrix4x4 copy;
     } locals;
@@ -915,7 +915,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
     Math::Matrix4x4f::Row &center = locals.center;
     Umbra::Matrix4x4 &m = locals.m;
     Umbra::Matrix4x4 &copy = locals.copy;
-    Vector3 &nrm = *reinterpret_cast<Vector3 *>(locals.nrm);
+    Vector3 &nrm = locals.nrm;
     Math::Matrix4x4f::Row &light = locals.light;
     light.x = ::Renderer::ShadowMaps::s_lightDirection.x;
     light.y = s_lightDirection.y;
@@ -1193,7 +1193,7 @@ void UpdateSplits(ICameraInternal *camera)
 Renderer::ShadowMaps::Partition::~Partition()
 {
     Reset();
-    reinterpret_cast<Umbra::ReferenceCount *>(umbraCamera)->release();
+    umbraCamera->release();
     umbraCamera = 0;
 }
 
@@ -1432,15 +1432,7 @@ void Renderer::ShadowMaps::CreateBlurFilters()
 // FUNCTION: 0x00454BD0
 void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseObject *object)
 {
-    struct
-    {
-        Graphics::IRenderableNode **end;
-        union {
-            Graphics::IRenderableNode **begin;
-            Graphics::IRenderableNode *casterNode;
-        };
         float radius;
-    } bounds;
     __declspec(align(16)) Math::Vector4f center;
     center.x = 0.0f;
     center.y = 0.0f;
@@ -1448,13 +1440,15 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
 
     GraphicsStructures::Object *renderable = static_cast<GraphicsStructures::Object *>(object);
 
-    if (renderable->GetWorldBoundingSphere(&center, &bounds.radius))
+    if (renderable->GetWorldBoundingSphere(&center, &radius))
     {
         bool any = false;
         ECBase::ECDynArray<Graphics::IRenderableNode *> *core = renderable->GetRenderableNodes();
-        core->GetRange(&bounds.begin, &bounds.end);
-        Graphics::IRenderableNode **it = bounds.begin;
-        if (it < bounds.end)
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
+        core->GetRange(&begin, &end);
+        Graphics::IRenderableNode **it = begin;
+        if (it < end)
         {
             do
             {
@@ -1486,13 +1480,13 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                     {
                         Graphics::IRenderableNode *node = *it;
                         node->SetRenderFlag(0x10000, true);
-                        bounds.casterNode = *it;
-                        partition->invisibleCasters.push_back(bounds.casterNode);
+                        Graphics::IRenderableNode *caster = *it;
+                        partition->invisibleCasters.push_back(caster);
                     }
                     (*it)->stamp = -1;
                 }
                 ++it;
-            } while (it < bounds.end);
+            } while (it < end);
         }
         if (any)
         {
@@ -1504,7 +1498,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             __declspec(align(16)) Math::Vector4f outv;
             float *transformed = Math::Matrix4x4f::MultiplyVector4(&outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
             center.NormalizedW(transformed);
-            partition->AddSphere(&center.x, bounds.radius);
+            partition->AddSphere(&center.x, radius);
         }
     }
 }

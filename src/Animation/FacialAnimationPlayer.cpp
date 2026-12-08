@@ -622,9 +622,9 @@ FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
 }
 
 // FUNCTION: 0x00850AE0
-inline int *FacialAnimation::FacialAnimationPlayer::GetString_BC()
+inline ECBase::ECString *FacialAnimation::FacialAnimationPlayer::GetString_BC()
 {
-    return (int *)(&poseRootName);
+    return &poseRootName;
 }
 
 #pragma inline_depth(1)

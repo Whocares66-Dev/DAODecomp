@@ -3760,7 +3760,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
     handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true),
-                                                          reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
+                                                          Vector3f::Zero());
     return true;
 }
 

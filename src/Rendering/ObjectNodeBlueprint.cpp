@@ -181,20 +181,19 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
 
 // FUNCTION: 0x005718A0
 void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::VectorUA4f &parentRotation,
-                                                                  const Vector3 &parentPosition)
+                                                                  const Vector3f &parentPosition)
 {
     Quaternion local_80;
     Quaternion::Multiply(&local_80, reinterpret_cast<const Quaternion &>(parentRotation),
                          *(const Quaternion *)&rotation);
-    Math::Vector4f local_70;
     Math::Vector4f local_60;
 
     Vector3 *pfVar4 = Quaternion::RotateVector(
         (Vector3 *)&local_60, reinterpret_cast<const Quaternion *>(&parentRotation), (const Vector3 *)&translation);
     __m128 rot = *(__m128 *)pfVar4;
-    __m128 pos = *reinterpret_cast<const __m128 *>(&parentPosition);
-    local_70.v = _mm_add_ps(pos, rot);
-    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &local_80.x, &local_70.x);
+    __m128 pos = parentPosition.simd;
+    Vector3f position(_mm_add_ps(pos, rot));
+    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &local_80.x, &position.x);
     Math::Matrix4x4f local_50;
     const Math::Matrix4x4f *inv = bindMatrix.InverseRigid(&local_50);
 
@@ -207,7 +206,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::Ve
     for (unsigned i = 0; i < n; i++)
     {
         children[i]->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80),
-                                         *reinterpret_cast<const Vector3 *>(&local_70));
+                                         position);
     }
 }
 
@@ -247,9 +246,9 @@ void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<E
 
 // From src/Rendering/0x00571B30_GraphicsStructures_Morph_HasNode.cpp
 // FUNCTION: 0x00571B30
-bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
+bool GraphicsStructures::Morph::HasNode(const ECBase::ECString *name)
 {
-    return nodes.HasKey(*reinterpret_cast<const ECBase::ECString *>(name));
+    return nodes.HasKey(*name);
 }
 
 // FUNCTION: 0x00571CA0
@@ -440,8 +439,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
 
     Vector3 sum(0.0f, 0.0f, 0.0f);
     ECBase::ECString *key = GetAddress_0xC0();
-    // Morph's existing HasNode declaration still uses the legacy key type.
-    bool hasNode = morph.Get()->HasNode(reinterpret_cast<const std::wstring *>(key));
+    bool hasNode = morph.Get()->HasNode(key);
     typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
     const ModelWeights &modelWeights = *static_cast<const ModelWeights *>(weights);
     for (unsigned i = 0; i < modelWeights.size(); ++i)
@@ -449,9 +447,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
         if (hasNode || modelWeights[i].weight != 0.0f)
         {
             const GUI::HeadPreset::ModelWeight &modelWeight = modelWeights[i];
-            const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint =
-                reinterpret_cast<const Multithreading::SynchSafePointer<ObjectBlueprint> &>(modelWeight.handle);
-            ObjectNodeBlueprint *node = morph.Get()->FindBlueprintNode(blueprint, *key);
+            ObjectNodeBlueprint *node = morph.Get()->FindBlueprintNode(modelWeight.handle, *key);
             if (node)
             {
                 Math::Vector4f base;
@@ -472,8 +468,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     if (hasNode || Vector3::NotEquals(&sum, &getZero()))
     {
         Morph *target = morph.Get();
-        typedef StringMap<Morph::NodeInfo, ECBase::ECString> NodeMap;
-        Vector3 &result = reinterpret_cast<NodeMap::Map &>(target->nodes.map)[*key].translation;
+        Vector3 &result = target->nodes.map[*key].translation;
         result.x = sum.x;
         result.y = sum.y;
         result.z = sum.z;

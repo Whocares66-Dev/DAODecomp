@@ -193,14 +193,6 @@ static inline void ClearToken(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId(&name));
 }
 
-// The morph material's part and parameter names are the caller's temporaries
-// (the parameter is built first).
-static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &part,
-                                           const ECBase::ECString &parameter, float value)
-{
-    doll->SetMorphMaterialFloat(part, parameter, (unsigned)doll->eyebrows, value);
-}
-
 static inline void CopyQuat(Quaternion *d, const Quaternion *s)
 {
     d->x = s->x;
@@ -690,20 +682,6 @@ static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned
     field.offset = offset;
 }
 
-namespace Gff4
-{
-static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
-{
-    int idx = templates.IndexOf(sorted);
-    if (idx == -1)
-    {
-        idx = templates.size();
-        templates.push_back(sorted);
-    }
-    return idx;
-}
-
-} // namespace Gff4
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();

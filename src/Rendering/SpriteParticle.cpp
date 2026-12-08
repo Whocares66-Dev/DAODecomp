@@ -70,16 +70,6 @@ static inline float FastRcp(const float &x)
     return r;
 }
 
-static inline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
-inline void Multiply(float &out, const float &a, float b)
-{
-    out = a * b;
-}
-
 // FUNCTION: 0x0057BD40
 GraphicsStructures::SpriteParticle::SpriteParticle()
 {

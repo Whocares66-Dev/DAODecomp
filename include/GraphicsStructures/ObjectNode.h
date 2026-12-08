@@ -16,6 +16,7 @@ class MemoryFootprintTally;
 #include "Graphics/IAnimatableNode.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/ISimulatableNode.h"
+#include "Umbra/ReferenceCount.h"
 #include <xmmintrin.h>
 #include <new>
 #include <string>
@@ -42,7 +43,7 @@ namespace Umbra
 class Model;
 class Cell;
 class Matrix4x4;
-class Object
+class Object : public ReferenceCount
 {
   public:
     static Object *create(Model *model); // 0x00A1C756
