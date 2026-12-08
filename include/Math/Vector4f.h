@@ -86,6 +86,13 @@ class Vector4f
         return *reinterpret_cast<Vector3 *>(this);
     }
 
+    // The 3-vector members on the first three floats (defined in Math/Vector3Decl.h, which has Vector3 complete)
+    float *CopyXYZ(const void *src);
+    void *FromHomogeneous(void *v);
+    void *FromVector4Homogeneous(void *v);
+    bool IsZeroXYZ() const;
+    bool NotEquals3(void *other);
+
     static float __cdecl Distance(const Vector4f &a,
                                   const Vector4f &b);                // 0x004519D0
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b); // 0x004D4950
@@ -143,3 +150,5 @@ class Vector4f
 };
 
 } // namespace Math
+
+#include "Math/Vector3Decl.h"
