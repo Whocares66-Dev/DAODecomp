@@ -121,10 +121,10 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
     Vector4f center;
     Vector4f ext;
     Vector4f half;
-    *(__m128 *)&sum = _mm_add_ps(*(__m128 *)&min, *(__m128 *)&max);
+    sum.v = _mm_add_ps(min.v, max.v);
     Vector3::DivideScalar(&center, &sum, 2.0f);
-    *(__m128 *)&sum = _mm_sub_ps(*(__m128 *)p, *(__m128 *)&center);
-    *(__m128 *)&ext = _mm_sub_ps(*(__m128 *)&max, *(__m128 *)&min);
+    sum.v = _mm_sub_ps(p->v, center.v);
+    ext.v = _mm_sub_ps(max.v, min.v);
     Vector3::DivideScalar(&half, &ext, 2.0f);
     float t;
     if (sum.x > half.x)
@@ -235,7 +235,7 @@ void Math::AABB::Merge(float *min3, float *max3)
 // FUNCTION: 0x004D2FE0
 void Math::AABB::GetCenter(void *out)
 {
-    *(__m128 *)out = *(__m128 *)&center;
+    *(__m128 *)out = center.v;
 }
 
 // From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
@@ -249,7 +249,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mn.w = 1.0f;
     mn.NormalizeW();
     float neg = -s_infinity;
-    *(__m128 *)&min = *(__m128 *)&mn;
+    min.v = mn.v;
 
     Vector4f mx;
     mn.x = neg;
@@ -260,7 +260,7 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     mx.z = ((volatile Vector4f *)&mn)->z;
     mx.w = 1.0f;
     mx.NormalizeW();
-    *(__m128 *)&max = *(__m128 *)&mx;
+    max.v = mx.v;
 
     if (count > 0)
     {
@@ -353,10 +353,10 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
         p.z = result[2];
         p.w = result[3];
         p.NormalizeW();
-        *(__m128 *)hit = *(__m128 *)&p;
+        *(__m128 *)hit = p.v;
         if (params == 0 || ((char *)params)[6] != 1)
         {
-            *(__m128 *)to = *(__m128 *)&p;
+            *(__m128 *)to = p.v;
         }
     }
     return ok;

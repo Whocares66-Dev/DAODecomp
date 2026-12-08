@@ -440,12 +440,12 @@ bool AnimBase::SetPosition(Vector3 *position)
         p.x = 0.0;
         p.y = 0.0;
         p.z = 1.8f;
-        cur = _mm_add_ps(cur, *(__m128 *)&p);
-        *(__m128 *)&p = cur;
+        cur = _mm_add_ps(cur, p.v);
+        p.v = cur;
         if (Vector3::NotEquals((Vector3 *)&emitter->position, (Vector3 *)&p))
         {
             Math::Vector4f *dst = &emitter->position;
-            *(__m128 *)dst = *(__m128 *)&p;
+            dst->v = p.v;
             emitter->dirty = 1;
         }
     }

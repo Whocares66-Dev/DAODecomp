@@ -56,7 +56,7 @@ void RootMotion::Start(AnimClip *clip, void *pos, void *orientation, float rate)
     {
         this->clip = 0;
     }
-    *(__m128 *)&position = *(__m128 *)pos;
+    position.v = *(__m128 *)pos;
     *(Quaternion *)&baseOrientation =
         Quaternion::FromYawPitchRoll(Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
@@ -72,7 +72,7 @@ void RootMotion::Start(AnimClip *clip, void *pos, void *orientation, float rate)
 // FUNCTION: 0x00A65C80
 void RootMotion::Init(const Math::Vector4f *src, const Vector3 *v)
 {
-    *(__m128 *)&position = *(const __m128 *)src;
+    position.v = src->v;
     *(Quaternion *)&baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*v), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
     currentOrientation.y = baseOrientation.y;
@@ -190,13 +190,13 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
 
                     Math::Vector4f *nn = Vector3::Normalized(&temp, &d);
 
-                    *(__m128 *)&d = *(__m128 *)nn;
+                    d.v = nn->v;
                     float s = mag * ratio;
 
                     temp.x = d.x * s;
                     temp.y = d.y * s;
                     temp.z = d.z * s;
-                    *(__m128 *)&position = _mm_add_ps(*(__m128 *)&position, *(__m128 *)&temp);
+                    position.v = _mm_add_ps(position.v, temp.v);
                 }
             }
             if (hasTargetYaw)
@@ -254,13 +254,13 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
         {
             if (hasTargetPosition)
             {
-                *(__m128 *)posOut = *(__m128 *)&position;
+                posOut->v = position.v;
                 result = true;
             }
             if (hasTargetYaw)
             {
                 Vector3 *r = ((Quaternion *)&baseOrientation)->GetYAxis((Vector3 *)&extra);
-                *(__m128 *)oriOut = *(__m128 *)r;
+                oriOut->v = *(__m128 *)r;
                 result = true;
             }
         }
@@ -288,7 +288,7 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         d.x = r->x * s;
         d.y = r->y * s;
         d.z = r->z * s;
-        *(__m128 *)&position = _mm_sub_ps(*(__m128 *)a, *(__m128 *)&d);
+        position.v = _mm_sub_ps(a->v, d.v);
     }
 }
 

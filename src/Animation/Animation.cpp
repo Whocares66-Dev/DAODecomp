@@ -200,18 +200,18 @@ void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, f
     t.x = a->x * tw;
     t.y = a->y * tw;
     t.z = a->z * tw;
-    *(__m128 *)a = *(__m128 *)&t;
+    a->v = t.v;
     float sum = *pw + weight;
     *pw = sum;
     Math::Vector4f t2;
     ScaleXYZ(t2, *s, weight);
-    __m128 acc = _mm_add_ps(*(__m128 *)a, *(__m128 *)&t2);
+    __m128 acc = _mm_add_ps(a->v, t2.v);
     Math::Vector4f t3;
-    *(__m128 *)&t3 = acc;
+    t3.v = acc;
     float r = 1.0f / sum;
     Math::Vector4f u;
     ScaleXYZ(u, t3, r);
-    *(__m128 *)a = *(__m128 *)&u;
+    a->v = u.v;
 }
 
 // FUNCTION: 0x008110F0

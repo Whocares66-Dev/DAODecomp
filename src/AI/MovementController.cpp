@@ -271,14 +271,14 @@ void MovementController::PushAnimInput(void *position)
     MovementInput &in = *(MovementInput *)inputStorage;
     float scale = speed * slopeFactor;
     *&in.vecs[0] = *(__m128 *)position;
-    *&in.vecs[1] = *(__m128 *)&movementDirection;
-    *&in.vecs[2] = *(__m128 *)&desiredFacing;
-    *&in.vecs[3] = *(__m128 *)&facing;
+    *&in.vecs[1] = movementDirection.v;
+    *&in.vecs[2] = desiredFacing.v;
+    *&in.vecs[3] = facing.v;
     in.speed = scale;
     in.targetSpeed = targetSpeed;
     in.remainingDistance = distanceLeft;
     *(int *)((char *)&in + 0x5c) = 0;
-    *&in.vecs[4] = *(__m128 *)&groundNormal;
+    *&in.vecs[4] = groundNormal.v;
     animationController->SetInput(&in);
     bool moveTarget = hasMoveTarget;
     MovementAnimController *controller = animationController;
@@ -366,18 +366,18 @@ void *MovementController::DirectionToTarget(void *out, MovementUpdate *input)
         if (aimAtStrikePoint)
         {
             Math::Vector4f *p = obj->GetStrikePoint(&t, &input->position);
-            v = *(__m128 *)p;
+            v = p->v;
         }
         else
         {
-            v = *(__m128 *)&obj->position;
+            v = obj->position.v;
         }
     }
     else
     {
-        v = *(__m128 *)&t;
+        v = t.v;
     }
-    *(__m128 *)&t = _mm_sub_ps(v, *(__m128 *)&input->position);
+    t.v = _mm_sub_ps(v, input->position.v);
     Vector3::Normalized((Vector3 *)out, (const Vector3 *)&t);
     return out;
 }
@@ -430,7 +430,7 @@ void MovementController::SetDesiredFacing(float *dir)
         v.x = dir[0];
         v.y = dir[1];
         v.z = 0.0f;
-        *(__m128 *)&desiredFacing = Vector3::Normalized(&n, &v)->v;
+        desiredFacing.v = Vector3::Normalized(&n, &v)->v;
         float dot = DotPairFacing(&facing, &facing);
         if (dot <= kMovementFacingEpsilon ||
             Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > (double)0.999999f)
@@ -511,7 +511,7 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
     desiredDirection.z = desiredFacing.z;
     if (hasMoveTarget)
     {
-        *(__m128 *)&desiredDirection = *(__m128 *)DirectionToTarget(&rotatedDirection, param_1);
+        desiredDirection.v = *(__m128 *)DirectionToTarget(&rotatedDirection, param_1);
     }
     if ((desiredDirection.x == 0.0f && desiredDirection.y == 0.0f && desiredDirection.z == 0.0f) || state == 0)
     {
@@ -545,7 +545,7 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
         }
         Quaternion::RotateVector((Vector3 *)&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f),
                                  (Vector3 *)v);
-        *(__m128 *)v = Vector3::Normalized(*(const Vector3f *)&rotatedDirection).simd;
+        v->v = Vector3::Normalized(*(const Vector3f *)&rotatedDirection).simd;
     }
 }
 
@@ -586,11 +586,11 @@ void MovementController::StepPosition(MovementUpdate *frame)
     float steps = StepLength(frame->milliseconds);
     _mm_store_ps((float *)&groundNormal, _mm_load_ps((float *)&frame->ground));
     float factor = SlopeFactor(steps, &dir->x);
-    __m128 pos = *(__m128 *)&frame->position;
+    __m128 pos = frame->position.v;
     delta.x = dir->x * factor;
     delta.y = dir->y * factor;
     delta.z = dir->z * factor;
-    *(__m128 *)&frame->position = _mm_add_ps(pos, *(__m128 *)&delta);
+    frame->position.v = _mm_add_ps(pos, delta.v);
     if (hasMoveTarget)
     {
         DirectionToTarget(&delta, frame);
@@ -824,10 +824,10 @@ void MovementController::FollowPath(MovementUpdate *p)
         ((float &)frame.b.x) = ((float &)p->direction.x);
         ((float &)frame.b.y) = ((float &)p->direction.y);
         frame.b.z = p->direction.z;
-        *(__m128 *)&groundNormal = *(__m128 *)&p->ground;
+        groundNormal.v = p->ground.v;
         frame.step = SlopeFactor(frame.step, &((float &)frame.b.x));
         bool moving = AdvanceAlongPath(p->area, frame.step, &frame.a, &frame.b);
-        *(__m128 *)&p->position = *(__m128 *)&frame.a;
+        p->position.v = frame.a.v;
         _mm_store_ps((float *)&movementDirection,
                      _mm_load_ps((float *)Vector3::Normalized(&frame.a, &frame.b)));
         if (hasMoveTarget)

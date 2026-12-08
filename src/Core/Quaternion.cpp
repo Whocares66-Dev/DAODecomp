@@ -146,14 +146,14 @@ Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, 
 {
     Math::Vector4f la;
     Math::Vector4f lb;
-    la.x = ((const float *)a)[0];
-    la.y = ((const float *)a)[1];
-    la.z = ((const float *)a)[2];
-    la.w = ((const float *)a)[3];
-    lb.x = ((const float *)b)[0];
-    lb.y = ((const float *)b)[1];
-    lb.z = ((const float *)b)[2];
-    lb.w = ((const float *)b)[3];
+    la.x = a->x;
+    la.y = a->y;
+    la.z = a->z;
+    la.w = a->w;
+    lb.x = b->x;
+    lb.y = b->y;
+    lb.z = b->z;
+    lb.w = b->w;
     la.NormalizeW();
     lb.NormalizeW();
     __declspec(align(16)) Math::Vector4f t;
@@ -433,7 +433,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
     cross.y = zaxis.z;
     cross.z = zaxis.z;
     cross.w = 1.0f;
-    *(__m128 *)&zdown = _mm_mul_ps(*(__m128 *)&zdown, *(__m128 *)&cross);
+    zdown.v = _mm_mul_ps(zdown.v, cross.v);
     cross.x = -0.0f;
     cross.y = -0.0f;
     cross.z = 1.0f;

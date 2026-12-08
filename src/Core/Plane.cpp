@@ -151,12 +151,12 @@ void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normal
             s.x = inv;
             s.y = inv;
             s.z = inv;
-            this->normal.v = _mm_mul_ps(*(__m128 *)&n4, *(__m128 *)&s);
+            this->normal.v = _mm_mul_ps(n4.v, s.v);
             r = d / len;
             this->normal.w = r;
             return;
         }
     }
-    this->normal.v = *(__m128 *)&n4;
+    this->normal.v = n4.v;
     this->normal.w = r;
 }
