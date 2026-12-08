@@ -3,6 +3,7 @@
 #include "CFixedPolicy.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/ChunkViewer.h"
+#include "EC/ChunkManager.h"
 #include "EC/IndoorStreamPolicy.h"
 #include <math.h>
 

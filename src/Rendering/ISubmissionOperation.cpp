@@ -480,14 +480,15 @@ Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 // FUNCTION: 0x0046F700
 bool Renderer::SubmissionStage::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
 {
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *v = &items10;
+    // The exe's vector<void *> code (the pointer vectors' member functions are one folded body).
+    ECBase::ECDynArray<void *> *v = reinterpret_cast<ECBase::ECDynArray<void *> *>(&items10);
     if (!v->empty())
     {
-        Graphics::IRenderableNode **p;
+        void **p;
         int n = 0;
         if (v->RawFirst() == 0 || (n = ((int)v->RawLast() - (int)v->RawFirst()) >> 2) == 0)
         {
-            p = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
         }
         else
         {
@@ -497,7 +498,7 @@ bool Renderer::SubmissionStage::GetFirstObjectMaterial(Graphics::MaterialSemanti
             }
             p = v->RawFirst();
         }
-        Graphics::IRenderableNode *o = *p;
+        Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
         Graphics::MaterialObjectInstance *m = o->GetMaterialInstance();
         if (m != 0)
         {
