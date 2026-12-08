@@ -10,15 +10,6 @@
 
 namespace Math
 {
-struct Vec4
-{
-    float x, y, z, w;
-};
-
-} // namespace Math
-
-namespace Math
-{
 class Vector4f;
 }
 
@@ -311,9 +302,9 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
 {
     struct
     {
-        Vec4 b, a;
+        Vector4f b, a;
         Vector4f q;
-        Vec4 c;
+        Vector4f c;
     } v;
     Vector4f p;
     p.x = ((float *)from)[0];
