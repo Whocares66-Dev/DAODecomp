@@ -10,7 +10,7 @@ namespace Physics
 class FixedJoint : public Physics::Joint
 {
   public:
-    FixedJoint(void *owner) : Physics::Joint(owner)
+    FixedJoint(NxJoint *owner) : Physics::Joint(owner)
     {
     }
     virtual ~FixedJoint()

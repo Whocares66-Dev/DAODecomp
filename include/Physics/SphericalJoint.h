@@ -7,7 +7,7 @@ namespace Physics
 class SphericalJoint : public Physics::Joint
 {
   public:
-    SphericalJoint(void *owner) : Joint(owner)
+    SphericalJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~SphericalJoint()

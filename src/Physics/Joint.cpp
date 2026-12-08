@@ -26,52 +26,6 @@ class PhysicsActor;
 
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
-class JointOwner
-{
-  public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual class JointBody *GetBody();
-};
-
-class JointBody
-{
-  public:
-    virtual void unk00();
-    virtual void unk04();
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void SetOwner(void *owner);
-};
-
 } // namespace Physics
 void *__cdecl operator new(unsigned int);
 
@@ -82,7 +36,7 @@ void __cdecl operator delete(void *) throw();
 namespace Physics
 {
 // FUNCTION: 0x0083A620
-void Joint::GetActors(void **out1, void **out2)
+void Joint::GetActors(PhysicsActor **out1, PhysicsActor **out2)
 {
     *out1 = 0;
     *out2 = 0;
@@ -105,18 +59,17 @@ void Joint::GetActors(void **out1, void **out2)
 
 // From src/Physics/0x0083A6B0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6B0
-Physics::Joint::Joint(void *owner)
+Physics::Joint::Joint(NxJoint *joint)
 {
-    field4 = (JointOwner *)owner;
-    static_cast<NxJoint *>(owner)->userData = this;
+    nxJoint = joint;
+    joint->userData = this;
 }
 
 // From src/Physics/0x0083A6D0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6D0
 Physics::Joint::~Joint()
 {
-    Physics::JointBody *body = field4->GetBody();
-    body->SetOwner(field4);
+    nxJoint->getScene().releaseJoint(*nxJoint);
 }
 
 namespace Physics

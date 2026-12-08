@@ -1097,15 +1097,15 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 }
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor *actor, void *out)
+void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor *actor, std::vector<IPhysicsJoint *> *out)
 {
     // the caller's list of joints (std::vector<Joint*>::push_back is out of line
     // in this file, this one inline)
-    std::vector<IPhysicsJoint *> &found = *(std::vector<IPhysicsJoint *> *)out;
+    std::vector<IPhysicsJoint *> &found = *out;
     for (unsigned i = 0; i < joints.size(); ++i)
     {
-        void *a;
-        void *b;
+        PhysicsActor *a;
+        PhysicsActor *b;
         joints[i]->GetActors(&a, &b);
         if (a == actor || b == actor)
         {

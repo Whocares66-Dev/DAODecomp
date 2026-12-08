@@ -576,8 +576,8 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     desc.jointFlags |= (collisionEnabled == 1);
     if (!desc.isValid())
         return 0;
-    void *owner = scene->createJoint(desc);
-    return new FixedJoint(owner);
+    NxJoint *joint = scene->createJoint(desc);
+    return new FixedJoint(joint);
 }
 
 // FUNCTION: 0x00833A70

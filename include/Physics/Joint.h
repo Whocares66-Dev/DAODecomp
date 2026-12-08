@@ -4,18 +4,15 @@
 class NxJoint;
 namespace Physics
 {
-class JointOwner;
+class PhysicsActor;
 class Joint : public IPhysicsJoint
 {
   public:
-    Joint(void *owner);
+    Joint(NxJoint *joint);
     virtual ~Joint();
-    virtual void GetActors(void **out1, void **out2);
+    virtual void GetActors(PhysicsActor **out1, PhysicsActor **out2);
     virtual const wchar_t *SetProperty(ECBase::ECString &name, const ECBase::ECString &value);
     Joint *ScalarDelete(unsigned char flags);
-    union {
-        JointOwner *field4;
-        NxJoint *nxJoint;
-    };
+    NxJoint *nxJoint;
 };
 } // namespace Physics
