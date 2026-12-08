@@ -83,7 +83,7 @@ class PhysicsParticleActor : public IPhysicsActor
     bool MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto); // 0x0081A880
     bool MakeSphereShapeDesc(NxShapeDesc **out,
                              ShapePrototype *proto);                 // 0x0081AA80
-    bool CreateShapeDesc(void **outDesc, ShapePrototype *prototype); // 0x0081AC50
+    bool CreateShapeDesc(NxShapeDesc **outDesc, ShapePrototype *prototype); // 0x0081AC50
     // folded accessors of the owner (+0x14): Stub::GetDword_0x14 /
     // Stub::SetDword_0x14
     GraphicsStructures::PhysicsSpriteParticle *GetOwner();
@@ -92,7 +92,7 @@ class PhysicsParticleActor : public IPhysicsActor
     PhysicsScene *scene; // +0x04
     NxActor *nxActor;    // +0x08
     int mode;            // +0x0C, -1 at construction
-    int unk10;           // +0x10
+    int actorGroup;           // +0x10
     GraphicsStructures::PhysicsSpriteParticle *owner;         // +0x14, the particle
 };
 } // namespace Physics
