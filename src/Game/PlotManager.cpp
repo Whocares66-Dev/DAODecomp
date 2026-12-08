@@ -224,13 +224,6 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
 }
 
 typedef stdext::hash_map<ECBase::ECString, PlotEntry> PlotEntryTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, PlotEntry, PlotEntryTable::key_compare, PlotEntryTable::allocator_type,
-                             false>
-    PlotEntryTraits;
-template <> inline PlotEntryTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 template <>
 __forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
     : map(Map::key_compare(), Map::allocator_type())

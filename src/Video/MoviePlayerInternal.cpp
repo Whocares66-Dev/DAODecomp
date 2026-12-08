@@ -345,14 +345,7 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
 namespace
 {
 typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
-typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, PreloadedMap::key_compare, PreloadedMap::allocator_type,
-                             false>
-    PreloadedMapTraits;
 } // namespace
-
-template <> inline PreloadedMapTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
 
 // FUNCTION: 0x00468D00
 Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *renderer)

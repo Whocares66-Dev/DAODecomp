@@ -51,41 +51,6 @@ typedef PoolHash::_Myvec PoolHashBuckets;
 
 template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
 
-typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
-    PoolHashTraits;
-
-// The stock comparator has no state to copy.
-template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
-{
-}
-
-template <> inline __declspec(noinline) void PoolHash::_Copy(const PoolHash &_Right)
-{
-    _Vec.resize(_Right._Vec.size(), end());
-    _Mask = _Right._Mask;
-    _Maxidx = _Right._Maxidx;
-    _List.clear();
-
-    try
-    {
-        _List.insert(end(), _Right._List.begin(), _Right._List.end());
-    }
-    catch (...)
-    {
-        _List.clear();
-        std::fill(_Vec.begin(), _Vec.end(), end());
-        throw;
-    }
-
-    iterator _Whereto = begin();
-    const_iterator _Wherefrom = _Right.begin();
-    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
-        if (_Right._Vec[_Bucket] == _Wherefrom)
-            _Vec[_Bucket] = _Whereto, ++_Bucket;
-        else
-            ++_Whereto, ++_Wherefrom;
-}
-
 #include "CCArea.h"
 #include "AreaEntry.h"
 

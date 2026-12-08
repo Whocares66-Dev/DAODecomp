@@ -57,23 +57,6 @@ typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>
 
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map FacialAnimationAnimSetMap;
 
-typedef stdext::_Hmap_traits<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *,
-                             FacialAnimationBlueprintMap::key_compare, FacialAnimationBlueprintMap::allocator_type,
-                             false>
-    FacialAnimationBlueprintTraits;
-
-template <> inline FacialAnimationBlueprintTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
-typedef stdext::_Hmap_traits<ECBase::ECString, OC3Ent::Face::FxAnimSet *, FacialAnimationAnimSetMap::key_compare,
-                             FacialAnimationAnimSetMap::allocator_type, false>
-    FacialAnimationAnimSetTraits;
-
-template <> inline FacialAnimationAnimSetTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 template __declspec(noinline) FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(
     const ECBase::ECString &);
 
@@ -92,14 +75,6 @@ static inline const K &MapKey(StringMap<T, K> &m, typename StringMap<T, K>::Curs
 }
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
-
-typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, BoneHashMap::key_compare, BoneHashMap::allocator_type,
-                             false>
-    BoneHashTraits;
-
-template <> inline BoneHashTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
 
 // Visible COMDAT body: lets VC8 see that result does not escape, keeping its
 // container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex

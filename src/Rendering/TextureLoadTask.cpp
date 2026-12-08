@@ -23,14 +23,6 @@ namespace Multithreading
 {
 }
 
-typedef stdext::_Hmap_traits<ECBase::ECString, TexManager::TextureLoadTask *,
-                             stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-                             std::allocator<std::pair<const ECBase::ECString, TexManager::TextureLoadTask *> >, false>
-    PendingLoadMapTraits;
-template <> inline PendingLoadMapTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
     ECBase::ECString, TexManager::TextureLoadTask *>::operator[](const ECBase::ECString &);
 

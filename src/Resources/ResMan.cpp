@@ -74,22 +74,8 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 extern ECBase::ECString g_emptyString;
 
 typedef ECResMan::RimMap::Map RimTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, ECResMan::RimEntry, RimTable::key_compare, RimTable::allocator_type,
-                             false>
-    RimTableTraits;
-
-template <> inline RimTableTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
 
 typedef StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::Map SourceQueueTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *,
-                             SourceQueueTable::key_compare, SourceQueueTable::allocator_type, false>
-    SourceQueueTraits;
-
-template <> inline SourceQueueTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
 
 template <>
 __forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)

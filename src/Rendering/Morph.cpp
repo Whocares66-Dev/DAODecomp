@@ -281,41 +281,6 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
 typedef StringMap<GraphicsStructures::Morph::TargetNode, ECBase::ECString>::Map TargetNodeTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::TargetNode, TargetNodeTable::key_compare,
-                             TargetNodeTable::allocator_type, false>
-    TargetNodeTraits;
-template <> __forceinline TargetNodeTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-// The engine's string-keyed hash traits carry no comparator state, so _Copy
-// omits `this->comp = _Right.comp` (449 bytes, catch at +0x159, 0x0056A470 / EH 0x00BA9530).
-template <> inline void stdext::_Hash<TargetNodeTraits>::_Copy(const _Myt &_Right)
-{
-    _Vec.resize(_Right._Vec.size(), end());
-    _Mask = _Right._Mask;
-    _Maxidx = _Right._Maxidx;
-    _List.clear();
-
-    try
-    {
-        _List.insert(end(), _Right._List.begin(), _Right._List.end());
-    }
-    catch (...)
-    {
-        _List.clear();
-        std::fill(_Vec.begin(), _Vec.end(), end());
-        throw;
-    }
-
-    iterator _Whereto = begin();
-    const_iterator _Wherefrom = _Right.begin();
-    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
-        if (_Right._Vec[_Bucket] == _Wherefrom)
-            _Vec[_Bucket] = _Whereto, ++_Bucket;
-        else
-            ++_Whereto, ++_Wherefrom;
-}
-
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
     Cursor r;
@@ -342,45 +307,6 @@ typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
 
 typedef ParameterMap::Map ParameterTable;
 typedef NodeParameters::Map NodeParameterTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, ParameterArray, ParameterTable::key_compare,
-                             ParameterTable::allocator_type, false>
-    ParameterTraits;
-typedef stdext::_Hmap_traits<ECBase::ECString, ParameterMap, NodeParameterTable::key_compare,
-                             NodeParameterTable::allocator_type, false>
-    NodeParameterTraits;
-
-template <> __forceinline ParameterTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-template <> inline void stdext::_Hash<ParameterTraits>::_Copy(const _Myt &_Right)
-{
-    _Vec.resize(_Right._Vec.size(), end());
-    _Mask = _Right._Mask;
-    _Maxidx = _Right._Maxidx;
-    _List.clear();
-
-    try
-    {
-        _List.insert(end(), _Right._List.begin(), _Right._List.end());
-    }
-    catch (...)
-    {
-        _List.clear();
-        std::fill(_Vec.begin(), _Vec.end(), end());
-        throw;
-    }
-
-    iterator _Whereto = begin();
-    const_iterator _Wherefrom = _Right.begin();
-    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
-        if (_Right._Vec[_Bucket] == _Wherefrom)
-            _Vec[_Bucket] = _Whereto, ++_Bucket;
-        else
-            ++_Whereto, ++_Wherefrom;
-}
-template <> __forceinline NodeParameterTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
 
 template <>
 inline ParameterMap::StringMap(ParameterArray value)
@@ -790,13 +716,6 @@ unsigned int Gff4::FlatFile::SetRootTemplate(Template *tmpl)
 }
 
 typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::NodeInfo, MorphNodeTable::key_compare,
-                             MorphNodeTable::allocator_type, false>
-    MorphNodeTraits;
-template <> __forceinline MorphNodeTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 // FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
 template <> MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase::ECString &_Keyval)
 {
@@ -1402,13 +1321,6 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
 } // namespace GraphicsStructures
 
 typedef TargetMap::Map TargetTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, TargetEntry, TargetTable::key_compare, TargetTable::allocator_type,
-                             false>
-    TargetTraits;
-template <> __forceinline TargetTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 // FUNCTION: 0x0056DE00 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>
 
 // FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>

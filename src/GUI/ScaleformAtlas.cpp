@@ -4,15 +4,6 @@
 
 typedef stdext::hash_map<ECBase::ECString, GUI::AtlasEntry> AtlasEntryTable;
 
-typedef stdext::_Hmap_traits<ECBase::ECString, GUI::AtlasEntry, AtlasEntryTable::key_compare,
-                             AtlasEntryTable::allocator_type, false>
-    AtlasEntryTraits;
-
-template <> inline AtlasEntryTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
-
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
 bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)

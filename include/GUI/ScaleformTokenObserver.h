@@ -5,7 +5,7 @@
 
 #include "Map.h"
 
-#include <hash_map>
+#include "ECBase/ECStringHashParams.h"
 template <> void *&stdext::hash_map<ECBase::ECString, void *>::operator[](const ECBase::ECString &key);
 
 #include "GuiMovie.h"

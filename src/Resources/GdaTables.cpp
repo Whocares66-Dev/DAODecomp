@@ -18,18 +18,7 @@ typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
 typedef PoolStringMap::Map::_Mybase PoolHash;
 typedef PoolHash::_Myvec PoolHashBuckets;
-typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
-    PoolHashTraits;
-template <> inline PoolHashTraits::_Hmap_traits(const key_compare &)
-{
-}
 typedef StringMap<int, ECBase::ECString>::Map::_Mybase AnimIdHash;
-typedef stdext::_Hmap_traits<ECBase::ECString, int, AnimIdHash::key_compare, AnimIdHash::allocator_type, false>
-    AnimIdHashTraits;
-template <> inline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
 extern CRules *g_rules;
 
 unsigned char g_animNamesLoaded;

@@ -52,8 +52,11 @@ template <> class ECHashParams<ECString *>
 
 // The engine's string-keyed stdext::hash_maps (StringMap<T, ECString>, default
 // traits) hash with the same function, not hash_compare's scramble: the
-// blueprint map's erase 0x0084CF30 masks Crc32Wide's result directly.
-template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+// blueprint map's erase 0x0084CF30 masks Crc32Wide's result directly. Their
+// traits are an empty class: the tables' constructors (0x005CADD0, 0x0056C4D0)
+// copy no comparator byte, where hash_compare<unsigned int>'s (0x00610070) does.
+// They are the engine's string traits above.
+template <> class stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >
+    : public ECBase::ECHashParams<ECBase::ECString>
 {
-    return ECBase::ECHashParams<ECBase::ECString>()(key);
-}
+};
