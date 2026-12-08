@@ -25,8 +25,8 @@ class ICuller
     virtual ~ICuller()
     {
     }
-    virtual void FilterNodes(std::vector<unsigned int> *, std::vector<unsigned int> *) = 0;
-    virtual void FilterObjects(std::vector<unsigned int> *, std::vector<unsigned int> *) = 0;
+    virtual void FilterNodes(std::vector<Graphics::IRenderableNode *> *, std::vector<Graphics::IRenderableNode *> *) = 0;
+    virtual void FilterObjects(std::vector<Graphics::IRenderable *> *, std::vector<Graphics::IRenderable *> *) = 0;
     virtual bool TestNode(Graphics::IRenderableNode *) = 0;
     virtual bool TestObject(Graphics::IRenderable *) = 0;
     virtual bool TestSphere(float *, float) = 0;

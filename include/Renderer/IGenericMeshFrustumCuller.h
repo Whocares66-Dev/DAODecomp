@@ -20,8 +20,8 @@ class IGenericMeshFrustumCuller : public ICuller
     virtual void SetCamera(ICameraInternal *);
     virtual void vf04();
     virtual ~IGenericMeshFrustumCuller();
-    virtual void FilterNodes(std::vector<unsigned int> *, std::vector<unsigned int> *);
-    virtual void FilterObjects(std::vector<unsigned int> *, std::vector<unsigned int> *);
+    virtual void FilterNodes(std::vector<Graphics::IRenderableNode *> *, std::vector<Graphics::IRenderableNode *> *);
+    virtual void FilterObjects(std::vector<Graphics::IRenderable *> *, std::vector<Graphics::IRenderable *> *);
     virtual bool TestNode(Graphics::IRenderableNode *);
     virtual bool TestObject(Graphics::IRenderable *);
     virtual bool TestSphere(float *, float);
