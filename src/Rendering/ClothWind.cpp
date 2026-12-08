@@ -172,15 +172,8 @@ void GraphicsStructures::ClothWind::Reset()
     currentStrength = strength;
     gustStrength = 0.0f;
     gustTimer = 0.0f;
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-    } tmp;
-    tmp.x = 0.0f;
-    tmp.y = 0.0f;
-    tmp.z = 0.0f;
-    gustDirectionOffset.v = *(__m128 *)&tmp;
-    *(volatile float *)&worldWindTimer = 0.0f;
+    _mm_store_ps(&gustDirectionOffset.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
+    worldWindTimer = 0.0f;
     strengthChannel.Reset(currentStrength);
     directionXChannel.Reset(direction.x);
     directionYChannel.Reset(direction.y);

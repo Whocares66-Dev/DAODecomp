@@ -635,15 +635,15 @@ void Renderer::ShadowMaps::Partition::AddSphere(float *center, float radius)
     casterBounds.min.z =
         PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center[2] - radius;
-    (volatile float &)casterBounds.max.z =
-        PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
-    casterBounds.min.x = PARTITION_MIN(casterBounds.min.x, casterBounds.max.x - 1.0f);
-    casterBounds.max.x = PARTITION_MAX(casterBounds.max.x, casterBounds.min.x + 1.0f);
-    casterBounds.min.y = PARTITION_MIN(casterBounds.min.y, casterBounds.max.y - 1.0f);
-    casterBounds.max.y = PARTITION_MAX(casterBounds.max.y, casterBounds.min.y + 1.0f);
-    casterBounds.min.z = PARTITION_MIN(casterBounds.min.z, casterBounds.min.z + 1.0f);
-    casterBounds.max.z = PARTITION_MAX(casterBounds.max.z, casterBounds.max.z - 1.0f);
-    ++static_cast<volatile unsigned int &>(casterCount);
+    casterBounds.max.z = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
+    Math::AABB *bounds = &casterBounds;
+    bounds->min.x = PARTITION_MIN(bounds->min.x, bounds->max.x - 1.0f);
+    bounds->max.x = PARTITION_MAX(bounds->max.x, bounds->min.x + 1.0f);
+    bounds->min.y = PARTITION_MIN(bounds->min.y, bounds->max.y - 1.0f);
+    bounds->max.y = PARTITION_MAX(bounds->max.y, bounds->min.y + 1.0f);
+    bounds->min.z = PARTITION_MIN(bounds->min.z, bounds->min.z + 1.0f);
+    bounds->max.z = PARTITION_MAX(bounds->max.z, bounds->max.z - 1.0f);
+    ++casterCount;
 }
 
 namespace Renderer
