@@ -493,10 +493,10 @@ Pathfinding::AStarSearch::~AStarSearch() throw()
 // From src/AI/0x00A4AB80_Pathfinding_MapAbstraction_Neighbours.cpp
 // FUNCTION: 0x00A4AB80
 void Pathfinding::MapAbstraction::Neighbours(int block, int k,
-                                             std::vector<std::pair<unsigned short, unsigned short> > *volatile out)
+                                             std::vector<std::pair<unsigned short, unsigned short> > *out)
 {
-    std::vector<Word> *result = (std::vector<Word> *)out;
-    result->resize(0, Word());
+    std::vector<SuperPair> *result = (std::vector<SuperPair> *)out;
+    result->resize(0, SuperPair());
     if (block < 0 || block >= blockRows * blockColumns)
     {
         return;
@@ -512,46 +512,41 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
         unsigned int off = BlockOffset(block) + i + (unsigned int)blocks[block].entranceCount * 2;
         unsigned char b = memory[off];
         signed char c = (signed char)(b & 0x1f);
-        struct Pair
-        {
-            short lo;
-            short hi;
-        };
-        Pair &v = *(Pair *)&out;
-        v.hi = c;
+        SuperPair v;
+        v.lo = c;
         switch (b >> 5)
         {
         case 0:
-            v.lo = (short)(block - blockColumns);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block - blockColumns);
+            result->push_back(v);
             break;
         case 1:
-            v.lo = (short)(block + 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block + 1);
+            result->push_back(v);
             break;
         case 2:
-            v.lo = (short)(block + blockColumns);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block + blockColumns);
+            result->push_back(v);
             break;
         case 3:
-            v.lo = (short)(block - 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block - 1);
+            result->push_back(v);
             break;
         case 7:
-            v.lo = (short)(block - blockColumns - 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block - blockColumns - 1);
+            result->push_back(v);
             break;
         case 4:
-            v.lo = (short)(block - blockColumns + 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block - blockColumns + 1);
+            result->push_back(v);
             break;
         case 5:
-            v.lo = (short)(block + blockColumns + 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block + blockColumns + 1);
+            result->push_back(v);
             break;
         case 6:
-            v.lo = (short)(block + blockColumns - 1);
-            result->push_back(*(Word *)&out);
+            v.hi = (short)(block + blockColumns - 1);
+            result->push_back(v);
             break;
         default:
             continue;
