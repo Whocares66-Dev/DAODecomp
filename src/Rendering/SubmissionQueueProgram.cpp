@@ -114,9 +114,9 @@ void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *o
 
 // From src/Rendering/0x0046C900_Renderer_SubmissionQueueProgram_Remove.cpp
 // FUNCTION: 0x0046C900
-void Renderer::SubmissionQueueProgram::Remove(void *objects)
+void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *objects)
 {
-    std::vector<Graphics::IRenderableNode *> &list = *(std::vector<Graphics::IRenderableNode *> *)objects;
+    std::vector<Graphics::IRenderableNode *> &list = *objects;
     unsigned count = list.size();
     Graphics::IRenderableNode **base = VectorData(list);
     for (unsigned i = 0; i < count; ++i)
@@ -173,9 +173,9 @@ template <> inline void std::vector<void *>::_Tidy() throw()
 
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
-void Renderer::SubmissionQueueProgram::Classify(void *obj)
+void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)
 {
-    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    Graphics::IRenderableNode *o = obj;
     o->items.Clear(false);
     unsigned count = activeList->size();
     SubmissionGroup **first = VectorData(*activeList);
@@ -189,9 +189,9 @@ void Renderer::SubmissionQueueProgram::Classify(void *obj)
 
 // From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
 // FUNCTION: 0x0046CBB0
-void Renderer::SubmissionQueueProgram::Submit(void *obj)
+void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
 {
-    Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(obj);
+    Graphics::IRenderableNode *o = obj;
     if (o->stamp != version)
         Classify(obj);
     unsigned int n = (unsigned int)o->items.size();
@@ -323,7 +323,7 @@ Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
 
 // From src/Rendering/0x0046D0C0_Renderer_SubmissionQueueProgram_Render.cpp
 // FUNCTION: 0x0046D0C0
-void Renderer::SubmissionQueueProgram::Render(void *items)
+void Renderer::SubmissionQueueProgram::Render(RenderContext *items)
 {
     unsigned n = groupsA.size();
     SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);

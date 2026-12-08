@@ -1018,9 +1018,8 @@ Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(i
 }
 
 // FUNCTION: 0x00471CB0
-void Renderer::SubmissionStage::Submit(void *context)
+void Renderer::SubmissionStage::Submit(RenderContext *ctx)
 {
-    RenderContext *ctx = static_cast<RenderContext *>(context);
     if (submissionSwitch == 0 || submissionSwitch->IsEnabled())
     {
         switch (renderMode)

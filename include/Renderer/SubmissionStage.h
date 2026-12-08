@@ -32,7 +32,7 @@ class SubmissionStage
     void MergeAffinityDirective(IAffinityDirective *directive); // 0x004720C0
     bool RemoveNode(Graphics::IRenderableNode *item);                                // 0x00471670
     void SetRenderMode(int mode);                               // folded setter of +0x70 (0x0089AFA0)
-    void Submit(void *ctx);                                     // 0x00471CB0
+    void Submit(RenderContext *ctx);                                     // 0x00471CB0
     void SubmitBatched(RenderContext *ctx);                     // 0x00470EB0
     void SubmitDefault(RenderContext *ctx);                     // 0x004709B0
     void SubmitDisabled();                                      // 0x00471270
