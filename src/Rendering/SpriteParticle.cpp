@@ -182,7 +182,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     } motion;
     Math::Vector4f initialVelocity;
 
-    if (frame->inheritsMotion && dt > 1e-6f)
+    if (frame->inheritsMotion && dt > Math::EPSILON)
     {
         Math::Vector4f rotatedPosition;
         Math::Vector4f rotatedVelocity;

@@ -5,6 +5,7 @@
 
 #include <new>
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <cstddef>
 #include <cstring>
 #include <algorithm>

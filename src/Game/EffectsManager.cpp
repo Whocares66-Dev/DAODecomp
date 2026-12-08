@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #define DAO_ANIMBASE_CLASS_DECLARED
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -404,7 +403,7 @@ void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *para
     }
     float s = a->GetFloat(3);
     param_2->scale = s;
-    if (s < 0.000001f)
+    if (s < Math::EPSILON)
     {
         param_2->scale = 1.0f;
     }

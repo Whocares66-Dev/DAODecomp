@@ -1,5 +1,4 @@
 #include "PCH/AnimationPCH.h"
-#include "Math/MathEpsilon.h"
 #include <limits>
 #include "MovementAnimController.h"
 #include "GdaTables.h"
@@ -374,7 +373,7 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
                 flags |= 2;
             }
             float d = (((float *)&data.previousInput[0])[2]) - (((float *)&data.input[0])[2]);
-            if (fabsf(d) > 1e-6f)
+            if (fabsf(d) > Math::EPSILON)
             {
                 flags |= 0x40;
             }
@@ -617,13 +616,13 @@ float MovementAnimController::ComputePlayRate(float speed)
     }
     float r1 = speed / fVar1;
     ratio = r1;
-    if (fabs(fVar2 - local_4) > 0.000001f)
+    if (fabs(fVar2 - local_4) > Math::EPSILON)
     {
-        if (fVar2 - 0.000001f < speed)
+        if (fVar2 - Math::EPSILON < speed)
         {
             ratio = r1;
         }
-        else if (speed < local_4 - 0.000001f)
+        else if (speed < local_4 - Math::EPSILON)
         {
             ratio = speed / local_8;
         }
@@ -810,7 +809,7 @@ void MovementAnimController::EnterTurnInPlace()
             clip->GetGobRotation(len, &q);
             float yaw = Quaternion::Yaw(&q);
             float scale = 0.0f;
-            if (yaw > 1e-06f || yaw < -1e-06f)
+            if (yaw > Math::EPSILON || yaw < -Math::EPSILON)
             {
                 scale = fabs(angle / yaw);
             }
@@ -1205,7 +1204,7 @@ void MovementAnimController::UpdateNoMotion()
         if (data.mode == 8)
         {
             float w = data.animBase->GetWeight(&s_paramMotion, 0);
-            if (w < 1e-6f)
+            if (w < Math::EPSILON)
             {
                 StopLeafClips();
             }

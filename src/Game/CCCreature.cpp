@@ -5785,7 +5785,7 @@ void CCCreature::UpdateBodyTilt(float dt)
     }
     float newRoll;
     diff = TiltAbs(bodyTiltB - roll);
-    if (diff < 1e-6f || applyAtOnce)
+    if (diff < Math::EPSILON || applyAtOnce)
         newRoll = bodyTiltB;
     else
     {
@@ -9435,8 +9435,8 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.slope = slope;
     desc.skin = 0.1f;
     desc.step = 0.5f;
-    desc.radius = 1e-06f;
-    desc.height = 1e-06f;
+    desc.radius = Math::EPSILON;
+    desc.height = Math::EPSILON;
     desc.position.z += controllerCenterY;
     CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
     Graphics::ISceneInstance *instance = area->scene;

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxCharacter.h"
-#include "gfx/GFxFontCacheManager.h"
+#include "GFxFontCacheManager.h"
 #include "gfx/GMatrix2D.h"
 #include "gfx/GMemory.h"
 #include "gfx/GFxFilterDesc.h"

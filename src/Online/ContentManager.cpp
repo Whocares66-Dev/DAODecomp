@@ -1,5 +1,6 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "MessageRegistry.h"
@@ -7,8 +8,6 @@
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kContentManagerEpsilon = 0.000001f; // 0x00AED66C
-extern const float kContentManagerPi = 3.1415927f;     // 0x00AED670
 extern const float kContentManagerZero = 0.0f;         // 0x00AED674
 extern const float kContentManagerStep = 0.01f;        // 0x00AED678
 extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C

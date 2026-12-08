@@ -1,12 +1,11 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kHttpManagerEpsilon = 0.000001f; // 0x00AEBA1C
-extern const float kHttpManagerPi = 3.1415927f;     // 0x00AEBA20
 extern const float kHttpManagerZero = 0.0f;         // 0x00AEBA24
 
 #include "ATL/statreg.h"

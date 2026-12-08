@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#include "Math/MathEpsilon.h"
 #include "CAppearance.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
@@ -91,7 +90,7 @@ void SyncAlign::SetDwarfOffset(float value)
     SyncRecord *rec = GetRecord();
     float d = s_dwarfOffset - 1.0;
     d = fabs(d);
-    if (d < 9.999999974752427e-07f)
+    if (d < Math::EPSILON)
     {
         rec->dwarfOffset = value;
     }
@@ -114,7 +113,7 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
         if (table != 0 && obj != 0 && obj->appearanceType == 3)
         {
             float value = 1.0f;
-            if (table->GetFloatByRowId(rowId, 0xe639a8c5, &value) && value > 9.999999974752427e-07f)
+            if (table->GetFloatByRowId(rowId, 0xe639a8c5, &value) && value > Math::EPSILON)
             {
                 SetDwarfOffset(value);
             }
@@ -128,7 +127,7 @@ void SyncAlign::SetRate(float rate)
 {
     static float s_maxRate = 99.0f;
     float absRate = fabs(rate);
-    if (absRate > 9.999999974752427e-07f)
+    if (absRate > Math::EPSILON)
     {
         SyncRecord *rec = GetRecord();
         if (rec->partner != 0 && rec->partnerNode != 0 && rec->ownRootNode != 0)
@@ -243,7 +242,7 @@ void SyncAlign::ReverseIfPositive()
 {
     static const float s_reverseRate = -10.0f;
     SyncRecord *rec = record;
-    if (rec != 0 && rec->rate > 9.999999974752427e-07f)
+    if (rec != 0 && rec->rate > Math::EPSILON)
     {
         SetRate(s_reverseRate);
     }
@@ -271,7 +270,7 @@ int SyncAlign::AreBothRatesStopped()
     bool recordStopped = true;
     if (record != 0)
     {
-        recordStopped = record->rate <= 9.999999974752427e-07f ? true : false;
+        recordStopped = record->rate <= Math::EPSILON ? true : false;
     }
     bool partnerStopped = true;
     CCCreature *c = g_clientExoApp->GetCreatureById(followerId);
@@ -280,7 +279,7 @@ int SyncAlign::AreBothRatesStopped()
         SyncRecord *r = c->syncAlign.record;
         if (r != 0 && r->partner == owner)
         {
-            partnerStopped = r->rate <= 9.999999974752427e-07f ? true : false;
+            partnerStopped = r->rate <= Math::EPSILON ? true : false;
         }
     }
     if (recordStopped && partnerStopped)

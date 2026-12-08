@@ -41,3 +41,5 @@
 #ifdef CreateMetaFile
 #undef CreateMetaFile
 #endif
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"

@@ -1,7 +1,6 @@
 // The original translation unit of CNetLayerInternal Win32/WinSock methods + WinSockError (0x00A43760..0x00A454D0).
 
 #include "PCH/CorePCH.h"
-#include "Math/MathEpsilon.h"
 #include "ReceiveUDPTask.h"
 #include <winsock2.h>
 #include "AddressTranslationTask.h"

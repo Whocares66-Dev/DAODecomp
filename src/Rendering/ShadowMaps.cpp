@@ -440,7 +440,7 @@ Vector3 Vector3::Normalized(const Vector3 &v)
 {
     Vector3 out;
     float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
-    if (lenSq <= 0.000001f)
+    if (lenSq <= Math::EPSILON)
     {
         const Vector3f *u = &Vector3f::UnitX();
         out.x = u->x;

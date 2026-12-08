@@ -132,7 +132,7 @@ void EmitTextDocViewRemoveText(GFxTextDocView *doc, UPInt startPos, UPInt endPos
 #include <windows.h>
 #include "gfx/GFxShapeBase.h"
 #include "gfx/GMath2D.h"
-#include "gfx/GFxFontCacheManager.h"
+#include "GFxFontCacheManager.h"
 #include "gfx/GFxTextLineBuffer.h"
 #include "gfx/GArray.h"
 #include "gfx/GFxRandom.h"

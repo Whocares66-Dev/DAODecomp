@@ -1,5 +1,4 @@
 #include "PCH/AnimationPCH.h"
-#include "Math/MathEpsilon.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -258,7 +257,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             translation.y = 0.0f;
                             translation.z = 0.0f;
                             translation.w = 1.0f;
-                            if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, 1e-06f))
+                            if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, Math::EPSILON))
                             {
                                 WeaponAttachVectors vectors;
                                 vectors.rotation.x = 0.0f;

@@ -3683,7 +3683,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                             float placeableX = placeable->position.x;
                             if (!(x + Math::EPSILON < placeableX) && x - Math::EPSILON <= placeableX &&
                                 (unsigned char)Math::IsWithinTolerance(y, placeable->position.y,
-                                                                       9.999999974752427e-07f))
+                                                                       Math::EPSILON))
                             {
                                 int r1 = placeable->roomId1;
                                 room1 = ReadFieldINT(&handle, "RoomID1", &success, r1);

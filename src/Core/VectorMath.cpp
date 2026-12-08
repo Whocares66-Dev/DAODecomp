@@ -282,7 +282,7 @@ float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
     float ad = fabsf(dot);
     if (ad >= 1.0f)
     {
-        return dot < 0.0f ? 3.1415927f : 0.0f;
+        return dot < 0.0f ? Math::PI : 0.0f;
     }
     return (float)acos((double)dot);
 }

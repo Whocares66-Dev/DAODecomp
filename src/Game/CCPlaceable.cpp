@@ -37,7 +37,6 @@ struct Command;
 #undef GetObject
 #endif
 #include "CCPlaceable.h"
-#include "Math/MathEpsilon.h"
 #include "CCObject.h"
 #include "CGameObject.h"
 #include "CCArea.h"

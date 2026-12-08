@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/MathEpsilon.h"
 #include "CProjectile.h"
 #include "CCArea.h"
 #include "CClientExoApp.h"
@@ -866,7 +865,7 @@ float CProjectile::ComputeLaunchAngle()
         float len = src.x * src.x + src.y * src.y + src.z * src.z;
         dist = sqrtf(len);
     }
-    if (dist > 1e-6f)
+    if (dist > Math::EPSILON)
     {
         float v = initialSpeed;
         float g = (float)(mass * s_gravity);
@@ -1437,7 +1436,7 @@ void CProjectile::UpdateFlying(float step)
             flyingSound->Set3DVelocity(v);
         }
     }
-    bool stopped = travelled < 1.0e-6f;
+    bool stopped = travelled < Math::EPSILON;
     key = projectileRow;
     Row *row = Lookup(key);
     bool arrived = !row->simulation && RemainingW(destV, *pos) < DAT_00B23A4C;
