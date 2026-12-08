@@ -265,7 +265,7 @@ bool DADM::SendToControlSocket(void *data, unsigned int length)
 bool DADM::QueueStartServiceTask()
 {
     bool ok = false;
-    Multithreading::Task *task = 0;
+    ECResMan::ReadRequest *task = 0;
     if (EclipseGame::Get() != 0)
     {
         EclipseGame *g = EclipseGame::Get();

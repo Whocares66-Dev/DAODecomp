@@ -175,7 +175,7 @@ int CBWCBlowFish::SetState(void *data, unsigned int length)
 {
     if (length == 0x1058)
     {
-        memcpy((void *)&state, data, 0x1058);
+        memcpy(&state, data, 0x1058);
         return true;
     }
     return false;

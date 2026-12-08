@@ -4,6 +4,7 @@
 #include "PCH/CorePCH.h"
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
+#include "ECResMan/ReadRequest.h"
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 #include "Multithreading/TaskQueue.h"
@@ -362,14 +363,14 @@ Multithreading::ThreadManager::~ThreadManager()
 
 // From src/Core/0x004BE610_Multithreading_ThreadManager_QueueTask.cpp
 // FUNCTION: 0x004BE610
-bool Multithreading::ThreadManager::QueueTask(Task *waiter, Task *task)
+bool Multithreading::ThreadManager::QueueTask(Task *waiter, ECResMan::ReadRequest *status)
 {
-    if (task != 0)
+    if (status != 0)
     {
-        task->queuePriority = 1;
+        status->status = 1;
     }
     Task *arg = waiter;
-    arg->statusTask = task;
+    arg->statusTask = status;
     TaskQueue *slot = queueByKind[arg->index];
     if (slot == 0)
     {

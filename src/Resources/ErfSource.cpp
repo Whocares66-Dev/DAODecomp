@@ -99,9 +99,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                                     *outFlags |= 0x10;
                             }
                         }
-                        *(&unk90) = h22.data[4];
-                        *(&id) = h22.data[5];
-                        *(&unk8C) = 1;
+                        unk90 = h22.data[4];
+                        id = h22.data[5];
+                        unk8C = 1;
                         ((volatile unsigned *)keyCheck)[0] = h22.data[6];
                         ((unsigned *)keyCheck)[1] = h22.data[7];
                         ((unsigned *)keyCheck)[2] = h22.data[8];
@@ -184,7 +184,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
         if (resource != 0 && !closed && open && file != 0)
         {
             ReadRequestTask *waiter = (ReadRequestTask *)ReadRequestTask::CreateForFile(file, a, 1, b);
-            Multithreading::Task *task = resource->GetReadRequest();
+            ECResMan::ReadRequest *task = resource->GetReadRequest();
             if (immediate)
             {
                 waiter->statusTask = task;
@@ -193,7 +193,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
             else
             {
                 (Multithreading::ThreadManager::Get())
-                    ->QueueTask((Multithreading::Task *)waiter, task);
+                    ->QueueTask(waiter, task);
             }
             result = true;
         }
@@ -216,7 +216,7 @@ bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
     int i = 0;
     do
     {
-        unsigned char c = ((unsigned char *)local)[i];
+        unsigned char c = (local)[i];
         if (c != keyCheck[i])
             goto fail;
         i = i + 1;

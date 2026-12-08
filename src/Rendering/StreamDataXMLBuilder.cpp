@@ -10,8 +10,9 @@
 #include "ECBase/ECStringHashParams.h"
 #include "Gff4/FlatFile.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "XMLParser2/XMLAttributes.h"
 
-typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
+typedef XMLParser2::XMLAttributes StreamAttrMap;
 
 namespace GraphicsStructures
 {
@@ -608,10 +609,10 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
 // From
 // src/Rendering/0x00587630_GraphicsStructures_StreamDataXMLBuilder_StreamDataXMLBuilder.cpp
 // FUNCTION: 0x00587630
-GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMap)
+GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(XMLParser2::XMLAttributes *attributeMap)
     : XMLBuilder(InitializeXMLBuilder(this))
 {
-    StreamAttrMap &attrs = *static_cast<StreamAttrMap *>(attributeMap);
+    StreamAttrMap &attrs = *attributeMap;
     isIndexData = 0;
     hasSemantic = 0;
     usage = -1;

@@ -188,7 +188,7 @@ bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString
 {
     if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, (int *)&columnHash))
     {
-        return ((C2DASource *)this)->GetStringByIndices(rowId, (int)columnHash, out);
+        return (this)->GetStringByIndices(rowId, (int)columnHash, out);
     }
     return false;
 }

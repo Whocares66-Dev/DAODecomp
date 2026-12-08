@@ -154,7 +154,7 @@ inline bool IsGff4(const ImageView &view)
 // SAMEUNIT: 0x00474E10
 inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
-    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
+    *(this->data + offset) = *value;
 }
 
 static inline Gff4::TypeWord ElementType(const unsigned int &bits)
@@ -637,7 +637,7 @@ bool Gff4::File::WriteHeader(void *out)
     {
         TemplateView v = MakeTemplateView(templates[i]);
         memcpy(entry, v.record, sizeof(TemplateRecord));
-        int fieldOffset = (cursor - static_cast<char *>(out));
+        int fieldOffset = cursor - static_cast<char *>(out);
         memcpy(entry + offsetof(TemplateRecord, fieldOffset), &fieldOffset, sizeof(fieldOffset));
         unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
         for (unsigned int j = 0; j < fieldCount; ++j)
@@ -1342,12 +1342,12 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
 
         if (oldSize > newSize && children)
         {
-            BlockChildMap::Iterator i = static_cast<BlockChildMap *>(children)->Begin();
+            BlockChildMap::Iterator i = (children)->Begin();
             while (i.valid)
             {
-                if (static_cast<BlockChildMap *>(children)->Key(i) >= newSize)
+                if ((children)->Key(i) >= newSize)
                 {
-                    Block *child = static_cast<BlockChildMap *>(children)->Value(i);
+                    Block *child = (children)->Value(i);
                     if (child)
                     {
                         child->Clear();
@@ -1358,7 +1358,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                 }
                 else
                 {
-                    static_cast<BlockChildMap *>(children)->Next(i);
+                    (children)->Next(i);
                 }
             }
             if (children->entries.size() == 0)
@@ -1412,7 +1412,7 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
         static_cast<BlockChildMap *>(children)->BeginInto(i);
         while (i.valid)
         {
-            unsigned int key = static_cast<BlockChildMap *>(children)->Key(i);
+            unsigned int key = (children)->Key(i);
             unsigned int newKey = key;
             bool keep = false;
             if (key < pos)
@@ -1427,18 +1427,18 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
             }
             if (keep)
             {
-                kept->Insert(newKey, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
+                kept->Insert(newKey, (children)->ValueOrDefault(i));
             }
             else
             {
-                Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
+                Block *child = (children)->ValueOrDefault(i);
                 if (child)
                 {
                     child->Clear();
                     delete child;
                 }
             }
-            static_cast<BlockChildMap *>(children)->Next(i);
+            (children)->Next(i);
         }
         delete children;
         children = kept;
@@ -2017,7 +2017,7 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
             unsigned int outSize, outPadded, outAlign;
             PrepareListLayout(block, outSize, outPadded, outAlign)
                 ->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
-            Gff4::Block *target = *(&child);
+            Gff4::Block *target = child;
             target->WriteUint32(0, &count);
             target->ResizeData(outSize, outPadded, outAlign);
         }

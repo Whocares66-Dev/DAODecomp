@@ -3519,7 +3519,7 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
         paperdoll->BuildMorphRecipe(&owner->headPreset);
         paperdoll->flagD8 = 0;
         owner->done.Reset();
-        Multithreading::ThreadManager::Get()->QueueTask(owner, (Multithreading::Task *)worker);
+        Multithreading::ThreadManager::Get()->QueueTask(owner, worker);
         busy = 1;
         return;
     }

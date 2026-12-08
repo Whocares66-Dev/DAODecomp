@@ -216,7 +216,7 @@ ResourceArray::Entry *ResourceArray::CopyBackward(Entry *first, Entry *last, Ent
 }
 
 // FUNCTION: 0x004CC5A0
-bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask, void *continuationStatus)
+bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask, ReadRequest *continuationStatus)
 {
     AddReference();
     flag10E = 1;
@@ -230,7 +230,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *co
     this->continuationStatus = continuationStatus;
     if (statusTask == 0)
     {
-        statusTask = (Multithreading::Task *)new ReadRequest(0);
+        statusTask = new ReadRequest(0);
         flag110 = 1;
     }
     Multithreading::Task *waiter = this;
@@ -242,9 +242,9 @@ void ECResMan::RIMSource::SetLoadPhase(int phase)
 {
     if (statusTask != 0)
     {
-        ((ReadRequest *)statusTask)->mutex.Lock(-1);
+        statusTask->mutex.Lock(-1);
         loadPhase = phase;
-        ((ReadRequest *)statusTask)->mutex.Unlock();
+        statusTask->mutex.Unlock();
         return;
     }
     loadPhase = phase;
@@ -255,9 +255,9 @@ int ECResMan::RIMSource::GetLoadPhase()
 {
     if (statusTask != 0)
     {
-        ((ReadRequest *)statusTask)->mutex.Lock(-1);
+        statusTask->mutex.Lock(-1);
         int phase = loadPhase;
-        ((ReadRequest *)statusTask)->mutex.Unlock();
+        statusTask->mutex.Unlock();
         return phase;
     }
     return loadPhase;
@@ -309,28 +309,28 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
     unsigned int code = 0;
     if (statusTask != 0)
     {
-        ((ReadRequest *)statusTask)->mutex.Lock(-1);
-        code = ((ReadRequest *)statusTask)->status;
+        statusTask->mutex.Lock(-1);
+        code = statusTask->status;
         if (flag10F == 0 && loadPhase == 2)
         {
             code = 3;
-            ((ReadRequest *)statusTask)->status = 3;
+            statusTask->status = 3;
             ok = false;
         }
         else if (flag10F == 0 && loadPhase != 2)
         {
             flag10F = 1;
-            ((ReadRequest *)statusTask)->status = 2;
+            statusTask->status = 2;
             code = 2;
         }
         else
         {
             ok = false;
         }
-        ((ReadRequest *)statusTask)->mutex.Unlock();
+        statusTask->mutex.Unlock();
         if (ok == true && code == 4)
         {
-            ReadRequest *p = (ReadRequest *)statusTask;
+            ReadRequest *p = statusTask;
             if (p != 0)
             {
                 p->mutex.~Mutex();
@@ -378,7 +378,7 @@ ECResMan::RIMSource::~RIMSource()
     }
     if (flag110 == 1)
     {
-        ReadRequest *req = (ReadRequest *)statusTask;
+        ReadRequest *req = statusTask;
         if (req != 0)
         {
             req->mutex.~Mutex();
@@ -430,7 +430,7 @@ bool ECResMan::RIMSource::FinishLoad()
             {
                 int d = word118;
                 Multithreading::Task *a = objF4;
-                void *b = continuationStatus;
+                ReadRequest *b = continuationStatus;
                 objF4 = 0;
                 continuationStatus = 0;
                 flag111 = 0;
@@ -442,13 +442,13 @@ bool ECResMan::RIMSource::FinishLoad()
     {
         if (flag10E == 1)
         {
-            done = Multithreading::ThreadManager::Get()->QueueTask(objF4, (Multithreading::Task *)continuationStatus);
+            done = Multithreading::ThreadManager::Get()->QueueTask(objF4, continuationStatus);
             objF4 = 0;
             continuationStatus = 0;
         }
         else
         {
-            objF4->statusTask = (Multithreading::Task *)continuationStatus;
+            objF4->statusTask = continuationStatus;
             int r = objF4->Execute(3.4028234663852886e+38f);
             while (r == 2)
             {
@@ -800,16 +800,16 @@ int ECResMan::RIMSource::Execute(float dt)
                 objF4 = 0;
             if (continuationStatus)
             {
-                ((ReadRequest *)continuationStatus)->status = 4;
+                continuationStatus->status = 4;
                 continuationStatus = 0;
             }
         notifyTask:
             if (statusTask)
             {
-                ((ReadRequest *)statusTask)->mutex.Lock(-1);
+                statusTask->mutex.Lock(-1);
                 if (flag111 == 1)
-                    ((ReadRequest *)statusTask)->status = result;
-                Multithreading::Mutex *mutex = &((ReadRequest *)statusTask)->mutex;
+                    statusTask->status = result;
+                Multithreading::Mutex *mutex = &statusTask->mutex;
                 flag10F = 0;
                 mutex->Unlock();
             }

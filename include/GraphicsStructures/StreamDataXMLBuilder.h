@@ -66,7 +66,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     static bool s_fullPrecisionPositions;
     static void SetFullPrecisionPositions(bool enabled);
     static void ClearFullPrecisionPositions();
-    StreamDataXMLBuilder(void *);
+    StreamDataXMLBuilder(XMLParser2::XMLAttributes *);
     StreamDataXMLBuilder();
     bool isIndexData; // +0x18 Semantic="Indices" (SetIsIndexData)
     bool hasSemantic; // +0x19 any other Semantic (SetHasSemantic)

@@ -82,7 +82,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             {
                 Multithreading::Task *task = b;
                 task = ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task);
-                Multithreading::Task *req = resource->GetReadRequest();
+                ECResMan::ReadRequest *req = resource->GetReadRequest();
                 if (wait)
                 {
                     task->statusTask = req;
@@ -153,7 +153,7 @@ void DirectorySource::ReleaseChildren()
             _ReadBarrier();
             child = children.RawFirst() + i;
         }
-        Manager()->ReleaseSource(*(ECBase::ECString *)(static_cast<void *>(child)));
+        Manager()->ReleaseSource(*((child)));
     }
     Manager()->UnregisterRimsOfSource(this);
 }

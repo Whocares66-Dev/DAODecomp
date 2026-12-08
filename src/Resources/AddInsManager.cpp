@@ -141,8 +141,8 @@ static inline void AssignXmlText(ECString &field, const ECString &text)
 // FUNCTION: 0x005ECA90
 bool AddInRecord::UidEqualsNoCase(AddInRecord *other)
 {
-    return ((&w1c))->ToLowerAscii() ==
-           ((&other->w1c))->ToLowerAscii();
+    return w1c.ToLowerAscii() ==
+           other->w1c.ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30
@@ -302,7 +302,7 @@ void AddInRecord::CheckGameVersion()
 ECBase::ECString *AddInRecord::GetLocalizedText()
 {
     ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
-    s = ((&s))->ToLowerAscii();
+    s = s.ToLowerAscii();
     if (s == L"fr-fr")
         return &this->w198;
     if (s == L"it-it")

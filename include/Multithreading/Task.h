@@ -1,5 +1,9 @@
 #pragma once
 
+namespace ECResMan
+{
+class ReadRequest;
+}
 namespace Multithreading
 {
 class Task
@@ -24,7 +28,7 @@ class Task
     }
 
     int queuePriority;
-    Task *statusTask;
+    ECResMan::ReadRequest *statusTask;
     union {
         unsigned int index;
         int priority;

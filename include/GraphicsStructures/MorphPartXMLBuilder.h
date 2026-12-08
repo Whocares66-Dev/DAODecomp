@@ -9,9 +9,8 @@ namespace GraphicsStructures
 class MorphPartXMLBuilder : public XMLParser3000::XMLNodeBuilder
 {
   public:
-    typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttributeMap;
     virtual ~MorphPartXMLBuilder();                  // slot 0, 0x00587E10
-    virtual void ReadAttributes(void *attributeMap); // 0x00589C70
+    virtual void ReadAttributes(XMLParser2::XMLAttributes *attributeMap); // 0x00589C70
     MorphPartXMLBuilder();                           // 0x00587D50
     ECBase::ECString morphName;                      // +0x10
 };

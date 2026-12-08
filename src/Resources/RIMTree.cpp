@@ -470,7 +470,7 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
     ImageView local;
     if (field != 0)
     {
-        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
+        unsigned int offset = *(dataPtr + field->offset);
         if (offset != ~0u)
         {
             FileHeader *header = GetQword_0x0(&local)->data;

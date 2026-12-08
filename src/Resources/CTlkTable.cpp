@@ -302,7 +302,7 @@ template <> void std::vector<CTlkTable::TlkEntry>::clear()
 // FUNCTION: 0x004E4E50
 bool CTlkTable::HandleMessage(const RimUnloadedMessage &msg)
 {
-    return UnloadFile(*(&msg.name));
+    return UnloadFile(msg.name);
 }
 
 // FUNCTION: 0x004E4E60 std::vector<CTlkTable::TlkEntry>::_Insert_n

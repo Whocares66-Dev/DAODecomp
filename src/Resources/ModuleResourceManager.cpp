@@ -133,7 +133,7 @@ bool ModuleResourceManager::IsPackageLoaded(ECBase::ECString *name)
     ECBase::ECString lower = name->ToLowerAscii();
     for (unsigned idx = 0; idx < packageNames.size(); ++idx)
     {
-        if (lower == ((&packageNames[idx]))->ToLowerAscii())
+        if (lower == packageNames[idx].ToLowerAscii())
             return true;
     }
     return false;

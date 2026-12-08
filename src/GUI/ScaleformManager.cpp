@@ -474,7 +474,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
 // FUNCTION: 0x005113A0
 GFile *EclipseGFxFileOpener::OpenFile(const char *file)
 {
-    return (GFile *)new GUI::ScaleformResourceFile(file);
+    return new GUI::ScaleformResourceFile(file);
 }
 
 // From src/GUI/0x00511420_GUI_ScaleformManager_MouseOverInterface.cpp
@@ -981,7 +981,7 @@ template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString 
 // FUNCTION: 0x005145C0
 template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
 {
-    reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
+    (&set)->insert(*record);
 }
 
 // FUNCTION: 0x005146E0

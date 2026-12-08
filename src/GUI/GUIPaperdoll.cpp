@@ -6,6 +6,7 @@
 #include "Math/MathEpsilon.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GUI/GUIPaperdoll.h"
+#include "ECResMan/ReadRequest.h"
 #include "AnimModelLods.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
@@ -2157,8 +2158,8 @@ int GUI::ComposeMorphTask::Execute(float unused)
     Graphics::IBaseObject *object = *model;
     g->AddObjectMorphTargets(object, ss.str(), &headPreset);
     morph = *(*model)->GetMorphSafePointer();
-    Multithreading::Task *task = statusTask;
-    task->queuePriority = 3;
+    ECResMan::ReadRequest *task = statusTask;
+    task->status = 3;
     done.Set();
     return 3;
 }
