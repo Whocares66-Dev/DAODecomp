@@ -7,6 +7,7 @@
 #include "CreatureAbilities.h"
 #include "Gff4/FlatFile.h"
 #include "LodManager.h"
+#include "LodLess.h"
 #include <algorithm>
 #include "AnimBase.h"
 #include "CAppearance.h"
@@ -504,14 +505,6 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     }
     return result;
 }
-
-struct LodLess
-{
-    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
-    {
-        return a.second < b.second;
-    }
-};
 
 // FUNCTION: 0x00618CC0
 LodManager::LodManager()
