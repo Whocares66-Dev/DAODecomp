@@ -596,20 +596,27 @@ Round tc13, second batch (rewrite_mid list; all of a function's volatiles remove
   GetMemoryFootprint(&b, &a)` (MemoryStream::GetMemoryFootprint 0x00830030).
 - A loop-invariant member compared in memory before the loop and then held in a register is a plain `while (index
   != ringTail) index = Next(index);` with Next's body in the unit (ObjectNodeEmitterSpriteLinked::Clear 0x00584A50).
-- A store written on the member after an `if` without `else` is hoisted above the branch; the exe keeps it after
-  the join when it goes through a second name, `int &c = count; c++;` (PooledList::PushBack / PushFront 0x00A38470 /
-  0x00A38430), `GDynamicVertexStream &s = stream; s.indexBytesUsed = 0;` (ScaleformRenderer::BeginFrame
-  0x00A1FA00), `int &dirty = atmo->dirty; dirty = 1;` after a switch of float stores (SETATMOSPHERE_RGB 0x00664D60,
-  ISceneInstance::UpdateSky 0x00538FA0's fog block), `unsigned char &capture = s_skyHoldCapture; capture = 0;`; a
-  member written in the same group as other stores goes first through a reference or pointer variable,
-  `Math::Vector4f &loc = location; loc.x = 0.0f; ...` (CastRecord::Reset / CastRecord 0x00695420 / 0x00696690) or
-  `Math::Vector4f *target = &to; target->v = *to;` (VectorEase::Start 0x0076EE00). `_mm_store_ps(&to.x, ...)` also
-  matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of a
-  rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark it
-  `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
-  than once, or shortening an access path the function repeats); BeginFrame, PushBack/PushFront, SETATMOSPHERE_RGB,
-  UpdateSky, CastRecord, VectorEase::Start and MovementPath::Clear's reload alias are marked; SetTimeScale's `from` is
-  not (the fade's start value, used twice, as StartRoofFade's parameter).
+- A store written on the member after an `if` without `else` is hoisted above the branch, and a member written in
+  the same group as other stores can be scheduled first. Before any alias, look for what the original wrote (round
+  tc16): (1) a plain `inline` body (in-class member or plain `inline` helper, not `__forceinline`), which VC8 inlines
+  late, so its stores stay in source order: `stream.BeginFrame()` with `GDynamicVertexStream::BeginFrame() {
+  indexBytesUsed = 0; vertexBytesUsed = 0; }` (ScaleformRenderer::BeginFrame 0x00A1FA00), `SetXYZ(location, 0.0f,
+  0.0f, 0.0f)` with SetXYZ plain `inline` (CastRecord::Reset / CastRecord 0x00695420 / 0x00696690); (2) a volatile
+  member, when every access to it in the exe is an in-order memory operation and none is cached: PooledList::count
+  (`add [esi+8],1` after the tail test in PushFront / PushBack 0x00A38430 / 0x00A38470, and in InsertAfter,
+  InsertBefore, RemoveNode, PopFront, Container12::GetCount). Test a volatile against every user of the member:
+  VectorEase's length/active fix Start 0x0076EE00 but break Update 0x0076F7F0 and four explore-camera functions, and
+  AtmosphereSky::dirty fixes SETATMOSPHERE_RGB 0x00664D60 but breaks SETATMOSPHERE 0x00664A10 (the exe stores dirty
+  between its fld and fstp there). A plain inline helper storing through `&obj->firstMember` is merged with `obj`
+  itself and reordered again (the fog colour at AtmosphereSky +0: SETATMOSPHERE_RGB's other two cases match with a
+  `float *` colour helper, the fog case stays 11). Still marked with a second name (`int &dirty = atmo->dirty;`,
+  `unsigned char &capture = s_skyHoldCapture;`, `Math::Vector4f *target = &to;`): SETATMOSPHERE_RGB, UpdateSky
+  0x00538FA0 and VectorEase::Start, as is MovementPath::Clear 0x00A62F30's reload alias. `_mm_store_ps(&to.x, ...)`
+  also matches Start but changes its caller EaseFocusBackToTarget 0x0076F470 (21 bytes): check the unit's callers of
+  a rewritten body. Such an alias that exists only to fix a store order or force a reload is a hack in plain C++: mark
+  it `// HACK(0xADDR)` with its dev/hack-matches.tsv row unless it is natural code (named for what it is and used more
+  than once, or shortening an access path the function repeats); SetTimeScale's `from` is not a hack (the fade's
+  start value, used twice, as StartRoofFade's parameter).
 - A struct parameter copied member by member with a reload forced by a volatile is the whole-struct assignment
   after the scalar stores, `flatRef = flatRef_;` (MeshChunkXMLBuilder 0x005800F0); a parameter stored back to its own
   slot before `Find(offset)` is a named copy `unsigned int key = offset; refs.Find(key)` (FlatFile::
