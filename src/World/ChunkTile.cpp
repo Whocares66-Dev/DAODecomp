@@ -311,7 +311,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         inst->SetOrientation(&orient);
                         inst->SetScale(rec->scale);
                         inst->windMatrixOffset = static_cast<float>(rand() % 100);
-                        inst->SetTint(&rec->tintRed);
+                        inst->SetTint(&rec->tint.r);
                         inst->SetDrawDistance(static_cast<signed char>(rec->drawDistance));
                         if (roomId != -3)
                         {

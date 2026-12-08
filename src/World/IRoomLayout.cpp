@@ -108,19 +108,8 @@ bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, void *
 
 // From src/World/0x00A28620_TreeInstance_TreeInstance.cpp
 // FUNCTION: 0x00A28620
-inline TreeInstance::TreeInstance()
+inline TreeInstance::TreeInstance() : orientation(0.0f, 0.0f, 0.0f, 1.0f)
 {
-    positionX = 0.0f;
-    positionY = 0.0f;
-    positionZ = 0.0f;
-    orientation.x = 0.0f;
-    orientation.y = 0.0f;
-    orientation.z = 0.0f;
-    orientation.w = 1.0f;
-    tintRed = 0.0f;
-    tintGreen = 0.0f;
-    tintBlue = 0.0f;
-    tintAlpha = 0.0f;
 }
 
 // The exe's empty destructor is the shared bare ret 0x005BDCF0 (annotated in GFxAction_unit.cpp).
@@ -229,7 +218,6 @@ template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
     d.w = s.orientation.w;
 }
 
-// NONMATCHING: 6 bytes differ; declaration-count tie: two independent loads (ebx <- [esp+0x10], esi <- [ebp+8]) issue in swapped order
 // FUNCTION: 0x00A289C0
 void TreeInstanceArray::Resize(unsigned int n)
 {
@@ -251,7 +239,7 @@ void TreeInstanceArray::Resize(unsigned int n)
             d->position = s->position;
             CopyRotation(d->orientation, *s);
             d->scale = s->scale;
-            d->tintBits = s->tintBits;
+            d->tint = s->tint;
             d->drawDistance = s->drawDistance;
         }
         if (data)
@@ -277,32 +265,23 @@ unsigned int IRoomLayout::GetSceneObjectCount()
 void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
-    // The list view and the position result share one slot; a union cannot hold Math::Vector4f (user constructors).
-    union {
+    {
         Gff4::TemplateView listTemplate;
-        __declspec(align(16)) float positionStorage[4];
-    };
-    Math::Vector4f *positionResult = (Math::Vector4f *)positionStorage;
-    Math::Vector4f rotationResult;
-    Math::Vector4f tintResult;
-    unsigned int n;
-    unsigned int i = 0;
-
-    Gff4::Field *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
-    reader->ReadList(&list, field);
-    n = 0;
-    if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
+        reader->ReadList(&list, reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a));
+    }
+    unsigned int n = 0;
+    if (list.first != 0 && (n = *list.first) != 0 && treeInstances.count == 0)
     {
         TreeInstanceArray *arr = &treeInstances;
         arr->Resize(n);
-        for (i = 0; i < n;)
+        if (n > 0)
         {
             unsigned int idDefault = 0;
             unsigned char flagDefault = 0;
             Quaternion rotationDefault(0, 0, 0, 1);
             float scaleDefault = 0.0f;
             float tintDefault[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-            do
+            for (unsigned int i = 0; i < n; ++i)
             {
                 Gff4::TemplateView idTemplate;
                 Gff4::TemplateView positionTemplate;
@@ -312,45 +291,39 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 Gff4::StructReader elem = list.GetStructElement(i);
                 TreeInstance *p;
                 if (i >= (unsigned int)arr->count)
-                {
                     p = &TreeInstanceArray::s_default;
-                }
                 else
-                {
                     p = &arr->data[i];
-                }
-                field = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
-                p->id = elem.ReadDword(field, &idDefault);
-                elem.ReadFloatVector3(positionResult, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
-                                      &static_cast<const Vector3f &>(Vector3f()).x);
-                p->position = positionResult->v;
+                Gff4::Field *idField = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
+                p->id = elem.ReadDword(idField, &idDefault);
 
-                Math::Vector4f *r = elem.ReadFloatVector4ById(&rotationResult, 5, &rotationDefault);
+                Math::Vector4f position;
+                elem.ReadFloatVector3(&position, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
+                                      &static_cast<const Vector3f &>(Vector3f()).x);
+                p->position = position.v;
+
+                Math::Vector4f rotation;
+                Math::Vector4f *r = elem.ReadFloatVector4ById(&rotation, 5, &rotationDefault);
                 p->orientation.x = r->x;
                 p->orientation.y = r->y;
                 p->orientation.z = r->z;
                 p->orientation.w = r->w;
 
-                field = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
-                p->scale = elem.ReadFloat(field, &scaleDefault);
+                Gff4::Field *scaleField = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
+                p->scale = elem.ReadFloat(scaleField, &scaleDefault);
 
-                elem.ReadFloatVector4(&tintResult, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f),
-                                      tintDefault);
-                float color[4] = {tintResult.x, tintResult.y, tintResult.z, 0};
-                unsigned int first = *(const volatile unsigned int *)&color[0];
-                color[3] = tintResult.w;
-                unsigned int second = *(const volatile unsigned int *)&color[1];
-                unsigned int third = *(const volatile unsigned int *)&color[2];
-                unsigned int fourth = *(const unsigned int *)&color[3];
-                volatile unsigned int *dst = (unsigned int *)&p->tintBits;
-                dst[0] = first;
-                dst[1] = second;
-                dst[2] = third;
-                dst[3] = fourth;
+                Math::Vector4f tint;
+                elem.ReadFloatVector4(&tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f), tintDefault);
+                Math::Color4f color;
+                color.r = tint.x;
+                color.g = tint.y;
+                color.b = tint.z;
+                color.a = tint.w;
+                p->tint = color;
 
-                field = elem.GetTemplateView(&flagsTemplate)->FindFieldById(0xd33);
-                p->drawDistance = elem.ReadByte(field, &flagDefault);
-            } while (++i < n);
+                Gff4::Field *flagsField = elem.GetTemplateView(&flagsTemplate)->FindFieldById(0xd33);
+                p->drawDistance = elem.ReadByte(flagsField, &flagDefault);
+            }
         }
     }
 }

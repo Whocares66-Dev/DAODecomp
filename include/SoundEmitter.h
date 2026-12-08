@@ -24,12 +24,13 @@ class SoundEmitter
     void SetPosition(const Math::Vector4f *position);       // 0x0069F5E0
     void SetFromRotation(const Quaternion *quat);           // 0x007CD400
     // inline in the engine (CCCreature::UpdateSoundEmitters 0x006AA4D0): stores
-    // the position when it changed and marks the emitter dirty
+    // the position when it changed and marks the emitter dirty (AnimBase::SetPosition 0x00A5CDF0: the store goes
+    // through the member's address, so the later `dirty` store's `this` load stays below it)
     __forceinline void SetPosition(Math::Vector4f &p)
     {
         if (Vector3::NotEquals((Vector3 *)&position, (Vector3 *)&p))
         {
-            position.v = p.v;
+            _mm_store_ps(&position.x, p.v);
             dirty = 1;
         }
     }
