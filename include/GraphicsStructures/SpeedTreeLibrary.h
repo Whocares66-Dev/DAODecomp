@@ -66,7 +66,7 @@ class SpeedTreeLibrary
     ECBase::ECDynArray<float> rockAngles[5];              // +0x0C0
     ECBase::ECDynArray<Math::VectorUA4f> leafAngles[5];   // +0x110
     float windSwayTime[5];                                // +0x160
-    Math::Float4 windSway[5];                             // +0x174
+    Math::VectorUA4f windSway[5];                         // +0x174
     ECBase::ECDynArray<float> windPhases;                 // +0x1C4
     Multithreading::SynchSafePointer<Mesh> branchMesh;    // +0x1D4
     Multithreading::SynchSafePointer<Mesh> frondMesh;     // +0x1DC

@@ -2199,7 +2199,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         }
         windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(
+        windSway[i] = (Math::VectorUA4f(
                 cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
                 cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
         count = wind->GetNumLeafAngleMatrices();
@@ -5047,7 +5047,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     for (unsigned int i = 0; i < 5; ++i)
     {
         windSwayTime[i] = 0.0f;
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        windSway[i] = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
         windPhases[i] = (float)((float)i * (double)0.2f);
