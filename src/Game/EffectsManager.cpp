@@ -71,7 +71,7 @@ class DeathRemoveMatchers : public EffectMatcherVector
     __forceinline DeathRemoveMatchers(EffectMatcher &matcher, EffectMatcher::Predicate fn, int value, bool flag)
         : EffectMatcherVector(0)
     {
-        matcher.fn = (void *)fn;
+        matcher.fn = fn;
         matcher.arg = value;
         matcher.flag = flag;
         push_back(matcher);
@@ -83,7 +83,7 @@ class AbilityMatchers : public EffectMatcherVector
   public:
     AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
-        r.fn = (void *)&EffectMatcher::AbilityIs;
+        r.fn = &EffectMatcher::AbilityIs;
         r.arg = 0;
         r.flag = true;
         push_back(r);
@@ -512,13 +512,13 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
         EffectMatcher p;
         ECBase::ECDynArray<CGameEffect *> found(0);
         EffectMatcherVector filters((EffectMatcher::Predicate)EffectMatcher::TypeIs, type, false);
-        p.fn = (void *)&EffectMatcher::InvalidWordIs;
+        p.fn = &EffectMatcher::InvalidWordIs;
         p.arg = 0;
         p.flag = false;
         filters.push_back(p);
         if (excludedId != -1)
         {
-            p.fn = (void *)&EffectMatcher::IdIs;
+            p.fn = &EffectMatcher::IdIs;
             p.arg = excludedId;
             p.flag = true;
             filters.push_back(p);
@@ -658,15 +658,15 @@ template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
 bool EffectsHolder::HasSimulateDeath(bool param_1)
 {
     EffectMatcher t;
-    MatcherPattern matchers(t, (void *)&EffectMatcher::TypeIs, 0x415, false);
+    MatcherPattern matchers(t, &EffectMatcher::TypeIs, 0x415, false);
     if (param_1)
     {
-        t.fn = (void *)&EffectMatcher::EngineFlagIs;
+        t.fn = &EffectMatcher::EngineFlagIs;
         t.arg = 4;
         t.flag = false;
         matchers.push_back(t);
     }
-    t.fn = (void *)&EffectMatcher::InvalidWordIs;
+    t.fn = &EffectMatcher::InvalidWordIs;
     t.arg = 0;
     t.flag = false;
     matchers.push_back(t);
@@ -1021,7 +1021,7 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
     {
         EffectMatcherVector *matchers = filter;
         EffectMatcher matcher;
-        matcher.fn = (void *)EffectMatcher::InvalidWordIs;
+        matcher.fn = EffectMatcher::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
         matchers->push_back(matcher);
@@ -1435,11 +1435,11 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     }
     EffectMatcherVector filter(EffectMatcher::DurationTypeIs, 5, false);
     EffectMatcher m;
-    m.fn = (void *)&EffectMatcher::TypeIs;
+    m.fn = &EffectMatcher::TypeIs;
     m.arg = EffectTypeVisual;
     m.flag = false;
     filter.push_back(m);
-    m.fn = (void *)&EffectMatcher::InvalidWordIs;
+    m.fn = &EffectMatcher::InvalidWordIs;
     m.arg = 0;
     m.flag = false;
     filter.push_back(m);
@@ -1455,11 +1455,11 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
     RaiseRemoveEffect(holder, effect);
     EffectMatcher matcher;
     DeathRemoveMatchers matchers(matcher, &EffectMatcher::DurationTypeIs, 5, false);
-    matcher.fn = (void *)&EffectMatcher::TypeIs;
+    matcher.fn = &EffectMatcher::TypeIs;
     matcher.arg = EffectTypeVisual;
     matcher.flag = false;
     matchers.push_back(matcher);
-    matcher.fn = (void *)&EffectMatcher::InvalidWordIs;
+    matcher.fn = &EffectMatcher::InvalidWordIs;
     matcher.arg = 0;
     matcher.flag = false;
     matchers.push_back(matcher);

@@ -2108,12 +2108,12 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                 {
                     EffectMatcherVector vec(0);
                     EffectMatcher m;
-                    m.fn = (void *)EffectMatcher::AbilityIs;
+                    m.fn = EffectMatcher::AbilityIs;
                     m.arg = row;
                     m.flag = false;
                     vec.push_back(m);
                     m.arg = vfx;
-                    m.fn = (void *)EffectMatcher::VfxIs;
+                    m.fn = EffectMatcher::VfxIs;
                     m.flag = false;
                     vec.push_back(m);
                     static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);

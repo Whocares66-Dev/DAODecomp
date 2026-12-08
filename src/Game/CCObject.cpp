@@ -3857,15 +3857,15 @@ void CCObject::RemoveInteractiveEffect()
 {
     EffectMatcherVector v(0);
     EffectMatcher m;
-    m.fn = (void *)&EffectMatcher::TypeIs;
+    m.fn = &EffectMatcher::TypeIs;
     m.arg = 2;
     m.flag = 0;
     v.push_back(m);
-    m.fn = (void *)&EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcher::DurationTypeIs;
     m.arg = 5;
     m.flag = 0;
     v.push_back(m);
-    m.fn = (void *)&EffectMatcher::InvalidWordIs;
+    m.fn = &EffectMatcher::InvalidWordIs;
     m.arg = 0;
     m.flag = 0;
     v.push_back(m);
@@ -3879,12 +3879,12 @@ void CCObject::AddInteractiveEffect()
     if (ShouldShowInteractiveEffect())
     {
         EffectMatcher m;
-        MatcherPattern matchers(m, (void *)&EffectMatcher::TypeIs, 2, false);
-        m.fn = (void *)&EffectMatcher::DurationTypeIs;
+        MatcherPattern matchers(m, &EffectMatcher::TypeIs, 2, false);
+        m.fn = &EffectMatcher::DurationTypeIs;
         m.arg = 5;
         m.flag = false;
         matchers.push_back(m);
-        m.fn = (void *)&EffectMatcher::InvalidWordIs;
+        m.fn = &EffectMatcher::InvalidWordIs;
         m.arg = 0;
         m.flag = false;
         matchers.push_back(m);

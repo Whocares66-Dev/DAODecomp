@@ -137,7 +137,7 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
                                    bool flag)
 {
     EffectMatcher m;
-    m.fn = (void *)fn;
+    m.fn = fn;
     m.arg = id;
     m.flag = flag;
     matchers.push_back(m);
@@ -1703,21 +1703,21 @@ void CCItem::RemovePropertyVfx(CCItem *item)
             EffectMatcherVector matchers(0);
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::CreatorIs;
+                m.fn = EffectMatcher::CreatorIs;
                 m.arg = item->CGameObject_data.Get();
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::DurationTypeIs;
+                m.fn = EffectMatcher::DurationTypeIs;
                 m.arg = 4;
                 m.flag = false;
                 matchers.push_back(m);
             }
             {
                 EffectMatcher m;
-                m.fn = (void *)EffectMatcher::AbilityIs;
+                m.fn = EffectMatcher::AbilityIs;
                 m.arg = item->currentVfxPropertyId;
                 m.flag = false;
                 matchers.push_back(m);
@@ -1750,11 +1750,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
         creatorId = CGameObject_data.Get();
     EffectMatcher m;
     EffectMatcherVector matchers(0);
-    m.fn = (void *)&EffectMatcher::CreatorIs;
+    m.fn = &EffectMatcher::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
     matchers.push_back(m);
-    m.fn = (void *)&EffectMatcher::DurationTypeIs;
+    m.fn = &EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
     matchers.push_back(m);

@@ -18877,7 +18877,7 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
 }
 
 // FUNCTION: 0x00672E70
-void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool flag)
+void EffectMatcherVector::PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag)
 {
     EffectMatcher rule;
     rule.fn = testFunction;
@@ -19128,7 +19128,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (typeValue != 0)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::TypeIs;
+        e.fn = &EffectMatcher::TypeIs;
         e.arg = typeValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19136,7 +19136,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (abilityValue > 0)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::AbilityIs;
+        e.fn = &EffectMatcher::AbilityIs;
         e.arg = abilityValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19144,7 +19144,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     if (creatorValue != -1)
     {
         EffectMatcher e;
-        e.fn = (void *)&EffectMatcher::CreatorIs;
+        e.fn = &EffectMatcher::CreatorIs;
         e.arg = creatorValue;
         e.flag = false;
         matchers.push_back(e);
@@ -19176,11 +19176,11 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
         {
             EffectMatcherVector matchers(0);
             if (ignoreDeath != 0)
-                matchers.PushBackMatcher((void *)EffectMatcher::IgnoreDeathIs, 0, false);
+                matchers.PushBackMatcher(EffectMatcher::IgnoreDeathIs, 0, false);
             if (injury != 0)
             {
                 EffectMatcher e;
-                e.fn = (void *)EffectMatcher::AbilityIsInjury;
+                e.fn = reinterpret_cast<EffectMatcher::Predicate>(EffectMatcher::AbilityIsInjury);
                 e.arg = 0;
                 e.flag = true;
                 matchers.push_back(e);
@@ -19334,7 +19334,7 @@ EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, 
     : ECBase::ECDynArray<EffectMatcher>(0)
 {
     EffectMatcher rec;
-    rec.fn = (void *)testFunction;
+    rec.fn = testFunction;
     rec.arg = value;
     rec.flag = flag;
     push_back(rec);
@@ -19468,7 +19468,7 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                     if (ability != 0)
                     {
                         EffectMatcher arg;
-                        arg.fn = (void *)EffectMatcher::AbilityIs;
+                        arg.fn = EffectMatcher::AbilityIs;
                         arg.arg = ability;
                         arg.flag = false;
                         matchers.push_back(arg);
@@ -19498,7 +19498,7 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     {
         EffectMatcher entry;
         EffectMatcherVector filter(EffectMatcher::TypeIs, 4, false);
-        entry.fn = (void *)EffectMatcher::IdIs;
+        entry.fn = EffectMatcher::IdIs;
         entry.arg = id;
         entry.flag = false;
         filter.push_back(entry);
