@@ -846,25 +846,15 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
     Graphics::ICamera *camera = scene->GetCamera();
     if (camera != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
-        Vec4Pod position;
+        Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;
         position.z = 0.0f;
         camera->GetPosition(&position.x);
-        Vec4Pod delta1;
+        Math::Vector4f delta1;
         delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
-        Vec4Pod delta2;
+        Math::Vector4f delta2;
         delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
@@ -965,22 +955,12 @@ void GameModeExplore::CastCursorRay()
     Graphics::ICamera *p = s->GetCamera();
     if (p != 0)
     {
-        struct Vec4Pod
-        {
-            union {
-                struct
-                {
-                    float x, y, z, w;
-                };
-                __m128 v;
-            };
-        };
         __declspec(align(16)) float dirBuf[4];
-        Vec4Pod from;
+        Math::Vector4f from;
         from.x = 0;
         from.y = 0;
         from.z = 0;
-        Vec4Pod to;
+        Math::Vector4f to;
         to.x = 0;
         to.y = 0;
         to.z = 0;
