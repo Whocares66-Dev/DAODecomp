@@ -28,9 +28,9 @@ class CNetLayer : public INetLayer
     virtual int CloseUdpSockets(int kind);                               // 0x00A338C0
     virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers);       // 0x00A33910
     virtual int HasPlayerPassword();                                     // 0x00A33980
-    virtual void *GetPlayerPassword();                                   // 0x00A34C00
+    virtual ECBase::ECString *GetPlayerPassword();                                   // 0x00A34C00
     virtual int SetPlayerPassword(const ECBase::ECString &password);     // 0x00A33A00
-    virtual void *GetGameMasterPassword();                               // 0x00A34C20
+    virtual ECBase::ECString *GetGameMasterPassword();                               // 0x00A34C20
     virtual int SetGameMasterPassword(const ECBase::ECString &password); // 0x00A33A30
     virtual int EndSession();                                            // 0x00A33A60
     virtual int HasUsedConnection();                                     // 0x00A345A0
@@ -57,7 +57,7 @@ class CNetLayer : public INetLayer
     virtual int UpdateSessionEntryPing(unsigned int index); // 0x00A33B50
     virtual int RecordSessionEntryPing(unsigned int index); // 0x00A33C30
     virtual int GetLocalAddressCount(int kind);             // 0x00A338D0
-    virtual void *GetLocalAddressString(int kind,
+    virtual ECBase::ECString *GetLocalAddressString(int kind,
                                         unsigned int index);                // 0x00A338E0
     virtual int vfunction35(unsigned int index);                            // 0x00A338F0
     virtual void SetSessionEntryMark(unsigned int index, int value);        // 0x00A356C0
@@ -65,7 +65,7 @@ class CNetLayer : public INetLayer
     virtual void ClearSessionPageMarks(unsigned int page);                  // 0x00A33D90
     virtual unsigned int GetMaxPlayers();                                   // 0x00A33E80
     virtual void SetMaxPlayers(unsigned int maxPlayers);                    // 0x00A33E90
-    virtual void *GetSessionName();                                         // 0x00A33EB0
+    virtual ECBase::ECString *GetSessionName();                                         // 0x00A33EB0
     virtual ECBase::ECString &SetSessionName(const ECBase::ECString &name); // 0x00A33EC0
     virtual int GetLocalPort();                                             // 0x00A33ED0
     virtual int GetSessionEntryPort(unsigned int index);                    // 0x00A33EE0
@@ -91,8 +91,8 @@ class CNetLayer : public INetLayer
     virtual unsigned int vfunction60();                    // 0x00A35710
     virtual int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *arg4,
                                    unsigned int *outPort); // 0x00A33E50
-    virtual void *GetHostAddressPortString();              // 0x00A34FC0
-    virtual void *GetLocalHostAddressString();             // 0x00A345D0
+    virtual ECBase::ECString *GetHostAddressPortString();              // 0x00A34FC0
+    virtual ECBase::ECString *GetLocalHostAddressString();             // 0x00A345D0
     virtual unsigned int GetUdpSocket();                           // 0x00A345E0
     virtual void ReturnToStartMenu(int value);             // 0x00A345F0
     virtual void vf65(void *unused);                       // 0x00455850
@@ -108,8 +108,8 @@ class CNetLayer : public INetLayer
     virtual int SendTcpSocket(int socketIndex, char *data,
                               int length);                         // 0x00A34770
     virtual int CloseTcpSocket(int socketIndex);                   // 0x00A34780
-    virtual int FormatSessionEntryString(int index, void *buffer); // 0x00A350B0
-    virtual void *GetJoinedSessionInfo();                          // 0x00A35750
+    virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer); // 0x00A350B0
+    virtual CNetLayerSessionInfo *GetJoinedSessionInfo();                          // 0x00A35750
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port,
                                             int a4);    // 0x00A34790
     virtual int CloseUdpSocketsIfInitialized(int kind); // 0x00A347B0

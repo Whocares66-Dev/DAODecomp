@@ -1,6 +1,7 @@
 #pragma once
 class CNetLayerPlayerInfo;
 class CNetLayerSessionListEntry;
+class CNetLayerSessionInfo;
 struct hostent;
 
 namespace ECBase
@@ -21,9 +22,9 @@ class INetLayer
     virtual int CloseUdpSockets(int kind) = 0;
     virtual int StartSession(ECBase::ECString *name, unsigned int maxPlayers) = 0;
     virtual int HasPlayerPassword() = 0;
-    virtual void *GetPlayerPassword() = 0;
+    virtual ECBase::ECString *GetPlayerPassword() = 0;
     virtual int SetPlayerPassword(const ECBase::ECString &password) = 0;
-    virtual void *GetGameMasterPassword() = 0;
+    virtual ECBase::ECString *GetGameMasterPassword() = 0;
     virtual int SetGameMasterPassword(const ECBase::ECString &password) = 0;
     virtual int EndSession() = 0;
     virtual int HasUsedConnection() = 0;
@@ -47,14 +48,14 @@ class INetLayer
     virtual int UpdateSessionEntryPing(unsigned int index) = 0;
     virtual int RecordSessionEntryPing(unsigned int index) = 0;
     virtual int GetLocalAddressCount(int kind) = 0;
-    virtual void *GetLocalAddressString(int kind, unsigned int index) = 0;
+    virtual ECBase::ECString *GetLocalAddressString(int kind, unsigned int index) = 0;
     virtual int vfunction35(unsigned int index) = 0;
     virtual void SetSessionEntryMark(unsigned int index, int value) = 0;
     virtual unsigned int GetSessionPageFlag(unsigned int page) = 0;
     virtual void ClearSessionPageMarks(unsigned int page) = 0;
     virtual unsigned int GetMaxPlayers() = 0;
     virtual void SetMaxPlayers(unsigned int maxPlayers) = 0;
-    virtual void *GetSessionName() = 0;
+    virtual ECBase::ECString *GetSessionName() = 0;
     virtual ECBase::ECString &SetSessionName(const ECBase::ECString &name) = 0;
     virtual int GetLocalPort() = 0;
     virtual int GetSessionEntryPort(unsigned int index) = 0;
@@ -77,8 +78,8 @@ class INetLayer
     virtual unsigned int vfunction60() = 0;
     virtual int ParseAddressString(char *text, int *outKind, unsigned int *outAddress, void *arg4,
                                    unsigned int *outPort) = 0;
-    virtual void *GetHostAddressPortString() = 0;
-    virtual void *GetLocalHostAddressString() = 0;
+    virtual ECBase::ECString *GetHostAddressPortString() = 0;
+    virtual ECBase::ECString *GetLocalHostAddressString() = 0;
     virtual unsigned int GetUdpSocket() = 0;
     virtual void ReturnToStartMenu(int value) = 0;
     virtual void vf65(void *unused) = 0;
@@ -90,8 +91,8 @@ class INetLayer
     virtual int ReceiveTcpSocket(int *socketIndex, void *buffer, int *length) = 0;
     virtual int SendTcpSocket(int socketIndex, char *data, int length) = 0;
     virtual int CloseTcpSocket(int socketIndex) = 0;
-    virtual int FormatSessionEntryString(int index, void *buffer) = 0;
-    virtual void *GetJoinedSessionInfo() = 0;
+    virtual int FormatSessionEntryString(int index, ECBase::ECString *buffer) = 0;
+    virtual CNetLayerSessionInfo *GetJoinedSessionInfo() = 0;
     virtual int OpenUdpSocketsIfInitialized(int kind, int a2, int port, int a4) = 0;
     virtual int CloseUdpSocketsIfInitialized(int kind) = 0;
     virtual int ReceiveDatagram(int kind, int socket, int unused, int consume) = 0;

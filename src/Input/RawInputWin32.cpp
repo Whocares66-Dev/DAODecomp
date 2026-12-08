@@ -335,12 +335,12 @@ void ECInput::RawInputWin32::ClearTypedInput()
 }
 
 // FUNCTION: 0x0087EE80
-void ECInput::RawInputWin32::ReleaseHeldKeys(void *sink)
+void ECInput::RawInputWin32::ReleaseHeldKeys(ECBase::ECDynArray<Event> *events)
 {
     unsigned int mask = GetModifierMask();
     unsigned int cur = 0;
     unsigned int code = cur;
-    void *vec = sink;
+    unsigned int state;
     do
     {
         if (!(unsigned char)IsModifierScancode((int *)&code))
@@ -349,10 +349,9 @@ void ECInput::RawInputWin32::ReleaseHeldKeys(void *sink)
             {
                 InputWord a;
                 InputWord b;
-                sink = (void *)0x10000;
+                state = 0x10000;
                 code = cur;
-                ((ECBase::ECDynArray<Event> *)vec)
-                    ->push_back(Event(b.MakeKeyboard(&code, &mask), a.SetKeyboard((const unsigned int *)&sink), 0, 0));
+                events->push_back(Event(b.MakeKeyboard(&code, &mask), a.SetKeyboard(&state), 0, 0));
                 keyboardState[cur] = 0;
             }
         }
@@ -435,9 +434,9 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
 }
 
 // FUNCTION: 0x0087F210
-void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, void *sink)
+void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, ECBase::ECDynArray<Event> *events)
 {
-    ECBase::ECDynArray<Event> *this_00 = (ECBase::ECDynArray<Event> *)sink;
+    unsigned int state;
     unsigned int i = 0;
     unsigned int local_1c = i;
     do
@@ -446,12 +445,12 @@ void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, void *sink)
         {
             if (IsScancodeDown((int *)&local_1c))
             {
-                sink = (void *)0x10000;
+                state = 0x10000;
                 local_1c = i;
                 InputWord wordA;
                 InputWord wordB;
-                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
-                                                    wordA.SetKeyboard((const unsigned int *)&sink), 0, 0));
+                AppendEvent(events, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
+                                                   wordA.SetKeyboard(&state), 0, 0));
             }
         }
         i += 1;
@@ -460,9 +459,9 @@ void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, void *sink)
 }
 
 // FUNCTION: 0x0087F2A0
-void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, void *sink)
+void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, ECBase::ECDynArray<Event> *events)
 {
-    ECBase::ECDynArray<Event> *this_00 = (ECBase::ECDynArray<Event> *)sink;
+    unsigned int state;
     unsigned int i = 0;
     unsigned int local_1c = i;
     do
@@ -471,12 +470,12 @@ void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, void *sink)
         {
             if (IsScancodeDown((int *)&local_1c))
             {
-                sink = (void *)0x20000;
+                state = 0x20000;
                 local_1c = i;
                 InputWord wordA;
                 InputWord wordB;
-                AppendEvent(this_00, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
-                                                    wordA.SetKeyboard((const unsigned int *)&sink), 0, 0));
+                AppendEvent(events, ECInput::Event(wordB.MakeKeyboard(&local_1c, (&mask)),
+                                                   wordA.SetKeyboard(&state), 0, 0));
             }
         }
         i += 1;
@@ -960,12 +959,12 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
 }
 
 // FUNCTION: 0x008804F0
-void ECInput::RawInputWin32::Poll(void *arg)
+void ECInput::RawInputWin32::Poll(ECBase::ECDynArray<Event> *events)
 {
     mouseX = 0;
     mouseY = 0;
-    PollKeyboard((ECBase::ECDynArray<Event> *)arg);
-    ReadMouse((ECBase::ECDynArray<Event> *)arg);
+    PollKeyboard(events);
+    ReadMouse(events);
     RefreshDeviceStates();
 }
 

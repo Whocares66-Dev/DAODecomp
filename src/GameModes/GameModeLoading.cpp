@@ -594,18 +594,7 @@ void GameModeLoading::FailLoad(int code)
         popup->locs28[0].SetStringId(0x4f76b);
         popup->slots[0].Assign(L"GUI.DialogBoxClosed");
     }
-    void *storage = ::operator new(sizeof(GameModePregameData));
-    GameModePregameData *data;
-    if (storage != 0)
-    {
-        data = new (storage) GameModePregameData;
-        data->initialSceneId = -1;
-        data->popup = popup;
-    }
-    else
-    {
-        data = 0;
-    }
+    GameModePregameData *data = new GameModePregameData(-1, popup);
     g_clientExoApp->SetGameMode(ScriptConst::GM_PREGAME, 0, data);
 }
 

@@ -2988,18 +2988,8 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                 static_cast<GUI::GUICredits *>(r)->credits = a;
             }
         }
-        GameModePregameData *p = static_cast<GameModePregameData *>(::operator new(sizeof(GameModePregameData)));
-        if (p != 0)
-        {
-            int credits = showCredits ? 62 : -1;
-            new (p) GameModePregameData;
-            p->initialSceneId = credits;
-            p->popup = 0;
-        }
-        else
-        {
-            p = 0;
-        }
+        int credits = showCredits ? 62 : -1;
+        GameModePregameData *p = new GameModePregameData(credits, 0);
         gameModeController->SetGameMode(8, 0, p);
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0)

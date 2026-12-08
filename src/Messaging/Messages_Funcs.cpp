@@ -5,7 +5,7 @@
 namespace Messages
 {
 // FUNCTION: 0x004EDC90
-void *StreamReadInt2(std::wistream *stream, int *value)
+std::wistream *StreamReadInt2(std::wistream *stream, int *value)
 {
     *stream >> *value;
     *stream >> value[1];
@@ -13,7 +13,7 @@ void *StreamReadInt2(std::wistream *stream, int *value)
 }
 
 // FUNCTION: 0x004EDCC0
-void *StreamReadInt4(std::wistream *stream, int *values)
+std::wistream *StreamReadInt4(std::wistream *stream, int *values)
 {
     *stream >> values[0];
     *stream >> values[1];
@@ -41,7 +41,7 @@ void Endian::SwapColorArray(void *p, int count)
 namespace Messages
 {
 // FUNCTION: 0x004EDD30
-void *StreamReadFloat4(std::wistream *stream, float *value)
+std::wistream *StreamReadFloat4(std::wistream *stream, float *value)
 {
     *stream >> value[0];
     *stream >> value[1];

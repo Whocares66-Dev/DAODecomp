@@ -403,7 +403,7 @@ void GameMode::vf6C()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GameMode::GetCameraPose(void *, Quaternion *)
+void GameMode::GetCameraPose(Math::Vector4f *, Quaternion *)
 {
 }
 

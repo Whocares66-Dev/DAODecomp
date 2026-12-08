@@ -41,7 +41,7 @@ class RawInputWin32 : public IRawInput
   public:
     RawInputWin32();
     virtual ~RawInputWin32();
-    virtual void Poll(void *sink);
+    virtual void Poll(ECBase::ECDynArray<Event> *events);
     virtual void GetInputState(InputWord *word, Input::StateAnswer *out);
     virtual bool Acquire();
     void SetPendingEvent(Event event) // 0x00413840
@@ -64,10 +64,10 @@ class RawInputWin32 : public IRawInput
     const ECBase::ECDynArray<TypedCharacter> &GetTypedCharacters() const; // 0x0053CBD0
     const ECBase::ECDynArray<WindowKeyEvent> &GetWindowKeyEvents() const; // 0x0087DE40
     void ClearTypedInput();
-    void ReleaseHeldKeys(void *sink);
+    void ReleaseHeldKeys(ECBase::ECDynArray<Event> *events);
     void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event> *events);
-    void EmitKeyReleases(unsigned int mask, void *sink);
-    void EmitKeyPresses(unsigned int mask, void *sink);
+    void EmitKeyReleases(unsigned int mask, ECBase::ECDynArray<Event> *events);
+    void EmitKeyPresses(unsigned int mask, ECBase::ECDynArray<Event> *events);
     void EmitMouseButtonReleases(unsigned int mask, ECBase::ECDynArray<Event> *events);
     void EmitMouseButtonPresses(unsigned int mask, ECBase::ECDynArray<Event> *events);
     void PollKeyboard(ECBase::ECDynArray<Event> *events);

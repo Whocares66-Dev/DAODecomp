@@ -11,11 +11,11 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &s, unsigned char &v);
 
 namespace Messages
 {
-void *StreamReadInt2(std::wistream *stream, int *value);
+std::wistream *StreamReadInt2(std::wistream *stream, int *value);
 
-void *StreamReadInt4(std::wistream *stream, int *values);
+std::wistream *StreamReadInt4(std::wistream *stream, int *values);
 
-void *StreamReadFloat4(std::wistream *stream, float *value);
+std::wistream *StreamReadFloat4(std::wistream *stream, float *value);
 
 } // namespace Messages
 extern unsigned int __security_cookie;

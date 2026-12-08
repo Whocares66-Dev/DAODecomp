@@ -8,10 +8,10 @@
 
 // From src/Input/0x0087D9E0_Input_DeviceStates_Poll.cpp
 // FUNCTION: 0x0087D9E0
-void Input::DeviceStates::Poll(void *sink)
+void Input::DeviceStates::Poll(ECBase::ECDynArray<ECInput::Event> *events)
 {
     for (unsigned i = 0; i < rawInputs.size(); ++i)
-        rawInputs[i]->Poll(sink);
+        rawInputs[i]->Poll(events);
 }
 
 // From src/Input/0x0087DA50_Input_DeviceStates_GetInputState.cpp
