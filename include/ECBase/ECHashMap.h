@@ -17,7 +17,12 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
         WithDefaultValue
     };
     __forceinline ECHashMap(DefaultValueTag, const V &value)
-        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultValue(value)
+        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey(), defaultValue(value)
+    {
+    }
+    // the default value constructed, for a constructor body that assigns it
+    __forceinline explicit ECHashMap(DefaultValueTag)
+        : Base(typename Base::key_compare(), typename Base::allocator_type()), defaultKey()
     {
     }
 
@@ -28,7 +33,12 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     // >::Attribute 0x005C5C20 / 0x00895130, SetFromText 0x00413590) call the
     // out-of-line _Hash copy constructor (0x0040D6E0: list +4, bucket vector
     // +0x14, then _Copy 0x0040ABF0) and write nothing after it.
-    ECHashMap(const ECHashMap &other) : Base(other)
+    __forceinline ECHashMap(const ECHashMap &other) : Base(other)
+    {
+    }
+    // Inside the maps' out-of-line constructors and destructors (StringMap's 0x0056EDF0 / 0x0056A2A0, IdMap's
+    // 0x00506970, NameValueMap's 0x004847A0) the table, key and default are handled in line.
+    __forceinline ~ECHashMap()
     {
     }
     using Base::erase;
@@ -102,6 +112,12 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
                 cursor.second = false;
         }
     }
+    // The position of key and whether it was found (0x005ABAF0 for <const wchar_t *, ?>, 0x00506730 for
+    // <unsigned int, ECString>; StringMap's Find 0x004C5BF0 is the same code): the result cleared, lower_bound, then
+    // the iterator and found set when it is not end(). Defined per instantiation in the file the exe places it in;
+    // AnimationTree::FindEntryIndex 0x00812320 sees only this declaration.
+    Cursor FindCursor(const K &key);
+
     // 0x0084CBF0: Next out of line (SmartData::MapMemberIteratorImpl::MoveNext 0x004067F0 passes the iterator's
     // map; ResMan's resource maps)
     void Advance(Cursor *cursor);

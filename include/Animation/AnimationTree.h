@@ -56,15 +56,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     // Node name -> node index: an ECHashMap keyed by the name string (its insert
     // 0x00812940 and lower_bound 0x005AB940 hash with Crc32Wide, i.e.
     // ECHashParams<const wchar_t*>); the defaults at +0x28/+0x2C are 0.
-    class NodeIndex : public ECBase::ECHashMap<const wchar_t *, unsigned int>
-    {
-      public:
-        // 0x005ABAF0 (one COMDAT with DependencyList::FindDependency): the
-        // position of key and whether it was found. FindEntryIndex 0x00812320
-        // sees only this declaration (it copies the result out through the
-        // returned pointer).
-        Cursor FindCursor(const wchar_t *const &key);
-    };
+    typedef ECBase::ECHashMap<const wchar_t *, unsigned int> NodeIndex;
 
     AnimationTree(Gff4::StructReader *gff, const Resources &resources); // 0x00813300
     AnimationTree(Gff4::StructReader *gff, void *buffer);               // 0x008133E0

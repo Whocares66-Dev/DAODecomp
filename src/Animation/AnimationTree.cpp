@@ -436,9 +436,10 @@ Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
     return tree;
 }
 
-// The node-index lookup (0x005ABAF0, the same code as
-// GraphicsStructures::DependencyList::FindDependency, which owns the address).
-Animation::AnimationTree::NodeIndex::Cursor Animation::AnimationTree::NodeIndex::FindCursor(const wchar_t *const &key)
+// The node-index lookup (0x005ABAF0, the same code as DependencyList's map's, which owns the address).
+template <>
+ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const wchar_t *, unsigned int>::FindCursor(
+    const wchar_t *const &key)
 {
     Cursor result;
     Iterator entry = lower_bound(key);

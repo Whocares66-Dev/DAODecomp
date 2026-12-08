@@ -6,7 +6,9 @@
 #include "Map.h"
 
 #include "ECBase/ECStringHashParams.h"
-template <> void *&stdext::hash_map<ECBase::ECString, void *>::operator[](const ECBase::ECString &key);
+template <>
+void *&stdext::hash_map<ECBase::ECString, void *, ECBase::ECHashParams<ECBase::ECString> >::operator[](
+    const ECBase::ECString &key);
 
 #include "GuiMovie.h"
 

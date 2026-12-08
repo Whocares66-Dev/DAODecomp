@@ -538,10 +538,10 @@ static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const E
 static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &name)
 {
     Morph::NodeMap &nodes = morph->nodes;
-    if (!nodes.map.empty())
+    if (!nodes.empty())
     {
-        Morph::NodeMap::Map::iterator it = nodes.map.find(name);
-        if (it != nodes.map.end())
+        Morph::NodeMap::Map::iterator it = nodes.find(name);
+        if (it != nodes.end())
             return it->second;
     }
     return nodes.defaultValue;

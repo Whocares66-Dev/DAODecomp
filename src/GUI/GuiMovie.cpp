@@ -431,7 +431,7 @@ void GuiMovie::Reset()
     Multithreading::ScopedLock lock(&g_observerMutex, false);
     if (g_graphics && g_graphics->GetByte_0x16C())
         lock.Lock(-1);
-    observersByLabel.map.clear();
+    observersByLabel.clear();
     observersById.DeleteValues();
     state = 0;
 }
@@ -454,7 +454,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECStrin
         result = id;
         unsigned int key = id;
         GUI::ScaleformTokenObserver *obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
-        observersByLabel.map[*lbl] = obs;
+        observersByLabel[*lbl] = obs;
         observersById.entries[key] = obs;
         (obs)->Refresh();
     }
@@ -471,7 +471,7 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
         ECBase::ECString label(L"_cb");
         label.append((unsigned long)arg);
         GUI::ScaleformTokenObserver *obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
-        observersByLabel.map[label] = obj;
+        observersByLabel[label] = obj;
         observersById.entries[id] = obj;
         (obj)->Refresh();
     }
@@ -556,7 +556,7 @@ void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
     {
         unsigned int id = observer->id;
         observersById.entries.erase(id);
-        observersByLabel.map.erase(*label);
+        observersByLabel.erase(*label);
         delete observer;
     }
 }
@@ -567,7 +567,7 @@ void GuiMovie::RemoveTokenObserverByID(unsigned int id)
     GUI::ScaleformTokenObserver *observer = observersById.FindValue(id);
     if (observer != 0)
     {
-        observersByLabel.map.erase(observer->other80);
+        observersByLabel.erase(observer->other80);
         observersById.entries.erase(id);
         delete observer;
     }
@@ -639,7 +639,7 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
 
 template <>
-inline void *&stdext::hash_map<ECBase::ECString, void *>::operator[](
+inline void *&stdext::hash_map<ECBase::ECString, void *, ECBase::ECHashParams<ECBase::ECString> >::operator[](
     const ECBase::ECString &_Keyval)
 {
     iterator _Where = this->lower_bound(_Keyval);

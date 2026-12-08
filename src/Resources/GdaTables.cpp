@@ -211,12 +211,12 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
 // FUNCTION: 0x005CAA60
 template <> bool IdMap<ECBase::ECString, int>::Contains(const int &id)
 {
-    return !map.empty() && map.find(id) != map.end();
+    return !empty() && find(id) != end();
 }
 
 static __forceinline int HasAnimNameKey(int key)
 {
-    AnimNameMap &names = GdaTables::s_animNameById.map;
+    AnimNameMap &names = GdaTables::s_animNameById;
     if (!names.empty())
     {
         AnimNameMap::iterator end = names.end();
@@ -278,8 +278,8 @@ void GdaTables::ClearAnimNames()
 {
     if (g_animNamesLoaded == 1)
     {
-        s_animNameById.map.clear();
-        s_animIdByName.map.clear();
+        s_animNameById.clear();
+        s_animIdByName.clear();
         g_animNamesLoaded = 0;
     }
 }
@@ -302,9 +302,7 @@ ECBase::ECString *GdaTables::GetAnimName(int animId, bool *outFound)
         return &g_emptyString;
     }
     *outFound = true;
-    // The executable uses the shared ECHashMap lookup on IdMap's table and
-    // fallback.
-    return reinterpret_cast<ECBase::ECHashMap<int, ECBase::ECString> &>(s_animNameById).Find(animId);
+    return s_animNameById.Find(animId);
 }
 
 // FUNCTION: 0x005CB780
@@ -329,7 +327,7 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
     return GetAnimName(animId, &local);
 }
 
-template <class T, class K> IdMap<T, K>::IdMap(T value) : unk28(0), defaultValue(value)
+template <class T, class K> IdMap<T, K>::IdMap(T value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -337,7 +335,7 @@ template IdMap<ECBase::ECString, int>::IdMap(ECBase::ECString);
 
 template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &name)
 {
-    return map.insert(std::pair<const K, T>(*key, name)).second;
+    return this->insert(std::pair<const K, T>(*key, name)).second;
 }
 
 template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase::ECString &);

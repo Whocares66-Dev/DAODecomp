@@ -91,7 +91,7 @@ bool IsLogSuppressed();
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "MapWithDescriptor.h"
-#include "HashMapUIntToString.h"
+#include "IdMap.h"
 #include "Gff4/FlatFile.h"
 #include <math.h>
 #include "ECResMan.h"
@@ -2245,7 +2245,7 @@ MapWithDescriptor::~MapWithDescriptor()
 }
 
 // FUNCTION: 0x00412E20
-unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
+template <> unsigned char IdMap<ECBase::ECString, unsigned int>::Insert(unsigned int *key, const ECBase::ECString &text)
 {
     return insert(value_type(*key, text)).second;
 }
@@ -2409,8 +2409,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
                           SmartData::NamedMemberLookup>::SetMemberName(const ECBase::ECString *name, unsigned int key)
 {
     unsigned int k = key;
-    static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
-        .TryInsert(&k, *name);
+    NamedMemberLookup::s_memberNames.Insert(&k, *name);
 }
 
 // String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after

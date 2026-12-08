@@ -19,11 +19,6 @@ extern CRules *g_rules;
 
 typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
-static inline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Cursor &cursor)
-{
-    return cursor.second ? cursor.first->first : map.name;
-}
-
 static inline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
     Gff4::TemplateView view;
@@ -90,7 +85,7 @@ bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString
             Plots p(res.Data(), res.Size());
             if (*ref == ECBase::ECString(p.GetPlotTemplateResRef(0)))
             {
-                *out = PlotKey(plots, cur);
+                *out = plots.GetKey(cur);
                 return true;
             }
         }
@@ -149,23 +144,23 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     plmr->GetStructListField(&list, Gff4::FieldId::SavegamePlotList);
     if (list.block)
     {
-        list.ResizeList(plots.map.size());
+        list.ResizeList(plots.size());
         typedef PlotMap::Cursor Cursor;
         Cursor cursor;
-        if (plots.map.empty())
+        if (plots.empty())
         {
             cursor.second = false;
         }
         else
         {
-            cursor.first = plots.map.begin();
+            cursor.first = plots.begin();
             cursor.second = true;
         }
         _ReadWriteBarrier();
         while (cursor.second)
         {
             PlotEntry &entry = plots.GetValue(cursor);
-            ECBase::ECString name(PlotKey(plots, cursor));
+            ECBase::ECString name(plots.GetKey(cursor));
             Gff4::BlockRef element;
             CopyBlockRef(element, *list.GetStructListElement(&Gff4::BlockRef(), index));
             element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
@@ -208,10 +203,9 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     return registry->AddTemplate(&t2);
 }
 
-typedef stdext::hash_map<ECBase::ECString, PlotEntry> PlotEntryTable;
+typedef PlotMap::Map PlotEntryTable;
 template <>
-__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
-    : map(Map::key_compare(), Map::allocator_type())
+__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value) : HashMap(HashMap::WithDefaultValue)
 {
     defaultValue = value;
 }
@@ -231,7 +225,7 @@ PlotManager::PlotManager()
 // FUNCTION: 0x0075DB30
 void PlotManager::Clear()
 {
-    plots.map.clear();
+    plots.clear();
     resources.Clear(false);
 }
 
@@ -354,7 +348,7 @@ bool PlotManager::LoadPlotResources()
             entry.flags[1] = PlotWord(image, index, Gff4::FieldId::PlotFlags2, defaultValue = 0);
             entry.flags[2] = PlotWord(image, index, Gff4::FieldId::PlotFlags3, defaultValue = 0);
             entry.flags[3] = PlotWord(image, index, Gff4::FieldId::PlotFlags4, defaultValue = 0);
-            plots.map[guid] = entry;
+            plots[guid] = entry;
             unsigned type = PlotWord(image, index, Gff4::FieldId::PlotEntryType, defaultValue = 0);
             if (IsCodexType(type) && journal)
             {
@@ -417,7 +411,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
                 void *const empty = 0;
                 ECBase::ECString key = item.GetStringById(Gff4::FieldId::SavegamePlotGuid,
                                                           *reinterpret_cast<const ECBase::ECString *>(&empty));
-                if (!plots.map.empty() && plots.map.find(key) != plots.map.end())
+                if (!plots.empty() && plots.find(key) != plots.end())
                 {
                     ReadPlotFlags(*plots.FindOrDefault(key), item);
                 }
@@ -427,7 +421,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
                     entry.plotIndex = -1;
                     entry.resourceIndex = -1;
                     ReadPlotFlags(entry, item);
-                    plots.map[key] = entry;
+                    plots[key] = entry;
                 }
             }
         }
@@ -482,7 +476,7 @@ void PlotManager::Load(Gff4::BlockRef *saveStruct)
 PlotEntry *PlotManager::FindPlot(ECBase::ECString *key)
 {
     ECBase::ECString *k = key;
-    stdext::hash_map<ECBase::ECString, PlotEntry> &plotMap = plots.map;
+    PlotMap::Map &plotMap = plots;
     if (!plotMap.empty())
     {
         if (plotMap.find(*k) != plotMap.end())

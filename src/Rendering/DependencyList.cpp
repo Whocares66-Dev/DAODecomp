@@ -47,14 +47,12 @@ static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, ch
     dst->offset = offset;
 }
 
-// 0x005ABAF0 returns a cursor containing both the checked STL iterator and a
-// found flag. The address library labels it as the STL's iterator-only find.
 // FUNCTION: 0x005ABAF0
-DependencyMap::Cursor GraphicsStructures::DependencyList::FindDependency(const wchar_t *const &key)
+template <> DependencyMap::Cursor DependencyMap::FindCursor(const wchar_t *const &key)
 {
-    DependencyMap::Cursor result;
-    DependencyMap::Iterator entry = dependencies.lower_bound(key);
-    if (entry != dependencies.end())
+    Cursor result;
+    Iterator entry = lower_bound(key);
+    if (entry != end())
     {
         result.second = true;
         result.first = entry;
@@ -66,7 +64,7 @@ DependencyMap::Cursor GraphicsStructures::DependencyList::FindDependency(const w
 DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECString &key)
 {
     const wchar_t *lower;
-    DependencyMap::Cursor result = FindDependency((lower = key.ToLowerAscii().c_str(), lower));
+    DependencyMap::Cursor result = dependencies.FindCursor((lower = key.ToLowerAscii().c_str(), lower));
     if (result.second)
         return result.first->second;
     return DependencyEntry();

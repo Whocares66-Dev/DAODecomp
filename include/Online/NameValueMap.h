@@ -10,8 +10,6 @@ typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashPara
 
 } // namespace Online
 
-template __forceinline Online::NameValueMapBase::~ECHashMap();
-
 namespace Online
 {
 class NameValueMap : public NameValueMapBase

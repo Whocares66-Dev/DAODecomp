@@ -3,14 +3,14 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScreenshotInfo.h"
-#include "HashMapUIntToString.h"
+#include "IdMap.h"
 #include "TlkString.h"
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;
 typedef SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup> AttributeTable;
 
 template <>
-ECBase::ECHashMap<unsigned int, ECBase::ECString> SmartData::NamedMemberLookup<AttributeMembers>::s_memberNames(
+IdMap<ECBase::ECString, unsigned int> SmartData::NamedMemberLookup<AttributeMembers>::s_memberNames(
     (ECBase::ECString()));
 
 int AttributeTable::GetMemberCount()

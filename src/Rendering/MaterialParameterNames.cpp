@@ -15,12 +15,13 @@ typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
 // FUNCTION: 0x00506730
 template <>
-IdMap<ECBase::ECString, unsigned int>::Cursor IdMap<ECBase::ECString, unsigned int>::Find(const unsigned int &id)
+ECBase::ECHashMap<unsigned int, ECBase::ECString>::Cursor ECBase::ECHashMap<unsigned int, ECBase::ECString>::FindCursor(
+    const unsigned int &id)
 {
     Cursor result;
     ParameterNameHash::iterator entry;
-    entry = map.find(id);
-    if (entry != map.end())
+    entry = find(id);
+    if (entry != end())
     {
         result.second = true;
         result.first = entry;
@@ -37,8 +38,8 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
 {
     Cursor result;
     ParameterIdHash::iterator entry;
-    entry = map.find(name);
-    if (entry != map.end())
+    entry = find(name);
+    if (entry != end())
     {
         result.second = true;
         result.first = entry;
@@ -62,7 +63,7 @@ ECBase::ECString *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    IdMap<ECBase::ECString, unsigned int>::Cursor found = ids.Find(id);
+    IdMap<ECBase::ECString, unsigned int>::Cursor found = ids.FindCursor(id);
     if (found.second)
         return &found.first->second;
     static ECBase::ECString s_emptyName;
@@ -74,14 +75,9 @@ Graphics::MaterialParameterNames::~MaterialParameterNames()
 {
 }
 
-template <>
-ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
-    : defaultKey(0), defaultValue(value)
-{
-}
-
 // FUNCTION: 0x00506BD0 IdMap<ECBase::ECString, unsigned int>::IdMap
-template <> IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
+template <>
+IdMap<ECBase::ECString, unsigned int>::IdMap(ECBase::ECString value) : HashMap(HashMap::WithDefaultValue, value)
 {
 }
 
@@ -104,11 +100,11 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
     if (HasKey(name))
-        return map[name];
+        return (*this)[name];
 
-    unsigned int &slot = map[name];
+    unsigned int &slot = (*this)[name];
     slot = s_nextId;
-    ids.map[s_nextId] = name;
+    ids[s_nextId] = name;
     unsigned int result = s_nextId++;
     return result;
 }

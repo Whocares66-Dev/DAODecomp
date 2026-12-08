@@ -724,7 +724,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
             }
             ECBase::ECString *key = GetAddress_0xC0();
             Morph *morph = handle->Get();
-            Morph::NodeInfo &created = morph->nodes.map[*key];
+            Morph::NodeInfo &created = morph->nodes[*key];
             created.vertexDeclaration = elements;
             created.vertexStream = result;
             created.vertexCount = count;

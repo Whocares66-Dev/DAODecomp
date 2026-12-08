@@ -44,8 +44,5 @@ class DependencyList
     typedef ECBase::ECHashMap<const wchar_t *, DependencyEntry> DependencyMap;
     DependencyMap dependencies;              // +0x0
     ECBase::ECDynArray<Resources> resources; // +0x34
-
-  private:
-    DependencyMap::Cursor FindDependency(const wchar_t *const &key); // 0x005ABAF0
 };
 } // namespace GraphicsStructures
