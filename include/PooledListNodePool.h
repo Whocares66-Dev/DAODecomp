@@ -5,19 +5,19 @@
 
 struct PooledListNode
 {
-    void *prev;
-    void *next;
+    PooledListNode *prev;
+    PooledListNode *next;
     void *value;
 };
 
 class PooledListNodePool
 {
   public:
-    void FreeNode(void **node);
+    void FreeNode(PooledListNode **node);
     ~PooledListNodePool();
     void FreeAll();
     PooledListNode *AllocateSlot();
-    void *AllocateNode();
+    PooledListNode *AllocateNode();
     bool Grow(unsigned int nodeCount);
     PooledListNodePool(unsigned int initialNodes);
     ECBase::ECDynArray<void *> nodes;
