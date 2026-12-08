@@ -6457,7 +6457,7 @@ int ScriptCommand::ISEVENTVALID(int, int)
 // FUNCTION: 0x00658210
 int ScriptCommand::GETCURRENTEVENT(int, int)
 {
-    int target = 0;
+    CScriptEvent *target = 0;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(selfId);
     if (obj != 0)
     {
@@ -6465,22 +6465,22 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
         {
             CCObject *p = obj->AsObject();
             if (p != 0)
-                target = (int)p->currentScriptEvent;
+                target = p->currentScriptEvent;
         }
         else if (obj->objectType == 4)
         {
             CCArea *p = obj->AsArea();
             if (p != 0)
-                target = (int)p->currentEvent;
+                target = p->currentEvent;
         }
         else if (obj->objectType == 3)
         {
             CCModule *p = obj->AsModule();
             if (p != 0)
-                target = (int)p->currentEvent;
+                target = p->currentEvent;
         }
     }
-    return g_pVirtualMachine->StackPushEngineStructure(0, (void *)target) != 0 ? 0 : Scripting::VMError::StackOverflow;
+    return g_pVirtualMachine->StackPushEngineStructure(0, target) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006582A0_ScriptCommand_GETEVENTCREATOR.cpp
@@ -8509,11 +8509,11 @@ int ScriptCommand::GETPREVIOUSCOMMAND(int, int)
     int id = -1;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    int prev = 0;
+    Command *prev = 0;
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
-        prev = (int)obj->GetPreviousCommand();
-    int r = g_pVirtualMachine->StackPushEngineStructure(2, (void *)prev);
+        prev = obj->GetPreviousCommand();
+    int r = g_pVirtualMachine->StackPushEngineStructure(2, prev);
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -8522,13 +8522,13 @@ int ScriptCommand::GETPREVIOUSCOMMAND(int, int)
 int ScriptCommand::GETCURRENTCOMMAND(int, int)
 {
     int obj;
-    int esi = 0;
+    Command *esi = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
     CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
-        esi = (int)o->GetCurrentCommand();
-    return g_pVirtualMachine->StackPushEngineStructure(2, (void *)esi) != 0 ? 0 : Scripting::VMError::StackOverflow;
+        esi = o->GetCurrentCommand();
+    return g_pVirtualMachine->StackPushEngineStructure(2, esi) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0065BF50_ScriptCommand_CLEARCURRENTCOMMAND.cpp
