@@ -30,7 +30,8 @@ class ObjectNodeAmbientLight : public ObjectNodeLight
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9E0
     virtual int vf10();
-    AmbientColor color; // +0x1A0
+    void Color(float *out); // 0x0053CD90 (ICF-folded with ObjectNodePointLight::Color)
+    AmbientColor color;     // +0x1A0
 };
 
 // The ambient light's blueprint, 0x150 bytes (structs.csv): its colour at

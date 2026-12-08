@@ -182,6 +182,7 @@ void InputMapper::SetMappingValue(unsigned index, const InputWord *inputWord)
     }
 }
 
+// NONMATCHING: 9 bytes differ; declaration-count tie: the this copy and the loop counter exchange [esp+0x1c]/[esp+0x20]
 // FUNCTION: 0x0087D690
 void InputMapper::Dispatch()
 {

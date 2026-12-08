@@ -20,7 +20,6 @@
 #include "GuiAbilityRecords.h"
 #include "LocString.h"
 #include "QuickslotEntry.h"
-#include "ECStack.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "Gff4/RootedFile.h"
 #include "CCModule.h"
@@ -2050,8 +2049,8 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, unsigned int ability,
 // FUNCTION: 0x0071E0D0
 void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
 {
-    ECStack<Command *> *q = (ECStack<Command *> *)&this->creature->commandQueue;
-    ECStack<Command *>::Cursor it;
+    Core::ListQueue<Command *> *q = &this->creature->commandQueue;
+    Core::ListQueue<Command *>::Cursor it;
     Command **p = q->Top(&it);
     Command *cur = *p;
     ECBase::ECDynArray<unsigned short> ids(0);
@@ -2102,8 +2101,8 @@ void CCCreatureStats::RefreshQueuedAbilities()
         CCCreature *c = creature;
         if (c != 0)
         {
-            ECStack<Command *> *st = (ECStack<Command *> *)&c->commandQueue;
-            ECStack<Command *>::Cursor p;
+            Core::ListQueue<Command *> *st = &c->commandQueue;
+            Core::ListQueue<Command *>::Cursor p;
             Command **node = st->Top(&p);
             Command *cur = *node;
             while (p.second)

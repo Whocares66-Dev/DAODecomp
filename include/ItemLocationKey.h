@@ -112,6 +112,8 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
     {
     }
+    // 0x00652340: an equipment key from a (slot, weapon set) pair (GETITEMINEQUIPSLOT 0x00669C70 / 0x006D8560)
+    explicit ItemLocationKey(int *slotAndSet);
     ItemLocationKey(const ItemLocationKeyHead &head, unsigned int slotNumber)
         : ItemLocationKeyHead(head), ItemLocationKeyTail(slotNumber)
     {

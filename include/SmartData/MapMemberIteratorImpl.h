@@ -3,7 +3,6 @@
 #include <xutility>
 #include "SmartData/MemberIteratorImpl.h"
 #include "ECBase/ECHashMap.h"
-#include "ECBase/ECList.h"
 
 namespace SmartData
 {
@@ -39,7 +38,7 @@ template <class T> class MapMemberIteratorImpl : public MemberIteratorImpl
 // CreateMemberIterator 0x00407290: MoveNext 0x004067F0, GetKey 0x00406800, GetValue 0x00406840).
 template <class T> void MapMemberIteratorImpl<T>::MoveNext()
 {
-    ((ECBase::ECList<int> *)map)->Advance((int *)&cursor);
+    map->Advance(&cursor);
 }
 
 template <class T> unsigned int MapMemberIteratorImpl<T>::GetKey()

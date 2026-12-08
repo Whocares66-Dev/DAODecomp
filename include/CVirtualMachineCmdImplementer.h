@@ -52,6 +52,10 @@ class CVirtualMachineCmdImplementer
     virtual void SendToDebugger(void *buffer, int length) = 0;
     virtual int ReceiveFromDebugger(void *buffer, int *length) = 0;
     virtual void vf64() = 0;
+    // 0x0066E3A0 (ret 4): releases *command through the client app's command pool
+    // (g_clientExoApp->aiMaster->commandHandler); never reads this, though every
+    // ScriptCommand and ClientScriptCommand handler passes its own
+    __declspec(noalias) void ReleaseCommand(void *command);
     int selfValid;
     unsigned int selfId;
 };

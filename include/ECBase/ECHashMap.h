@@ -102,6 +102,9 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
                 cursor.second = false;
         }
     }
+    // 0x0084CBF0: Next out of line (SmartData::MapMemberIteratorImpl::MoveNext 0x004067F0 passes the iterator's
+    // map; ResMan's resource maps)
+    void Advance(Cursor *cursor);
 
     K defaultKey;
     V defaultValue;
@@ -121,6 +124,11 @@ template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashM
             result.second = true;
     }
     return result;
+}
+
+template <class K, class V, class P> __declspec(noinline) void ECHashMap<K, V, P>::Advance(Cursor *cursor)
+{
+    Next(*cursor);
 }
 
 // Find's body is visible to its callers but stays out of line (its own copy per
