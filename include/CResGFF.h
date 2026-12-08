@@ -79,11 +79,11 @@ class CResGFF
     FieldEntry *AddField(unsigned int *structHandle, const char *label,
                    unsigned int type);                           // 0x00A36B90
     int AddLabel(const char *label);                                   // 0x00A365D0
-    int AddList(unsigned int *outListRef, unsigned int *structRef, const char *label); // 0x00A375C0
+    int AddList(void *outListRef, void *structRef, const char *label); // 0x00A375C0
     int AddListElement(int *outStructIndex, void *listRef,
                        unsigned int structType); // 0x00A37650
     unsigned int AddStruct(unsigned int type);   // 0x00A36520
-    int AddStructField(int *outStructIndex, unsigned int *structRef, const char *label,
+    int AddStructField(int *outStructIndex, void *structRef, const char *label,
                        unsigned int structType); // 0x00A37730
     char *AllocFieldData(int oldOffset, unsigned int oldSize,
                          int newSize); // 0x00A36730
@@ -94,7 +94,7 @@ class CResGFF
     unsigned int FindFieldIndex(unsigned int *structHandle,
                                 const char *label);                // 0x00A36A90
     char *GetFieldDataPtr(FieldEntry *fieldEntry, int *bytesLeft); // 0x00A36200
-    int GetFieldType(unsigned int *structRef, unsigned int label,
+    int GetFieldType(void *structRef, unsigned int label,
                      int index); // 0x00A36CB0
     int GetList(void *outList, unsigned int *structHandle,
                 const char *label);                       // 0x00A36CF0
@@ -117,33 +117,33 @@ class CResGFF
                                 unsigned char defaultValue); // 0x00A36E90
     LocString ReadFieldCExoLocString(unsigned int *structRef, const char *label, int *success,
                                      const LocString &defaultValue); // 0x00A37300
-    ECBase::ECString ReadFieldCExoString(unsigned int *structRef, const char *label, int *success,
+    ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
-    ResRef ReadFieldCResRef(unsigned int *structRef, const char *label, int *success,
+    ResRef ReadFieldCResRef(void *structRef, const char *label, int *success,
                             const ResRef &defaultValue); // 0x00A37130
-    unsigned int ReadFieldDWORD(unsigned int *structRef, const char *label, int *success,
+    unsigned int ReadFieldDWORD(void *structRef, const char *label, int *success,
                                 unsigned int defaultValue); // 0x00A36FE0
     float ReadFieldFLOAT(unsigned int *structHandle, const char *label, int *success,
                          float defaultValue); // 0x00A370C0
     int ReadFieldINT(unsigned int *structHandle, const char *label, int *success,
                      int defaultValue); // 0x00A37050
-    short ReadFieldSHORT(unsigned int *structRef, const char *label, int *success,
+    short ReadFieldSHORT(void *structRef, const char *label, int *success,
                          short defaultValue); // 0x00A36F70
-    void *ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int bufferSize, const char *label, int *success,
+    void *ReadFieldVOID(void *structRef, void *buffer, unsigned int bufferSize, const char *label, int *success,
                         void *defaultValue); // 0x00A374F0
     unsigned short ReadFieldWORD(unsigned int *structHandle, const char *label, int *success,
                                  unsigned short defaultValue); // 0x00A36F00
-    int WriteFieldBYTE(unsigned int *structRef, unsigned char value,
+    int WriteFieldBYTE(void *structRef, unsigned char value,
                        const char *label); // 0x00A377A0
     // 0x00A379D0: the value is an ECString (its size at +0x14 and ToNarrow
     // 0x004C3AE0 are read)
-    int WriteFieldCExoString(unsigned int *structRef, const ECBase::ECString &value, const char *label);
-    int WriteFieldDWORD(unsigned int *structRef, unsigned int value,
+    int WriteFieldCExoString(void *structRef, const ECBase::ECString &value, const char *label);
+    int WriteFieldDWORD(void *structRef, unsigned int value,
                         const char *label); // 0x00A37880
-    int WriteFieldFLOAT(unsigned int *structRef, float value,
+    int WriteFieldFLOAT(void *structRef, float value,
                         const char *label);                     // 0x00A37960
-    int WriteFieldINT(unsigned int *structRef, int value, const char *label); // 0x00A378F0
-    int WriteFieldWORD(unsigned int *structRef, unsigned short value,
+    int WriteFieldINT(void *structRef, int value, const char *label); // 0x00A378F0
+    int WriteFieldWORD(void *structRef, unsigned short value,
                        const char *label); // 0x00A37810
 };
 
