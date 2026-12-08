@@ -52,7 +52,7 @@ Graphics::IViewport * ::Renderer::ThreadedGraphicsDriver::CreateViewport()
 // From
 // src/Rendering/0x00A21F40_Renderer_ThreadedGraphicsDriver_CreateVertexStream.cpp
 // FUNCTION: 0x00A21F40
-Graphics::VertexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateVertexStream(void *a1, unsigned int a2,
+Graphics::VertexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateVertexStream(const void *a1, unsigned int a2,
                                                                                       unsigned int a3, int a4, bool a5,
                                                                                       bool a6)
 {
@@ -286,7 +286,8 @@ Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateBackBufferRen
 // From
 // src/Rendering/0x00A22130_Renderer_ThreadedGraphicsDriver_CreateTextureRenderTarget.cpp
 // FUNCTION: 0x00A22130
-Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(void *a1, int a2, int a3)
+Graphics::RenderTarget * ::Renderer::ThreadedGraphicsDriver::CreateTextureRenderTarget(Graphics::TextureInternal *a1,
+                                                                                       int a2, int a3)
 {
     return wrappedDriver->CreateTextureRenderTarget(a1, a2, a3);
 }
@@ -383,7 +384,7 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction9()
 // From
 // src/Rendering/0x00A222B0_Renderer_ThreadedGraphicsDriver_GetUmbraRenderer.cpp
 // FUNCTION: 0x00A222B0
-void * ::Renderer::ThreadedGraphicsDriver::GetUmbraRenderer()
+::Renderer::IUmbraRenderer * ::Renderer::ThreadedGraphicsDriver::GetUmbraRenderer()
 {
     return wrappedDriver->GetUmbraRenderer();
 }
@@ -391,7 +392,7 @@ void * ::Renderer::ThreadedGraphicsDriver::GetUmbraRenderer()
 // From
 // src/Rendering/0x00A222C0_Renderer_ThreadedGraphicsDriver_DestroyUmbraRenderer.cpp
 // FUNCTION: 0x00A222C0
-void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(void *renderer)
+void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(::Renderer::IUmbraRenderer *renderer)
 {
     wrappedDriver->DestroyUmbraRenderer(renderer);
 }
@@ -410,7 +411,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(void *renderer)
 
 // From src/Rendering/0x00A22300_Renderer_ThreadedGraphicsDriver_GetDevice.cpp
 // FUNCTION: 0x00A22300
-void * ::Renderer::ThreadedGraphicsDriver::GetDevice()
+IDirect3DDevice9 * ::Renderer::ThreadedGraphicsDriver::GetDevice()
 {
     return wrappedDriver->GetDevice();
 }
@@ -1020,7 +1021,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(int sampler, int state,
 // From
 // src/Rendering/0x00A23170_Renderer_ThreadedGraphicsDriver_CopyBackBufferToSurface.cpp
 // FUNCTION: 0x00A23170
-void ::Renderer::ThreadedGraphicsDriver::CopyBackBufferToSurface(void *target, int backBufferIndex)
+void ::Renderer::ThreadedGraphicsDriver::CopyBackBufferToSurface(Graphics::RenderTarget *target, int backBufferIndex)
 {
     GraphicsCommandRing *ring = commandRing;
     ring->freeBytes = ring->freeBytes - 12;
@@ -1059,8 +1060,8 @@ void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(unsigned int index)
 
 // From src/Rendering/0x00A23270_Renderer_ThreadedGraphicsDriver_StretchRect.cpp
 // FUNCTION: 0x00A23270
-void ::Renderer::ThreadedGraphicsDriver::StretchRect(void *src, void *dst, const tagRECT *srcRect,
-                                                     const tagRECT *dstRect, int filter)
+void ::Renderer::ThreadedGraphicsDriver::StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst,
+                                                     const tagRECT *srcRect, const tagRECT *dstRect, int filter)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 0x18;
@@ -1189,7 +1190,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
 
 // From src/Rendering/0x00A235C0_Renderer_ThreadedGraphicsDriver_vfunction68.cpp
 // FUNCTION: 0x00A235C0
-void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(void *object)
+void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(Graphics::IViewport *viewport)
 {
     GraphicsCommandRing *r = commandRing;
     r->freeBytes += -8;
@@ -1201,7 +1202,7 @@ void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(void *object)
     r = commandRing;
     r->PushInt(10);
     r = commandRing;
-    r->PushPtr(object);
+    r->PushPtr(viewport);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 

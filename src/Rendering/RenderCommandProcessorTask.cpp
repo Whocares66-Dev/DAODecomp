@@ -166,8 +166,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdApplyViewport: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->ApplyViewport((void *)a0);
+        Graphics::IViewport *a0 = Read<Graphics::IViewport *>(ring);
+        wrappedDriver->ApplyViewport(a0);
         break;
     }
     case CmdSetVertexShader: {
@@ -233,18 +233,18 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdCopyBackBufferToSurface: {
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        wrappedDriver->CopyBackBufferToSurface((void *)a0, (int)a1);
+        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
+        int a1 = Read<int>(ring);
+        wrappedDriver->CopyBackBufferToSurface(a0, a1);
         break;
     }
     case CmdStretchRect: {
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        wrappedDriver->StretchRect((void *)a0, (void *)a1, (const tagRECT *)a2, (const tagRECT *)a3, (int)a4);
+        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
+        Graphics::RenderTarget *a1 = Read<Graphics::RenderTarget *>(ring);
+        const tagRECT *a2 = Read<const tagRECT *>(ring);
+        const tagRECT *a3 = Read<const tagRECT *>(ring);
+        int a4 = Read<int>(ring);
+        wrappedDriver->StretchRect(a0, a1, a2, a3, a4);
         break;
     }
     case CmdSetClearColor: {

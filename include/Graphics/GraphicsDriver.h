@@ -4,6 +4,7 @@
 #include "Graphics/Rect.h"
 #include <xstring>
 struct IDirect3DTexture9;
+struct IDirect3DDevice9;
 
 struct HWND__;
 struct tagRECT;
@@ -24,6 +25,7 @@ class VertexElement;
 namespace Renderer
 {
 struct VertexStreamEntry;
+class IUmbraRenderer;
 }
 namespace ECBase
 {
@@ -70,8 +72,9 @@ class LockedRect;
 // which forwards most calls to the wrapped driver or into its command ring).
 // Slot names are the address library's names for the overrides; the parameter
 // counts are the `ret N` of the D3D overrides. Objects the driver creates are
-// returned as their abstract classes; objects it is handed are `void*` where
-// the abstract class is not known to the exe. Slot offsets are beside each.
+// returned as their abstract classes and handed back as them; raw data (vertex
+// and shader bytes, shader constants, locked memory) is `void*`. Slot offsets
+// are beside each.
 class GraphicsDriver
 {
   public:
@@ -97,8 +100,8 @@ class GraphicsDriver
     virtual void BeginScene() = 0;                                                                  // 0x48
     virtual void EndScene() = 0;                                                                    // 0x4C
     virtual bool IsInScene() = 0;                                                                   // 0x50
-    virtual VertexRenderStream *CreateVertexStream(void *data, unsigned int size, unsigned int flags, int a4, bool a5,
-                                                   bool a6) = 0; // 0x54
+    virtual VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags, int a4,
+                                                   bool a5, bool a6) = 0; // 0x54
     virtual IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                  unsigned int formatIndex) = 0; // 0x58
     virtual void DestroyStream(RenderStream *stream) = 0;                       // 0x5C
@@ -151,15 +154,15 @@ class GraphicsDriver
     virtual Texture2D *CreateTextureFromMemory(const void *data,
                                                unsigned int size) = 0; // 0xC0
     virtual void DestroyTexture(TextureInternal *texture) = 0;                    // 0xC4
-    virtual void UpdateTexture(void *src, void *dst) = 0;              // 0xC8
-    virtual void CopyBackBufferToSurface(void *target, int index) = 0; // 0xCC
+    virtual void UpdateTexture(Texture2D *src, Texture2D *dst) = 0;               // 0xC8
+    virtual void CopyBackBufferToSurface(RenderTarget *target, int index) = 0;    // 0xCC
     virtual RenderTarget *CreateBackBufferRenderTarget(int index,
                                                        int a2) = 0; // 0xD0
-    virtual RenderTarget *CreateTextureRenderTarget(void *texture, int depthMode,
+    virtual RenderTarget *CreateTextureRenderTarget(TextureInternal *texture, int depthMode,
                                                     int formatIndex) = 0; // 0xD4
     virtual void DestroyRenderTarget(RenderTarget *target) = 0;           // 0xD8
     virtual void UnbindRenderTarget(unsigned int index) = 0;              // 0xDC
-    virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
+    virtual void StretchRect(RenderTarget *src, RenderTarget *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                              int filter) = 0; // 0xE0
     virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
                                                                      int flags); // 0xE4 (0x0053A970)
@@ -176,7 +179,7 @@ class GraphicsDriver
     {
         return false;
     }
-    virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
+    virtual IDirect3DDevice9 *GetDevice();       // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(SwapChain *swapChain); // 0x100 (0x0053A7A0)
     virtual void PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
@@ -184,7 +187,7 @@ class GraphicsDriver
     virtual void PresentSurface(SwapChain *swapChain); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
                                         bool b); // 0x10C (0x0053AA80)
-    virtual void ApplyViewport(void *object);    // 0x110 (0x0053A820)
+    virtual void ApplyViewport(IViewport *viewport); // 0x110 (0x0053A820)
     // 0x114 and 0x118 look a parameter of a device shader up by its narrow name
     // (the pool char string, ECBase::PoolCharString: BinkVideo::CreateDrawResources
     // 0x004D7540 builds it through its assign 0x004C1750) and return what the
@@ -230,8 +233,8 @@ class GraphicsDriver
                              unsigned int flags);        // 0x158 (0x0053AA00)
     virtual void UnlockBuffer(RenderStream *buffer);     // 0x15C (0x0053AA50)
     virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)
-    virtual void *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
-    virtual void DestroyUmbraRenderer(void *renderer); // 0x168 (base: NoOp_4)
+    virtual Renderer::IUmbraRenderer *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
+    virtual void DestroyUmbraRenderer(Renderer::IUmbraRenderer *renderer); // 0x168 (base: NoOp_4)
     virtual void vfunction91(Texture2D *texture, int level, int *rect, LockedRect *locked,
                              int unused); // 0x16C (0x0053A950)
     virtual void UploadTextureLevel(Texture2D *texture, int level, int *rect, LockedRect *source,

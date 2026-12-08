@@ -234,7 +234,7 @@ ECBase::ECString *Console::ConsoleString::GetText()
 // src/Rendering/0x00870330_D3DDriver_D3DVertexStreamDriver_D3DVertexStreamDriver.cpp
 // FUNCTION: 0x00870330
 D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *vb, unsigned int size,
-                                                        unsigned int usage, void *init, int p5, bool p6, bool p7,
+                                                        unsigned int usage, const void *init, int p5, bool p6, bool p7,
                                                         D3DGraphicsDriver *drv)
     : D3DVertexStream(size), D3DResetable(drv)
 {

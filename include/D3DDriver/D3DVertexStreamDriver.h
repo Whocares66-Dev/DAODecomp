@@ -50,7 +50,7 @@ inline D3DVertexStream::~D3DVertexStream()
 class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
 {
   public:
-    D3DVertexStreamDriver(IDirect3DVertexBuffer9 *, unsigned int, unsigned int, void *, int, bool, bool,
+    D3DVertexStreamDriver(IDirect3DVertexBuffer9 *, unsigned int, unsigned int, const void *, int, bool, bool,
                           D3DGraphicsDriver *);
     virtual ~D3DVertexStreamDriver();
     virtual void *Lock(unsigned, unsigned, unsigned);

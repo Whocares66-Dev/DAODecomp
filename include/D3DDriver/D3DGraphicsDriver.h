@@ -50,8 +50,8 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void BeginScene();                                      // 0x00868730
     virtual void EndScene();                                        // 0x00868760
     virtual bool IsInScene();                                       // 0x008687A0
-    virtual Graphics::VertexRenderStream *CreateVertexStream(void *data, unsigned int size, unsigned int flags, int a4,
-                                                             bool a5, bool a6); // 0x008687B0
+    virtual Graphics::VertexRenderStream *CreateVertexStream(const void *data, unsigned int size, unsigned int flags,
+                                                             int a4, bool a5, bool a6); // 0x008687B0
     virtual Graphics::IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                            unsigned int formatIndex); // 0x0086A3F0
     virtual void DestroyStream(Graphics::RenderStream *stream);                       // 0x008688C0
@@ -110,15 +110,15 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetTextureLoadSize(int width, int height);                                    // 0x0086B4E0
     virtual Graphics::Texture2D *CreateTextureFromMemory(const void *data, unsigned int size); // 0x00869200
     virtual void DestroyTexture(Graphics::TextureInternal *texture);                                                // 0x008695D0
-    virtual void UpdateTexture(void *src, void *dst);                                          // 0x008698C0
-    virtual void CopyBackBufferToSurface(void *target, int index);                             // 0x00869900
+    virtual void UpdateTexture(Graphics::Texture2D *src, Graphics::Texture2D *dst);            // 0x008698C0
+    virtual void CopyBackBufferToSurface(Graphics::RenderTarget *target, int index);           // 0x00869900
     virtual Graphics::RenderTarget *CreateBackBufferRenderTarget(int index, int a2);           // 0x00869610
-    virtual Graphics::RenderTarget *CreateTextureRenderTarget(void *texture, int depthMode,
+    virtual Graphics::RenderTarget *CreateTextureRenderTarget(Graphics::TextureInternal *texture, int depthMode,
                                                               int formatIndex); // 0x008696E0
     virtual void DestroyRenderTarget(Graphics::RenderTarget *target);           // 0x00869960 (folded DeleteObject)
     virtual void UnbindRenderTarget(unsigned int index);                        // 0x00869980
-    virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
-                             int filter);               // 0x00869840
+    virtual void StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst, const tagRECT *srcRect,
+                             const tagRECT *dstRect, int filter);               // 0x00869840
     virtual unsigned int PackColor(const float *color); // 0x008699F0
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00868550
@@ -128,7 +128,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
                                    GraphicsStructures::Array<Math::Point4f> *binormals,
                                    GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> > *textures,
                                    ECBase::ECDynArray<unsigned int> *indices); // 0x0086B610 (LoadMeshFromXFile)
-    virtual void *GetDevice();                         // 0x0086B500
+    virtual IDirect3DDevice9 *GetDevice();                                     // 0x0086B500
     virtual void SetTexture(Graphics::TextureInternal *texture, int stage); // 0x00869890
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat); // 0x00868E10
     virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
@@ -140,8 +140,8 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetPixelShaderConstantsInt(int startRegister, int *data,
                                             int count); // 0x00868DE0
     virtual bool ResetDevice();                         // 0x0086B030
-    virtual void *GetUmbraRenderer();                   // 0x00869CC0
-    virtual void DestroyUmbraRenderer(void *renderer);  // 0x00869D40
+    virtual Renderer::IUmbraRenderer *GetUmbraRenderer();                  // 0x00869CC0
+    virtual void DestroyUmbraRenderer(Renderer::IUmbraRenderer *renderer); // 0x00869D40
     virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
                               const unsigned short *blue); // 0x00869C30
     virtual void SetMaxAnisotropy(int value);   // 0x0086B510

@@ -427,7 +427,7 @@ bool D3DDriver::D3DGraphicsDriver::IsInScene()
 }
 
 // FUNCTION: 0x008687B0
-Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(void *data, unsigned int size,
+Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(const void *data, unsigned int size,
                                                                                unsigned int flags, int a4, bool a5,
                                                                                bool a6)
 {
@@ -848,8 +848,8 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateBackBufferRenderTarg
 }
 
 // FUNCTION: 0x008696E0
-Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(void *texture, int depthMode,
-                                                                                int formatIndex)
+Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(Graphics::TextureInternal *texture,
+                                                                                int depthMode, int formatIndex)
 {
     D3DTexture2D *tex = static_cast<D3DTexture2D *>(texture);
     if (!tex)
@@ -893,11 +893,11 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
 }
 
 // FUNCTION: 0x00869840
-void D3DDriver::D3DGraphicsDriver::StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
-                                               int filter)
+void D3DDriver::D3DGraphicsDriver::StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst,
+                                               const tagRECT *srcRect, const tagRECT *dstRect, int filter)
 {
-    device->StretchRect(((D3DRenderTarget *)src)->GetColorSurface(), srcRect,
-                        ((D3DRenderTarget *)dst)->GetColorSurface(), dstRect,
+    device->StretchRect(static_cast<D3DRenderTarget *>(src)->GetColorSurface(), srcRect,
+                        static_cast<D3DRenderTarget *>(dst)->GetColorSurface(), dstRect,
                         (D3DTEXTUREFILTERTYPE)samplerStateValueTable[filter]);
 }
 
@@ -913,16 +913,14 @@ void D3DDriver::D3DGraphicsDriver::SetTexture(Graphics::TextureInternal *texture
 }
 
 // FUNCTION: 0x008698C0
-void D3DDriver::D3DGraphicsDriver::UpdateTexture(void *src_, void *dst_)
+void D3DDriver::D3DGraphicsDriver::UpdateTexture(Graphics::Texture2D *src, Graphics::Texture2D *dst)
 {
-    __assume(src_ != 0 && dst_ != 0);
-    D3DTextureMixIn *src = (D3DTextureMixIn *)static_cast<D3DTexture2D *>(src_);
-    D3DTextureMixIn *dst = (D3DTextureMixIn *)static_cast<D3DTexture2D *>(dst_);
-    device->UpdateTexture(src->GetBaseTexture(), dst->GetBaseTexture());
+    device->UpdateTexture(static_cast<D3DTexture2D *>(src)->GetBaseTexture(),
+                          static_cast<D3DTexture2D *>(dst)->GetBaseTexture());
 }
 
 // FUNCTION: 0x00869900
-void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int index)
+void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(Graphics::RenderTarget *target, int index)
 {
     D3DRenderTarget *surface = static_cast<D3DRenderTarget *>(target);
     if (surface)
@@ -1125,7 +1123,7 @@ void D3DDriver::D3DGraphicsDriver::SetGammaRamp(const unsigned short *red, const
 }
 
 // FUNCTION: 0x00869CC0
-void *D3DDriver::D3DGraphicsDriver::GetUmbraRenderer()
+Renderer::IUmbraRenderer *D3DDriver::D3DGraphicsDriver::GetUmbraRenderer()
 {
     if (umbraRenderer == 0)
     {
@@ -1135,7 +1133,7 @@ void *D3DDriver::D3DGraphicsDriver::GetUmbraRenderer()
 }
 
 // FUNCTION: 0x00869D40
-void D3DDriver::D3DGraphicsDriver::DestroyUmbraRenderer(void *renderer)
+void D3DDriver::D3DGraphicsDriver::DestroyUmbraRenderer(Renderer::IUmbraRenderer *renderer)
 {
     delete umbraRenderer;
     umbraRenderer = 0;
@@ -1741,7 +1739,7 @@ inline void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int heig
 }
 
 // FUNCTION: 0x0086B500
-inline void *D3DDriver::D3DGraphicsDriver::GetDevice()
+inline IDirect3DDevice9 *D3DDriver::D3DGraphicsDriver::GetDevice()
 {
     return device;
 }
