@@ -210,7 +210,7 @@ ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafe
 // FUNCTION: 0x00811F70
 wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 {
-    int value = ((int *)nodes)[index * 7];
+    int value = nodes[index].nameOffset;
     if (value == -1)
     {
         return 0;
@@ -222,7 +222,7 @@ wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 // FUNCTION: 0x00811FA0
 wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
 {
-    int value = ((int *)nodes)[index * 7 + 1];
+    int value = nodes[index].clipOffset;
     if (value == -1)
     {
         return 0;
