@@ -78,21 +78,6 @@ class DeathRemoveMatchers : public EffectMatcherVector
     }
 };
 
-class AbilityMatchers : public EffectMatcherVector
-{
-  public:
-    AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
-    {
-        r.fn = &EffectMatcher::AbilityIs;
-        r.arg = 0;
-        r.flag = true;
-        push_back(r);
-    }
-    ~AbilityMatchers()
-    {
-    }
-};
-
 namespace
 {
 typedef EffectsHolder StdLayoutClass0;

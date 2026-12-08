@@ -50,21 +50,6 @@ class EffectIndices : public std::vector<unsigned>
     }
 };
 
-class AbilityMatchers : public EffectMatcherVector
-{
-  public:
-    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
-    {
-        r.fn = &EffectMatcher::AbilityIs;
-        r.arg = 0;
-        r.flag = true;
-        push_back(r);
-    }
-    ~AbilityMatchers()
-    {
-    }
-};
-
 namespace
 {
 typedef EffectsHolder StdLayoutClass0;
@@ -415,7 +400,7 @@ CGameEffect *EffectList::GetTopAnimationEffect()
 void EffectsHolder::GetAbilityEffects(void *pattern)
 {
     EffectMatcher r;
-    AbilityMatchers matchers(r);
+    MatcherPattern matchers(r, &EffectMatcher::AbilityIs, 0, true);
     r.fn = &EffectMatcher::DurationTypeIs;
     r.arg = 1;
     r.flag = true;
