@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AudioPCH.h"
+#include "Math/MathEpsilon.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -10,10 +11,6 @@
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContent.h"
 namespace FMOD { class Event; }
-
-// File-scope math constant in .rdata (0x00AFF07C) preceding CContentRenderer::vftable.
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kCContentEpsilon = 0.000001f; // 0x00AFF07C
 
 static float DAT_00c324fc = std::numeric_limits<float>::infinity();
 

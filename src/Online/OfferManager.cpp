@@ -3,13 +3,12 @@
 
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "GUI/GUIPaperdoll.h"
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kOfferManagerEpsilon = 0.000001f; // 0x00AEC328
-extern const float kOfferManagerPi = 3.1415927f;     // 0x00AEC32C
 extern const float kOfferManagerZero = 0.0f;         // 0x00AEC330
 extern const float kOfferManagerStep = 0.01f;        // 0x00AEC334
 extern const float kOfferManagerHalf = 0.5f;         // 0x00AEC338

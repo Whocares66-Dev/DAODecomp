@@ -3,6 +3,7 @@
 
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "DateTimeLocalization.h"
@@ -16,8 +17,6 @@
 
 // File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kOnlineFeaturesEpsilon = 0.000001f; // 0x00AE8810
-extern const float kOnlineFeaturesPi = 3.1415927f;     // 0x00AE8814
 extern const float kOnlineFeaturesZero = 0.0f;         // 0x00AE8818
 
 #include "ATL/statreg.h"

@@ -5,14 +5,13 @@
 
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "FeslCore.h"
 #include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kLockerManagerEpsilon = 0.000001f; // 0x00AEBE68
-extern const float kLockerManagerPi = 3.1415927f;     // 0x00AEBE6C
 extern const float kLockerManagerZero = 0.0f;         // 0x00AEBE70
 
 #include "ATL/statreg.h"

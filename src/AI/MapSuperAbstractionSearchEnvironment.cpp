@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00A45570..0x00A46590 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/AIPCH.h"
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #define PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include <limits>
@@ -18,8 +20,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 // Pathfinding search environment constants in .rdata (0x00B59288..0x00B592B0).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kSearchEnvEpsilon = 1e-6f;           // 0x00B59288
-extern const float kSearchEnvPi = 3.1415927f;           // 0x00B5928C
 extern const float kSearchEnvMinCellSize = 0.01f;       // 0x00B59290
 extern const float kSearchEnvHalfCell = 0.5f;           // 0x00B59294
 extern const float kSearchEnvSuperBlockScale = 2.0f;    // 0x00B59298

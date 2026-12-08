@@ -3,14 +3,13 @@
 
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include <limits>
 #include "ECResMan.h"
 #include "GUI/GUIPaperdoll.h"
 
 // File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kDadmEpsilon = 0.000001f; // 0x00AECCC0
-extern const float kDadmPi = 3.1415927f;     // 0x00AECCC4
 extern const float kDadmZero = 0.0f;         // 0x00AECCC8
 
 #include "AddInsManager.h"
