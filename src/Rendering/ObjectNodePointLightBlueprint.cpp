@@ -24,25 +24,25 @@ void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *
 }
 
 // FUNCTION: 0x0055F220
-void *__cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(void *memory, void *owner,
-                                                                               void *blueprint)
+void *__cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(void *memory, Object *owner,
+                                                                               ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodePointLight((Object *)owner, (ObjectNodeBlueprint *)blueprint);
+    return new (memory) ObjectNodePointLight(owner, blueprint);
 }
 
 // FUNCTION: 0x0055F280
-void *__cdecl GraphicsStructures::ObjectNodeAmbientLightBlueprint::ConstructNode(void *memory, void *owner,
-                                                                                 void *blueprint)
+void *__cdecl GraphicsStructures::ObjectNodeAmbientLightBlueprint::ConstructNode(void *memory, Object *owner,
+                                                                                 ObjectNodeBlueprint *blueprint)
 {
     return new (memory)
-        ObjectNodeAmbientLight(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint));
+        ObjectNodeAmbientLight(owner, blueprint);
 }
 
 // FUNCTION: 0x0055F2E0
-void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void *memory, void *owner,
-                                                                               void *blueprint)
+void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(void *memory, Object *owner,
+                                                                               ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) ObjectNodeLightProbe((Object *)owner, (ObjectNodeBlueprint *)blueprint);
+    return new (memory) ObjectNodeLightProbe(owner, blueprint);
 }
 
 // The header's inline GetZeroVector4, emitted here out of line.
