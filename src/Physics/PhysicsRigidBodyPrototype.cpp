@@ -65,18 +65,18 @@ const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
 
 // From src/Physics/0x0081B280_Physics_MeshShapePrototype_SetMesh.cpp
 // FUNCTION: 0x0081B280
-void Physics::MeshShapePrototype::SetMesh(void *mesh)
+void Physics::MeshShapePrototype::SetMesh(MemoryStream *mesh)
 {
     if (cookedMesh != 0)
     {
         delete cookedMesh;
-        cookedMesh = (MemoryStream *)mesh;
+        cookedMesh = mesh;
         return;
     }
-    cookedMesh = (MemoryStream *)mesh;
+    cookedMesh = mesh;
 }
 
-// Folded in the exe with Physics::MeshShapePrototype::SetMesh(void *) (0x0081B280).
+// Folded in the exe with Physics::MeshShapePrototype::SetMesh(MemoryStream *) (0x0081B280).
 void Physics::MeshShapePrototype::SetMesh(const void *mesh)
 {
     if (cookedMesh != 0)
