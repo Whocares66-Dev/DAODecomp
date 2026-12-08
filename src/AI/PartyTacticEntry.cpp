@@ -112,7 +112,6 @@ extern template SmartData::Attribute<bool>::~Attribute();
 extern template SmartData::Attribute<unsigned int>::~Attribute();
 extern template SmartData::Attribute<int>::~Attribute();
 typedef std::list<std::pair<const unsigned int, Messages::MessageFactoryEntry> > FactoryHashList;
-extern template void FactoryHashList::_Insert(FactoryHashList::iterator, const FactoryHashList::value_type &);
 extern template void std::vector<unsigned int>::_Insert_n(std::vector<unsigned int>::iterator,
                                                           std::vector<unsigned int>::size_type, const unsigned int &);
 extern template void std::vector<int>::_Insert_n(std::vector<int>::iterator, std::vector<int>::size_type, const int &);
@@ -125,8 +124,6 @@ extern template void std::vector<Gff4::Field>::_Insert_n(std::vector<Gff4::Field
                                                          std::vector<Gff4::Field>::size_type, const Gff4::Field &);
 extern template FactoryHashList::iterator FactoryHashList::erase(FactoryHashList::iterator, FactoryHashList::iterator);
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase::_Myvec FactoryHashVec;
-extern template void FactoryHashVec::_Insert_n(FactoryHashVec::iterator, FactoryHashVec::size_type,
-                                               const FactoryHashVec::value_type &);
 
 static inline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> &attr, const ECBase::ECString &val)
 {
