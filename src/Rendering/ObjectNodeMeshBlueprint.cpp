@@ -22,7 +22,7 @@
 #include "ChunkPool.h"
 #include "Renderer/LightState.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "GraphicsStructures/ByteBuffer.h"
+#include "FixedArray.h"
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
 #include "Gff4/FlatFile.h"
@@ -47,10 +47,7 @@ void *ObjectNodeVFXMesh::Construct(void *where, Object *owner, GraphicsStructure
     return new (where) ObjectNodeVFXMesh(owner, blueprint);
 }
 
-// FUNCTION: 0x0057CBE0
-ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
-{
-}
+// FUNCTION: 0x0057CBE0 FixedArray<unsigned char>::FixedArray
 
 static __forceinline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture, Graphics::MemoryFootprintTally *collector)
 {
@@ -485,9 +482,10 @@ static __forceinline bool EqualComponent(const float &input, const float &previo
 }
 
 template <bool copyPositions>
-static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, MeshChunk *const &chunk, void *source,
-                                          const VertexElement *position, void *data, const VertexElement *elements,
-                                          unsigned stride, float (&previous)[3], float initial)
+static __forceinline int PreparePositions(FixedArray<unsigned char> &duplicates, int count, MeshChunk *const &chunk,
+                                          void *source, const VertexElement *position, void *data,
+                                          const VertexElement *elements, unsigned stride, float (&previous)[3],
+                                          float initial)
 {
     int uniqueCount = count;
     previous[2] = previous[1] = previous[0] = initial;
@@ -619,7 +617,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     }
 
     float previous[3];
-    ByteBuffer duplicates(count);
+    FixedArray<unsigned char> duplicates(count);
     // Adjacent vertices may repeat a position at a seam. Align targets by their distinct positions.
     int uniqueCount = PreparePositions<true>(duplicates, count, boundingShape, source, position, blendedVertices,
                                              elements, stride, previous, s_quietNaN.value);
@@ -660,7 +658,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         unsigned morphStride = mesh->boundingShape->vertexSize;
         int morphCount = mesh->boundingShape->vertexCount;
         float morphPrevious[3];
-        ByteBuffer morphDuplicates(morphCount);
+        FixedArray<unsigned char> morphDuplicates(morphCount);
         int morphUnique = PreparePositions<false>(morphDuplicates, morphCount, mesh->boundingShape, morphSource,
                                                   morphPosition, 0, 0, morphStride, morphPrevious, s_quietNaN.value);
         if (morphUnique != uniqueCount)
@@ -672,7 +670,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         {
             int morphIndex = 0;
             int baseIndex = 0;
-            const ByteBuffer &morphFlags = morphDuplicates;
+            const FixedArray<unsigned char> &morphFlags = morphDuplicates;
             const unsigned char *morphData = static_cast<const unsigned char *>(morphFlags.data);
             while (baseIndex < count && morphIndex < morphCount)
             {

@@ -3,18 +3,18 @@
 
 // A heap array of a fixed count: {data +0, count +4} (Core::PointerArray).
 // Constructor 0x00455B30 (FixedArray<unsigned int>, value-initialised
-// elements), Resize 0x007CB2F0. No destructor of its own in the exe: every
-// owner's destructor calls Core::PointerArray::Free (0x005C8CA0) on it directly
-// (~ClusterEntry 0x00669E60, ~AttackRecordList 0x00697150), so it is inline.
+// elements), Resize 0x007CB2F0. The destructor is out of line like the other
+// members (defined below the class, not inline): one body, a jump to
+// Core::PointerArray::Free 0x005C8650, which the linker folds for every element
+// type at 0x005C8CA0. Owners' destructors (~ClusterEntry 0x00669E60,
+// ~AttackRecordList 0x00697150), unwind funclets and atexit destructors call it;
+// only explicit Free calls (Resize with count 0) reach 0x005C8650 directly.
 template <class T> class FixedArray : public Core::PointerArray
 {
   public:
     FixedArray(unsigned int count = 0);
     FixedArray(const FixedArray &other);
-    ~FixedArray() throw()
-    {
-        Free();
-    }
+    ~FixedArray() throw();
     // 0x007CB2F0 (<unsigned int>), 0x007CB370 (<std::pair<unsigned int,float>>):
     // new T[count] zeroed, the first min(count, old) elements copied, the old
     // storage freed; ret 4.
@@ -74,6 +74,11 @@ template <class T> void FixedArray<T>::Copy(const FixedArray &source, unsigned i
     {
         Data()[i] = source.Data()[i];
     }
+}
+
+template <class T> FixedArray<T>::~FixedArray() throw()
+{
+    Free();
 }
 
 template <class T> FixedArray<T>::FixedArray(const FixedArray &other)
