@@ -33,7 +33,7 @@ class CRoom : public IRoomLayout
                           int unused);             // override slot 7, 0x005D31D0
     virtual void Unload(IAreaLayout *layout, int arg2);   // override slot 8, 0x005D30E0
     virtual int GetIndex();                        // override slot 9, 0x005D33D0
-    virtual int *GetModelPlacements();             // override slot 10, 0x005D33F0
+    virtual EC::ModelPlacementArray *GetModelPlacements();             // override slot 10, 0x005D33F0
     virtual int GetModelPlacementCount();          // override slot 11, 0x005D3400
     virtual bool CanSeeRoom(int roomNumber);       // override slot 21, 0x005D22E0
     virtual void SetSeen(int seen, int immediate); // override slot 22, 0x005D2210

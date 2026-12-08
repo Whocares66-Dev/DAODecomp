@@ -63,6 +63,7 @@ class FrameBufferEffects;
 namespace EC
 {
 class ChunkManager;
+class ModelPlacementArray;
 class ModelPlacement;
 } // namespace EC
 namespace Gff4
@@ -93,7 +94,7 @@ class IRoomLayout
                           int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
     virtual void Unload(IAreaLayout *layout, int arg2) = 0;       // slot 8 (CRoom 0x005D30E0)
     virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
-    virtual int *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
+    virtual EC::ModelPlacementArray *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
     float *GetLayoutBoundsCenter(float *out);              // 0x006C5280 (copies +0xF0, folded getter)
     virtual void *GetName();                               // slot 12, 0x00423E70

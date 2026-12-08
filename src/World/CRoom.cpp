@@ -117,11 +117,6 @@ static __forceinline Graphics::IBaseObject *&RoomObjectAt(ECBase::ECDynArray<Gra
     return ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
 }
 
-static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
-{
-    return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
-}
-
 static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
 {
     return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
@@ -318,7 +313,7 @@ void CRoom::ApplyDarknessLevel(float level)
 // FUNCTION: 0x005D2880
 unsigned int CRoom::ResetPendingObjects()
 {
-    EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
+    EC::ModelPlacementArray *mpa = GetModelPlacements();
     unsigned int n = mpa->count;
     pendingObjects.Clear(false);
     pendingObjects.ReserveIfAboveSize(n);
@@ -333,7 +328,7 @@ unsigned int CRoom::ResetPendingObjects()
 // FUNCTION: 0x005D2970
 void CRoom::TakeInObjects(EC::ChunkManager *layout)
 {
-    EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
+    EC::ModelPlacementArray *mpa = GetModelPlacements();
     unsigned int count = mpa->count;
     EC::ModelPlacement *placement = mpa->Data();
     Graphics::IBaseObject **scene = GetSceneObjectsBegin();
@@ -396,7 +391,7 @@ void CRoom::QueueObjectTasks()
 {
     loadState = 0;
     ResetPendingObjects();
-    EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
+    EC::ModelPlacementArray *placements = GetModelPlacements();
     EC::ModelPlacement *data = placements->Data();
     unsigned int n = placements->count;
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
@@ -562,7 +557,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
             int count = (int)ResetPendingObjects();
             for (int i = 0; i < count; ++i)
             {
-                EC::ModelPlacement *placement = ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
+                EC::ModelPlacement *placement = GetModelPlacements()->GetAt(i);
                 GraphicsStructures::GraphicsStructuresManager *gsm =
                     GraphicsStructures::GraphicsStructuresManager::Get();
                 if (modelHandles[i] == 0)
@@ -682,9 +677,9 @@ inline float CRoom::GetDarknessLevel()
 }
 
 // FUNCTION: 0x005D33F0
-inline int *CRoom::GetModelPlacements()
+inline EC::ModelPlacementArray *CRoom::GetModelPlacements()
 {
-    return reinterpret_cast<int *>(&modelPlacements);
+    return &modelPlacements;
 }
 
 // FUNCTION: 0x005D3400
@@ -696,7 +691,7 @@ inline int CRoom::GetModelPlacementCount()
 // FUNCTION: 0x005D3430
 void CRoom::CountModelUses(void *counts)
 {
-    EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
+    EC::ModelPlacementArray *placements = GetModelPlacements();
     EC::ModelPlacement *data = placements->Data();
     if (placements->count > 0)
     {

@@ -1169,9 +1169,9 @@ inline bool EC::CExteriorChunk::IsLoaded()
 }
 
 // FUNCTION: 0x005CE390
-inline int *EC::CExteriorChunk::GetModelPlacements()
+inline EC::ModelPlacementArray *EC::CExteriorChunk::GetModelPlacements()
 {
-    return reinterpret_cast<int *>(&placements);
+    return &placements;
 }
 
 // FUNCTION: 0x005CE3A0

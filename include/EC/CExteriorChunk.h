@@ -35,7 +35,7 @@ class CExteriorChunk : public IRoomLayout
                           int unused);           // slot 7, 0x0048D0A0 (Stub::NoOp_12)
     virtual void Unload(IAreaLayout *layout, int arg2); // slot 8, 0x005CE4C0 (ret 8)
     virtual int GetIndex();                      // slot 9, 0x005CE370
-    virtual int *GetModelPlacements();           // slot 10, 0x005CE390
+    virtual ModelPlacementArray *GetModelPlacements();           // slot 10, 0x005CE390
     virtual int GetModelPlacementCount();        // slot 11, 0x005CE3C0
     virtual int GetState();                      // slot 20, 0x005CCEE0
     virtual bool CanSeeRoom(int roomNumber);     // slot 21, 0x00722AE0 (Stub::ReturnTrue_4)
