@@ -167,18 +167,17 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 2:
         bl = true;
     case 1:
-        local350 = *(Math::Matrix4x4f *)renderContext->objectMatrix;
+        local350 = renderContext->objectMatrix;
         break;
     case 4:
         bl = true;
     case 3:
-        local350 = *(Math::Matrix4x4f *)renderContext->partMatrix;
+        local350 = renderContext->partMatrix;
         break;
     case 6:
         bl = true;
     case 5:
-        local350 = *(Math::Matrix4x4f *)((Math::Matrix4x4f *)renderContext->partMatrix)
-                        ->InverseRigid((float *)&temps[8]);
+        local350 = *(Math::Matrix4x4f *)renderContext->partMatrix.InverseRigid((float *)&temps[8]);
         break;
     case 8:
         bl = true;
@@ -187,21 +186,21 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
             &temps[0],
             Math::Matrix4x4f::Multiply(&temps[5], (Math::Matrix4x4f *)renderContext,
                                        (Math::Matrix4x4f *)renderContext->GetViewMatrix()),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         break;
     case 10:
         bl = true;
     case 9:
         local350 = *Math::Matrix4x4f::Multiply(
             &temps[7], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         break;
     case 12:
         bl = true;
     case 11:
         local350 = *(Math::Matrix4x4f *)Math::Matrix4x4f::Multiply(
                         &temps[2], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-                        (Math::Matrix4x4f *)renderContext->partMatrix)
+                        &renderContext->partMatrix)
                         ->InverseRigid((float *)&temps[1]);
         break;
     case 0x27:
@@ -214,7 +213,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     case 13:
         local2d0 = *Math::Matrix4x4f::Multiply(
             &temps[6], (Math::Matrix4x4f *)renderContext->GetViewMatrix(),
-            (Math::Matrix4x4f *)renderContext->partMatrix);
+            &renderContext->partMatrix);
         local310 = *Math::Matrix4x4f::GetIdentity();
         local310.row0.w = local2d0.row0.w;
         local310.row1.w = local2d0.row1.w;

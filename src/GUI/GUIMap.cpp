@@ -70,7 +70,7 @@ void GUI::GUIMap::StampBrush(float *pos)
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int *)&seed);
         Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)brushRenderContext->partMatrix, &q.x, pos,
+        Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, pos,
                                                          &scale.x);
         visibilityBrushMaterial->Render(brushBatch, brushRenderContext, 1);
     }
