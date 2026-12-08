@@ -77,65 +77,6 @@ struct NodeRef
     }
 };
 
-namespace Pathfinding
-{
-// Preserve the checked iterator and increment emitted by the original.
-template <class T> struct VectorAccess : std::vector<T>
-{
-
-    struct iterator : std::_Iterator_base
-    {
-        T *position;
-        iterator() : position(0)
-        {
-        }
-        iterator(T *p, const std::_Container_base *owner)
-        {
-            if (!(owner && ((const VectorAccess *)owner)->_Myfirst <= p && p <= ((const VectorAccess *)owner)->_Mylast))
-                _invalid_parameter_noinfo();
-            _Mycont = owner;
-            position = p;
-        }
-        T &operator*() const
-        {
-            if (!_Mycont)
-                _invalid_parameter_noinfo();
-            if (!(position < ((const VectorAccess *)_Mycont)->_Mylast))
-                _invalid_parameter_noinfo();
-            return *position;
-        }
-        iterator &operator++()
-        {
-            if (!_Mycont)
-                _invalid_parameter_noinfo();
-            if (!(position < ((const VectorAccess *)_Mycont)->_Mylast))
-                _invalid_parameter_noinfo();
-            ++static_cast<T *volatile &>(position);
-            return *this;
-        }
-        bool operator==(const iterator &other) const
-        {
-            if (!(_Mycont && _Mycont == other._Mycont))
-                _invalid_parameter_noinfo();
-            return position == other.position;
-        }
-        bool operator!=(const iterator &other) const
-        {
-            return !(*this == other);
-        }
-    };
-    iterator begin()
-    {
-        return iterator(this->_Myfirst, (const std::_Container_base *)this);
-    }
-    iterator finish()
-    {
-        return iterator(this->_Mylast, (const std::_Container_base *)this);
-    }
-};
-
-} // namespace Pathfinding
-
 inline unsigned clampCost(float cost)
 {
     unsigned value = (unsigned)(cost * 2.0);
@@ -592,7 +533,6 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
     }
 }
 
-// NONMATCHING: 9 bytes differ; exact size 609 bytes; VC8 places spilled current in [esp+0x24] and end in [esp+0x20] instead of [esp+0x38]/[esp+0x24] because &width is address-taken in the same TU as WriteNodeWord (0x00A547F0)
 // FUNCTION: 0x00A555B0
 bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
                         EC::ITimer *timer, float timeLimit, int width)
@@ -621,9 +561,8 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
             goto found;
         successors.resize(0, 0);
         environment->GetSuccessors(current, &successors);
-        VectorAccess<unsigned>::iterator it;
-        for (it = ((VectorAccess<unsigned> *)&successors)->begin();
-             it != ((VectorAccess<unsigned> *)&successors)->finish(); ++it)
+        std::vector<unsigned>::iterator it;
+        for (it = successors.begin(); it != successors.end(); ++it)
         {
             unsigned node = *it;
             int state = NodeState(node);
