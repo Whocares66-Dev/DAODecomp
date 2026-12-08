@@ -58,10 +58,7 @@ LodManager g_lodManager;
 
 extern "C" unsigned long __stdcall GetTickCount();
 
-// FUNCTION: 0x00616F50
-inline ILodRecycler::~ILodRecycler()
-{
-}
+// FUNCTION: 0x00616F50 ILodRecycler::~ILodRecycler
 
 // FUNCTION: 0x00616F80
 void LodBand::Reset()
