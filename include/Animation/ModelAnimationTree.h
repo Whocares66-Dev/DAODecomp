@@ -110,7 +110,7 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual void DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines);    // slot 31, 0x00814710
 
     void ResizeEntries(unsigned int count);                         // 0x008134B0
-    void EntryRange(void **begin, void **end);                      // 0x008141B0
+    void EntryRange(Entry **begin, Entry **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
     void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes,
                             ECBase::ECDynArray<ClipContribution> *overrideClips,
