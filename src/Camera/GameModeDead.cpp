@@ -20,18 +20,6 @@ extern CClientExoApp *g_clientExoApp;
 
 Messages::ClassInfo GameModeDead::s_classInfo = {-1, 0};
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

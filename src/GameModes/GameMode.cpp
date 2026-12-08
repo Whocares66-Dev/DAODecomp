@@ -40,18 +40,6 @@ Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

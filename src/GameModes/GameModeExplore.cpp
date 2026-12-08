@@ -280,12 +280,6 @@ template <class T> static inline void RegisterMessageText(const ECBase::ECString
     MessageFactoryRegistry::Get()->RegisterText<T>(name);
 }
 
-static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
 // The slot and the name as the caller's temporaries (the name built first).
 static inline void ActivateInputModeTemp(const int &slot, const ECBase::ECString &name)
 {
@@ -296,12 +290,6 @@ static inline void ActivateInputModeTemp(const int &slot, const ECBase::ECString
 static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
 {
     ActivateInputModeTemp(2, name);
-}
-
-static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
 }
 
 static inline void PushInputMode(const ECBase::ECString &name)

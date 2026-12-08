@@ -26,18 +26,6 @@ typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPa
     ObjectAttribute;
 }
 
-inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 // From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D190
 GameModeFixed::GameModeFixed(GameModeController *a, CameraRig *b) : GameMode(a, b)

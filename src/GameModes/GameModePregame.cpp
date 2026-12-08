@@ -42,18 +42,6 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 #include "GUI/DragonAgeGUISystem.h"
 #undef GameModeData
 
-static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static inline void DeactivateInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -281,7 +269,7 @@ void GameModePregame::Leave(int nextMode)
         g_clientExoApp->guiSystem->CloseStartMenu();
         g_clientExoApp->guiSystem->PopAllFullScreens();
     }
-    DeactivateInputMode(L"GameModePregame");
+    DeactivateInputMode(0, L"GameModePregame");
     GameMode::Leave(nextMode);
 }
 

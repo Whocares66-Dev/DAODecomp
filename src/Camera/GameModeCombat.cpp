@@ -8,18 +8,6 @@ class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 
-static inline void ActivateInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 static inline void ClearToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
@@ -44,7 +32,7 @@ template <class O> static inline void RegisterTokenObject(const ECBase::ECString
 void GameModeCombat::Enter()
 {
     GameModeExplore::Enter();
-    ActivateInputMode("GameModeCombat");
+    ActivateInputMode(0, "GameModeCombat");
 }
 
 // FUNCTION: 0x0076E630

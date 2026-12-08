@@ -40,18 +40,6 @@ inline bool IsKeyDown(int key)
     return Input::Get()->IsDown(&key);
 }
 
-static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;

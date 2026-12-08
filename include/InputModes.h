@@ -30,3 +30,17 @@ class InputModes
     InputModeGroup *slots[3]; // +0xB0
     WStringMap<void *> map;   // +0xBC: the pushed groups by name (InputModeGroup*)
 };
+
+// A group switched on or off in one of the three slots, as the game modes do it
+// inline: the slot index is a local copy, the name the caller's temporary.
+inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Activate(&slot, name);
+}
+
+inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Deactivate(&slot, name);
+}

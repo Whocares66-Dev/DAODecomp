@@ -40,13 +40,7 @@ extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static inline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static inline void DeactivateInputMode(int &slot, const ECBase::ECString &name)
+static inline void DeactivateInputModeSlot(int &slot, const ECBase::ECString &name)
 {
     slot = 0;
     InputModes::Get()->Deactivate(&slot, name);
@@ -73,7 +67,7 @@ void GameModeMovie::Leave(int arg)
 {
     GameModeController::RequestCameraReset(this);
     GameMode::Leave(arg);
-    DeactivateInputMode(arg, L"GameModeMovie");
+    DeactivateInputModeSlot(arg, L"GameModeMovie");
 }
 
 // From src/Messaging/0x006DBEB0_SkipMovieMessage_GetType.cpp
