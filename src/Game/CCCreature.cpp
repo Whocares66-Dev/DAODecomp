@@ -3297,7 +3297,7 @@ void CCCreature::ChooseAmbientIdle()
                 int v = (int)u.f;
                 if (v >= 0)
                 {
-                    CCObject *obj = (CCObject *)this;
+                    CCObject *obj = this;
                     int i = 0;
                     unsigned char looping = obj->IsAnimationLooping(v);
                     while (looping == 0 && i < 5)
@@ -10783,7 +10783,7 @@ void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int f
         {
             if (o->AsAreaOfEffectObject() != 0)
             {
-                CCObject *effect = (CCObject *)o->AsAreaOfEffectObject();
+                CCObject *effect = o->AsAreaOfEffectObject();
                 effect->SetLocation(area, position, 0);
             }
         }
@@ -10843,7 +10843,7 @@ void CCCreature::RemoveFromArea()
     ReattachAreasOfEffect(&p, -1);
     for (unsigned int i = 0; i < ownedAreasOfEffect.InlineSize(); ++i)
     {
-        CCObject *o = (CCObject *)g_clientExoApp->GetAreaOfEffectObjectById(ownedAreasOfEffect[i]);
+        CCObject *o = g_clientExoApp->GetAreaOfEffectObjectById(ownedAreasOfEffect[i]);
         if (o != 0)
         {
             o->RemoveFromArea();
