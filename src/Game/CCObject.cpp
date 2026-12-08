@@ -1699,9 +1699,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
                 effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_INSTANT;
                 effect->SetInteger(0, value);
                 effect->duration = 0;
-                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification> *)((char *)this + 4))
-                                    ->Get();
+                int creatorId = CGameObject_data.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
                 return 1;
@@ -3740,9 +3738,7 @@ EffectList *CCObject::GetEffectList()
 
 unsigned int CCObject::Get()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this + 4))
-        ->Get();
+    return CGameObject_data.Get();
 }
 
 bool CCObject::IsRoomInView()
@@ -3886,9 +3882,7 @@ void CCObject::AddInteractiveEffect()
             if (effect != 0)
             {
                 effect->durationType = 5;
-                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                       SmartData::ObserverNotification> *)((char *)this + 4))
-                                    ->Get();
+                int creatorId = CGameObject_data.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 AddEffect(effect);
             }
