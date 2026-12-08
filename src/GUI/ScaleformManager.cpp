@@ -998,12 +998,7 @@ template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString 
     return map.insert(Map::value_type(key, value)).second;
 }
 
-// From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
-// FUNCTION: 0x005145C0
-template <> void DefaultSet<GuiMovie *, LayerLess>::Insert(GuiMovie *const &record)
-{
-    (&set)->insert(record);
-}
+// FUNCTION: 0x005145C0 DefaultSet<GuiMovie *, LayerLess>::Insert
 
 // FUNCTION: 0x005146E0
 GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
@@ -1846,11 +1841,6 @@ template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
     delete defaultValue;
 }
 
-template <class T, class Pr> void DefaultSet<T, Pr>::Insert(const T &value)
-{
-    set.insert(value);
-}
-
 template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Erase(Iterator &it)
 {
     Iterator next;
@@ -1870,7 +1860,4 @@ class PhysicsActor;
 } // namespace Physics
 
 template DefaultSet<Physics::PhysicsActor *>::DefaultSet(Physics::PhysicsActor *);
-template DefaultSet<Physics::PhysicsActor *>::~DefaultSet();
 template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const &);
-
-// FUNCTION: 0x00827A30 DefaultSet<GuiMovie *, LayerLess>::~DefaultSet
