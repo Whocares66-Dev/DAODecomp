@@ -162,60 +162,60 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // S360Billboard+0x1C after Update (plain floats:
                                                            // the constructor does not run VectorUA4f())
     float billboardBinormals[16];                          // +0xB10: 0x00531126..0x0053118B from
-                                                           // S360Billboard+0x20 (plain floats: the
-                                                           // constructor does not run VectorUA4f())
+                                                           // S360Billboard+0x20 (its VectorUA4f()
+                                                           // constructor is empty)
     float billboardTangents[16];                           // +0xB50: 0x005311B0..0x00531210 from
-                                                           // S360Billboard+0x24 (plain floats: the
-                                                           // constructor does not run VectorUA4f())
+                                                           // S360Billboard+0x24 (its VectorUA4f()
+                                                           // constructor is empty)
     ECBase::ECDynArray<Math::VectorUA4f> irradianceParams; // +0xB90: 0x00535675 call 0x0046C3B0
                                                            // (std::vector<Vector4>::vector) with the size argument
                                                            // ebx = 0 (xor at 0x005355E5),
     KindGeometry *currentGeometry;                         // +0xBA0: 0x0052DDC6 mov [ecx+0xba0],edx
     int selectedKind;                                      // +0xBA4: 0x0052DD6A mov [ecx+0xBA4],eax
-    float lightDirection[4];                               // +0xBA8: 0x00530DC1 lea ecx,[esi+0xBA8], copy of
-                                                           // SpeedTree::LightDirection 0x00C31718 (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float lightDiffuse[4];                                 // +0xBB8: 0x00530DD6 lea ecx,[esi+0xBB8], copy of
+    Math::VectorUA4f lightDirection;                       // +0xBA8: 0x00530DC1 lea ecx,[esi+0xBA8], copy of
+                                                           // SpeedTree::LightDirection 0x00C31718 (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f lightDiffuse;                         // +0xBB8: 0x00530DD6 lea ecx,[esi+0xBB8], copy of
                                                            // SpeedTree::LightDiffuse 0x00C31728, then its w
-                                                           // (+0xBC4) replaced at 0x (plain floats: the
-                                                           // constructor does not run VectorUA4f())
+                                                           // (+0xBC4) replaced at 0x (its VectorUA4f()
+                                                           // constructor is empty)
     float treeScale;                                       // +0xBC8: 0x00535752 constructor store
-    float treePos[4];                                      // +0xBCC: 0x0052FC63 lea eax,[esi+0xBCC] bound as g_vTreePos
-    float branchAmbient[4];                                // +0xBDC: 0x00530E75 lea ecx,[esi+0xBDC] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float frondAmbient[4];                                 // +0xBEC: 0x00530EA6 lea ecx,[esi+0xBEC] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float leafMeshAmbient[4];                              // +0xBFC: 0x0053124C lea ecx,[esi+0xBFC] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float leafCardAmbient[4];                              // +0xC0C: 0x005312B4 lea ecx,[esi+0xC0C] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float branchDiffuse[4];                                // +0xC1C: 0x0053051F lea eax,[esi+0xC1C] bound as
-                                                           // g_vMaterialDiffuse of the branch material (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float frondDiffuse[4];                                 // +0xC2C: 0x0053063F lea ecx,[esi+0xC2C] bound as
-                                                           // g_vMaterialDiffuse of the frond material (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float leafMeshDiffuse[4];                              // +0xC3C: 0x00531297 lea ecx,[esi+0xC3C] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float leafCardDiffuse[4];                              // +0xC4C: 0x005312E5 lea ecx,[esi+0xC4C] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
+    Math::VectorUA4f treePos;                              // +0xBCC: 0x0052FC63 lea eax,[esi+0xBCC] bound as g_vTreePos
+    Math::VectorUA4f branchAmbient;                        // +0xBDC: 0x00530E75 lea ecx,[esi+0xBDC] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f frondAmbient;                         // +0xBEC: 0x00530EA6 lea ecx,[esi+0xBEC] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f leafMeshAmbient;                      // +0xBFC: 0x0053124C lea ecx,[esi+0xBFC] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f leafCardAmbient;                      // +0xC0C: 0x005312B4 lea ecx,[esi+0xC0C] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f branchDiffuse;                        // +0xC1C: 0x0053051F lea eax,[esi+0xC1C] bound as
+                                                           // g_vMaterialDiffuse of the branch material (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f frondDiffuse;                         // +0xC2C: 0x0053063F lea ecx,[esi+0xC2C] bound as
+                                                           // g_vMaterialDiffuse of the frond material (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f leafMeshDiffuse;                      // +0xC3C: 0x00531297 lea ecx,[esi+0xC3C] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f leafCardDiffuse;                      // +0xC4C: 0x005312E5 lea ecx,[esi+0xC4C] (its
+                                                           // VectorUA4f() constructor is empty)
     Math::VectorUA4f colorMultiplier;                      // +0xC5C: 0x00535687 constructor lea
                                                            // ecx,[esi+0xC5C] (1,1,1,1) via 0x004D4DD0
-    float leafAngleScalars[4];                             // +0xC6C: 0x00531316 lea ecx,[esi+0xC6C] (plain
-                                                           // floats: the constructor does not run VectorUA4f())
-    float branchDiffuseScale[4];                           // +0xC7C: 0x00530E0C lea ecx,[esi+0xC7C], copy
+    Math::VectorUA4f leafAngleScalars;                     // +0xC6C: 0x00531316 lea ecx,[esi+0xC6C] (its
+                                                           // VectorUA4f() constructor is empty)
+    Math::VectorUA4f branchDiffuseScale;                   // +0xC7C: 0x00530E0C lea ecx,[esi+0xC7C], copy
                                                            // of the Vector4 at 0x00BF7410 with rgb times w
                                                            // (x87 traced 0x00530DFE..0x0
-    float frondDiffuseScale[4];                            // +0xC8C: 0x00530E36 lea ecx,[esi+0xC8C] copy
-    float leafMeshDiffuseScale[4];                         // +0xC9C: 0x00530E46 lea edi,[esi+0xC9C] copy
-    float leafCardDiffuseScale[4];                         // +0xCAC: 0x00530E58 lea ebx,[esi+0xCAC] copy
+    Math::VectorUA4f frondDiffuseScale;                    // +0xC8C: 0x00530E36 lea ecx,[esi+0xC8C] copy
+    Math::VectorUA4f leafMeshDiffuseScale;                 // +0xC9C: 0x00530E46 lea edi,[esi+0xC9C] copy
+    Math::VectorUA4f leafCardDiffuseScale;                 // +0xCAC: 0x00530E58 lea ebx,[esi+0xCAC] copy
     float leafLightingAdjust;                              // +0xCBC: 0x0053123D fstp [esi+0xCBC] from
                                                            // CSpeedTreeRT::GetLeafLightingAdjustment (call
                                                            // 0x00531238)
     __m128 renderTransform[4];                             // +0xCC0: the instance's renderTransform rows, 0x0052E003/0x0052E011/0x0052E01F/0x0052E034 movaps [edi+0xcc0..0xcf0]
-    float rotationTrigValues[4];                           // +0xD00: 0x0052FCCB lea of +0xD00 bound as
-                                                           // g_vRotationTrigValues (plain floats: the
-                                                           // constructor does not run VectorUA4f())
+    Math::VectorUA4f rotationTrigValues;                   // +0xD00: 0x0052FCCB lea of +0xD00 bound as
+                                                           // g_vRotationTrigValues (its VectorUA4f()
+                                                           // constructor is empty)
     float windMatrixOffset;                                // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
                                                            // g_fWindMatrixOffset
     Graphics::MaterialSemantic *branchPssmSemantic;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax

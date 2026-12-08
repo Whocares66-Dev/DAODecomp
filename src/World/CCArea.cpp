@@ -660,213 +660,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
     return &this->value;
 }
 
-namespace
-{
-struct TemplateText
-{
-    ECBase::ECString value;
-    __forceinline TemplateText(const char *text) : value(text)
-    {
-    }
-    __forceinline operator const ECBase::ECString &() const
-    {
-        return value;
-    }
-};
-
-static __forceinline bool IsSetAndNotNone(ECBase::ECString &s)
-{
-    return s.size() != 0 && !s.EqualsNoCase("none");
-}
-
-struct PositionReference
-{
-    const Math::Vector4f &value;
-    explicit __forceinline PositionReference(const Math::Vector4f &position) : value(position)
-    {
-    }
-    __forceinline PositionReference(const PositionReference &other) : value(other.value)
-    {
-    }
-};
-
-__forceinline float Length3(__m128 delta)
-{
-    const float squared = (delta.m128_f32[1] * delta.m128_f32[1] + delta.m128_f32[0] * delta.m128_f32[0]) +
-                          delta.m128_f32[2] * delta.m128_f32[2];
-    return sqrtf(squared);
-}
-
-__forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference creaturePosition,
-                              PositionReference requestedPosition)
-{
-    const Math::Vector4f &target = creaturePosition.value;
-    const __m128 center = _mm_load_ps(&origin.x);
-    const __m128 toCreature = _mm_sub_ps(_mm_load_ps(&target.x), center);
-    const float creatureDistance = Length3(toCreature);
-    const bool withinReach = creatureDistance <= DAT_00B0F268;
-
-    const Math::Vector4f &point = requestedPosition.value;
-    const __m128 toPoint = _mm_sub_ps(_mm_load_ps(&point.x), center);
-    const float pointDistance = Length3(toPoint);
-    const bool creatureIsCloser = creatureDistance <= pointDistance;
-
-    return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < 1.0e-6f);
-}
-
-__forceinline void ApplyMask(Physics::PhysicsObject *obj, int mask)
-{
-    obj->SetGroupsMask(mask);
-}
-
-__forceinline void Decrement(int &n)
-{
-    n += -1;
-}
-
-__forceinline int Last(int n)
-{
-    Decrement(n);
-    return n;
-}
-
-__forceinline int LastAgain(int n)
-{
-    return Last(n);
-}
-
-__forceinline int LastThird(int n)
-{
-    return LastAgain(n);
-}
-
-__forceinline const wchar_t *StringChars(const ECBase::ECString &text)
-{
-    return text.c_str();
-}
-
-__forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
-{
-    return table->GetStringByRowId(row, 0xfd8403d5, name);
-}
-
-__forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
-{
-    if (i >= arr.count)
-        return *(unsigned int *)&s_defaultWalkPatchSlot;
-    return ((unsigned int *)arr.data)[i];
-}
-
-__forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
-{
-    return anim->modelLods->currentModel;
-}
-
-__forceinline void AssignLocString(LocString &dst, const LocString &rhs)
-{
-    dst.resolved = rhs.resolved;
-    dst.stringId = rhs.stringId;
-    dst.text = rhs.text;
-    dst.tlkFlag = rhs.tlkFlag;
-    dst.hasText = rhs.hasText;
-    dst.isLiteral = rhs.isLiteral;
-}
-
-__forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)
-{
-    return table->GetIntByRowId(row, column, &out);
-}
-
-__forceinline bool ReadTableFloat(C2DASource *table, unsigned short row, unsigned int column, float &out)
-{
-    return table->GetFloatByRowId(row, column, &out);
-}
-
-__forceinline bool ReadTableString(C2DASource *table, unsigned short row, unsigned int column, ECBase::ECString &out)
-{
-    return table->GetStringByRowId(row, column, &out);
-}
-
-__forceinline PlaceableStateTable *AcquireStateTableByName(PlaceableStateTableCache *cache,
-                                                           const ECBase::ECString &name)
-{
-    return cache->Acquire(&name);
-}
-
-__forceinline SmartData::SmartObject *GetNamedTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    return tm->GetObject(tm->tokens.GetMemberId(&name));
-}
-
-__forceinline void ClearNamedTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(&name));
-}
-
-__forceinline unsigned short GetPlaceableAppearance(const CCPlaceable *p)
-{
-    return p->appearance;
-}
-
-__forceinline unsigned int GetPlaceableLootableObjectId(const CCPlaceable *p)
-{
-    return p->lootableObjectId;
-}
-
-template <class T>
-__forceinline unsigned char ReadByte(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
-{
-    union {
-        T field;
-        unsigned int bits;
-    } def;
-    def.field = value;
-    return gff->ReadFieldBYTE(h, label, ok, (unsigned char)def.bits);
-}
-
-template <class T> __forceinline int ReadInt(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
-{
-    return gff->ReadFieldINT(h, label, ok, value);
-}
-
-template <class T>
-__forceinline unsigned int ReadDword(CResGFF *gff, unsigned int *h, const char *label, int *ok, T value)
-{
-    return gff->ReadFieldDWORD(h, label, ok, value);
-}
-
-template <class T>
-__forceinline T ReadIntValue(CResGFF *gff, unsigned int *h, const char *label, int *ok, const T &value)
-{
-    return (T)gff->ReadFieldINT(h, label, ok, value);
-}
-
-__forceinline bool IteratorValid(ItemIteratorHandle &it)
-{
-    return it.handle && (unsigned char)it.handle->IsValid();
-}
-
-__forceinline CCItem *IteratorCurrent(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        return it.handle->Current();
-    return 0;
-}
-
-__forceinline void IteratorNext(ItemIteratorHandle &it)
-{
-    if (it.handle)
-        it.handle->Next();
-}
-
-} // namespace
-__forceinline float Abs(float v)
-{
-    return fabs(v);
-}
-
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *arg);
@@ -892,25 +685,12 @@ static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *fie
     return field->offset;
 }
 
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
 static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
                                                    unsigned int &alignment)
 {
     Gff4::File *file = block->file;
     alignment = padding = size = 0;
     return file;
-}
-
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
 }
 
 static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
@@ -5233,25 +5013,6 @@ void CCArea::CreatePoolCreatures()
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
-{
-    out.x = hit.volatilePointX;
-    out.y = hit.volatilePointY;
-    out.z = hit.volatilePointZ;
-}
-
-__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                    bool &missingStorage)
-{
-    if (hits.RawFirst())
-    {
-        missingStorage = false;
-        return (unsigned int)(hits.RawLast() - hits.RawFirst());
-    }
-    missingStorage = true;
-    return 0;
-}
 
 __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
 {

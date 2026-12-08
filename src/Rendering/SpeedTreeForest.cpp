@@ -84,11 +84,6 @@ struct __declspec(align(16)) V3
     }
 };
 
-struct __declspec(align(16)) A16
-{
-    float v[4];
-};
-
 struct V4
 {
     float x, y, z, w;
@@ -340,27 +335,6 @@ float g_debugSpeedTreeWorldTime;
 
 void operator delete(void *) throw();
 
-__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    d->row[0] = s->row[0];
-    d->row[1] = s->row[1];
-    d->row[2] = s->row[2];
-    d->row[3] = s->row[3];
-}
-
-struct Vec3T
-{
-    float x, y, z;
-    int w;
-    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    float *p()
-    {
-        return &x;
-    }
-};
-
 class Axis3
 {
   public:
@@ -371,17 +345,6 @@ class Axis3
     __forceinline operator const float *() const
     {
         return &x;
-    }
-};
-
-class __declspec(align(16)) AlignedQuaternion : public Quaternion
-{
-  public:
-    AlignedQuaternion()
-    {
-    }
-    ~AlignedQuaternion()
-    {
     }
 };
 
@@ -1338,9 +1301,9 @@ Physics::BoxShapePrototype::BoxShapePrototype(float *src)
 // src/Physics/0x0052D380_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
-    : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-                     *reinterpret_cast<const Vec4f *>(
-                         AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+    : ShapePrototype(
+          3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
+          *reinterpret_cast<const Vec4f *>(Quaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
 {
     this->radius = radius;
     this->height = height;
@@ -1902,13 +1865,13 @@ void SpeedTreeModel::SetInstanceConstants(SpeedTreeInstance *instance)
     local.y = src->position.y;
     local.z = src->position.z;
     local.w = 1.0f;
-    ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&local);
-    treePos[3] = src->yaw;
+    treePos.Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&local);
+    treePos.w = src->yaw;
     renderTransform[0] = src->renderTransform[0];
     renderTransform[1] = src->renderTransform[1];
     renderTransform[2] = src->renderTransform[2];
     renderTransform[3] = src->renderTransform[3];
-    ((Math::VectorUA4f *)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src->yawVector);
+    rotationTrigValues.Math::VectorUA4f::VectorUA4f(src->yawVector);
 
     switch (selectedKind)
     {
@@ -2236,9 +2199,9 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         }
         windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(
-                cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
-                cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
+        windSway[i] = (Math::VectorUA4f(cos((float)(t * 0.05000000074505806)) *
+                                            (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
+                                        cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
         count = wind->GetNumLeafAngleMatrices();
         float *out = &AtOrDefault(leafAngles[i], 0).x;
         for (int j = 0; j < count; j++)
@@ -2378,21 +2341,6 @@ void SpeedTreeModel::SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank)
 
 namespace
 {
-__forceinline Math::VectorUA4f *AsVector4(float (&components)[4])
-{
-    return reinterpret_cast<Math::VectorUA4f *>(components);
-}
-
-__forceinline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
-{
-    return *reinterpret_cast<const Math::VectorUA4f *>(components);
-}
-
-__forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
-{
-    return value;
-}
-
 // VC8 places these strings in two different regions of the EH frame.
 // The storage element types retain the original /GS classification.
 class StackMaterialStringW
@@ -2493,11 +2441,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vLightDir");
-        branchMaterial->SetParameter(name.Get(), ShaderVector(lightDirection), true);
+        branchMaterial->SetParameter(name.Get(), lightDirection, true);
     }
     {
         StackMaterialStringU name(L"g_vLightDiffuse");
-        branchMaterial->SetParameter(name.Get(), ShaderVector(lightDiffuse), true);
+        branchMaterial->SetParameter(name.Get(), lightDiffuse, true);
     }
     {
         StackMaterialStringU name(L"g_fTreeScale");
@@ -2505,7 +2453,7 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vTreePos");
-        branchMaterial->SetParameter(name.Get(), ShaderVector(treePos), true);
+        branchMaterial->SetParameter(name.Get(), treePos, true);
     }
     {
         StackMaterialStringU name(L"g_fAlphaMultiplier");
@@ -2513,11 +2461,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vRotationTrigValues");
-        branchMaterial->SetParameter(name.Get(), ShaderVector(rotationTrigValues), true);
+        branchMaterial->SetParameter(name.Get(), rotationTrigValues, true);
     }
     {
         StackMaterialStringU name(L"g_vColorMultiplier");
-        branchMaterial->SetParameter(name.Get(), ShaderVector(colorMultiplier), true);
+        branchMaterial->SetParameter(name.Get(), colorMultiplier, true);
     }
     {
         StackMaterialStringU name(L"g_mIrradianceParams");
@@ -2529,11 +2477,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vLightDir");
-        frondMaterial->SetParameter(name.Get(), ShaderVector(lightDirection), true);
+        frondMaterial->SetParameter(name.Get(), lightDirection, true);
     }
     {
         StackMaterialStringU name(L"g_vLightDiffuse");
-        frondMaterial->SetParameter(name.Get(), ShaderVector(lightDiffuse), true);
+        frondMaterial->SetParameter(name.Get(), lightDiffuse, true);
     }
     {
         StackMaterialStringU name(L"g_fTreeScale");
@@ -2541,7 +2489,7 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vTreePos");
-        frondMaterial->SetParameter(name.Get(), ShaderVector(treePos), true);
+        frondMaterial->SetParameter(name.Get(), treePos, true);
     }
     {
         StackMaterialStringU name(L"g_fAlphaMultiplier");
@@ -2549,11 +2497,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vRotationTrigValues");
-        frondMaterial->SetParameter(name.Get(), ShaderVector(rotationTrigValues), true);
+        frondMaterial->SetParameter(name.Get(), rotationTrigValues, true);
     }
     {
         StackMaterialStringU name(L"g_vColorMultiplier");
-        frondMaterial->SetParameter(name.Get(), ShaderVector(colorMultiplier), true);
+        frondMaterial->SetParameter(name.Get(), colorMultiplier, true);
     }
     {
         StackMaterialStringU name(L"g_mIrradianceParams");
@@ -2565,11 +2513,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vLightDir");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(lightDirection), true);
+        leafMeshMaterial->SetParameter(name.Get(), lightDirection, true);
     }
     {
         StackMaterialStringU name(L"g_vLightDiffuse");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(lightDiffuse), true);
+        leafMeshMaterial->SetParameter(name.Get(), lightDiffuse, true);
     }
     {
         StackMaterialStringU name(L"g_fTreeScale");
@@ -2577,11 +2525,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vTreePos");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(treePos), true);
+        leafMeshMaterial->SetParameter(name.Get(), treePos, true);
     }
     {
         StackMaterialStringU name(L"g_vRotationTrigValues");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(rotationTrigValues), true);
+        leafMeshMaterial->SetParameter(name.Get(), rotationTrigValues, true);
     }
     {
         StackMaterialStringU name(L"g_fAlphaMultiplier");
@@ -2593,11 +2541,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vLeafAngleScalars");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(leafAngleScalars), true);
+        leafMeshMaterial->SetParameter(name.Get(), leafAngleScalars, true);
     }
     {
         StackMaterialStringU name(L"g_vColorMultiplier");
-        leafMeshMaterial->SetParameter(name.Get(), ShaderVector(colorMultiplier), true);
+        leafMeshMaterial->SetParameter(name.Get(), colorMultiplier, true);
     }
     {
         StackMaterialStringU name(L"g_fWindMatrixOffset");
@@ -2605,15 +2553,15 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vCameraAngles");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(SpeedTree::CameraAngles), true);
+        leafCardMaterial->SetParameter(name.Get(), SpeedTree::CameraAngles, true);
     }
     {
         StackMaterialStringU name(L"g_vLightDir");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(lightDirection), true);
+        leafCardMaterial->SetParameter(name.Get(), lightDirection, true);
     }
     {
         StackMaterialStringU name(L"g_vLightDiffuse");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(lightDiffuse), true);
+        leafCardMaterial->SetParameter(name.Get(), lightDiffuse, true);
     }
     {
         StackMaterialStringU name(L"g_fTreeScale");
@@ -2621,11 +2569,11 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vTreePos");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(treePos), true);
+        leafCardMaterial->SetParameter(name.Get(), treePos, true);
     }
     {
         StackMaterialStringU name(L"g_vRotationTrigValues");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(rotationTrigValues), true);
+        leafCardMaterial->SetParameter(name.Get(), rotationTrigValues, true);
     }
     {
         StackMaterialStringU name(L"g_fAlphaMultiplier");
@@ -2637,35 +2585,28 @@ bool SpeedTreeModel::SetupMaterials()
     }
     {
         StackMaterialStringU name(L"g_vLeafAngleScalars");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(leafAngleScalars), true);
+        leafCardMaterial->SetParameter(name.Get(), leafAngleScalars, true);
     }
     {
         StackMaterialStringU name(L"g_vColorMultiplier");
-        leafCardMaterial->SetParameter(name.Get(), ShaderVector(colorMultiplier), true);
+        leafCardMaterial->SetParameter(name.Get(), colorMultiplier, true);
     }
-    branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), ShaderVector(branchAmbient), true);
-    branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), ShaderVector(branchDiffuse), true);
-    branchMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), ShaderVector(branchDiffuseScale),
-                                 true);
+    branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), branchAmbient, true);
+    branchMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), branchDiffuse, true);
+    branchMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), branchDiffuseScale, true);
     branchMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), ShaderVector(frondAmbient), true);
-    frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), ShaderVector(frondDiffuse), true);
-    frondMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), ShaderVector(frondDiffuseScale), true);
+    frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), frondAmbient, true);
+    frondMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), frondDiffuse, true);
+    frondMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), frondDiffuseScale, true);
     frondMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), ShaderVector(leafMeshAmbient),
-                                   true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), ShaderVector(leafMeshDiffuse),
-                                   true);
-    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), ShaderVector(leafMeshDiffuseScale),
-                                   true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafMeshAmbient, true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafMeshDiffuse, true);
+    leafMeshMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafMeshDiffuseScale, true);
     leafMeshMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust,
                                         true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), ShaderVector(leafCardAmbient),
-                                   true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), ShaderVector(leafCardDiffuse),
-                                   true);
-    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), ShaderVector(leafCardDiffuseScale),
-                                   true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialAmbient").Get(), leafCardAmbient, true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vMaterialDiffuse").Get(), leafCardDiffuse, true);
+    leafCardMaterial->SetParameter(StackMaterialStringW(L"g_vDiffuseScale").Get(), leafCardDiffuseScale, true);
     leafCardMaterial->SetFloatParameter(&StackMaterialStringW(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust,
                                         true);
     return true;
@@ -2880,27 +2821,27 @@ extern Math::Vector4f g_treeColorLevelTint;
 // FUNCTION: 0x00530DB0
 void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
 {
-    AsVector4(lightDirection)->VectorUA4f::VectorUA4f(&SpeedTree::LightDirection);
-    AsVector4(lightDiffuse)->VectorUA4f::VectorUA4f(&SpeedTree::LightDiffuse);
+    lightDirection.VectorUA4f::VectorUA4f(&SpeedTree::LightDirection);
+    lightDiffuse.VectorUA4f::VectorUA4f(&SpeedTree::LightDiffuse);
     SpeedTree::GetShaderMatrices(&irradianceParams);
     Math::VectorUA4f tint(&g_treeColorLevelTint);
     tint.x = tint.w * tint.x;
     tint.y = tint.y * tint.w;
     tint.z = tint.w * tint.z;
-    AsVector4(branchDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    AsVector4(frondDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    AsVector4(leafMeshDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    AsVector4(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    AsVector4(branchAmbient)->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
+    branchDiffuseScale.VectorUA4f::VectorUA4f((const void *)&tint);
+    frondDiffuseScale.VectorUA4f::VectorUA4f((const void *)&tint);
+    leafMeshDiffuseScale.VectorUA4f::VectorUA4f((const void *)&tint);
+    leafCardDiffuseScale.VectorUA4f::VectorUA4f((const void *)&tint);
+    branchAmbient.Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
-    branchDiffuseScale[0] = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
-    this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
-    this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
-    AsVector4(frondAmbient)->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
-    frondDiffuseScale[0] *= (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
+    branchDiffuseScale.x = scale * static_cast<volatile float &>(branchDiffuseScale.x);
+    this->branchDiffuseScale.y = this->branchDiffuseScale.y * scale;
+    this->branchDiffuseScale.z = scale * this->branchDiffuseScale.z;
+    frondAmbient.Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
+    frondDiffuseScale.x *= (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
     const double frondScale = (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
-    frondDiffuseScale[1] *= frondScale;
-    frondDiffuseScale[2] *= frondScale;
+    frondDiffuseScale.y *= frondScale;
+    frondDiffuseScale.z *= frondScale;
     Vector3 cameraPosition, cameraDirection;
     CSpeedTreeRT::GetCamera(&cameraPosition.x, &cameraDirection.x);
     __declspec(align(16)) Vector3 cameraVector;
@@ -2925,8 +2866,8 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     __declspec(align(16)) Vector3 lightXY, cameraXY;
     __declspec(align(16)) Vector3 normalized;
     Vector3::Normalized(&cameraXY, &cameraVector);
-    lightXY.x = lightDirection[0];
-    lightXY.y = lightDirection[1];
+    lightXY.x = lightDirection.x;
+    lightXY.y = lightDirection.y;
     lightXY.z = 0.0f;
     cameraXY.x = cameraVector.x;
     cameraXY.y = cameraVector.y;
@@ -2936,7 +2877,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     float zero = 0.0f;
     float dot = lightXY.x * cameraVector.x + lightXY.y * cameraVector.y + zero * zero;
     float half = (float)((dot + 1.0f) * 0.5);
-    lightDiffuse[3] = 1.0f - half;
+    lightDiffuse.w = 1.0f - half;
     CSpeedTreeRT::SGeometry::S360Billboard billboard;
     CSpeedTreeRT::UpdateBillboardLighting(billboard);
     float *p = billboard.normals;
@@ -2992,18 +2933,18 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     billboardTangents[15] = 0.0f;
     UpdateAlphaMultiplier();
     leafLightingAdjust = GetLeafLightingAdjustment();
-    AsVector4(leafMeshAmbient)->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
-    AsVector4(leafMeshDiffuse)->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
-    AsVector4(leafCardAmbient)->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
-    AsVector4(leafCardDiffuse)->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    leafMeshAmbient.Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    leafMeshDiffuse.Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    leafCardAmbient.Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    leafCardDiffuse.Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
     scale = lightShaderParams.lightScalarLeaf * lightShaderParams.lightScalarGlobal;
-    leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
-    leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
-    leafMeshDiffuseScale[2] = scale * leafMeshDiffuseScale[2];
-    leafCardDiffuseScale[0] = static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
-    leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
-    leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
-    AsVector4(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
+    leafMeshDiffuseScale.x = scale * leafMeshDiffuseScale.x;
+    leafMeshDiffuseScale.y = leafMeshDiffuseScale.y * scale;
+    leafMeshDiffuseScale.z = scale * leafMeshDiffuseScale.z;
+    leafCardDiffuseScale.x = static_cast<volatile float &>(leafCardDiffuseScale.x) * scale;
+    leafCardDiffuseScale.y = leafCardDiffuseScale.y * scale;
+    leafCardDiffuseScale.z = scale * leafCardDiffuseScale.z;
+    leafAngleScalars.Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
 // From
@@ -3032,8 +2973,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             V3 dims;
             float pos[3];
             float rot[3];
-            A16 q2;
-            A16 q;
+            Quaternion q2;
+            Quaternion q;
             dims.x = 0.0f;
             dims.y = 0.0f;
             dims.z = 0.0f;
@@ -3063,20 +3004,20 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     p.w = 1.0f;
                     shape->SetPose(*(const IntVec4 *)&p,
                                    *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
-                                       (Quaternion *)&q, (float)(rot[0] * 0.017453279346227646),
+                                       &q, (float)(rot[0] * 0.017453279346227646),
                                        (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
                     proto.AddShape(shape);
                     shape = 0;
                 }
             }
-            SpeedTree::QuaternionFromAngles((Quaternion *)&q2, 0.0f, 0.0f, yaw);
+            SpeedTree::QuaternionFromAngles(&q2, 0.0f, 0.0f, yaw);
             p.x = position.x;
             p.y = position.y;
             p.z = position.z;
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, q2.v);
+            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2.x);
             Physics::PhysicsObject *object = physicsObject;
             SpeedTreeModel *tree = model;
             const ECBase::ECString &name = tree->name;
@@ -4360,9 +4301,9 @@ void SpeedTreeForest::BuildBillboards(bool all)
         return;
     }
     SpeedTreeModel *model = first->model;
-    billboardMaterial->SetParameter(L"g_vLightDiffuse", *AsVector4(model->lightDiffuse), true);
+    billboardMaterial->SetParameter(L"g_vLightDiffuse", model->lightDiffuse, true);
     billboardMaterial->SetParameter(L"g_vCameraAngles", SpeedTree::CameraAngles, true);
-    billboardMaterial->SetParameter(L"g_vLightDir", *AsVector4(model->lightDirection), true);
+    billboardMaterial->SetParameter(L"g_vLightDir", model->lightDirection, true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBNormals"), model->billboardNormals, true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBBinormals"), model->billboardBinormals, true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
@@ -4700,10 +4641,10 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     leafMeshPssmSemantic = 0;
     branchDepthWriteSemantic = 0;
     leafCardDepthWriteSemantic = 0;
-    CopyVector(AsVector4(branchDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(AsVector4(frondDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(AsVector4(leafMeshDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(AsVector4(leafCardDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(&branchDiffuseScale, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(&frondDiffuseScale, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(&leafMeshDiffuseScale, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(&leafCardDiffuseScale, Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
     leafLightingAdjust = 0.0f;
     s_instanceCount = s_instanceCount + 1;
     irradianceParams.resize(0xc);
@@ -5099,7 +5040,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     for (unsigned int i = 0; i < 5; ++i)
     {
         windSwayTime[i] = 0.0f;
-        reinterpret_cast<Math::VectorUA4f &>(windSway[i]) = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        windSway[i] = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
         windPhases[i] = (float)((float)i * (double)0.2f);
