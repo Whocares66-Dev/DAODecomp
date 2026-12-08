@@ -875,7 +875,7 @@ void Physics::PhysicsScene::FetchResults()
                     PhysicsCloth *owner = static_cast<PhysicsCloth *>(cloth->userData);
                     if (owner)
                     {
-                        ISimulatableNode *node = reinterpret_cast<ISimulatableNode *>(owner->simulatableNode);
+                        ISimulatableNode *node = owner->simulatableNode;
                         if (node)
                             node->Update();
                     }
@@ -2172,10 +2172,10 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 }
 
 // FUNCTION: 0x0082B950
-inline void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+inline Physics::PhysicsActor *Physics::PhysicsObject::FindActorBySimulatableNodeName(const ECBase::ECString *name)
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
-    return static_cast<void *>(found->GetPhysicsActor());
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(name);
+    return found->GetPhysicsActor();
 }
 
 // FUNCTION: 0x0082B990

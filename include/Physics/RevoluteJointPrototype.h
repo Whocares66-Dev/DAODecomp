@@ -17,7 +17,7 @@ class RevoluteJointPrototype : public JointPrototype
         *size = sizeof(*this);
         *other = 0;
     }
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00834230
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x00834230
     virtual RevoluteJointPrototype *Clone();             // 0x00833370
     unsigned int GetFlags();                             // 0x00830D20
 

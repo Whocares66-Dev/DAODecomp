@@ -13,7 +13,7 @@ namespace Physics
 class RevoluteJoint : public Physics::Joint
 {
   public:
-    explicit RevoluteJoint(void *owner) : Joint(owner)
+    explicit RevoluteJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~RevoluteJoint()

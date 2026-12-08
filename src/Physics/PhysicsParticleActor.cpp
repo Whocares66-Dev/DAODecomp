@@ -38,7 +38,7 @@ namespace Physics
 {
 void __cdecl DestroyActorUserRecord(NxActor *actor);
 NxMat34 ToNxMat34(const float *m);
-void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+Math::Matrix4x4f *__cdecl FromNxMat34(Math::Matrix4x4f *outMatrix, const NxMat34 *nxMat34);
 NxVec3 __cdecl ToNxVec3(const float *src);
 int __cdecl ToNxEnum(int *mode);
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
@@ -198,7 +198,7 @@ unsigned int Physics::PhysicsParticleActor::GetGroupsMask()
 }
 
 // FUNCTION: 0x00819B60
-void *Physics::PhysicsParticleActor::GetGlobalPose(void *out)
+Math::Matrix4x4f *Physics::PhysicsParticleActor::GetGlobalPose(Math::Matrix4x4f *out)
 {
     NxMat34 m = nxActor->getGlobalPose();
     FromNxMat34(out, &m);

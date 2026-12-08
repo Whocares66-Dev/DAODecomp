@@ -20,7 +20,7 @@ class SphericalJointPrototype : public JointPrototype
         *size = sizeof(*this);
         *extra = 0;
     }
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x00833A70
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x00833A70
     virtual JointPrototype *Clone();                     // 0x008334E0
 
   public:

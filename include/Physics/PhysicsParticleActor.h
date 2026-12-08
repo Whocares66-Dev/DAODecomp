@@ -37,7 +37,7 @@ class PhysicsParticleActor : public IPhysicsActor
   public:
     virtual ~PhysicsParticleActor();                        // 0  0x008199B0 (deleting 0x0081A7C0)
     virtual void GetMemoryFootprint(int *size, int *extra); // 1  0x00819800
-    virtual void *GetGlobalPose(void *out);                 // 2  0x00819B60
+    virtual Math::Matrix4x4f *GetGlobalPose(Math::Matrix4x4f *out);                 // 2  0x00819B60
     virtual void SetGlobalPose(const float *pose);          // 3  0x00819B90
     virtual void AddForceAtPos(const float *force, const float *pos,
                                int mode); // 4  0x00819BF0

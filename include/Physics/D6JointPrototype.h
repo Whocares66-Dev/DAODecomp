@@ -21,7 +21,7 @@ struct D6JointPrototype : public JointPrototype
         *size = sizeof(*this);
         *other = 0;
     }
-    virtual void *CreateJoint(ActorRef *a, ActorRef *b); // 0x008362B0
+    virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b); // 0x008362B0
     virtual D6JointPrototype *Clone();                   // 0x00832D80
     unsigned int GetFlags();                             // 0x00830D00
 

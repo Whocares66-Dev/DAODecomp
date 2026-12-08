@@ -716,7 +716,7 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
 // FUNCTION: 0x00839F10
 Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc, const ECBase::ECString *nodeName, Physics::MeshFootprint *meshData)
 {
-    void *node = owner->FindSimulatableNodeByName(nodeName);
+    ISimulatableNode *node = owner->FindSimulatableNodeByName(nodeName);
     PhysicsCloth *c = new PhysicsCloth(desc, meshData, this, node);
     return Finalize(c, desc, &cloths);
 }

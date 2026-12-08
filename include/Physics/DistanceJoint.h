@@ -10,7 +10,7 @@ namespace Physics
 class DistanceJoint : public Physics::Joint
 {
   public:
-    explicit DistanceJoint(void *owner) : Joint(owner)
+    explicit DistanceJoint(NxJoint *owner) : Joint(owner)
     {
     }
     virtual ~DistanceJoint()

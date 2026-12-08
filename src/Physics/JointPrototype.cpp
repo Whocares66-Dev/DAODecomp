@@ -88,11 +88,6 @@ int ToNxD6JointMotion(int *motion);
 
 int ToNxJointProjectionMode(int *mode);
 
-static __forceinline PhysicsActor *AsPhysicsActor(ActorRef *ref)
-{
-    return reinterpret_cast<PhysicsActor *>(ref);
-}
-
 #define ToNxSpringDesc(ptr) (reinterpret_cast<const NxSpringDesc &>(ToNxVec3(ptr)))
 
 static const float s_infinity = std::numeric_limits<float>::infinity();
@@ -554,11 +549,11 @@ JointPrototype *SphericalJointPrototype::Clone()
 // FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
 
 // FUNCTION: 0x00833690
-void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
+Joint *FixedJointPrototype::CreateJoint(PhysicsActor *p1, PhysicsActor *p2)
 {
     NxFixedJointDesc desc;
-    PhysicsActor *actorObjA = AsPhysicsActor(p1);
-    PhysicsActor *actorObjB = AsPhysicsActor(p2);
+    PhysicsActor *actorObjA = p1;
+    PhysicsActor *actorObjB = p2;
     NxActor *a0 = actorObjA->GetNxActor(0);
     NxActor *raw1 = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -576,16 +571,16 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
     desc.jointFlags |= (collisionEnabled == 1);
     if (!desc.isValid())
         return 0;
-    void *owner = scene->createJoint(desc);
-    return new FixedJoint(owner);
+    NxJoint *joint = scene->createJoint(desc);
+    return new FixedJoint(joint);
 }
 
 // FUNCTION: 0x00833A70
-void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *SphericalJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxSphericalJointDesc desc;
-    PhysicsActor *actorA = AsPhysicsActor(a);
-    PhysicsActor *actorB = AsPhysicsActor(b);
+    PhysicsActor *actorA = a;
+    PhysicsActor *actorB = b;
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -620,11 +615,11 @@ void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x00834230
-void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *RevoluteJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxRevoluteJointDesc desc;
-    PhysicsActor *actorA = AsPhysicsActor(a);
-    PhysicsActor *actorB = AsPhysicsActor(b);
+    PhysicsActor *actorA = a;
+    PhysicsActor *actorB = b;
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -656,11 +651,11 @@ void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x008348C0
-void *CylindricalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *CylindricalJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxCylindricalJointDesc desc;
-    PhysicsActor *actorObjA = AsPhysicsActor(a);
-    PhysicsActor *actorObjB = AsPhysicsActor(b);
+    PhysicsActor *actorObjA = a;
+    PhysicsActor *actorObjB = b;
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -683,11 +678,11 @@ void *CylindricalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x00834CA0
-void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *DistanceJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxDistanceJointDesc desc;
-    PhysicsActor *actorA = AsPhysicsActor(a);
-    PhysicsActor *actorB = AsPhysicsActor(b);
+    PhysicsActor *actorA = a;
+    PhysicsActor *actorB = b;
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -715,11 +710,11 @@ void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x008351A0
-void *PointInPlaneJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *PointInPlaneJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxPointInPlaneJointDesc desc;
-    PhysicsActor *actorObjA = AsPhysicsActor(a);
-    PhysicsActor *actorObjB = AsPhysicsActor(b);
+    PhysicsActor *actorObjA = a;
+    PhysicsActor *actorObjB = b;
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -742,11 +737,11 @@ void *PointInPlaneJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x00835580
-void *PointOnLineJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *PointOnLineJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxPointOnLineJointDesc desc;
-    PhysicsActor *actorObjA = AsPhysicsActor(a);
-    PhysicsActor *actorObjB = AsPhysicsActor(b);
+    PhysicsActor *actorObjA = a;
+    PhysicsActor *actorObjB = b;
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -769,11 +764,11 @@ void *PointOnLineJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x00835960
-void *PrismaticJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *PrismaticJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxPrismaticJointDesc desc;
-    PhysicsActor *actorObjA = AsPhysicsActor(a);
-    PhysicsActor *actorObjB = AsPhysicsActor(b);
+    PhysicsActor *actorObjA = a;
+    PhysicsActor *actorObjB = b;
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -796,11 +791,11 @@ void *PrismaticJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x00835D40
-void *PulleyJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *PulleyJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxPulleyJointDesc desc;
-    PhysicsActor *actorA = AsPhysicsActor(a);
-    PhysicsActor *actorB = AsPhysicsActor(b);
+    PhysicsActor *actorA = a;
+    PhysicsActor *actorB = b;
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -830,11 +825,11 @@ void *PulleyJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 }
 
 // FUNCTION: 0x008362B0
-void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+Joint *D6JointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
 {
     NxD6JointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorA = a;
+    PhysicsActor *actorB = b;
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
