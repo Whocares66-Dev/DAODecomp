@@ -397,22 +397,10 @@ HeroInfo::~HeroInfo()
 {
 }
 
-template <class T> struct DynArrayBounds
-{
-    T *first;
-    T *last;
-};
-
-template <class T> inline const DynArrayBounds<T> &GetDynArrayBounds(const ECBase::ECDynArray<T> &arr)
-{
-    return reinterpret_cast<const DynArrayBounds<T> &>(const_cast<ECBase::ECDynArray<T> &>(arr).RawFirstRef());
-}
-
-template <class T> inline unsigned DynArrayGetCount(const DynArrayBounds<T> &range)
-{
-    return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
-}
-
+// Used only by HandleMessage(SelectHeroMessage) 0x006D1790, kept: the exe computes a zero count on the null start
+// and compares it (jae). The plain `(unsigned)idx < heroList.GetValueAddress()->size()` lets VC8 send the null start
+// straight to the exit (173 bytes, exe 180); `idx < (int)...->size()` keeps the zero count but compares signed (jge,
+// 1 byte differs).
 template <class T> inline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
 {
     return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
@@ -446,13 +434,12 @@ template <class T> inline const Messages::Observable *AttrObsPtr(const SmartData
 // FUNCTION: 0x006CBF10
 void SaveLoadProxy::ChooseHero()
 {
-    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-    if (DynArrayGetCount(GetDynArrayBounds(*heroes)) != 0)
+    if (heroList.GetValueAddress()->size() != 0)
     {
-        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
+        SmartData::Attribute<ECBase::ECString> *source = &(*heroList.GetValueAddress())[0]->m70;
         currentHero.value = *AttrValuePtr(source);
         currentHero.observers = AttrObsPtr(source)->observers;
-        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
+        currentHeroDir.Set((*heroList.GetValueAddress())[0]->m98);
     }
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
@@ -1208,13 +1195,12 @@ void SaveLoadProxy::ResetForPregame()
     SetStringAttribute(selected = &currentHero, L"");
     SetStringAttribute(&currentHeroDir, L"");
 
-    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-    if (DynArrayGetCount(GetDynArrayBounds(*heroes)))
+    if (heroList.GetValueAddress()->size() != 0)
     {
-        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
+        SmartData::Attribute<ECBase::ECString> *source = &(*heroList.GetValueAddress())[0]->m70;
         selected->value = *AttrValuePtr(source);
         selected->observers = AttrObsPtr(source)->observers;
-        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
+        currentHeroDir.Set((*heroList.GetValueAddress())[0]->m98);
     }
 }
 
@@ -1535,7 +1521,7 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
     }
 
     ECBase::ECDynArray<SaveFileInfo *> *saves = saveFileList.GetValueAddress();
-    if (DynArrayGetCount(GetDynArrayBounds(*saves)) == 0)
+    if (saveFileList.GetValueAddress()->size() == 0)
         return false;
     if (saveIndex >= saves->InlineSize())
         return false;

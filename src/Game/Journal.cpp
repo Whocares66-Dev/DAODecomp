@@ -101,12 +101,6 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth()) return n;
-}
-
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribute<
     ECBase::ECDynArray<CodexEntry *> >::GetValueAddress()
@@ -119,11 +113,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
-
-template <class T> static inline T &AtRef(ECBase::ECDynArray<T> &a, unsigned int i)
-{
-    return a[i];
-}
 
 static inline unsigned ObjectIdOf(CCObject *object)
 {
@@ -772,18 +761,13 @@ CodexEntry *CodexGroup::FindEntry(const ECBase::ECString *resRef)
 {
     CodexEntry *result = 0;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
-    unsigned int i = 0;
-    if (CallVectorSize(list) > 0)
+    for (unsigned int i = 0; i < list->size(); ++i)
     {
-        do
+        if (*(*list)[i]->resRef.GetValueAddress() == *resRef)
         {
-            if (*(*list)[i]->resRef.GetValueAddress() == *resRef)
-            {
-                result = (*list)[i];
-                break;
-            }
-            ++i;
-        } while (i < CallVectorSize(list));
+            result = (*list)[i];
+            break;
+        }
     }
     return result;
 }
@@ -793,17 +777,12 @@ void CodexGroup::RefreshUpdated()
 {
     bool any = false;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
-    unsigned int i = 0;
-    if (CallVectorSize(list) > 0)
+    for (unsigned int i = 0; i < list->size(); ++i)
     {
-        do
+        if ((*list)[i]->updated.Get())
         {
-            if ((*list)[i]->updated.Get())
-            {
-                any = true;
-            }
-            ++i;
-        } while (i < CallVectorSize(list));
+            any = true;
+        }
     }
     *updated.GetValueAddress() = any;
     updated.NotifyObservers();
@@ -813,16 +792,11 @@ void CodexGroup::RefreshUpdated()
 void CodexGroup::ClearUpdated()
 {
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
-    unsigned int i = 0;
-    if (CallVectorSize(list) > 0)
+    for (unsigned int i = 0; i < list->size(); ++i)
     {
-        do
-        {
-            *(*list)[i]->updated.GetValueAddress() = false;
-            CodexEntry *entry = (*list)[i];
-            entry->updated.NotifyObservers();
-            ++i;
-        } while (i < CallVectorSize(list));
+        *(*list)[i]->updated.GetValueAddress() = false;
+        CodexEntry *entry = (*list)[i];
+        entry->updated.NotifyObservers();
     }
     *updated.GetValueAddress() = false;
     updated.NotifyObservers();
@@ -891,17 +865,12 @@ bool Journal::HandleMessage(const MarkAllCodexAsReadMessage &message)
 {
     (void)message;
     ECBase::ECDynArray<CodexGroup *> *v = codexGroups.GetValueAddress();
-    unsigned int i = 0;
-    if (CallVectorSize(v) > 0)
+    for (unsigned int i = 0; i < v->size(); ++i)
     {
-        do
+        if ((*v)[i] != 0)
         {
-            if ((*v)[i] != 0)
-            {
-                (*v)[i]->ClearUpdated();
-            }
-            i = i + 1;
-        } while (i < CallVectorSize(v));
+            (*v)[i]->ClearUpdated();
+        }
     }
     *codexUpdated.GetValueAddress() = false;
     codexUpdated.NotifyObservers();
@@ -913,21 +882,14 @@ void Journal::RefreshCodexUpdated()
 {
     bool flag = false;
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
-    unsigned int i = 0;
-    unsigned int count = CallVectorSize(groups);
-    if (count > 0)
+    for (unsigned int i = 0; i < groups->size(); ++i)
     {
-        do
+        (*groups)[i]->RefreshUpdated();
+        bool b = (*groups)[i]->updated.Get();
+        if (b != 0)
         {
-            (*groups)[i]->RefreshUpdated();
-            bool b = (*groups)[i]->updated.Get();
-            if (b != 0)
-            {
-                flag = true;
-            }
-            i = i + 1;
-            count = CallVectorSize(groups);
-        } while (i < count);
+            flag = true;
+        }
     }
     *codexUpdated.GetValueAddress() = flag;
     codexUpdated.NotifyObservers();
@@ -1451,12 +1413,12 @@ void ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLooku
 PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
 {
     ECBase::ECDynArray<PlotGroup *> groups(*plotGroups.GetValueAddress());
-    for (unsigned int i = 0; i < groups.InlineSize(); ++i)
+    for (unsigned int i = 0; i < groups.size(); ++i)
     {
-        bool eq = AtRef(groups, i)->resRef.GetValueAddress()->EqualsNoCase(name);
+        bool eq = groups[i]->resRef.GetValueAddress()->EqualsNoCase(name);
         if (eq)
         {
-            return AtRef(groups, i);
+            return groups[i];
         }
     }
     return 0;
@@ -2375,47 +2337,37 @@ void Journal::SortCodexEntries()
 {
     int index = 1;
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
-    unsigned int g = 0;
-    if (CallVectorSize(groups) > 0U)
+    for (unsigned int g = 0; g < groups->size(); ++g)
     {
-        do
+        CodexGroup **gp = &(*groups)[g];
+        ECBase::ECDynArray<CodexEntry *> *ents = (*gp)->codexList.GetValueAddress();
+        if (ents->InlineSize() == 0)
         {
-            CodexGroup **gp = &(*groups)[g];
-            ECBase::ECDynArray<CodexEntry *> *ents = (*gp)->codexList.GetValueAddress();
-            if (ents->InlineSize() == 0)
+            delete (*groups)[g];
+            groups->RemoveValue((*groups)[g]);
+            g--;
+        }
+        else
+        {
+            CodexEntry **last = ents->RawLast();
+            CodexEntryNameLess pred;
+            if (ents->RawFirst() > last)
             {
-                delete (*groups)[g];
-                groups->RemoveValue((*groups)[g]);
-                g--;
+                _invalid_parameter_noinfo();
             }
-            else
+            CodexEntry **first = ents->RawFirst();
+            if (first > ents->RawLast())
             {
-                CodexEntry **last = ents->RawLast();
-                CodexEntryNameLess pred;
-                if (ents->RawFirst() > last)
-                {
-                    _invalid_parameter_noinfo();
-                }
-                CodexEntry **first = ents->RawFirst();
-                if (first > ents->RawLast())
-                {
-                    _invalid_parameter_noinfo();
-                }
-                std::_Sort(first, last, (last - first), pred);
-                unsigned int i = 0;
-                if (CallVectorSize(ents) > 0U)
-                {
-                    do
-                    {
-                        CodexEntry **ep = &(*ents)[i];
-                        (*ep)->index.Set(index);
-                        index = index + 1;
-                        i = i + 1;
-                    } while (i < CallVectorSize(ents));
-                }
+                _invalid_parameter_noinfo();
             }
-            g = g + 1;
-        } while (g < CallVectorSize(groups));
+            std::_Sort(first, last, (last - first), pred);
+            for (unsigned int i = 0; i < ents->size(); ++i)
+            {
+                CodexEntry **ep = &(*ents)[i];
+                (*ep)->index.Set(index);
+                index = index + 1;
+            }
+        }
     }
 }
 
