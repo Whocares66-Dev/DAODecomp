@@ -804,9 +804,9 @@ void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const
 
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
-void Graphics::MaterialState::AddDeviceStatePair(void *pair)
+void Graphics::MaterialState::AddDeviceStatePair(const DeviceStatePair *pair)
 {
-    deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
+    deviceStates.push_back(*pair);
 }
 
 // FUNCTION: 0x004FA490
@@ -965,10 +965,9 @@ void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString 
 }
 
 // FUNCTION: 0x004FBA20
-void Graphics::MaterialState::Clone(void *into)
+void Graphics::MaterialState::Clone(Multithreading::SynchSafePointer<MaterialState> *into)
 {
-    Multithreading::SynchSafePointer<MaterialState> &copy =
-        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    Multithreading::SynchSafePointer<MaterialState> &copy = *into;
     GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     copy = new MaterialState(driver);
     copy.Get()->SetName(name);

@@ -28,7 +28,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     ECBase::ECDynArray<MaterialSamplerState> &GetSamplerStates(); // 0x00423DF0
     unsigned int GetSerial();                                     // folded Stub::GetDword_0x4C (0x00424060)
     bool IsValid();
-    void AddDeviceStatePair(void *pair); // 0x004FA480
+    void AddDeviceStatePair(const DeviceStatePair *pair); // 0x004FA480
     ECBase::ECString *GetName();         // 0x004F9390
     // Parsers of the XML state names and values: ecx is this, though the bodies
     // never read it (ret 4).
@@ -40,7 +40,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     void AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
                          const ECBase::ECString &texture);  // 0x004FB8B0
     void SetName(const ECBase::ECString &name);             // 0x0050C500
-    void Clone(void *into);                                 // 0x004FBA20
+    void Clone(Multithreading::SynchSafePointer<MaterialState> *into);                                 // 0x004FBA20
     void Finalize();                                        // 0x005BDCF0 (folded no-op)
     ECBase::ECString name;                                  // +0x08 (0x004FB734)
     bool valid;                                             // +0x24 (0x004FB78E)
