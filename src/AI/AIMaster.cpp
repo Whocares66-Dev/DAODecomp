@@ -176,9 +176,9 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     void *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
     {
-        int *pv = (int *)eventQueue.GetNodeValue(it);
-        int b = pv[2];
-        int a = pv[1];
+        CAIEvent *pv = (CAIEvent *)eventQueue.GetNodeValue(it);
+        int b = pv->dueMilliseconds;
+        int a = pv->dueDay;
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
         if (wt->CompareTimes(a, b, param_1, param_2) == 1)
         {
@@ -244,9 +244,9 @@ int AIMaster::EventPending(int param_1, int param_2)
     {
         return 0;
     }
-    int *pv = (int *)eventQueue.GetFrontValue();
-    int b = pv[2];
-    int a = pv[1];
+    CAIEvent *pv = (CAIEvent *)eventQueue.GetFrontValue();
+    int b = pv->dueMilliseconds;
+    int a = pv->dueDay;
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
     int r = wt->CompareTimes(a, b, param_1, param_2);
     return r <= 0;
