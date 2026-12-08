@@ -58,13 +58,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// Use the template-view storage for the unaligned orientation between field
-// reads.
-inline void *operator new(size_t, Gff4::TemplateView *storage)
-{
-    return storage;
-}
-
 static inline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -87,9 +80,9 @@ template <> inline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArr
 }
 
 // FUNCTION: 0x007C4C30
-__declspec(noinline) TargetIterator::TargetIterator(void *searcher)
+__declspec(noinline) TargetIterator::TargetIterator(int referenceId)
 {
-    unk4 = (int)searcher;
+    targetId = referenceId;
 }
 
 // From src/Game/0x007C4C50_TargetIterator_TargetIterator.cpp
@@ -101,7 +94,7 @@ TargetIterator::~TargetIterator()
 // From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60
 AreaObjectsIterator::AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter)
-    : TargetIterator((void *)referenceId), filter(filter)
+    : TargetIterator(referenceId), filter(filter)
 {
 }
 
@@ -236,8 +229,8 @@ int TargetIterator::StepSortedTarget(int step)
     if (!cands.empty())
     {
         CCObject *sel;
-        if (unk4 != -1)
-            sel = g_clientExoApp->GetObjectById(unk4);
+        if (targetId != -1)
+            sel = g_clientExoApp->GetObjectById(targetId);
         else
             sel = 0;
         int idx = cands.IndexOf(sel);
@@ -257,13 +250,13 @@ int TargetIterator::StepSortedTarget(int step)
                 _invalid_parameter_noinfo();
             p = cands.RawFirst() + r;
         }
-        unk4 = (*p)->CGameObject_data.Get();
+        targetId = (*p)->CGameObject_data.Get();
     }
     else
     {
-        unk4 = -1;
+        targetId = -1;
     }
-    return unk4;
+    return targetId;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

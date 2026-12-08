@@ -259,10 +259,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2,
                        bool param_3);          // 0x0073DE70
     bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
-    bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, void *controller,
+    bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller,
                                    bool excludeCreatures); // 0x0067CFA0
-    bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void *mover, int limitToStartRadii,
-                                   int testPushAside, void *outBlockerId,
+    bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
+                                   int testPushAside, unsigned int *outBlockerId,
                                    int testWalkTarget);                                            // 0x0073D780
     unsigned char LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId, int flags); // 0x0067C3F0
     bool LineOfSightRaised(float *from, float *to, int mask, float fromRaise, float toRaise,
@@ -415,7 +415,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and inserts a new 0x14-byte
     // TeamMap into its tree (std::map::insert 0x00A5F4B0)
     Map<int, TeamMap *> teamMaps; // +0x218
-    unsigned char unk22C;         // +0x22C
+    unsigned char gridMaskBytes;         // +0x22C
     int unk230;                   // +0x230
     int loadingFromSave;          // +0x234: set during CCArea::Load from save tree, cleared when load finishes
     unsigned short loadScreenId;  // +0x238
@@ -499,7 +499,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     unsigned int treeNodesUsed[2];                  // +0x5D8
     int queryBranchesVisited;                       // +0x5E0
     int queryLeavesTested;                          // +0x5E4
-    int unk5E8;                                     // +0x5E8
+    int creatureTreeCount;                                     // +0x5E8
     int queryLeavesRejected;                        // +0x5EC
     int queryBranchesCulled;                        // +0x5F0
     Renderer::FrameBufferEffects *frameEffects;     // +0x5F4
@@ -519,8 +519,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     EC::ChunkManager *chunkManager_658;               // +0x658
     EffectList *effectList;                           // +0x65C
     unsigned int flags;                               // +0x660
-    unsigned int unk664;                              // +0x664
-    unsigned int unk668;                              // +0x668
+    unsigned int gridWidth;                              // +0x664
+    unsigned int gridHeight;                              // +0x668
     unsigned int noRest;                              // +0x66C
     ECBase::ECDynArray<unsigned int> staticObjectIds; // +0x670
     ECBase::ECDynArray<unsigned int> creatures;       // +0x680

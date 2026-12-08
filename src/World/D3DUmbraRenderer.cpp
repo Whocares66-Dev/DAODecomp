@@ -117,8 +117,8 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *qu
 
 {
     D3DDeviceStateCache *sc = &this->driver->stateCache;
-    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(),
-                               0x66, (void *)query->getVertices(), 0xc);
+    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), query->getTriangles(),
+                               0x66, query->getVertices(), 0xc);
 }
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp

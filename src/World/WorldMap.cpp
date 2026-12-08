@@ -620,11 +620,6 @@ void WorldMap::RefreshPlayerPins()
     }
 }
 
-static inline MessageRegistry *AsMessageRegistry(WorldMap *self)
-{
-    return reinterpret_cast<MessageRegistry *>(self);
-}
-
 static inline const ECBase::ECString &AsStringArg(const unsigned int &slot)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&slot);

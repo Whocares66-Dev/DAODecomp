@@ -355,8 +355,8 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 // FUNCTION: 0x0045C650 ECBase::ECDynArray<Graphics::IRenderableNode*>::Sort<Renderer::TransformDistanceLess>
 
 // FUNCTION: 0x0045C6C0
-Renderer::EclipseUmbraCommander::EclipseUmbraCommander(void *owner)
-    : Umbra::Commander(), owner((EclipseUmbraScene *)owner), v1(0), v2(0), v3(0)
+Renderer::EclipseUmbraCommander::EclipseUmbraCommander(EclipseUmbraScene *owner)
+    : Umbra::Commander(), owner(owner), v1(0), v2(0), v3(0)
 {
     v1.ReserveIfAboveSize(0x200);
     v3.ReserveIfAboveSize(0x100);

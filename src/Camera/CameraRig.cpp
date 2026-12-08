@@ -904,7 +904,7 @@ void CameraRig::ReleasePullIn(float dt)
                 float *pfVar3 = (float *)Vector3::Scale3(&local50.x, &local70.x, local78);
                 _mm_store_ps(&local60.x, _mm_add_ps(rawPosition.v, *(__m128 *)pfVar3));
                 World::HitResult hit;
-                if (w->SweepCapsuleNearest(&hit, &finalPosition.x, &local60.x, 0.25f, 0x1024, 0))
+                if (w->SweepCapsuleNearest(&hit, &finalPosition, &local60.x, 0.25f, 0x1024, 0))
                 {
                     pullInReleaseSpeed = 0.0f;
                     return;
@@ -936,7 +936,7 @@ void CameraRig::UpdatePullIn(float dt)
         if (w != 0)
         {
             World::HitResult hit;
-            bool hitSomething = w->SweepCapsuleNearest(&hit, &centre.x, &rawPosition.x, 0.25f, 0x1024, 0);
+            bool hitSomething = w->SweepCapsuleNearest(&hit, &centre, &rawPosition.x, 0.25f, 0x1024, 0);
             if (hitSomething)
             {
                 ApplyPullInHit((const Math::Vector4f *)(&hit), dt);

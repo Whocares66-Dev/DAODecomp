@@ -74,7 +74,7 @@ class World
     void ClassifyHit(HitResult *out,
                      Math::CollisionOutputParameter *hit);                                             // 0x00648B70
     void CollectRayHits(void *hits, const float *from, const float *to, unsigned int mask, bool flag); // 0x00648BD0
-    void OverlapSphere(void *hits, const float *center, float radius,
+    void OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius,
                        unsigned int mask); // 0x00648C00
     bool RaycastClosest(HitResult *out, const float *from, const float *to,
                         unsigned int mask); // 0x00648C60
@@ -82,7 +82,7 @@ class World
                     float radius); // 0x00648DA0
     void RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to,
                           unsigned int mask); // 0x00648FC0
-    bool SweepCapsuleNearest(HitResult *out, const void *from, const float *to, float radius, unsigned int mask,
+    bool SweepCapsuleNearest(HitResult *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
                              int mode); // 0x00649280
     bool OverlapSphereNearest(HitResult *out, const Math::Vector4f *center, float radius,
                               unsigned int mask); // 0x006493E0

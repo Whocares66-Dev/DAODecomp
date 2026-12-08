@@ -50,7 +50,7 @@ class __declspec(align(16)) ModelPlacement
   public:
     typedef MeshLightmapRecord LightmapAtlas;
 
-    static Graphics::IBaseObject *CreateObject(void *);                      // 0x005CC5D0
+    static Graphics::IBaseObject *CreateObject(ModelPlacement *);                      // 0x005CC5D0
     ~ModelPlacement();                                      // 0x005CD610
     ModelPlacement();                                       // 0x005CE8A0
     ModelPlacement &operator=(const ModelPlacement &other); // 0x005CEDD0

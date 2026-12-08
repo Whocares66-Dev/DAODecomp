@@ -3,6 +3,7 @@
 
 // Keep each header's private support declarations separate.
 #include "PCH/WorldPCH.h"
+#include "EC/RoomModelUse.h"
 #define NOMINMAX
 
 // Keep this expression at x87 precision until the result is passed to SetLod.
@@ -129,30 +130,6 @@ extern float g_cutoffFade;
 
 extern unsigned char g_captureMovie;
 
-// CountModelUses shares the model-count map used by CRoom::CountModelUses.
-struct RoomModelUse
-{
-    ECBase::ECString name;
-    unsigned int renderableNodes;
-    int primitives;
-};
-
-struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
-{
-    size_t operator()(const RoomModelUse &key) const
-    {
-        return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
-    }
-
-    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
-    {
-        return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
-               const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
-    }
-};
-
-typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
-
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 
 namespace Math
@@ -265,9 +242,9 @@ EC::TileFade::~TileFade() throw()
 namespace EC
 {
 // FUNCTION: 0x005CBD00
-void ChunkTile::SetBounds(const void *sphere, float radius)
+void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
 {
-    __m128 s = *(const __m128 *)sphere;
+    __m128 s = sphere->v;
     _mm_store_ps((float *)&boundsSphere, s);
     boundsRadius = radius;
     radiusSq = radius * radius;
@@ -492,9 +469,8 @@ void Math::SineFade::Advance(float dt)
 
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
-Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
+Graphics::IBaseObject *EC::ModelPlacement::CreateObject(ModelPlacement *self)
 {
-    ModelPlacement *self = static_cast<ModelPlacement *>(placement);
     Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
@@ -507,9 +483,8 @@ Graphics::IBaseObject *EC::ModelPlacement::CreateObject(void *placement)
 namespace EC
 {
 // FUNCTION: 0x005CC600
-void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, void *detailRecord)
+void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, ModelPlacement *rec)
 {
-    ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
     if (rec->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager::Get()->ApplyLightmapToExistingModel(
@@ -543,9 +518,9 @@ unsigned int ECBase::ECString::LowerCaseCrc32()
 namespace EC
 {
 // FUNCTION: 0x005CC770
-void ChunkTile::RemoveOtherDetailModels(void *layout)
+void ChunkTile::RemoveOtherDetailModels(ChunkManager *layout)
 {
-    ChunkManager *lay = static_cast<ChunkManager *>(layout);
+    ChunkManager *lay = layout;
     int level = 0;
     Graphics::IBaseObject **slot = detail;
     for (; level < 2; ++level)
@@ -677,7 +652,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
 }
 
 // FUNCTION: 0x005CC9E0
-void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag)
+void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, bool flag)
 {
     if (detail[currentDetail] != 0 && detail[currentDetail] != model)
     {
@@ -689,7 +664,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag
     {
         detail[currentDetail] = model;
         model->SetRoom(ownerChunk);
-        Graphics::ISceneInstance *scene = static_cast<ChunkManager *>(layout)->scene;
+        Graphics::ISceneInstance *scene = layout->scene;
         if (!model->IsInScene(scene))
         {
             scene->PlaceModelObject(model, ownerChunk, &records[currentDetail]);
@@ -697,7 +672,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
         {
-            float d = static_cast<ChunkManager *>(layout)->fb0;
+            float d = layout->fb0;
             float b = (float)(d + 70.0);
             double a = d * 1.100000023841858;
             detailSwitchDistance = (float)(a < b ? b : a);
@@ -733,9 +708,9 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, void *layout, bool flag
 }
 
 // FUNCTION: 0x005CCBC0
-void ChunkTile::SetDetail(int d, void *layout, bool block)
+void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
 {
-    if (layout != 0 && static_cast<ChunkManager *>(layout)->f561 != 0)
+    if (layout != 0 && layout->f561 != 0)
     {
         d = 0;
     }
@@ -809,7 +784,7 @@ void ChunkTile::SetDetail(int d, void *layout, bool block)
 }
 
 // FUNCTION: 0x005CCE80
-void ChunkTile::DropToCoarseDetail(void *layout)
+void ChunkTile::DropToCoarseDetail(ChunkManager *layout)
 {
     if (currentDetail == 0)
     {
@@ -839,12 +814,12 @@ int EC::CExteriorChunk::GetState()
 namespace EC
 {
 // FUNCTION: 0x005CCFE0
-void ChunkTile::ChooseDetail(void *pos, void *layout)
+void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
 {
     V4 dv;
     __m128 bs = boundsSphere.m;
-    dv.m = _mm_sub_ps(*(const __m128 *)pos, bs);
-    ChunkManager *mgrLayout = static_cast<ChunkManager *>(layout);
+    dv.m = _mm_sub_ps(pos->v, bs);
+    ChunkManager *mgrLayout = layout;
     bool flag;
     float dist = LenSq(dv);
     unsigned int detailIndex = 1;
@@ -901,7 +876,7 @@ void ChunkTile::ChooseDetail(void *pos, void *layout)
 }
 
 // FUNCTION: 0x005CD180
-void ChunkTile::Update(float dt, void *pos, void *layout)
+void ChunkTile::Update(float dt, const Math::Vector4f *pos, ChunkManager *layout)
 {
     if (fade.active)
     {
@@ -991,11 +966,10 @@ ChunkTile::~ChunkTile()
 }
 
 // FUNCTION: 0x005CD920
-void ChunkTile::CollectModels(void *outVector)
+void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 {
     if (!(distSq / radiusSq > 2500.0))
     {
-        ECBase::ECDynArray<Graphics::IBaseObject *> *out = (ECBase::ECDynArray<Graphics::IBaseObject *> *)outVector;
         Graphics::IBaseObject **p = detail;
         int i = 2;
         do
@@ -1169,9 +1143,9 @@ inline bool EC::CExteriorChunk::IsLoaded()
 }
 
 // FUNCTION: 0x005CE390
-inline int *EC::CExteriorChunk::GetModelPlacements()
+inline EC::ModelPlacementArray *EC::CExteriorChunk::GetModelPlacements()
 {
-    return reinterpret_cast<int *>(&placements);
+    return &placements;
 }
 
 // FUNCTION: 0x005CE3A0
@@ -1181,7 +1155,7 @@ inline void IRoomLayout::SetFogColor(const Math::Vector4f &value)
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void IRoomLayout::Update(float, void *)
+void IRoomLayout::Update(float, IAreaLayout *)
 {
 }
 
@@ -1204,7 +1178,7 @@ inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int in
 }
 
 // FUNCTION: 0x005CE410
-inline void EC::CExteriorChunk::Update(float dt, void *layout)
+inline void EC::CExteriorChunk::Update(float dt, IAreaLayout *layout)
 {
     if (collisionTreeForest != 0 && g_cutoffFade != cutoffFade)
     {
@@ -1214,7 +1188,8 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = &sceneObjects;
     objects->Clear(false);
     Math::Vector4f position;
-    position.v = static_cast<ChunkManager *>(layout)->streamPoint.v;
+    ChunkManager *manager = static_cast<ChunkManager *>(layout);
+    position.v = manager->streamPoint.v;
     ChunkTile **begin;
     ChunkTile **end;
     chunks.GetRange(&begin, &end);
@@ -1223,7 +1198,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
     {
         do
         {
-            (*tile)->Update(dt, &position, layout);
+            (*tile)->Update(dt, &position, manager);
             (*tile)->CollectModels(objects);
             ++tile;
         } while (tile < end);
@@ -1231,7 +1206,7 @@ inline void EC::CExteriorChunk::Update(float dt, void *layout)
 }
 
 // FUNCTION: 0x005CE4C0
-inline void EC::CExteriorChunk::Unload(void *layout, int flag)
+inline void EC::CExteriorChunk::Unload(IAreaLayout *layout, int flag)
 {
     ChunkManager *area = static_cast<ChunkManager *>(layout);
     if (static_cast<unsigned char>(flag))

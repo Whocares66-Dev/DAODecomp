@@ -18,9 +18,9 @@
 //   create()                                   0x00ADA7C4
 // Opaque: no member, size or vftable is visible in the exe, so none is
 // declared; hold it by pointer only. The exe releases a camera through
-// Umbra::ReferenceCount::release, but nothing in it proves the base, so none is
-// declared.
+// Umbra::ReferenceCount::release, so it is one.
 #include "Umbra/Frustum.h"
+#include "Umbra/ReferenceCount.h"
 
 namespace Umbra
 {
@@ -28,7 +28,7 @@ class Cell;
 class Commander;
 class Matrix4x4;
 
-class Camera
+class Camera : public ReferenceCount
 {
   public:
     void setParameters(int width, int height, unsigned int flags, float nearPlane,

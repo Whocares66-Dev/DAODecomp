@@ -186,7 +186,6 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 } // namespace Gff4
 
@@ -338,7 +337,7 @@ template <> inline TagIndexEntry *ECBase::ECDynArray<TagIndexEntry>::At(unsigned
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
-void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
+void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -357,7 +356,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
             return;
         if ((t & 0xffff) != 10)
             return;
-        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, (__m128 *)value);
+        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, &value->v);
     }
 }
 
@@ -376,10 +375,10 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 namespace Gff4
 {
 // FUNCTION: 0x005FE6A0
-inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
+inline __declspec(noinline) float *CopyVector3(float *out, Block *file, unsigned int offset)
 {
-    float *src = (float *)(static_cast<Block *>(file)->data + offset);
-    float *dst = (float *)out;
+    float *src = (float *)(file->data + offset);
+    float *dst = out;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -447,14 +446,14 @@ int CCModule::OnGameLoaded()
 }
 
 // FUNCTION: 0x005FEA20
-void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
+Math::Vector4f *Gff4::Block::ReadVector3Checked(Math::Vector4f *out, unsigned int offset, TypeWord typeWord)
 {
     if (offset + 0x10 <= this->size)
     {
-        CopyVector3(out, this, offset);
+        CopyVector3(&out->x, this, offset);
         return out;
     }
-    float *f = (float *)out;
+    float *f = &out->x;
     f[0] = 0.0f;
     f[1] = 0.0f;
     f[2] = 0.0f;
@@ -650,7 +649,7 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
     void *root = mrm->rootTree;
     if (root != 0)
     {
-        ECBase::ECString text = unk30C.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
+        ECBase::ECString text = campaignStruct.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
         if (text.EqualsNoCase(mrm->loadedModuleName) == notSame)
             notSame = false;
     }
@@ -960,7 +959,7 @@ Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
             {
                 int idx = addInAreaMaps[i].GetOrDefault(tag);
                 Gff4::StructReader found;
-                found = unk32C[i].GetStructElement((unsigned int)idx);
+                found = cifAreaLists[i].GetStructElement((unsigned int)idx);
                 return found;
             }
         }
@@ -1509,8 +1508,8 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
     : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
-      eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
-      unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
+      eventListeners(0), tagIndex(0), extraEventScriptNames(0), clientScriptNames(0), areaMap(-1), addInAreaMaps(0),
+      campaignStruct(0, 0, 0), areaListReader(0, 0, 0, 0), cifAreaLists(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), tutorialControl(0)
 {
     idInfo = new ModuleIdInfo;
@@ -1658,17 +1657,17 @@ void CCModule::ReadCifAreaLists()
         {
             ECBase::ECString name;
             clientScript.ToString(&name);
-            unk278.push_back(name);
+            clientScriptNames.push_back(name);
         }
         Gff4::StructReader area =
             root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
-        unk32C.push_back(ReadAreaList(area));
-        unsigned int listIndex = unk32C.size() - 1;
-        unsigned int count = ListCount(unk32C[listIndex]);
+        cifAreaLists.push_back(ReadAreaList(area));
+        unsigned int listIndex = cifAreaLists.size() - 1;
+        unsigned int count = ListCount(cifAreaLists[listIndex]);
         AreaListEntry areaMapEntry(0);
         for (unsigned int j = 0; j < count; ++j)
         {
-            Gff4::StructReader item = unk32C[listIndex].GetStructElement(j);
+            Gff4::StructReader item = cifAreaLists[listIndex].GetStructElement(j);
             if (item.dataPtr)
             {
                 Gff4::ListReader names = ReadAreaNames(item);
@@ -1787,8 +1786,8 @@ void CCModule::LoadCampaignCif()
         idInfo = 0;
     }
 
-    unk30C = ReadCampaignStruct(root, 0xcda);
-    areaListReader = ReadCampaignListField(unk30C, 0xcdc);
+    campaignStruct = ReadCampaignStruct(root, 0xcda);
+    areaListReader = ReadCampaignListField(campaignStruct, 0xcdc);
     unsigned int count = CampaignListCount(areaListReader);
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1808,8 +1807,8 @@ void CCModule::LoadCampaignCif()
     ReadCifAreaLists();
     ReadRimTreesFromCifs(&root);
     g_clientExoApp->RunScriptOnControlledCreature(&clientEventScriptName);
-    for (unsigned int k = 0; k < unk278.InlineSize(); ++k)
-        g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
+    for (unsigned int k = 0; k < clientScriptNames.InlineSize(); ++k)
+        g_clientExoApp->RunScriptOnControlledCreature(&clientScriptNames[k]);
 }
 
 extern ECBase::ECString s_defaultCharStageName;

@@ -20,6 +20,7 @@ class ECString;
 namespace ECResMan
 {
 class Source;
+class NameList;
 class ResourceSource;
 class NameList;
 class ReadRequest;

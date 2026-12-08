@@ -540,7 +540,7 @@ unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeAOE1Template(Gff4::RootedFile *a);
 
-void *__cdecl MakeWPT1Template(Gff4::RootedFile *a);
+unsigned int __cdecl MakeWPT1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 
@@ -673,12 +673,6 @@ namespace ECBase
 ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
 } // namespace ECBase
-
-namespace Geometry
-{
-bool PointInPolygon2D(float *point, void *polygon);
-
-} // namespace Geometry
 
 namespace SaveSchema
 {
@@ -1162,7 +1156,7 @@ void CCArea::ResetCreatureTreePools()
 
 // From src/AI/0x0067A270_KDCreatureNode_LinkSorted.cpp
 // FUNCTION: 0x0067A270
-void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
+void KDCreatureNode::LinkSorted(IKDNode **nodes, unsigned int count, int axis)
 {
     unsigned int n = count - 1;
     unsigned int i = 0;
@@ -1172,8 +1166,8 @@ void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
         {
             do
             {
-                KDCreatureNode *a = ((KDCreatureNode **)nodes)[i];
-                KDCreatureNode *b = ((KDCreatureNode **)nodes)[i + 1];
+                KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
+                KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
                 a->nextByY = b;
                 i = i + 1;
             } while (i < n);
@@ -1183,8 +1177,8 @@ void KDCreatureNode::LinkSorted(void *nodes, unsigned int count, int axis)
     {
         do
         {
-            KDCreatureNode *a = ((KDCreatureNode **)nodes)[i];
-            KDCreatureNode *b = ((KDCreatureNode **)nodes)[i + 1];
+            KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
+            KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
             a->nextByX = b;
             i = i + 1;
         } while (i < n);
@@ -2512,7 +2506,7 @@ void *CCArea::FindNearestNamedEntry(ECBase::ECString *name, float *position)
 }
 
 // FUNCTION: 0x0067CFA0
-bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, void *controller, bool excludeCreatures)
+bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller, bool excludeCreatures)
 {
     static const double s_segmentHeightOffset = 0.5000009999999975;
     if (scene != 0)
@@ -2542,7 +2536,7 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
             {
                 return true;
             }
-            if ((out.collisionMask & 0x10) != 0 && out.objectId == ((MovementPath *)controller)->parameters->moverId)
+            if ((out.collisionMask & 0x10) != 0 && out.objectId == controller->parameters->moverId)
             {
                 return true;
             }
@@ -5003,7 +4997,7 @@ int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     AddFieldInline(local, Gff4::FieldId::SavegameAreaTriggers, 0xa000ffff);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaAOEs, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaWaypoints,
-                   (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
+                   SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaStores, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
     AddFieldInline(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
@@ -5169,7 +5163,7 @@ void CCArea::RebuildCreatureTree()
     unsigned *ids = InlineData(creatures);
     CClientExoApp *app = g_clientExoApp;
     CCParty *party = app->GetParty();
-    unk5E8 = count;
+    creatureTreeCount = count;
     treeLeavesByY.Clear(false);
     treeLeavesByX.Clear(false);
     for (unsigned i = 0; i < count; ++i)
@@ -5851,9 +5845,9 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
 {
     idInfo = ::operator new(12);
     flags = 0;
-    unk668 = 0;
-    unk664 = 0;
-    unk22C = 0;
+    gridHeight = 0;
+    gridWidth = 0;
+    gridMaskBytes = 0;
     unk380 = 0;
     updateActive = 1;
     isCurrent = 0;
@@ -5903,8 +5897,8 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     RegisterAreaAttribute(this, L"MinimapHeight", &minimapHeight);
     chunkManager_658 = new EC::ChunkManager;
     flags = 0;
-    unk668 = 0;
-    unk664 = 0;
+    gridHeight = 0;
+    gridWidth = 0;
     noRest = 0;
     effectList = new EffectList;
     ResetCreatureTreePools();
@@ -6285,12 +6279,12 @@ int CCArea::Load()
     int slotObjId = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tag, slotObjId);
 
-    int h = unk668;
-    int w = unk664;
+    int h = gridHeight;
+    int w = gridWidth;
     float cells = (float)((w * h) * 0.125);
     float c = (float)ceil((double)cells);
     unsigned char n = (unsigned char)(int)c;
-    unk22C = n;
+    gridMaskBytes = n;
     vf64();
 
     EC::ChunkManager *cm = chunkManager_658;

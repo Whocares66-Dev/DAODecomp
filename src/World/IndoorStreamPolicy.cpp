@@ -5,6 +5,8 @@
 #include "Math/MathEpsilon.h"
 #define LOCSTRING_COPY_CTOR
 #include "EC/IndoorStreamPolicy.h"
+#include "EC/ChunkManager.h"
+#include "Graphics/ISceneInstance.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "CCParty.h"
@@ -28,28 +30,28 @@ EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance
 
 // From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0
-void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, IRoomLayout *c, int *out)
+void EC::IndoorStreamPolicy::Decide(ChunkManager *a, ChunkViewer *b, IRoomLayout *c, int *out)
 {
-    if (a != 0 && a->holder4e0 != 0)
+    if (a != 0 && a->scene != 0)
     {
-        IFoo *f = a->holder4e0->obj68;
+        IRoomLayout *f = a->scene->focusObject;
         if (f != 0)
         {
             int arg = c->roomId;
-            if (f->vf15(arg))
+            if (f->CanSeeRoom(arg))
             {
                 *out = 4;
                 return;
             }
         }
     }
-    Vec4 p;
+    Math::Vector4f p;
     p.x = 0.0f;
     p.y = 0.0f;
     p.z = 0.0f;
     if (a != 0)
-        *(__m128 *)&p = *(__m128 *)&a->vec550;
-    float d = c->bounds.DistanceSquared((const Math::Vector4f *)&p);
+        p.v = a->streamPoint.v;
+    float d = c->bounds.DistanceSquared(&p);
     float lo = farInnerSq;
     float hi = farOuterSq;
     if (d < nearSq)

@@ -16931,7 +16931,7 @@ unsigned int __cdecl MakeCRE1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeAOE1Template(Gff4::RootedFile *a);
 
-void *__cdecl MakeWPT1Template(Gff4::RootedFile *a);
+unsigned int __cdecl MakeWPT1Template(Gff4::RootedFile *a);
 
 unsigned int __cdecl MakeSTO1Template(Gff4::RootedFile *a);
 

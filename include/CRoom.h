@@ -31,15 +31,15 @@ class CRoom : public IRoomLayout
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,
                           int unused);             // override slot 7, 0x005D31D0
-    virtual void Unload(void *layout, int arg2);   // override slot 8, 0x005D30E0
+    virtual void Unload(IAreaLayout *layout, int arg2);   // override slot 8, 0x005D30E0
     virtual int GetIndex();                        // override slot 9, 0x005D33D0
-    virtual int *GetModelPlacements();             // override slot 10, 0x005D33F0
+    virtual EC::ModelPlacementArray *GetModelPlacements();             // override slot 10, 0x005D33F0
     virtual int GetModelPlacementCount();          // override slot 11, 0x005D3400
     virtual bool CanSeeRoom(int roomNumber);       // override slot 21, 0x005D22E0
     virtual void SetSeen(int seen, int immediate); // override slot 22, 0x005D2210
     virtual void UpdateDarkness(float seconds);    // override slot 23, 0x005D2DF0
     virtual void Update(float seconds,
-                        void *layout);                                     // override slot 24, 0x005D2E60
+                        IAreaLayout *layout);                                     // override slot 24, 0x005D2E60
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // override slot 25, 0x004137B0
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // override slot 26, 0x004137B0
     virtual float GetDarknessLevel();                                      // override slot 27, 0x005D33E0
@@ -49,7 +49,7 @@ class CRoom : public IRoomLayout
     void ApplyDarknessLevel(float level);                                  // 0x005D2800
     CRoom(int index, int roomNumber);                                      // 0x005D35C0
     void DeleteObjectTasks();                                              // 0x005D2B20
-    void DiscardPendingObjects(void *layout);                              // 0x005D2D60
+    void DiscardPendingObjects(IAreaLayout *layout);                              // 0x005D2D60
     void QueueObjectTasks();                                               // 0x005D2B80
     bool SeesRoom(CRoom *otherRoom);                                       // 0x00A285D0
     void SetModelHandle(unsigned int index,

@@ -18,6 +18,7 @@ class ISceneInstance;
 namespace EC
 {
 class CExteriorChunk;
+class ChunkManager;
 class Job
 {
   public:
@@ -90,17 +91,17 @@ class ChunkTile
     };
     Multithreading::Event waitEvent;
     char pad2F4[0xc];
-    void SetBounds(const void *, float);
-    static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, void *);
-    void RemoveOtherDetailModels(void *);
+    void SetBounds(const Math::Vector4f *, float);
+    static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, ModelPlacement *);
+    void RemoveOtherDetailModels(ChunkManager *);
     void SetModelOpacity(Graphics::IBaseObject *, float, bool);
-    void PlaceModel(Graphics::IBaseObject *, void *, bool);
-    void SetDetail(int, void *, bool);
-    void DropToCoarseDetail(void *);
-    void ChooseDetail(void *, void *);
-    void Update(float, void *, void *);
+    void PlaceModel(Graphics::IBaseObject *, ChunkManager *, bool);
+    void SetDetail(int, ChunkManager *, bool);
+    void DropToCoarseDetail(ChunkManager *);
+    void ChooseDetail(const Math::Vector4f *, ChunkManager *);
+    void Update(float, const Math::Vector4f *, ChunkManager *);
     ~ChunkTile();
-    void CollectModels(void *);
+    void CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *);
     ChunkTile(EC::CExteriorChunk *);
 };
 } // namespace EC

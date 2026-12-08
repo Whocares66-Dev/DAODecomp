@@ -35,13 +35,6 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// Use the template-view storage for the unaligned orientation between field
-// reads.
-inline void *operator new(size_t, Gff4::TemplateView *storage)
-{
-    return storage;
-}
-
 static inline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -152,12 +145,12 @@ void World::CollectRayHits(void *hits, const float *from, const float *to, unsig
 }
 
 // FUNCTION: 0x00648C00
-void World::OverlapSphere(void *hits, const float *center, float radius, unsigned int mask)
+void World::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius, unsigned int mask)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        scene->OverlapSphere(static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hits), center, radius, mask, 0);
+        scene->OverlapSphere(hits, center, radius, mask, 0);
     }
 }
 
@@ -236,17 +229,17 @@ void World::RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float 
 }
 
 // FUNCTION: 0x006490B0
-bool World::SweepCapsuleNearest(HitResult *out, const void *from, const float *to, float radius, unsigned int mask,
+bool World::SweepCapsuleNearest(HitResult *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
                                 int mode)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        if (scene->SweepCapsule(&hits, static_cast<const float *>(from), to, radius, mask,
+        if (scene->SweepCapsule(&hits, &from->x, to, radius, mask,
                                 0))
         {
-            const Math::Vector4f &origin = *static_cast<const Math::Vector4f *>(from);
+            const Math::Vector4f &origin = *from;
             unsigned int bestIndex = 0;
             float bestDistance;
             {

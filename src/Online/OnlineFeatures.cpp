@@ -80,7 +80,6 @@ OnlineFeatures g_onlineFeatures;
 #include "LocString.h"
 #include "PopupData.h"
 
-
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -130,7 +129,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 } // namespace ECFileAccess
 extern const int DAT_00AF0454;
 
-
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
 #include "Fesl/CountryTable.h"
@@ -163,7 +161,6 @@ void FUN_0042EBD0();
 namespace DirtySDK
 {
 struct LockerApiRef;
-
 
 } // namespace DirtySDK
 
@@ -259,8 +256,6 @@ ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset
 
 void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
 
-void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
-
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
@@ -291,7 +286,6 @@ unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder);
 
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
-
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
 int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg);
@@ -299,7 +293,6 @@ int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg ar
 int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
 
 int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
-
 
 } // namespace Gff4
 static inline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
@@ -509,15 +502,12 @@ enum TelemetryEvent
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
 
-
-
 class FeslAwardObject
 {
   public:
     virtual void vf00();
     virtual const char *GetName();
 };
-
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
@@ -606,13 +596,11 @@ void ReConnectMessage::InitType()
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
 
-
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
 
 namespace ATL
 {
-
 
 } // namespace ATL
 template <> OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
@@ -935,7 +923,6 @@ inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, c
 {
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
-
 
 // FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
 
@@ -2871,24 +2858,11 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
 namespace
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
 class FeslAchievementSink
 {
   public:
     virtual void vf00(void *list, int count);
 };
-
 
 struct GameRecordHalf
 {
@@ -4850,18 +4824,15 @@ namespace OC3Ent
 namespace Face
 {
 
-
 } // namespace Face
 } // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
-
 
 extern ECString g_emptyString;
 
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
 struct FeslObject;
-
 
 static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {

@@ -14,7 +14,7 @@ extern bool g_umbraSkippedForMultiGpu;
 class EclipseUmbraCommander : public Umbra::Commander
 {
   public:
-    EclipseUmbraCommander(void *owner); // 0x0045C6C0
+    EclipseUmbraCommander(EclipseUmbraScene *owner); // 0x0045C6C0
     // The destructor is the implicit one (0x0045C780)
     virtual void command(unsigned int); // 0x0045C8E0
     void DrawVisible();                 // 0x0045BDB0

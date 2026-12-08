@@ -14,7 +14,7 @@ class KDCreatureNode : public IKDNode
         nextByX = 0;
     } // slot 0, 0x0067B830
     virtual int vf04(); /* override slot 1, not yet matched */
-    static void LinkSorted(void *nodes, unsigned int count, int axis);
+    static void LinkSorted(IKDNode **nodes, unsigned int count, int axis);
     void SetCreature(CCCreature *creature, int unused);
     void GetEntry(CreatureTreeEntry *out);
     KDCreatureNode() throw();

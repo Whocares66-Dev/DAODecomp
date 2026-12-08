@@ -188,13 +188,13 @@ inline __declspec(noinline) Resources::~Resources()
 
 // From src/Resources/0x004D58A0_Resources_Assign.cpp
 // FUNCTION: 0x004D58A0
-void Resources::Assign(void *other)
+void Resources::Assign(const Resources *other)
 {
-    if (*(Resource **)other != resource)
+    if (other->resource != resource)
     {
         if (resource != 0)
             Release();
-        resource = *(Resource **)other;
+        resource = other->resource;
         if ((unsigned char)LockSource())
         {
             resource->AddReference();
